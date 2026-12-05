@@ -233,7 +233,7 @@ void cVideo::Init_Video(bool reload_textures_from_file /* = false */, bool use_p
     // get maximum texture size
     glGetIntegerv(GL_MAX_TEXTURE_SIZE, &m_max_texture_size);
 
-#ifdef __unix__
+#if defined(__unix__) && !defined(__APPLE__)
     // get context
     glx_context = glXGetCurrentContext();
 #endif

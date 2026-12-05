@@ -83,15 +83,9 @@ if (CMAKE_BUILD_TYPE MATCHES "Debug")
   add_definitions(-D_DEBUG=1)
 endif()
 
-# macOS's libc++ removed std::auto_ptr in C++17, but libxml++ 2.6's headers
-# (saxparser.h, textreader.h, xsdvalidator.h, ...) declare `std::auto_ptr<Impl>
-# pimpl_;`, so compiling any translation unit that includes them fails under
-# -std=c++17 with "no template named 'auto_ptr' in namespace 'std'". Homebrew
-# ships only libxml++ 2.6 (no 3.0/5.0 formula), and from libc++ 18 not even the
-# opt-in _LIBCPP_ENABLE_CXX17_REMOVED_AUTO_PTR macro brings it back, so the robust
-# fix is a tiny libc++-only std::auto_ptr shim, force-included before any header.
-# Linux's libstdc++ keeps std::auto_ptr, so the shim is libc++-guarded and never
-# redefines an existing one. See src/core/libxmlpp_autoptr_compat.hpp.
+# Some libxml++ 2.6 headers still declare std::auto_ptr. TSC uses the
+# libxml++@2 Homebrew formula and supplies the libc++ compatibility shim
+# before those headers are included. See src/core/libxmlpp_autoptr_compat.hpp.
 if (APPLE)
   add_compile_options(-include "${TSC_SOURCE_DIR}/src/core/libxmlpp_autoptr_compat.hpp")
 endif()
@@ -122,13 +116,19 @@ if (WIN32)
   # the different implemention. Just complicates the build system...
   set(Boost_USE_STATIC_LIBS ON)
   set(Boost_THREADAPI win32)
-else()
-  # SFML requires us to link in -lX11 ourselves for whatever reason (otherwise
-  # linking error).
+elseif (NOT APPLE)
+  # The X11 build uses GLX. SFML on macOS uses the native window system.
   find_package(X11 REQUIRED)
 endif()
 
-find_package(SFML COMPONENTS audio graphics window system REQUIRED)
+if (APPLE)
+  # Use Homebrew's SFML 3 package targets so its native window and audio
+  # dependencies travel with the libraries.
+  find_package(SFML 3 CONFIG REQUIRED COMPONENTS Audio Graphics Window System)
+  set(SFML_LIBRARIES SFML::Audio SFML::Graphics SFML::Window SFML::System)
+else()
+  find_package(SFML COMPONENTS audio graphics window system REQUIRED)
+endif()
 find_package(OpenGL REQUIRED)
 find_package(PNG REQUIRED)
 
@@ -150,6 +150,11 @@ endif()
 
 if (USE_LIBXMLPP3)
   find_package(LibXmlPP 3.0 REQUIRED)
+elseif (APPLE)
+  # Homebrew can have several libxml++ ABIs installed. Use the 2.6
+  # pkg-config target for matching headers, library and glibmm flags.
+  pkg_check_modules(TSC_LIBXMLPP REQUIRED IMPORTED_TARGET libxml++-2.6)
+  set(LibXmlPP_LIBRARIES PkgConfig::TSC_LIBXMLPP)
 else()
   find_package(LibXmlPP 2.6 REQUIRED)
 endif()
@@ -342,17 +347,6 @@ else()
     find_package(Iconv REQUIRED)
     find_package(LibIntl REQUIRED)
     target_link_libraries(tsc ${Iconv_LIBRARIES} ${LIBINTL_LIBRARIES})
-    # main() finds the game data inside the .app with CFBundleGetMainBundle()
-    # and friends, which are in CoreFoundation. Nothing linked it by name: it
-    # used to arrive through another library's dependencies, and with
-    # -dead_strip_dylibs and the current dependency set it no longer does, so
-    # both macOS jobs ended with
-    #   "_CFBundleCopyBundleURL", referenced from: _main in main.cpp.o
-    #   ld: symbol(s) not found for architecture arm64
-    if (APPLE)
-      find_library(TSC_COREFOUNDATION CoreFoundation REQUIRED)
-      target_link_libraries(tsc ${TSC_COREFOUNDATION})
-    endif()
   endif()
 endif()
 

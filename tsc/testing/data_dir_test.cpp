@@ -247,6 +247,24 @@ int main()
                     "/home/user/TSC/tsc/tsc/share/tsc");
     }
 
+    {
+        const std::string app = "/Applications/TSC Édition.app/Contents/";
+        FakeTree installed({app + "Resources/share/tsc"});
+        FakeTree legacy({app + "Resources/data"});
+        check_equal("a Mac bundle finds the packaged share directory",
+                    Determine_Game_Data_Dir(NULL, NULL, app + "MacOS/tsc-bin",
+                                            PREFIX, DATADIR, installed.exists_fn()),
+                    app + "Resources/share/tsc");
+        check_equal("a Mac bundle finds the historical resource layout",
+                    Determine_Game_Data_Dir(NULL, NULL, app + "MacOS/tsc",
+                                            PREFIX, DATADIR, legacy.exists_fn()),
+                    app + "Resources/data");
+        check_equal("the explicit resource path takes precedence in a Mac bundle",
+                    Determine_Game_Data_Dir("/custom/game", NULL, app + "MacOS/tsc",
+                                            PREFIX, DATADIR, installed.exists_fn()),
+                    "/custom/game");
+    }
+
     // No executable path (no /proc, or a platform without it): the compiled-in
     // path, exactly as before this change.
     {

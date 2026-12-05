@@ -114,7 +114,7 @@
 #include "gettext.h"
 
 // System-specific includes
-#ifdef __unix__
+#if defined(__unix__) && !defined(__APPLE__)
 #include <GL/glx.h>
 // Undefine the X11 Status macro that conflicts with SFML's Status enum
 #ifdef Status
@@ -124,12 +124,6 @@
 
 #ifdef _WIN32
 #include <shlobj.h>
-#endif
-
-#ifdef __APPLE__
-#include <unistd.h>
-#include <CoreFoundation/CoreFoundation.h>
-#include <Carbon/Carbon.h>
 #endif
 
 // MRuby

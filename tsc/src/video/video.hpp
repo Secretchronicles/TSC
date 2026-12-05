@@ -227,7 +227,7 @@ namespace TSC {
 
         sf::RenderWindow* mp_window;
 
-#ifdef __unix__
+#if defined(__unix__) && !defined(__APPLE__)
         // current opengl context
         GLXContext glx_context;
 #endif

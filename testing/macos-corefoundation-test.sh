@@ -38,7 +38,13 @@ done
 if grep -q 'CFBundleGetMainBundle' "$main"; then
     ok "main() still uses CFBundle on __APPLE__, so the framework is needed"
 else
-    echo "  --   main() no longer uses CFBundle; the link below is harmless"
+    # Executable-relative resources now use dyld, which is in libSystem.
+    if grep -q 'TSC_COREFOUNDATION' "$cmakelists"; then
+        echo "  FAIL - the old direct CoreFoundation dependency is still present" >&2
+        exit 1
+    fi
+    echo "  ok   - executable-relative resource lookup needs no CoreFoundation link"
+    exit 0
 fi
 
 if grep -q 'find_library(TSC_COREFOUNDATION CoreFoundation REQUIRED)' "$cmakelists" \

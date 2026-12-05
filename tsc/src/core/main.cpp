@@ -55,44 +55,6 @@ using namespace TSC;
 
 int main(int argc, char** argv)
 {
-// todo : remove this apple hack
-#ifdef __APPLE__
-    // dynamic datapath detection for OS X
-    // change CWD to point inside bundle so it finds its data (if necessary)
-    char path[1024];
-    CFBundleRef mainBundle = CFBundleGetMainBundle();
-    assert(mainBundle);
-    CFURLRef mainBundleURL = CFBundleCopyBundleURL(mainBundle);
-    assert(mainBundleURL);
-    CFStringRef cfStringRef = CFURLCopyFileSystemPath(mainBundleURL, kCFURLPOSIXPathStyle);
-    assert(cfStringRef);
-    CFStringGetCString(cfStringRef, path, 1024, kCFStringEncodingASCII);
-    CFRelease(mainBundleURL);
-    CFRelease(cfStringRef);
-
-    std::string contents = std::string(path) + std::string("/Contents");
-    std::string datapath;
-
-    if (contents.find(".app") != std::string::npos) {
-        // executable is inside an app bundle, use app bundle-relative paths
-        datapath = contents + std::string("/Resources/data/");
-    }
-    else if (contents.find("/bin") != std::string::npos) {
-        // executable is installed Unix-way
-        datapath = contents.substr(0, contents.find("/bin")) + "/share/tsc";
-    }
-    else {
-        cerr << "Warning: Could not determine installation type\n";
-    }
-
-    if (!datapath.empty()) {
-        cout << "setting CWD to " << datapath.c_str() << endl;
-        if (chdir(datapath.c_str()) != 0) {
-            cerr << "Warning: Failed changing CWD\n";
-        }
-    }
-#endif
-
     // convert arguments to a vector string
     vector<std::string> arguments(argv, argv + argc);
 

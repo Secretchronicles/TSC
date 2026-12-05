@@ -1,3 +1,11 @@
+2026-12-05  Lauri Ojansivu  <x@xet7.org>
+
+	* Build: build-mac.sh builds TSC with Homebrew dependencies and
+		packages the app, game data and libraries in a ZIP and a
+		drag-to-Applications disk image under tsc/build. The disk
+		image comes with MD5 and SHA-256 checksum files.
+		(by Lauri Ojansivu)
+
 2026-11-05  Lauri Ojansivu  <x@xet7.org>
 
 	* Fix: The win64 build stopped while setting up MSYS2 with "target

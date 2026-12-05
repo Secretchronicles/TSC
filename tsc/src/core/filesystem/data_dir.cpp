@@ -18,6 +18,10 @@
 #if defined(__linux__)
 #include <climits>
 #include <unistd.h>
+#elif defined(__APPLE__)
+#include <cstdlib>
+#include <mach-o/dyld.h>
+#include <vector>
 #endif
 
 namespace {
@@ -106,10 +110,24 @@ std::string Running_Executable_Path()
         buffer[length] = '\0';
         return std::string(buffer);
     }
+#elif defined(__APPLE__)
+    uint32_t size = 0;
+    char probe[1];
+    if (_NSGetExecutablePath(probe, &size) == -1 && size > 0) {
+        std::vector<char> buffer(size);
+        if (_NSGetExecutablePath(buffer.data(), &size) == 0) {
+            char* resolved = realpath(buffer.data(), nullptr);
+            if (resolved) {
+                std::string path(resolved);
+                free(resolved);
+                return path;
+            }
+            return std::string(buffer.data());
+        }
+    }
 #endif
 
-    // Not Linux, or /proc is not mounted. The compiled-in path then decides,
-    // exactly as it did before.
+    // Fall back to the compiled-in path if the executable path is unavailable.
     return std::string();
 }
 
@@ -142,6 +160,21 @@ std::string Determine_Game_Data_Dir(const char* env_tsc_data_dir,
         const std::string prefix = parent_path(parent_path(exe_path));
 
         if (!prefix.empty()) {
+            // The dev install uses bin/share; app bundles use Contents/MacOS
+            // and either the current or historical layout under Resources.
+            const std::string bundle_suffix = "/Contents/MacOS";
+            const std::string exe_dir = parent_path(exe_path);
+            if (exe_dir.size() >= bundle_suffix.size()
+                && exe_dir.compare(exe_dir.size() - bundle_suffix.size(), bundle_suffix.size(), bundle_suffix) == 0) {
+                const std::string resources = join_path(prefix, "Resources");
+                const std::string installed = join_path(resources, "share/tsc");
+                if (dir_exists(installed))
+                    return installed;
+                const std::string legacy = join_path(resources, "data");
+                if (dir_exists(legacy))
+                    return legacy;
+            }
+
             const std::string suffix = relative_to(install_prefix, compiled);
 
             if (!suffix.empty()) {

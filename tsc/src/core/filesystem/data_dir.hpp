@@ -63,7 +63,8 @@ namespace TSC {
      *   3. the running executable's own location: <exedir>/.. plus the
      *      compiled-in path's part below the prefix ("share/tsc"). This is
      *      what makes a moved install work with nothing set at all, and it
-     *      covers an AppImage run with --appimage-extract-and-run too.
+     *      covers an AppImage run with --appimage-extract-and-run too. A Mac
+     *      bundle first checks its Resources/share/tsc and Resources/data.
      *   4. the compiled-in path, which is the normal installed case and stays
      *      the answer when nothing else exists.
      *
