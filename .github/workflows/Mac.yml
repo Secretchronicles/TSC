@@ -1,53 +1,6 @@
 name: Mac
 
-# Build TSC for macOS and attach the disk images to the newest TSC release.
-#
-# ISSUE #691 asked for a Macintosh version. It was ported by hand in 2020 and
-# the result was a zip on a file-sharing site, which is the thing this replaces:
-# a build anyone can re-run from a commit, signed for nothing but at least
-# reproducible, attached to the release beside the Linux and Windows packages.
-# The experimental macOS support that came out of that issue is in the tree
-# already (CMakeLists.txt handles APPLE), so this is packaging, not porting.
-#
-# WHICH macOS VERSIONS. GitHub's runners are the constraint and they are also
-# the only macOS this can be built on. The labels moved under this workflow:
-#
-#   macos-15        arm64   Apple silicon
-#   macos-26        arm64   Apple silicon
-#   macos-15-intel  x86_64  Intel
-#
-# macos-13 is GONE - actions/runner-images no longer lists it at all, and it was
-# the label this used for Intel. macos-14 is listed as DEPRECATED. Intel did not
-# disappear with them: `macos-15-intel` is the label now (`macos-15-large` is
-# the same machine under its older name), and `macos-15` on its own is arm64 -
-# the run that led to this shows it, "Image: macos-15-arm64" with Homebrew at
-# /opt/homebrew.
-#
-# So the Intel build, and with it the universal image, is still possible; it
-# just needed the new label. It is continue-on-error like the rest, so if that
-# label turns out to be unavailable here the arm64 images still publish and the
-# universal job says why it made nothing.
-#
-# CMAKE_OSX_DEPLOYMENT_TARGET is set two versions below the runner, which is
-# what makes the result run on older macOS than it was built on - the same
-# reason the AppImage is built on Debian bookworm. Homebrew's own bottles are
-# built for the runner's OS, so going further back than that would mean
-# building every dependency from source.
-#
-# EVERY CPU SEPARATELY, AND THE UNIVERSAL IMAGE AS WELL. Each macOS version and
-# CPU gets its own disk image, and the two CPUs are also welded into one
-# universal image that runs on both. Both are worth having and they answer
-# different questions: the universal one is the download for somebody who does
-# not know or care which Mac they have, and the per-CPU ones are half the size
-# and are what you want when you do know - and are the only thing left if one
-# architecture fails to build.
-#
-# The universal image cannot be made in one job: CMAKE_OSX_ARCHITECTURES=
-# "x86_64;arm64" needs every dependency to be universal too, and Homebrew's are
-# not - each is built for the machine it was installed on. So the per-CPU builds
-# come first and `lipo` welds them together afterwards, which is what lipo is
-# for. If one architecture fails there is nothing to weld, and the per-CPU images
-# that did build are published on their own.
+# Build native macOS disk images and attach them to a TSC release.
 
 on:
   workflow_call:
@@ -66,10 +19,17 @@ on:
         required: false
         default: ''
         type: string
+    secrets:
+      TSC_MAC_SIGN_IDENTITY:
+        description: Developer ID Application identity used by codesign
+      TSC_MAC_SIGN_CERTIFICATE:
+        description: Base64-encoded Developer ID PKCS#12 certificate and private key
+      TSC_MAC_SIGN_CERTIFICATE_PASSWORD:
+        description: Password for the PKCS#12 file
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to attach to (empty = newest release)'
+        description: 'Release tag to attach to (empty = the version in CHANGELOG)'
         required: false
         type: string
       publish:
@@ -105,11 +65,17 @@ jobs:
           # pasted straight into a shell line is a value that can end the quote
           # it sits in and keep going.
           IN_ONLY: ${{ inputs.only }}
+          IN_TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
-          version="$(bash .github/scripts/changelog-version.sh)"
+          version="${IN_TAG#v}"
+          [ -n "$IN_TAG" ] || version="$(bash .github/scripts/changelog-version.sh)"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::Release tag must contain a valid TSC version."
+            exit 1
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "CHANGELOG says TSC is at $version"
+          echo "Building release $version"
 
           # WHICH matrix entries this run wants, decided HERE rather than in a
           # template expression on the build job, where `fromJSON` on a raw
@@ -170,178 +136,112 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      # No cegui and no mruby: TSC compiles both itself from its submodules.
-      - name: Install the dependencies
-        if: ${{ env.BUILD_THIS == 'true' }}
-        run: |
-          set -euo pipefail
-          brew update
-          brew install cmake ninja pkg-config bison gperf \
-            sfml libxml++ boost glew glm devil freetype expat libpng gettext
-          echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
-
-      - name: Build TSC
+      - name: Import the Developer ID certificate
         if: ${{ env.BUILD_THIS == 'true' }}
         env:
-          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment_target }}
-        run: |
-          set -euo pipefail
-          cd tsc
-          # gettext is KEG-ONLY: macOS ships a BSD gettext of its own, so
-          # Homebrew refuses to shadow it and `brew install gettext` does NOT
-          # symlink libintl into $(brew --prefix)/lib. With only that on
-          # CMAKE_PREFIX_PATH, find_library(intl) came back empty and every
-          # macOS job ended at "ld: symbol(s) not found" on _libintl_ngettext,
-          # _libintl_setlocale and _libintl_textdomain - a library that was
-          # installed the whole time, in a directory nothing was looking in.
-          # The keg's own prefix goes on the path beside the main one.
-          prefixes="$(brew --prefix)"
-          if gettext_prefix="$(brew --prefix gettext 2>/dev/null)"; then
-            prefixes="${prefixes};${gettext_prefix}"
-            echo "Homebrew gettext (keg-only) at ${gettext_prefix}"
-          fi
-          cmake -B build -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_OSX_ARCHITECTURES='${{ matrix.arch }}' \
-            -DCMAKE_OSX_DEPLOYMENT_TARGET='${{ matrix.deployment_target }}' \
-            -DCMAKE_INSTALL_PREFIX=/usr \
-            -DCMAKE_PREFIX_PATH="$prefixes"
-          cmake --build build -j "$(sysctl -n hw.ncpu)"
-          cmake --install build --prefix "$PWD/stage/usr"
+          TSC_MAC_SIGN_IDENTITY: ${{ secrets.TSC_MAC_SIGN_IDENTITY }}
+          TSC_MAC_SIGN_CERTIFICATE: ${{ secrets.TSC_MAC_SIGN_CERTIFICATE }}
+          TSC_MAC_SIGN_CERTIFICATE_PASSWORD: ${{ secrets.TSC_MAC_SIGN_CERTIFICATE_PASSWORD }}
+          TSC_MAC_PUBLISH: ${{ inputs.publish != false }}
+        run: bash .github/scripts/import-macos-signing.sh
 
-      # A .app is a directory with a fixed shape; TSC installs a Unix tree, so
-      # the tree goes into Resources and the binary into MacOS, with a wrapper
-      # that points TSC at its data.
-      - name: Make TSC.app and its disk image
+      - name: Build and package TSC
         if: ${{ env.BUILD_THIS == 'true' }}
+        env:
+          TSC_MAC_SIGN_IDENTITY: ${{ secrets.TSC_MAC_SIGN_IDENTITY }}
+          TSC_MAC_BUILD_TYPE: Release
+          TSC_MAC_TMPDIR: ${{ runner.temp }}
+          TSC_MAC_RELEASE_NAME: TSC-${{ needs.version.outputs.version }}-macos${{ matrix.macos }}-${{ matrix.arch }}
+          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment_target }}
+          EXPECTED_ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
-          version='${{ needs.version.outputs.version }}'
-          app="TSC.app"
-          rm -rf "$app"
-          mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-          cp -a tsc/stage/usr/. "$app/Contents/Resources/"
-          cp "$app/Contents/Resources/bin/tsc" "$app/Contents/MacOS/tsc-bin"
-
-          cat > "$app/Contents/MacOS/tsc" <<'SH'
-          #!/bin/bash
-          here="$(cd "$(dirname "$0")" && pwd)"
-          res="$here/../Resources"
-          export TSC_DATA_DIR="$res/share/tsc"
-          exec "$here/tsc-bin" "$@"
-          SH
-          chmod +x "$app/Contents/MacOS/tsc"
-
-          cat > "$app/Contents/Info.plist" <<PLIST
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>CFBundleName</key><string>TSC</string>
-            <key>CFBundleDisplayName</key><string>The Secret Chronicles of Dr. M.</string>
-            <key>CFBundleIdentifier</key><string>org.secretchronicles.TSC</string>
-            <key>CFBundleVersion</key><string>${version}</string>
-            <key>CFBundleShortVersionString</key><string>${version}</string>
-            <key>CFBundleExecutable</key><string>tsc</string>
-            <key>CFBundlePackageType</key><string>APPL</string>
-            <key>LSMinimumSystemVersion</key><string>${{ matrix.deployment_target }}</string>
-            <key>NSHighResolutionCapable</key><true/>
-          </dict>
-          </plist>
-          PLIST
-
-          ls -l "$app/Contents/MacOS"
-
-          # This CPU's own disk image, published beside the universal one.
+          test "$(uname -m)" = "$EXPECTED_ARCH"
+          ./build-mac.sh
           mkdir -p dist
-          name="TSC-${version}-macos${{ matrix.macos }}-${{ matrix.arch }}"
-          hdiutil create -volname "TSC ${version}" -srcfolder "$app" \
-            -ov -format UDZO "dist/${name}.dmg"
-          ( cd dist
-            md5sum "${name}.dmg" > "${name}.dmg.md5sum"
-            shasum -a 256 "${name}.dmg" > "${name}.dmg.sha256sum" )
-          ls -l dist
-
-          # Tar the bundle for the universal job. NOT the directory straight to
-          # upload-artifact: an artifact is a zip, and a zip does not carry the
-          # executable bit - the .app would arrive with its wrapper script not
-          # executable and would not start.
-          tar czf "TSC-app-${{ matrix.arch }}.tar.gz" "$app"
+          for suffix in dmg dmg.md5sum dmg.sha256sum zip; do
+            cp "tsc/build/$TSC_MAC_RELEASE_NAME.$suffix" dist/
+          done
 
       - uses: actions/upload-artifact@v4
         if: ${{ env.BUILD_THIS == 'true' }}
         with:
           name: mac-${{ matrix.macos }}-${{ matrix.arch }}
-          path: |
-            dist/
-            TSC-app-${{ matrix.arch }}.tar.gz
+          path: dist/
           if-no-files-found: error
 
-  # One file that runs on both CPUs, welded from the two per-CPU builds.
   universal:
     name: universal (arm64 + x86_64)
     needs: [version, build]
-    if: ${{ always() }}
-    runs-on: macos-14
-    # Best effort: it needs BOTH CPUs, and the per-CPU images are published
-    # whether or not the weld happens.
+    if: ${{ !cancelled() }}
+    runs-on: macos-15
     continue-on-error: true
     timeout-minutes: 60
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
-          pattern: mac-*
+          pattern: mac-15-*
           path: parts
 
-      - name: lipo the two builds together
+      - name: Check for both macOS 15 builds
+        id: pair
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
-          set -euo pipefail
-          version='${{ needs.version.outputs.version }}'
-          mkdir -p unpacked/arm64 unpacked/x86_64
-          for t in parts/mac-*-arm64/TSC-app-arm64.tar.gz; do
-            [ -e "$t" ] && tar xzf "$t" -C unpacked/arm64 && break
-          done
-          for t in parts/mac-*-x86_64/TSC-app-x86_64.tar.gz; do
-            [ -e "$t" ] && tar xzf "$t" -C unpacked/x86_64 && break
-          done
-          arm="$(ls -d unpacked/arm64/TSC.app 2>/dev/null || true)"
-          intel="$(ls -d unpacked/x86_64/TSC.app 2>/dev/null || true)"
-          if [ -z "$arm" ] || [ -z "$intel" ]; then
-            echo "::warning::A universal disk image needs both an arm64 and an" \
-                 "x86_64 build, and one of them is missing - see the build jobs'" \
-                 "logs. If the x86_64 one is the one missing, check that the" \
-                 "macos-15-intel label is available here: macos-13, the label" \
-                 "this used to use for Intel, has been retired. The arm64 disk" \
-                 "images are published on their own."
-            exit 0
+          if [[ -f "parts/mac-15-arm64/TSC-$VERSION-macos15-arm64.zip" &&
+                -f "parts/mac-15-x86_64/TSC-$VERSION-macos15-x86_64.zip" ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
           fi
 
-          app="TSC.app"
-          rm -rf "$app"
-          cp -a "$arm" "$app"
-          # Every Mach-O in the bundle has to be fat, not just the main binary.
-          ( cd "$intel" && find . -type f -print ) | while read -r rel; do
-            a="$arm/$rel"; i="$intel/$rel"; o="$app/$rel"
-            if file "$a" 2>/dev/null | grep -q 'Mach-O' && \
-               file "$i" 2>/dev/null | grep -q 'Mach-O'; then
-              lipo -create "$a" "$i" -output "$o" 2>/dev/null || cp "$a" "$o"
-            fi
+      - name: Import the Developer ID certificate
+        if: ${{ steps.pair.outputs.available == 'true' }}
+        env:
+          TSC_MAC_SIGN_IDENTITY: ${{ secrets.TSC_MAC_SIGN_IDENTITY }}
+          TSC_MAC_SIGN_CERTIFICATE: ${{ secrets.TSC_MAC_SIGN_CERTIFICATE }}
+          TSC_MAC_SIGN_CERTIFICATE_PASSWORD: ${{ secrets.TSC_MAC_SIGN_CERTIFICATE_PASSWORD }}
+          TSC_MAC_PUBLISH: ${{ inputs.publish != false }}
+        run: bash .github/scripts/import-macos-signing.sh
+
+      - name: Build and sign the universal disk image
+        if: ${{ steps.pair.outputs.available == 'true' }}
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          TSC_MAC_SIGN_IDENTITY: ${{ secrets.TSC_MAC_SIGN_IDENTITY }}
+        run: |
+          set -euo pipefail
+          mkdir -p universal intel dist
+          ditto -x -k "parts/mac-15-arm64/TSC-$VERSION-macos15-arm64.zip" universal
+          ditto -x -k "parts/mac-15-x86_64/TSC-$VERSION-macos15-x86_64.zip" intel
+          app=universal/TSC.app
+          intel_app=intel/TSC.app
+
+          # Each slice must resolve all of its own dylib load commands.
+          for library in "$intel_app"/Contents/Frameworks/*.dylib; do
+            test -f "$app/Contents/Frameworks/${library##*/}"
+          done
+          for file in "$app/Contents/MacOS/tsc" "$app"/Contents/Frameworks/*.dylib; do
+            lipo -create "$file" "$intel_app/${file#"$app/"}" -output "$file.fat"
+            chmod +x "$file.fat"
+            mv "$file.fat" "$file"
+            lipo -verify_arch arm64 x86_64 "$file"
           done
 
-          mkdir -p dist
-          name="TSC-${version}-macos-universal"
-          hdiutil create -volname "TSC ${version}" -srcfolder "$app" \
-            -ov -format UDZO "dist/${name}.dmg"
-          ( cd dist && md5sum "${name}.dmg" > "${name}.dmg.md5sum" \
-                    && shasum -a 256 "${name}.dmg" > "${name}.dmg.sha256sum" )
-          lipo -info "$app/Contents/MacOS/tsc-bin" || true
-          ls -l dist
+          plist="$app/Contents/Info.plist"
+          minimum="$(for bundle in "$app" "$intel_app"; do
+            plutil -extract LSMinimumSystemVersion raw "$bundle/Contents/Info.plist"
+          done | sort -t . -k1,1n -k2,2n -k3,3n | tail -1)"
+          plutil -replace LSMinimumSystemVersion -string "$minimum" "$plist"
+          bash .github/scripts/make-macos-dmg.sh "$app" \
+            "dist/TSC-$VERSION-macos-universal.dmg" "TSC $VERSION"
 
       - uses: actions/upload-artifact@v4
+        if: ${{ steps.pair.outputs.available == 'true' }}
         with:
           name: mac-universal
           path: dist/
-          if-no-files-found: warn
+          if-no-files-found: error
 
   publish:
     name: attach to the release
@@ -406,7 +306,8 @@ jobs:
       - name: Upload them
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
           set -euo pipefail
-          gh release upload '${{ steps.release.outputs.tag }}' assets/* --clobber
-          echo "Uploaded to $(gh release view '${{ steps.release.outputs.tag }}' --json url --jq .url)"
+          gh release upload "$RELEASE_TAG" assets/* --clobber
+          echo "Uploaded to $(gh release view "$RELEASE_TAG" --json url --jq .url)"

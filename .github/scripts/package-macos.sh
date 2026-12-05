@@ -126,46 +126,17 @@ cat > "$contents/Info.plist" <<PLIST
 PLIST
 plutil -lint "$contents/Info.plist"
 
-identity="${TSC_MAC_SIGN_IDENTITY:--}"
-sign_options=()
-if [[ "$identity" != '-' ]]; then
-    sign_options=(--timestamp --options runtime)
-fi
-for library in "$frameworks/"*.dylib; do
-    codesign --force --sign "$identity" ${sign_options[@]+"${sign_options[@]}"} "$library"
-done
-codesign --force --sign "$identity" ${sign_options[@]+"${sign_options[@]}"} "$app"
-codesign --verify --deep --strict "$app"
+name="${TSC_MAC_RELEASE_NAME:-TSC-${version}${postfix:+-$postfix}-macos${min_os%%.*}-$arch}"
+zip="${TSC_MAC_RELEASE_NAME:-TSC-${version}${postfix:+-$postfix}-macos${min_os}-$arch}.zip"
+dmg="$name.dmg"
+bash "$repo_dir/.github/scripts/make-macos-dmg.sh" "$app" "$stage/$dmg" "TSC ${version}${postfix:+-$postfix}"
 (
     unset TSC_DATA_DIR APPDIR DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
     cd "$stage"
     "$contents/MacOS/tsc" --print-paths
 )
 
-name="TSC-${version}${postfix:+-$postfix}-macos${min_os%%.*}-$arch"
-zip="TSC-${version}${postfix:+-$postfix}-macos${min_os}-$arch.zip"
-dmg="$name.dmg"
 ditto -c -k --keepParent "$app" "$stage/$zip"
-
-ln -s /Applications "$image_dir/Applications"
-volume="TSC ${version}${postfix:+-$postfix}"
-if diskutil image create from --help >/dev/null 2>&1; then
-    diskutil image create from --volumeName "$volume" --format UDZO \
-        "$image_dir" "$stage/$dmg"
-else
-    hdiutil create -volname "$volume" -srcfolder "$image_dir" \
-        -format UDZO "$stage/$dmg"
-fi
-if [[ "$identity" != '-' ]]; then
-    codesign --force --sign "$identity" --timestamp "$stage/$dmg"
-    codesign --verify "$stage/$dmg"
-fi
-hdiutil verify "$stage/$dmg"
-(
-    cd "$stage"
-    md5 -r "$dmg" > "$dmg.md5sum"
-    shasum -a 256 "$dmg" > "$dmg.sha256sum"
-)
 
 mv -f "$stage/$zip" "$stage/$dmg" "$stage/$dmg.md5sum" \
     "$stage/$dmg.sha256sum" "$build_dir/"

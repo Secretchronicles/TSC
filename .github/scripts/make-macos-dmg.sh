@@ -1,0 +1,40 @@
+#!/bin/bash
+# Sign a prepared TSC.app, and create its disk image and checksums.
+set -euo pipefail
+
+app="$1"
+output="$2"
+volume="$3"
+image_dir="$(dirname "$app")"
+stage="$(dirname "$output")"
+dmg="$(basename "$output")"
+frameworks="$app/Contents/Frameworks"
+
+identity="${TSC_MAC_SIGN_IDENTITY:--}"
+sign_options=()
+if [[ "$identity" != '-' ]]; then
+    sign_options=(--timestamp --options runtime)
+fi
+for library in "$frameworks/"*.dylib; do
+    codesign --force --sign "$identity" ${sign_options[@]+"${sign_options[@]}"} "$library"
+done
+codesign --force --sign "$identity" ${sign_options[@]+"${sign_options[@]}"} "$app"
+codesign --verify --deep --strict "$app"
+ln -s /Applications "$image_dir/Applications"
+if diskutil image create from --help >/dev/null 2>&1; then
+    diskutil image create from --volumeName "$volume" --format UDZO \
+        "$image_dir" "$stage/$dmg"
+else
+    hdiutil create -volname "$volume" -srcfolder "$image_dir" \
+        -format UDZO "$stage/$dmg"
+fi
+if [[ "$identity" != '-' ]]; then
+    codesign --force --sign "$identity" --timestamp "$stage/$dmg"
+    codesign --verify "$stage/$dmg"
+fi
+hdiutil verify "$stage/$dmg"
+(
+    cd "$stage"
+    md5 -r "$dmg" > "$dmg.md5sum"
+    shasum -a 256 "$dmg" > "$dmg.sha256sum"
+)

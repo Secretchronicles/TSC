@@ -1,12 +1,16 @@
 #!/bin/bash
 
 # Build and install TSC on macOS, then package the release in tsc/build.
+# TSC_MAC_SIGN_IDENTITY selects a codesign identity from the macOS keychain.
 set -euo pipefail
 
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source_dir="$repo_dir/tsc"
 # Keep build tools and packaging scratch files on the workspace filesystem.
-export TMPDIR="$repo_dir/../../tmp"
+if [[ -z "${TSC_MAC_TMPDIR:-}" && "$repo_dir" == */.tools/Secretchronicles/TSC ]]; then
+    TSC_MAC_TMPDIR="$repo_dir/../../tmp"
+fi
+export TMPDIR="${TSC_MAC_TMPDIR:-$repo_dir/tsc/build/tmp}"
 mkdir -p "$TMPDIR"
 TMPDIR="$(cd "$TMPDIR" && pwd)"
 build_dir="$source_dir/build"
@@ -51,6 +55,7 @@ mkdir "$log_dir"
 
     brew_prefix="$("$brew_bin" --prefix)"
     export PATH="$brew_prefix/bin:$PATH"
+    # Include keg-only dependencies such as gettext alongside the main prefix.
     prefixes="$brew_prefix"
     pkg_config_path=""
     for formula in "${formulas[@]}" glibmm@2.66; do
@@ -66,7 +71,7 @@ mkdir "$log_dir"
 
     # Match build-tsc.sh's generator for this shared build directory.
     cmake --fresh -S "$source_dir" -B "$build_dir" -G 'Unix Makefiles' \
-        -DCMAKE_BUILD_TYPE=Debug \
+        -DCMAKE_BUILD_TYPE="${TSC_MAC_BUILD_TYPE:-Debug}" \
         -DCMAKE_OSX_ARCHITECTURES="$(uname -m)" \
         -DCMAKE_PREFIX_PATH="$prefixes" \
         -DCMAKE_INSTALL_PREFIX="$install_dir"

@@ -138,6 +138,10 @@ jobs:
     uses: ./.github/workflows/Mac.yml
     permissions:
       contents: write
+    secrets:
+      TSC_MAC_SIGN_IDENTITY: ${{ secrets.TSC_MAC_SIGN_IDENTITY }}
+      TSC_MAC_SIGN_CERTIFICATE: ${{ secrets.TSC_MAC_SIGN_CERTIFICATE }}
+      TSC_MAC_SIGN_CERTIFICATE_PASSWORD: ${{ secrets.TSC_MAC_SIGN_CERTIFICATE_PASSWORD }}
     with:
       tag: ${{ needs.release.outputs.tag }}
       publish: ${{ inputs.publish != false }}

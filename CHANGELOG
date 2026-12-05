@@ -1,5 +1,13 @@
 2026-12-05  Lauri Ojansivu  <x@xet7.org>
 
+	* Build: The Mac workflow uses build-mac.sh to package native
+		Apple Silicon and Intel disk images with their libraries.
+		Both release workflows pass the Developer ID signing secrets
+		to the Mac workflow for app and disk image signing.
+		(by Lauri Ojansivu)
+
+2026-12-05  Lauri Ojansivu  <x@xet7.org>
+
 	* Build: build-mac.sh builds TSC with Homebrew dependencies and
 		packages the app, game data and libraries in a ZIP and a
 		drag-to-Applications disk image under tsc/build. The disk

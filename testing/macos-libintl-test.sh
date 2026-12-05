@@ -37,6 +37,7 @@ set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cmakelists="$here/../tsc/CMakeLists.txt"
 macyml="$here/../.github/workflows/Mac.yml"
+buildmac="$here/../build-mac.sh"
 findmod="$here/../tsc/cmake/modules/FindLibIntl.cmake"
 
 passed=0
@@ -46,7 +47,7 @@ fail() { echo "  FAIL - $1"; failed=$((failed + 1)); }
 
 echo "===== macOS gettext: linked, and findable"
 
-for f in "$cmakelists" "$macyml" "$findmod"; do
+for f in "$cmakelists" "$macyml" "$buildmac" "$findmod"; do
     [ -f "$f" ] || { echo "  FAIL - missing $f" >&2; exit 1; }
 done
 
@@ -90,21 +91,22 @@ else
     fail "nothing tells cmake where a keg-only gettext lives"
 fi
 
-if grep -q 'brew --prefix gettext' "$macyml"; then
-    ok "and the workflow puts that prefix on CMAKE_PREFIX_PATH"
+if grep -Fq './build-mac.sh' "$macyml" &&
+   grep -Fq -- '--prefix "$formula"' "$buildmac" &&
+   grep -Fq 'CMAKE_PREFIX_PATH="$prefixes"' "$buildmac"; then
+    ok "the workflow uses the build script and its formula-specific prefixes"
 else
-    fail "the workflow still passes only \$(brew --prefix)"
+    fail "the workflow does not use the build script's formula-specific prefixes"
 fi
 
-if grep -q 'brew install .*gettext\|gettext' "$macyml"; then
-    ok "gettext is installed in the first place"
+if grep -q 'formulas=' "$buildmac" && grep -q 'gettext)' "$buildmac"; then
+    ok "gettext is in the build script's dependency list"
 else
-    fail "gettext is not installed by the macOS job"
+    fail "the macOS build script does not install gettext"
 fi
 
-# The reason has to survive, or the next person deletes the odd-looking lines.
-if grep -qi 'keg-only' "$cmakelists" && grep -qi 'keg-only' "$macyml"; then
-    ok "both places say WHY the extra prefix is needed"
+if grep -qi 'keg-only' "$cmakelists" && grep -qi 'keg-only' "$buildmac"; then
+    ok "both places explain why the extra prefix is needed"
 else
     fail "the keg-only reason is not written down"
 fi
