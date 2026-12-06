@@ -176,9 +176,16 @@ void cJoystick::Handle_Motion(const sf::Event& evt)
     for (int i = 0; i < cPreferences::NUM_JOYSTICK_AXIS_TYPES; i++) {
         // Vertical Axis
         if (joyMoved->axis == pPreferences->m_joy_axis_ver[i]) {
+            float position = joyMoved->position;
+#ifdef _WIN32
+            // SFML's WinMM and DirectInput backends report a positive POV Y for up.
+            if (joyMoved->axis == sf::Joystick::Axis::PovY) {
+                position = -position;
+            }
+#endif
 
             // Up
-            if (joyMoved->position < -m_joystick_neutral_bound) {
+            if (position < -m_joystick_neutral_bound) {
                 if (m_debug) {
                     cout << "Joystick " << m_current_joystick << " : Up Button pressed" << endl;
                 }
@@ -192,7 +199,7 @@ void cJoystick::Handle_Motion(const sf::Event& evt)
                 }
             }
             // Down
-            else if (joyMoved->position > m_joystick_neutral_bound) {
+            else if (position > m_joystick_neutral_bound) {
                 if (m_debug) {
                     cout << "Joystick " << m_current_joystick << " : Down Button pressed" << endl;
                 }

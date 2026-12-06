@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Interpret Windows directional-pad up and down correctly
+		without changing the analog stick directions.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Size tab bars from the current font metrics so labels
 		remain visible after switching to a higher resolution.
 		(by Lauri Ojansivu)
