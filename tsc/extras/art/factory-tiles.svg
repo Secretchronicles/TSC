@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="144" viewBox="0 0 192 144">
+  <title>Factory tiles</title>
+  <desc>Lauri Ojansivu, CC BY 4.0. Export on a 48 by 48 pixel grid.</desc>
+  <defs>
+    <pattern id="panel" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path fill="#29343b" d="M0 0h48v48H0z"/>
+      <path fill="#465962" d="M1 1h46v46H1z"/>
+      <path fill="#667981" d="M1 1h46v2H3v44H1z"/>
+      <path fill="#36464f" d="M45 3h2v44H3v-2h42z"/>
+      <path fill="#394951" d="M12 9h24l3 3v24l-3 3H12l-3-3V12z"/>
+      <path fill="#4a5d66" d="M13 11h22l2 2v22l-2 2H13l-2-2V13z"/>
+      <path fill="#87949b" d="M5 5h3v3H5zm35 0h3v3h-3zM5 40h3v3H5zm35 0h3v3h-3z"/>
+    </pattern>
+    <pattern id="hazard" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path fill="#d39a43" d="M0 0h12v12H0z"/>
+      <path fill="#473e31" d="M0 0h6L0 6zm12 0v6l-6 6H0v-1z"/>
+    </pattern>
+  </defs>
+  <path fill="url(#panel)" d="M0 0h144v144H0z"/>
+  <!-- Outer frame tiles. Edges continue through repeating center pieces. -->
+  <path fill="#1d252b" d="M0 0h144v8H0zm0 136h144v8H0zm0-128h8v128H0zm136 0h8v128h-8z"/>
+  <path fill="#819098" d="M0 0h144v3H3v138H0z"/>
+  <path fill="#62727a" d="M141 3h3v141H0v-3h141z"/>
+  <path fill="url(#hazard)" d="M8 3h128v5H8z"/>
+  <path fill="#a0a9a9" d="M3 3h5v5H3zm133 0h5v5h-5zM3 136h5v5H3zm133 0h5v5h-5z"/>
+  <!-- Background wall insert, vent, and maintenance sign. -->
+  <path fill="#303941" d="M144 0h48v48h-48z"/>
+  <path fill="#3c484f" d="M145 1h46v46h-46z"/>
+  <path fill="#353f48" d="M145 21h46v2h-46zm0 22h46v2h-46z"/>
+  <path fill="#202c34" d="M149 52h38l3 4v32l-3 4h-38l-3-4V56z"/>
+  <path fill="#5a6c76" d="M150 55h36v34h-36z"/>
+  <path fill="#233039" d="M153 59h30v4h-30zm0 7h30v4h-30zm0 7h30v4h-30zm0 7h30v4h-30z"/>
+  <path fill="#759098" d="M153 63h30v1h-30zm0 7h30v1h-30zm0 7h30v1h-30zm0 7h30v1h-30z"/>
+  <path fill="#242b2d" d="m166 100 4 0 18 31-2 4h-36l-2-4z"/>
+  <path fill="#dbab55" d="m168 105 15 26h-30z"/>
+  <path fill="#453e32" d="M167 113h2l1 11h-4zm-1 13h4v3h-4z"/>
+</svg>
