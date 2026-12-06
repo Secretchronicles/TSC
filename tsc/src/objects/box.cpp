@@ -642,8 +642,7 @@ void BaseBox::Handle_Collision_Enemy(ObjectCollision* collision)
     Enemy* enemy = static_cast<Enemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
 
     // if army
-    if (enemy->m_type == TYPE_ARMY || enemy->m_type == TYPE_SHELL) {
-        Army* army = static_cast<Army*>(enemy);  // Shell is a army anyway
+    if (auto* army = dynamic_cast<Army*>(enemy)) {
 
         // if not shell
         if (army->m_army_state != ARMY_SHELL_RUN && army->m_army_state != ARMY_SHELL_STAND) {
@@ -651,8 +650,7 @@ void BaseBox::Handle_Collision_Enemy(ObjectCollision* collision)
         }
     }
     // if turtle boss
-    else if (enemy->m_type == TYPE_TURTLE_BOSS) {
-        TurtleBoss* turtleboss = static_cast<TurtleBoss*>(enemy);
+    else if (auto* turtleboss = dynamic_cast<TurtleBoss*>(enemy)) {
 
         // if not shell
         if (turtleboss->m_turtle_state != TURTLEBOSS_SHELL_RUN && turtleboss->m_turtle_state != TURTLEBOSS_SHELL_STAND) {

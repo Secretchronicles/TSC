@@ -1451,7 +1451,7 @@ void LevelPlayer::Update_Item(void)
     // if active object item is available
     if (m_active_object) {
         // collision with something or activated
-        if ((m_active_object->m_type == TYPE_ARMY || m_active_object->m_type == TYPE_SHELL) && static_cast<Army*>(m_active_object)->m_dead) { // shell is an armadillo anyways
+        if (const auto* army = dynamic_cast<Army*>(m_active_object); army && army->m_dead) {
             Release_Item(false);
             return;
         }
@@ -1558,8 +1558,7 @@ void LevelPlayer::Release_Item(bool set_position /* = true */, bool no_action /*
     }
 
     // add back to level
-    if (m_active_object->m_type == TYPE_ARMY || m_active_object->m_type == TYPE_SHELL) {
-        Army* army = static_cast<Army*>(m_active_object);
+    if (auto* army = dynamic_cast<Army*>(m_active_object)) {
 
         // play kick sound if not dead
         if (!army->m_dead) {
@@ -1679,7 +1678,7 @@ void LevelPlayer::Release_Item(bool set_position /* = true */, bool no_action /*
 
         // check if still blocking objects on the final position
         if (!col_list->empty() && (col_list->Is_Included(ARRAY_MASSIVE) || col_list->Is_Included(ARRAY_ACTIVE) || col_list->Is_Included(ARRAY_ENEMY))) {
-            if (m_active_object->m_type == TYPE_ARMY || m_active_object->m_type == TYPE_SHELL) {
+            if (dynamic_cast<Army*>(m_active_object)) {
                 // shell
                 if (m_active_object->m_state == STA_RUN) {
                     // if collision with static blocking objects

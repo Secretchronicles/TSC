@@ -211,14 +211,9 @@ int Savegame::Load_Game(unsigned int save_slot)
                 }
 
                 level_object->Load_From_Savegame(save_object);
-                //If the currently loaded object is a shell (loose or with army in it) and if it was linked, call the Get_Item
-                //method to properly set it up with the player
-                if (save_object ->m_type == TYPE_SHELL  || save_object -> m_type == TYPE_ARMY) {
-                    Army* army = static_cast<Army*>(level_object);
-                    if (army ->m_state == STA_OBJ_LINKED) {
-                        pLevel_Player ->Get_Item(army ->m_type, false, army);
-                    }
-                }
+                // Reattach a held shell after restoring its state.
+                if (auto* army = dynamic_cast<Army*>(level_object); army && army->m_state == STA_OBJ_LINKED)
+                    pLevel_Player->Get_Item(army->m_type, false, army);
             }
 
             // Feed the data stored in the file back to the

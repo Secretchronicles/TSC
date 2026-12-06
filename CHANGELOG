@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Recognize loose shells through their Army base class in gameplay.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Correct Alex's position when changing from flying to small.
 		(by Lauri Ojansivu)
 
