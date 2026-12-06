@@ -46,6 +46,8 @@ cKrush::cKrush(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
 {
     cKrush::Init();
 
+    Set_Start_Small(attributes.fetch<bool>("start_small", false));
+
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
 
@@ -79,6 +81,7 @@ void cKrush::Init(void)
 cKrush* cKrush::Copy(void) const
 {
     cKrush* krush = new cKrush(m_sprite_manager);
+    krush->Set_Start_Small(m_start_small);
     krush->Set_Pos(m_start_pos_x, m_start_pos_y);
     krush->Set_Direction(m_start_direction);
     return krush;
@@ -94,6 +97,9 @@ xmlpp::Element* cKrush::Save_To_XML_Node(xmlpp::Element* p_element)
     xmlpp::Element* p_node = cEnemy::Save_To_XML_Node(p_element);
 
     Add_Property(p_node, "direction", Get_Direction_Name(m_start_direction));
+    if (m_start_small) {
+        Add_Property(p_node, "start_small", m_start_small);
+    }
 
     return p_node;
 }
@@ -188,19 +194,33 @@ void cKrush::DownGrade(bool force /* = 0 */)
     }
 }
 
-void cKrush::Set_Moving_State(Moving_state new_state)
+void cKrush::Set_Start_Small(bool small)
 {
-    if (new_state == m_state) {
+    if (m_start_small == small) {
+        return;
+    }
+
+    m_start_small = small;
+    const float x = m_pos_x;
+    const float y = m_pos_y;
+    Set_Moving_State(small ? STA_RUN : STA_WALK, true);
+    // Keep the placement when swapping between images with different collision offsets.
+    Set_Pos(x, y);
+}
+
+void cKrush::Set_Moving_State(Moving_state new_state, bool new_start_image)
+{
+    if (new_state == m_state && !new_start_image) {
         return;
     }
 
     if (new_state == STA_WALK) {
-        Set_Image_Set("big");
+        Set_Image_Set("big", new_start_image);
 
         m_kill_points = 20;
     }
     else if (new_state == STA_RUN) {
-        Set_Image_Set("small");
+        Set_Image_Set("small", new_start_image);
 
         m_kill_points = 40;
     }
@@ -384,6 +404,11 @@ void cKrush::Editor_Activate(void)
     combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cKrush::Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Starting direction."), combobox);
 
+    auto* starts_small = static_cast<CEGUI::ToggleButton*>(wmgr.createWindow("TSCLook256/Checkbox", "editor_krush_start_small"));
+    starts_small->setSelected(m_start_small);
+    starts_small->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged, CEGUI::Event::Subscriber(&cKrush::Editor_Start_Small_Changed, this));
+    pLevel_Editor->Add_Config_Widget(UTF8_("Start small"), UTF8_("Start in the smaller, faster form."), starts_small);
+
     // init
     Editor_Init();
 }
@@ -396,6 +421,13 @@ bool cKrush::Editor_Direction_Select(const CEGUI::EventArgs& event)
     Set_Direction(Get_Direction_Id(item->getText().c_str()));
 
     return 1;
+}
+
+bool cKrush::Editor_Start_Small_Changed(const CEGUI::EventArgs& event)
+{
+    const auto& args = static_cast<const CEGUI::WindowEventArgs&>(event);
+    Set_Start_Small(static_cast<CEGUI::ToggleButton*>(args.window)->isSelected());
+    return true;
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Feature: Let level designers choose whether Krush starts
+		in its small form.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Align Rokko's collision, activation, and editor
 		selection rectangles with its rotated image.
 		(by Lauri Ojansivu)

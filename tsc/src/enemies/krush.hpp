@@ -64,7 +64,7 @@ namespace TSC {
         virtual void DownGrade(bool force = 0);
 
         // set the moving state
-        void Set_Moving_State(Moving_state new_state);
+        void Set_Moving_State(Moving_state new_state, bool new_start_image = false);
 
         // update
         virtual void Update(void);
@@ -92,9 +92,14 @@ namespace TSC {
         virtual void Editor_Activate(void);
         // editor direction option selected event
         bool Editor_Direction_Select(const CEGUI::EventArgs& event);
+        bool Editor_Start_Small_Changed(const CEGUI::EventArgs& event);
 
         // Save to XML node
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);
+
+    private:
+        void Set_Start_Small(bool small);
+        bool m_start_small = false;
 
     protected:
 
