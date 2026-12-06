@@ -109,7 +109,6 @@ cLevel_Player::cLevel_Player(cSprite_Manager* sprite_manager)
 
     // no movement timer
     m_no_velx_counter = 0.0f;
-    m_no_vely_counter = 0.0f;
 
     m_shoot_counter = 0.0f;
     m_active_object = NULL;
@@ -1882,7 +1881,6 @@ void cLevel_Player::Reset(bool full /* = 1 */)
     m_jump_accel_up = 0.0f;
     m_jump_vel_deaccel = 0.0f;
     m_no_velx_counter = 0.0f;
-    m_no_vely_counter = 0.0f;
     m_up_key_time = 0.0f;
     m_velx = 0.0f;
     m_vely = 0.0f;

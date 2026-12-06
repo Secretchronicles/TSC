@@ -337,7 +337,6 @@ namespace TSC {
         float m_last_kill_counter;
         // time player didn't move
         float m_no_velx_counter;
-        float m_no_vely_counter;
 
         // fire/ice-ball shoot counter
         float m_shoot_counter;

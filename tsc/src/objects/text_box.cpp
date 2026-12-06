@@ -33,6 +33,8 @@
 #include "../core/filesystem/filesystem.hpp"
 #include "../core/filesystem/resource_manager.hpp"
 
+#include <algorithm>
+
 namespace TSC {
 
 /* *** *** *** *** *** *** *** *** cText_Box *** *** *** *** *** *** *** *** *** */
@@ -134,21 +136,11 @@ void cText_Box::Activate_For(double seconds)
     float text_pos_x = m_pos_x - (text_box_window_width * 0.5f) + (m_rect.m_w * 0.5f);
     float text_pos_y = m_pos_y - 5 - text_box_window_height;
 
-    // if not on screen on the left side
-    if (text_pos_x < 0) {
-        // put it on screen
-        text_pos_x = 0;
-    }
-    // if not on screen on the right side
-    if (text_pos_x > pActive_Camera->m_limit_rect.m_x + pActive_Camera->m_limit_rect.m_w - text_box_window_width) {
-        // put it on screen
-        text_pos_x = pActive_Camera->m_limit_rect.m_x + pActive_Camera->m_limit_rect.m_w - text_box_window_width;
-    }
-    // if not on screen on the top side
-    if (text_pos_y < pActive_Camera->m_y) {
-        // put it on screen
-        text_pos_y = pActive_Camera->m_y;
-    }
+    const auto viewport = pActive_Camera->Get_Rect();
+    text_pos_x = std::clamp(text_pos_x, viewport.m_x,
+        viewport.m_x + viewport.m_w - text_box_window_width);
+    text_pos_y = std::clamp(text_pos_y, viewport.m_y,
+        viewport.m_y + viewport.m_h - text_box_window_height);
 
     editbox->setXPosition(CEGUI::UDim(0, (text_pos_x - pActive_Camera->m_x) * global_upscalex));
     editbox->setYPosition(CEGUI::UDim(0, (text_pos_y - pActive_Camera->m_y) * global_upscaley));
@@ -206,17 +198,6 @@ void cText_Box::Activate_For(double seconds)
         // up
         if (sf::Keyboard::isKeyPressed(pPreferences->m_key_up) || pJoystick->Up()) {
             editbox->getVertScrollbar()->setScrollPosition(editbox->getVertScrollbar()->getScrollPosition() - (editbox->getVertScrollbar()->getStepSize() * 0.25f * pFramerate->m_speed_factor));
-        }
-
-        // move camera because text could not be completely visible
-        if (pActive_Camera->m_y_offset > 0) {
-            pActive_Camera->m_y_offset -= 2;
-            // set position
-            pActive_Camera->Center();
-
-            // set position
-            editbox->setXPosition(CEGUI::UDim(0, (text_pos_x - pActive_Camera->m_x) * global_upscalex));
-            editbox->setYPosition(CEGUI::UDim(0, (text_pos_y - pActive_Camera->m_y) * global_upscaley));
         }
 
         // update animation

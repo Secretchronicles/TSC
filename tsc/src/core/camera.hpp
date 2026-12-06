@@ -109,8 +109,8 @@ namespace TSC {
         // position
         float m_x, m_y;
         // additional position offset
-        float m_x_offset, m_y_offset;
-        // position offset speed
+        float m_x_offset;
+        // horizontal look-ahead and vertical follow speeds
         float m_hor_offset_speed, m_ver_offset_speed;
         // limits
         GL_rect m_limit_rect;

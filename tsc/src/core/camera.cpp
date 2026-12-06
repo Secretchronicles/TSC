@@ -26,6 +26,8 @@
 #include "../audio/audio.hpp"
 #include "../gui/menu.hpp"
 
+#include <algorithm>
+
 namespace TSC {
 
 /* *** *** *** *** *** *** *** cCamera *** *** *** *** *** *** *** *** *** *** */
@@ -39,7 +41,6 @@ cCamera::cCamera(cSprite_Manager* sprite_manager)
     m_y = -game_res_h;
 
     m_x_offset = 0.0f;
-    m_y_offset = 0.0f;
     m_hor_offset_speed = 0.3f;
     m_ver_offset_speed = 0.2f;
 
@@ -66,7 +67,6 @@ void cCamera::Set_Pos(float x, float y)
         if (!editor_enabled) {
             // camera offset
             x += m_x_offset;
-            y += m_y_offset;
 
             // camera limits
             Update_Limit(x, y);
@@ -102,9 +102,6 @@ void cCamera::Set_Pos_Y(float y)
     // level mode
     if (Game_Mode == MODE_LEVEL || Game_Mode == MODE_OVERWORLD) {
         if (!editor_enabled) {
-            // camera offset
-            y += m_y_offset;
-
             // camera limits
             Update_Limit_Y(y);
         }
@@ -121,7 +118,6 @@ void cCamera::Reset_Pos(void)
     m_y = m_limit_rect.m_y - static_cast<float>(game_res_h);
 
     m_x_offset = 0.0f;
-    m_y_offset = 0.0f;
 
     Update_Position();
 }
@@ -129,7 +125,7 @@ void cCamera::Reset_Pos(void)
 void cCamera::Move(const float move_x, const float move_y)
 {
     if ((Game_Mode == MODE_LEVEL || Game_Mode == MODE_OVERWORLD) && !editor_enabled) {
-        Set_Pos(m_x + move_x - m_x_offset, m_y + move_y - m_y_offset);
+        Set_Pos(m_x + move_x - m_x_offset, m_y + move_y);
     }
     else {
         Set_Pos(m_x + move_x, m_y + move_y);
@@ -169,7 +165,7 @@ bool cCamera::Step_to_Position_Gradually(const float pos_x, const float pos_y)
 {
     // limit to nearest possible position
     float pos_x_final = pos_x + m_x_offset;
-    float pos_y_final = pos_y + m_y_offset;
+    float pos_y_final = pos_y;
     Update_Limit(pos_x_final, pos_y_final);
 
     // check distance to new position
@@ -246,7 +242,8 @@ float cCamera::Get_Center_Pos_X(void) const
 
 float cCamera::Get_Center_Pos_Y(void) const
 {
-    return pActive_Player->m_col_rect.m_y + pActive_Player->m_col_rect.m_h - 5.0f - (game_res_h * 0.5f);
+    const float ground_fraction = Game_Mode == MODE_LEVEL ? 0.70f : 0.50f;
+    return pActive_Player->m_col_rect.m_y + pActive_Player->m_col_rect.m_h - 5.0f - game_res_h * ground_fraction;
 }
 
 GL_rect cCamera::Get_Rect(void) const
@@ -297,21 +294,19 @@ void cCamera::Update(void)
     if (Game_Mode == MODE_LEVEL) {
         // no leveleditor mode
         if (!editor_enabled) {
-            // player is moving vertical
-            if (pLevel_Player->m_vely != 0 && m_ver_offset_speed > 0.0f) {
-                pLevel_Player->m_no_vely_counter = 0.0f;
+            const auto& player = pLevel_Player->m_col_rect;
+            const float feet = player.m_y + player.m_h;
+            const float screen_feet = feet - m_y;
+            const float distance = screen_feet -
+                std::clamp(screen_feet, game_res_h * 0.25f, game_res_h * 0.78f);
+            const float response = std::clamp(
+                (0.08f + std::max(0.0f, m_ver_offset_speed)) *
+                    pFramerate->m_speed_factor, 0.0f, 1.0f);
+            float next_y = m_y + distance * response;
 
-                if ((m_y_offset < 100.0f && pLevel_Player->m_vely > 0.0f) || (m_y_offset > -100.0f && pLevel_Player->m_vely < 0.0f)) {
-                    m_y_offset += (pLevel_Player->m_vely * m_ver_offset_speed) * pFramerate->m_speed_factor;
-                }
-            }
-            // slowly remove offset
-            else {
-                pLevel_Player->m_no_vely_counter += pFramerate->m_speed_factor;
-
-                if (pLevel_Player->m_no_vely_counter > 10.0f && (m_y_offset > 20.0f || m_y_offset < -20.0f)) {
-                    m_y_offset += -(m_y_offset / 30) * pFramerate->m_speed_factor;
-                }
+            // Fast motion can outpace the easing near the viewport edges.
+            if (player.m_h <= game_res_h) {
+                next_y = std::clamp(next_y, feet - game_res_h, player.m_y);
             }
 
             if (m_fixed_hor_vel) {
@@ -319,8 +314,7 @@ void cCamera::Update(void)
                 m_x += m_fixed_hor_vel * pFramerate->m_speed_factor;
                 // check limit
                 Update_Limit_X(m_x);
-                // center one side
-                Center(DIR_HORIZONTAL);
+                Set_Pos_Y(next_y);
 
                 // scrolls to the right
                 if (m_fixed_hor_vel > 0.0f) {
@@ -355,8 +349,7 @@ void cCamera::Update(void)
                     }
                 }
 
-                // set position
-                Center();
+                Set_Pos(Get_Center_Pos_X(), next_y);
             }
         }
     }
