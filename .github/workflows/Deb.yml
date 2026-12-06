@@ -41,6 +41,8 @@ name: Deb
 # platforms those were, so a missing architecture is visible rather than silent.
 
 on:
+  schedule:
+    - cron: "23 2 * * *"
   workflow_call:
     inputs:
       tag:
@@ -75,7 +77,7 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 # Two runs would upload over each other's assets on the same release.
 concurrency:
@@ -100,7 +102,8 @@ jobs:
           # Through the environment, not interpolated into the script: an input
           # pasted straight into a shell line is a value that can end the quote
           # it sits in and keep going.
-          IN_ONLY: ${{ inputs.only }}
+          # Nightly runs use native runners. Release runs still cover the full matrix.
+          IN_ONLY: ${{ github.event_name == 'schedule' && 'resolute-amd64,resolute-arm64,forky-amd64,forky-arm64' || inputs.only }}
         run: |
           set -euo pipefail
           version="$(bash .github/scripts/changelog-version.sh)"
@@ -335,7 +338,9 @@ jobs:
     needs: [version, build, data]
     # Whatever finished gets published, so this runs even when an emulated
     # build did not.
-    if: ${{ always() && inputs.publish != false }}
+    if: ${{ always() && github.event_name != 'schedule' && inputs.publish != false }}
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

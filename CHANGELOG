@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Build native amd64 and arm64 Debian packages nightly as Actions artifacts.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Add Bonus Grove as selectable bonus-area music.
 		(by Lauri Ojansivu)
 
