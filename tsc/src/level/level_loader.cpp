@@ -303,8 +303,11 @@ void LevelLoader::Parse_Level_Object_Tag(const std::string& name)
          * mode). We cannot know this in advance, but as said you have
          * to edit the XML by hand and therefore we can ignore this
          * case safely. */
-        if (m_current_properties.count("uid"))
-            sprites[0]->m_uid = string_to_int(m_current_properties["uid"]); // The 98% case is that we get only one sprite back, the other 2% are backward compatibility
+        if (m_current_properties.count("uid")) {
+            auto* sprite = sprites.front();
+            sprite->m_uid = string_to_int(m_current_properties["uid"]);
+            sprite->m_authored_uid = sprite->m_uid;
+        }
 
         for (std::vector<Sprite*>::iterator iter = sprites.begin(); iter != sprites.end(); iter++)
             mp_level->m_sprite_manager->Add_Loaded(*iter);

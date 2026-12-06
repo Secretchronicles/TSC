@@ -587,6 +587,8 @@ namespace TSC {
 
         /// ID to uniquely identify this sprite (UIDS[idhere] uses this)
         int m_uid;
+        // Identity from the level XML, independent of changes made by scripts.
+        int m_authored_uid = -1;
 
         static const float m_pos_z_passive_start; ///< Start Z position for passive elements
         static const float m_pos_z_massive_start; ///< Start Z position for massive elements

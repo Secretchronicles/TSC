@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Restore saved level objects by their authored UID when available.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Apply lemon power when an enemy runs into Alex.
 		(by Lauri Ojansivu)
 

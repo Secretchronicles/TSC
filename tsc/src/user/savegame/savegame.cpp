@@ -202,7 +202,7 @@ int Savegame::Load_Game(unsigned int save_slot)
                 int posx = string_to_int(save_object->Get_Value("posx"));
                 int posy = string_to_int(save_object->Get_Value("posy"));
 
-                Sprite* level_object = level->m_sprite_manager->Get_from_Position(posx, posy, save_object->m_type);
+                Sprite* level_object = save_object->Find_Sprite(*level->m_sprite_manager, posx, posy);
 
                 // if not anymore available
                 if (!level_object) {
