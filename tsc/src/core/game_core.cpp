@@ -14,6 +14,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <sstream>
+#include <stdexcept>
+#include <utility>
+
 #include "../core/game_core.hpp"
 #include "../audio/audio.hpp"
 #include "../input/keyboard.hpp"
@@ -45,14 +49,64 @@ namespace TSC {
 
 /* *** *** *** *** *** *** *** *** Variables *** *** *** *** *** *** *** *** *** */
 
+void GameActionData::add(std::string key, std::string value)
+{
+    m_values.insert_or_assign(std::move(key), std::move(value));
+}
+
+bool GameActionData::exists(const std::string& key) const
+{
+    return m_values.find(key) != m_values.end();
+}
+
+std::string GameActionData::getValueAsString(const std::string& key) const
+{
+    const auto value = m_values.find(key);
+    return value == m_values.end() ? std::string() : value->second;
+}
+
+bool GameActionData::getValueAsBool(const std::string& key, bool fallback) const
+{
+    const auto value = m_values.find(key);
+    if (value == m_values.end())
+        return fallback;
+    if (value->second == "1" || value->second == "true" || value->second == "True")
+        return true;
+    if (value->second == "0" || value->second == "false" || value->second == "False")
+        return false;
+    throw std::invalid_argument("Invalid game action boolean: " + key + "=" + value->second);
+}
+
+template<typename T>
+static T Parse_Action_Number(const std::string& key, const std::string& text)
+{
+    std::istringstream input(text);
+    T value;
+    if (!(input >> value) || !input.eof())
+        throw std::invalid_argument("Invalid game action number: " + key + "=" + text);
+    return value;
+}
+
+int GameActionData::getValueAsInteger(const std::string& key, int fallback) const
+{
+    const auto value = m_values.find(key);
+    return value == m_values.end() ? fallback : Parse_Action_Number<int>(key, value->second);
+}
+
+float GameActionData::getValueAsFloat(const std::string& key, float fallback) const
+{
+    const auto value = m_values.find(key);
+    return value == m_values.end() ? fallback : Parse_Action_Number<float>(key, value->second);
+}
+
 bool game_exit = 0;
 bool game_reset = 0;
 GameMode Game_Mode = MODE_NOTHING;
 GameModeType Game_Mode_Type = MODE_TYPE_DEFAULT;
 GameAction Game_Action = GA_NONE;
-CEGUI::XMLAttributes Game_Action_Data_Start;
-CEGUI::XMLAttributes Game_Action_Data_Middle;
-CEGUI::XMLAttributes Game_Action_Data_End;
+GameActionData Game_Action_Data_Start;
+GameActionData Game_Action_Data_Middle;
+GameActionData Game_Action_Data_End;
 void* Game_Action_ptr = NULL;
 
 const int game_res_w = 800;
@@ -98,15 +152,12 @@ void Handle_Game_Events(void)
         const GameMode current_game_mode = Game_Mode;
         const GameModeType current_game_mode_type = Game_Mode_Type;
         const GameAction current_game_action = Game_Action;
-        const CEGUI::XMLAttributes current_game_action_data_start = Game_Action_Data_Start;
-        const CEGUI::XMLAttributes current_game_action_data_middle = Game_Action_Data_Middle;
-        const CEGUI::XMLAttributes current_game_action_data_end = Game_Action_Data_End;
+        const GameActionData current_game_action_data_start = std::exchange(Game_Action_Data_Start, GameActionData{});
+        const GameActionData current_game_action_data_middle = std::exchange(Game_Action_Data_Middle, GameActionData{});
+        const GameActionData current_game_action_data_end = std::exchange(Game_Action_Data_End, GameActionData{});
         void* current_game_action_ptr = Game_Action_ptr;
         // clear
         Game_Action = GA_NONE;
-        Game_Action_Data_Start = CEGUI::XMLAttributes();
-        Game_Action_Data_Middle = CEGUI::XMLAttributes();
-        Game_Action_Data_End = CEGUI::XMLAttributes();
         Game_Action_ptr = NULL;
 
         // handle player downgrade
@@ -157,7 +208,7 @@ void Handle_Game_Events(void)
     }
 }
 
-void Handle_Generic_Game_Events(const CEGUI::XMLAttributes& action_data)
+void Handle_Generic_Game_Events(const GameActionData& action_data)
 {
     if (action_data.exists("music_fadeout")) {
         pAudio->Fadeout_Music(action_data.getValueAsInteger("music_fadeout"));
@@ -177,17 +228,17 @@ void Handle_Generic_Game_Events(const CEGUI::XMLAttributes& action_data)
 
         if (menu == MENU_START && action_data.exists("menu_start_current_level")) {
             cMenu_Start* menu_start = static_cast<cMenu_Start*>(pMenuCore->m_menu_data);
-            menu_start->Highlight_Level(action_data.getValueAsString("menu_start_current_level").c_str());
+            menu_start->Highlight_Level(action_data.getValueAsString("menu_start_current_level"));
         }
     }
     // set active world
     if (action_data.exists("enter_world")) {
-        pOverworld_Manager->Set_Active(action_data.getValueAsString("enter_world").c_str());
+        pOverworld_Manager->Set_Active(action_data.getValueAsString("enter_world"));
     }
     // set player waypoint
     if (action_data.exists("world_player_waypoint")) {
         // get world waypoint
-        int waypoint_num = pActive_Overworld->Get_Waypoint_Num(action_data.getValueAsString("world_player_waypoint").c_str());
+        int waypoint_num = pActive_Overworld->Get_Waypoint_Num(action_data.getValueAsString("world_player_waypoint"));
 
         // waypoint available
         if (waypoint_num >= 0) {
@@ -202,7 +253,7 @@ void Handle_Generic_Game_Events(const CEGUI::XMLAttributes& action_data)
         }
     }
     if (action_data.exists("new_level")) {
-        std::string str_level = action_data.getValueAsString("new_level").c_str();
+        std::string str_level = action_data.getValueAsString("new_level");
         // new level
         cLevel* level = pLevel_Manager->New(str_level);
 
@@ -213,7 +264,7 @@ void Handle_Generic_Game_Events(const CEGUI::XMLAttributes& action_data)
     }
     if (action_data.exists("load_level")) {
         bool loading_sublevel = action_data.exists("load_level_sublevel");
-        std::string str_level = action_data.getValueAsString("load_level").c_str();
+        std::string str_level = action_data.getValueAsString("load_level");
         // load the level
         cLevel* level = pLevel_Manager->Load(str_level, loading_sublevel);
 
@@ -222,7 +273,7 @@ void Handle_Generic_Game_Events(const CEGUI::XMLAttributes& action_data)
             level->Init();
 
             if (action_data.exists("load_level_entry")) {
-                std::string str_entry = action_data.getValueAsString("load_level_entry").c_str();
+                std::string str_entry = action_data.getValueAsString("load_level_entry");
                 cLevel_Entry* entry = level->Get_Entry(str_entry);
 
                 // set camera position to show the entry
@@ -251,10 +302,10 @@ void Handle_Generic_Game_Events(const CEGUI::XMLAttributes& action_data)
         pSavegame->Load_Game(action_data.getValueAsInteger("load_savegame"));
     }
     if (action_data.exists("load_scene")) {
-        pActive_Scene = cScene::Load_Scene(action_data.getValueAsString("load_scene").c_str());
+        pActive_Scene = cScene::Load_Scene(action_data.getValueAsString("load_scene"));
     }
     if (action_data.exists("play_music")) {
-        pAudio->Play_Music(action_data.getValueAsString("play_music").c_str(), action_data.getValueAsBool("music_loops"), action_data.getValueAsBool("music_force", 1), action_data.getValueAsInteger("music_fadein"));
+        pAudio->Play_Music(action_data.getValueAsString("play_music"), action_data.getValueAsBool("music_loops"), action_data.getValueAsBool("music_force", 1), action_data.getValueAsInteger("music_fadein"));
     }
     if (action_data.exists("screen_fadeout")) {
         Draw_Effect_Out(static_cast<Effect_Fadeout>(action_data.getValueAsInteger("screen_fadeout")), action_data.getValueAsFloat("screen_fadeout_speed", 1));
@@ -263,7 +314,7 @@ void Handle_Generic_Game_Events(const CEGUI::XMLAttributes& action_data)
         Draw_Effect_In(static_cast<Effect_Fadein>(action_data.getValueAsInteger("screen_fadein")), action_data.getValueAsFloat("screen_fadein_speed", 1));
     }
     if (action_data.exists("activate_level_entry")) {
-        std::string str_entry = action_data.getValueAsString("activate_level_entry").c_str();
+        std::string str_entry = action_data.getValueAsString("activate_level_entry");
         cLevel_Entry* entry = pActive_Level->Get_Entry(str_entry);
 
         if (entry) {

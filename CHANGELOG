@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Store pending game action arguments in a standard hash map.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Use jungle vine artwork for the legacy static climbing plants.
 		(by Lauri Ojansivu)
 

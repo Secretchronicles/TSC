@@ -20,6 +20,7 @@
 #include "../core/property_helper.hpp"
 #include "../objects/sprite.hpp"
 #include "../core/camera.hpp"
+#include <unordered_map>
 
 namespace TSC {
 
@@ -35,10 +36,23 @@ namespace TSC {
     extern GameModeType Game_Mode_Type;
 // next global Game Action
     extern GameAction Game_Action;
-// Game Action data
-    extern CEGUI::XMLAttributes Game_Action_Data_Start;
-    extern CEGUI::XMLAttributes Game_Action_Data_Middle;
-    extern CEGUI::XMLAttributes Game_Action_Data_End;
+// In-memory arguments for each stage of a game action.
+    class GameActionData {
+    public:
+        void add(std::string key, std::string value);
+        bool exists(const std::string& key) const;
+        std::string getValueAsString(const std::string& key) const;
+        bool getValueAsBool(const std::string& key, bool fallback = false) const;
+        int getValueAsInteger(const std::string& key, int fallback = 0) const;
+        float getValueAsFloat(const std::string& key, float fallback = 0.0f) const;
+
+    private:
+        std::unordered_map<std::string, std::string> m_values;
+    };
+
+    extern GameActionData Game_Action_Data_Start;
+    extern GameActionData Game_Action_Data_Middle;
+    extern GameActionData Game_Action_Data_End;
 // Game Action pointer
     extern void* Game_Action_ptr;
 
@@ -76,7 +90,7 @@ namespace TSC {
 // Handle game events
     void Handle_Game_Events(void);
 // Handle generic game events
-    void Handle_Generic_Game_Events(const CEGUI::XMLAttributes& Current_Game_Action_Data);
+    void Handle_Generic_Game_Events(const GameActionData& Current_Game_Action_Data);
     /* Leave the current game mode state
      * mostly to prepare for a new game mode
     */
