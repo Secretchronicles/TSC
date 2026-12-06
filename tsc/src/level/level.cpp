@@ -386,6 +386,10 @@ void cLevel::Build_Save_Document(xmlpp::Document& doc, time_t saved_at)
     Add_Property(p_node, "cam_limit_h", static_cast<int>(m_camera_limits.m_h));
     Add_Property(p_node, "cam_fixed_hor_vel", m_fixed_camera_hor_vel);
     Add_Property(p_node, "unload_after_exit", m_unload_after_exit ? 1 : 0);
+    for (std::size_t i = 0; i < m_course_clear_thresholds.size(); ++i) {
+        if (m_course_clear_thresholds[i] >= 0)
+            Add_Property(p_node, Course_Clear_Threshold_Key(i), m_course_clear_thresholds[i]);
+    }
     // </settings>
 
     // backgrounds
@@ -522,6 +526,7 @@ void cLevel::Reset_Settings(void)
 
     // unload after exit
     m_unload_after_exit = false;
+    m_course_clear_thresholds = no_course_clear_thresholds;
 
     // MRuby script code
     m_script = std::string();

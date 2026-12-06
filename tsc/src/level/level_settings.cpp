@@ -14,6 +14,8 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <charconv>
+
 #include "../core/global_basic.hpp"
 #include <cassert>
 #include "../core/game_core.hpp"
@@ -71,6 +73,34 @@ void cLevel_Settings::Init(void)
     m_tabcontrol->addTab(wmgr.loadLayoutFromFile("level_settings/tab_background.layout"));
     m_tabcontrol->addTab(wmgr.loadLayoutFromFile("level_settings/tab_global_effect.layout"));
     m_tabcontrol->addTab(wmgr.loadLayoutFromFile("level_settings/tab_script.layout"));
+    auto* course_clear_tab = wmgr.loadLayoutFromFile("level_settings/tab_course_clear.layout");
+    course_clear_tab->setText(UTF8_("Finish Music"));
+    m_tabcontrol->addTab(course_clear_tab);
+    course_clear_tab->getChild("instructions")->setText(
+        UTF8_("Points earned since entering this course. Leave a rank blank to skip it. The default song is E."));
+
+    for (std::size_t i = 0; i < course_clear_ranks.size(); ++i) {
+        const float row_y = 0.21f + 0.105f * i;
+        auto* label = wmgr.createWindow("TSCLook256/StaticText");
+        label->setProperty("FrameEnabled", "False");
+        label->setProperty("BackgroundEnabled", "False");
+        label->setPosition(CEGUI::UVector2(CEGUI::UDim(0.10f, 0), CEGUI::UDim(row_y, 0)));
+        label->setSize(CEGUI::USize(CEGUI::UDim(0.15f, 0), CEGUI::UDim(0.09f, 0)));
+        label->setText(course_clear_ranks[i]);
+        course_clear_tab->addChild(label);
+
+        auto* field = static_cast<CEGUI::Editbox*>(
+            wmgr.createWindow("TSCLook256/Editbox", Course_Clear_Threshold_Key(i)));
+        field->setPosition(CEGUI::UVector2(CEGUI::UDim(0.27f, 0), CEGUI::UDim(row_y, 0)));
+        field->setSize(CEGUI::USize(CEGUI::UDim(0.40f, 0), CEGUI::UDim(0.09f, 0)));
+        field->setMaxTextLength(10);
+        field->setValidationString("[0-9]{0,10}");
+        const int threshold = m_level->m_course_clear_thresholds[i];
+        if (threshold >= 0)
+            field->setText(std::to_string(threshold));
+        course_clear_tab->addChild(field);
+    }
+
 
     // apply button
     CEGUI::PushButton* button_apply = static_cast<CEGUI::PushButton*>(m_gui_window->getChild("button_apply"));
@@ -347,6 +377,20 @@ void cLevel_Settings::Enter(void)
 
 void cLevel_Settings::Leave(void)
 {
+    const auto* course_clear_tab = m_tabcontrol->getChild("level_settings_tab_course_clear");
+    for (std::size_t i = 0; i < course_clear_ranks.size(); ++i) {
+        const std::string text = course_clear_tab->getChild(Course_Clear_Threshold_Key(i))->getText().c_str();
+        if (text.empty()) {
+            m_level->m_course_clear_thresholds[i] = -1;
+        }
+        else {
+            int value;
+            const auto result = std::from_chars(text.data(), text.data() + text.size(), value);
+            if (result.ec == std::errc{} && result.ptr == text.data() + text.size() && value >= 0)
+                m_level->m_course_clear_thresholds[i] = value;
+        }
+    }
+
     // # Main Tab
     // filename
     fs::path level_filename = utf8_to_path(m_tabcontrol->getChild("level_settings_tab_main/editbox_level_filename")->getText().c_str());

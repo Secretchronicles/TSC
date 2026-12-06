@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<GUILayout version="4">
+  <Window type="DefaultWindow" name="level_settings_tab_course_clear">
+    <Property name="Text" value="Finish Music"/>
+    <Property name="InheritsAlpha" value="False"/>
+    <Property name="Area" value="{{0,0},{0,0},{1,0},{1,0}}"/>
+    <Window type="TSCLook256/StaticText" name="instructions">
+      <Property name="Area" value="{{0.06,0},{0.02,0},{0.94,0},{0.19,0}}"/>
+      <Property name="HorzFormatting" value="WordWrapLeftAligned"/>
+      <Property name="FrameEnabled" value="False"/>
+      <Property name="BackgroundEnabled" value="False"/>
+    </Window>
+  </Window>
+</GUILayout>

@@ -53,6 +53,7 @@ void cSave::Init(void)
     // player
     m_lives = 0;
     m_points = 0;
+    m_course_clear = {};
     m_jewels = 0;
     m_player_type = 0;
     m_player_state = 0;
@@ -132,6 +133,14 @@ void cSave::Write_To_File(fs::path filepath)
 #endif
     Add_Property(p_node, "lives", m_lives);
     Add_Property(p_node, "points", m_points);
+    if (m_course_clear.entry_points) {
+        Add_Property(p_node, "course_clear_entry_points", *m_course_clear.entry_points);
+        for (std::size_t i = 0; i < course_clear_ranks.size(); ++i) {
+            const int threshold = m_course_clear.thresholds[i];
+            if (threshold >= 0)
+                Add_Property(p_node, Course_Clear_Threshold_Key(i), threshold);
+        }
+    }
     Add_Property(p_node, "goldpieces", m_jewels);
     Add_Property(p_node, "type", m_player_type);
     Add_Property(p_node, "type_temp_power", m_player_type_temp_power);

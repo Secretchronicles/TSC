@@ -355,8 +355,9 @@ void cLevel_Manager::Return_From_Level(bool win_music)
     Game_Action_Data_Start.add("music_fadeout", "1500");
     Game_Action_Data_Start.add("screen_fadeout", int_to_string(EFFECT_OUT_RANDOM));
     if (win_music) {
-        Game_Action_Data_Middle.add("play_music", "game/courseclear_A.ogg");
+        Game_Action_Data_Middle.add("play_music", m_course_clear.Music(gp_hud->Get_Points()));
     }
+    m_course_clear = {};
     // delay unload level
     Game_Action_Data_Middle.add("unload_levels", "1");
     Game_Action_Data_End.add("screen_fadein", int_to_string(EFFECT_IN_RANDOM));

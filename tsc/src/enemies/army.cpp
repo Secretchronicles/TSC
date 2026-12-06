@@ -665,15 +665,12 @@ namespace TSC {
 
         if (collision->m_direction == DIR_TOP && pLevel_Player->m_state != STA_FLY) {
             if (m_army_state == ARMY_WALK) {
-                gp_hud->Add_Points(25, m_pos_x, m_pos_y - 5.0f);
                 pAudio->Play_Sound("enemy/army/hit.ogg");
             }
             else if (m_army_state == ARMY_SHELL_STAND) {
-                gp_hud->Add_Points(10, m_pos_x, m_pos_y - 5.0f);
                 pAudio->Play_Sound("enemy/army/shell/hit.ogg");
             }
             else if (m_army_state == ARMY_SHELL_RUN) {
-                gp_hud->Add_Points(5, m_pos_x, m_pos_y - 5.0f);
                 pAudio->Play_Sound("enemy/army/shell/hit.ogg");
             }
 

@@ -267,6 +267,13 @@ void cSavegameLoader::handle_player()
     //This allows reverse compatibility with old save formats
     mp_save->m_lives                    = m_current_properties.retrieve<int>("lives");
     mp_save->m_points                   = m_current_properties.fetch<long>("points", 0);
+    if (m_current_properties.exists("course_clear_entry_points")) {
+        mp_save->m_course_clear.entry_points = m_current_properties.retrieve<long>("course_clear_entry_points");
+        for (std::size_t i = 0; i < course_clear_ranks.size(); ++i) {
+            const int threshold = m_current_properties.fetch<int>(Course_Clear_Threshold_Key(i), -1);
+            mp_save->m_course_clear.thresholds[i] = threshold < 0 ? -1 : threshold;
+        }
+    }
     mp_save->m_jewels                   = m_current_properties.retrieve<int>("goldpieces");
     mp_save->m_player_type              = m_current_properties.fetch<int>("type", ALEX_BIG);
     mp_save->m_player_type_temp_power   = m_current_properties.fetch<int>("type_temp_power", ALEX_SMALL);

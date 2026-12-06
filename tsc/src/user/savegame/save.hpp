@@ -20,6 +20,8 @@
 #include "save_level.hpp"
 #include "save_overworld.hpp"
 
+#include "../../level/course_clear.hpp"
+
 namespace TSC {
 
     /* *** *** *** *** *** cSave_Player_Return_Entry *** *** *** *** *** *** *** *** */
@@ -62,6 +64,7 @@ namespace TSC {
         unsigned int m_lives;
         // points
         long m_points;
+        Course_Clear_Run m_course_clear;
         // jewels
         unsigned int m_jewels;
         // player type

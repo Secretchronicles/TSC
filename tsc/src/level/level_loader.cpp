@@ -225,6 +225,10 @@ void cLevelLoader::Parse_Tag_Settings()
                                         string_to_float(m_current_properties["cam_limit_w"]),
                                         string_to_float(m_current_properties["cam_limit_h"]));
 
+    for (std::size_t i = 0; i < course_clear_ranks.size(); ++i) {
+        const int threshold = m_current_properties.fetch<int>(Course_Clear_Threshold_Key(i), -1);
+        mp_level->m_course_clear_thresholds[i] = threshold < 0 ? -1 : threshold;
+    }
     mp_level->m_unload_after_exit = static_cast<bool>(string_to_int(m_current_properties["unload_after_exit"]));
 }
 

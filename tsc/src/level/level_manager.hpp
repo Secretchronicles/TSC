@@ -22,6 +22,8 @@
 #include "../core/camera.hpp"
 #include "../level/level.hpp"
 
+#include "course_clear.hpp"
+
 namespace TSC {
 
 // default files for levels
@@ -78,6 +80,8 @@ namespace TSC {
         */
         void Goto_Sub_Level(std::string str_level, const std::string& str_entry, Camera_movement move_camera = CAMERA_MOVE_FLY, const std::string& path_identifier = "");
 
+
+        Course_Clear_Run m_course_clear;
 
         // level camera
         cCamera* m_camera;

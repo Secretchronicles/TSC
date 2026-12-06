@@ -264,6 +264,7 @@ int cSavegame::Load_Game(unsigned int save_slot)
     }
 
     gp_hud->Set_Points(savegame->m_points);
+    pLevel_Manager->m_course_clear = save_type == 1 ? savegame->m_course_clear : Course_Clear_Run{};
     gp_hud->Set_Jewels(savegame->m_jewels);
     gp_hud->Set_Lives(savegame->m_lives);
     gp_hud->Set_Item(static_cast<SpriteType>(savegame->m_itembox_item), false);
@@ -320,6 +321,7 @@ bool cSavegame::Save_Game(unsigned int save_slot, std::string description)
     if (pActive_Level->Is_Loaded()) {
         // General info relating to all loaded levels
         savegame->m_level_time = gp_hud->Get_Elapsed_Time();
+        savegame->m_course_clear = pLevel_Manager->m_course_clear;
 
         // Create save data for all loaded levels. Note that if a user entered
         // a sublevel, multiple levels can be loaded.

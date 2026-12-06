@@ -29,6 +29,7 @@
 #include "../video/color.hpp"
 #include <map>
 #include <optional>
+#include "course_clear.hpp"
 #include <variant>
 
 namespace TSC {
@@ -214,6 +215,7 @@ namespace TSC {
         // valid music to play
         bool m_valid_music;
         std::optional<float> m_boss_health;
+        Course_Clear_Thresholds m_course_clear_thresholds = no_course_clear_thresholds;
 
         struct Script_Drawing {
             std::variant<GL_rect, GL_line> shape;
