@@ -43,6 +43,7 @@ namespace TSC {
 
         // Activate
         virtual void Activate(void);
+        void Activate_For(double seconds);
 
         // update
         virtual void Update(void);

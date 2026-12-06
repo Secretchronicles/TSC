@@ -9,12 +9,12 @@ module Std
   # Display a message to the user the same way a TextBox
   # does, i.e. a black box with white text inside appears
   # and the user has to press the Return key in order to
-  # continue.
+  # continue. A duration in seconds can also close the message automatically.
   #
   # Usage example:
   #
   #     m = Message.new("Lorem ipsum dolor sit amet...")
-  #     m.activate
+  #     m.activate(3)
   #
   # You can reuse your message as often as you want. Also
   # note this is a subclass of the core TextBox class,
@@ -39,16 +39,16 @@ module Std
     ##
     # Method: Std::Message#activate
     #
-    #   activate()
+    #   activate([seconds])
     #
     # Show the message to the user. This method ensures
     # the text always appears above Alex.
-    def activate
+    def activate(seconds = 0)
       # Ensure we always appear above the player
       self.start_at(Player.x, Player.y - 50)
 
       # Actual activation
-      super
+      super(seconds)
 
       # Hide afterwards
       self.massive_type = :passive

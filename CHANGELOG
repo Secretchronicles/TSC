@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Allow scripted text boxes and messages to close after a set duration.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Shorten power-change animations and make Larry’s smoke burst immediate.
 		(by Lauri Ojansivu)
 

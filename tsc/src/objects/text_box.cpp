@@ -117,6 +117,11 @@ xmlpp::Element* cText_Box::Save_To_XML_Node(xmlpp::Element* p_element)
 
 void cText_Box::Activate(void)
 {
+    Activate_For(0.0);
+}
+
+void cText_Box::Activate_For(double seconds)
+{
     cBaseBox::Activate();
 
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
@@ -158,9 +163,10 @@ void cText_Box::Activate(void)
     // always hide horizontal scrollbar
     editbox->getHorzScrollbar()->hide();
 
-    bool display = 1;
+    bool display = true;
+    const sf::Clock display_clock;
 
-    while (display) {
+    while (display && (seconds <= 0.0 || display_clock.getElapsedTime().asSeconds() < seconds)) {
         while (std::optional<sf::Event> opt_event = pVideo->PollEvent()) {
             const sf::Event& input_event = *opt_event;
 
