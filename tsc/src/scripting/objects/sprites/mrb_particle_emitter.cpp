@@ -12,6 +12,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "../../../core/string_format.hpp"
 #include "../../../video/animation.hpp"
 #include "../../../level/level.hpp"
 #include "../../../core/sprite_manager.hpp"
@@ -414,19 +415,16 @@ static mrb_value Get_Const_Rotation_Z(mrb_state* p_state,  mrb_value self)
 static mrb_value Inspect(mrb_state* p_state,  mrb_value self)
 {
     cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
-    char buffer[256];
+    const auto text = string_format("#<%s pos=(%.2f|%.2f) ETTL=%.2fs>",
+                                    mrb_obj_classname(p_state, self),
+                                    p_emitter->m_pos_x,
+                                    p_emitter->m_pos_y,
+                                    p_emitter->m_emitter_time_to_live);
 
-    int num = sprintf(buffer,
-                      "#<%s pos=(%.2f|%.2f) ETTL=%.2fs>",
-                      mrb_obj_classname(p_state, self),
-                      p_emitter->m_pos_x,
-                      p_emitter->m_pos_y,
-                      p_emitter->m_emitter_time_to_live);
+    if (text.empty())
+        mrb_raise(p_state, MRB_RUNTIME_ERROR(p_state), "Couldn't format string");
 
-    if (num < 0)
-        mrb_raisef(p_state, MRB_RUNTIME_ERROR(p_state), "Couldn't format string, sprintf() returned %d", num);
-
-    return mrb_str_new(p_state, buffer, num);
+    return mrb_str_new(p_state, text.data(), text.size());
 }
 
 /**

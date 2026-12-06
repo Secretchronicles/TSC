@@ -17,6 +17,7 @@
 #include <mruby/error.h>
 #include "config.hpp"
 #include "../core/i18n.hpp"
+#include "../core/string_format.hpp"
 #include "../core/filesystem/resource_manager.hpp"
 #include "../level/level.hpp"
 #include "game_console.hpp"
@@ -30,17 +31,17 @@ static std::string timestamp()
     time_t now = time(NULL);
     struct tm* timeinfo = localtime(&now);
 
-    char buf[128];
-    sprintf(buf,
-            "%04d-%02d-%02d %02d:%02d:%02d",
-            timeinfo->tm_year + 1900,
-            timeinfo->tm_mon + 1,
-            timeinfo->tm_mday,
-            timeinfo->tm_hour,
-            timeinfo->tm_min,
-            timeinfo->tm_sec);
+    if (!timeinfo) {
+        return {};
+    }
 
-    return std::string(buf);
+    return string_format("%04d-%02d-%02d %02d:%02d:%02d",
+                         timeinfo->tm_year + 1900,
+                         timeinfo->tm_mon + 1,
+                         timeinfo->tm_mday,
+                         timeinfo->tm_hour,
+                         timeinfo->tm_min,
+                         timeinfo->tm_sec);
 }
 
 cGame_Console::cGame_Console()
@@ -129,9 +130,7 @@ void cGame_Console::Reset()
     print_preamble();
 
     if (pActive_Level && pActive_Level->m_mruby /* exclude menu level */) {
-        char buf[8];
-        sprintf(buf, "%02d", pActive_Level->m_mruby->Get_Console_Context()->lineno);
-        mp_lino_text->setText(std::string(buf) + ">>");
+        mp_lino_text->setText(string_format("%02d>>", pActive_Level->m_mruby->Get_Console_Context()->lineno));
     }
     else {
         mp_lino_text->setText("1>>");
@@ -160,40 +159,34 @@ void cGame_Console::Append_Text(std::string text)
 
 void cGame_Console::print_preamble()
 {
-    char text[10000];
     // TRANS: The text is copied from the end of the GPLv3. If there is an
     // TRANS: accepted translation of the GPLv3 available in your language,
     // TRANS: then you should use its wording rather than trying to translate
     // TRANS: it yourself.
-    sprintf(text, _("TSC Scripting Console\nCopyright © 2012-%d The TSC Contributors\n\n"
-    "This program comes with ABSOLUTELY NO WARRANTY; for details\n"
-    "see the file COPYING. This is free software, and you are\n"
-    "welcome to redistribute it under certain conditions; see the\n"
-    "aforementioned file for details.\n"), TSC_COMPILE_YEAR);
-
-    Append_Text(std::string(text));
+    Append_Text(string_format(_("TSC Scripting Console\nCopyright © 2012-%d The TSC Contributors\n\n"
+                              "This program comes with ABSOLUTELY NO WARRANTY; for details\n"
+                              "see the file COPYING. This is free software, and you are\n"
+                              "welcome to redistribute it under certain conditions; see the\n"
+                              "aforementioned file for details.\n"), TSC_COMPILE_YEAR));
     Append_Text(std::string("\n"));
 
 #ifdef TSC_VERSION_POSTFIX
     // TRANS: %s is the version postfix, e.g. "dev" or "beta3".
-    sprintf(text, _("You are running TSC version %d.%d.%d-%s.\n"),
-            TSC_VERSION_MAJOR,
-            TSC_VERSION_MINOR,
-            TSC_VERSION_PATCH,
-            TSC_VERSION_POSTFIX);
+    Append_Text(string_format(_("You are running TSC version %d.%d.%d-%s.\n"),
+                              TSC_VERSION_MAJOR,
+                              TSC_VERSION_MINOR,
+                              TSC_VERSION_PATCH,
+                              TSC_VERSION_POSTFIX));
 #else
-    sprintf(text, _("You are running TSC version %d.%d.%d.\n"),
-            TSC_VERSION_MAJOR,
-            TSC_VERSION_MINOR,
-            TSC_VERSION_PATCH);
+    Append_Text(string_format(_("You are running TSC version %d.%d.%d.\n"),
+                              TSC_VERSION_MAJOR,
+                              TSC_VERSION_MINOR,
+                              TSC_VERSION_PATCH));
 #endif
-
-    Append_Text(std::string(text));
 }
 
 bool cGame_Console::on_input_accepted(const CEGUI::EventArgs& evt)
 {
-    char buf[8];
     CEGUI::String cegui_code(mp_input_edit->getText());
     std::string code = std::string(cegui_code.c_str()) + "\n";
     mp_input_edit->setText("");
@@ -211,8 +204,7 @@ bool cGame_Console::on_input_accepted(const CEGUI::EventArgs& evt)
     const mrbc_context* p_console_ctx = pActive_Level->m_mruby->Get_Console_Context();
 
     // Echo user input back
-    sprintf(buf, "%02d", p_console_ctx->lineno);
-    Append_Text(std::string(buf) + ">> " + code);
+    Append_Text(string_format("%02d>> ", p_console_ctx->lineno) + code);
 
     // TODO: Given that the console should be the regular output in the future,
     // the following code should be merged into cMRuby_Interpreter::Run_Code().
@@ -238,8 +230,7 @@ bool cGame_Console::on_input_accepted(const CEGUI::EventArgs& evt)
         }
     }
 
-    sprintf(buf, "%02d", p_console_ctx->lineno);
-    mp_lino_text->setText(std::string(buf) + ">>");
+    mp_lino_text->setText(string_format("%02d>>", p_console_ctx->lineno));
 
     return true;
 }

@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Code: Format game and scripting text without fixed-size
+		sprintf buffers, preserving gettext placeholders.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Code: Rename the image settings collision key to
 		massivity and accept type from older graphics.
 		(by Lauri Ojansivu)

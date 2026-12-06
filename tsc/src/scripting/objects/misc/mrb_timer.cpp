@@ -12,7 +12,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include <cstdio>
+#include "../../../core/string_format.hpp"
 #include "../../../level/level.hpp"
 #include "mrb_timer.hpp"
 
@@ -476,20 +476,17 @@ static mrb_value Stop(mrb_state* p_state,  mrb_value self)
 static mrb_value Inspect(mrb_state* p_state,  mrb_value self)
 {
     cTimer* p_timer = Get_Data_Ptr<cTimer>(p_state, self);
-    char buffer[256];
+    const auto text = string_format("#<%s interval=%ums (%s, %s, %s)>",
+                                    mrb_obj_classname(p_state, self),
+                                    p_timer->Get_Interval(),
+                                    p_timer->Is_Periodic() ? "periodic" : "oneshot",
+                                    p_timer->Is_Paused() ? "paused" : "ticking",
+                                    p_timer->Is_Active() ? "running" : "stopped");
 
-    int num = sprintf(buffer,
-                      "#<%s interval=%dms (%s, %s, %s)>",
-                      mrb_obj_classname(p_state, self),
-                      p_timer->Get_Interval(),
-                      p_timer->Is_Periodic() ? "periodic" : "oneshot",
-                      p_timer->Is_Paused() ? "paused" : "ticking",
-                      p_timer->Is_Active() ? "running" : "stopped");
+    if (text.empty())
+        mrb_raise(p_state, MRB_RUNTIME_ERROR(p_state), "Couldn't format string");
 
-    if (num < 0)
-        mrb_raisef(p_state, MRB_RUNTIME_ERROR(p_state), "Couldn't format string, sprintf() returned %d", num);
-
-    return mrb_str_new(p_state, buffer, num);
+    return mrb_str_new(p_state, text.data(), text.size());
 }
 
 /**

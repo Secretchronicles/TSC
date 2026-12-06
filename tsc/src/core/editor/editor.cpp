@@ -1,3 +1,4 @@
+#include "../string_format.hpp"
 #include "../global_basic.hpp"
 #include "../game_core.hpp"
 #include "../../gui/generic.hpp"
@@ -1497,8 +1498,9 @@ void cEditor::replace_sprites(void)
         return;
     }
 
-    char i18nstr[256];
-    sprintf(i18nstr, PL_("Change selected sprite's image", "Change selected %d sprites' images", pMouseCursor->Get_Selected_Object_Size()), pMouseCursor->Get_Selected_Object_Size());
+    const auto selection_size = pMouseCursor->Get_Selected_Object_Size();
+    const auto i18nstr = string_format(PL_("Change selected sprite's image", "Change selected %d sprites' images", selection_size),
+                                      static_cast<int>(selection_size));
 
     std::string image_filename = Box_Text_Input(path_to_utf8(pMouseCursor->m_selected_objects[0]->m_obj->m_start_image->m_path), i18nstr, 0);
 

@@ -1,3 +1,4 @@
+#include "../core/string_format.hpp"
 #include "../core/global_basic.hpp"
 #include "../core/global_game.hpp"
 #include "../core/game_core.hpp"
@@ -138,9 +139,6 @@ void cHud::Hide()
 
 void cHud::Update()
 {
-    static char timestr[32];
-    static int seconds;
-
     // Update elapsed time
     if (Game_Mode == MODE_LEVEL) {
         // Do not add to elapsed time while in editor. m_last_time
@@ -156,10 +154,9 @@ void cHud::Update()
 
             m_elapsed_time += time_elapsed.count();
             m_last_time     = time_now;
-            seconds         = m_elapsed_time / 1000;
+            const int seconds = m_elapsed_time / 1000;
 
-            sprintf(timestr, _("Time %02d:%02d"), seconds / 60, seconds % 60);
-            mp_time_label->setText(timestr);
+            mp_time_label->setText(string_format(_("Time %02d:%02d"), seconds / 60, seconds % 60));
         }
     }
 
@@ -194,10 +191,7 @@ void cHud::Set_Points(long points)
 {
     m_points = points;
 
-    char str[32];
-    memset(str, '\0', 32);
-    sprintf(str, _("Points %08ld"), m_points);
-    mp_points_label->setText(str);
+    mp_points_label->setText(string_format(_("Points %08ld"), m_points));
 }
 
 void cHud::Add_Points(long points, float x /* = 0.0f */, float y /* = 0.0f */, std::string strtext /* = "" */, const Color& color /* = 255 */, bool allow_multiplier /* = false */)
@@ -247,10 +241,7 @@ void cHud::Set_Jewels(int jewels)
         evt.Fire(pActive_Level->m_mruby, pLevel_Player);
     }
 
-    char str[8];
-    memset(str, '\0', 8);
-    sprintf(str, "%02d", m_jewels);
-    mp_jewels_label->setText(str);
+    mp_jewels_label->setText(string_format("%02d", m_jewels));
 
     // Change text colour with more and more jewels collected
     // OLD Color color = Color(static_cast<uint8_t>(255), 255, 255 - (gold * 2));
@@ -278,10 +269,7 @@ void cHud::Set_Lives(int lives)
     if (m_lives > 99)
         m_lives = 99;
 
-    char str[32];
-    memset(str, '\0', 32);
-    sprintf(str, "[colour='FF00FF00']%02d x", m_lives);
-    mp_lives_label->setText(str);
+    mp_lives_label->setText(string_format("[colour='FF00FF00']%02d x", m_lives));
 }
 
 void cHud::Add_Lives(int lives)

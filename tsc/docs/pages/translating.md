@@ -306,19 +306,12 @@ printf(PL_("You found one item", "You found %d items", item_count), item_count);
 puts("\n");
 ~~~~~~~~~~~~~~~~~~
 
-For interpolating numbers into strings, you have to use format
-strings, most likely with `sprintf()`, because the order of words is
-likely to be different in languages other than English, so that you
-can’t predict where to put the number. Be careful to make the `sprintf()`
-buffer large enough, because the target language may use significantly
-more bytes for the same message as English (think especially non-latin
-based languages).
+Use format strings to insert numbers into translatable text. Translators
+can move the placeholders to suit their language. `TSC::string_format`
+returns a string sized for the complete translated result.
 
 ~~~~~~~~~~~~~~~~~~{.cpp}
-char buf[500];
-sprintf(buf, _("I greet %d people"), num_people);
-
-display(buf, num_people);
+auto text = TSC::string_format(_("I greet %d people"), num_people);
 ~~~~~~~~~~~~~~~~~~
 
 Be sure to leave `TRANS` comments in the code where the meaning of a

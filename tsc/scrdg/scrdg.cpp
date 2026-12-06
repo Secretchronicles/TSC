@@ -19,7 +19,7 @@
 #include <iostream>
 #include <sstream>
 #include <fstream>
-#include <cstdio>
+#include "../src/core/string_format.hpp"
 #include <pod.hpp>
 
 namespace fs = boost::filesystem;
@@ -330,18 +330,14 @@ void Generator::generate_classmod(const std::string& type, const std::string& na
     // of index entries for this file.
 
     // Insert into template
-    char* outbuf = new char[m_template.length() + title.length() + mainbody.length() + version.length() + 1];
-    sprintf(outbuf, m_template.c_str(), title.c_str(), mainbody.c_str(), version.c_str());
+    const auto html = TSC::string_format(m_template.c_str(), title.c_str(), mainbody.c_str(), version.c_str());
 
     // Construct output file name
     std::string filename = MakeDocFilename(name);
 
     // Write it out
     std::ofstream file((m_output_dir / filename).string());
-    file.write(outbuf, strlen(outbuf));
-    file.close();
-
-    delete[] outbuf;
+    file << html;
 }
 
 void Generator::generate_module(const ModuleDoc& mod)
@@ -381,14 +377,10 @@ void Generator::generate_indexfile()
     mainbody += "</ul>\n";
 
     // Insert into template
-    char* outbuf = new char[m_template.length() + title.length() + mainbody.length() + version.length() + 1];
-    sprintf(outbuf, m_template.c_str(), title.c_str(), mainbody.c_str(), version.c_str());
+    const auto html = TSC::string_format(m_template.c_str(), title.c_str(), mainbody.c_str(), version.c_str());
 
     std::ofstream file((m_output_dir / "index.html").string());
-    file.write(outbuf, strlen(outbuf));
-    file.close();
-
-    delete[] outbuf;
+    file << html;
 }
 
 // Return those methods in the arguments that belong to the class or module
