@@ -305,8 +305,10 @@ void cJoystick::Handle_Motion(const sf::Event& evt)
     // Right change
     if (m_right != wasRight) {
         if (m_right) {
-            sf::Event newevt(sf::Event::KeyPressed{pPreferences->m_key_right, sf::Keyboard::Scancode::Unknown, false, false, false, false});
-            pKeyboard->Key_Down(newevt);
+            if (Game_Mode != MODE_MENU || !pMenuCore->Navigate_Tab(1)) {
+                sf::Event newevt(sf::Event::KeyPressed{pPreferences->m_key_right, sf::Keyboard::Scancode::Unknown, false, false, false, false});
+                pKeyboard->Key_Down(newevt);
+            }
         }
         else {
             // A release must be a KeyReleased event: cKeyboard::Key_Up() reads it as one.
@@ -318,8 +320,10 @@ void cJoystick::Handle_Motion(const sf::Event& evt)
     // Left change
     if (m_left != wasLeft) {
         if (m_left) {
-            sf::Event newevt(sf::Event::KeyPressed{pPreferences->m_key_left, sf::Keyboard::Scancode::Unknown, false, false, false, false});
-            pKeyboard->Key_Down(newevt);
+            if (Game_Mode != MODE_MENU || !pMenuCore->Navigate_Tab(-1)) {
+                sf::Event newevt(sf::Event::KeyPressed{pPreferences->m_key_left, sf::Keyboard::Scancode::Unknown, false, false, false, false});
+                pKeyboard->Key_Down(newevt);
+            }
         }
         else {
             // A release must be a KeyReleased event: cKeyboard::Key_Up() reads it as one.

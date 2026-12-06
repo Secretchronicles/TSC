@@ -1,5 +1,12 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Switch Options tabs with Page Up and Page Down or
+		the controller, and confirm save and load slots with
+		the controller action button.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Feature: Edit text box translations by language and fall
 		back to the default text when a translation is missing.
 		(by Lauri Ojansivu)

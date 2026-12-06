@@ -286,6 +286,13 @@ bool cMenuCore::Key_Down(const sf::Event& evt)
     const sf::Event::KeyPressed* keyPressed = evt.getIf<sf::Event::KeyPressed>();
     assert(keyPressed); // Caller in Handle_Input_Global() ensures this is a KeyPressed event
 
+    if (keyPressed->code == sf::Keyboard::Key::PageUp && Navigate_Tab(-1)) {
+        return true;
+    }
+    if (keyPressed->code == sf::Keyboard::Key::PageDown && Navigate_Tab(1)) {
+        return true;
+    }
+
     // Down (todo: detect event for joystick better)
     if (keyPressed->code == sf::Keyboard::Key::Down || keyPressed->code == pPreferences->m_key_down) {
         if (m_handler->Get_Size() <= static_cast<unsigned int>(m_handler->m_active + 1)) {
@@ -336,6 +343,11 @@ bool cMenuCore::Key_Up(const sf::Event& evt)
 
     // key got processed
     return 1;
+}
+
+bool cMenuCore::Navigate_Tab(int direction)
+{
+    return m_menu_data && m_menu_data->Navigate_Tab(direction);
 }
 
 bool cMenuCore::Joy_Button_Down(unsigned int button)

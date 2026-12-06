@@ -93,6 +93,11 @@ void cMenu_Base::Item_Activated(int activated_item)
     m_action = 1;
 }
 
+bool cMenu_Base::Navigate_Tab(int direction)
+{
+    return false;
+}
+
 void cMenu_Base::Exit(void)
 {
     // virtual

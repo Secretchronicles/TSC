@@ -45,6 +45,7 @@ namespace TSC {
         virtual void Selected_Item_Changed(int new_active_item);
         // Callback called by pMenuCore when an item is clicked
         virtual void Item_Activated(int activated_item);
+        virtual bool Navigate_Tab(int direction);
         virtual void Update(void);
         virtual void Draw(void);
         void Draw_End(void);
@@ -210,6 +211,7 @@ namespace TSC {
 
         virtual void Init(void);
         virtual void Init_GUI(void);
+        bool Navigate_Tab(int direction) override;
         void Init_GUI_Game(void);
         void Init_GUI_Video(void);
         void Init_GUI_Audio(void);
@@ -355,6 +357,8 @@ namespace TSC {
         virtual void Init(void);
         virtual void Init_GUI(void);
         virtual void Exit(void);
+
+        void Item_Activated(int activated_item) override;
 
         // Set Savegame Description
         std::string Set_Save_Description(unsigned int save_slot);

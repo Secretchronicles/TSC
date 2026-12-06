@@ -238,18 +238,28 @@ bool cMenu_Savegames::TabControl_Keydown(const CEGUI::EventArgs& event)
 {
     const CEGUI::KeyEventArgs& ke = static_cast<const CEGUI::KeyEventArgs&>(event);
 
-    // Button_Save_Clicked() and Button_Load_Clicked() do not use their argument anyway,
-    // so simply call them with a nonsense argument.
     if (ke.scancode == CEGUI::Key::Return || ke.scancode == CEGUI::Key::NumpadEnter) {
-        if (m_type_save)
-            Button_Save_Clicked(event);
-        else
-            Button_Load_Clicked(event);
-
+        Item_Activated(0);
         return true;
     }
 
     return false;
+}
+
+void cMenu_Savegames::Item_Activated(int activated_item)
+{
+    CEGUI::Window* button = m_gui_window->getChild("savegame_tabcontrol/tab_savegame/ok_button");
+    if (button->isEffectiveDisabled()) {
+        return;
+    }
+
+    const CEGUI::WindowEventArgs event(button);
+    if (m_type_save) {
+        Button_Save_Clicked(event);
+    }
+    else {
+        Button_Load_Clicked(event);
+    }
 }
 
 std::string cMenu_Savegames::Set_Save_Description(unsigned int save_slot)

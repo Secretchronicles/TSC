@@ -108,6 +108,14 @@ void cMenu_Options::Init_GUI(void)
     Init_GUI_Editor();
 }
 
+bool cMenu_Options::Navigate_Tab(int direction)
+{
+    const int count = static_cast<int>(m_tabcontrol->getTabCount());
+    const int current = static_cast<int>(m_tabcontrol->getSelectedTabIndex());
+    m_tabcontrol->setSelectedTabAtIndex((current + direction + count) % count);
+    return true;
+}
+
 void cMenu_Options::Init_GUI_Game(void)
 {
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();

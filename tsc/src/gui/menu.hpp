@@ -118,6 +118,7 @@ namespace TSC {
         /* handle joystick button down event
          * returns true if processed
         */
+        bool Navigate_Tab(int direction);
         bool Joy_Button_Down(unsigned int button);
         /* handle joystick button up event
          * returns true if processed
