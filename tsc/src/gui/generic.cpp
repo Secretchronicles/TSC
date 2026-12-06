@@ -214,7 +214,7 @@ int cDialogBox_Question::Enter(std::string text, bool with_cancel /* = 0 */)
     // align text
     CEGUI::Font* font = &CEGUI::FontManager::getSingleton().get("DejaVuSans");
     // fixme : Can't handle multiple lines of text
-    float text_width = font->getTextExtent(text) * global_downscalex;
+    float text_width = pVideo->Window_To_Game_Width(font->getTextExtent(text));
 
     if (text_width > 250) {
         box_window->setWidth(CEGUI::UDim(0, (text_width + 15) * global_upscalex));
@@ -360,7 +360,7 @@ void Draw_Static_Text(const std::string& text, const Color* color_text /* = &whi
 
     // align text
     CEGUI::Font* font = &CEGUI::FontManager::getSingleton().get("DejaVuSans");
-    float text_width = font->getTextExtent(gui_text) * global_downscalex;
+    float text_width = pVideo->Window_To_Game_Width(font->getTextExtent(gui_text));
 
     text_default->setWidth(CEGUI::UDim(0, (text_width + 15) * global_upscalex));
     text_default->setXPosition(CEGUI::UDim(0, (game_res_w * 0.5f - text_width * 0.5f) * global_upscalex));

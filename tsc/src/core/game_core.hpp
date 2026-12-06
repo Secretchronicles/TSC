@@ -53,9 +53,6 @@ namespace TSC {
 // global up scale ( f.e. default image scale )
     extern float global_upscalex;
     extern float global_upscaley;
-// global down scale ( f.e. mouse/CEGUI scale )
-    extern float global_downscalex;
-    extern float global_downscaley;
 
 // The global editor enabled variables prevent including additional editor header files
 // if editor is enabled for the current game mode

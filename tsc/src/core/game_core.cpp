@@ -63,8 +63,6 @@ bool game_debug_performance = 0;
 
 float global_upscalex = 1.0f;
 float global_upscaley = 1.0f;
-float global_downscalex = 1.0f;
-float global_downscaley = 1.0f;
 
 // FIXME: Duplicates the information in pLevel_Editor->m_enabled (set in cLevel::Enter())
 bool editor_enabled = 0;

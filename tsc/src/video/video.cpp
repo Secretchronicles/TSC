@@ -468,14 +468,24 @@ void cVideo::Init_Texture_Detail(void)
     }
 }
 
-void cVideo::Init_Resolution_Scale(void) const
+void cVideo::Init_Resolution_Scale(void)
 {
     // up scale
     global_upscalex = static_cast<float>(pPreferences->m_video_screen_w) / static_cast<float>(game_res_w);
     global_upscaley = static_cast<float>(pPreferences->m_video_screen_h) / static_cast<float>(game_res_h);
     // down scale
-    global_downscalex = static_cast<float>(game_res_w) / static_cast<float>(pPreferences->m_video_screen_w);
-    global_downscaley = static_cast<float>(game_res_h) / static_cast<float>(pPreferences->m_video_screen_h);
+    m_window_to_game_scale.x = static_cast<float>(game_res_w) / static_cast<float>(pPreferences->m_video_screen_w);
+    m_window_to_game_scale.y = static_cast<float>(game_res_h) / static_cast<float>(pPreferences->m_video_screen_h);
+}
+
+sf::Vector2f cVideo::Window_To_Game(sf::Vector2f position) const
+{
+    return {Window_To_Game_Width(position.x), position.y * m_window_to_game_scale.y};
+}
+
+float cVideo::Window_To_Game_Width(float width) const
+{
+    return width * m_window_to_game_scale.x;
 }
 
 /**

@@ -95,6 +95,10 @@ namespace TSC {
         // Finish thread rendering
         void Render_Finish(void);
 
+        // Convert window pixels to the game's virtual resolution.
+        sf::Vector2f Window_To_Game(sf::Vector2f position) const;
+        float Window_To_Game_Width(float width) const;
+
         // Toggle fullscreen video mode ( new mode is set to preferences )
         void Toggle_Fullscreen(void);
 
@@ -253,10 +257,13 @@ namespace TSC {
         // Initialize Texture detail settings
         void Init_Texture_Detail(void);
         // initialize the up/down scaling value for the current resolution ( image/mouse scale )
-        void Init_Resolution_Scale(void) const;
+        void Init_Resolution_Scale(void);
 
         // if set video is initialized successfully
         bool m_initialised;
+
+    private:
+        sf::Vector2f m_window_to_game_scale{1.0f, 1.0f};
     };
 
     /* Draw an Screen Fadeout Effect
