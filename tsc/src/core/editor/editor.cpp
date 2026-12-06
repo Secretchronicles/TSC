@@ -190,6 +190,8 @@ void cEditor::Disable(void)
 
     Hide_Config_Panel();
     gp_hud->Show();
+    m_status_message_until = {};
+    mp_status_bar->setTextParsingEnabled(true);
     mp_editor_root->hide();
     m_enabled = false;
     editor_enabled = false;
@@ -1536,8 +1538,23 @@ void cEditor::replace_sprites(void)
     }
 }
 
+void cEditor::Show_Status_Message(const std::string& message)
+{
+    mp_status_bar->setTextParsingEnabled(false);
+    mp_status_bar->setText(reinterpret_cast<const CEGUI::utf8*>(message.c_str()));
+    m_status_message_until = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+}
+
 void cEditor::update_status_bar()
 {
+    if (std::chrono::steady_clock::now() < m_status_message_until)
+        return;
+
+    if (m_status_message_until != std::chrono::steady_clock::time_point{}) {
+        m_status_message_until = {};
+        mp_status_bar->setTextParsingEnabled(true);
+    }
+
     char status_text[512] = {'\0'};
     char mousepos[32] = {'\0'};
     char startpos[32] = {'\0'};

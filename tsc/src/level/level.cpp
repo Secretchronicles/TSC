@@ -379,7 +379,12 @@ fs::path cLevel::Save_To_File(fs::path filename /* = fs::path() */)
 // is the only variant?
 void cLevel::Save(void)
 {
-    pAudio->Play_Sound("editor/save.ogg");
+    const auto show_result = [](const std::string& text) {
+        if (pLevel_Editor && pLevel_Editor->m_enabled)
+            pLevel_Editor->Show_Status_Message(text);
+        else
+            gp_hud->Set_Text(text);
+    };
 
     // use user level dir
     if (path_to_utf8(m_level_filename).find(path_to_utf8(pResource_Manager->Get_User_Level_Directory())) == std::string::npos) {
@@ -399,7 +404,7 @@ void cLevel::Save(void)
     catch (xmlpp::exception& e) {
         cerr << "Error: Couldn't save level file: " << e.what() << endl;
         cerr << "Is the file read-only?" << endl;
-        gp_hud->Set_Text(_("Couldn't save level ") + path_to_utf8(m_level_filename));
+        show_result(_("Couldn't save level ") + path_to_utf8(m_level_filename));
 
         // Abort
         return;
@@ -414,8 +419,8 @@ void cLevel::Save(void)
         m_level_filename.replace_extension(".tsclvl");
     }
 
-    // Display nice completion message
-    gp_hud->Set_Text(_("Level ") + path_to_utf8(Trim_Filename(m_level_filename, false, false)) + _(" saved"));
+    pAudio->Play_Sound("editor/save.ogg");
+    show_result(_("Level ") + path_to_utf8(Trim_Filename(m_level_filename, false, false)) + _(" saved"));
 }
 
 void cLevel::Delete(void)

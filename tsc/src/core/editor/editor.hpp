@@ -17,6 +17,8 @@
 #ifndef TSC_EDITOR_HPP
 #define TSC_EDITOR_HPP
 
+#include <chrono>
+
 namespace TSC {
     class cEditor_Menu_Entry {
     public:
@@ -88,6 +90,7 @@ namespace TSC {
         // This method has to return an identifier for display in
         // the status bar about what is being edited at this moment.
         virtual std::string Status_Bar_Ident() const = 0;
+        void Show_Status_Message(const std::string& message);
 
         virtual void Update(void);
         virtual void Draw(void);
@@ -135,6 +138,7 @@ namespace TSC {
         CEGUI::RadioButton* mp_selector_radio_secretarea;
         CEGUI::Window* mp_object_config_pane;
         CEGUI::Window* mp_status_bar;
+        std::chrono::steady_clock::time_point m_status_message_until{};
         float m_visibility_timer;
         CEGUI::UDim m_tabpane_target_x_position;
         CEGUI::UDim m_object_config_pane_target_x_position;
