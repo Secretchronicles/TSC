@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<GUILayout version="4">
+  <Window type="TSCLook256/FrameWindow" name="campaign_editor">
+    <Property name="Area" value="{{0.19,0},{0.20,0},{0.81,0},{0.82,0}}"/>
+    <Property name="CloseButtonEnabled" value="False"/>
+    <Property name="SizingEnabled" value="False"/>
+    <Property name="AlwaysOnTop" value="True"/>
+    <Window type="TSCLook256/StaticText" name="name_label">
+      <Property name="Area" value="{{0.04,0},{0.08,0},{0.29,0},{0.16,0}}"/>
+      <Property name="FrameEnabled" value="False"/>
+      <Property name="BackgroundEnabled" value="False"/>
+    </Window>
+    <Window type="TSCLook256/Editbox" name="campaign_name">
+      <Property name="Area" value="{{0.30,0},{0.08,0},{0.95,0},{0.16,0}}"/>
+      <Property name="MaxTextLength" value="120"/>
+    </Window>
+    <Window type="TSCLook256/StaticText" name="type_label">
+      <Property name="Area" value="{{0.04,0},{0.18,0},{0.29,0},{0.26,0}}"/>
+      <Property name="FrameEnabled" value="False"/>
+      <Property name="BackgroundEnabled" value="False"/>
+    </Window>
+    <Window type="TSCLook256/Combobox" name="target_type">
+      <Property name="ReadOnly" value="True"/>
+      <Property name="AlwaysOnTop" value="True"/>
+      <Property name="Area" value="{{0.30,0},{0.18,0},{0.95,0},{0.46,0}}"/>
+    </Window>
+    <Window type="TSCLook256/StaticText" name="target_label">
+      <Property name="Area" value="{{0.04,0},{0.29,0},{0.29,0},{0.37,0}}"/>
+      <Property name="FrameEnabled" value="False"/>
+      <Property name="BackgroundEnabled" value="False"/>
+    </Window>
+    <Window type="TSCLook256/Combobox" name="target">
+      <Property name="ReadOnly" value="True"/>
+      <Property name="AlwaysOnTop" value="True"/>
+      <Property name="Area" value="{{0.30,0},{0.29,0},{0.95,0},{0.62,0}}"/>
+    </Window>
+    <Window type="TSCLook256/StaticText" name="description_label">
+      <Property name="Area" value="{{0.04,0},{0.41,0},{0.29,0},{0.49,0}}"/>
+      <Property name="FrameEnabled" value="False"/>
+      <Property name="BackgroundEnabled" value="False"/>
+    </Window>
+    <Window type="TSCLook256/MultiLineEditbox" name="description">
+      <Property name="Area" value="{{0.30,0},{0.41,0},{0.95,0},{0.72,0}}"/>
+    </Window>
+    <Window type="TSCLook256/StaticText" name="status">
+      <Property name="Area" value="{{0.04,0},{0.73,0},{0.95,0},{0.84,0}}"/>
+      <Property name="HorzFormatting" value="WordWrapLeftAligned"/>
+      <Property name="FrameEnabled" value="False"/>
+      <Property name="BackgroundEnabled" value="False"/>
+    </Window>
+    <Window type="TSCLook256/Button" name="cancel">
+      <Property name="Area" value="{{0.55,0},{0.87,0},{0.73,0},{0.96,0}}"/>
+    </Window>
+    <Window type="TSCLook256/Button" name="save">
+      <Property name="Area" value="{{0.77,0},{0.87,0},{0.95,0},{0.96,0}}"/>
+    </Window>
+  </Window>
+</GUILayout>

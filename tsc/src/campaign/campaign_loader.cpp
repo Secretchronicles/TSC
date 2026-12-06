@@ -76,8 +76,13 @@ void cCampaignLoader::on_start_element(const Glib::ustring& name, const xmlpp::S
 
             if (attr.name == "name")
                 key = attr.value;
-            else if (attr.name == "value")
+            else if (attr.name == "value") {
                 value = attr.value;
+                // With entity substitution disabled, libxml2's SAX API
+                // delivers literal ampersands in attributes as &#38;.
+                for (std::size_t pos = 0; (pos = value.find("&#38;", pos)) != std::string::npos; ++pos)
+                    value.replace(pos, 5, "&");
+            }
         }
 
         m_current_properties[key] = value;

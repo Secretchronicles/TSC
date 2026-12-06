@@ -42,6 +42,12 @@
           <Property name="Area" value="{{0.015,0},{0,0},{0.497184,0},{0.1,0}}"/>
           <Property name="BackgroundEnabled" value="False"/>
         </Window>
+        <Window type="TSCLook256/Button" name="button_campaign_new">
+          <Property name="Area" value="{{0.02,0},{0.92,0},{0.17,0},{0.99,0}}"/>
+        </Window>
+        <Window type="TSCLook256/Button" name="button_campaign_edit">
+          <Property name="Area" value="{{0.20,0},{0.92,0},{0.35,0},{0.99,0}}"/>
+        </Window>
       </Window>
       <Window type="DefaultWindow" name="tab_world">
         <Property name="Text" value="World"/>

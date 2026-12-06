@@ -39,6 +39,8 @@ namespace TSC {
         // Save. Raises xmlpp::exception on error.
         void Save_To_File(const boost::filesystem::path& filename);
 
+        boost::filesystem::path m_filename;
+
         // name
         std::string m_name;
         // target
@@ -67,6 +69,9 @@ namespace TSC {
         void Load(void);
         // load a campaign
         cCampaign* Load_Campaign(const boost::filesystem::path& filename);
+
+        cCampaign* Save_User_Campaign(cCampaign draft, cCampaign* original,
+            const boost::filesystem::path& directory);
 
         // Get campaign from name
         cCampaign* Get_from_Name(const std::string& name);

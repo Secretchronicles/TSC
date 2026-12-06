@@ -22,6 +22,8 @@
 #include "../../overworld/overworld.hpp"
 #include "../../overworld/world_editor.hpp"
 #include "../../campaign/campaign_manager.hpp"
+#include "../../scene/scene.hpp"
+#include <set>
 #include "../../user/preferences.hpp"
 #include "../../core/framerate.hpp"
 #include "../../level/level.hpp"
@@ -89,6 +91,19 @@ void cMenu_Start::Init_GUI(void)
     listbox_campaigns->subscribeEvent(CEGUI::Window::EventCharacterKey, CEGUI::Event::Subscriber(&Listbox_Character_Key));
     listbox_campaigns->subscribeEvent(CEGUI::Listbox::EventSelectionChanged, CEGUI::Event::Subscriber(&cMenu_Start::Campaign_Select, this));
     listbox_campaigns->subscribeEvent(CEGUI::Listbox::EventMouseDoubleClick, CEGUI::Event::Subscriber(&cMenu_Start::Campaign_Select_final_list, this));
+
+    auto* campaign_tab = tabcontrol->getChild("tab_campaign");
+    auto* new_campaign = campaign_tab->getChild("button_campaign_new");
+    new_campaign->setText(UTF8_("New"));
+    new_campaign->subscribeEvent(CEGUI::PushButton::EventClicked,
+        [this](const CEGUI::EventArgs&) { return Open_Campaign_Editor(nullptr); });
+    auto* edit_campaign = campaign_tab->getChild("button_campaign_edit");
+    edit_campaign->setText(UTF8_("Edit"));
+    edit_campaign->subscribeEvent(CEGUI::PushButton::EventClicked,
+        [this, listbox_campaigns](const CEGUI::EventArgs&) {
+            const auto* item = listbox_campaigns->getFirstSelectedItem();
+            return item && Open_Campaign_Editor(static_cast<cCampaign*>(item->getUserData()));
+        });
 
     // ### World ###
     CEGUI::Listbox* listbox_worlds = static_cast<CEGUI::Listbox*>(p_root->getChild("menu_overworld/tabcontrol_main/tab_world/listbox_worlds"));
@@ -167,6 +182,10 @@ void cMenu_Start::Init_GUI(void)
 
 void cMenu_Start::Exit(void)
 {
+    if (m_campaign_editor) {
+        Close_Campaign_Editor();
+        return;
+    }
     Game_Action = GA_ENTER_MENU;
     Game_Action_Data_Middle.add("load_menu", int_to_string(MENU_MAIN));
     if (m_exit_to_gamemode != MODE_NOTHING) {
@@ -268,6 +287,8 @@ bool cMenu_Start::Highlight_Level(std::string lvl_name)
 
 void cMenu_Start::Load_Selected(void)
 {
+    if (m_campaign_editor)
+        return;
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
 
     // Get Tab Control
@@ -411,9 +432,10 @@ void cMenu_Start::Update_Lists(void)
 
     // campaign names
     for (vector<cCampaign*>::const_iterator itr = pCampaign_Manager->objects.begin(); itr != pCampaign_Manager->objects.end(); ++itr) {
-        const cCampaign* campaign = (*itr);
+        cCampaign* campaign = (*itr);
 
         CEGUI::ListboxTextItem* item = new CEGUI::ListboxTextItem(reinterpret_cast<const CEGUI::utf8*>(campaign->m_name.c_str()));
+        item->setUserData(campaign);
         // is in game dir
         if (campaign->m_user == 0) {
             item->setTextColours(CEGUI::Colour(1, 0.8f, 0.6f));
@@ -512,6 +534,8 @@ bool cMenu_Start::TabControl_Selection_Changed(const CEGUI::EventArgs& e)
 
 bool cMenu_Start::Navigate_Tab(int direction)
 {
+    if (m_campaign_editor)
+        return true;
     auto* tabs = static_cast<CEGUI::TabControl*>(m_gui_window->getChild("tabcontrol_main"));
     const int next = static_cast<int>(tabs->getSelectedTabIndex()) + direction;
     if (next >= 0 && static_cast<size_t>(next) < tabs->getTabCount()) {
@@ -522,6 +546,8 @@ bool cMenu_Start::Navigate_Tab(int direction)
 
 bool cMenu_Start::Navigate_List(int direction)
 {
+    if (m_campaign_editor)
+        return true;
     auto* tabs = static_cast<CEGUI::TabControl*>(m_gui_window->getChild("tabcontrol_main"));
     const auto index = tabs->getSelectedTabIndex();
     const char* names[] = {"listbox_campaigns", "listbox_worlds", "listbox_levels"};
@@ -567,6 +593,154 @@ bool cMenu_Start::TabControl_Keydown(const CEGUI::EventArgs& e)
     return false;
 }
 
+bool cMenu_Start::Open_Campaign_Editor(cCampaign* campaign)
+{
+    if (m_campaign_editor)
+        return false;
+
+    m_edited_campaign = campaign;
+    auto& windows = CEGUI::WindowManager::getSingleton();
+    m_campaign_editor = windows.loadLayoutFromFile("menu/campaign_editor.layout");
+    m_gui_window->addChild(m_campaign_editor);
+    m_campaign_editor->setText(campaign ? UTF8_("Edit Campaign") : UTF8_("New Campaign"));
+    m_campaign_editor->getChild("name_label")->setText(UTF8_("Name"));
+    m_campaign_editor->getChild("type_label")->setText(UTF8_("Start Type"));
+    m_campaign_editor->getChild("target_label")->setText(UTF8_("Starting Point"));
+    m_campaign_editor->getChild("description_label")->setText(UTF8_("Description"));
+
+    auto* types = static_cast<CEGUI::Combobox*>(m_campaign_editor->getChild("target_type"));
+    types->addItem(new CEGUI::ListboxTextItem(UTF8_("Level"), CMP_TARGET_LEVEL));
+    types->addItem(new CEGUI::ListboxTextItem(UTF8_("Overworld"), CMP_TARGET_WORLD));
+    types->addItem(new CEGUI::ListboxTextItem(UTF8_("Scene"), CMP_TARGET_SCENE));
+    const auto type = campaign ? campaign->m_target_type : CMP_TARGET_WORLD;
+    auto* selected = types->getListboxItemFromIndex(type);
+    types->setItemSelectState(selected, true);
+    types->setText(selected->getText());
+    Set_Campaign_Targets(type, campaign ? campaign->m_target : "");
+    types->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted,
+        [this, types](const CEGUI::EventArgs&) {
+            if (const auto* item = types->getSelectedItem())
+                Set_Campaign_Targets(item->getID());
+            return true;
+        });
+
+    if (campaign) {
+        m_campaign_editor->getChild("campaign_name")->setText(campaign->m_name);
+        m_campaign_editor->getChild("description")->setText(campaign->m_description);
+    }
+    auto* save = m_campaign_editor->getChild("save");
+    save->setText(UTF8_("Save"));
+    save->subscribeEvent(CEGUI::PushButton::EventClicked,
+        [this](const CEGUI::EventArgs&) { return Save_Campaign_Editor(); });
+    auto* cancel = m_campaign_editor->getChild("cancel");
+    cancel->setText(UTF8_("Cancel"));
+    cancel->subscribeEvent(CEGUI::PushButton::EventClicked,
+        [this](const CEGUI::EventArgs&) {
+            Close_Campaign_Editor();
+            return true;
+        });
+
+    m_campaign_editor->setModalState(true);
+    m_campaign_editor->getChild("campaign_name")->activate();
+    return true;
+}
+
+void cMenu_Start::Set_Campaign_Targets(unsigned int type, const std::string& selected)
+{
+    std::set<std::string> names;
+    if (type == CMP_TARGET_WORLD) {
+        for (const auto* world : pOverworld_Manager->objects)
+            names.insert(world->m_description->m_name);
+    }
+    else if (type == CMP_TARGET_LEVEL) {
+        auto* levels = static_cast<CEGUI::Listbox*>(
+            m_gui_window->getChild("tabcontrol_main/tab_level/listbox_levels"));
+        for (std::size_t i = 0; i < levels->getItemCount(); ++i)
+            names.insert(path_to_utf8(static_cast<LevelListItem*>(levels->getListboxItemFromIndex(i))->path.stem()));
+    }
+    else {
+        const auto scenes = cScene::Get_Scene_Names();
+        names.insert(scenes.begin(), scenes.end());
+    }
+
+    auto* targets = static_cast<CEGUI::Combobox*>(m_campaign_editor->getChild("target"));
+    targets->resetList();
+    targets->setText("");
+    for (const auto& name : names) {
+        auto* item = new CEGUI::ListboxTextItem(name);
+        targets->addItem(item);
+        if (name == selected) {
+            targets->setItemSelectState(item, true);
+            targets->setText(item->getText());
+        }
+    }
+}
+
+bool cMenu_Start::Save_Campaign_Editor()
+{
+    auto* form = m_campaign_editor;
+    auto* status = form->getChild("status");
+    auto* types = static_cast<CEGUI::Combobox*>(form->getChild("target_type"));
+    auto* targets = static_cast<CEGUI::Combobox*>(form->getChild("target"));
+    if (!types->getSelectedItem() || !targets->getSelectedItem()) {
+        status->setText(UTF8_("Choose a starting point."));
+        return true;
+    }
+
+    cCampaign draft;
+    draft.m_name = form->getChild("campaign_name")->getText().c_str();
+    string_trim(draft.m_name, ' ');
+    if (draft.m_name.empty()) {
+        status->setText(UTF8_("Enter a campaign name."));
+        return true;
+    }
+
+    draft.m_description = form->getChild("description")->getText().c_str();
+    // CEGUI appends one newline to the text in a multiline edit box.
+    if (!draft.m_description.empty() && draft.m_description.back() == '\n')
+        draft.m_description.pop_back();
+    draft.m_target_type = static_cast<CampaignTargetType>(types->getSelectedItem()->getID());
+    draft.m_target = targets->getSelectedItem()->getText().c_str();
+
+    cCampaign* saved;
+    try {
+        saved = pCampaign_Manager->Save_User_Campaign(std::move(draft), m_edited_campaign,
+            pResource_Manager->Get_User_Campaign_Directory());
+    }
+    catch (const std::invalid_argument&) {
+        status->setText(UTF8_("A campaign with this name already exists."));
+        return true;
+    }
+    catch (const std::exception& error) {
+        cerr << "Could not save campaign: " << error.what() << endl;
+        status->setText(UTF8_("Could not save the campaign."));
+        return true;
+    }
+
+    Close_Campaign_Editor();
+    Update_Lists();
+    auto* list = static_cast<CEGUI::Listbox*>(m_gui_window->getChild("tabcontrol_main/tab_campaign/listbox_campaigns"));
+    for (std::size_t i = 0; i < list->getItemCount(); ++i) {
+        auto* item = list->getListboxItemFromIndex(i);
+        if (item->getUserData() == saved) {
+            list->setItemSelectState(item, true);
+            list->ensureItemIsVisible(item);
+            break;
+        }
+    }
+    return true;
+}
+
+void cMenu_Start::Close_Campaign_Editor()
+{
+    auto* form = m_campaign_editor;
+    m_campaign_editor = nullptr;
+    m_edited_campaign = nullptr;
+    form->setModalState(false);
+    CEGUI::WindowManager::getSingleton().destroyWindow(form);
+    m_gui_window->getChild("tabcontrol_main/tab_campaign/listbox_campaigns")->activate();
+}
+
 bool cMenu_Start::Campaign_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
@@ -574,12 +748,12 @@ bool cMenu_Start::Campaign_Select(const CEGUI::EventArgs& event)
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
 
     // description
-    CEGUI::Editbox* editbox_campaign_description = static_cast<CEGUI::Editbox*>(p_root->getChild("menu_overworld/tabcontrol_main/tab_campaign/editbox_campaign_description"));
+    auto* editbox_campaign_description = p_root->getChild("menu_overworld/tabcontrol_main/tab_campaign/editbox_campaign_description");
 
     // set description
     if (item) {
-        // todo : should be from the filename not name (more unique)
-        editbox_campaign_description->setText(reinterpret_cast<const CEGUI::utf8*>(pCampaign_Manager->Get_from_Name(item->getText().c_str())->m_description.c_str()));
+        const auto* campaign = static_cast<const cCampaign*>(item->getUserData());
+        editbox_campaign_description->setText(reinterpret_cast<const CEGUI::utf8*>(campaign->m_description.c_str()));
     }
     // clear
     else {

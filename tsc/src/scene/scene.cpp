@@ -272,14 +272,32 @@ std::string cScene::Get_Name()
     return m_name;
 }
 
-// Note: This function contains the canonical mapping of
-// scene name -> subclass of cScene.
+namespace {
+struct Named_Scene {
+    const char* name;
+    cScene* (*create)();
+};
+
+const Named_Scene scenes[] = {
+    {"01_prologue", []() -> cScene* { return new cPrologueScene(); }}
+};
+}
+
 cScene* cScene::Load_Scene(std::string name)
 {
-    if (name == "01_prologue")
-        return new cPrologueScene();
-    else
-        return nullptr;
+    for (const auto& scene : scenes) {
+        if (scene.name == name)
+            return scene.create();
+    }
+    return nullptr;
+}
+
+std::vector<std::string> cScene::Get_Scene_Names()
+{
+    std::vector<std::string> names;
+    for (const auto& scene : scenes)
+        names.emplace_back(scene.name);
+    return names;
 }
 
 // Currently running scene, NULL if no scene is active

@@ -16,6 +16,7 @@
 
 #include "campaign_manager.hpp"
 #include "campaign_loader.hpp"
+#include <memory>
 #include "../gui/hud.hpp"
 #include "../core/game_core.hpp"
 #include "../core/filesystem/filesystem.hpp"
@@ -32,6 +33,7 @@ namespace TSC {
 cCampaign::cCampaign(void)
 {
     m_target_type = CMP_TARGET_WORLD;
+    m_last_saved = 0;
     m_user = 0;
 }
 
@@ -54,7 +56,8 @@ void cCampaign::Save_To_File(const fs::path& filename)
 #endif
     Add_Property(p_node, "name", m_name);
     Add_Property(p_node, "description", m_description);
-    Add_Property(p_node, "save_time", static_cast<uint64_t>(time(NULL)));
+    const time_t saved_at = time(nullptr);
+    Add_Property(p_node, "save_time", static_cast<uint64_t>(saved_at));
     // </information>
 
     // <target>
@@ -67,13 +70,13 @@ void cCampaign::Save_To_File(const fs::path& filename)
 
     switch (m_target_type) {
     case CMP_TARGET_LEVEL:
-        Add_Property(p_node, "type", "level");
+        Add_Property(p_node, "type", std::string("level"));
         break;
     case CMP_TARGET_WORLD:
-        Add_Property(p_node, "type", "world");
+        Add_Property(p_node, "type", std::string("world"));
         break;
     case CMP_TARGET_SCENE:
-        Add_Property(p_node, "type", "scene");
+        Add_Property(p_node, "type", std::string("scene"));
         break;
     default:
         throw(std::runtime_error("Invalid target type"));
@@ -81,6 +84,7 @@ void cCampaign::Save_To_File(const fs::path& filename)
     // </target>
 
     doc.write_to_file_formatted(Glib::filename_from_utf8(path_to_utf8(filename)));
+    m_last_saved = saved_at;
     TSC_DEBUG_LOG("Wrote campaign file '" << path_to_utf8(filename) << "'.\n");
 }
 
@@ -154,7 +158,49 @@ cCampaign* cCampaign_Manager::Load_Campaign(const fs::path& filename)
     parser.parse_file(filename);
 
     TSC_DEBUG_LOG("Loaded campaign file: " << path_to_utf8(filename) << "\n");
-    return parser.Get_Campaign();
+    auto* campaign = parser.Get_Campaign();
+    campaign->m_filename = filename;
+    return campaign;
+}
+
+cCampaign* cCampaign_Manager::Save_User_Campaign(cCampaign draft, cCampaign* original,
+    const fs::path& directory)
+{
+    string_trim(draft.m_name, ' ');
+    string_trim(draft.m_target, ' ');
+    if (draft.m_name.empty() || draft.m_target.empty())
+        throw std::invalid_argument("Campaign name and starting point are required.");
+    for (const auto* existing : objects) {
+        if (existing != original && existing->m_name == draft.m_name)
+            throw std::invalid_argument("A campaign with this name already exists.");
+    }
+
+    fs::create_directories(directory);
+    if (original && !original->m_filename.empty())
+        draft.m_filename = directory / original->m_filename.filename();
+    else
+        draft.m_filename = directory / fs::unique_path("campaign-%%%%-%%%%-%%%%.tsccpn");
+    draft.m_user = original && original->m_user != 1 ? 2 : 1;
+
+    const auto pending = directory / fs::unique_path("%%%%-%%%%-%%%%.tmp");
+    try {
+        draft.Save_To_File(pending);
+        fs::rename(pending, draft.m_filename);
+    }
+    catch (...) {
+        boost::system::error_code ignored;
+        fs::remove(pending, ignored);
+        throw;
+    }
+
+    if (original) {
+        *original = std::move(draft);
+        return original;
+    }
+
+    auto campaign = std::make_unique<cCampaign>(std::move(draft));
+    Add(campaign.get());
+    return campaign.release();
 }
 
 cCampaign* cCampaign_Manager::Get_from_Name(const std::string& name)

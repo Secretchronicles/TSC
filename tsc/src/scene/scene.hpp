@@ -38,6 +38,7 @@ namespace TSC {
          * only meant to be called from the main game loop.
          * Returns NULL if the scene name does not exist. */
         static cScene* Load_Scene(std::string name);
+        static std::vector<std::string> Get_Scene_Names();
 
         void Enter(const GameMode old_mode = MODE_NOTHING);
         void Leave(const GameMode next_mode = MODE_NOTHING);

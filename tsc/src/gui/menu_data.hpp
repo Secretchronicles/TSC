@@ -23,6 +23,8 @@
 
 namespace TSC {
 
+    class cCampaign;
+
     /* *** *** *** *** *** *** *** cMenu_Base *** *** *** *** *** *** *** *** *** *** */
 
     /**
@@ -204,6 +206,15 @@ namespace TSC {
         bool Button_Enter_Clicked(const CEGUI::EventArgs& event);
         // back button event
         bool Button_Back_Clicked(const CEGUI::EventArgs& event);
+
+    private:
+        bool Open_Campaign_Editor(cCampaign* campaign);
+        void Set_Campaign_Targets(unsigned int type, const std::string& selected = "");
+        bool Save_Campaign_Editor();
+        void Close_Campaign_Editor();
+
+        CEGUI::Window* m_campaign_editor = nullptr;
+        cCampaign* m_edited_campaign = nullptr;
     };
 
     /* *** *** *** *** *** *** *** cMenu_Options *** *** *** *** *** *** *** *** *** *** */
