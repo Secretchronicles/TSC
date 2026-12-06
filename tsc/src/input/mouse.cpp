@@ -1255,8 +1255,8 @@ void cMouseCursor::Draw_Object_Rects(void)
     Color obj_color = white;
 
     if (!m_left && m_hovering_object->m_obj) {
-        hover_rect.m_x = m_hovering_object->m_obj->m_start_pos_x - pActive_Camera->m_x;
-        hover_rect.m_y = m_hovering_object->m_obj->m_start_pos_y - pActive_Camera->m_y;
+        hover_rect.m_x = m_hovering_object->m_obj->m_start_rect.m_x - pActive_Camera->m_x;
+        hover_rect.m_y = m_hovering_object->m_obj->m_start_rect.m_y - pActive_Camera->m_y;
         hover_rect.m_w = m_hovering_object->m_obj->m_start_rect.m_w;
         hover_rect.m_h = m_hovering_object->m_obj->m_start_rect.m_h;
 
@@ -1294,8 +1294,8 @@ void cMouseCursor::Draw_Object_Rects(void)
                 continue;
             }
 
-            hover_rect.m_x = object->m_start_pos_x - pActive_Camera->m_x;
-            hover_rect.m_y = object->m_start_pos_y - pActive_Camera->m_y;
+            hover_rect.m_x = object->m_start_rect.m_x - pActive_Camera->m_x;
+            hover_rect.m_y = object->m_start_rect.m_y - pActive_Camera->m_y;
             hover_rect.m_w = object->m_start_rect.m_w;
             hover_rect.m_h = object->m_start_rect.m_h;
 

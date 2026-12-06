@@ -372,7 +372,7 @@ namespace TSC {
         virtual void Collide_Move(void) {};
 
         // Update the position rect values
-        void Update_Position_Rect(void);
+        virtual void Update_Position_Rect(void);
         // default update, derived updates should not call this again if they also call Update_Animation()
         virtual void Update(void) { Update_Animation(); };
         /* late update

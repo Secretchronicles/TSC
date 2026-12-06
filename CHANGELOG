@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Align Rokko's collision, activation, and editor
+		selection rectangles with its rotated image.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Make particle emitters visible against light and
 		dark backgrounds in the level editor.
 		(by Lauri Ojansivu)

@@ -77,8 +77,6 @@ namespace TSC {
         // draw
         virtual void Draw(cSurface_Request* request = NULL);
 
-        // update the distance rect
-        void Update_Distance_rect(void);
         // Get the final distance rect
         GL_rect Get_Final_Distance_Rect(void) const;
 
@@ -119,8 +117,6 @@ namespace TSC {
         float m_min_distance_front;
         // maximum detection distance for the sides
         float m_max_distance_sides;
-        // detection distance rect
-        GL_rect m_distance_rect;
 
         // Save to XML node
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);
@@ -129,6 +125,8 @@ namespace TSC {
 
         virtual std::string Get_XML_Type_Name();
     private:
+        void Update_Position_Rect(void) override;
+
         // If this is set, Rokko won’t go off if Alex comes.
         // You have to call Activate() manually.
         bool m_manual;

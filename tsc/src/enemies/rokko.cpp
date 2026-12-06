@@ -76,7 +76,6 @@ void cRokko::Init(void)
     m_editor_pos_z = 0.09f;
     m_can_be_on_ground = 0;
     m_camera_range = 4000;
-    Set_Rotation_Affects_Rect(1);
     Set_Active(0);
 
     m_fire_resistant = 1;
@@ -145,7 +144,7 @@ void cRokko::Load_From_Savegame(cSave_Level_Object* save_object)
 void cRokko::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = true */)
 {
     // already set
-    if (m_start_direction == dir) {
+    if (m_direction == dir && (!new_start_direction || m_start_direction == dir)) {
         return;
     }
 
@@ -155,24 +154,22 @@ void cRokko::Set_Direction(const ObjectDirection dir, bool new_start_direction /
     cEnemy::Set_Direction(dir, new_start_direction);
 
     if (m_direction == DIR_LEFT) {
-        Set_Rotation(0.0f, 0.0f, 0.0f, 1);
+        Set_Rotation(0.0f, 0.0f, 0.0f, new_start_direction);
     }
     else if (m_direction == DIR_RIGHT) {
-        Set_Rotation(0.0f, 180.0f, 0.0f, 1);
+        Set_Rotation(0.0f, 180.0f, 0.0f, new_start_direction);
     }
     else if (m_direction == DIR_UP) {
-        Set_Rotation(0.0f, 0.0f, 90.0f, 1);
+        Set_Rotation(0.0f, 0.0f, 90.0f, new_start_direction);
     }
     else if (m_direction == DIR_DOWN) {
-        Set_Rotation(0.0f, 0.0f, 270.0f, 1);
+        Set_Rotation(0.0f, 180.0f, 270.0f, new_start_direction);
     }
     else {
         cerr << "Warning: Unknown Rokko direction " << Get_Direction_Name(dir) << endl;
     }
 
-    Update_Rotation_Hor();
-    Update_Distance_rect();
-    //Set_Image_Set("fly", true);
+    Update_Position_Rect();
 }
 
 void cRokko::Set_Speed(float nspeed)
@@ -191,8 +188,6 @@ void cRokko::Set_Max_Distance_Front(float distance)
     }
 
     m_max_distance_front = distance;
-
-    Update_Distance_rect();
 }
 
 void cRokko::Set_Max_Distance_Sides(float distance)
@@ -202,8 +197,6 @@ void cRokko::Set_Max_Distance_Sides(float distance)
     }
 
     m_max_distance_sides = distance;
-
-    Update_Distance_rect();
 }
 
 void cRokko::Activate(bool with_sound /* = 1 */)
@@ -363,56 +356,85 @@ void cRokko::Draw(cSurface_Request* request /* = NULL */)
     }
 }
 
-void cRokko::Update_Distance_rect(void)
+namespace {
+
+GL_rect Rokko_Bounds(const cSurface_Request& image, const GL_rect& rect)
 {
-    if (m_start_direction == DIR_LEFT) {
-        m_distance_rect.m_x = -m_max_distance_front;
-        m_distance_rect.m_y = ((m_col_pos.m_y + m_col_rect.m_h) * 0.5f) - (m_max_distance_sides * 0.5f);
-        m_distance_rect.m_w = m_max_distance_front;
-        m_distance_rect.m_h = m_max_distance_sides;
-
-        // add some space to not activate directly in front of the player
-        m_distance_rect.m_w -= m_min_distance_front;
+    // Match the renderer: rotate around the center of the unrotated image,
+    // apply the horizontal mirror, then scale and translate.
+    const float half_w = image.m_w * 0.5f;
+    const float half_h = image.m_h * 0.5f;
+    float x = rect.m_x + rect.m_w * 0.5f - half_w;
+    float y = rect.m_y + rect.m_h * 0.5f - half_h;
+    float width = rect.m_w;
+    float height = rect.m_h;
+    if (image.m_rot_z == 90.0f || image.m_rot_z == 270.0f) {
+        const float old_x = x;
+        const float sign = image.m_rot_z == 90.0f ? 1.0f : -1.0f;
+        x = -sign * y;
+        y = sign * old_x;
+        std::swap(width, height);
     }
-    else if (m_start_direction == DIR_RIGHT) {
-        m_distance_rect.m_x = m_rect.m_w;
-        m_distance_rect.m_y = ((m_col_pos.m_y + m_col_rect.m_h) * 0.5f) - (m_max_distance_sides * 0.5f);
-        m_distance_rect.m_w = m_max_distance_front;
-        m_distance_rect.m_h = m_max_distance_sides;
-
-        // add some space to not activate directly in front of the player
-        m_distance_rect.m_x += m_min_distance_front;
-        m_distance_rect.m_w -= m_min_distance_front;
+    if (image.m_rot_y == 180.0f) {
+        x = -x;
     }
-    else if (m_start_direction == DIR_UP) {
-        m_distance_rect.m_x = ((m_col_pos.m_x + m_col_rect.m_w) * 0.5f) - (m_max_distance_sides * 0.5f);
-        m_distance_rect.m_y = -m_max_distance_front;
-        m_distance_rect.m_w = m_max_distance_sides;
-        m_distance_rect.m_h = m_max_distance_front;
 
-        // add some space to not activate directly in front of the player
-        m_distance_rect.m_h -= m_min_distance_front;
-    }
-    else if (m_start_direction == DIR_DOWN) {
-        m_distance_rect.m_x = ((m_col_pos.m_x + m_col_rect.m_w) * 0.5f) - (m_max_distance_sides * 0.5f);
-        m_distance_rect.m_y = m_rect.m_h;
-        m_distance_rect.m_w = m_max_distance_sides;
-        m_distance_rect.m_h = m_max_distance_front;
+    width *= image.m_scale_x;
+    height *= image.m_scale_y;
+    return GL_rect(image.m_pos_x + (half_w + x) * image.m_scale_x - width * 0.5f,
+                   image.m_pos_y + (half_h + y) * image.m_scale_y - height * 0.5f,
+                   width, height);
+}
 
-        // add some space to not activate directly in front of the player
-        m_distance_rect.m_y += m_min_distance_front;
-        m_distance_rect.m_h -= m_min_distance_front;
+}
+
+void cRokko::Update_Position_Rect(void)
+{
+    if (!m_image || !m_start_image) {
+        cSprite::Update_Position_Rect();
+        return;
     }
+
+    cSurface_Request start_image;
+    Draw_Image_Editor(&start_image);
+    m_start_rect = Rokko_Bounds(start_image, GL_rect(0, 0, start_image.m_w, start_image.m_h));
+
+    cSurface_Request current_image;
+    if (editor_enabled) {
+        current_image = start_image;
+        m_rect = m_start_rect;
+    }
+    else {
+        Draw_Image_Normal(&current_image);
+        m_rect = Rokko_Bounds(current_image, GL_rect(0, 0, current_image.m_w, current_image.m_h));
+    }
+
+    const cGL_Surface* surface = editor_enabled ? m_start_image : m_image;
+    m_col_rect = Rokko_Bounds(current_image,
+        GL_rect(surface->m_col_pos.m_x, surface->m_col_pos.m_y, surface->m_col_w, surface->m_col_h));
+    m_col_pos = GL_point(m_col_rect.m_x - m_pos_x, m_col_rect.m_y - m_pos_y);
+
+    Update_Valid_Draw();
 }
 
 GL_rect cRokko::Get_Final_Distance_Rect(void) const
 {
-    GL_rect final_distance = m_distance_rect;
-
-    final_distance.m_x += m_rect.m_x;
-    final_distance.m_y += m_rect.m_y;
-
-    return final_distance;
+    const float width = m_max_distance_front - m_min_distance_front;
+    const float side = m_max_distance_sides;
+    const float x = m_col_rect.m_x + (m_col_rect.m_w - side) * 0.5f;
+    const float y = m_col_rect.m_y + (m_col_rect.m_h - side) * 0.5f;
+    switch (m_start_direction) {
+    case DIR_LEFT:
+        return GL_rect(m_rect.m_x - m_max_distance_front, y, width, side);
+    case DIR_RIGHT:
+        return GL_rect(m_rect.m_x + m_rect.m_w + m_min_distance_front, y, width, side);
+    case DIR_UP:
+        return GL_rect(x, m_rect.m_y - m_max_distance_front, side, width);
+    case DIR_DOWN:
+        return GL_rect(x, m_rect.m_y + m_rect.m_h + m_min_distance_front, side, width);
+    default:
+        return GL_rect();
+    }
 }
 
 void cRokko::Generate_Smoke(unsigned int amount /* = 10 */) const
