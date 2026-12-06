@@ -647,6 +647,24 @@ static mrb_value Is_Player(mrb_state* p_state,  mrb_value self)
 }
 
 /**
+ * Method: Sprite::preload_image_set
+ *
+ *   preload_image_set(path) → true or false
+ *
+ * Load an animation's images into the cache without adding a sprite to
+ * the level. Call during level setup to avoid loading textures during play.
+ * The path is relative to the F<pixmaps/> directory.
+ */
+static mrb_value Preload_Image_Set(mrb_state* p_state, mrb_value self)
+{
+    char* path = nullptr;
+    mrb_get_args(p_state, "z", &path);
+
+    cSprite images(pActive_Level->m_sprite_manager);
+    return mrb_bool_value(images.Add_Image_Set("preload", utf8_to_path(path)));
+}
+
+/**
  * Method: Sprite#image=
  *
  *   image=( path ) → path
@@ -734,6 +752,7 @@ void TSC::Scripting::Init_Sprite(mrb_state* p_state)
     mrb_define_const(p_state, p_rcSprite, "FRONTPASSIVE_Z_START", mrb_float_value(p_state, cSprite::m_pos_z_front_passive_start));
     mrb_define_const(p_state, p_rcSprite, "HALFMASSIVE_Z_START", mrb_float_value(p_state, cSprite::m_pos_z_halfmassive_start));
 
+    mrb_define_class_method(p_state, p_rcSprite, "preload_image_set", Preload_Image_Set, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcSprite, "initialize", Initialize, MRB_ARGS_OPT(2));
     mrb_define_method(p_state, p_rcSprite, "show", Show, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcSprite, "hide", Hide, MRB_ARGS_NONE());

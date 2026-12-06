@@ -5172,7 +5172,18 @@
     <property name="force_best_item" value="0"/>
     <property name="gold_color" value="red"/>
   </box>
-  <script># first red coin in coin pit
+  <script># Load the ambush enemies' textures before either jewel is collected.
+%w[
+    enemy/larry/grey/walk.imgset
+    enemy/larry/grey/walk_turn.imgset
+    enemy/larry/grey/run.imgset
+    enemy/larry/grey/run_turn.imgset
+    enemy/larry/grey/action.imgset
+    enemy/spika/orange.imgset
+    enemy/spika/red.imgset
+].each { |path| Sprite.preload_image_set(path) }
+
+# first red coin in coin pit
 UIDS[306].on_activate do
     enemy = Larry.new
     enemy.start_direction  = :left
