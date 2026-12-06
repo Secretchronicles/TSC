@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="96" viewBox="0 0 160 96">
+  <title>Worn bookshelf tiles and library decorations</title>
+  <desc>Lauri Ojansivu, CC BY 4.0. Export on a 32 by 32 pixel grid.</desc>
+  <!-- The frame is tiled in three repeats: crown, shelves, and plinth. -->
+  <path fill="#352a29" d="M3 3h89l4 4v85l-5 4H5l-5-4V7z"/>
+  <path fill="#4a3730" d="M7 10h82v80H7z"/>
+  <path fill="#594137" d="M9 10h80v4H9zm0 28h80v4H9zm0 32h80v4H9z"/>
+  <path fill="#322825" d="M8 22h81v1H8zm0 24h81v1H8zm0 9h81v1H8zm0 20h81v1H8zm0 12h81v1H8z"/>
+  <!-- Repeatable shelves cross tile boundaries with a continuous edge. -->
+  <path fill="#271f20" d="M6 24h84v8H6zm0 55h84v9H6z"/>
+  <path fill="#93704b" d="M6 26h84v3H6zm0 56h84v3H6z"/>
+  <path fill="#79573d" d="M6 30h84v2H6zm0 55h84v3H6z"/>
+  <path fill="#271f20" d="M6 56h84v8H6z"/>
+  <path fill="#93704b" d="M6 58h84v3H6z"/>
+  <path fill="#79573d" d="M6 62h84v2H6z"/>
+  <!-- Outer uprights and chipped trim. -->
+  <path fill="#77563e" d="M2 7h6v84H2zm86 0h6v84h-6zM5 4h86v7H5zm0 85h86v5H5z"/>
+  <path fill="#ab8458" d="M5 5h86v2H5zm-2 6h2v78H3zm89 0h1v78h-1zM6 89h84v2H6z"/>
+  <path fill="#352a29" d="M15 5h6l-2 3h-5zM41 6h8l-1 2h-4zM76 4h4l-2 4h-3zM4 35l4 3-4 3zm88 8 3 2-3 3zM5 68l3 2v3l-3-1zm85 5 4 2-4 2zM13 90h7l-4 3zm31 2h9l-3 2zm30-3h6l-4 3z"/>
+  <!-- Separate props align to the bottom of their 32-pixel cells. -->
+  <path fill="#30272a" d="M100 30v-6h13l6 2h5v6h-24z"/>
+  <path fill="#723d45" d="M100 24h23v2h-21v3h21v2h-23z"/>
+  <path fill="#d2b88e" d="M102 26h19v3h-19z"/>
+  <path fill="#244b4b" d="m105 23 1-5 20 2-1 5z"/>
+  <path fill="#e1c59a" d="m108 19 16 2-1 2-16-2z"/>
+  <path fill="#453e42" d="M134 27h19l4 3v2h-26v-2z"/>
+  <path fill="#706b71" d="M137 19v-4l5-4 7 1 4 5-1 6-5 5h-9l-3-4z"/>
+  <path fill="#ac9a8b" d="m139 16 5-3 5 2-2 4-6 2-3-2z"/>
+  <path fill="#4b4142" d="m148 18 2-1 1 2-2 1z"/>
+</svg>
