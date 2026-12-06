@@ -63,9 +63,7 @@ bool cOverworld_Manager::New(std::string name)
         return 0;
     }
 
-    cOverworld* overworld = new cOverworld();
-    overworld->New(name);
-    objects.push_back(overworld);
+    objects.push_back(new cOverworld(name));
 
     return 1;
 }

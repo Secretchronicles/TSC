@@ -36,20 +36,21 @@
 #include "overworld_layer_loader.hpp"
 #include "overworld_loader.hpp"
 
+#include <memory>
+
 using namespace std;
 
 namespace TSC {
 
 /* *** *** *** *** *** *** *** *** cOverworld_description *** *** *** *** *** *** *** *** *** */
 
-cOverworld_description::cOverworld_description(void)
+cOverworld_description::cOverworld_description(const fs::path& directory, int user_dir)
+    : m_path(directory),
+      m_name(_("Unnamed")),
+      m_visible(true),
+      m_user(user_dir),
+      m_comment(_("Empty"))
 {
-    m_path = "world_1"; // FIXME: Don’t assume this world exists.
-    m_name = _("Unnamed");
-    m_visible = 1;
-    m_user = 0;
-
-    m_comment = _("Empty");
 }
 
 cOverworld_description::~cOverworld_description(void)
@@ -96,19 +97,16 @@ fs::path cOverworld_description::Get_Path()
     return m_path;
 }
 
-void cOverworld_description::Set_Path(fs::path directory, bool set_name /* = false */)
-{
-    m_path = directory;
-
-    if (set_name)
-        m_name = path_to_utf8(directory);
-}
-
 /* *** *** *** *** *** *** *** *** cOverworld *** *** *** *** *** *** *** *** *** */
 
-cOverworld::cOverworld(void)
+cOverworld::cOverworld(const std::string& name)
+    // Use the supplied name as the initial path, without assuming world_1 exists.
+    : cOverworld(utf8_to_path(name), 0)
 {
-    Init();
+    // The default name for a new world is its path.
+    m_description->m_name = name;
+    m_background_color = Color(0.2f, 0.5f, 0.1f);
+    m_engine_version = world_engine_version;
 }
 
 cOverworld* cOverworld::Load_From_Directory(fs::path directory, int user_dir /* = 0 */)
@@ -117,33 +115,25 @@ cOverworld* cOverworld::Load_From_Directory(fs::path directory, int user_dir /* 
     // loading the main world file and loading the layers file.
     TSC_DEBUG_LOG("Loading world from directory '" << path_to_utf8(directory) << "'\n");
 
+    auto overworld = std::unique_ptr<cOverworld>(new cOverworld(directory, user_dir));
+
     //////// Step 1: Description file ////////
-    cOverworldDescriptionLoader descloader;
-    cOverworld_description* p_desc = NULL;
+    // Fill in the description whose path and user directory were set at construction.
+    cOverworldDescriptionLoader descloader(*overworld->m_description);
     descloader.parse_file(directory / utf8_to_path("description.xml"));
-    p_desc = descloader.Get_Overworld_Description();
-    p_desc->Set_Path(directory); // FIXME: Post-initialization violates OOP principle of secrecy. `m_path' needs to be moved into cOverworld!
-    p_desc->m_user = user_dir; // FIXME: Post-initialization violates OOP principle of secrecy.
 
     //////// Step 2: Main world file ////////
-    cOverworldLoader worldloader;
+    cOverworldLoader worldloader(*overworld);
     worldloader.parse_file(directory / utf8_to_path("world.xml"));
-    cOverworld* p_overworld = worldloader.Get_Overworld();
-
-    // Replace the old default description for world_1 with the correct one
-    // we loaded previously.
-    delete p_overworld->m_description;
-    p_overworld->m_description = p_desc;
 
     //////// Step 3: Layers file ////////
-    cOverworldLayerLoader layerloader(p_overworld);
+    cOverworldLayerLoader layerloader(overworld.get());
     layerloader.parse_file(directory / utf8_to_path("layer.xml"));
 
-    // Replace the old default layer with the one we just loaded
-    delete p_overworld->m_layer;
-    p_overworld->m_layer = layerloader.Get_Layer();
-
-    return p_overworld;
+    // Replace the default layer and take ownership of the parsed layer.
+    delete overworld->m_layer;
+    overworld->m_layer = layerloader.Release_Layer();
+    return overworld.release();
 }
 
 cOverworld::~cOverworld(void)
@@ -156,11 +146,11 @@ cOverworld::~cOverworld(void)
     delete m_layer;
 }
 
-void cOverworld::Init()
+cOverworld::cOverworld(const fs::path& directory, int user_dir)
 {
     m_sprite_manager = new cWorld_Sprite_Manager(this);
     m_animation_manager = new cAnimation_Manager();
-    m_description = new cOverworld_description();
+    m_description = new cOverworld_description(directory, user_dir);
     m_layer = new cLayer(this);
 
     m_engine_version = -1;
@@ -172,31 +162,6 @@ void cOverworld::Init()
 
     m_player_start_waypoint = 0;
     m_player_moving_state = STA_STAY;
-}
-
-void cOverworld::Replace_Description(cOverworld_description* p_desc)
-{
-    delete m_description;
-    m_description = p_desc;
-}
-
-bool cOverworld::New(std::string name)
-{
-    if (name.empty()) {
-        return 0;
-    }
-
-    Unload();
-
-    // set path
-    m_description->m_path = name;
-    // default name is the path
-    m_description->m_name = name;
-
-    m_background_color = Color(0.2f, 0.5f, 0.1f);
-    m_engine_version = world_engine_version;
-
-    return 1;
 }
 
 void cOverworld::Unload(void)

@@ -30,7 +30,8 @@ namespace TSC {
         // Parse the given filename.
         virtual void parse_file(boost::filesystem::path filename);
 
-        cLayer* Get_Layer();
+        // Transfer ownership of the parsed layer to the caller.
+        cLayer* Release_Layer();
         cOverworld* Get_Overworld();
     protected:
         // SAX parser callbacks

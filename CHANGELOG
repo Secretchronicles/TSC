@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Code: Construct overworlds with their own directory and
+		description before loading data or publishing a new world.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Code: Make sprite-specific collision hooks protected
 		and dispatch box collisions through the sprite base class.
 		(by Lauri Ojansivu)

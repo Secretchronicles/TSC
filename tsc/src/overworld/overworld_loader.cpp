@@ -24,21 +24,10 @@ using namespace TSC;
 
 using namespace std;
 
-cOverworldLoader::cOverworldLoader()
-    : xmlpp::SaxParser()
+cOverworldLoader::cOverworldLoader(cOverworld& world)
+    // The caller owns the world; the parser fills it in place.
+    : m_overworld(world)
 {
-    mp_overworld = NULL;
-}
-
-cOverworldLoader::~cOverworldLoader()
-{
-    // mp_overworld must be deleted by caller
-    mp_overworld = NULL;
-}
-
-cOverworld* cOverworldLoader::Get_Overworld()
-{
-    return mp_overworld;
 }
 
 /***************************************
@@ -51,19 +40,11 @@ void cOverworldLoader::parse_file(fs::path filename)
     xmlpp::SaxParser::parse_file(path_to_utf8(m_worldfile));
 }
 
-void cOverworldLoader::on_start_document()
-{
-    if (mp_overworld)
-        throw("Restarted XML parser after already starting it."); // FIXME: proper exception
-
-    mp_overworld = new cOverworld();
-}
-
 void cOverworldLoader::on_end_document()
 {
     // engine version entry not set
-    if (mp_overworld->m_engine_version < 0)
-        mp_overworld->m_engine_version = 0;
+    if (m_overworld.m_engine_version < 0)
+        m_overworld.m_engine_version = 0;
 }
 
 void cOverworldLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
@@ -109,11 +90,11 @@ void cOverworldLoader::on_end_element(const Glib::ustring& name)
     else if (name == "background")
         Parse_Tag_Background();
     else {
-        cSprite* p_object = Create_World_Object_From_XML(name, m_current_properties, mp_overworld->m_engine_version, mp_overworld->m_sprite_manager, mp_overworld);
+        cSprite* p_object = Create_World_Object_From_XML(name, m_current_properties, m_overworld.m_engine_version, m_overworld.m_sprite_manager, &m_overworld);
 
         // valid
         if (p_object)
-            mp_overworld->m_sprite_manager->Add(p_object);
+            m_overworld.m_sprite_manager->Add(p_object);
         else
             cerr << "Warning: Unknown overworld element '" << name << "'" << endl;
     }
@@ -130,18 +111,18 @@ void cOverworldLoader::on_end_element(const Glib::ustring& name)
 
 void cOverworldLoader::Parse_Tag_Information()
 {
-    mp_overworld->m_engine_version = string_to_int(m_current_properties["engine_version"]);
-    mp_overworld->m_last_saved = string_to_int64(m_current_properties["save_time"]);
+    m_overworld.m_engine_version = string_to_int(m_current_properties["engine_version"]);
+    m_overworld.m_last_saved = string_to_int64(m_current_properties["save_time"]);
 }
 
 void cOverworldLoader::Parse_Tag_Settings()
 {
     // Author
-    //mp_overworld->author = m_current_properties["author"];
+    //m_overworld.author = m_current_properties["author"];
     // Version
-    //mp_overworld->version = m_current_properties["version"];
+    //m_overworld.version = m_current_properties["version"];
     // Music
-    mp_overworld->m_musicfile = m_current_properties["music"];
+    m_overworld.m_musicfile = m_current_properties["music"];
     // Camera Limits
     //pOverworldManager->camera->Set_Limits(GL_rect(    m_current_properties.fetch<int>("cam_limit_x"),
     //                                              m_current_properties.fetch<int>("cam_limit_y"),
@@ -152,14 +133,14 @@ void cOverworldLoader::Parse_Tag_Settings()
 void cOverworldLoader::Parse_Tag_Player()
 {
     // Start Waypoint
-    mp_overworld->m_player_start_waypoint = m_current_properties.retrieve<int>("waypoint");
+    m_overworld.m_player_start_waypoint = m_current_properties.retrieve<int>("waypoint");
     // Moving state
-    mp_overworld->m_player_moving_state = static_cast<Moving_state>(m_current_properties.retrieve<int>("moving_state"));
+    m_overworld.m_player_moving_state = static_cast<Moving_state>(m_current_properties.retrieve<int>("moving_state"));
 }
 
 void cOverworldLoader::Parse_Tag_Background()
 {
-    mp_overworld->m_background_color = Color(static_cast<uint8_t>(m_current_properties.retrieve<int>("color_red")),
+    m_overworld.m_background_color = Color(static_cast<uint8_t>(m_current_properties.retrieve<int>("color_red")),
                                        m_current_properties.retrieve<int>("color_green"),
                                        m_current_properties.retrieve<int>("color_blue"));
 }

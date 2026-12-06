@@ -31,15 +31,13 @@ cOverworldLayerLoader::cOverworldLayerLoader(cOverworld* p_overworld)
 
 cOverworldLayerLoader::~cOverworldLayerLoader()
 {
-    // Do not delete the cLayer instance — it
-    // is used by the caller and deleted by him.
-    mp_layer = NULL;
-    mp_overworld = NULL; // This is managed by the caller anyways
+    // The caller owns mp_overworld. Delete the parsed layer if it was not released.
+    delete mp_layer;
 }
 
-cLayer* cOverworldLayerLoader::Get_Layer()
+cLayer* cOverworldLayerLoader::Release_Layer()
 {
-    return mp_layer;
+    return std::exchange(mp_layer, nullptr);
 }
 
 cOverworld* cOverworldLayerLoader::Get_Overworld()

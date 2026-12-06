@@ -21,22 +21,10 @@ using namespace TSC;
 
 using namespace std;
 
-cOverworldDescriptionLoader::cOverworldDescriptionLoader()
-    : xmlpp::SaxParser()
+cOverworldDescriptionLoader::cOverworldDescriptionLoader(cOverworld_description& description)
+    // The caller owns the description; the parser fills it in place.
+    : m_description(description)
 {
-    mp_description = NULL;
-}
-
-cOverworldDescriptionLoader::~cOverworldDescriptionLoader()
-{
-    // Do not delete the cOverworld_description instance — it
-    // is used by the caller and deleted by him.
-    mp_description = NULL;
-}
-
-cOverworld_description* cOverworldDescriptionLoader::Get_Overworld_Description()
-{
-    return mp_description;
 }
 
 /***************************************
@@ -47,19 +35,6 @@ void cOverworldDescriptionLoader::parse_file(fs::path filename)
 {
     m_descfile = filename;
     xmlpp::SaxParser::parse_file(path_to_utf8(filename));
-}
-
-void cOverworldDescriptionLoader::on_start_document()
-{
-    if (mp_description)
-        throw("Restarted XML parser after already starting it."); // FIXME: proper exception
-
-    mp_description = new cOverworld_description();
-}
-
-void cOverworldDescriptionLoader::on_end_document()
-{
-
 }
 
 void cOverworldDescriptionLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
@@ -104,6 +79,6 @@ void cOverworldDescriptionLoader::on_end_element(const Glib::ustring& name)
 
 void cOverworldDescriptionLoader::handle_world()
 {
-    mp_description->m_name = m_current_properties.fetch("name", mp_description->m_name);
-    mp_description->m_visible = m_current_properties.fetch<bool>("visible", true);
+    m_description.m_name = m_current_properties.fetch("name", m_description.m_name);
+    m_description.m_visible = m_current_properties.fetch<bool>("visible", true);
 }

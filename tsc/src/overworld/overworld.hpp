@@ -30,7 +30,8 @@ namespace TSC {
 
     class cOverworld_description {
     public:
-        cOverworld_description(void);
+        // Set the world directory and its user-directory flag at construction.
+        cOverworld_description(const fs::path& directory, int user_dir);
         virtual ~cOverworld_description(void);
 
         // Save
@@ -41,8 +42,6 @@ namespace TSC {
 
         // Full path to the world directory
         boost::filesystem::path Get_Path();
-        // Set path to the world directory, optionally overwriting the world’s name.
-        void Set_Path(boost::filesystem::path directory, bool set_name = false);
 
         // Full path to the world directory
         // FIXME: This should really be in cOverworld itself as it has
@@ -72,7 +71,8 @@ namespace TSC {
 
     class cOverworld {
     public:
-        cOverworld(void);
+        // Create a new world with the given name and initial path.
+        explicit cOverworld(const std::string& name);
 
         /// Load an overworld from a world directory.
         /// The returned instance must be freed by you.
@@ -80,8 +80,6 @@ namespace TSC {
 
         virtual ~cOverworld(void);
 
-        // New
-        bool New(std::string name);
         // Unload
         void Unload(void);
         // Save
@@ -94,12 +92,6 @@ namespace TSC {
         void Enter(const GameMode old_mode = MODE_NOTHING);
         // Leave
         void Leave(const GameMode next_mode = MODE_NOTHING);
-
-        // Replace the default description (which is always the
-        // one of world_1) with something more useful.
-        // FIXME: This method needs to be removed when m_path is
-        // transferred from cOverworld_description to cOverworld.
-        void Replace_Description(cOverworld_description* p_desc);
 
         // Draw
         void Draw(void);
@@ -210,8 +202,8 @@ namespace TSC {
         std::string m_exit_for_next_level;
 
     private:
-        // Common stuff for constructors
-        void Init();
+        // Common initialization for new worlds and worlds loaded from disk.
+        cOverworld(const fs::path& directory, int user_dir);
 
         // Save only the main overworld file, not layers and description files.
         void Save_To_File(boost::filesystem::path path);
