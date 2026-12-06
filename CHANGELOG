@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Allow level scripts to draw lines and rectangles in screen or level coordinates.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep the level camera steady during short jumps and ease vertical scrolling.
 		(by Lauri Ojansivu)
 

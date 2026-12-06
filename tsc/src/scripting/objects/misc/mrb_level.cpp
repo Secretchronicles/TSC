@@ -14,6 +14,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cctype>
+#include <limits>
+#include <string_view>
 
 #include "../../../level/level.hpp"
 #include "../../../level/level_player.hpp"
@@ -782,6 +785,96 @@ static mrb_value SL_Inspect(mrb_state* p_state, mrb_value self)
     return mrb_str_new_cstr(p_state, ss.str().c_str());
 }
 
+static bool Valid_Drawing_Slot(mrb_int slot)
+{
+    return slot >= 0 && slot < 128;
+}
+
+static mrb_value Set_Drawing(mrb_state* p_state, bool line)
+{
+    mrb_int slot;
+    mrb_float x, y, w, h;
+    char* rgba;
+    mrb_bool world = false;
+    mrb_get_args(p_state, "iffffz|b", &slot, &x, &y, &w, &h, &rgba, &world);
+    if (!Valid_Drawing_Slot(slot))
+        mrb_raise(p_state, mrb_exc_get(p_state, "ArgumentError"), "drawing slot must be in 0..127");
+    for (mrb_float coordinate : {x, y, w, h}) {
+        if (!std::isfinite(coordinate) || std::abs(coordinate) > std::numeric_limits<float>::max() / 4)
+            mrb_raise(p_state, mrb_exc_get(p_state, "ArgumentError"), "drawing coordinates must fit in a finite float");
+    }
+    if (!line && (w <= 0 || h <= 0))
+        mrb_raise(p_state, mrb_exc_get(p_state, "ArgumentError"), "rectangle dimensions must be positive");
+
+    const std::string_view hex(rgba);
+    if (hex.size() != 8 || !std::all_of(hex.begin(), hex.end(), [](unsigned char ch) {
+            return std::isxdigit(ch);
+        }))
+        mrb_raise(p_state, mrb_exc_get(p_state, "ArgumentError"), "drawing color must be eight hexadecimal AARRGGBB digits");
+
+    cLevel::Script_Drawing drawing;
+    if (line)
+        drawing.shape = GL_line(x, y, w, h);
+    else
+        drawing.shape = GL_rect(x, y, w, h);
+    drawing.color = Color(std::string(hex));
+    drawing.world_coordinates = world;
+    pActive_Level->m_script_drawings.insert_or_assign(static_cast<int>(slot), drawing);
+    return mrb_nil_value();
+}
+
+/**
+ * Method: LevelClass#draw_rectangle
+ *
+ *   draw_rectangle(slot, x, y, width, height, color, world = false)
+ *
+ * Show a filled rectangle. A slot in C<0..127> identifies a drawing:
+ * assigning to it again replaces that drawing, and higher slots appear
+ * above lower ones. Color is an eight-digit hexadecimal AARRGGBB string.
+ * Coordinates are screen pixels at the game's base resolution, or
+ * level coordinates when C<world> is true. Drawings last until removed
+ * or until the level or its script is reloaded.
+ *
+ *   Level.draw_rectangle(0, 20, 60, 180, 8, "cc246c91")
+ *   Level.draw_line(1, 20, 68, 200, 68, "ffffffff")
+ *
+ * For text, see L<#display_info_message> and L<Std::Message>.
+ */
+static mrb_value Draw_Rectangle(mrb_state* p_state, mrb_value self)
+{
+    return Set_Drawing(p_state, false);
+}
+
+/**
+ * Method: LevelClass#draw_line
+ *
+ *   draw_line(slot, x1, y1, x2, y2, color, world = false)
+ *
+ * Show a line between two points using the same slots, color format
+ * and coordinate systems as L<#draw_rectangle>.
+ */
+static mrb_value Draw_Line(mrb_state* p_state, mrb_value self)
+{
+    return Set_Drawing(p_state, true);
+}
+
+/**
+ * Method: LevelClass#remove_drawing
+ *
+ *   remove_drawing(slot) → true or false
+ *
+ * Remove a previously drawn rectangle or line. Return false when the
+ * slot is already empty. See L<#draw_rectangle>.
+ */
+static mrb_value Remove_Drawing(mrb_state* p_state, mrb_value self)
+{
+    mrb_int slot;
+    mrb_get_args(p_state, "i", &slot);
+    if (!Valid_Drawing_Slot(slot))
+        mrb_raise(p_state, mrb_exc_get(p_state, "ArgumentError"), "drawing slot must be in 0..127");
+    return mrb_bool_value(pActive_Level->m_script_drawings.erase(static_cast<int>(slot)) != 0);
+}
+
 /**
  * Method: LevelClass#set_boss_health
  *
@@ -849,6 +942,9 @@ void TSC::Scripting::Init_Level(mrb_state* p_state)
     mrb_define_method(p_state, p_rcLevel, "start_position", Get_Start_Position, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcLevel, "fixed_horizontal_velocity", Get_Fixed_Hor_Vel, MRB_ARGS_NONE());
 
+    mrb_define_method(p_state, p_rcLevel, "draw_rectangle", Draw_Rectangle, MRB_ARGS_ARG(6, 1));
+    mrb_define_method(p_state, p_rcLevel, "draw_line", Draw_Line, MRB_ARGS_ARG(6, 1));
+    mrb_define_method(p_state, p_rcLevel, "remove_drawing", Remove_Drawing, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcLevel, "set_boss_health", Set_Boss_Health, MRB_ARGS_REQ(2));
     mrb_define_method(p_state, p_rcLevel, "hide_boss_health", Hide_Boss_Health, MRB_ARGS_NONE());
 

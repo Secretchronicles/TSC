@@ -526,6 +526,7 @@ void cLevel::Reset_Settings(void)
     // MRuby script code
     m_script = std::string();
     m_boss_health.reset();
+    m_script_drawings.clear();
 }
 
 void cLevel::Init(void)
@@ -777,6 +778,23 @@ void cLevel::Draw_Layer_2(LevelDrawType type /* = LVL_DRAW */)
 
         // add request
         pRenderer->Add(request);
+    }
+
+    if (Game_Mode == MODE_LEVEL && !editor_enabled) {
+        for (const auto& [slot, drawing] : m_script_drawings) {
+            const float z = 0.6f + slot * 0.001f;
+            const float offset_x = drawing.world_coordinates ? pActive_Camera->m_x : 0.0f;
+            const float offset_y = drawing.world_coordinates ? pActive_Camera->m_y : 0.0f;
+            if (const auto* rect = std::get_if<GL_rect>(&drawing.shape)) {
+                pVideo->Draw_Rect(rect->m_x - offset_x, rect->m_y - offset_y,
+                    rect->m_w, rect->m_h, z, &drawing.color);
+            }
+            else {
+                const auto& line = std::get<GL_line>(drawing.shape);
+                pVideo->Draw_Line(line.m_x1 - offset_x, line.m_y1 - offset_y,
+                    line.m_x2 - offset_x, line.m_y2 - offset_y, z, &drawing.color);
+            }
+        }
     }
 }
 
@@ -1288,6 +1306,7 @@ void cLevel::Reinitialize_MRuby_Interpreter()
         delete m_mruby;
 
     m_boss_health.reset();
+    m_script_drawings.clear();
     if (Game_Mode == MODE_LEVEL && pActive_Level == this && gp_hud)
         gp_hud->Set_Boss_Health(std::nullopt);
 

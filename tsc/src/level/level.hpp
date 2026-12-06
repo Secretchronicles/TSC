@@ -25,7 +25,11 @@
 #include "../audio/random_sound.hpp"
 #include "../video/animation.hpp"
 #include "../scripting/scripting.hpp"
+#include "../core/math/line.hpp"
+#include "../video/color.hpp"
+#include <map>
 #include <optional>
+#include <variant>
 
 namespace TSC {
 
@@ -210,6 +214,13 @@ namespace TSC {
         // valid music to play
         bool m_valid_music;
         std::optional<float> m_boss_health;
+
+        struct Script_Drawing {
+            std::variant<GL_rect, GL_line> shape;
+            Color color;
+            bool world_coordinates;
+        };
+        std::map<int, Script_Drawing> m_script_drawings;
         // description
         std::string m_description;
         // difficulty ( 0 = undefined, 1 = dead easy and 100 = ultimate challenge )
