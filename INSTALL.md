@@ -168,13 +168,12 @@ USE_SYSTEM_MRUBY [OFF]
   updating the Git submodules.
 
 USE_SYSTEM_CEGUI [OFF]
-: Due to various woes with CEGUI, we have finally decided to include
-  a complete static (and patched) version of CEGUI into TSC itself.
-  A lot of Linux distributions also have removed CEGUI from their
-  repositories by now, making it difficult to install beforehand.
-  If you still want or need to use your own copy of CEGUI, compiled
-  with your own options, set this option to ON. In that case,
-  also consider setting CEGUI_USE_EXPAT.
+: The default build uses a bundled, patched CEGUI. It includes a
+  `std::regex` validator for edit boxes and spinners. If opening Options
+  fails with a missing `RegexMatcher` error, rebuild with this option
+  set to OFF. To set it to ON, use a compatible system CEGUI build that
+  provides a regex validator. If that build uses Expat, also set
+  `CEGUI_USE_EXPAT=ON`.
 
 USE_SYSTEM_PODPARSER [OFF]
 : This option only has an effect if ENABLE_SCRIPT_DOCS is set to ON.
