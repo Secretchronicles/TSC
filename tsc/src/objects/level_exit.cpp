@@ -83,15 +83,8 @@ cLevel_Exit::cLevel_Exit(XmlAttributes& attributes, cSprite_Manager* sprite_mana
     if (m_exit_motion == CAMERA_MOVE_ALONG_PATH || m_exit_motion == CAMERA_MOVE_ALONG_PATH_BACKWARDS)
         Set_Path_Identifier(attributes["path_identifier"]);
 
-    // direction
-    if (m_exit_type == LEVEL_EXIT_WARP) {
-        ObjectDirection dir = m_start_direction;
-
-        if (attributes.count("direction") > 0)
-            dir = Get_Direction_Id(attributes["direction"]);
-
-        Set_Direction(dir);
-    }
+    const char* default_direction = m_exit_type == LEVEL_EXIT_WARP ? "down" : "up";
+    Set_Direction(Get_Direction_Id(attributes.fetch<std::string>("direction", default_direction)));
 }
 
 cLevel_Exit::~cLevel_Exit(void)
@@ -118,14 +111,13 @@ void cLevel_Exit::Init(void)
     m_exit_type = LEVEL_EXIT_BEAM;
     m_exit_motion = CAMERA_MOVE_FLY;
 
-    Set_Direction(DIR_DOWN);
+    Set_Direction(DIR_UP);
 
     m_editor_color = red;
     m_editor_color.alpha = 128;
 
     mp_path_ident_box = NULL;
     mp_destination_level_box = NULL;
-    mp_direction_combobox = NULL;
 }
 
 cLevel_Exit* cLevel_Exit::Copy(void) const
@@ -182,8 +174,7 @@ xmlpp::Element* cLevel_Exit::Save_To_XML_Node(xmlpp::Element* p_element)
     if (!m_exit_name.empty())
         Add_Property(p_node, "exit_name", m_exit_name);
 
-    if (m_exit_type == LEVEL_EXIT_WARP)
-        Add_Property(p_node, "direction", Get_Direction_Name(m_start_direction));
+    Add_Property(p_node, "direction", Get_Direction_Name(m_start_direction));
 
     return p_node;
 }
@@ -468,20 +459,23 @@ void cLevel_Exit::Editor_Activate(void)
     // get window manager
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
 
-    // warp
-    if (m_exit_type == LEVEL_EXIT_WARP) {
-        // direction
-        mp_direction_combobox = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "level_exit_direction"));
+    auto* type = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "level_exit_type"));
+    type->setReadOnly(true);
+    type->addItem(new CEGUI::ListboxTextItem(UTF8_("Beam"), LEVEL_EXIT_BEAM));
+    type->addItem(new CEGUI::ListboxTextItem(UTF8_("Warp"), LEVEL_EXIT_WARP));
+    type->setText(m_exit_type == LEVEL_EXIT_WARP ? UTF8_("Warp") : UTF8_("Beam"));
+    type->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cLevel_Exit::Editor_Type_Select, this));
+    pLevel_Editor->Add_Config_Widget(UTF8_("Type"), UTF8_("Whether the exit animates the player entering it"), type);
 
-        mp_direction_combobox->addItem(new CEGUI::ListboxTextItem("up"));
-        mp_direction_combobox->addItem(new CEGUI::ListboxTextItem("down"));
-        mp_direction_combobox->addItem(new CEGUI::ListboxTextItem("right"));
-        mp_direction_combobox->addItem(new CEGUI::ListboxTextItem("left"));
-        mp_direction_combobox->setText(Get_Direction_Name(m_start_direction));
-
-        mp_direction_combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cLevel_Exit::Editor_Direction_Select, this));
-        pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Direction to move in"), mp_direction_combobox);
-    }
+    auto* direction = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "level_exit_direction"));
+    direction->setReadOnly(true);
+    direction->addItem(new CEGUI::ListboxTextItem("up"));
+    direction->addItem(new CEGUI::ListboxTextItem("down"));
+    direction->addItem(new CEGUI::ListboxTextItem("right"));
+    direction->addItem(new CEGUI::ListboxTextItem("left"));
+    direction->setText(Get_Direction_Name(m_start_direction));
+    direction->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cLevel_Exit::Editor_Direction_Select, this));
+    pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Direction to press to use the exit"), direction);
 
     // motion
     CEGUI::Combobox* combobox = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "CAMERA_MOVEotion"));
@@ -560,7 +554,6 @@ void cLevel_Exit::Editor_Deactivate(void)
     // Clear pointers for sake of sane debugging
     mp_path_ident_box        = NULL;
     mp_destination_level_box = NULL;
-    mp_direction_combobox    = NULL;
 }
 
 
@@ -578,15 +571,14 @@ void cLevel_Exit::Editor_State_Update(void)
         mp_path_ident_box->setEnabled(0);
         mp_destination_level_box->setEnabled(1);
     }
+}
 
-    /*if( m_exit_type == LEVEL_EXIT_WARP )
-    {
-        mp_direction_combobox->setEnabled( 1 );
-    }
-    else
-    {
-        mp_direction_combobox->setEnabled( 0 );
-    }*/
+bool cLevel_Exit::Editor_Type_Select(const CEGUI::EventArgs& event)
+{
+    const auto& args = static_cast<const CEGUI::WindowEventArgs&>(event);
+    auto* item = static_cast<CEGUI::Combobox*>(args.window)->getSelectedItem();
+    Set_Type(static_cast<Level_Exit_type>(item->getID()));
+    return true;
 }
 
 bool cLevel_Exit::Editor_Direction_Select(const CEGUI::EventArgs& event)

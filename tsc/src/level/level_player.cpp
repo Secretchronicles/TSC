@@ -2923,94 +2923,61 @@ void cLevel_Player::Action_Jump(bool enemy_jump /* = 0 */)
     Update_Jump_Keytime();
 }
 
+bool cLevel_Player::Try_Activate_Level_Exit(ObjectDirection direction)
+{
+    for (cSprite* obj : m_sprite_manager->objects) {
+        if (obj->m_type != TYPE_LEVEL_EXIT || obj->m_auto_destroy || !m_col_rect.Intersects(obj->m_col_rect)) {
+            continue;
+        }
+
+        auto* level_exit = static_cast<cLevel_Exit*>(obj);
+        if (level_exit->m_direction != direction) {
+            continue;
+        }
+
+        bool can_activate = false;
+        if (level_exit->m_exit_type == LEVEL_EXIT_BEAM) {
+            can_activate = direction == DIR_LEFT || direction == DIR_RIGHT || m_ground_object;
+        }
+        else if (level_exit->m_exit_type == LEVEL_EXIT_WARP) {
+            switch (direction) {
+            case DIR_UP: can_activate = m_vely <= 0; break;
+            case DIR_DOWN: can_activate = m_ground_object != nullptr; break;
+            case DIR_LEFT: can_activate = m_velx >= 0; break;
+            case DIR_RIGHT: can_activate = m_velx <= 0; break;
+            default: break;
+            }
+        }
+
+        if (can_activate) {
+            Game_Action = GA_ACTIVATE_LEVEL_EXIT;
+            Game_Action_ptr = level_exit;
+            if (level_exit->m_dest_level.empty() && level_exit->m_dest_entry.empty()) {
+                Game_Action_Data_Start.add("music_fadeout", "1000");
+            }
+            return true;
+        }
+    }
+
+    return false;
+}
+
 void cLevel_Player::Action_Interact(input_identifier key_type)
 {
-    // Up
     if (key_type == INP_UP) {
-        // Search for colliding climbable or level exit
-        for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
-            cSprite* obj = (*itr);
+        if (Try_Activate_Level_Exit(DIR_UP)) {
+            return;
+        }
 
-            // skip destroyed objects
-            if (obj->m_auto_destroy) {
-                continue;
-            }
-
-            if (!m_col_rect.Intersects(obj->m_col_rect)) {
-                continue;
-            }
-
-            // level exit
-            if (obj->m_type == TYPE_LEVEL_EXIT) {
-                cLevel_Exit* level_exit = static_cast<cLevel_Exit*>(obj);
-
-                // beam
-                if (level_exit->m_exit_type == LEVEL_EXIT_BEAM) {
-                    // needs to be on ground
-                    if (m_ground_object) {
-                        Game_Action = GA_ACTIVATE_LEVEL_EXIT;
-                        Game_Action_ptr = level_exit;
-                    }
-                }
-                // warp
-                else if (level_exit->m_exit_type == LEVEL_EXIT_WARP) {
-                    if (level_exit->m_direction == DIR_UP) {
-                        if (m_vely <= 0) {
-                            Game_Action = GA_ACTIVATE_LEVEL_EXIT;
-                            Game_Action_ptr = level_exit;
-                        }
-                    }
-                }
-
-                // if leaving level
-                if (level_exit->m_dest_level.empty() && level_exit->m_dest_entry.empty()) {
-                    Game_Action_Data_Start.add("music_fadeout", "1000");
-                }
-
-                return;
-            }
-            // climbable
-            else if (obj->m_massive_type == MASS_CLIMBABLE) {
+        for (cSprite* obj : m_sprite_manager->objects) {
+            if (obj->m_massive_type == MASS_CLIMBABLE && !obj->m_auto_destroy && m_col_rect.Intersects(obj->m_col_rect)) {
                 Start_Climbing();
             }
         }
     }
-    // Down
     else if (key_type == INP_DOWN) {
-        // Search for colliding level exit objects
-        for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
-            cSprite* obj = (*itr);
-
-            // skip destroyed objects
-            if (obj->m_auto_destroy) {
-                continue;
-            }
-
-            if (!m_col_rect.Intersects(obj->m_col_rect)) {
-                continue;
-            }
-
-            // level exit
-            if (obj->m_type == TYPE_LEVEL_EXIT) {
-                cLevel_Exit* level_exit = static_cast<cLevel_Exit*>(obj);
-
-                // warp
-                if (level_exit->m_exit_type == LEVEL_EXIT_WARP) {
-                    if (level_exit->m_direction == DIR_DOWN) {
-                        // needs to be on ground
-                        if (m_ground_object) {
-                            Game_Action = GA_ACTIVATE_LEVEL_EXIT;
-                            Game_Action_ptr = level_exit;
-
-                            // if leaving level
-                            if (level_exit->m_dest_level.empty() && level_exit->m_dest_entry.empty()) {
-                                Game_Action_Data_Start.add("music_fadeout", "1000");
-                            }
-                            return;
-                        }
-                    }
-                }
-            }
+        if (Try_Activate_Level_Exit(DIR_DOWN)) {
+            return;
         }
 
         // ducking / falling
@@ -3027,38 +2994,8 @@ void cLevel_Player::Action_Interact(input_identifier key_type)
     }
     // Left
     else if (key_type == INP_LEFT) {
-        // Search for colliding level exit objects
-        for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
-            cSprite* obj = (*itr);
-
-            // skip destroyed objects
-            if (obj->m_auto_destroy) {
-                continue;
-            }
-
-            if (!m_col_rect.Intersects(obj->m_col_rect)) {
-                continue;
-            }
-
-            // level exit
-            if (obj->m_type == TYPE_LEVEL_EXIT) {
-                cLevel_Exit* level_exit = static_cast<cLevel_Exit*>(obj);
-
-                // warp
-                if (level_exit->m_exit_type == LEVEL_EXIT_WARP) {
-                    if (level_exit->m_direction == DIR_LEFT) {
-                        if (m_velx >= 0) {
-                            Game_Action = GA_ACTIVATE_LEVEL_EXIT;
-                            Game_Action_ptr = level_exit;
-                            // if leaving level
-                            if (level_exit->m_dest_level.empty() && level_exit->m_dest_entry.empty()) {
-                                Game_Action_Data_Start.add("music_fadeout", "1000");
-                            }
-                            return;
-                        }
-                    }
-                }
-            }
+        if (Try_Activate_Level_Exit(DIR_LEFT)) {
+            return;
         }
 
         // direction
@@ -3075,38 +3012,8 @@ void cLevel_Player::Action_Interact(input_identifier key_type)
     }
     // Right
     else if (key_type == INP_RIGHT) {
-        // Search for colliding level exit objects
-        for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
-            cSprite* obj = (*itr);
-
-            // skip destroyed objects
-            if (obj->m_auto_destroy) {
-                continue;
-            }
-
-            if (!m_col_rect.Intersects(obj->m_col_rect)) {
-                continue;
-            }
-
-            // level exit
-            if (obj->m_type == TYPE_LEVEL_EXIT) {
-                cLevel_Exit* level_exit = static_cast<cLevel_Exit*>(obj);
-
-                // warp
-                if (level_exit->m_exit_type == LEVEL_EXIT_WARP) {
-                    if (level_exit->m_direction == DIR_RIGHT) {
-                        if (m_velx <= 0) {
-                            Game_Action = GA_ACTIVATE_LEVEL_EXIT;
-                            Game_Action_ptr = level_exit;
-                            // if leaving level
-                            if (level_exit->m_dest_level.empty() && level_exit->m_dest_entry.empty()) {
-                                Game_Action_Data_Start.add("music_fadeout", "1000");
-                            }
-                            return;
-                        }
-                    }
-                }
-            }
+        if (Try_Activate_Level_Exit(DIR_RIGHT)) {
+            return;
         }
 
         // direction
@@ -3578,29 +3485,28 @@ Col_Valid_Type cLevel_Player::Validate_Collision(cSprite* obj)
         case TYPE_LEVEL_EXIT: {
             cLevel_Exit* levelexit = static_cast<cLevel_Exit*>(obj);
 
-            // warp levelexit key check
-            if (levelexit->m_exit_type == LEVEL_EXIT_WARP) {
-                // joystick events are sent as keyboard keys
-                if (sf::Keyboard::isKeyPressed(pPreferences->m_key_up) || pJoystick->Up()) {
-                    if (levelexit->m_start_direction == DIR_UP) {
-                        Action_Interact(INP_UP);
-                    }
+            // Detect held keyboard or controller input as the player reaches the exit.
+            switch (levelexit->m_direction) {
+            case DIR_UP:
+                if (levelexit->m_exit_type == LEVEL_EXIT_WARP &&
+                    (sf::Keyboard::isKeyPressed(pPreferences->m_key_up) || pJoystick->Up())) {
+                    Action_Interact(INP_UP);
                 }
-                else if (sf::Keyboard::isKeyPressed(pPreferences->m_key_down) || pJoystick->Down()) {
-                    if (levelexit->m_start_direction == DIR_DOWN) {
-                        Action_Interact(INP_DOWN);
-                    }
-                }
-                else if (sf::Keyboard::isKeyPressed(pPreferences->m_key_right) || pJoystick->Right()) {
-                    if (levelexit->m_start_direction == DIR_RIGHT) {
-                        Action_Interact(INP_RIGHT);
-                    }
-                }
-                else if (sf::Keyboard::isKeyPressed(pPreferences->m_key_left) || pJoystick->Left()) {
-                    if (levelexit->m_start_direction == DIR_LEFT) {
-                        Action_Interact(INP_LEFT);
-                    }
-                }
+                break;
+            case DIR_DOWN:
+                if (sf::Keyboard::isKeyPressed(pPreferences->m_key_down) || pJoystick->Down())
+                    Action_Interact(INP_DOWN);
+                break;
+            case DIR_LEFT:
+                if (sf::Keyboard::isKeyPressed(pPreferences->m_key_left) || pJoystick->Left())
+                    Action_Interact(INP_LEFT);
+                break;
+            case DIR_RIGHT:
+                if (sf::Keyboard::isKeyPressed(pPreferences->m_key_right) || pJoystick->Right())
+                    Action_Interact(INP_RIGHT);
+                break;
+            default:
+                break;
             }
 
             return COL_VTYPE_NOT_VALID;

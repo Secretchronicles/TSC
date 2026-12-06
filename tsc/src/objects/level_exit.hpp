@@ -103,6 +103,7 @@ namespace TSC {
         virtual void Editor_Deactivate(void);
         // editor state update
         virtual void Editor_State_Update(void);
+        bool Editor_Type_Select(const CEGUI::EventArgs& event);
         // editor direction option selected event
         bool Editor_Direction_Select(const CEGUI::EventArgs& event);
         // editor motion option selected event
@@ -122,7 +123,6 @@ namespace TSC {
 
         CEGUI::Editbox* mp_path_ident_box;
         CEGUI::Editbox* mp_destination_level_box;
-        CEGUI::Combobox* mp_direction_combobox;
 
         // level exit type
         Level_Exit_type m_exit_type;

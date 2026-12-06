@@ -1,5 +1,12 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Let level designers choose the type and direction of
+		an exit. Use a right-facing beam at the open edge of
+		lvl_1_sub so Alex leaves without the pipe animation.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Draw lava and crates above the default gradient
 		even when they are the first objects in the level.
 		(by Lauri Ojansivu)

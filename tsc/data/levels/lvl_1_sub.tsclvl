@@ -985,7 +985,7 @@
     <property name="posy" value="-109"/>
     <property name="uid" value="132"/>
     <property name="image" value=""/>
-    <property name="type" value="1"/>
+    <property name="type" value="0"/>
     <property name="camera_motion" value="2"/>
     <property name="level_name" value="lvl_1"/>
     <property name="entry" value="E2"/>

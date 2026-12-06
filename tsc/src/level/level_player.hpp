@@ -246,6 +246,7 @@ namespace TSC {
         virtual Col_Valid_Type Validate_Collision(cSprite* obj);
 
     protected:
+        bool Try_Activate_Level_Exit(ObjectDirection direction);
         // collision from an enemy
         virtual void Handle_Collision_Enemy(cObjectCollision* collision);
         // collision with massive

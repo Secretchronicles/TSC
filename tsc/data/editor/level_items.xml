@@ -620,29 +620,6 @@ by selecting it from the editor's menu.
 		<property name="object_tags" value="level;special" />
 	</item>
 	<item>
-		<property name="object_name" value="levelexit" />
-		<property name="object_tags" value="level;special" />
-		<property name="type" value="1" />
-	</item>
-	<item>
-		<property name="object_name" value="levelexit" />
-		<property name="object_tags" value="level;special" />
-		<property name="type" value="1" />
-		<property name="direction" value="up" />
-	</item>
-	<item>
-		<property name="object_name" value="levelexit" />
-		<property name="object_tags" value="level;special" />
-		<property name="type" value="1" />
-		<property name="direction" value="right" />
-	</item>
-	<item>
-		<property name="object_name" value="levelexit" />
-		<property name="object_tags" value="level;special" />
-		<property name="type" value="1" />
-		<property name="direction" value="left" />
-	</item>
-	<item>
 		<property name="object_name" value="level_entry" />
 		<property name="object_tags" value="level;special" />
 		<property name="direction" value="up" />
