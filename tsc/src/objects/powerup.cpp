@@ -518,31 +518,31 @@ void cFirePlant::Update(void)
     }
 }
 
-/* *** *** *** *** *** *** *** cMoon *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** cCookie *** *** *** *** *** *** *** *** *** *** */
 
-cMoon::cMoon(cSprite_Manager* sprite_manager)
+cCookie::cCookie(cSprite_Manager* sprite_manager)
     : cPowerUp(sprite_manager)
 {
-    cMoon::Init();
+    cCookie::Init();
 }
 
-cMoon::cMoon(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
+cCookie::cCookie(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
     : cPowerUp(sprite_manager)
 {
-    cMoon::Init();
+    cCookie::Init();
 
     // Position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
 }
 
-cMoon::~cMoon(void)
+cCookie::~cCookie(void)
 {
     //
 }
 
-void cMoon::Init(void)
+void cCookie::Init(void)
 {
-    m_type = TYPE_MOON;
+    m_type = TYPE_COOKIE;
     m_can_be_on_ground = 0;
     m_pos_z = 0.052f;
 
@@ -554,14 +554,14 @@ void cMoon::Init(void)
     m_particle_counter = 0.0f;
 }
 
-cMoon* cMoon::Copy(void) const
+cCookie* cCookie::Copy(void) const
 {
-    cMoon* moon = new cMoon(m_sprite_manager);
-    moon->Set_Pos(m_start_pos_x, m_start_pos_y);
-    return moon;
+    cCookie* cookie = new cCookie(m_sprite_manager);
+    cookie->Set_Pos(m_start_pos_x, m_start_pos_y);
+    return cookie;
 }
 
-void cMoon::Activate(void)
+void cCookie::Activate(void)
 {
     if (!m_active) {
         return;
@@ -569,7 +569,7 @@ void cMoon::Activate(void)
 
     cPowerUp::Activate();
 
-    pLevel_Player->Get_Item(TYPE_MOON);
+    pLevel_Player->Get_Item(TYPE_COOKIE);
 
     gp_hud->Add_Points(4000, m_pos_x + (m_image ? m_image->m_w / 2 : 0), m_pos_y);
 
@@ -596,7 +596,7 @@ void cMoon::Activate(void)
     }
 }
 
-void cMoon::Update(void)
+void cCookie::Update(void)
 {
     if (!m_valid_update || !Is_Visible_On_Screen()) {
         return;

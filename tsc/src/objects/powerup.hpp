@@ -158,21 +158,21 @@ namespace TSC {
         }
     };
 
-    /* *** *** *** *** *** cMoon *** *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** cCookie *** *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cMoon : public cPowerUp {
+    class cCookie : public cPowerUp {
     public:
         // constructor
-        cMoon(cSprite_Manager* sprite_manager);
+        cCookie(cSprite_Manager* sprite_manager);
         // create from stream
-        cMoon(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        cCookie(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
         // destructor
-        virtual ~cMoon(void);
+        virtual ~cCookie(void);
 
         // init defaults
         void Init(void);
         // copy
-        virtual cMoon* Copy(void) const;
+        virtual cCookie* Copy(void) const;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
@@ -195,7 +195,7 @@ namespace TSC {
         // stream saving inherited
         virtual std::string Get_XML_Type_Name()
         {
-            return "moon";
+            return "cookie";
         }
     };
 

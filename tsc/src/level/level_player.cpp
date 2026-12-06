@@ -2837,9 +2837,9 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = 0 */, cMoving
     else if (item_type == TYPE_MUSHROOM_POISON) {
         DownGrade_Player();
     }
-    // Moon
-    else if (item_type == TYPE_MOON) {
-        pAudio->Play_Sound("item/moon.ogg", RID_MOON);
+    // Cookie
+    else if (item_type == TYPE_COOKIE) {
+        pAudio->Play_Sound("item/moon.ogg", RID_COOKIE);
         gp_hud->Add_Lives(3);
     }
     // Star
@@ -3607,7 +3607,7 @@ Col_Valid_Type cLevel_Player::Validate_Collision(cSprite* obj)
         }
         case TYPE_FIREPLANT:
         case TYPE_GOLDPIECE:
-        case TYPE_MOON: {
+        case TYPE_COOKIE: {
             if (!obj->m_active) {
                 return COL_VTYPE_NOT_VALID;
             }
@@ -3784,7 +3784,7 @@ void cLevel_Player::Handle_Collision_Massive(cObjectCollision* collision)
     }
 
     // send back if item
-    if (col_obj->m_type == TYPE_FIREPLANT || col_obj->m_type == TYPE_GOLDPIECE || col_obj->m_type == TYPE_MOON) {
+    if (col_obj->m_type == TYPE_FIREPLANT || col_obj->m_type == TYPE_GOLDPIECE || col_obj->m_type == TYPE_COOKIE) {
         Send_Collision(collision);
         return;
     }

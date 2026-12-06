@@ -251,7 +251,7 @@ namespace TSC {
         TYPE_JUMPING_GOLDPIECE = 22,
         TYPE_FALLING_GOLDPIECE = 48,
         TYPE_GOLDPIECE = 8,
-        TYPE_MOON = 37,
+        TYPE_COOKIE = 37,
         TYPE_STAR = 39,
         // special
         TYPE_BALL = 28,

@@ -609,7 +609,7 @@ by selecting it from the editor's menu.
 	<item>
 		<property name="object_name" value="item" />
 		<property name="object_tags" value="level;special" />
-		<property name="type" value="moon" />
+		<property name="type" value="cookie" />
 	</item>
 	<item>
 		<property name="object_name" value="enemystopper" />

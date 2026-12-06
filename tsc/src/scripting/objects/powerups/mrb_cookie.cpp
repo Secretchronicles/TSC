@@ -46,16 +46,16 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    cMoon* p_moon = new cMoon(pActive_Level->m_sprite_manager);
+    cCookie* p_cookie = new cCookie(pActive_Level->m_sprite_manager);
 
-    DATA_PTR(self) = p_moon;
+    DATA_PTR(self) = p_cookie;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
     // This is a generated object
-    p_moon->Set_Spawned(true);
+    p_cookie->Set_Spawned(true);
 
     // Let TSC manage the memory
-    pActive_Level->m_sprite_manager->Add(p_moon);
+    pActive_Level->m_sprite_manager->Add(p_cookie);
 
     return self;
 }
@@ -72,8 +72,8 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Activate(mrb_state* p_state, mrb_value self)
 {
-    cMoon* p_moon = Get_Data_Ptr<cMoon>(p_state, self);
-    p_moon->Activate();
+    cCookie* p_cookie = Get_Data_Ptr<cCookie>(p_state, self);
+    p_cookie->Activate();
     return mrb_nil_value();
 }
 

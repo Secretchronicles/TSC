@@ -110,7 +110,7 @@ static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
  *
  * =item 6. Fireplant, blue mushroom, ghost mushroom and feather sound
  *
- * =item 7. 1-Up mushroom and moon sound
+ * =item 7. 1-Up mushroom and cookie sound
  *
  * =item 8. Alex Au! (not used currently)
  *

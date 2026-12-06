@@ -1755,7 +1755,7 @@ void Draw_Effect_Out(Effect_Fadeout effect /* = EFFECT_OUT_RANDOM */, float spee
             image = pVideo->Get_Surface("game/items/lemon_1.png");
         }
         else {
-            image = pVideo->Get_Surface("game/items/moon_1.png");
+            image = pVideo->Get_Surface("game/items/cookie.png");
         }
 
         Color color = white;

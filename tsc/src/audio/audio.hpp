@@ -50,7 +50,7 @@ namespace TSC {
         RID_MUSHROOM        = 6,
         RID_FEATHER         = 6,
         RID_1UP_MUSHROOM    = 7,
-        RID_MOON            = 7
+        RID_COOKIE            = 7
     };
 
     /* *** *** *** *** *** *** *** Audio Sound object *** *** *** *** *** *** *** *** *** *** */
