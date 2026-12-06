@@ -1,3 +1,10 @@
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
+	* Fix: Text fields on macOS accept Command-C, Command-X and
+		Command-V for copy, cut and paste. Copied text is decoded
+		as UTF-8 so non-ASCII characters survive clipboard transfers.
+		(by Lauri Ojansivu)
+
 2026-12-05  Lauri Ojansivu  <x@xet7.org>
 
 	* Build: The Mac workflow uses build-mac.sh to package native

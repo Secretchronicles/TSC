@@ -108,6 +108,22 @@ bool cKeyboard::Key_Down(const sf::Event& evt)
     const sf::Event::KeyPressed* keyPressed = evt.getIf<sf::Event::KeyPressed>();
     assert(keyPressed); // Caller in Handle_Input_Global() ensures this is a KeyPressed event
 
+#ifdef __APPLE__
+    // SFML reports Command as the system modifier on macOS.
+    if (keyPressed->system) {
+        switch (keyPressed->code) {
+        case sf::Keyboard::Key::C:
+            return GUI_Copy_To_Clipboard();
+        case sf::Keyboard::Key::X:
+            return GUI_Copy_To_Clipboard(true);
+        case sf::Keyboard::Key::V:
+            return GUI_Paste_From_Clipboard();
+        default:
+            break;
+        }
+    }
+#endif
+
     // input was processed by the gui system
     if (CEGUI_Handle_Key_Down(keyPressed->code)) {
         return 1;

@@ -492,7 +492,8 @@ bool GUI_Copy_To_Clipboard(bool cut)
         return 0;
     }
 
-    sf::Clipboard::setString(sel_text.c_str());
+    const std::string utf8(sel_text.c_str());
+    sf::Clipboard::setString(sf::String::fromUtf8(utf8.begin(), utf8.end()));
 
     return 1;
 }
