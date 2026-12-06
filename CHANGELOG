@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Docs: Complete the image settings reference with current
+		inheritance, collision, ground and editor behavior.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Feature: Read optional .loop files that define music playback
 		and loop points without modifying the audio file.
 		(by Lauri Ojansivu)
