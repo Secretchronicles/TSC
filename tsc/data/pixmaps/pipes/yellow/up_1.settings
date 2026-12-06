@@ -3,6 +3,6 @@ height 50
 col_rect 10 0 80 50
 editor_tags level;pipe
 name Yellow_Up_Screws
-type massive
+massivity massive
 author sydneyjd
 license CC-BY-SA_4.0

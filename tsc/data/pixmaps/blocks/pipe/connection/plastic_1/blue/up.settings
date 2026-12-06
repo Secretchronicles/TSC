@@ -3,5 +3,5 @@ height 128
 col_rect 4 24 120 100
 editor_tags level;plastic;pipe_connector
 name Pipe_Connector_Blue_Up
-type massive
+massivity massive
 author Frostbringer_and_simpletoon_and_FluXy

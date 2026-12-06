@@ -2,5 +2,5 @@ width 64
 height 128
 editor_tags level;ghost;window
 name Ghost_Medium_1
-type passive
+massivity passive
 author Crabmaster

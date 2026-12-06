@@ -2,5 +2,5 @@ width 64
 height 64
 editor_tags level;jungle;rope
 name Bridge_Rope_Front
-type front_passive
+massivity front_passive
 author youngheart80

@@ -2,6 +2,6 @@ width 55
 height 55
 editor_tags level;sand;ground
 name Middle
-type passive
+massivity passive
 ground_type sand
 author maYO

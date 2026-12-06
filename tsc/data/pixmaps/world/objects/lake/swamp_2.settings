@@ -3,6 +3,6 @@ width 256
 height 128
 editor_tags world;lake
 name Swamp_big
-type passive
+massivity passive
 author skarfester
 license CC-BY_4.0

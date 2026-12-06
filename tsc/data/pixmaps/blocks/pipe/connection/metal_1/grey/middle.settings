@@ -3,5 +3,5 @@ height 79
 col_rect 2 0 75 77
 editor_tags level;metal;pipe_connector
 name Metal_Connector
-type massive
+massivity massive
 author Frostbringer

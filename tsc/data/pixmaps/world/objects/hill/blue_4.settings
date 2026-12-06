@@ -2,6 +2,6 @@ width 32
 height 64
 editor_tags world;hill
 name Blue_hill_2
-type passive
+massivity passive
 author skarfester
 license CC-BY_4.0

@@ -3,7 +3,7 @@ height 55
 col_rect 9 9 37 46
 editor_tags level;castle;stuff
 name Stone_Shell
-type passive
+massivity passive
 ground_type stone
 author Bugsbane_and_youngheart80_and_Crabmaster_and_mrvertigo27_modified_by_datahead
 license GPLv3+

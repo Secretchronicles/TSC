@@ -2,5 +2,5 @@ width 16
 height 32
 editor_tags level;ghost;stuff
 name Candle
-type passive
+massivity passive
 author Crabmaster

@@ -3,7 +3,7 @@ height 54
 col_rect 8 8 38 46
 editor_tags level;castle;stuff
 name Stone_Fireberry
-type passive
+massivity passive
 ground_type stone
 author bugsbane_modified_by_datahead
 license CC-BY_4.0

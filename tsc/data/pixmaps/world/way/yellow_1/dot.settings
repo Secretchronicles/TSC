@@ -2,6 +2,6 @@ width 16
 height 16
 editor_tags world;way
 name Dot
-type passive
+massivity passive
 author skarfester
 license CC-BY_4.0

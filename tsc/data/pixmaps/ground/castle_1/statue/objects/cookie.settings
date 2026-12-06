@@ -3,7 +3,7 @@ height 54
 col_rect 8 8 38 46
 editor_tags level;castle;stuff
 name Stone_Cookie
-type passive
+massivity passive
 ground_type stone
 author sydneyjd
 license CC-BY_4.0

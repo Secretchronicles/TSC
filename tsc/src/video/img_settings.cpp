@@ -456,13 +456,17 @@ bool cImage_Settings_Parser::HandleMessage(const std::string* parts, unsigned in
 
         m_settings_temp->m_name = parts[1];
     }
-    else if (parts[0].compare("type") == 0) {
+    else if (parts[0] == "massivity" || parts[0] == "type") {
         if (count != 2) {
             cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error :" << endl;
             cerr << "Error : " << parts[0] << " needs 2 parameters" << endl;
             return 0;
         }
 
+        if (parts[0] == "type") {
+            cerr << path_to_utf8(data_file) << " : line " << line
+                 << " Warning: image setting 'type' is deprecated, use 'massivity' instead" << endl;
+        }
         m_settings_temp->m_massive_type = Get_Massive_Type_Id(parts[1]);
     }
     else if (parts[0].compare("ground_type") == 0) {

@@ -2,5 +2,5 @@ width 256
 height 256
 editor_tags level;jungle;plant
 name Big_Plant
-type passive
+massivity passive
 author needcoffee

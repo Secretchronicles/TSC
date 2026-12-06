@@ -2,5 +2,5 @@ width 192
 height 192
 editor_tags level;door
 name Door_Castle
-type passive
+massivity passive
 author mrvertigo27 

@@ -2,6 +2,6 @@ width 64
 height 64
 editor_tags world;way
 name Right_up
-type passive
+massivity passive
 author skarfester
 license CC-BY_4.0

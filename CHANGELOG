@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Code: Rename the image settings collision key to
+		massivity and accept type from older graphics.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Feature: Let level designers choose whether Krush starts
 		in its small form.
 		(by Lauri Ojansivu)

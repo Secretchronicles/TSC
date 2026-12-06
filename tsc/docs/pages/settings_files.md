@@ -47,7 +47,8 @@ name Blue_Small_Horizontal
 - `col_rect X Y W H` sets the collision rectangle relative to the image.
   `X` and `Y` are measured from its left and top edges. Both dimensions
   must be positive for the override to take effect.
-- `type TYPE` sets the default collision behavior.
+- `massivity TYPE` sets the default collision behavior. Older files may
+  use `type`, which still works and reports a deprecation warning.
 
   | Value | Behavior |
   | --- | --- |

@@ -3,6 +3,6 @@ width 128
 height 64
 editor_tags world;sand;hill
 name Dune_big_1
-type passive
+massivity passive
 author skarfester
 license CC-BY_4.0

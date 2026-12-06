@@ -2,4 +2,4 @@ base 1_left.png 1
 rotation 0 180 0
 editor_tags level;cloud
 name Cloud_1_Right
-type front_passive
+massivity front_passive

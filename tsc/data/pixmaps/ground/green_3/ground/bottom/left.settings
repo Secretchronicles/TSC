@@ -2,7 +2,7 @@ width 64
 height 64
 editor_tags level;green;ground
 name Bottom_Left
-type massive
+massivity massive
 ground_type earth
 author Bugsbane
 license CC-BY_4.0

@@ -3,6 +3,6 @@ height 43
 col_rect 2 0 39 41
 editor_tags level;block
 name Metal_2_Black
-type massive
+massivity massive
 ground_type stone
 author Sauer2_and_FluXy

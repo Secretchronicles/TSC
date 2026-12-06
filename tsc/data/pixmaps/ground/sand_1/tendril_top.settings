@@ -2,5 +2,5 @@ width 32
 height 32
 editor_tags level;sand;plant
 name Tendril_Sand_Head
-type passive
+massivity passive
 author Frostbringer

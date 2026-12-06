@@ -2,7 +2,7 @@ width 38
 height 38
 col_rect 0 21 38 17
 editor_tags level;underground;stuff
-type massive
+massivity massive
 author JohnTheTreeman_and_Bugsbane
 name Switch_Green_Active
 license CC-BY_4.0
