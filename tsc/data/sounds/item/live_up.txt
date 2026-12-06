@@ -1,1 +1,2 @@
-from Supertux
+Original TSC sound synthesized from scratch.
+Source: tsc/extras/audio/generate-berry-sounds.py

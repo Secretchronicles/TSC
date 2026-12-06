@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Replace the berry pickup sounds with original synthesized effects.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Fall back to the original sprite when its cached image is stale
 		or unreadable.
 		(by Lauri Ojansivu)

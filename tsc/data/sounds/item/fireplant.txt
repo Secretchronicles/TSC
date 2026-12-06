@@ -1,2 +1,2 @@
-from Wesnoth
-remastered from FluXy
+Original TSC sound synthesized from scratch.
+Source: tsc/extras/audio/generate-berry-sounds.py
