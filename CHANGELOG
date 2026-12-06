@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Alex can be selected at the level start again after
+		switching from play back to the editor with F8.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Select newly added background layers in the level editor
 		and disable layer settings until a layer is selected.
 		(by Lauri Ojansivu)

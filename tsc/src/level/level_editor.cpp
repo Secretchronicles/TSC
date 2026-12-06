@@ -24,6 +24,7 @@
 #include "../core/errors.hpp"
 #include "../gui/hud.hpp"
 #include "../objects/level_exit.hpp"
+#include "level_player.hpp"
 #include "level_settings.hpp"
 #include "level_editor.hpp"
 
@@ -79,6 +80,8 @@ void cEditor_Level::Enable(cSprite_Manager* p_sprite_manager)
         return;
 
     cEditor::Enable(p_sprite_manager);
+    // The player is separate from the sprite manager's object list.
+    pLevel_Player->Update_Position_Rect();
     mp_level->Pause_All_Timers();
     m_focused_exit = 0;
     editor_level_enabled = true;
@@ -90,6 +93,7 @@ void cEditor_Level::Disable(void)
         return;
 
     cEditor::Disable();
+    pLevel_Player->Update_Position_Rect();
     mp_level->Continue_All_Timers();
     editor_level_enabled = false;
 }
