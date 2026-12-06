@@ -110,3 +110,6 @@ __pycache__/
 /*.txt
 /*.rtf
 /*.lnk
+
+# Mac
+.DS_Store
