@@ -5,3 +5,4 @@ editor_tags level;plant
 name Climbing_Plant
 massivity climbable
 author youngheart80
+base ground/jungle_1/vine_middle.png 0

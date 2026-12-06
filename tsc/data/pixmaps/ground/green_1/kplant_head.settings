@@ -5,3 +5,4 @@ editor_tags level;plant
 name Climbing_Plant_Head
 massivity passive
 author youngheart80
+base ground/jungle_1/vine_top.png 0
