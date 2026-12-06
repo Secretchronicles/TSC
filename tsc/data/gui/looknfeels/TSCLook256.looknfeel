@@ -3401,12 +3401,12 @@
                 <Dim type="RightEdge"><UnifiedDim scale="1" type="Width" /></Dim>
                 <Dim type="TopEdge">
                     <OperatorDim op="Multiply"><PropertyDim name="EnableBottom" widget="__auto_TabPane__" />
-                <PropertyDim name="TabHeight" type="Height" />
+                <FontDim padding="8" type="LineSpacing" />
                         </OperatorDim>
                     </Dim>
                 <Dim type="Height">
                     <OperatorDim op="Subtract"><UnifiedDim scale="1" type="Height" />
-                <PropertyDim name="TabHeight" type="Height" />
+                <FontDim padding="8" type="LineSpacing" />
                         </OperatorDim>
                     </Dim>
             </Area>
@@ -3418,11 +3418,11 @@
                 <Dim type="TopEdge">
                     <OperatorDim op="Multiply"><PropertyDim name="EnableTop" widget="__auto_TabPane__Buttons" />
                 <OperatorDim op="Subtract"><UnifiedDim scale="1" type="Height" />
-                        <PropertyDim name="TabHeight" type="Height" />
+                        <FontDim padding="8" type="LineSpacing" />
                                 </OperatorDim>
                             </OperatorDim>
                     </Dim>
-                <Dim type="Height"><PropertyDim name="TabHeight" type="Height" /></Dim>
+                <Dim type="Height"><FontDim padding="8" type="LineSpacing" /></Dim>
             </Area>
         </Child>
         <Child nameSuffix="__auto_TabPane__ScrollLeft" type="TSCLook256/SystemButton">
