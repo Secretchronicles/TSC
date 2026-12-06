@@ -61,8 +61,8 @@ using namespace TSC;
 
 using namespace std;
 
-cLevelLoader::cLevelLoader()
-    : xmlpp::SaxParser()
+cLevelLoader::cLevelLoader(std::function<void()> progress)
+    : xmlpp::SaxParser(), m_progress(std::move(progress))
 {
     mp_level    = NULL;
     m_in_script_tag = false;
@@ -167,6 +167,9 @@ void cLevelLoader::on_end_element(const Glib::ustring& name)
     // collected <property> element values for the next
     // tag.
     m_current_properties.clear();
+    if (m_progress) {
+        m_progress();
+    }
 }
 
 void cLevelLoader::on_characters(const Glib::ustring& text)
@@ -174,8 +177,12 @@ void cLevelLoader::on_characters(const Glib::ustring& text)
     /* If we’re currently in the <script> tag, read its
      * text (may be called multiple times for each token,
      * so append rather then set directly). */
-    if (m_in_script_tag)
+    if (m_in_script_tag) {
         mp_level->m_script.append(text);
+        if (m_progress) {
+            m_progress();
+        }
+    }
 }
 
 /***************************************
@@ -284,7 +291,7 @@ void cLevelLoader::Parse_Level_Object_Tag(const std::string& name)
             sprites[0]->m_uid = string_to_int(m_current_properties["uid"]); // The 98% case is that we get only one sprite back, the other 2% are backward compatibility
 
         for (std::vector<cSprite*>::iterator iter = sprites.begin(); iter != sprites.end(); iter++)
-            mp_level->m_sprite_manager->Add(*iter);
+            mp_level->m_sprite_manager->Add_Loaded(*iter);
     }
 }
 

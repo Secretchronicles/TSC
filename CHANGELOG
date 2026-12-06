@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Keep the window responsive while loading levels
+		and avoid scanning existing sprites during XML loading.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Apply the controller dead zone to stick input and
 		detect small movements back into the neutral area.
 		(by Lauri Ojansivu)

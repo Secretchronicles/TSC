@@ -26,7 +26,14 @@
 #define LOADING_TEXT_NAME "text_loading"
 #define PROGRESSBAR_NAME "progress_bar"
 
-void TSC::Loading_Screen_Init(void)
+bool TSC::Loading_Screen_Active()
+{
+    auto* system = CEGUI::System::getSingletonPtr();
+    auto* root = system ? system->getDefaultGUIContext().getRootWindow() : nullptr;
+    return root && root->isChild(LOADING_ROOT_NAME);
+}
+
+void TSC::Loading_Screen_Init(bool show_progress)
 {
     CEGUI::GUIContext& guicontext = CEGUI::System::getSingleton().getDefaultGUIContext();
 
@@ -37,6 +44,7 @@ void TSC::Loading_Screen_Init(void)
     // Use this as our slate for the loading screen so that we
     // can easily destroy all its child widgets at once later.
     guicontext.getRootWindow()->addChild(p_loadingscreen);
+    p_loadingscreen->moveToFront();
 
     CEGUI::ProgressBar* p_progress_bar =
         static_cast<CEGUI::ProgressBar*>(winmanager.createWindow("TSCLook256/ProgressBar", PROGRESSBAR_NAME));
@@ -63,6 +71,8 @@ void TSC::Loading_Screen_Init(void)
     // TRANS: it is much longer than the English version,
     // TRANS: it will be cut off.
     p_license_text->setText(UTF8_("This program is distributed under the terms of the GPLv3"));
+    p_license_text->setVisible(show_progress);
+    p_progress_bar->setVisible(show_progress);
 
     // set info text
     p_progress_text->setText(_("Loading"));
@@ -125,7 +135,7 @@ void TSC::Loading_Screen_Exit(void)
     if (p_rootwindow) {
         // Destroy the loading screen's widgets
         CEGUI::Window* p_loadingscreen = p_rootwindow->getChild(LOADING_ROOT_NAME);
-        p_rootwindow->removeChild(p_rootwindow);
+        p_rootwindow->removeChild(p_loadingscreen);
         CEGUI::WindowManager::getSingleton().destroyWindow(p_loadingscreen);
     }
     else {

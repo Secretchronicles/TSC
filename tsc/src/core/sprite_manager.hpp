@@ -35,6 +35,7 @@ namespace TSC {
          * it will not be touched, otherwise it is assigned a free UID.
          */
         virtual void Add(cSprite* sprite);
+        void Add_Loaded(cSprite* sprite);
 
         // Return a sprite copy
         cSprite* Copy(unsigned int identifier);
@@ -182,6 +183,7 @@ namespace TSC {
         };
 
     private:
+        void Add(cSprite* sprite, bool replace_destroyed);
         /* When multiple sprites of the same massivity are placed
          * on the same place (think two hills before one another,
          * where one may be higher than the other), they would

@@ -14,6 +14,9 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <chrono>
+#include <memory>
+#include "../video/loading_screen.hpp"
 #include "../level/level.hpp"
 #include "level_settings.hpp"
 #include "../core/sprite_manager.hpp"
@@ -189,6 +192,73 @@ bool cLevel::New(std::string levelname)
     return 0;
 }
 
+namespace {
+
+class Level_Loading_Display {
+public:
+    Level_Loading_Display()
+    {
+        auto* system = CEGUI::System::getSingletonPtr();
+        m_can_display = pVideo && pVideo->mp_window->isOpen() && pRenderer &&
+            system && system->getDefaultGUIContext().getRootWindow() &&
+            !Loading_Screen_Active();
+    }
+
+    ~Level_Loading_Display()
+    {
+        if (m_visible) {
+            Loading_Screen_Exit();
+        }
+    }
+
+    void Update()
+    {
+        if (!m_can_display || game_exit) {
+            return;
+        }
+
+        const auto now = std::chrono::steady_clock::now();
+        if (now - m_last_update < std::chrono::milliseconds(32)) {
+            return;
+        }
+        m_last_update = now;
+
+        // Keep the OS window responsive without dispatching gameplay inputs
+        // while the next level is only partially built.
+        for (int i = 0; i < 64; ++i) {
+            const auto event = pVideo->PollEvent();
+            if (!event) {
+                break;
+            }
+            if (event->is<sf::Event::Closed>()) {
+                game_exit = true;
+                return;
+            }
+            if (const auto* resized = event->getIf<sf::Event::Resized>()) {
+                CEGUI::System::getSingleton().notifyDisplaySizeChanged(
+                    CEGUI::Sizef(static_cast<float>(resized->size.x), static_cast<float>(resized->size.y)));
+            }
+        }
+
+        if (!m_visible && now - m_started >= std::chrono::milliseconds(150)) {
+            Loading_Screen_Init(false);
+            m_visible = true;
+            Loading_Screen_Draw_Text(_("Loading level…"));
+        }
+        else if (m_visible) {
+            Loading_Screen_Draw();
+        }
+    }
+
+private:
+    bool m_can_display = false;
+    bool m_visible = false;
+    const std::chrono::steady_clock::time_point m_started = std::chrono::steady_clock::now();
+    std::chrono::steady_clock::time_point m_last_update = m_started;
+};
+
+}
+
 cLevel* cLevel::Load_From_File(fs::path filename)
 {
     if (filename.empty())
@@ -198,8 +268,8 @@ cLevel* cLevel::Load_From_File(fs::path filename)
         throw (InvalidLevelError(msg));
     }
 
-    // This is our loader
-    cLevelLoader loader;
+    Level_Loading_Display display;
+    cLevelLoader loader([&display] { display.Update(); });
 
     // supported level format
     if (filename.extension() == fs::path(".tsclvl")  || filename.extension() == fs::path(".smclvl")) {
@@ -211,7 +281,7 @@ cLevel* cLevel::Load_From_File(fs::path filename)
     }
 
     // Our level
-    cLevel* p_level = loader.Get_Level();
+    std::unique_ptr<cLevel> p_level(loader.Get_Level());
 
     // FIXME: Move this into cLevelLoader::on_end_document()
     /* late initialization
@@ -221,11 +291,12 @@ cLevel* cLevel::Load_From_File(fs::path filename)
         cSprite* obj = (*itr);
 
         obj->Init_Links();
+        display.Update();
     }
 
     TSC_DEBUG_LOG("Loaded level: " << path_to_utf8(p_level->m_level_filename) << "\n");
 
-    return p_level;
+    return p_level.release();
 }
 
 void cLevel::Unload(bool delayed /* = 0 */)

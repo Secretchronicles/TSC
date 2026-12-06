@@ -15,6 +15,7 @@
 
 #ifndef TSC_LEVEL_LOADER_HPP
 #define TSC_LEVEL_LOADER_HPP
+#include <functional>
 #include "../core/global_game.hpp"
 #include "../core/xml_attributes.hpp"
 #include "level.hpp"
@@ -49,7 +50,7 @@ namespace TSC {
         // as well.
         static std::vector<cSprite*> Create_Level_Objects_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
 
-        cLevelLoader();
+        explicit cLevelLoader(std::function<void()> progress = {});
         virtual ~cLevelLoader();
 
         // Parse the given filename. Use this function instead of bare xmlpp’s
@@ -92,6 +93,7 @@ namespace TSC {
         void Parse_Tag_Player();
         void Parse_Level_Object_Tag(const std::string& name);
 
+        std::function<void()> m_progress;
         // The cLevel instance we’re building
         cLevel* mp_level;
         // The file we’re parsing

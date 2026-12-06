@@ -4,7 +4,8 @@
 namespace TSC {
 
     // initialize loading screen
-    void Loading_Screen_Init(void);
+    bool Loading_Screen_Active();
+    void Loading_Screen_Init(bool show_progress = true);
     // set the loading screen info string and draw it
     // only call this after Loading_Screen_Init()
     void Loading_Screen_Draw_Text(const std::string& str_info = "Loading");

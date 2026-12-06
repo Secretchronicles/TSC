@@ -45,6 +45,16 @@ cSprite_Manager::~cSprite_Manager(void)
 
 void cSprite_Manager::Add(cSprite* sprite)
 {
+    Add(sprite, true);
+}
+
+void cSprite_Manager::Add_Loaded(cSprite* sprite)
+{
+    Add(sprite, false);
+}
+
+void cSprite_Manager::Add(cSprite* sprite, bool replace_destroyed)
+{
     // empty object
     if (!sprite) {
         return;
@@ -78,23 +88,25 @@ void cSprite_Manager::Add(cSprite* sprite)
         m_uid_pool.erase(sprite->m_uid);
     }
 
-    // Check if an destroyed object can be replaced
-    for (cSprite_List::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
-        // get object pointer
-        cSprite* obj = (*itr);
+    // Runtime insertion can reuse a slot occupied by a destroyed sprite.
+    if (replace_destroyed) {
+        for (cSprite_List::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+            // get object pointer
+            cSprite* obj = (*itr);
 
-        // if destroy is set
-        if (obj->m_auto_destroy) {
-            // set new object
-            *itr = sprite;
+            // if destroy is set
+            if (obj->m_auto_destroy) {
+                // set new object
+                *itr = sprite;
 
-            // Release old sprite’s UID by putting it back into the UID pool
-            m_uid_pool.insert(obj->m_uid);
+                // Release old sprite’s UID by putting it back into the UID pool
+                m_uid_pool.insert(obj->m_uid);
 
-            // delete old
-            delete obj;
+                // delete old
+                delete obj;
 
-            return;
+                return;
+            }
         }
     }
 
@@ -189,8 +201,8 @@ void cSprite_Manager::Move_To_Front(cSprite* sprite)
 
 void cSprite_Manager::Move_To_Back(cSprite* sprite)
 {
-    // not needed
-    if (objects.size() <= 1) {
+    // Sprites being configured before Add() have not received a UID yet.
+    if (sprite->m_uid <= 0 || objects.size() <= 1) {
         return;
     }
 
