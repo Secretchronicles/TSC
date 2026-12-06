@@ -131,7 +131,9 @@ namespace TSC {
         void Start_Falling(void);
         // Update falling
         void Update_Falling();
-        void Update_Quicksand();
+        void Update_Quicksand(const cSprite_List& nearby);
+        bool Update_Swimming(float horizontal, float vertical);
+        bool Is_Swimming() const { return m_swimming; }
         // Start ducking
         void Start_Ducking(void);
         // Stop ducking
@@ -295,6 +297,8 @@ namespace TSC {
         float m_ghost_time;
         float m_quicksand_speed = 0.0f;
         float m_quicksand_submerged = 0.0f;
+        bool m_swimming = false;
+        float m_water_submerged = 0.0f;
         // ghost mode drawing modifier
         float m_ghost_time_mod;
         // Amount of time left for invincibility (from damage, lemon, or file load). 0 means not invincible.

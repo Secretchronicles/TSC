@@ -32,6 +32,7 @@
 #include "../objects/level_exit.hpp"
 #include "../objects/box.hpp"
 #include "../objects/quicksand.hpp"
+#include "../objects/water.hpp"
 #include "../objects/npc.hpp"
 #include "../input/keyboard.hpp"
 #include "../core/math/utilities.hpp"
@@ -938,12 +939,80 @@ void cLevel_Player::Start_Falling(void)
     Set_Moving_State(STA_FALL);
 }
 
-void cLevel_Player::Update_Quicksand()
+static constexpr float water_air_time = 12.0f * speedfactor_fps;
+
+bool cLevel_Player::Update_Swimming(float horizontal, float vertical)
+{
+    cSprite_List nearby;
+    m_sprite_manager->Get_Colliding_Objects(nearby, m_col_rect, false, this);
+    const auto head_y = m_col_rect.m_y;
+    const auto center_y = head_y + m_col_rect.m_h * 0.5f;
+    const auto center_x = m_col_rect.m_x + m_col_rect.m_w * 0.5f;
+    const cWater* water = nullptr;
+    bool head_submerged = false;
+    for (const auto* target : nearby) {
+        if (target->m_type != TYPE_WATER || !target->m_active)
+            continue;
+        const auto& bounds = target->m_col_rect;
+        if (center_x < bounds.m_x || center_x >= bounds.m_x + bounds.m_w)
+            continue;
+        if (!water && center_y >= bounds.m_y && center_y < bounds.m_y + bounds.m_h)
+            water = static_cast<const cWater*>(target);
+        if (head_y >= bounds.m_y && head_y < bounds.m_y + bounds.m_h)
+            head_submerged = true;
+    }
+
+    m_swimming = m_active && m_alex_type != ALEX_DEAD && water && !m_is_warping;
+    if (!m_swimming || !head_submerged || m_alex_type == ALEX_GHOST || m_omega_mode)
+        m_water_submerged = 0.0f;
+    else {
+        const float previous_air = m_water_submerged;
+        m_water_submerged += pFramerate->m_speed_factor;
+        if (m_water_submerged >= water_air_time) {
+            if (previous_air < water_air_time && pActive_Animation_Manager) {
+                auto* bubbles = new cParticle_Emitter(m_sprite_manager);
+                bubbles->Set_Emitter_Rect(center_x - 8, head_y + 7, 16, 5);
+                bubbles->Set_Image(pVideo->Get_Surface("game/water/bubble.png"));
+                bubbles->Set_Quota(8);
+                bubbles->Set_Direction_Range(245.0f, 50.0f);
+                bubbles->Set_Speed(1.7f, 0.8f);
+                bubbles->Set_Scale(0.35f, 0.25f);
+                bubbles->Set_Time_to_Live(0.8f, 0.3f);
+                bubbles->Set_Fading_Alpha(true);
+                bubbles->Emit();
+                pActive_Animation_Manager->Add(bubbles);
+            }
+            DownGrade_Player(true, true, true);
+        }
+    }
+
+    if (!m_swimming) {
+        Update_Quicksand(nearby);
+        return false;
+    }
+
+    m_quicksand_speed = 0.0f;
+    m_quicksand_submerged = 0.0f;
+    Stop_Ducking();
+    Set_Moving_State(STA_FALL);
+    Reset_On_Ground();
+    const float direction_length = std::hypot(horizontal, vertical);
+    if (direction_length > 1.0f) {
+        horizontal /= direction_length;
+        vertical /= direction_length;
+    }
+    const float drag = std::min(pFramerate->m_speed_factor * 0.22f, 1.0f);
+    m_velx += drag * (horizontal * 4.2f + water->Current_X() - m_velx);
+    m_vely += drag * (vertical * 4.2f + water->Current_Y() - m_vely);
+    if (horizontal != 0.0f)
+        m_direction = horizontal < 0.0f ? DIR_LEFT : DIR_RIGHT;
+    return true;
+}
+
+void cLevel_Player::Update_Quicksand(const cSprite_List& nearby)
 {
     m_quicksand_speed = 0.0f;
     bool head_submerged = false;
-    cSprite_List nearby;
-    m_sprite_manager->Get_Colliding_Objects(nearby, m_col_rect, false, this);
     const GL_point head(m_col_rect.m_x + m_col_rect.m_w * 0.5f, m_col_rect.m_y);
     for (const auto* target : nearby) {
         if (target->m_type != TYPE_QUICKSAND || !target->m_active)
@@ -1909,6 +1978,8 @@ void cLevel_Player::Reset(bool full /* = true */)
     // reset level states
     m_quicksand_speed = 0.0f;
     m_quicksand_submerged = 0.0f;
+    m_water_submerged = 0.0f;
+    m_swimming = false;
     Set_Active(true);
     Reset_Position();
     Set_Direction(m_start_direction);
@@ -1964,20 +2035,25 @@ void cLevel_Player::Update(void)
         Update_Anti_Stuck();
     }
 
-    Update_Quicksand();
-
-    // check if starting a jump is possible
-    Update_Jump_Keytime();
-
-    // update states
-    Update_Jump();
-    Update_Climbing();
-    Update_Falling();
-    Update_Walking();
-    Update_Running();
-    Update_Ducking();
-    Update_Staying();
-    Update_Flying();
+    const auto held = [](sf::Keyboard::Key key, bool joystick) {
+        return sf::Keyboard::isKeyPressed(key) || joystick;
+    };
+    const float horizontal = static_cast<float>(held(pPreferences->m_key_right, pJoystick->Right())) -
+        static_cast<float>(held(pPreferences->m_key_left, pJoystick->Left()));
+    const float vertical = static_cast<float>(held(pPreferences->m_key_down, pJoystick->Down())) -
+        static_cast<float>(held(pPreferences->m_key_up, pJoystick->Up()) ||
+            held(pPreferences->m_key_jump, pJoystick->Button(pPreferences->m_joy_button_jump)));
+    if (!Update_Swimming(horizontal, vertical)) {
+        Update_Jump_Keytime();
+        Update_Jump();
+        Update_Climbing();
+        Update_Falling();
+        Update_Walking();
+        Update_Running();
+        Update_Ducking();
+        Update_Staying();
+        Update_Flying();
+    }
     // throw animation counter
     if (m_throwing_counter > 0.0f) {
         m_throwing_counter -= pFramerate->m_speed_factor;
@@ -2247,6 +2323,12 @@ void cLevel_Player::Draw(cSurface_Request* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
+    }
+
+    if (!editor_enabled && !request && m_water_submerged > water_air_time * 0.5f) {
+        const float warning = std::min((m_water_submerged / water_air_time - 0.5f) * 2.0f, 1.0f);
+        const Color shade(static_cast<uint8_t>(17), 8, 24, static_cast<uint8_t>(warning * 160.0f));
+        pVideo->Draw_Rect(nullptr, 0.75f, &shade);
     }
 
     if (!editor_enabled && !request && m_quicksand_submerged > 0.0f) {
@@ -2943,6 +3025,10 @@ float cLevel_Player::Get_Vel_Modifier(void) const
 
 void cLevel_Player::Action_Jump(bool enemy_jump /* = false */)
 {
+    if (m_swimming) {
+        m_vely = std::min(m_vely, -6.0f);
+        return;
+    }
     if (m_ducked_counter) {
         // power jump
         if (m_ducked_counter > power_jump_delta) {
@@ -2964,7 +3050,6 @@ void cLevel_Player::Action_Jump(bool enemy_jump /* = false */)
 
     // start keytime
     Start_Jump_Keytime();
-    Update_Quicksand();
 
     // check if starting a jump is possible
     Update_Jump_Keytime();

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18">
+  <title>Underwater bubble</title>
+  <desc>Lauri Ojansivu, CC BY 4.0</desc>
+  <circle cx="9" cy="9" r="7" fill="#6ebcd5" fill-opacity=".26" stroke="#a9e3ed" stroke-width="1.5"/>
+  <path d="M5 8a4.5 4.5 0 0 1 4-4" fill="none" stroke="#f1fbff" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

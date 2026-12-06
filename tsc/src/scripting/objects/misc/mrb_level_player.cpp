@@ -585,6 +585,9 @@ void TSC::Scripting::Init_Level_Player(mrb_state* p_state)
     mrb_define_method(p_state, p_rcLevel_Player, "lives", Get_Lives, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcLevel_Player, "lives=", Set_Lives, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcLevel_Player, "add_lives", Add_Lives, MRB_ARGS_REQ(1));
+    mrb_define_method(p_state, p_rcLevel_Player, "swimming?", [](mrb_state*, mrb_value) {
+        return mrb_bool_value(pLevel_Player->Is_Swimming());
+    }, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcLevel_Player, "invincible?", Is_Invincible, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcLevel_Player, "release_item", Release_Item, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcLevel_Player, "veto_death", Veto_Death, MRB_ARGS_NONE());
