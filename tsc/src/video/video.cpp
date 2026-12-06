@@ -507,6 +507,7 @@ void cVideo::Init_Image_Cache(bool recreate /* = 0 */)
 
     // if cache is disabled
     if (!pPreferences->m_image_cache_enabled) {
+        m_imgcache_dir.clear();
         return;
     }
 
@@ -885,61 +886,50 @@ cVideo::cSoftware_Image cVideo::Load_Image(boost::filesystem::path filename, boo
     sf::Image* p_sf_image = new sf::Image();
     bool successfully_loaded = false;
     cImage_Settings_Data* settings = NULL;
+    fs::path source_png = filename;
     fs::path final_png_path;
 
-    // load settings if available
     if (load_settings) {
-        fs::path settings_file = fs::path(filename);
+        fs::path settings_file = filename;
+        settings_file.replace_extension(".settings");
 
-        // If not already set
-        if (settings_file.extension() != fs::path(".settings"))
-            settings_file.replace_extension(".settings");
-
-        if (fs::exists(settings_file) && fs::is_regular_file(settings_file)) {
+        if (fs::is_regular_file(settings_file)) {
             settings = pSettingsParser->Get(settings_file);
-
-            // add cache dir and remove data dir
-            fs::path img_filename_cache = m_imgcache_dir / fs_relative(pResource_Manager->Get_Game_Data_Directory(), filename);
-
-            // check if image cache file exists
-            if (fs::exists(img_filename_cache) && fs::is_regular_file(img_filename_cache)) {
-                successfully_loaded = p_sf_image->loadFromFile(path_to_utf8(img_filename_cache));
-
-                if (successfully_loaded) {
-                    final_png_path = img_filename_cache;
+            if (!settings->m_base.empty()) {
+                source_png = filename.parent_path() / settings->m_base;
+                if (!fs::is_regular_file(source_png)) {
+                    source_png = fs::absolute(settings->m_base, pResource_Manager->Get_Game_Pixmaps_Directory());
                 }
             }
-            // image given in base settings
-            else if (!settings->m_base.empty()) {
-                // use current directory
-                fs::path img_filename = filename.parent_path() / settings->m_base;
 
-                if (!exists(img_filename)) {
-                    // use data dir
-                    img_filename = settings->m_base;
-
-                    // pixmaps dir must be given
-                    if (!img_filename.is_absolute()) {
-                        img_filename = fs::absolute(img_filename, pResource_Manager->Get_Game_Pixmaps_Directory());
+            // The cache is generated only for images under the game data directory.
+            if (!m_imgcache_dir.empty() && fs::is_regular_file(source_png)) {
+                const auto relative = fs_relative(pResource_Manager->Get_Game_Data_Directory(), filename);
+                if (!relative.empty() && !relative.is_absolute() && *relative.begin() != "..") {
+                    const auto cached_png = m_imgcache_dir / relative;
+                    boost::system::error_code cache_error;
+                    boost::system::error_code source_error;
+                    boost::system::error_code settings_error;
+                    const auto cached_time = fs::last_write_time(cached_png, cache_error);
+                    const auto source_time = fs::last_write_time(source_png, source_error);
+                    const auto settings_time = fs::last_write_time(settings_file, settings_error);
+                    if (!cache_error && !source_error && !settings_error &&
+                        cached_time >= source_time && cached_time >= settings_time &&
+                        fs::is_regular_file(cached_png)) {
+                        successfully_loaded = p_sf_image->loadFromFile(path_to_utf8(cached_png));
+                        if (successfully_loaded)
+                            final_png_path = cached_png;
                     }
-                }
-
-                successfully_loaded = p_sf_image->loadFromFile(path_to_utf8(img_filename));
-
-                if (successfully_loaded) {
-                    final_png_path = img_filename;
                 }
             }
         }
     }
 
-    // if not set in image settings and file exists
-    if (!successfully_loaded && exists(filename) && (!settings || settings->m_base.empty())) {
-        successfully_loaded = p_sf_image->loadFromFile(path_to_utf8(filename));
-
-        if (successfully_loaded) {
-            final_png_path = filename;
-        }
+    // A missing, outdated or unreadable cache entry must not hide valid artwork.
+    if (!successfully_loaded && fs::is_regular_file(source_png)) {
+        successfully_loaded = p_sf_image->loadFromFile(path_to_utf8(source_png));
+        if (successfully_loaded)
+            final_png_path = source_png;
     }
 
     if (!successfully_loaded) {
