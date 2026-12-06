@@ -315,6 +315,8 @@ void cLevel::Unload(bool delayed /* = false */)
         m_delayed_unload = false;
     }
 
+    m_scene_values.clear();
+
     // not loaded
     if (!Is_Loaded()) {
         return;

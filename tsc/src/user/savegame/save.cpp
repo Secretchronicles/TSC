@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <glibmm/base64.h>
 #include "save.hpp"
 #include "../../core/property_helper.hpp"
 #include "../../core/game_core.hpp"
@@ -46,6 +47,8 @@ cSave::~cSave(void)
 
 void cSave::Init(void)
 {
+    m_game_values = {};
+    m_scene_values.clear();
     // save
     m_save_time = 0;
     m_version = 0;
@@ -229,6 +232,26 @@ void cSave::Write_To_File(fs::path filepath)
 
         // </overworld>
     }
+
+    const auto write_values = [p_root](const char* scope, const Level_Values& values, const std::string& level = {}) {
+        for (const auto& entry : values) {
+#ifdef USE_LIBXMLPP3
+            auto* value = p_root->add_child_element("scoped_value");
+#else
+            auto* value = p_root->add_child("scoped_value");
+#endif
+            value->set_attribute("scope", scope);
+            value->set_attribute("key", Glib::Base64::encode(entry.first));
+            value->set_attribute("value", std::to_string(entry.second));
+            if (!level.empty())
+                value->set_attribute("level", Glib::Base64::encode(level));
+        }
+    };
+    write_values("scene", m_scene_values);
+    write_values("level", m_game_values.level);
+    write_values("global", m_game_values.global);
+    for (const auto& level : m_game_values.persistent)
+        write_values("persistent", level.second, level.first);
 
     // Write to file (raises xmlpp::exception on error)
     doc.write_to_file_formatted(Glib::filename_from_utf8(path_to_utf8(filepath)));

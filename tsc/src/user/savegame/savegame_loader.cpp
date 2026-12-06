@@ -13,6 +13,8 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <charconv>
+#include <glibmm/base64.h>
 #include "../../core/errors.hpp"
 #include "../../core/i18n.hpp"
 #include "../../level/level_loader.hpp"
@@ -77,7 +79,35 @@ void cSavegameLoader::on_end_document()
 
 void cSavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
 {
-    if (name == "property" || name == "Property") {
+    if (name == "scoped_value") {
+        std::string scope, key, level, value;
+        for (const auto& attr : properties) {
+            if (attr.name == "scope")
+                scope = attr.value;
+            else if (attr.name == "level")
+                level = Glib::Base64::decode(attr.value.raw());
+            else if (attr.name == "key")
+                key = Glib::Base64::decode(attr.value.raw());
+            else if (attr.name == "value")
+                value = attr.value;
+        }
+
+        std::int64_t parsed;
+        const auto end = value.data() + value.size();
+        const auto result = std::from_chars(value.data(), end, parsed);
+        if (key.empty() || result.ec != std::errc{} || result.ptr != end)
+            return;
+
+        if (scope == "scene")
+            mp_save->m_scene_values[key] = parsed;
+        else if (scope == "level")
+            mp_save->m_game_values.level[key] = parsed;
+        else if (scope == "global")
+            mp_save->m_game_values.global[key] = parsed;
+        else if (scope == "persistent" && !level.empty())
+            mp_save->m_game_values.persistent[level][key] = parsed;
+    }
+    else if (name == "property" || name == "Property") {
         std::string key;
         std::string value;
 
@@ -119,7 +149,7 @@ void cSavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::S
 void cSavegameLoader::on_end_element(const Glib::ustring& name)
 {
     // Already handled
-    if (name == "property" || name == "Property")
+    if (name == "property" || name == "Property" || name == "scoped_value")
         return;
 
     // Ignore the root element

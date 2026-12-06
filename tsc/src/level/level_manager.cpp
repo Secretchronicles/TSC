@@ -68,6 +68,7 @@ void cLevel_Manager::Init(void)
 
 void cLevel_Manager::Unload(void)
 {
+    m_game_values.level.clear();
     // disable fixed camera velocity
     pLevel_Manager->m_camera->m_fixed_hor_vel = 0.0f;
 
@@ -97,7 +98,8 @@ void cLevel_Manager::Unload(void)
 
 cLevel* cLevel_Manager::New(std::string levelname)
 {
-    // clear player return stack when creating a new level
+    // clear per-run data when creating a new level
+    m_game_values.level.clear();
     pLevel_Player->Clear_Return();
 
     // if it already exists
@@ -119,8 +121,10 @@ cLevel* cLevel_Manager::New(std::string levelname)
 cLevel* cLevel_Manager::Load(std::string levelname , bool loading_sublevel /* = false */)
 {
     // clear player return stack when loading a level if not going to a sublevel
-    if (!loading_sublevel)
+    if (!loading_sublevel) {
+        m_game_values.level.clear();
         pLevel_Player->Clear_Return();
+    }
 
     const fs::path requested = utf8_to_path(levelname);
     const fs::path parent = requested.parent_path();
@@ -148,6 +152,8 @@ bool cLevel_Manager::Set_Active(cLevel* level)
         return false;
     }
 
+    if (pActive_Level && pActive_Level != level)
+        pActive_Level->m_scene_values.clear();
     pActive_Level = level;
     gp_game_console->Reset();
 
@@ -336,7 +342,8 @@ void cLevel_Manager::Return_From_Level(bool win_music)
 {
     gp_hud->Reset_Elapsed_Time();
 
-    // clear player return stack when finishing a level
+    // clear per-run data when finishing a level
+    m_game_values.level.clear();
     pLevel_Player->Clear_Return();
 
     // custom level

@@ -19,6 +19,7 @@
 #include <string_view>
 
 #include "../../../level/level.hpp"
+#include "../../../level/level_manager.hpp"
 #include "../../../level/level_player.hpp"
 #include "../../../user/savegame/savegame.hpp"
 #include "../../../gui/hud.hpp"
@@ -184,6 +185,81 @@ using namespace TSC::Scripting;
  ***************************************/
 
 MRUBY_IMPLEMENT_EVENT(save_load);
+
+static Level_Values* Values_For(mrb_state* state, mrb_sym scope, bool create)
+{
+    auto* level = static_cast<cLevel*>(state->ud);
+    const std::string_view name = mrb_sym_name(state, scope);
+    if (name == "scene")
+        return &level->m_scene_values;
+    if (name == "level")
+        return &pLevel_Manager->m_game_values.level;
+    if (name == "global")
+        return &pLevel_Manager->m_game_values.global;
+    if (name == "persistent") {
+        const auto level_name = level->Get_Level_Name();
+        if (level_name.empty())
+            mrb_raise(state, MRB_RUNTIME_ERROR(state), "Persistent data requires a named level");
+        auto& store = pLevel_Manager->m_game_values.persistent;
+        if (create)
+            return &store[level_name];
+        const auto found = store.find(level_name);
+        return found == store.end() ? nullptr : &found->second;
+    }
+    mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Expected :scene, :level, :persistent, or :global");
+    return nullptr;
+}
+
+/**
+ * Method: LevelClass#data
+ *   data(scope, name) → Integer or nil
+ *
+ * Read a value from the scene, level run, named level, or current game.
+ */
+static mrb_value Get_Data(mrb_state* state, mrb_value)
+{
+    mrb_sym scope;
+    const char* key;
+    mrb_get_args(state, "nz", &scope, &key);
+    const auto* values = Values_For(state, scope, false);
+    if (values) {
+        const auto found = values->find(key);
+        if (found != values->end()) {
+            if (found->second < MRB_INT_MIN ||
+                found->second > MRB_INT_MAX)
+                mrb_raise(state, mrb_class_get(state, "RangeError"), "Stored integer is out of range");
+            return mrb_fixnum_value(static_cast<mrb_int>(found->second));
+        }
+    }
+    return mrb_nil_value();
+}
+
+/**
+ * Method: LevelClass#set_data
+ *   set_data(scope, name, value) → value
+ *
+ * Store an integer, or pass nil to clear it. Scene values reset on leaving
+ * the scene. Level values reset at the end of the run. Persistent values
+ * belong to this named level and global values are shared throughout the game.
+ */
+static mrb_value Set_Data(mrb_state* state, mrb_value)
+{
+    mrb_sym scope;
+    const char* key;
+    mrb_value value;
+    mrb_get_args(state, "nzo", &scope, &key, &value);
+    if (!*key || (!mrb_nil_p(value) && mrb_type(value) != MRB_TT_FIXNUM))
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Expected a non-empty name and an integer or nil");
+
+    const bool clear = mrb_nil_p(value);
+    auto* values = Values_For(state, scope, !clear);
+    if (!clear)
+        (*values)[key] = mrb_fixnum(value);
+    else if (values)
+        values->erase(key);
+    return value;
+}
+
 
 /***************************************
  * Methods
@@ -948,6 +1024,8 @@ void TSC::Scripting::Init_Level(mrb_state* p_state)
     mrb_define_method(p_state, p_rcLevel, "set_boss_health", Set_Boss_Health, MRB_ARGS_REQ(2));
     mrb_define_method(p_state, p_rcLevel, "hide_boss_health", Hide_Boss_Health, MRB_ARGS_NONE());
 
+    mrb_define_method(p_state, p_rcLevel, "data", Get_Data, MRB_ARGS_REQ(2));
+    mrb_define_method(p_state, p_rcLevel, "set_data", Set_Data, MRB_ARGS_REQ(3));
     mrb_define_method(p_state, p_rcLevel, "on_save_load", MRUBY_EVENT_HANDLER(save_load), MRB_ARGS_NONE());
 
     struct RClass* p_rcLevel_StackEntry = mrb_define_class_under(p_state, p_rcLevel, "StackEntry", p_state->object_class);

@@ -97,6 +97,7 @@ cMRuby_Interpreter::cMRuby_Interpreter(cLevel* p_level)
     // Set member variables
     mp_level = p_level;
     mp_mruby = mrb_open();
+    mp_mruby->ud = p_level;
 
     // Create console context (execution context for the game console)
     mp_console_ctx = mrbc_context_new(mp_mruby);

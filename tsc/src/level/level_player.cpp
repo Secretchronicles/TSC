@@ -1986,6 +1986,7 @@ bool cLevel_Player::Change_Size(float x, float y, bool only_check /* = false */)
 
 void cLevel_Player::Reset_Save(void)
 {
+    pLevel_Manager->m_game_values = {};
     m_scuba_gear = false;
     // reset worlds
     pOverworld_Manager->Reset();

@@ -17,6 +17,7 @@
 #ifndef TSC_LEVEL_MANAGER_HPP
 #define TSC_LEVEL_MANAGER_HPP
 
+#include "game_values.hpp"
 #include "../core/global_basic.hpp"
 #include "../core/obj_manager.hpp"
 #include "../core/camera.hpp"
@@ -82,6 +83,7 @@ namespace TSC {
 
 
         Course_Clear_Run m_course_clear;
+        Game_Values m_game_values;
 
         // level camera
         cCamera* m_camera;

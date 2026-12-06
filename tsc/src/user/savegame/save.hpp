@@ -21,6 +21,7 @@
 #include "save_overworld.hpp"
 
 #include "../../level/course_clear.hpp"
+#include "../../level/game_values.hpp"
 
 namespace TSC {
 
@@ -65,6 +66,8 @@ namespace TSC {
         // points
         long m_points;
         Course_Clear_Run m_course_clear;
+        Game_Values m_game_values;
+        Level_Values m_scene_values;
         // jewels
         unsigned int m_jewels;
         // player type

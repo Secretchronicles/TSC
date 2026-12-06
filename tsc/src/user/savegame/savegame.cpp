@@ -70,6 +70,8 @@ int cSavegame::Load_Game(unsigned int save_slot)
         cerr << "Warning : Savegame " << save_slot << " : Versions " << SAVEGAME_VERSION_UNSUPPORTED << " and below are unsupported" << endl;
     }
 
+    pLevel_Manager->m_game_values = savegame->m_game_values;
+
     // reset custom level mode type
     if (Game_Mode_Type == MODE_TYPE_LEVEL_CUSTOM) {
         Game_Mode_Type = MODE_TYPE_DEFAULT;
@@ -153,7 +155,7 @@ int cSavegame::Load_Game(unsigned int save_slot)
     if (!savegame->m_levels.empty()) {
         for (Save_LevelList::iterator itr = savegame->m_levels.begin(); itr != savegame->m_levels.end(); ++itr) {
             cSave_Level* save_level = (*itr);
-            cLevel* level = pLevel_Manager->Load(save_level->m_name);
+            cLevel* level = pLevel_Manager->Load(save_level->m_name, true);
 
             if (!level) {
                 cerr << "Warning : Couldn't load Savegame Level " << save_level->m_name << endl;
@@ -163,6 +165,7 @@ int cSavegame::Load_Game(unsigned int save_slot)
             // active level
             if (!Is_Float_Equal(save_level->m_level_pos_x, 0.0f) && !Is_Float_Equal(save_level->m_level_pos_y, 0.0f)) {
                 pLevel_Manager->Set_Active(level);
+                level->m_scene_values = savegame->m_scene_values;
                 level->Init();
 
                 // if below version 9 : move y coordinate bottom to 0 and remove screen height adjustment
@@ -440,6 +443,10 @@ bool cSavegame::Save_Game(unsigned int save_slot, std::string description)
             savegame->m_overworld_current_waypoint = pOverworld_Player->m_current_waypoint;
         }
     }
+
+    savegame->m_game_values = pLevel_Manager->m_game_values;
+    if (pActive_Level->Is_Loaded())
+        savegame->m_scene_values = pActive_Level->m_scene_values;
 
     fs::path save_dir = pResource_Manager->Get_User_Savegame_Directory();
     fs::path filename = save_dir / utf8_to_path(int_to_string(save_slot) + ".tscsav");

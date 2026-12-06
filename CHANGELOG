@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Add scoped savegame data for level scripts and game objects.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Add scuba gear and refillable air pickups to water levels.
 		(by Lauri Ojansivu)
 

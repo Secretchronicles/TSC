@@ -30,6 +30,7 @@
 #include <map>
 #include <optional>
 #include "course_clear.hpp"
+#include "game_values.hpp"
 #include <variant>
 
 namespace TSC {
@@ -203,6 +204,8 @@ namespace TSC {
         // valid music to play
         bool m_valid_music;
         std::optional<float> m_boss_health;
+        Level_Values m_scene_values;
+
         Course_Clear_Thresholds m_course_clear_thresholds = no_course_clear_thresholds;
 
         struct Script_Drawing {
