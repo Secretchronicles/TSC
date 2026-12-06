@@ -149,6 +149,9 @@ namespace TSC {
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);
         virtual std::string Create_Name(void) const;
 
+    private:
+        void Play_Finish_Animation() const;
+
         void Refresh_Color(void);
 
     protected:

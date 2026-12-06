@@ -34,6 +34,8 @@
 #include "../level/level_editor.hpp"
 #include "../scripting/events/exit_event.hpp"
 
+#include <algorithm>
+
 namespace TSC {
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
@@ -229,10 +231,49 @@ void cLevel_Exit::Draw(cSurface_Request* request /* = NULL */)
     pVideo->Draw_Rect(m_col_rect.m_x - pActive_Camera->m_x, m_col_rect.m_y - pActive_Camera->m_y, m_col_rect.m_w, m_col_rect.m_h, m_editor_pos_z, &m_editor_color);
 }
 
+void cLevel_Exit::Play_Finish_Animation() const
+{
+    auto* image = pVideo->Get_Surface("game/finish/sigil.png");
+    if (!image || game_exit || !pLevel_Player->m_active)
+        return;
+
+    constexpr float duration = 0.42f;
+    const auto& player = pLevel_Player->m_col_rect;
+    const float x = player.m_x + player.m_w * 0.5f;
+    const float y = player.m_y;
+    const sf::Clock clock;
+    while (!game_exit) {
+        const float elapsed = clock.getElapsedTime().asSeconds();
+        if (elapsed >= duration)
+            break;
+
+        const float progress = elapsed / duration;
+        const float rise = 24.0f * progress * (2.0f - progress);
+        const float opacity = std::min(1.0f, std::min(progress * 7.0f, (1.0f - progress) * 4.0f));
+        auto* seal = new cSurface_Request();
+        image->Blit_Data(seal);
+        seal->m_pos_x = x - seal->m_w * 0.5f;
+        seal->m_pos_y = y - seal->m_h - rise;
+        seal->m_pos_z = pLevel_Player->m_pos_z + 0.023f;
+        seal->m_color.alpha = static_cast<uint8_t>(255.0f * opacity);
+        seal->m_no_camera = false;
+
+        pAudio->Update();
+        Draw_Game();
+        pRenderer->Add(seal);
+        pVideo->Render();
+        sf::sleep(sf::milliseconds(8));
+        pFramerate->Update();
+    }
+}
+
 void cLevel_Exit::Activate(void)
 {
     // Drop item (e.g., shell), as it can't be transported
     pLevel_Player->Release_Item();
+
+    if (m_dest_level.empty() && m_dest_entry.empty() && pLevel_Player->m_return_stack.empty())
+        Play_Finish_Animation();
 
     // warp player out
     if (m_exit_type == LEVEL_EXIT_WARP) {
