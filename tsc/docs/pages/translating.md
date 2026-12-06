@@ -419,12 +419,12 @@ was not yet translated. What you would do is the following:
 
 1. Find out which part of TSC's C++ code is responsible for drawing
    the "Game" options menu. After hours of digging around, you finally
-   arrive at `cMenu_Options::Init_GUI_Game()` in `gui/menu_data.cpp`,
+   arrive at `cMenu_Options::Init_GUI_Game()` in `gui/menus/options.cpp`,
    because you successfully found that the combobox for that option
    is bound to a variable with the fitting name
    `m_game_combo_always_run` (which you probably found with grep(1)).
 2. Now you look around the code to find out where that variable
-   receives its value. You find this line in `menu_data.cpp`:
+   receives its value. You find this line in `gui/menus/options.cpp`:
 
        m_game_combo_always_run = static_cast<CEGUI::Combobox*>(p_root->getChild("options/window_options/tabcontrol_main/tab_game/game_combo_always_run"));
 
@@ -448,7 +448,7 @@ was not yet translated. What you would do is the following:
 7. By virtuous power of the search function of your editor you used to
    search for the string `.layout` (the file extension of CEGUI layout
    files, luckily used consequently in TSC), you finally find that
-   from the 10 layout files loaded in `menu_data.cpp`, the one loaded
+   from the 10 layout files loaded in `gui/menus/options.cpp`, the one loaded
    in `cMenu_Options::Init_GUI()` looks most promising, because it's used
    in the same class that the code operating the combobox is in. Thus,
    you find the line

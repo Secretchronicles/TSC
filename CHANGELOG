@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Code: Split menu implementations into separate source
+		files and keep shared list navigation in menu_data.cpp.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: List shipped and user levels separately and open the
 		selected copy even when both share a name.
 		(by Lauri Ojansivu)
