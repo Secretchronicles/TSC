@@ -54,6 +54,7 @@ cCrate::~cCrate()
 void cCrate::Init()
 {
     m_type = TYPE_CRATE;
+    m_blowable = true;
     m_sprite_array = ARRAY_ACTIVE;
     m_massive_type = MASS_MASSIVE;
     m_pos_z = m_pos_z_massive_start;

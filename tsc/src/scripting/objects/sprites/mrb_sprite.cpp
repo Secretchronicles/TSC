@@ -578,6 +578,21 @@ static mrb_value Start_At(mrb_state* p_state, mrb_value self)
 }
 
 /**
+ * Method: Sprite#blowable=
+ *
+ *   blowable=(enabled)
+ *
+ * Allow level fans to move this sprite.
+ */
+static mrb_value Set_Blowable(mrb_state* state, mrb_value self)
+{
+    mrb_bool enabled;
+    mrb_get_args(state, "b", &enabled);
+    Get_Data_Ptr<cSprite>(state, self)->m_blowable = enabled;
+    return mrb_bool_value(enabled);
+}
+
+/**
  * Method: Sprite#suppress_save=
  *
  *   suppress_save=(a_boolean) → a_boolean
@@ -779,6 +794,7 @@ void TSC::Scripting::Init_Sprite(mrb_state* p_state)
     mrb_define_method(p_state, p_rcSprite, "image=", Set_Image, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcSprite, "active=", Set_Active, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcSprite, "active?", Is_Active, MRB_ARGS_NONE());
+    mrb_define_method(p_state, p_rcSprite, "blowable=", Set_Blowable, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcSprite, "suppress_save=", Set_Suppress_Save, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcSprite, "suppress_save", Get_Suppress_Save, MRB_ARGS_NONE());
 

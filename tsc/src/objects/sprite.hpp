@@ -554,6 +554,7 @@ namespace TSC {
         bool m_no_camera;
         /// if true we are active and can be updated and drawn
         bool m_active;
+        bool m_blowable = false;
         /// if spawned
         bool m_spawned;
         /// enable to prevent a spawned object from being saved

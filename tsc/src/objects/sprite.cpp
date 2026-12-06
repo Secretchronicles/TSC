@@ -439,6 +439,7 @@ cSprite* cSprite::Copy() const
     if (copy) {
         copy->m_uid = -1;
         copy->Set_Active(m_active);
+        copy->m_blowable = m_blowable;
     }
     return copy;
 }

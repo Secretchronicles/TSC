@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Add directional fans that push players, enemies, and movable scenery.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Use registered factories to construct level objects and their subtypes.
 		(by Lauri Ojansivu)
 

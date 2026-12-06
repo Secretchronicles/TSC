@@ -12,6 +12,26 @@ by selecting it from the editor's menu.
 -->
 <items>
 	<item>
+		<property name="object_name" value="fan" />
+		<property name="object_tags" value="level;block" />
+		<property name="direction" value="right" />
+	</item>
+	<item>
+		<property name="object_name" value="fan" />
+		<property name="object_tags" value="level;block" />
+		<property name="direction" value="left" />
+	</item>
+	<item>
+		<property name="object_name" value="fan" />
+		<property name="object_tags" value="level;block" />
+		<property name="direction" value="up" />
+	</item>
+	<item>
+		<property name="object_name" value="fan" />
+		<property name="object_tags" value="level;block" />
+		<property name="direction" value="down" />
+	</item>
+	<item>
 		<property name="object_name" value="sprite" />
 		<property name="object_tags" value="level;block" />
 		<property name="type" value="massive" />

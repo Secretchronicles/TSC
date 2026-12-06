@@ -56,6 +56,7 @@
 #include "../objects/ball.hpp"
 #include "../objects/lava.hpp"
 #include "../objects/crate.hpp"
+#include "../objects/fan.hpp"
 #include "../core/global_basic.hpp"
 
 using namespace TSC;
@@ -325,6 +326,9 @@ const std::unordered_map<std::string, cLevelLoader::Object_Factory>& cLevelLoade
         {"ball", &cLevelLoader::Create_Balls_From_XML_Tag},
         {"lava", &cLevelLoader::Create_Lavas_From_XML_Tag},
         {"crate", &cLevelLoader::Create_Crates_From_XML_Tag},
+        {"fan", [](const std::string&, XmlAttributes& attrs, int, cSprite_Manager* manager) {
+            return std::vector<cSprite*>{new cFan(attrs, manager)};
+        }},
     };
     return factories;
 }
