@@ -164,10 +164,14 @@ void Furball::Set_Color(const DefaultColor& col)
         return;
     }
 
-    // clear old images
-    Clear_Images();
+    if (col != COL_BROWN && col != COL_BLUE && col != COL_BLACK) {
+        cerr << "Error : Unknown Furball Color " << col << endl;
+        return;
+    }
 
+    Clear_Images();
     m_color_type = col;
+    m_type = col == COL_BLACK ? TYPE_FURBALL_BOSS : TYPE_FURBALL;
     std::string filename_dir;
 
     if (m_color_type == COL_BROWN) {
@@ -188,16 +192,10 @@ void Furball::Set_Color(const DefaultColor& col)
     }
     else if (m_color_type == COL_BLACK) {
         filename_dir = "boss";
-        m_type = TYPE_FURBALL_BOSS;
-
         m_kill_points = 2500;
         m_fire_resistant = true;
         m_ice_resistance = 1.0f;
         m_can_be_hit_from_shell = false;
-    }
-    else {
-        cerr << "Error : Unknown Furball Color " << m_color_type  << endl;
-        return;
     }
 
     Update_Velocity_Max();
