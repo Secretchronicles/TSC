@@ -519,3 +519,16 @@ The same method works with `Level.display_info_message`. The lookup uses
 (`fi`), and then English. If all three lack the message, it returns the
 optional third argument or `nil`. Give every message an English entry
 unless you pass a fallback explicitly.
+
+
+# Translating text boxes in the level editor
+
+Open a text box's settings and use **Language** to select a translation.
+**Default text** is the fallback shown when the player's language has no
+translation. Clear a translation's text field to remove that translation.
+
+Translations are saved in the level XML as properties such as `text-fi`
+or `text-pt_BR`. The game checks the full locale first, then its language,
+then the `text` property. A script that assigns `TextBox#text=` on a
+translated box overrides the displayed text for that instance without
+changing the translations stored in the level.

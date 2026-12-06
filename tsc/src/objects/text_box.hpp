@@ -49,6 +49,8 @@ namespace TSC {
 
         // Set Text
         void Set_Text(const std::string& str_text);
+        void Set_Script_Text(const std::string& text);
+        const std::string& Get_Text() const;
 
         // editor activation
         virtual void Editor_Activate(void);
@@ -61,8 +63,11 @@ namespace TSC {
         // Save to node
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);
 
-    protected:
-        // typename inherited
+    private:
+        std::map<std::string, std::string> m_translated_text;
+        std::optional<std::string> m_script_text;
+        std::string m_editor_text_locale;
+        bool m_switching_editor_locale = false;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

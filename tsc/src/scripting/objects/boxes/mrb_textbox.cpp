@@ -79,7 +79,7 @@ static mrb_value Set_Text(mrb_state* p_state, mrb_value self)
     mrb_get_args(p_state, "z", &text);
 
     cText_Box* p_box = Get_Data_Ptr<cText_Box>(p_state, self);
-    p_box->Set_Text(text);
+    p_box->Set_Script_Text(text);
 
     return mrb_str_new_cstr(p_state, text);
 }
@@ -94,7 +94,7 @@ static mrb_value Set_Text(mrb_state* p_state, mrb_value self)
 static mrb_value Get_Text(mrb_state* p_state, mrb_value self)
 {
     cText_Box* p_box = Get_Data_Ptr<cText_Box>(p_state, self);
-    return mrb_str_new_cstr(p_state, p_box->m_text.c_str());
+    return mrb_str_new_cstr(p_state, p_box->Get_Text().c_str());
 }
 
 void TSC::Scripting::Init_TextBox(mrb_state* p_state)

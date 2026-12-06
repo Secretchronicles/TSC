@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Feature: Edit text box translations by language and fall
+		back to the default text when a translation is missing.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Feature: Let level scripts translate their messages using
 		the locale applied when the game starts.
 		(by Lauri Ojansivu)

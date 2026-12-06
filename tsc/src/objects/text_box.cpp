@@ -30,6 +30,8 @@
 #include "../level/level_settings.hpp"
 #include "../core/editor/editor.hpp"
 #include "../level/level_editor.hpp"
+#include "../core/filesystem/filesystem.hpp"
+#include "../core/filesystem/resource_manager.hpp"
 
 namespace TSC {
 
@@ -77,6 +79,8 @@ cText_Box* cText_Box::Copy(void) const
     cText_Box* text_box = new cText_Box(m_sprite_manager);
     text_box->Set_Pos(m_start_pos_x, m_start_pos_y);
     text_box->Set_Text(m_text);
+    text_box->m_translated_text = m_translated_text;
+    text_box->m_script_text = m_script_text;
     text_box->Set_Invisible(m_box_invisible);
     return text_box;
 }
@@ -87,6 +91,15 @@ void cText_Box::Load_From_XML(XmlAttributes& attributes)
 
     // text
     Set_Text(xml_string_to_string(attributes["text"]));
+    m_translated_text.clear();
+    m_script_text.reset();
+    for (const auto& entry : attributes) {
+        if (entry.first.compare(0, 5, "text-") == 0 && entry.first.size() > 5) {
+            std::string locale = entry.first.substr(5);
+            std::replace(locale.begin(), locale.end(), '-', '_');
+            m_translated_text[locale] = xml_string_to_string(entry.second);
+        }
+    }
 }
 
 xmlpp::Element* cText_Box::Save_To_XML_Node(xmlpp::Element* p_element)
@@ -95,6 +108,9 @@ xmlpp::Element* cText_Box::Save_To_XML_Node(xmlpp::Element* p_element)
 
     // text
     Add_Property(p_node, "text", m_text);
+    for (const auto& entry : m_translated_text) {
+        Add_Property(p_node, "text-" + entry.first, entry.second);
+    }
 
     return p_node;
 }
@@ -138,7 +154,7 @@ void cText_Box::Activate(void)
     editbox->setHeight(CEGUI::UDim(0, text_box_window_height * global_upscaley));
 
     // set text
-    editbox->setText(reinterpret_cast<const CEGUI::utf8*>(m_text.c_str()));
+    editbox->setText(reinterpret_cast<const CEGUI::utf8*>(Get_Text().c_str()));
     // always hide horizontal scrollbar
     editbox->getHorzScrollbar()->hide();
 
@@ -228,6 +244,37 @@ void cText_Box::Set_Text(const std::string& str_text)
     m_text = str_text;
 }
 
+void cText_Box::Set_Script_Text(const std::string& text)
+{
+    if (m_translated_text.empty()) {
+        Set_Text(text);
+    }
+    else {
+        m_script_text = text;
+    }
+}
+
+const std::string& cText_Box::Get_Text() const
+{
+    if (m_script_text) {
+        return *m_script_text;
+    }
+
+    const std::string locale = I18N_Get_Locale();
+    const auto exact = m_translated_text.find(locale);
+    if (exact != m_translated_text.end() && !exact->second.empty()) {
+        return exact->second;
+    }
+    const auto separator = locale.find('_');
+    if (separator != std::string::npos) {
+        const auto language = m_translated_text.find(locale.substr(0, separator));
+        if (language != m_translated_text.end() && !language->second.empty()) {
+            return language->second;
+        }
+    }
+    return m_text;
+}
+
 void cText_Box::Editor_Activate(void)
 {
     // BaseBox Settings first
@@ -236,6 +283,27 @@ void cText_Box::Editor_Activate(void)
     // get window manager
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
 
+    m_editor_text_locale.clear();
+
+    auto* languages = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "text_box_language"));
+    languages->setReadOnly(true);
+    auto* default_item = new CEGUI::ListboxTextItem(UTF8_("Default text"), 0);
+    languages->addItem(default_item);
+
+    std::set<std::string> locales = {"en"};
+    for (const auto& path : Get_Directory_Files(pResource_Manager->Get_Game_Translation_Directory(), ".none", true, false)) {
+        locales.insert(path_to_utf8(path.filename()));
+    }
+    for (const auto& entry : m_translated_text) {
+        locales.insert(entry.first);
+    }
+    for (const auto& locale : locales) {
+        languages->addItem(new CEGUI::ListboxTextItem(locale, 1));
+    }
+    languages->setItemSelectState(default_item, true);
+    languages->setText(default_item->getText());
+    pLevel_Editor->Add_Config_Widget(UTF8_("Language"), UTF8_("Language of the text being edited"), languages);
+
     // text
     CEGUI::MultiLineEditbox* editbox = static_cast<CEGUI::MultiLineEditbox*>(wmgr.createWindow("TSCLook256/MultiLineEditbox", "text_box_text"));
     pLevel_Editor->Add_Config_Widget(UTF8_("Text"), UTF8_("Text to display when activated"), editbox, static_cast<float>(text_box_window_height));
@@ -243,6 +311,26 @@ void cText_Box::Editor_Activate(void)
     editbox->setWordWrapping(false);
     editbox->setText(reinterpret_cast<const CEGUI::utf8*>(m_text.c_str()));
     editbox->subscribeEvent(CEGUI::MultiLineEditbox::EventTextChanged, CEGUI::Event::Subscriber(&cText_Box::Editor_Text_Text_Changed, this));
+    languages->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted,
+        [this, languages, editbox](const CEGUI::EventArgs&) {
+            const CEGUI::ListboxItem* item = languages->getSelectedItem();
+            if (!item) {
+                return false;
+            }
+            m_editor_text_locale = item->getID() == 0 ? "" : item->getText().c_str();
+            const auto translation = m_translated_text.find(m_editor_text_locale);
+            std::string text;
+            if (m_editor_text_locale.empty()) {
+                text = m_text;
+            }
+            else if (translation != m_translated_text.end()) {
+                text = translation->second;
+            }
+            m_switching_editor_locale = true;
+            editbox->setText(reinterpret_cast<const CEGUI::utf8*>(text.c_str()));
+            m_switching_editor_locale = false;
+            return true;
+        });
 
     // init
     Editor_Init();
@@ -253,9 +341,21 @@ bool cText_Box::Editor_Text_Text_Changed(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::MultiLineEditbox*>(windowEventArgs.window)->getText().c_str();
 
-    Set_Text(str_text);
+    if (m_switching_editor_locale) {
+        return true;
+    }
 
-    return 1;
+    if (m_editor_text_locale.empty()) {
+        Set_Text(str_text);
+    }
+    else if (str_text.empty() || str_text == "\n") {
+        m_translated_text.erase(m_editor_text_locale);
+    }
+    else {
+        m_translated_text[m_editor_text_locale] = str_text;
+    }
+
+    return true;
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
