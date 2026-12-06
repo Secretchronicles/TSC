@@ -610,31 +610,31 @@ by selecting it from the editor's menu.
 	<item>
 		<property name="object_name" value="item" />
 		<property name="object_tags" value="level;special" />
-		<property name="type" value="mushroom" />
+		<property name="type" value="berry" />
 	</item>
 	<item>
 		<property name="object_name" value="item" />
 		<property name="object_tags" value="level;special" />
-		<property name="type" value="mushroom" />
-		<property name="mushroom_type" value="51" />
+		<property name="type" value="berry" />
+		<property name="berry_type" value="51" />
 	</item>
 	<item>
 		<property name="object_name" value="item" />
 		<property name="object_tags" value="level;special" />
-		<property name="type" value="mushroom" />
-		<property name="mushroom_type" value="52" />
+		<property name="type" value="berry" />
+		<property name="berry_type" value="52" />
 	</item>
 	<item>
 		<property name="object_name" value="item" />
 		<property name="object_tags" value="level;special" />
-		<property name="type" value="mushroom" />
-		<property name="mushroom_type" value="35" />
+		<property name="type" value="berry" />
+		<property name="berry_type" value="35" />
 	</item>
 	<item>
 		<property name="object_name" value="item" />
 		<property name="object_tags" value="level;special" />
-		<property name="type" value="mushroom" />
-		<property name="mushroom_type" value="49" />
+		<property name="type" value="berry" />
+		<property name="berry_type" value="49" />
 	</item>
 	<item>
 		<property name="object_name" value="item" />

@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Separate berry effects into variants and rename berry artwork.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Add directional fans that push players, enemies, and movable scenery.
 		(by Lauri Ojansivu)
 

@@ -55,14 +55,14 @@ namespace TSC {
         virtual void Set_Useable_Count(int count, bool new_startcount = false);
         /* Set the bonus type
          * TYPE_UNDEFINED           for empty
-         * TYPE_MUSHROOM_DEFAULT    for Mushroom
+         * TYPE_BERRY_GROWTH    for Mushroom
          * TYPE_FIREPLANT           for Mushroom or Fireplant
-         * TYPE_MUSHROOM_BLUE       for Mushroom or Blue Mushroom
-         * TYPE_MUSHROOM_GHOST      for Mushroom or Ghost Mushroom
-         * TYPE_MUSHROOM_LIVE_1     for 1-UP Mushroom
+         * TYPE_BERRY_ICE       for Mushroom or Blue Mushroom
+         * TYPE_BERRY_GHOST      for Mushroom or Ghost Mushroom
+         * TYPE_BERRY_LIFE     for 1-UP Mushroom
          * TYPE_LEMON                for Lemon
          * TYPE_JEWEL           for Jewel
-         * TYPE_MUSHROOM_POISON     for Poison Mushroom
+         * TYPE_BERRY_POISON     for Poison Mushroom
         */
         void Set_Bonus_Type(SpriteType bonus_type);
         /* Set if to force the best possible item

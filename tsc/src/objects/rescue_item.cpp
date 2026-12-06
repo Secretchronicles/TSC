@@ -117,10 +117,10 @@ void cRescueItem::Set_Item_Type(SpriteType type)
 
     switch (type)
     {
-    case TYPE_MUSHROOM_DEFAULT:
+    case TYPE_BERRY_GROWTH:
         Add_Image_Set("main", "game/items/berry_big.imgset");
         break;
-    case TYPE_MUSHROOM_BLUE:
+    case TYPE_BERRY_ICE:
         Add_Image_Set("main", "game/items/berry_ice.imgset");
         break;
     case TYPE_FIREPLANT:
@@ -128,7 +128,7 @@ void cRescueItem::Set_Item_Type(SpriteType type)
         break;
     default:
         std::cerr << "Warning: Invalid rescue item type set, using normal berry instead." << std::endl;
-        type = TYPE_MUSHROOM_DEFAULT;
+        type = TYPE_BERRY_GROWTH;
         Add_Image_Set("main", "game/items/berry_big.imgset");
     }
 

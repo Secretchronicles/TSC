@@ -26,7 +26,7 @@
 #include "../objects/spinbox.hpp"
 #include "../objects/text_box.hpp"
 #include "../objects/jewel.hpp"
-#include "../objects/powerups/mushroom.hpp"
+#include "../objects/powerups/berry.hpp"
 #include "../objects/powerups/fireplant.hpp"
 #include "../objects/powerups/cookie.hpp"
 #include "../objects/powerups/lemon.hpp"
@@ -731,7 +731,8 @@ std::vector<cSprite*> cLevelLoader::Create_Items_From_XML_Tag(const std::string&
     static const std::unordered_map<std::string, Sprite_Factory> factories = {
         {"jewel", Make_Sprite<cJewel>},
         {"goldpiece", Make_Sprite<cJewel>},
-        {"mushroom", Make_Sprite<cMushroom>},
+        {"berry", Make_Sprite<cBerry>},
+        {"mushroom", Make_Sprite<cBerry>},
         {"fireplant", Make_Sprite<cFirePlant>},
         {"lemon", Make_Sprite<cLemon>},
         {"jstar", Make_Sprite<cLemon>},

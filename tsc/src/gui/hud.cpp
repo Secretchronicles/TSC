@@ -323,10 +323,10 @@ void cHud::Set_Item(SpriteType item_type, bool sound /* = true */)
     m_rescue_item_type = item_type;
 
     switch(m_rescue_item_type) {
-    case TYPE_MUSHROOM_DEFAULT:
+    case TYPE_BERRY_GROWTH:
         mp_item_image->setProperty("Image", m_normal_berry_img);
         break;
-    case TYPE_MUSHROOM_BLUE:
+    case TYPE_BERRY_ICE:
         mp_item_image->setProperty("Image", m_ice_berry_img);
         break;
     case TYPE_FIREPLANT:
@@ -337,7 +337,7 @@ void cHud::Set_Item(SpriteType item_type, bool sound /* = true */)
         break;
     default:
         std::cerr << "Warning: Unsupported item type stored in HUD item box, changing to normal berry" << std::endl;
-        m_rescue_item_type = TYPE_MUSHROOM_DEFAULT;
+        m_rescue_item_type = TYPE_BERRY_GROWTH;
         mp_item_image->setProperty("Image", m_normal_berry_img);
         break;
     }
@@ -423,9 +423,9 @@ void cHud::load_hud_images_into_cegui()
     imgmanager.addFromImageFile("hud_alex",    "game/hud_alex.png",    "ingame-images");
     imgmanager.addFromImageFile("hud_itembox", "game/hud_itembox.png", "ingame-images");
 
-    m_normal_berry_img = path_to_utf8(pResource_Manager->Get_User_Pixmap("game/items/mushroom_red.png"));
+    m_normal_berry_img = path_to_utf8(pResource_Manager->Get_User_Pixmap("game/items/berry_big.png"));
     m_fire_berry_img   = path_to_utf8(pResource_Manager->Get_User_Pixmap("game/items/fireberry_1.png"));
-    m_ice_berry_img    = path_to_utf8(pResource_Manager->Get_User_Pixmap("game/items/mushroom_blue.png"));
+    m_ice_berry_img    = path_to_utf8(pResource_Manager->Get_User_Pixmap("game/items/berry_ice.png"));
 
     // Convert the pathes to the names they are stored under in CEGUI
     // (see cEditor::load_cegui_image(), which is executed on game startup).

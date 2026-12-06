@@ -1,12 +1,12 @@
 /***************************************************************************
- * mushroom.hpp
+ * berry.hpp
  *
  * Copyright © 2003 - 2011 Florian Richter
  * Copyright © 2012-2020 The TSC Contributors
  ***************************************************************************/
 
-#ifndef TSC_MUSHROOM_HPP
-#define TSC_MUSHROOM_HPP
+#ifndef TSC_BERRY_HPP
+#define TSC_BERRY_HPP
 
 #include "powerup.hpp"
 #include "../../core/xml_attributes.hpp"
@@ -14,19 +14,21 @@
 
 namespace TSC {
 
-    class cMushroom : public cPowerUp {
+    class Berry_Variant;
+
+    class cBerry : public cPowerUp {
     public:
         // constructor
-        cMushroom(cSprite_Manager* sprite_manager);
+        cBerry(cSprite_Manager* sprite_manager);
         // create from stream
-        cMushroom(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        cBerry(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
         // destructor
-        virtual ~cMushroom(void);
+        virtual ~cBerry(void);
 
         // init defaults
         void Init(void);
         // copy
-        cMushroom* Create_Copy() const override;
+        cBerry* Create_Copy() const override;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
@@ -34,7 +36,7 @@ namespace TSC {
             return mrb_obj_value(Data_Wrap_Struct(p_state, mrb_class_get(p_state, "Berry"), &Scripting::rtTSC_Scriptable, this));
         }
 
-        // Set the Mushroom Type
+        // Switch variants without replacing the sprite or its Ruby wrapper
         void Set_Type(SpriteType new_type);
 
         // Activates the item
@@ -58,6 +60,9 @@ namespace TSC {
 
     protected:
         virtual std::string Get_XML_Type_Name();
+
+    private:
+        const Berry_Variant* m_variant = nullptr;
     };
 
 } // namespace TSC

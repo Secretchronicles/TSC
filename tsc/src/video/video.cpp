@@ -1745,13 +1745,13 @@ void Draw_Effect_Out(Effect_Fadeout effect /* = EFFECT_OUT_RANDOM */, float spee
 
         // item based on the camera x position
         if (pActive_Camera->m_x < 2000) {
-            image = pVideo->Get_Surface("game/items/mushroom_red.png");
+            image = pVideo->Get_Surface("game/items/berry_big.png");
         }
         else if (pActive_Camera->m_x < 5000) {
             image = pVideo->Get_Surface("game/items/fireberry_1.png");
         }
         else if (pActive_Camera->m_x < 10000) {
-            image = pVideo->Get_Surface("game/items/mushroom_green.png");
+            image = pVideo->Get_Surface("game/items/berry_life.png");
         }
         else if (pActive_Camera->m_x < 20000) {
             image = pVideo->Get_Surface("game/items/lemon_1.png");

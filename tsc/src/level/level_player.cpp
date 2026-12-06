@@ -1584,13 +1584,13 @@ void cLevel_Player::Set_Type(SpriteType item_type, bool animation /* = true */, 
     if (item_type == TYPE_PLAYER) {
         Set_Type(ALEX_SMALL, animation, sound, temp_power);
     }
-    else if (item_type == TYPE_MUSHROOM_DEFAULT) {
+    else if (item_type == TYPE_BERRY_GROWTH) {
         Set_Type(ALEX_BIG, animation, sound, temp_power);
     }
-    else if (item_type == TYPE_MUSHROOM_BLUE) {
+    else if (item_type == TYPE_BERRY_ICE) {
         Set_Type(ALEX_ICE, animation, sound, temp_power);
     }
-    else if (item_type == TYPE_MUSHROOM_GHOST) {
+    else if (item_type == TYPE_BERRY_GHOST) {
         Set_Type(ALEX_GHOST, animation, sound, temp_power);
     }
     else if (item_type == TYPE_FIREPLANT) {
@@ -2719,7 +2719,7 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = false */, cMo
     }
 
     // Default Mushroom
-    if (item_type == TYPE_MUSHROOM_DEFAULT) {
+    if (item_type == TYPE_BERRY_GROWTH) {
         if ((current_alex_type == ALEX_SMALL || force) && Change_Size(-5, -12, true)) {
             // change to big
             if (current_alex_type == ALEX_SMALL) {
@@ -2729,7 +2729,7 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = false */, cMo
             // move item to itembox
             else if (current_alex_type == ALEX_BIG) {
                 // item to itembox
-                gp_hud->Set_Item(TYPE_MUSHROOM_DEFAULT);
+                gp_hud->Set_Item(TYPE_BERRY_GROWTH);
             }
             // change to big
             else if (current_alex_type == ALEX_FIRE) {
@@ -2741,7 +2741,7 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = false */, cMo
         }
         // move item to itembox
         else {
-            gp_hud->Set_Item(TYPE_MUSHROOM_DEFAULT);
+            gp_hud->Set_Item(TYPE_BERRY_GROWTH);
         }
     }
     // Fireplant
@@ -2777,13 +2777,13 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = false */, cMo
         }
     }
     // Blue Mushroom
-    else if (item_type == TYPE_MUSHROOM_BLUE) {
+    else if (item_type == TYPE_BERRY_ICE) {
         if (((current_alex_type == ALEX_SMALL || force) && Change_Size(-5, -20, true)) ||
                 ((current_alex_type == ALEX_BIG || current_alex_type == ALEX_FIRE || force))) {
             // move item to itembox
             if (current_alex_type == ALEX_ICE) {
                 // move item to itembox
-                gp_hud->Set_Item(TYPE_MUSHROOM_BLUE);
+                gp_hud->Set_Item(TYPE_BERRY_ICE);
             }
             // change to ice
             else {
@@ -2792,7 +2792,7 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = false */, cMo
             }
         }
         // ice explosion
-        else if (current_alex_type == ALEX_ICE && gp_hud->Get_Item() == TYPE_MUSHROOM_BLUE) {
+        else if (current_alex_type == ALEX_ICE && gp_hud->Get_Item() == TYPE_BERRY_ICE) {
             unsigned int ball_amount = 10;
 
             // Add another ball during lemon invincibility
@@ -2805,11 +2805,11 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = false */, cMo
         }
         // move item to itembox
         else {
-            gp_hud->Set_Item(TYPE_MUSHROOM_BLUE);
+            gp_hud->Set_Item(TYPE_BERRY_ICE);
         }
     }
     // Ghost Mushroom
-    else if (item_type == TYPE_MUSHROOM_GHOST) {
+    else if (item_type == TYPE_BERRY_GHOST) {
         if (((m_alex_type == ALEX_SMALL || force) && Change_Size(-5, -20, true)) ||
                 m_alex_type != ALEX_SMALL) {
             // set back ghost time
@@ -2825,16 +2825,16 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = false */, cMo
         }
         // move item to itembox
         else {
-            gp_hud->Set_Item(TYPE_MUSHROOM_GHOST);
+            gp_hud->Set_Item(TYPE_BERRY_GHOST);
         }
     }
     // Mushroom 1-UP
-    else if (item_type == TYPE_MUSHROOM_LIVE_1) {
+    else if (item_type == TYPE_BERRY_LIFE) {
         pAudio->Play_Sound("item/live_up.ogg", RID_1UP_MUSHROOM);
         gp_hud->Add_Lives(1);
     }
     // Mushroom Poison
-    else if (item_type == TYPE_MUSHROOM_POISON) {
+    else if (item_type == TYPE_BERRY_POISON) {
         DownGrade_Player();
     }
     // Cookie

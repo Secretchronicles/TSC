@@ -1,5 +1,5 @@
 /***************************************************************************
- * mrb_mushroom.cpp
+ * mrb_berry.cpp
  *
  * Copyright © 2012-2020 The TSC Contributors
  ***************************************************************************
@@ -16,7 +16,7 @@
 #include "mrb_powerup.hpp"
 #include "../../../level/level.hpp"
 #include "../../../core/sprite_manager.hpp"
-#include "../../../objects/powerups/mushroom.hpp"
+#include "../../../objects/powerups/berry.hpp"
 
 /**
  * Class: Berry
@@ -39,7 +39,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    cMushroom* p_berry = new cMushroom(pActive_Level->m_sprite_manager);
+    cBerry* p_berry = new cBerry(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_berry;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -91,21 +91,21 @@ static mrb_value Set_Type(mrb_state* p_state, mrb_value self)
 
     SpriteType spritetype;
     if (typestr == "default" || typestr == "red")
-        spritetype = TYPE_MUSHROOM_DEFAULT;
+        spritetype = TYPE_BERRY_GROWTH;
     else if (typestr == "life" || typestr == "1up")
-        spritetype = TYPE_MUSHROOM_LIVE_1;
+        spritetype = TYPE_BERRY_LIFE;
     else if (typestr == "poison")
-        spritetype = TYPE_MUSHROOM_POISON;
+        spritetype = TYPE_BERRY_POISON;
     else if (typestr == "blue")
-        spritetype = TYPE_MUSHROOM_BLUE;
+        spritetype = TYPE_BERRY_ICE;
     else if (typestr == "ghost")
-        spritetype = TYPE_MUSHROOM_GHOST;
+        spritetype = TYPE_BERRY_GHOST;
     else {
         mrb_raisef(p_state, MRB_ARGUMENT_ERROR(p_state), "Invalid berry type %s", typestr.c_str());
         return mrb_nil_value(); // Not reached
     }
 
-    cMushroom* p_berry = Get_Data_Ptr<cMushroom>(p_state, self);
+    cBerry* p_berry = Get_Data_Ptr<cBerry>(p_state, self);
     p_berry->Set_Type(spritetype);
 
     return mrb_symbol_value(type);
@@ -121,17 +121,17 @@ static mrb_value Set_Type(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Type(mrb_state* p_state, mrb_value self)
 {
-    cMushroom* p_berry = Get_Data_Ptr<cMushroom>(p_state, self);
+    cBerry* p_berry = Get_Data_Ptr<cBerry>(p_state, self);
     switch (p_berry->m_type) {
-    case TYPE_MUSHROOM_DEFAULT:
+    case TYPE_BERRY_GROWTH:
         return str2sym(p_state, "red");
-    case TYPE_MUSHROOM_LIVE_1:
+    case TYPE_BERRY_LIFE:
         return str2sym(p_state, "life");
-    case TYPE_MUSHROOM_POISON:
+    case TYPE_BERRY_POISON:
         return str2sym(p_state, "poison");
-    case TYPE_MUSHROOM_BLUE:
+    case TYPE_BERRY_ICE:
         return str2sym(p_state, "blue");
-    case TYPE_MUSHROOM_GHOST:
+    case TYPE_BERRY_GHOST:
         return str2sym(p_state, "ghost");
     default:
         return mrb_nil_value();
@@ -159,7 +159,7 @@ static mrb_value Set_Glim_Mode(mrb_state* p_state, mrb_value self)
     mrb_bool glim;
     mrb_get_args(p_state, "b", &glim);
 
-    cMushroom* p_berry = Get_Data_Ptr<cMushroom>(p_state, self);
+    cBerry* p_berry = Get_Data_Ptr<cBerry>(p_state, self);
     p_berry->m_glim_mod = glim;
 
     return mrb_bool_value(glim);
@@ -174,7 +174,7 @@ static mrb_value Set_Glim_Mode(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Glim_Mode(mrb_state* p_state, mrb_value self)
 {
-    cMushroom* p_berry = Get_Data_Ptr<cMushroom>(p_state, self);
+    cBerry* p_berry = Get_Data_Ptr<cBerry>(p_state, self);
     return mrb_bool_value(p_berry->m_glim_mod);
 }
 
@@ -191,7 +191,7 @@ static mrb_value Get_Glim_Mode(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Activate(mrb_state* p_state, mrb_value self)
 {
-    cMushroom* p_berry = Get_Data_Ptr<cMushroom>(p_state, self);
+    cBerry* p_berry = Get_Data_Ptr<cBerry>(p_state, self);
     p_berry->Activate();
     return mrb_nil_value();
 }

@@ -15,7 +15,7 @@
 */
 
 #include "../objects/bonusbox.hpp"
-#include "../objects/powerups/mushroom.hpp"
+#include "../objects/powerups/berry.hpp"
 #include "../objects/powerups/fireplant.hpp"
 #include "../objects/powerups/lemon.hpp"
 #include "../gui/hud.hpp"
@@ -156,7 +156,7 @@ void cBonusBox::Set_Bonus_Type(SpriteType bonus_type)
         m_force_best_item = true;
         m_item_image = pVideo->Get_Surface("game/editor/unknown.png");
     }
-    else if (box_type == TYPE_MUSHROOM_DEFAULT) {
+    else if (box_type == TYPE_BERRY_GROWTH) {
         m_item_image = cImageSet::Fetch_Single_Image("game/items/berry_big.imgset");
         m_name = _("Bonusbox Berry");
     }
@@ -164,15 +164,15 @@ void cBonusBox::Set_Bonus_Type(SpriteType bonus_type)
         m_item_image = cImageSet::Fetch_Single_Image("game/items/berry_fire.imgset");
         m_name = _("Bonusbox Fire berry");
     }
-    else if (box_type == TYPE_MUSHROOM_BLUE) {
+    else if (box_type == TYPE_BERRY_ICE) {
         m_item_image = cImageSet::Fetch_Single_Image("game/items/berry_ice.imgset");
         m_name = _("Bonusbox Ice berry");
     }
-    else if (box_type == TYPE_MUSHROOM_GHOST) {
+    else if (box_type == TYPE_BERRY_GHOST) {
         m_item_image = cImageSet::Fetch_Single_Image("game/items/berry_ghost.imgset");
         m_name = _("Bonusbox Ghost berry");
     }
-    else if (box_type == TYPE_MUSHROOM_LIVE_1) {
+    else if (box_type == TYPE_BERRY_LIFE) {
         m_item_image = cImageSet::Fetch_Single_Image("game/items/berry_life.imgset");
         m_name = _("Bonusbox 1-Up berry");
     }
@@ -183,7 +183,7 @@ void cBonusBox::Set_Bonus_Type(SpriteType bonus_type)
     else if (box_type == TYPE_JEWEL) {
         Set_Jewel_Color(m_jewel_color);
     }
-    else if (box_type == TYPE_MUSHROOM_POISON) {
+    else if (box_type == TYPE_BERRY_POISON) {
         m_item_image = cImageSet::Fetch_Single_Image("game/items/berry_poison.imgset");
         m_name = _("Bonusbox Poisonous berry");
     }
@@ -232,16 +232,16 @@ void cBonusBox::Activate(void)
         int r = rand() % 5;
 
         if (r == 0) {
-            box_type = TYPE_MUSHROOM_DEFAULT;
+            box_type = TYPE_BERRY_GROWTH;
         }
         else if (r == 1) {
             box_type = TYPE_FIREPLANT;
         }
         else if (r == 2) {
-            box_type = TYPE_MUSHROOM_BLUE;
+            box_type = TYPE_BERRY_ICE;
         }
         else if (r == 3) {
-            box_type = TYPE_MUSHROOM_GHOST;
+            box_type = TYPE_BERRY_GHOST;
         }
         else if (r == 4) {
             box_type = TYPE_LEMON;
@@ -269,11 +269,11 @@ void cBonusBox::Activate(void)
         pAudio->Play_Sound("item/empty_box.wav");
     }
     // check if lower item should be used if no force best item
-    else if (!m_force_best_item && (box_type == TYPE_FIREPLANT || box_type == TYPE_MUSHROOM_BLUE) &&
+    else if (!m_force_best_item && (box_type == TYPE_FIREPLANT || box_type == TYPE_BERRY_ICE) &&
              (current_alex_type == ALEX_SMALL || ((current_alex_type == ALEX_FIRE || current_alex_type == ALEX_ICE) && !gp_hud->Get_Item()))) {
         pAudio->Play_Sound("sprout_1.ogg");
 
-        cMushroom* mushroom = new cMushroom(m_sprite_manager);
+        cBerry* mushroom = new cBerry(m_sprite_manager);
         mushroom->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_start_pos_y - ((m_item_image->m_h - m_rect.m_h) / 2), true);
         box_item = static_cast<cMovingSprite*>(mushroom);
     }
@@ -282,10 +282,10 @@ void cBonusBox::Activate(void)
         box_item = static_cast<cMovingSprite*>(new cFirePlant(m_sprite_manager));
         box_item->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_start_pos_y, true);
     }
-    else if (box_type == TYPE_MUSHROOM_DEFAULT || box_type == TYPE_MUSHROOM_LIVE_1 || box_type == TYPE_MUSHROOM_POISON || box_type == TYPE_MUSHROOM_BLUE || box_type == TYPE_MUSHROOM_GHOST) {
+    else if (box_type == TYPE_BERRY_GROWTH || box_type == TYPE_BERRY_LIFE || box_type == TYPE_BERRY_POISON || box_type == TYPE_BERRY_ICE || box_type == TYPE_BERRY_GHOST) {
         pAudio->Play_Sound("sprout_1.ogg");
 
-        cMushroom* mushroom = new cMushroom(m_sprite_manager);
+        cBerry* mushroom = new cBerry(m_sprite_manager);
         mushroom->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_start_pos_y - ((m_item_image->m_h - m_rect.m_h) / 2), true);
         mushroom->Set_Type(box_type);
         box_item = static_cast<cMovingSprite*>(mushroom);
@@ -438,19 +438,19 @@ void cBonusBox::Editor_Activate(void)
     combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("Jewel")));
     combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("Poisonous berry")));
 
-    if (box_type == TYPE_MUSHROOM_DEFAULT) {
+    if (box_type == TYPE_BERRY_GROWTH) {
         combobox->setText(UTF8_("Berry"));
     }
     else if (box_type == TYPE_FIREPLANT) {
         combobox->setText(UTF8_("Fire berry"));
     }
-    else if (box_type == TYPE_MUSHROOM_BLUE) {
+    else if (box_type == TYPE_BERRY_ICE) {
         combobox->setText(UTF8_("Ice berry"));
     }
-    else if (box_type == TYPE_MUSHROOM_GHOST) {
+    else if (box_type == TYPE_BERRY_GHOST) {
         combobox->setText(UTF8_("Ghost berry"));
     }
-    else if (box_type == TYPE_MUSHROOM_LIVE_1) {
+    else if (box_type == TYPE_BERRY_LIFE) {
         combobox->setText(UTF8_("1-UP berry"));
     }
     else if (box_type == TYPE_LEMON) {
@@ -459,7 +459,7 @@ void cBonusBox::Editor_Activate(void)
     else if (box_type == TYPE_JEWEL) {
         combobox->setText(UTF8_("Jewel"));
     }
-    else if (box_type == TYPE_MUSHROOM_POISON) {
+    else if (box_type == TYPE_BERRY_POISON) {
         combobox->setText(UTF8_("Poisonous berry"));
     }
     else if (box_type == TYPE_POWERUP) {
@@ -514,8 +514,8 @@ void cBonusBox::Editor_Deactivate(void)
 void cBonusBox::Editor_State_Update(void)
 {
     // Force best item
-    if (box_type == TYPE_UNDEFINED || box_type == TYPE_POWERUP || box_type == TYPE_MUSHROOM_DEFAULT || box_type == TYPE_MUSHROOM_LIVE_1 || box_type == TYPE_MUSHROOM_POISON ||
-            box_type == TYPE_MUSHROOM_GHOST || box_type == TYPE_LEMON || box_type == TYPE_JEWEL) {
+    if (box_type == TYPE_UNDEFINED || box_type == TYPE_POWERUP || box_type == TYPE_BERRY_GROWTH || box_type == TYPE_BERRY_LIFE || box_type == TYPE_BERRY_POISON ||
+            box_type == TYPE_BERRY_GHOST || box_type == TYPE_LEMON || box_type == TYPE_JEWEL) {
         mp_force_best_item_box->setEnabled(false);
     }
     else {
@@ -547,19 +547,19 @@ bool cBonusBox::Editor_Item_Select(const CEGUI::EventArgs& event)
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
 
     if (item->getText().compare(UTF8_("Berry")) == 0) {
-        Set_Bonus_Type(TYPE_MUSHROOM_DEFAULT);
+        Set_Bonus_Type(TYPE_BERRY_GROWTH);
     }
     else if (item->getText().compare(UTF8_("Fire berry")) == 0) {
         Set_Bonus_Type(TYPE_FIREPLANT);
     }
     else if (item->getText().compare(UTF8_("Ice berry")) == 0) {
-        Set_Bonus_Type(TYPE_MUSHROOM_BLUE);
+        Set_Bonus_Type(TYPE_BERRY_ICE);
     }
     else if (item->getText().compare(UTF8_("Ghost berry")) == 0) {
-        Set_Bonus_Type(TYPE_MUSHROOM_GHOST);
+        Set_Bonus_Type(TYPE_BERRY_GHOST);
     }
     else if (item->getText().compare(UTF8_("1-UP berry")) == 0) {
-        Set_Bonus_Type(TYPE_MUSHROOM_LIVE_1);
+        Set_Bonus_Type(TYPE_BERRY_LIFE);
     }
     else if (item->getText().compare(UTF8_("Lemon")) == 0) {
         Set_Bonus_Type(TYPE_LEMON);
@@ -568,7 +568,7 @@ bool cBonusBox::Editor_Item_Select(const CEGUI::EventArgs& event)
         Set_Bonus_Type(TYPE_JEWEL);
     }
     else if (item->getText().compare(UTF8_("Poisonous berry")) == 0) {
-        Set_Bonus_Type(TYPE_MUSHROOM_POISON);
+        Set_Bonus_Type(TYPE_BERRY_POISON);
     }
     else if (item->getText().compare(UTF8_("Random")) == 0) {
         Set_Bonus_Type(TYPE_POWERUP);

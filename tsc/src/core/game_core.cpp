@@ -426,10 +426,10 @@ void Preload_Images(bool draw_gui /* = false */)
     image_files.insert(image_files.end(), player_ghost_images.begin(), player_ghost_images.end());
 
     // Mushrooms
-    image_files.push_back(utf8_to_path("game/items/mushroom_red.png"));
-    image_files.push_back(utf8_to_path("game/items/mushroom_green.png"));
-    image_files.push_back(utf8_to_path("game/items/mushroom_blue.png"));
-    image_files.push_back(utf8_to_path("game/items/mushroom_ghost.png"));
+    image_files.push_back(utf8_to_path("game/items/berry_big.png"));
+    image_files.push_back(utf8_to_path("game/items/berry_life.png"));
+    image_files.push_back(utf8_to_path("game/items/berry_ice.png"));
+    image_files.push_back(utf8_to_path("game/items/berry_ghost.png"));
     // Fireberry
     image_files.push_back(utf8_to_path("game/items/fireberry_1.png"));
     image_files.push_back(utf8_to_path("game/items/fireberry_2.png"));

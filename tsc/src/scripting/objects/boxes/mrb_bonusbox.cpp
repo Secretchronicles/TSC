@@ -106,21 +106,21 @@ static mrb_value Set_Bonus_Type(mrb_state* p_state, mrb_value self)
     if (typestr == "undefined" || typestr == "empty")
         bonustype = TYPE_UNDEFINED;
     else if (typestr == "mushroom_default" || typestr == "mushroom_red")
-        bonustype = TYPE_MUSHROOM_DEFAULT;
+        bonustype = TYPE_BERRY_GROWTH;
     else if (typestr == "fireplant")
         bonustype = TYPE_FIREPLANT;
     else if (typestr == "mushroom_blue")
-        bonustype = TYPE_MUSHROOM_BLUE;
+        bonustype = TYPE_BERRY_ICE;
     else if (typestr == "mushroom_ghost")
-        bonustype = TYPE_MUSHROOM_GHOST;
+        bonustype = TYPE_BERRY_GHOST;
     else if (typestr == "mushroom_live_1")
-        bonustype = TYPE_MUSHROOM_LIVE_1;
+        bonustype = TYPE_BERRY_LIFE;
     else if (typestr == "lemon")
         bonustype = TYPE_LEMON;
     else if (typestr == "jewel" || typestr == "goldpiece")
         bonustype = TYPE_JEWEL;
     else if (typestr == "mushroom_poison")
-        bonustype = TYPE_MUSHROOM_POISON;
+        bonustype = TYPE_BERRY_POISON;
     else {
         mrb_raisef(p_state, MRB_ARGUMENT_ERROR(p_state), "Invalid bonus box type %s", typestr.c_str());
         return mrb_nil_value(); // Not reached
@@ -145,22 +145,22 @@ static mrb_value Get_Bonus_Type(mrb_state* p_state, mrb_value self)
     switch (p_box->box_type) {
     case TYPE_UNDEFINED:
         return str2sym(p_state, "undefined");
-    case TYPE_MUSHROOM_DEFAULT:
+    case TYPE_BERRY_GROWTH:
         return str2sym(p_state, "mushroom_default");
     case TYPE_FIREPLANT:
         return str2sym(p_state, "fireplant");
-    case TYPE_MUSHROOM_BLUE:
+    case TYPE_BERRY_ICE:
         return str2sym(p_state, "mushroom_blue");
-    case TYPE_MUSHROOM_GHOST:
+    case TYPE_BERRY_GHOST:
         return str2sym(p_state, "mushroom_ghost");
-    case TYPE_MUSHROOM_LIVE_1:
+    case TYPE_BERRY_LIFE:
         return str2sym(p_state, "mushroom_live_1");
     case TYPE_LEMON:
         return str2sym(p_state, "lemon");
     case TYPE_JEWEL:
         // Keep the symbol returned to existing Ruby scripts stable.
         return str2sym(p_state, "goldpiece");
-    case TYPE_MUSHROOM_POISON:
+    case TYPE_BERRY_POISON:
         return str2sym(p_state, "mushroom_poison");
     default:
         return mrb_nil_value();

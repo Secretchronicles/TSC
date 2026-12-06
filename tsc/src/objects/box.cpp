@@ -468,7 +468,7 @@ void cBaseBox::Generate_Activation_Particles(void)
 
     if (m_particle_counter_active > 0.0f) {
         cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
-        if (box_type == TYPE_MUSHROOM_POISON) {
+        if (box_type == TYPE_BERRY_POISON) {
             anim->Set_Image(pVideo->Get_Surface("animation/particles/green_ghost_light.png"));
             anim->Set_Speed(1.0f, 0.1f);
             anim->Set_Time_to_Live(1.4f);
@@ -498,7 +498,7 @@ void cBaseBox::Generate_Activation_Particles(void)
             color = Color(static_cast<uint8_t>(128), 128, 128, 128);
             color_rand = Color(static_cast<uint8_t>(0), 0, 0, 128);
         }
-        else if (box_type == TYPE_MUSHROOM_DEFAULT) {
+        else if (box_type == TYPE_BERRY_GROWTH) {
             color = Color(static_cast<uint8_t>(180), 140, 120);
             color_rand = Color(static_cast<uint8_t>(70), 30, 30, 0);
         }
@@ -506,15 +506,15 @@ void cBaseBox::Generate_Activation_Particles(void)
             color = Color(static_cast<uint8_t>(220), 150, 70);
             color_rand = Color(static_cast<uint8_t>(30), 10, 10, 0);
         }
-        else if (box_type == TYPE_MUSHROOM_BLUE) {
+        else if (box_type == TYPE_BERRY_ICE) {
             color = Color(static_cast<uint8_t>(180), 180, 240);
             color_rand = Color(static_cast<uint8_t>(40), 40, 10, 0);
         }
-        else if (box_type == TYPE_MUSHROOM_GHOST) {
+        else if (box_type == TYPE_BERRY_GHOST) {
             color = Color(static_cast<uint8_t>(100), 100, 100);
             color_rand = Color(static_cast<uint8_t>(10), 10, 10, 0);
         }
-        else if (box_type == TYPE_MUSHROOM_LIVE_1) {
+        else if (box_type == TYPE_BERRY_LIFE) {
             color = Color(static_cast<uint8_t>(120), 200, 120);
             color_rand = Color(static_cast<uint8_t>(20), 50, 20, 0);
         }
@@ -522,7 +522,7 @@ void cBaseBox::Generate_Activation_Particles(void)
             color = Color(static_cast<uint8_t>(180), 150, 100);
             color_rand = Color(static_cast<uint8_t>(70), 70, 0, 0);
         }
-        else if (box_type == TYPE_MUSHROOM_POISON) {
+        else if (box_type == TYPE_BERRY_POISON) {
             color = Color(static_cast<uint8_t>(80), 100, 10);
             color_rand = Color(static_cast<uint8_t>(20), 90, 20, 0);
         }
@@ -596,11 +596,11 @@ bool cBaseBox::Is_Draw_Valid(void)
 Col_Valid_Type cBaseBox::Validate_Collision(cSprite* obj)
 {
     switch (obj->m_type) {
-    case TYPE_MUSHROOM_LIVE_1:
-    case TYPE_MUSHROOM_DEFAULT:
-    case TYPE_MUSHROOM_POISON:
-    case TYPE_MUSHROOM_BLUE:
-    case TYPE_MUSHROOM_GHOST:
+    case TYPE_BERRY_LIFE:
+    case TYPE_BERRY_GROWTH:
+    case TYPE_BERRY_POISON:
+    case TYPE_BERRY_ICE:
+    case TYPE_BERRY_GHOST:
     case TYPE_FALLING_JEWEL: {
         return COL_VTYPE_BLOCKING;
     }

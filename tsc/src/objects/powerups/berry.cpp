@@ -1,0 +1,291 @@
+/***************************************************************************
+ * berry.cpp  -  powerup classes
+ *
+ * Copyright © 2003 - 2011 Florian Richter
+ * Copyright © 2012-2020 The TSC Contributors
+ ***************************************************************************/
+
+#include "berry.hpp"
+#include "../../gui/hud.hpp"
+#include "../../core/game_core.hpp"
+#include "../../level/level_player.hpp"
+#include "../../core/framerate.hpp"
+#include "../../video/animation.hpp"
+#include "../../core/math/utilities.hpp"
+#include "../../core/i18n.hpp"
+
+namespace TSC {
+
+class Berry_Variant {
+public:
+    Berry_Variant(const char* appearance, const char* name, int points)
+        : appearance(appearance), name(name), points(points) {}
+    virtual ~Berry_Variant() = default;
+    virtual void Animate(cBerry&) const {}
+
+    const char* appearance;
+    const char* name;
+    int points;
+};
+
+namespace {
+void Sparkles(cBerry& berry, float duration, Color color, Color variation,
+              float speed, float speed_variation, BlendingMode blend)
+{
+    berry.m_counter += pFramerate->m_speed_factor * 0.8f;
+    if (berry.m_counter <= 1.0f)
+        return;
+
+    auto* effect = new cParticle_Emitter(berry.m_sprite_manager);
+    effect->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
+    effect->Set_Emitter_Rect(berry.m_col_rect.m_x, berry.m_col_rect.m_y,
+        berry.m_col_rect.m_w, berry.m_col_rect.m_h);
+    effect->Set_Quota(static_cast<int>(berry.m_counter));
+    effect->Set_Pos_Z(berry.m_pos_z - berry.m_pos_z_delta);
+    effect->Set_Direction_Range(180, 180);
+    effect->Set_Scale(0.4f, 0.1f);
+    effect->Set_Time_to_Live(duration);
+    effect->Set_Color(color, variation);
+    effect->Set_Speed(speed, speed_variation);
+    effect->Set_Blending(blend);
+    effect->Emit();
+    pActive_Animation_Manager->Add(effect);
+    berry.m_counter -= static_cast<int>(berry.m_counter);
+}
+
+class Life_Berry_Variant final : public Berry_Variant {
+public:
+    Life_Berry_Variant() : Berry_Variant("game/items/berry_life.imgset", N_("Life berry"), 1000) {}
+    void Animate(cBerry& berry) const override
+    {
+        Sparkles(berry, 0.4f, Color(static_cast<uint8_t>(0), 100, 0),
+            Color(static_cast<uint8_t>(30), 150, 30, 0), 0.5f, 0.5f, BLEND_ADD);
+    }
+};
+
+class Ice_Berry_Variant final : public Berry_Variant {
+public:
+    Ice_Berry_Variant() : Berry_Variant("game/items/berry_ice.imgset", N_("Ice berry"), 700) {}
+    void Animate(cBerry& berry) const override
+    {
+        Sparkles(berry, 0.6f, Color(static_cast<uint8_t>(180), 180, 255, 128),
+            Color(static_cast<uint8_t>(50), 50, 0, 0), 0.2f, 0.1f, BLEND_NONE);
+        float glow = berry.m_combine_color[2];
+        const float delta = pFramerate->m_speed_factor * 0.02f;
+        if (berry.m_glim_mod) {
+            glow += delta;
+            if (glow > 0.5f) {
+                glow = 1.0f;
+                berry.m_glim_mod = false;
+            }
+        }
+        else {
+            glow -= delta;
+            if (glow < 0.0f) {
+                glow = 0.0f;
+                berry.m_glim_mod = true;
+            }
+        }
+        berry.Set_Color_Combine(glow * 0.1f, glow * 0.1f, glow, GL_ADD);
+    }
+};
+
+class Poison_Berry_Variant final : public Berry_Variant {
+public:
+    Poison_Berry_Variant() : Berry_Variant("game/items/berry_poison.imgset", N_("Poisonous berry"), 0) {}
+    void Animate(cBerry& berry) const override
+    {
+        if (!berry.m_ground_object)
+            return;
+        berry.m_counter += pFramerate->m_speed_factor * 0.7f;
+        if (berry.m_counter <= 1.0f)
+            return;
+        auto* effect = new cParticle_Emitter(berry.m_sprite_manager);
+        effect->Set_Emitter_Rect(berry.m_col_rect.m_x + berry.m_col_rect.m_w * 0.3f,
+            berry.m_col_rect.m_y + berry.m_col_rect.m_h * 0.91f, berry.m_col_rect.m_w * 0.4f, 0);
+        effect->Set_Quota(static_cast<int>(berry.m_counter));
+        effect->Set_Pos_Z(berry.m_pos_z - berry.m_pos_z_delta);
+        effect->Set_Time_to_Live(1.4f, 0.4f);
+        effect->Set_Scale(0.7f, 0.2f);
+        effect->Set_Color(Color(static_cast<uint8_t>(120), 190, 0),
+            Color(static_cast<uint8_t>(40), 60, 10, 0));
+        effect->Set_Blending(BLEND_ADD);
+        effect->Set_Speed(0.0f, 0.0f);
+        effect->Set_Image(pVideo->Get_Surface("animation/particles/slime_1.png"));
+        effect->Emit();
+        pActive_Animation_Manager->Add(effect);
+        berry.m_counter -= static_cast<int>(berry.m_counter);
+    }
+};
+
+const Berry_Variant* Find_Berry_Variant(SpriteType type)
+{
+    static const Berry_Variant growth("game/items/berry_big.imgset", N_("Berry"), 500);
+    static const Berry_Variant ghost("game/items/berry_ghost.imgset", N_("Ghost berry"), 800);
+    static const Life_Berry_Variant life;
+    static const Ice_Berry_Variant ice;
+    static const Poison_Berry_Variant poison;
+    switch (type) {
+    case TYPE_BERRY_GROWTH: return &growth;
+    case TYPE_BERRY_LIFE: return &life;
+    case TYPE_BERRY_POISON: return &poison;
+    case TYPE_BERRY_ICE: return &ice;
+    case TYPE_BERRY_GHOST: return &ghost;
+    default: return nullptr;
+    }
+}
+} // namespace
+
+cBerry::cBerry(cSprite_Manager* sprite_manager)
+    : cPowerUp(sprite_manager)
+{
+    cBerry::Init();
+}
+
+cBerry::cBerry(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
+    : cPowerUp(sprite_manager)
+{
+    cBerry::Init();
+
+    // position
+    Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
+    // type
+    Set_Type(static_cast<SpriteType>(attributes.fetch<int>("berry_type", attributes.fetch<int>("mushroom_type", TYPE_BERRY_GROWTH))));
+}
+
+
+cBerry::~cBerry(void)
+{
+    //
+}
+
+void cBerry::Init(void)
+{
+    m_velx = 3.0f;
+    m_direction = DIR_RIGHT;
+    m_camera_range = 5000;
+
+    m_type = TYPE_UNDEFINED;
+    Set_Type(TYPE_BERRY_GROWTH);
+
+    m_glim_mod = true;
+}
+
+cBerry* cBerry::Create_Copy() const
+{
+    auto* berry = new cBerry(m_sprite_manager);
+    berry->Set_Pos(m_start_pos_x, m_start_pos_y, true);
+    berry->Set_Type(m_type);
+    return berry;
+}
+
+std::string cBerry::Get_XML_Type_Name()
+{
+    return "berry";
+}
+
+xmlpp::Element* cBerry::Save_To_XML_Node(xmlpp::Element* p_element)
+{
+    xmlpp::Element* p_node = cPowerUp::Save_To_XML_Node(p_element);
+
+    Add_Property(p_node, "berry_type", m_type);
+
+    return p_node;
+}
+
+void cBerry::Set_Type(SpriteType new_type)
+{
+    // already set
+    if (m_type == new_type) {
+        return;
+    }
+
+    const auto* variant = Find_Berry_Variant(new_type);
+    if (!variant) {
+        cerr << "Warning: Unknown berry type: " << new_type << endl;
+        return;
+    }
+
+    Set_Color_Combine(0, 0, 0, 0);
+    Clear_Images();
+    Add_Image_Set("main", variant->appearance);
+    m_name = _(variant->name);
+    m_variant = variant;
+    m_type = new_type;
+    Set_Image_Set("main", true);
+}
+
+void cBerry::Activate(void)
+{
+    if (!m_active) {
+        return;
+    }
+
+    cPowerUp::Activate();
+
+    pLevel_Player->Get_Item(m_type);
+
+    if (m_variant->points)
+        gp_hud->Add_Points(m_variant->points, m_pos_x + (m_rect.m_w * 0.5f), m_pos_y + 3);
+
+    // if spawned destroy
+    if (m_spawned) {
+        Destroy();
+    }
+    // hide
+    else {
+        Set_Active(false);
+    }
+}
+
+void cBerry::Update(void)
+{
+    if (!Can_Update_In_Range()) {
+        return;
+    }
+    Update_Animation();
+
+    if (!m_ground_object) {
+        if (m_vely < m_gravity_max) {
+            Add_Velocity_Y_Max(1.5f, m_gravity_max);
+        }
+    }
+    else {
+        m_vely = 0.0f;
+    }
+
+    m_variant->Animate(*this);
+}
+
+void cBerry::Handle_Collision_Massive(cObjectCollision* collision)
+{
+    Turn_Around(collision->m_direction);
+}
+
+void cBerry::Handle_Collision_Box(ObjectDirection cdirection, GL_rect* r2)
+{
+    if (cdirection == DIR_DOWN) {
+        m_vely = -30.0f;
+
+        // left
+        if (m_pos_x > r2->m_x && m_velx < 0.0f) {
+            Turn_Around(DIR_LEFT);
+        }
+        // right
+        else if (m_pos_x < r2->m_x && m_velx > 0.0f) {
+            Turn_Around(DIR_RIGHT);
+        }
+    }
+    else if (cdirection == DIR_LEFT || cdirection == DIR_RIGHT) {
+        m_vely = -13.0f;
+        Turn_Around(cdirection);
+    }
+    // unsupported collision direction
+    else {
+        return;
+    }
+
+    Reset_On_Ground();
+}
+
+} // namespace TSC
