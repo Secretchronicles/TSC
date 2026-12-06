@@ -857,7 +857,7 @@ bool cEditor::Try_Add_Image_Item(boost::filesystem::path settings_path, const cI
         (*iter)->Add_Item(
             p_template_sprite,
             load_cegui_image(pixmap_path),
-            p_settings->m_name,
+            p_settings->Get_Display_Name(),
             CEGUI::Quaternion::eulerAnglesDegrees(
                 p_settings->m_rotation_x,
                 p_settings->m_rotation_y,

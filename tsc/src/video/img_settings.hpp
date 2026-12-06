@@ -35,6 +35,7 @@ namespace TSC {
         cSize_Int Get_Surface_Size(const sf::Image* p_sf_image) const;
         // Apply settings to an image
         void Apply(cGL_Surface* image) const;
+        std::string Get_Display_Name() const;
         // Apply base settings
         void Apply_Base(const cImage_Settings_Data* base_settings_data);
 

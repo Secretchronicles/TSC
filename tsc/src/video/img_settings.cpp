@@ -16,6 +16,7 @@
 
 #include "../video/img_settings.hpp"
 #include "../core/game_core.hpp"
+#include "../core/i18n.hpp"
 #include "../core/math/utilities.hpp"
 #include "../core/math/size.hpp"
 #include "../core/filesystem/filesystem.hpp"
@@ -84,6 +85,17 @@ cSize_Int cImage_Settings_Data::Get_Surface_Size(const sf::Image* p_sf_image) co
     }
 
     return cSize_Int(new_w, new_h);
+}
+
+std::string cImage_Settings_Data::Get_Display_Name() const
+{
+    if (m_name.empty()) {
+        return {};
+    }
+
+    auto name = m_name;
+    string_replace_all(name, "_", " ");
+    return pgettext_expr("image name", name.c_str());
 }
 
 void cImage_Settings_Data::Apply(cGL_Surface* image) const
@@ -195,9 +207,7 @@ void cImage_Settings_Data::Apply(cGL_Surface* image) const
     }
 
     if (!m_name.empty()) {
-        image->m_name = m_name;
-        // replace "_" with " "
-        string_replace_all(image->m_name, "_", " ");
+        image->m_name = Get_Display_Name();
     }
 
     if (m_massive_type > 0) {

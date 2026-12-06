@@ -273,6 +273,9 @@ Use this to have `xgettext` scan through TSC’s sources and update the
 $ make potfile
 ~~~~~~~~~~~~~~~~~~~~
 
+This command also uses Python 3 to collect image names from the bundled
+`.settings` files. Translate those entries under the `image name` context.
+
 ### Appendix B: Guidelines for developers ###
 
 Rule No. 1: Read the [Gettext manual](https://www.gnu.org/software/gettext/manual).

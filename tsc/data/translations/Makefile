@@ -41,7 +41,9 @@ potfile:
 		--keyword=C_:1c,2 \
 		--copyright-holder='The TSC Contributors' \
 		--package-name='Secretchronicles' \
-		$(TSC_SOURCE_FILES) -o Secretchronicles.pot
+		$(TSC_SOURCE_FILES) -o Secretchronicles.pot.tmp
+	python3 extract-image-names.py >> Secretchronicles.pot.tmp
+	mv Secretchronicles.pot.tmp Secretchronicles.pot
 
 %.po: Secretchronicles.pot
 	msgmerge -U $@ $<

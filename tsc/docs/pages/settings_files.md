@@ -65,7 +65,9 @@ name Blue_Small_Horizontal
 
 ## Editor and asset metadata
 
-- `name NAME` is the image label shown in the editor.
+- `name NAME` is the image label shown in the editor. Its gettext message
+  uses the `image name` context and replaces underscores with spaces. When no
+  translation is available, the editor shows the original label with spaces.
 - `editor_tags TAGS` assigns a semicolon-separated list of tags. Include
   `level` for the level editor or `world` for the world editor, plus the
   tags required by the menu category. For example, `level;small_pipe`

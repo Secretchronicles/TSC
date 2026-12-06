@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Feature: Translate image names from settings files in
+		the level and world editors.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Feature: Leave a level from the pause menu without
 		unlocking campaign routes or completing the level.
 		(by Lauri Ojansivu)
