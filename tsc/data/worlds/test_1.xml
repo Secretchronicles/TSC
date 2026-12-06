@@ -350,4 +350,38 @@
 		<Property name="image" value="world/objects/hill/bluegreen_stone_1.png" />
 		<Property name="type" value="passive" />
 	</sprite>
+  <description>
+    <Property Name="name" Value="Test 1" />
+    <Property Name="visible" Value="0" />
+  </description>
+  <layer>
+    <line>
+      <Property name="X1" value="307" />
+      <Property name="Y1" value="104" />
+      <Property name="X2" value="304" />
+      <Property name="Y2" value="274" />
+      <Property name="origin" value="0" />
+    </line>
+    <line>
+      <Property name="X1" value="312" />
+      <Property name="Y1" value="280" />
+      <Property name="X2" value="416" />
+      <Property name="Y2" value="277" />
+      <Property name="origin" value="1" />
+    </line>
+    <line>
+      <Property name="X1" value="423" />
+      <Property name="Y1" value="272" />
+      <Property name="X2" value="423" />
+      <Property name="Y2" value="174" />
+      <Property name="origin" value="2" />
+    </line>
+    <line>
+      <Property name="X1" value="416" />
+      <Property name="Y1" value="170" />
+      <Property name="X2" value="201" />
+      <Property name="Y2" value="169" />
+      <Property name="origin" value="3" />
+    </line>
+  </layer>
 </overworld>

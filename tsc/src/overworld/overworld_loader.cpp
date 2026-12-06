@@ -45,10 +45,19 @@ void cOverworldLoader::on_end_document()
     // engine version entry not set
     if (m_overworld.m_engine_version < 0)
         m_overworld.m_engine_version = 0;
+
+    for (auto& attrs : m_layer_lines) {
+        auto* line = Create_Line_From_XML_Tag(attrs, m_overworld.m_engine_version,
+            m_overworld.m_sprite_manager, &m_overworld);
+        m_overworld.m_sprite_manager->Add(line);
+    }
 }
 
 void cOverworldLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
 {
+    if (name == "layer")
+        m_inside_layer = true;
+
     if (name == "property" || name == "Property") {
         std::string key;
         std::string value;
@@ -81,7 +90,19 @@ void cOverworldLoader::on_end_element(const Glib::ustring& name)
     if (name == "overworld")
         return;
 
-    if (name == "information")
+    if (name == "description") {
+        m_has_description = true;
+        auto& description = *m_overworld.m_description;
+        description.m_name = m_current_properties.fetch("name", description.m_name);
+        description.m_visible = m_current_properties.fetch<bool>("visible", true);
+    }
+    else if (name == "layer") {
+        m_inside_layer = false;
+        m_has_layer = true;
+    }
+    else if (name == "line" && m_inside_layer)
+        m_layer_lines.push_back(m_current_properties);
+    else if (name == "information")
         Parse_Tag_Information();
     else if (name == "settings")
         Parse_Tag_Settings();

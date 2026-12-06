@@ -34,16 +34,10 @@ namespace TSC {
         cOverworld_description(const fs::path& directory, int user_dir);
         virtual ~cOverworld_description(void);
 
-        // Save
-        void Save(void);
-
-        // Save to the given file. Raises xmlpp::exception on error.
-        void Save_To_File(boost::filesystem::path path);
-
-        // Full path to the world directory
+        // World path without the XML extension (also the legacy directory path)
         boost::filesystem::path Get_Path();
 
-        // Full path to the world directory
+        // World path without the XML extension (also the legacy directory path)
         // FIXME: This should really be in cOverworld itself as it has
         // exactly NOTHING to do with the description stuff handled by
         // this object.
@@ -74,9 +68,9 @@ namespace TSC {
         // Create a new world with the given name and initial path.
         explicit cOverworld(const std::string& name);
 
-        /// Load an overworld from a world directory.
-        /// The returned instance must be freed by you.
-        static cOverworld* Load_From_Directory(boost::filesystem::path directory, int user_dir = 0);
+        /// Read a combined XML file or a legacy world directory.
+        /// The returned instance must be freed by the caller.
+        static cOverworld* Load_From_Path(const fs::path& path, int user_dir = 0);
 
         virtual ~cOverworld(void);
 
@@ -85,8 +79,8 @@ namespace TSC {
         // Save
         void Save(void);
 
-        // Save to the given directory. Raises xmlpp::exception on error.
-        void Save_To_Directory(boost::filesystem::path path);
+        /// Save the complete world as an XML file.
+        void Save_To_File(const fs::path& path);
 
         // Enter
         void Enter(const GameMode old_mode = MODE_NOTHING);
@@ -205,10 +199,7 @@ namespace TSC {
 
     private:
         // Common initialization for new worlds and worlds loaded from disk.
-        cOverworld(const fs::path& directory, int user_dir);
-
-        // Save only the main overworld file, not layers and description files.
-        void Save_To_File(boost::filesystem::path path);
+        cOverworld(const fs::path& path, int user_dir);
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

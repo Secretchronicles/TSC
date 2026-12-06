@@ -954,4 +954,129 @@
     <property name="image" value="world/way/yellow_1/point.png"/>
     <property name="type" value="passive"/>
   </sprite>
+  <description>
+    <property name="name" value="World 1"/>
+    <property name="visible" value="1"/>
+  </description>
+  <layer>
+    <line>
+      <property name="X1" value="285"/>
+      <property name="Y1" value="-299"/>
+      <property name="X2" value="285"/>
+      <property name="Y2" value="-154"/>
+      <property name="origin" value="0"/>
+    </line>
+    <line>
+      <property name="X1" value="291"/>
+      <property name="Y1" value="-150"/>
+      <property name="X2" value="462"/>
+      <property name="Y2" value="-150"/>
+      <property name="origin" value="1"/>
+    </line>
+    <line>
+      <property name="X1" value="474"/>
+      <property name="Y1" value="-150"/>
+      <property name="X2" value="669"/>
+      <property name="Y2" value="-150"/>
+      <property name="origin" value="2"/>
+    </line>
+    <line>
+      <property name="X1" value="670"/>
+      <property name="Y1" value="-155"/>
+      <property name="X2" value="670"/>
+      <property name="Y2" value="-246"/>
+      <property name="origin" value="3"/>
+    </line>
+    <line>
+      <property name="X1" value="676"/>
+      <property name="Y1" value="-249"/>
+      <property name="X2" value="760"/>
+      <property name="Y2" value="-257"/>
+      <property name="origin" value="4"/>
+    </line>
+    <line>
+      <property name="X1" value="760"/>
+      <property name="Y1" value="-257"/>
+      <property name="X2" value="788"/>
+      <property name="Y2" value="-277"/>
+      <property name="origin" value="4"/>
+    </line>
+    <line>
+      <property name="X1" value="788"/>
+      <property name="Y1" value="-277"/>
+      <property name="X2" value="798"/>
+      <property name="Y2" value="-315"/>
+      <property name="origin" value="4"/>
+    </line>
+    <line>
+      <property name="X1" value="798"/>
+      <property name="Y1" value="-315"/>
+      <property name="X2" value="800"/>
+      <property name="Y2" value="-354"/>
+      <property name="origin" value="4"/>
+    </line>
+    <line>
+      <property name="X1" value="800"/>
+      <property name="Y1" value="-360"/>
+      <property name="X2" value="791"/>
+      <property name="Y2" value="-402"/>
+      <property name="origin" value="5"/>
+    </line>
+    <line>
+      <property name="X1" value="791"/>
+      <property name="Y1" value="-402"/>
+      <property name="X2" value="772"/>
+      <property name="Y2" value="-437"/>
+      <property name="origin" value="5"/>
+    </line>
+    <line>
+      <property name="X1" value="766"/>
+      <property name="Y1" value="-439"/>
+      <property name="X2" value="627"/>
+      <property name="Y2" value="-439"/>
+      <property name="origin" value="6"/>
+    </line>
+    <line>
+      <property name="X1" value="617"/>
+      <property name="Y1" value="-439"/>
+      <property name="X2" value="529"/>
+      <property name="Y2" value="-439"/>
+      <property name="origin" value="7"/>
+    </line>
+    <line>
+      <property name="X1" value="521"/>
+      <property name="Y1" value="-439"/>
+      <property name="X2" value="400"/>
+      <property name="Y2" value="-439"/>
+      <property name="origin" value="8"/>
+    </line>
+    <line>
+      <property name="X1" value="394"/>
+      <property name="Y1" value="-441"/>
+      <property name="X2" value="394"/>
+      <property name="Y2" value="-613"/>
+      <property name="origin" value="9"/>
+    </line>
+    <line>
+      <property name="X1" value="400"/>
+      <property name="Y1" value="-616"/>
+      <property name="X2" value="534"/>
+      <property name="Y2" value="-616"/>
+      <property name="origin" value="10"/>
+    </line>
+    <line>
+      <property name="X1" value="544"/>
+      <property name="Y1" value="-616"/>
+      <property name="X2" value="688"/>
+      <property name="Y2" value="-616"/>
+      <property name="origin" value="11"/>
+    </line>
+    <line>
+      <property name="X1" value="670"/>
+      <property name="Y1" value="-254"/>
+      <property name="X2" value="622"/>
+      <property name="Y2" value="-435"/>
+      <property name="origin" value="0"/>
+    </line>
+  </layer>
 </overworld>

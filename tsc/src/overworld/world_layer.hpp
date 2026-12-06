@@ -134,8 +134,8 @@ namespace TSC {
         // Add a layer line
         virtual void Add(cLayer_Line_Point_Start* line_point);
 
-        // Save to file, raises xmlpp::exception on failure
-        void Save_To_File(const boost::filesystem::path& filename);
+        // Append the collision layer to the world XML.
+        void Save_To_XML_Node(xmlpp::Element* world);
 
         // Delete all objects
         virtual void Delete_All(void);

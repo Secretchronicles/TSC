@@ -77,8 +77,7 @@ cLayer_Line_Point::~cLayer_Line_Point(void)
 xmlpp::Element* cLayer_Line_Point::Save_To_XML_Node(xmlpp::Element* p_element)
 {
     // Do NOT call parent class’ method as we are no real sprite.
-    // We are being saved into the world description file, so no
-    // need to duplicate nonsensical entries in world.xml.
+    // The layer writes the complete line, including both endpoints.
     return NULL;
 }
 
@@ -364,10 +363,13 @@ cLayer_Line_Point_Start* cLayer::Get_Line_Start_By_UID(int uid)
     return NULL;
 }
 
-void cLayer::Save_To_File(const fs::path& path)
+void cLayer::Save_To_XML_Node(xmlpp::Element* world)
 {
-    xmlpp::Document doc;
-    xmlpp::Element* p_root = doc.create_root_node("layer");
+#ifdef USE_LIBXMLPP3
+    auto* p_root = world->add_child_element("layer");
+#else
+    auto* p_root = world->add_child("layer");
+#endif
 
     // lines
     LayerLineList::const_iterator iter;
@@ -388,9 +390,6 @@ void cLayer::Save_To_File(const fs::path& path)
         // origin
         Add_Property(p_node, "origin", p_line->m_origin);
     }
-
-    doc.write_to_file_formatted(Glib::filename_from_utf8(path_to_utf8(path)));
-    TSC_DEBUG_LOG("Wrote world layer file '" << path_to_utf8(path) << "'.\n");
 }
 
 void cLayer::Delete_All(void)

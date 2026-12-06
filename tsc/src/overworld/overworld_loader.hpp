@@ -38,6 +38,8 @@ namespace TSC {
         // parse_file() that accepts a Glib::ustring — this function sets
         // some internal members.
         virtual void parse_file(boost::filesystem::path filename);
+        bool Has_Description() const { return m_has_description; }
+        bool Has_Layer() const { return m_has_layer; }
 
     protected: // SAX parser callbacks
         virtual void on_end_document();
@@ -62,6 +64,10 @@ namespace TSC {
         boost::filesystem::path m_worldfile;
         // The <property> results we found before the current tag.
         XmlAttributes m_current_properties;
+        bool m_has_description = false;
+        bool m_has_layer = false;
+        bool m_inside_layer = false;
+        std::vector<XmlAttributes> m_layer_lines;
     };
 
 }

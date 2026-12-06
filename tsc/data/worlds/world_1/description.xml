@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<description>
-  <world>
-    <property name="name" value="World 1"/>
-    <property name="visible" value="1"/>
-  </world>
-</description>

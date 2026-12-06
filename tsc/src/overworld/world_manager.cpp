@@ -82,30 +82,34 @@ void cOverworld_Manager::Init(void)
 
 void cOverworld_Manager::Load_Dir(const fs::path& dir, bool user_dir /* = false */)
 {
-    // set world directory
-    vector<fs::path> subdirs = Get_Directory_Files(dir, "", true, false);
-    std::sort(subdirs.begin(), subdirs.end());
+    // A standalone XML file takes precedence over a legacy directory with
+    // the same name. Keep the world list sorted by the shared world ID.
+    auto entries = Get_Directory_Files(dir, ".xml", true, false);
+    std::vector<std::pair<fs::path, fs::path>> worlds;
+    for (const auto& entry : entries) {
+        if (File_Exists(entry / "world.xml"))
+            worlds.emplace_back(entry.filename(), entry);
+        else if (entry.extension() == ".xml" && File_Exists(entry))
+            worlds.emplace_back(entry.stem(), entry);
+    }
+    std::sort(worlds.begin(), worlds.end(), [](const auto& lhs, const auto& rhs) {
+        if (lhs.first != rhs.first)
+            return lhs.first < rhs.first;
+        return lhs.second > rhs.second;
+    });
 
-    for (vector<fs::path>::iterator curdir = subdirs.begin(); curdir != subdirs.end(); ++curdir) {
+    for (const auto& [id, path] : worlds) {
         try {
-            fs::path current_dir = *curdir;
-
-            // only directories with an existing description
-            if (File_Exists(current_dir / "description.xml")) {
-                cOverworld* overworld = Get_from_Path(current_dir);
-
-                // already available
-                if (overworld) {
-                    overworld->m_description->m_user = 2; // 2 = available in system *and* in user dir
-                    continue;
-                }
-
-                overworld = cOverworld::Load_From_Directory(current_dir, user_dir);
-                objects.push_back(overworld);
+            if (auto* existing = Get_from_Path(id)) {
+                if (existing->m_description->m_user != static_cast<int>(user_dir))
+                    existing->m_description->m_user = 2;
+                continue;
             }
+
+            objects.push_back(cOverworld::Load_From_Path(path, user_dir));
         }
         catch (const std::exception& ex) {
-            cerr << path_to_utf8(*curdir) << " " << ex.what() << endl;
+            cerr << path_to_utf8(path) << " " << ex.what() << endl;
         }
     }
 }

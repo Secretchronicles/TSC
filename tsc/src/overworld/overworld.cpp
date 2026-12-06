@@ -32,6 +32,7 @@
 #include "../core/i18n.hpp"
 #include "../core/filesystem/filesystem.hpp"
 #include "../core/filesystem/resource_manager.hpp"
+#include "../core/errors.hpp"
 #include "overworld_description_loader.hpp"
 #include "overworld_layer_loader.hpp"
 #include "overworld_loader.hpp"
@@ -58,40 +59,6 @@ cOverworld_description::~cOverworld_description(void)
     //
 }
 
-void cOverworld_description::Save(void)
-{
-    fs::path filename = pResource_Manager->Get_User_World(path_to_utf8(m_path.filename())) / utf8_to_path("description.xml");
-
-    try {
-        Save_To_File(filename);
-    }
-    catch (xmlpp::exception& e) {
-        cerr << "Failed to save world description file '" << path_to_utf8(filename) << "': " << e.what() << endl;
-        gp_hud->Set_Text(_("Couldn't save world description ") + path_to_utf8(filename));
-        return;
-    }
-}
-
-void cOverworld_description::Save_To_File(fs::path path)
-{
-#ifdef USE_LIBXMLPP3
-    xmlpp::Document doc;
-    xmlpp::Element* p_root = doc.create_root_node("description");
-    xmlpp::Element* p_node = p_root->add_child_element("world");
-#else
-    xmlpp::Document doc;
-    xmlpp::Element* p_root = doc.create_root_node("description");
-    xmlpp::Element* p_node = p_root->add_child("world");
-#endif
-
-    Add_Property(p_node, "name", m_name);
-    Add_Property(p_node, "visible", m_visible);
-
-    // Write to file (raises xmlpp::exception on error)
-    doc.write_to_file_formatted(Glib::filename_from_utf8(path_to_utf8(path)));
-    TSC_DEBUG_LOG("Wrote world description file '" << path_to_utf8(path) << "'.\n");
-}
-
 fs::path cOverworld_description::Get_Path()
 {
     return m_path;
@@ -109,30 +76,34 @@ cOverworld::cOverworld(const std::string& name)
     m_engine_version = world_engine_version;
 }
 
-cOverworld* cOverworld::Load_From_Directory(fs::path directory, int user_dir /* = 0 */)
+cOverworld* cOverworld::Load_From_Path(const fs::path& path, int user_dir)
 {
-    // Overworld loading consists of three steps: Loading the description file,
-    // loading the main world file and loading the layers file.
-    TSC_DEBUG_LOG("Loading world from directory '" << path_to_utf8(directory) << "'\n");
+    TSC_DEBUG_LOG("Loading world from '" << path_to_utf8(path) << "'\n");
 
-    auto overworld = std::unique_ptr<cOverworld>(new cOverworld(directory, user_dir));
+    const bool directory = fs::is_directory(path);
+    const fs::path world_path = directory ? path : path.parent_path() / path.stem();
+    auto overworld = std::unique_ptr<cOverworld>(new cOverworld(world_path, user_dir));
 
-    //////// Step 1: Description file ////////
-    // Fill in the description whose path and user directory were set at construction.
-    cOverworldDescriptionLoader descloader(*overworld->m_description);
-    descloader.parse_file(directory / utf8_to_path("description.xml"));
+    // Read the main file, including the description and layer in the single-file format.
+    cOverworldLoader loader(*overworld);
+    loader.parse_file(directory ? path / "world.xml" : path);
+    if (!directory && (!loader.Has_Description() || !loader.Has_Layer())) {
+        throw TSCError("Incomplete world XML: " + path_to_utf8(path));
+    }
 
-    //////// Step 2: Main world file ////////
-    cOverworldLoader worldloader(*overworld);
-    worldloader.parse_file(directory / utf8_to_path("world.xml"));
+    // Legacy directories can store the description and layer in separate files.
+    if (!loader.Has_Description()) {
+        cOverworldDescriptionLoader descloader(*overworld->m_description);
+        descloader.parse_file(path / "description.xml");
+    }
+    if (!loader.Has_Layer()) {
+        cOverworldLayerLoader layerloader(overworld.get());
+        layerloader.parse_file(path / "layer.xml");
+        // Replace the default layer and take ownership of the parsed layer.
+        delete overworld->m_layer;
+        overworld->m_layer = layerloader.Release_Layer();
+    }
 
-    //////// Step 3: Layers file ////////
-    cOverworldLayerLoader layerloader(overworld.get());
-    layerloader.parse_file(directory / utf8_to_path("layer.xml"));
-
-    // Replace the default layer and take ownership of the parsed layer.
-    delete overworld->m_layer;
-    overworld->m_layer = layerloader.Release_Layer();
     return overworld.release();
 }
 
@@ -192,38 +163,23 @@ void cOverworld::Save(void)
     // Ensure we save in the user world dir (the user may take a game world to edit
     // and then save; in that case we want to save in the user dir, because the game
     // dir most likely is not writable at all.
-    fs::path save_dir = pResource_Manager->Get_User_World(path_to_utf8(m_description->m_path.filename()));
-
-    // Create directory if new world
-    if (!Dir_Exists(save_dir)) {
-        fs::create_directories(save_dir);
-    }
+    fs::path filename = pResource_Manager->Get_User_World(path_to_utf8(m_description->m_path.filename()));
+    filename += ".xml";
 
     try {
-        Save_To_Directory(save_dir);
+        fs::create_directories(filename.parent_path());
+        Save_To_File(filename);
     }
-    catch (xmlpp::exception& e) {
-        cerr << "Error: Could not save overworld '" << path_to_utf8(save_dir) << "': " << e.what() << endl
-             << "Is the directory read-only?" << endl;
-        gp_hud->Set_Text(_("Couldn't save world ") + path_to_utf8(save_dir));
+    catch (const std::exception& error) {
+        cerr << "Error: Could not save overworld '" << path_to_utf8(filename) << "': " << error.what() << endl;
+        gp_hud->Set_Text(_("Couldn't save world ") + path_to_utf8(filename));
         return;
     }
 
-    // show info
     gp_hud->Set_Text(_("World ") + m_description->m_name + _(" saved"));
 }
 
-void cOverworld::Save_To_Directory(fs::path path)
-{
-    // As with loading, saving is a three-step process:
-    // main world file, layer file, description file.
-
-    Save_To_File(path / utf8_to_path("world.xml"));
-    m_layer->Save_To_File(path / utf8_to_path("layer.xml"));
-    m_description->Save(); // FIXME: When m_path is moved to cOverworld, replace with call to cOverworld_description::Save_To_File()
-}
-
-void cOverworld::Save_To_File(fs::path path)
+void cOverworld::Save_To_File(const fs::path& path)
 {
     xmlpp::Document doc;
     xmlpp::Element* p_root = doc.create_root_node("overworld");
@@ -267,6 +223,14 @@ void cOverworld::Save_To_File(fs::path path)
     Add_Property(p_node, "waypoint", m_player_start_waypoint);
     Add_Property(p_node, "moving_state", static_cast<int>(m_player_moving_state));
 
+#ifdef USE_LIBXMLPP3
+    auto* description = p_root->add_child_element("description");
+#else
+    auto* description = p_root->add_child("description");
+#endif
+    Add_Property(description, "name", m_description->m_name);
+    Add_Property(description, "visible", m_description->m_visible);
+
     cSprite_List::const_iterator iter;
     for (iter = m_sprite_manager->objects.begin(); iter != m_sprite_manager->objects.end(); iter++) {
         cSprite* p_sprite = (*iter);
@@ -279,7 +243,17 @@ void cOverworld::Save_To_File(fs::path path)
         p_sprite->Save_To_XML_Node(p_root);
     }
 
-    doc.write_to_file_formatted(Glib::filename_from_utf8(path_to_utf8(path)));
+    m_layer->Save_To_XML_Node(p_root);
+    const auto pending = path.parent_path() / fs::unique_path("%%%%-%%%%-%%%%.tmp");
+    try {
+        doc.write_to_file_formatted(Glib::filename_from_utf8(path_to_utf8(pending)));
+        fs::rename(pending, path);
+    }
+    catch (...) {
+        boost::system::error_code ignored;
+        fs::remove(pending, ignored);
+        throw;
+    }
     TSC_DEBUG_LOG("Wrote world file '" << path_to_utf8(path) << "'.\n");
 }
 

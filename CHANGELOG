@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Store each overworld in one XML file and support legacy world directories.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve active state and starting positions when copying sprites.
 		(by Lauri Ojansivu)
 
