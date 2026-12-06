@@ -24,7 +24,6 @@
 // Maximum number of waypoint exits is 4. One for each direction.
 #define MAX_WAYPOINT_EXITS 4
 
-namespace fs = boost::filesystem;
 using namespace std;
 using namespace TSC;
 

@@ -22,8 +22,6 @@
 
 using namespace TSC;
 
-namespace fs = boost::filesystem;
-
 /* *** *** *** *** *** *** *** cSave *** *** *** *** *** *** *** *** *** *** */
 
 cSave::cSave(void)

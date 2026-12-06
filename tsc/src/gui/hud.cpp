@@ -48,8 +48,6 @@
 TSC::cHud* TSC::gp_hud = NULL;
 
 using namespace TSC;
-namespace fs = boost::filesystem;
-
 cHud::cHud()
     : m_points(0), m_jewels(0), m_lives(PLAYER_DEFAULT_LIVES),
       mp_display_item(NULL), m_rescue_item_type(TYPE_UNDEFINED),

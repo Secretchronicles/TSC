@@ -993,8 +993,6 @@ void cEditor::populate_menu()
 /// Load the static .settings-file based objects into the editor menu.
 void cEditor::load_image_items()
 {
-    namespace fs = boost::filesystem;
-
     std::vector<fs::path> image_files = Get_Directory_Files(pResource_Manager->Get_Game_Pixmaps_Directory(), ".settings");
     std::vector<std::pair<fs::path, cImage_Settings_Data*>> items;
 

@@ -20,8 +20,6 @@
 using namespace std;
 
 using namespace TSC;
-namespace fs = boost::filesystem;
-
 cEditorItemsLoader::cEditorItemsLoader()
 {
     //

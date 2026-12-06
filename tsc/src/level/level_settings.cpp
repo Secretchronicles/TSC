@@ -29,8 +29,6 @@
 #include "../core/i18n.hpp"
 #include "../core/filesystem/relative.hpp"
 
-namespace fs = boost::filesystem;
-
 namespace TSC {
 
 /* *** *** *** *** *** cLevel_Settings *** *** *** *** *** *** *** *** *** *** *** *** */

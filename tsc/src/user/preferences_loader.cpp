@@ -17,7 +17,6 @@
 #include "../core/global_basic.hpp"
 #include "../audio/audio.hpp"
 
-namespace fs = boost::filesystem;
 using namespace TSC;
 using namespace std;
 

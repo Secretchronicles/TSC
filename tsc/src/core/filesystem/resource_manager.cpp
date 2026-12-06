@@ -30,7 +30,6 @@
 
 using namespace std;
 
-namespace fs = boost::filesystem;
 namespace errc = boost::system::errc;
 
 namespace TSC {

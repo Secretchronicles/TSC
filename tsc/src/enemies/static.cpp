@@ -33,8 +33,6 @@
 #include "../core/editor/editor.hpp"
 #include "../level/level_editor.hpp"
 
-namespace fs = boost::filesystem;
-
 namespace TSC {
 
 /* *** *** *** *** *** *** cStaticEnemy *** *** *** *** *** *** *** *** *** *** *** */

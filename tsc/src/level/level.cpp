@@ -65,8 +65,6 @@
 #include "../scripting/objects/misc/mrb_timer.hpp"
 #include "../core/global_basic.hpp"
 
-namespace fs = boost::filesystem;
-
 using namespace std;
 
 /* Function call order on level (un)loading

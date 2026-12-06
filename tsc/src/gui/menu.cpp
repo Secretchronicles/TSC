@@ -37,8 +37,6 @@
 #define GAME_CREDITS_MUSIC "land/hyper_1.ogg"
 
 using namespace std;
-namespace fs = boost::filesystem;
-
 namespace TSC {
 
 /* *** *** *** *** *** *** cMenuHandler *** *** *** *** *** *** *** *** *** *** *** */

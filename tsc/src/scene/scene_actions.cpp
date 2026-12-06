@@ -21,7 +21,6 @@
 #include "../user/preferences.hpp"
 #include "scene.hpp"
 
-namespace fs = boost::filesystem;
 using namespace std;
 using namespace TSC;
 using namespace TSC::SceneActions;

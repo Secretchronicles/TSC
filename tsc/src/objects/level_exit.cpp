@@ -34,8 +34,6 @@
 #include "../level/level_editor.hpp"
 #include "../scripting/events/exit_event.hpp"
 
-namespace fs = boost::filesystem;
-
 namespace TSC {
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

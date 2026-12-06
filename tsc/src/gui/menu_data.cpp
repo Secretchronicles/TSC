@@ -43,8 +43,6 @@
 
 using namespace std;
 
-namespace fs = boost::filesystem;
-
 // extern variables
 CEGUI::String TSC::listbox_search_buffer;
 float TSC::listbox_search_buffer_counter = 0.0f;

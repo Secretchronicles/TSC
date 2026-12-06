@@ -29,7 +29,6 @@
 #include "scene_actions.hpp"
 #include "01_prologue.hpp"
 
-namespace fs = boost::filesystem;
 using namespace std;
 using namespace TSC;
 

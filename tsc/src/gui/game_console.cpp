@@ -25,8 +25,6 @@
 TSC::cGame_Console* TSC::gp_game_console = NULL;
 
 using namespace TSC;
-namespace fs = boost::filesystem;
-
 static std::string timestamp()
 {
     time_t now = time(NULL);

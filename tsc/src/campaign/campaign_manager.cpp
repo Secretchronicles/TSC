@@ -23,8 +23,6 @@
 #include "../core/i18n.hpp"
 #include "../core/global_basic.hpp"
 
-namespace fs = boost::filesystem;
-
 using namespace std;
 
 namespace TSC {

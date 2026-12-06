@@ -17,8 +17,6 @@
 #include "../core/property_helper.hpp"
 #include "../audio/sound_manager.hpp"
 
-namespace fs = boost::filesystem;
-
 namespace TSC {
 
 /* *** *** *** *** *** *** *** *** Sound *** *** *** *** *** *** *** *** *** */

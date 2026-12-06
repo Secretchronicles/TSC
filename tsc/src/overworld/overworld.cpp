@@ -36,8 +36,6 @@
 #include "overworld_layer_loader.hpp"
 #include "overworld_loader.hpp"
 
-namespace fs = boost::filesystem;
-
 using namespace std;
 
 namespace TSC {

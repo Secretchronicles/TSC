@@ -26,8 +26,6 @@
  */
 
 using namespace TSC;
-namespace fs = boost::filesystem;
-
 /**
  * Method: TSC::platform
  *

@@ -55,7 +55,6 @@
 #include "../objects/crate.hpp"
 #include "../core/global_basic.hpp"
 
-namespace fs = boost::filesystem;
 using namespace TSC;
 
 using namespace std;

@@ -27,8 +27,6 @@
 #include "../core/global_basic.hpp"
 #include "../gui/hud.hpp"
 
-namespace fs = boost::filesystem;
-
 using namespace std;
 
 namespace TSC {

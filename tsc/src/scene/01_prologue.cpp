@@ -18,7 +18,6 @@
 #include "../core/i18n.hpp"
 #include "scene_actions.hpp"
 
-namespace fs = boost::filesystem;
 using namespace std;
 using namespace TSC;
 

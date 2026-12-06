@@ -26,8 +26,6 @@
 #include "../core/editor/editor.hpp"
 #include "world_editor.hpp"
 
-namespace fs = boost::filesystem;
-
 namespace TSC {
 
 /* *** *** *** *** *** *** *** *** cLayer_Line_Point *** *** *** *** *** *** *** *** *** */

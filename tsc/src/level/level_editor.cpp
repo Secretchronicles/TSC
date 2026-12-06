@@ -55,7 +55,6 @@ cEditor_Level::~cEditor_Level()
  * tab. */
 void cEditor_Level::load_background_images_into_cegui()
 {
-    namespace fs                      = boost::filesystem;
     CEGUI::ImageManager& imgmanager   = CEGUI::ImageManager::getSingleton();
     std::vector<fs::path> backgrounds = Get_Directory_Files(pResource_Manager->Get_Game_Pixmaps_Directory() / utf8_to_path("game") / utf8_to_path("background"), ".png");
 
