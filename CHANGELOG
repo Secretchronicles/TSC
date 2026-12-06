@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Use a one-second interval for invalid particle emitter timing.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Store pending game action arguments in a standard hash map.
 		(by Lauri Ojansivu)
 

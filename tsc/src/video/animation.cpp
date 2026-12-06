@@ -33,6 +33,8 @@
 #include "../level/level_editor.hpp"
 #include "../overworld/world_editor.hpp"
 
+#include <cmath>
+
 using namespace std;
 
 namespace TSC {
@@ -1247,11 +1249,13 @@ void cParticle_Emitter::Set_Emitter_Time_to_Live(float time)
 
 void cParticle_Emitter::Set_Emitter_Iteration_Interval(float time)
 {
-    m_emitter_iteration_interval = time;
-
-    if (m_emitter_iteration_interval < 0.001f) {
-        m_emitter_iteration_interval = 0.001f;
+    // Clearing the editor field or loading an invalid interval must not
+    // accelerate the emitter to its minimum interval.
+    if (!std::isfinite(time) || time <= 0.0f) {
+        m_emitter_iteration_interval = 1.0f;
+        return;
     }
+    m_emitter_iteration_interval = std::max(time, 0.001f);
 }
 
 void cParticle_Emitter::Set_Quota(unsigned int size)
