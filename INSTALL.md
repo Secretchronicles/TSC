@@ -6,7 +6,7 @@ Time-stamp: <2026-04-22 19:51:00 quintus>
 TSC uses [CMake][1] as the build system, so the first thing you have to
 ensure is that you have CMake installed.
 
-TSC supports the Linux and Windows platforms officially.
+TSC builds on Linux, Windows, and macOS.
 On Windows, testing is done on Windows 7.
 **Windows XP is unsupported**.
 
@@ -45,6 +45,8 @@ VI. Compiling on Windows with msys2
   3. Optional dependencies
     3.1 CMake GUI Qt requirement workaround
   4. Building TSC
+
+VII. Building on macOS
 
 I. Dependencies
 ----------------
@@ -439,3 +441,28 @@ Optionally, at build directory you can install directly:
 [1]: http://cmake.org
 [2]: http://mxe.cc
 [3]: https://www.msys2.org
+
+
+VII. Building on macOS
+----------------------
+
+On a Mac with Xcode or the Command Line Tools installed, check out the
+repository and run the build script from its root.
+
+```sh
+git clone --recurse-submodules https://github.com/Secretchronicles/TSC.git
+cd TSC
+./build-mac.sh
+```
+
+The script uses Homebrew for dependencies. On Apple Silicon it builds
+both Apple Silicon and Intel disk images by default. The Intel build on
+Apple Silicon requires Rosetta 2 and a working Intel Homebrew toolchain.
+On an Intel Mac the script defaults to the Intel build. Use
+`TSC_MAC_ARCH=arm64 ./build-mac.sh` or
+`TSC_MAC_ARCH=amd64 ./build-mac.sh` to select one architecture.
+
+The script writes the `.dmg` and its checksums to `tsc/build/`. Open the
+disk image, drag the TSC app into Applications, then launch it from there.
+To sign a build, set `TSC_MAC_SIGN_IDENTITY` to the name of a Developer ID
+Application identity in your keychain.

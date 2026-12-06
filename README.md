@@ -14,8 +14,11 @@ integrating into both the codebase and the artwork.
 How to install?
 ---------------
 
-Releases are published precompiled for Windows at the website. If you
-want to compile TSC yourself, please see the [INSTALL.md](INSTALL.md) file.
+See the [download page](https://secretchronicles.org/en/download/) and
+[GitHub releases](https://github.com/Secretchronicles/TSC/releases) for
+available packages. For macOS, use the disk image for your Mac’s
+architecture when one is available, or follow the
+[macOS build instructions](INSTALL.md#vii-building-on-macos).
 
 Links
 -----
