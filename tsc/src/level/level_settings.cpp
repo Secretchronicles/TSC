@@ -221,6 +221,32 @@ void cLevel_Settings::Init(void)
 
     CEGUI::Font& monofont = CEGUI::FontManager::getSingleton().get("DejaVuSansMono");
     multieditbox_script->setFont(&monofont);
+    multieditbox_script->subscribeEvent(CEGUI::Window::EventKeyDown,
+        [multieditbox_script](const CEGUI::EventArgs& event) {
+            const auto& key = static_cast<const CEGUI::KeyEventArgs&>(event);
+            if (key.scancode != CEGUI::Key::Tab || (key.sysKeys & (CEGUI::Shift | CEGUI::Control | CEGUI::Alt))
+                || multieditbox_script->isReadOnly()) {
+                return false;
+            }
+
+            // Use spaces because CEGUI does not lay out tab stops in editable text.
+            const CEGUI::String indent("  ");
+            const size_t start = multieditbox_script->getSelectionStartIndex();
+            const size_t selected = multieditbox_script->getSelectionLength();
+            CEGUI::String text = multieditbox_script->getText();
+            // The multiline widget keeps a trailing newline outside the editable text.
+            if (text.length() - 1 - selected + indent.length() <= multieditbox_script->getMaxTextLength()) {
+                text.replace(start, selected, indent);
+                multieditbox_script->setText(text);
+                multieditbox_script->setSelection(start + indent.length(), start + indent.length());
+                multieditbox_script->setCaretIndex(start + indent.length());
+                multieditbox_script->ensureCaretIsVisible();
+            }
+            return true;
+        });
+    multieditbox_script->subscribeEvent(CEGUI::Window::EventCharacterKey, [](const CEGUI::EventArgs& event) {
+        return static_cast<const CEGUI::KeyEventArgs&>(event).codepoint == '\t';
+    });
     const auto refresh_line_numbers = [this](const CEGUI::EventArgs&) {
         m_script_line_numbers_dirty = true;
         return false;
