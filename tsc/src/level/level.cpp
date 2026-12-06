@@ -47,7 +47,7 @@
 #include "../enemies/static.hpp"
 #include "../enemies/spikeball.hpp"
 #include "../objects/powerup.hpp"
-#include "../objects/star.hpp"
+#include "../objects/lemon.hpp"
 #include "../objects/enemystopper.hpp"
 #include "../objects/spinbox.hpp"
 #include "../objects/bonusbox.hpp"

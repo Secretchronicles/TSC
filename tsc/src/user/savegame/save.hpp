@@ -75,7 +75,7 @@ namespace TSC {
         //Amount of time left for invincibility (from damage, star, or file load).  0 means not invincible.
         float m_invincible;
         //Amount of time left for star (used for graphic flash effect)
-        float m_invincible_star;
+        float m_invincible_lemon;
         // time alex is in ghost mode
         float m_ghost_time;
         // ghost mode drawing modifier

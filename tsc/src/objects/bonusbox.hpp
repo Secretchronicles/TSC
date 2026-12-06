@@ -60,7 +60,7 @@ namespace TSC {
          * TYPE_MUSHROOM_BLUE       for Mushroom or Blue Mushroom
          * TYPE_MUSHROOM_GHOST      for Mushroom or Ghost Mushroom
          * TYPE_MUSHROOM_LIVE_1     for 1-UP Mushroom
-         * TYPE_STAR                for Star
+         * TYPE_LEMON                for Lemon
          * TYPE_GOLDPIECE           for Goldpiece
          * TYPE_MUSHROOM_POISON     for Poison Mushroom
         */

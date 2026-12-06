@@ -116,7 +116,7 @@ static mrb_value Set_Bonus_Type(mrb_state* p_state, mrb_value self)
     else if (typestr == "mushroom_live_1")
         bonustype = TYPE_MUSHROOM_LIVE_1;
     else if (typestr == "lemon")
-        bonustype = TYPE_STAR;
+        bonustype = TYPE_LEMON;
     else if (typestr == "goldpiece")
         bonustype = TYPE_GOLDPIECE;
     else if (typestr == "mushroom_poison")
@@ -155,7 +155,7 @@ static mrb_value Get_Bonus_Type(mrb_state* p_state, mrb_value self)
         return str2sym(p_state, "mushroom_ghost");
     case TYPE_MUSHROOM_LIVE_1:
         return str2sym(p_state, "mushroom_live_1");
-    case TYPE_STAR:
+    case TYPE_LEMON:
         return str2sym(p_state, "lemon");
     case TYPE_GOLDPIECE:
         return str2sym(p_state, "goldpiece");

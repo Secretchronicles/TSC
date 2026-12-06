@@ -1,5 +1,5 @@
 /***************************************************************************
- * star.h
+ * lemon.hpp
  *
  * Copyright © 2006 - 2011 Florian Richter
  * Copyright © 2012-2020 The TSC Contributors
@@ -14,8 +14,8 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef TSC_STAR_HPP
-#define TSC_STAR_HPP
+#ifndef TSC_LEMON_HPP
+#define TSC_LEMON_HPP
 
 #include "../core/global_basic.hpp"
 #include "../objects/powerup.hpp"
@@ -25,19 +25,19 @@ namespace TSC {
 
     /* *** *** *** *** *** Star *** *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cjStar : public cPowerUp {
+    class cLemon : public cPowerUp {
     public:
         // constructor
-        cjStar(cSprite_Manager* sprite_manager);
+        cLemon(cSprite_Manager* sprite_manager);
         // create from stream
-        cjStar(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        cLemon(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
         // destructor
-        virtual ~cjStar(void);
+        virtual ~cLemon(void);
 
         // init defaults
         void Init(void);
         // copy
-        virtual cjStar* Copy(void) const;
+        virtual cLemon* Copy(void) const;
 
 
         // Create the MRuby object for this
@@ -46,7 +46,7 @@ namespace TSC {
             return mrb_obj_value(Data_Wrap_Struct(p_state, mrb_class_get(p_state, "Lemon"), &Scripting::rtTSC_Scriptable, this));
         }
 
-        // Activate the star
+        // Activate the lemon
         void Activate(void);
 
         // update the Star
@@ -73,7 +73,7 @@ namespace TSC {
     protected:
         virtual std::string Get_XML_Type_Name()
         {
-            return "jstar";
+            return "lemon";
         }
     };
 

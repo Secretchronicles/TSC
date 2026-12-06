@@ -604,7 +604,7 @@ by selecting it from the editor's menu.
 	<item>
 		<property name="object_name" value="item" />
 		<property name="object_tags" value="level;special" />
-		<property name="type" value="jstar" />
+		<property name="type" value="lemon" />
 	</item>
 	<item>
 		<property name="object_name" value="item" />

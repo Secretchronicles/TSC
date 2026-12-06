@@ -252,7 +252,7 @@ namespace TSC {
         TYPE_FALLING_GOLDPIECE = 48,
         TYPE_GOLDPIECE = 8,
         TYPE_COOKIE = 37,
-        TYPE_STAR = 39,
+        TYPE_LEMON = 39,
         // special
         TYPE_BALL = 28,
         TYPE_SOUND = 60,

@@ -270,7 +270,7 @@ void cSavegameLoader::handle_player()
     mp_save->m_player_type              = m_current_properties.fetch<int>("type", ALEX_BIG);
     mp_save->m_player_type_temp_power   = m_current_properties.fetch<int>("type_temp_power", ALEX_SMALL);
     mp_save->m_invincible               = m_current_properties.fetch<float>("invincible", 0);
-    mp_save->m_invincible_star          = m_current_properties.fetch<float>("invincible_star", 0);
+    mp_save->m_invincible_lemon         = m_current_properties.fetch<float>("invincible_star", 0);
     //Pre Version 2.0 files did not save the ghost time.  For such files, default the ghost time to 10 seconds if the saved player type is a ghost type and 0 it not
     //Properly setting this prevents a weird display color for Alex for old save files that saved with ghost Alex
     mp_save->m_ghost_time               = m_current_properties.fetch<float>("ghost_time", (mp_save ->m_player_type == ALEX_GHOST ? speedfactor_fps * 10 : 0));

@@ -80,9 +80,9 @@ cLevel_Player::cLevel_Player(cSprite_Manager* sprite_manager)
 
     // invincible data
     m_invincible = 0.0f;
-    m_invincible_star = 0.0f;
+    m_invincible_lemon = 0.0f;
     m_invincible_mod = 0.0f;
-    m_invincible_star_counter = 0.0f;
+    m_invincibility_particle_counter = 0.0f;
 
     m_walk_count = 0.0f;
     m_running_particle_counter = 0.0f;
@@ -1901,7 +1901,7 @@ void cLevel_Player::Reset(bool full /* = 1 */)
         Ball_Clear();
         m_invincible = 0.0f;
         m_invincible_mod = 0.0f;
-        m_invincible_star = 0.0f;
+        m_invincible_lemon = 0.0f;
         Set_Color_Combine(0.0f, 0.0f, 0.0f, 0);
         gp_hud->Reset_Item();
     }
@@ -1989,26 +1989,26 @@ void cLevel_Player::Update(void)
             }
         }
     }
-    // draw stars if in omegamode or star invincible
-    if (m_omega_mode || m_invincible_star > 0.0f) {
+    // draw stars if in omegamode or lemon invincibility is active
+    if (m_omega_mode || m_invincible_lemon > 0.0f) {
         if (editor_level_enabled) {
             Set_Color_Combine(0.0f, 0.0f, 0.0f, 0);
         }
         else {
             // draw stars
-            m_invincible_star_counter += pFramerate->m_speed_factor;
+            m_invincibility_particle_counter += pFramerate->m_speed_factor;
 
-            if (m_invincible_star > 0.0f) {
-                m_invincible_star -= pFramerate->m_speed_factor;
+            if (m_invincible_lemon > 0.0f) {
+                m_invincible_lemon -= pFramerate->m_speed_factor;
 
-                if (m_invincible_star <= 0.0f) {
+                if (m_invincible_lemon <= 0.0f) {
                     Set_Color_Combine(0.0f, 0.0f, 0.0f, 0);
-                    m_invincible_star = 0.0f;
+                    m_invincible_lemon = 0.0f;
                     pAudio->Fadeout_Music(500);
                 }
             }
 
-            if (m_invincible_star_counter > 1.0f) {
+            if (m_invincibility_particle_counter > 1.0f) {
                 // set particle color
                 Color particle_color = green;
                 particle_color.green += static_cast<uint8_t>(m_invincible_mod / 5.0f);
@@ -2017,7 +2017,7 @@ void cLevel_Player::Update(void)
                 // create particle
                 cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
                 anim->Set_Emitter_Rect(m_col_rect.m_x + m_col_rect.m_w * 0.1f, m_col_rect.m_y + m_col_rect.m_h * 0.1f, m_col_rect.m_w * 0.8f, m_col_rect.m_h * 0.8f);
-                anim->Set_Quota(static_cast<int>(m_invincible_star_counter));
+                anim->Set_Quota(static_cast<int>(m_invincibility_particle_counter));
                 anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
                 anim->Set_Pos_Z(m_pos_z - m_pos_z_delta);
                 anim->Set_Time_to_Live(0.3f);
@@ -2043,7 +2043,7 @@ void cLevel_Player::Update(void)
                 anim->Emit();
                 pActive_Animation_Manager->Add(anim);
 
-                m_invincible_star_counter -= static_cast<int>(m_invincible_star_counter);
+                m_invincibility_particle_counter -= static_cast<int>(m_invincibility_particle_counter);
             }
         }
     }
@@ -2213,8 +2213,8 @@ void cLevel_Player::Draw(cSurface_Request* request /* = NULL */)
 
     // invincible
     if (m_invincible > 0.0f) {
-        // star invincible
-        if (m_invincible_star > 0.0f) {
+        // Lemon invincibility
+        if (m_invincible_lemon > 0.0f) {
             Set_Color_Combine(0, m_invincible_mod / 130, 0, GL_ADD);
         }
         // default invincible
@@ -2763,8 +2763,8 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = 0 */, cMoving
         else if (current_alex_type == ALEX_FIRE && gp_hud->Get_Item() == TYPE_FIREPLANT) {
             unsigned int ball_amount = 10;
 
-            // if star add another ball
-            if (m_invincible_star) {
+            // Add another ball during lemon invincibility
+            if (m_invincible_lemon) {
                 ball_amount = 20;
             }
 
@@ -2795,8 +2795,8 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = 0 */, cMoving
         else if (current_alex_type == ALEX_ICE && gp_hud->Get_Item() == TYPE_MUSHROOM_BLUE) {
             unsigned int ball_amount = 10;
 
-            // if star add another ball
-            if (m_invincible_star) {
+            // Add another ball during lemon invincibility
+            if (m_invincible_lemon) {
                 ball_amount = 20;
             }
 
@@ -2842,14 +2842,14 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = 0 */, cMoving
         pAudio->Play_Sound("item/moon.ogg", RID_COOKIE);
         gp_hud->Add_Lives(3);
     }
-    // Star
-    else if (item_type == TYPE_STAR) {
+    // Lemon
+    else if (item_type == TYPE_LEMON) {
         // todo : check if music is already playing
         pAudio->Play_Music("game/star.ogg", false, 1, 500);
         pAudio->Play_Music(pActive_Level->m_musicfile, true, 0);
         gp_hud->Add_Points(1000, m_pos_x + (m_col_rect.m_w / 2), m_pos_y + 2);
         m_invincible = speedfactor_fps * 16.0f;
-        m_invincible_star = speedfactor_fps * 15.0f;
+        m_invincible_lemon = speedfactor_fps * 15.0f;
     }
     // Armadillo Shell
     else if (item_type == TYPE_ARMY || item_type == TYPE_SHELL) {
@@ -2885,7 +2885,7 @@ float cLevel_Player::Get_Vel_Modifier(void) const
         vel_mod = 1.5f;
     }
 
-    if (m_invincible_star > 0.0f) {
+    if (m_invincible_lemon > 0.0f) {
         vel_mod *= 1.2f;
     }
 
@@ -3159,8 +3159,8 @@ void cLevel_Player::Action_Shoot(void)
 
     unsigned int ball_amount = 1;
 
-    // if star add another ball
-    if (m_invincible_star) {
+    // Add another ball during lemon invincibility
+    if (m_invincible_lemon) {
         ball_amount = 2;
     }
 
@@ -3415,7 +3415,7 @@ Col_Valid_Type cLevel_Player::Validate_Collision(cSprite* obj)
     if (obj->m_massive_type == MASS_MASSIVE) {
         switch (obj->m_type) {
         case TYPE_FLYON: {
-            if (m_invincible_star > 0.0f) {
+            if (m_invincible_lemon > 0.0f) {
                 return COL_VTYPE_INTERNAL;
             }
 
@@ -3427,7 +3427,7 @@ Col_Valid_Type cLevel_Player::Validate_Collision(cSprite* obj)
             return COL_VTYPE_INTERNAL;
         }
         case TYPE_GEE: {
-            if (m_invincible_star > 0.0f) {
+            if (m_invincible_lemon > 0.0f) {
                 return COL_VTYPE_INTERNAL;
             }
 
@@ -3449,7 +3449,7 @@ Col_Valid_Type cLevel_Player::Validate_Collision(cSprite* obj)
                 return COL_VTYPE_BLOCKING;
             }
 
-            if (m_invincible_star > 0) {
+            if (m_invincible_lemon > 0) {
                 return COL_VTYPE_INTERNAL;
             }
 
@@ -3462,7 +3462,7 @@ Col_Valid_Type cLevel_Player::Validate_Collision(cSprite* obj)
                 return COL_VTYPE_BLOCKING;
             }
 
-            if (m_invincible_star > 0.0f) {
+            if (m_invincible_lemon > 0.0f) {
                 return COL_VTYPE_INTERNAL;
             }
 
@@ -3488,7 +3488,7 @@ Col_Valid_Type cLevel_Player::Validate_Collision(cSprite* obj)
                 }
             }
 
-            if (m_invincible_star > 0.0f) {
+            if (m_invincible_lemon > 0.0f) {
                 return COL_VTYPE_INTERNAL;
             }
 
@@ -3638,7 +3638,7 @@ void cLevel_Player::Handle_Collision_Enemy(cObjectCollision* collision)
     }
 
     // if invincible
-    if (m_invincible_star > 0.0f) {
+    if (m_invincible_lemon > 0.0f) {
         bool hit_enemy = 1;
 
         // These enemies ignore top collisions

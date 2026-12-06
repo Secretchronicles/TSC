@@ -513,7 +513,7 @@ void cBaseBox::Generate_Activation_Particles(void)
             color = Color(static_cast<uint8_t>(120), 200, 120);
             color_rand = Color(static_cast<uint8_t>(20), 50, 20, 0);
         }
-        else if (box_type == TYPE_STAR) {
+        else if (box_type == TYPE_LEMON) {
             color = Color(static_cast<uint8_t>(180), 150, 100);
             color_rand = Color(static_cast<uint8_t>(70), 70, 0, 0);
         }

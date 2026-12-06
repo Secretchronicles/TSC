@@ -1,5 +1,5 @@
 /***************************************************************************
- * star.cpp  -  jumping star class
+ * lemon.cpp  -  jumping lemon class
  *
  * Copyright © 2006 - 2011 Florian Richter
  * Copyright © 2012-2020 The TSC Contributors
@@ -14,7 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "../objects/star.hpp"
+#include "../objects/lemon.hpp"
 #include "../level/level_player.hpp"
 #include "../core/framerate.hpp"
 #include "../video/animation.hpp"
@@ -23,31 +23,31 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cjStar *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** cLemon *** *** *** *** *** *** *** *** *** *** *** */
 
-cjStar::cjStar(cSprite_Manager* sprite_manager)
+cLemon::cLemon(cSprite_Manager* sprite_manager)
     : cPowerUp(sprite_manager)
 {
-    cjStar::Init();
+    cLemon::Init();
 }
 
-cjStar::cjStar(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
+cLemon::cLemon(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
     : cPowerUp(sprite_manager)
 {
-    cjStar::Init();
+    cLemon::Init();
 
     // Position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
 }
 
-cjStar::~cjStar(void)
+cLemon::~cLemon(void)
 {
     //
 }
 
-void cjStar::Init(void)
+void cLemon::Init(void)
 {
-    m_type = TYPE_STAR;
+    m_type = TYPE_LEMON;
     m_pos_z = 0.053f;
 
     m_direction = DIR_RIGHT;
@@ -64,14 +64,14 @@ void cjStar::Init(void)
     m_name = _("Lemon");
 }
 
-cjStar* cjStar::Copy(void) const
+cLemon* cLemon::Copy(void) const
 {
-    cjStar* star = new cjStar(m_sprite_manager);
-    star->Set_Pos(m_start_pos_x, m_start_pos_y, 1);
-    return star;
+    cLemon* lemon = new cLemon(m_sprite_manager);
+    lemon->Set_Pos(m_start_pos_x, m_start_pos_y, 1);
+    return lemon;
 }
 
-void cjStar::Activate(void)
+void cLemon::Activate(void)
 {
     if (!m_active) {
         return;
@@ -82,8 +82,8 @@ void cjStar::Activate(void)
     // animation
     Generate_Particles(m_pos_x + m_col_rect.m_w * 0.5f, m_pos_y + m_col_rect.m_h * 0.5f, 1, 20);
 
-    // activate star
-    pLevel_Player->Get_Item(TYPE_STAR);
+    // activate lemon
+    pLevel_Player->Get_Item(TYPE_LEMON);
 
     // if spawned destroy
     if (m_spawned) {
@@ -95,7 +95,7 @@ void cjStar::Activate(void)
     }
 }
 
-void cjStar::Update(void)
+void cLemon::Update(void)
 {
     if (!m_valid_update || !Is_In_Range()) {
         return;
@@ -151,7 +151,7 @@ void cjStar::Update(void)
     }
 }
 
-void cjStar::Draw(cSurface_Request* request /* = NULL */)
+void cLemon::Draw(cSurface_Request* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
@@ -162,7 +162,7 @@ void cjStar::Draw(cSurface_Request* request /* = NULL */)
     cPowerUp::Draw();
 }
 
-void cjStar::Generate_Particles(float x /* = 0.0f */, float y /* = 0.0f */, bool random /* = 1 */, unsigned int quota /* = 2 */) const
+void cLemon::Generate_Particles(float x /* = 0.0f */, float y /* = 0.0f */, bool random /* = 1 */, unsigned int quota /* = 2 */) const
 {
     if (Is_Float_Equal(x, 0.0f)) {
         x = m_pos_x;
@@ -204,7 +204,7 @@ void cjStar::Generate_Particles(float x /* = 0.0f */, float y /* = 0.0f */, bool
     pActive_Animation_Manager->Add(anim);
 }
 
-void cjStar::Handle_Collision_Massive(cObjectCollision* collision)
+void cLemon::Handle_Collision_Massive(cObjectCollision* collision)
 {
     if (collision->m_direction == DIR_RIGHT || collision->m_direction == DIR_LEFT) {
         Turn_Around(collision->m_direction);

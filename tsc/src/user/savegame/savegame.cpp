@@ -237,9 +237,9 @@ int cSavegame::Load_Game(unsigned int save_slot)
         pLevel_Player -> Set_Moving_State(static_cast<Moving_state>(savegame->m_player_state));
     }
 
-    //Set invincibility time and star time for player
+    //Set invincibility time and lemon time for player
     pLevel_Player -> m_invincible = savegame->m_invincible;
-    pLevel_Player -> m_invincible_star = savegame->m_invincible_star;
+    pLevel_Player -> m_invincible_lemon = savegame->m_invincible_lemon;
 
     //If the player had less than a second of invincibility or was not invincible (value of 0), give them a
     //second of invincibility.  This is only applicable if a level save state was loaded (not a world map save state).
@@ -251,7 +251,7 @@ int cSavegame::Load_Game(unsigned int save_slot)
     pLevel_Player -> m_ghost_time_mod = savegame->m_ghost_time_mod;
 
     //Play the appropriate music
-    if (!Is_Float_Equal(pLevel_Player -> m_invincible_star, 0.0f)) { //Player Invincible - Invincibility music
+    if (!Is_Float_Equal(pLevel_Player -> m_invincible_lemon, 0.0f)) { //Player Invincible - Invincibility music
         pAudio->Play_Music("game/star.ogg", false, 1, 500);
         pAudio->Play_Music(pActive_Level->m_musicfile, true, 0);
     }
@@ -303,7 +303,7 @@ bool cSavegame::Save_Game(unsigned int save_slot, std::string description)
     savegame->m_player_type = pLevel_Player->m_alex_type;
     savegame->m_player_type_temp_power = pLevel_Player->m_alex_type_temp_power;
     savegame->m_invincible = pLevel_Player->m_invincible;
-    savegame->m_invincible_star = pLevel_Player->m_invincible_star;
+    savegame->m_invincible_lemon = pLevel_Player->m_invincible_lemon;
     savegame->m_ghost_time = pLevel_Player -> m_ghost_time;
     savegame->m_ghost_time_mod = pLevel_Player -> m_ghost_time_mod;
 

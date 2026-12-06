@@ -101,7 +101,7 @@ namespace TSC {
          * force : Also kill big/fire/ice/etc Alex
          * ignore_invincible: If Alex was just hurt, he is invicable for a short
          * time and this method immediately returns usually without doing anything
-         * (this also applies to star effect). Setting `ignore_invicable' will make
+         * (this also applies to the lemon effect). Setting `ignore_invicable' will make
          * this method ignore this restriction. This does *not* affect god mode, which
          * will always be honoured by this method (by doing nothing).
         */
@@ -291,14 +291,14 @@ namespace TSC {
         float m_ghost_time;
         // ghost mode drawing modifier
         float m_ghost_time_mod;
-        // Amount of time left for invincibility (from damage, star, or file load). 0 means not invincible.
+        // Amount of time left for invincibility (from damage, lemon, or file load). 0 means not invincible.
         float m_invincible;
-        // Amount of time left for star (used for graphic flash effect)
-        float m_invincible_star;
+        // Amount of lemon invincibility remaining
+        float m_invincible_lemon;
         // invincible drawing modifier
         float m_invincible_mod;
-        // invincible star counter
-        float m_invincible_star_counter;
+        // invincibility particle counter
+        float m_invincibility_particle_counter;
 
         // walking animation counter
         float m_walk_count;

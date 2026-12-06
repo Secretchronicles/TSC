@@ -16,7 +16,7 @@
 #include "mrb_powerup.hpp"
 #include "../../../level/level.hpp"
 #include "../../../core/sprite_manager.hpp"
-#include "../../../objects/star.hpp"
+#include "../../../objects/lemon.hpp"
 
 /**
  * Class: Lemon
@@ -43,16 +43,16 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    cjStar* p_star = new cjStar(pActive_Level->m_sprite_manager);
+    cLemon* p_lemon = new cLemon(pActive_Level->m_sprite_manager);
 
-    DATA_PTR(self) = p_star;
+    DATA_PTR(self) = p_lemon;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
     // This is a generated object
-    p_star->Set_Spawned(true);
+    p_lemon->Set_Spawned(true);
 
     // Let TSC manage the memory
-    pActive_Level->m_sprite_manager->Add(p_star);
+    pActive_Level->m_sprite_manager->Add(p_lemon);
 
     return self;
 }
@@ -68,8 +68,8 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Activate(mrb_state* p_state, mrb_value self)
 {
-    cjStar* p_star = Get_Data_Ptr<cjStar>(p_state, self);
-    p_star->Activate();
+    cLemon* p_lemon = Get_Data_Ptr<cLemon>(p_state, self);
+    p_lemon->Activate();
     return mrb_nil_value();
 }
 
@@ -85,8 +85,8 @@ static mrb_value Set_Glim_Mode(mrb_state* p_state, mrb_value self)
     mrb_bool glim;
     mrb_get_args(p_state, "b", &glim);
 
-    cjStar* p_star = Get_Data_Ptr<cjStar>(p_state, self);
-    p_star->m_glim_mod = glim;
+    cLemon* p_lemon = Get_Data_Ptr<cLemon>(p_state, self);
+    p_lemon->m_glim_mod = glim;
 
     return mrb_bool_value(glim);
 }
@@ -100,8 +100,8 @@ static mrb_value Set_Glim_Mode(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Glim_Mode(mrb_state* p_state, mrb_value self)
 {
-    cjStar* p_star = Get_Data_Ptr<cjStar>(p_state, self);
-    return mrb_bool_value(p_star->m_glim_mod);
+    cLemon* p_lemon = Get_Data_Ptr<cLemon>(p_state, self);
+    return mrb_bool_value(p_lemon->m_glim_mod);
 }
 
 void TSC::Scripting::Init_Lemon(mrb_state* p_state)

@@ -26,7 +26,7 @@
 #include "../objects/text_box.hpp"
 #include "../objects/goldpiece.hpp"
 #include "../objects/powerup.hpp"
-#include "../objects/star.hpp"
+#include "../objects/lemon.hpp"
 #include "../objects/moving_platform.hpp"
 #include "../enemies/eato.hpp"
 #include "../enemies/furball.hpp"
@@ -723,8 +723,8 @@ std::vector<cSprite*> cLevelLoader::Create_Items_From_XML_Tag(const std::string&
         result.push_back(new cMushroom(attributes, p_sprite_manager));
     else if (type == "fireplant")
         result.push_back(new cFirePlant(attributes, p_sprite_manager));
-    else if (type == "jstar")
-        result.push_back(new cjStar(attributes, p_sprite_manager));
+    else if (type == "lemon" || type == "jstar")
+        result.push_back(new cLemon(attributes, p_sprite_manager));
     else if (type == "cookie" || type == "moon")
         result.push_back(new cCookie(attributes, p_sprite_manager));
     else // type == "X"

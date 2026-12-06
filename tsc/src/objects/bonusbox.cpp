@@ -15,7 +15,7 @@
 */
 
 #include "../objects/bonusbox.hpp"
-#include "../objects/star.hpp"
+#include "../objects/lemon.hpp"
 #include "../gui/hud.hpp"
 #include "../level/level_player.hpp"
 #include "../audio/audio.hpp"
@@ -176,7 +176,7 @@ void cBonusBox::Set_Bonus_Type(SpriteType bonus_type)
         m_item_image = cImageSet::Fetch_Single_Image("game/items/berry_life.imgset");
         m_name = _("Bonusbox 1-Up berry");
     }
-    else if (box_type == TYPE_STAR) {
+    else if (box_type == TYPE_LEMON) {
         m_item_image = cImageSet::Fetch_Single_Image("game/items/lemon.imgset");
         m_name = _("Bonusbox Lemon");
     }
@@ -272,7 +272,7 @@ void cBonusBox::Activate(void)
             box_type = TYPE_MUSHROOM_GHOST;
         }
         else if (r == 4) {
-            box_type = TYPE_STAR;
+            box_type = TYPE_LEMON;
         }
 
         random = 1;
@@ -318,14 +318,14 @@ void cBonusBox::Activate(void)
         mushroom->Set_Type(box_type);
         box_item = static_cast<cMovingSprite*>(mushroom);
     }
-    else if (box_type == TYPE_STAR) {
+    else if (box_type == TYPE_LEMON) {
         pAudio->Play_Sound("sprout_1.ogg");
-        cjStar* star = new cjStar(m_sprite_manager);
-        star->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_start_pos_y, 1);
-        star->Set_On_Top(this);
-        star->Set_Spawned(1);
+        cLemon* lemon = new cLemon(m_sprite_manager);
+        lemon->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_start_pos_y, 1);
+        lemon->Set_On_Top(this);
+        lemon->Set_Spawned(1);
         // add to global objects
-        m_sprite_manager->Add(star);
+        m_sprite_manager->Add(lemon);
     }
     else if (box_type == TYPE_GOLDPIECE) {
         pAudio->Play_Sound("item/jewel_1.ogg");
@@ -481,7 +481,7 @@ void cBonusBox::Editor_Activate(void)
     else if (box_type == TYPE_MUSHROOM_LIVE_1) {
         combobox->setText(UTF8_("1-UP berry"));
     }
-    else if (box_type == TYPE_STAR) {
+    else if (box_type == TYPE_LEMON) {
         combobox->setText(UTF8_("Lemon"));
     }
     else if (box_type == TYPE_GOLDPIECE) {
@@ -543,7 +543,7 @@ void cBonusBox::Editor_State_Update(void)
 {
     // Force best item
     if (box_type == TYPE_UNDEFINED || box_type == TYPE_POWERUP || box_type == TYPE_MUSHROOM_DEFAULT || box_type == TYPE_MUSHROOM_LIVE_1 || box_type == TYPE_MUSHROOM_POISON ||
-            box_type == TYPE_MUSHROOM_GHOST || box_type == TYPE_STAR || box_type == TYPE_GOLDPIECE) {
+            box_type == TYPE_MUSHROOM_GHOST || box_type == TYPE_LEMON || box_type == TYPE_GOLDPIECE) {
         mp_force_best_item_box->setEnabled(0);
     }
     else {
@@ -590,7 +590,7 @@ bool cBonusBox::Editor_Item_Select(const CEGUI::EventArgs& event)
         Set_Bonus_Type(TYPE_MUSHROOM_LIVE_1);
     }
     else if (item->getText().compare(UTF8_("Lemon")) == 0) {
-        Set_Bonus_Type(TYPE_STAR);
+        Set_Bonus_Type(TYPE_LEMON);
     }
     else if (item->getText().compare(UTF8_("Jewel")) == 0) {
         Set_Bonus_Type(TYPE_GOLDPIECE);

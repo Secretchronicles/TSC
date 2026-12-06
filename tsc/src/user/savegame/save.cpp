@@ -58,7 +58,7 @@ void cSave::Init(void)
     m_player_state = 0;
     m_itembox_item = 0;
     m_invincible = 0;
-    m_invincible_star = 0;
+    m_invincible_lemon = 0;
     m_ghost_time = 0;
     m_ghost_time_mod = 0;
 
@@ -135,7 +135,7 @@ void cSave::Write_To_File(fs::path filepath)
     Add_Property(p_node, "goldpieces", m_goldpieces);
     Add_Property(p_node, "type", m_player_type);
     Add_Property(p_node, "type_temp_power", m_player_type_temp_power);
-    Add_Property(p_node, "invincible_star", m_invincible_star);
+    Add_Property(p_node, "invincible_star", m_invincible_lemon);
     Add_Property(p_node, "invincible", m_invincible);
     Add_Property(p_node, "ghost_time", m_ghost_time);
     Add_Property(p_node, "ghost_time_mod", m_ghost_time_mod);
