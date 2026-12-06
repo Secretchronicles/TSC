@@ -44,6 +44,7 @@ namespace TSC {
         // Activate
         virtual void Activate(void);
         void Activate_For(double seconds);
+        static void Show_Dialog(cSprite& speaker, const std::string& text, const std::string& language, double seconds);
 
         // update
         virtual void Update(void);

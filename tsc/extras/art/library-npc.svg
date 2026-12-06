@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="62" viewBox="0 0 48 62">
+  <title>Library NPC</title>
+  <desc>Lauri Ojansivu, CC BY 4.0</desc>
+  <path fill="#372b3b" d="M12 52h10v9H8v-4zm14 0h12v5l3 4H26z"/>
+  <path fill="#354758" d="M17 29h14l10 9 2 17H6l2-17z"/>
+  <path fill="#547282" d="M17 32h14l8 7 1 11H9l2-11z"/>
+  <path fill="#322e3d" d="M13 8 21 3l12 2 7 8v14l-6 7H16l-7-8v-13z"/>
+  <path fill="#aa775e" d="M14 13l8-5h10l4 7v11l-4 5H17l-5-7z"/>
+  <path fill="#e1af80" d="M16 15l7-5 8 1 4 5-2 9-5 3H17l-3-7z"/>
+  <path fill="#45515a" d="M10 15l1-8 9-5 13 1 6 6 1 5-7-3-9 2-6-2z"/>
+  <path fill="#b9b4a1" d="m12 9 7-5 11 1 4 3-11-2-9 5z"/>
+  <path fill="#3c3540" d="M15 17h8v6h-8zm10 0h8v6h-8zm-2 2h2v2h-2z"/>
+  <path fill="#dbe0b8" d="M16 18h6v4h-6zm10 0h6v4h-6z"/>
+  <path fill="#463847" d="M20 19h2v2h-2zm10 0h2v2h-2zm-9 7h8v1h-8z"/>
+  <path fill="#694d45" d="M9 49l5-12h14v16H12z"/>
+  <path fill="#dbba88" d="M14 38h12v12H12z"/>
+  <path fill="#78514b" d="M14 36h13v13H13z"/>
+  <path fill="#b9955d" d="M16 38h8v2h-8zm0 4h6v1h-6z"/>
+  <path fill="#d59e74" d="m24 48 5-4 4 3-1 5h-8z"/>
+</svg>

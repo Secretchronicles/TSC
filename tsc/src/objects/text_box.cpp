@@ -124,7 +124,13 @@ void cText_Box::Activate(void)
 void cText_Box::Activate_For(double seconds)
 {
     cBaseBox::Activate();
+    std::string language;
+    const auto& text = Get_Text(&language);
+    Show_Dialog(*this, text, language, seconds);
+}
 
+void cText_Box::Show_Dialog(cSprite& speaker, const std::string& text, const std::string& language, double seconds)
+{
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
     CEGUI::MultiLineEditbox* editbox = static_cast<CEGUI::MultiLineEditbox*>(wmgr.createWindow("TSCLook256/MultiLineEditbox", "text_box_text"));
 
@@ -134,8 +140,8 @@ void cText_Box::Activate_For(double seconds)
     // set on top
     editbox->setAlwaysOnTop(true);
     // set position
-    float text_pos_x = m_pos_x - (text_box_window_width * 0.5f) + (m_rect.m_w * 0.5f);
-    float text_pos_y = m_pos_y - 5 - text_box_window_height;
+    float text_pos_x = speaker.m_pos_x - (text_box_window_width * 0.5f) + (speaker.m_rect.m_w * 0.5f);
+    float text_pos_y = speaker.m_pos_y - 5 - text_box_window_height;
 
     const auto viewport = pActive_Camera->Get_Rect();
     text_pos_x = std::clamp(text_pos_x, viewport.m_x,
@@ -149,8 +155,6 @@ void cText_Box::Activate_For(double seconds)
     editbox->setWidth(CEGUI::UDim(0, text_box_window_width * global_upscalex));
     editbox->setHeight(CEGUI::UDim(0, text_box_window_height * global_upscaley));
 
-    std::string language;
-    const auto& text = Get_Text(&language);
     editbox->setText(reinterpret_cast<const CEGUI::utf8*>(text.c_str()));
     Text_Speech speech;
     if (pPreferences->m_read_text_boxes)
@@ -206,7 +210,7 @@ void cText_Box::Activate_For(double seconds)
         }
 
         // update animation
-        Update();
+        speaker.Update();
 
         // update audio
         pAudio->Update();

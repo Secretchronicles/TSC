@@ -62,6 +62,7 @@
 #include "../objects/compactor.hpp"
 #include "../objects/temperature_block.hpp"
 #include "../objects/quicksand.hpp"
+#include "../objects/npc.hpp"
 #include "../core/global_basic.hpp"
 
 using namespace TSC;
@@ -331,6 +332,9 @@ const std::unordered_map<std::string, cLevelLoader::Object_Factory>& cLevelLoade
         {"ball", &cLevelLoader::Create_Balls_From_XML_Tag},
         {"lava", &cLevelLoader::Create_Lavas_From_XML_Tag},
         {"crate", &cLevelLoader::Create_Crates_From_XML_Tag},
+        {"npc", [](const std::string&, XmlAttributes& attrs, int, cSprite_Manager* manager) {
+            return std::vector<cSprite*>{new cNPC(attrs, manager)};
+        }},
         {"quicksand", [](const std::string&, XmlAttributes& attrs, int, cSprite_Manager* manager) {
             return std::vector<cSprite*>{new cQuicksand(attrs, manager)};
         }},

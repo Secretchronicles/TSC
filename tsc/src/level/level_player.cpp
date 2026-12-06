@@ -31,6 +31,7 @@
 #include "../objects/level_exit.hpp"
 #include "../objects/box.hpp"
 #include "../objects/quicksand.hpp"
+#include "../objects/npc.hpp"
 #include "../input/keyboard.hpp"
 #include "../core/math/utilities.hpp"
 #include "../core/i18n.hpp"
@@ -3072,6 +3073,34 @@ void cLevel_Player::Action_Interact(input_identifier key_type)
                 m_direction = DIR_RIGHT;
             }
         }
+    }
+    else if (key_type == INP_ACTION && m_active && m_alex_type != ALEX_DEAD && !Get_Warping()) {
+        constexpr float reach = 28.0f;
+        const GL_rect nearby(m_col_rect.m_x - reach, m_col_rect.m_y - reach,
+            m_col_rect.m_w + 2.0f * reach, m_col_rect.m_h + 2.0f * reach);
+        cSprite_List candidates;
+        m_sprite_manager->Get_Colliding_Objects(candidates, nearby, false, this);
+
+        cNPC* nearest = nullptr;
+        float best_distance = 0.0f;
+        const float center_x = m_col_rect.m_x + m_col_rect.m_w * 0.5f;
+        const float center_y = m_col_rect.m_y + m_col_rect.m_h * 0.5f;
+        for (auto* candidate : candidates) {
+            if (candidate->m_type != TYPE_NPC || !candidate->m_active)
+                continue;
+            auto* npc = static_cast<cNPC*>(candidate);
+            if (!npc->Has_Text())
+                continue;
+            const float dx = npc->m_col_rect.m_x + npc->m_col_rect.m_w * 0.5f - center_x;
+            const float dy = npc->m_col_rect.m_y + npc->m_col_rect.m_h * 0.5f - center_y;
+            const float distance = dx * dx + dy * dy;
+            if (!nearest || distance < best_distance) {
+                best_distance = distance;
+                nearest = npc;
+            }
+        }
+        if (nearest)
+            nearest->Speak();
     }
     // Shoot
     else if (key_type == INP_SHOOT) {
