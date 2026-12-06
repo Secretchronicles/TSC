@@ -20,6 +20,7 @@
 #include "../core/global_basic.hpp"
 
 namespace TSC {
+    class cBackground;
 
     /* *** *** *** *** *** *** *** Level Settings *** *** *** *** *** *** *** *** *** *** */
     class cLevel_Settings {
@@ -59,12 +60,13 @@ namespace TSC {
         // Updates the Colors
         bool Update_BG_Colors(const CEGUI::EventArgs& event);
         // Loads the Background image List
-        void Load_BG_Image_List(void);
+        void Load_BG_Image_List(cBackground* selected = nullptr);
 
         // Updates the Background image
         bool Update_BG_Image(const CEGUI::EventArgs& event);
         // Clears the background Layer fields
         void Clear_Layer_Field(void);
+        void Set_Layer_Controls_Enabled(bool enabled);
 
         // cegui events
         bool Spinner_Difficulty_Changed(const CEGUI::EventArgs& event);

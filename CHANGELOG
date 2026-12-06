@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Select newly added background layers in the level editor
+		and disable layer settings until a layer is selected.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Level saves show a short confirmation or error in the
 		editor status bar, including when sound is off.
 		(by Lauri Ojansivu)

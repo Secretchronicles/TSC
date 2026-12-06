@@ -401,7 +401,7 @@ bool cLevel_Settings::Add_Background_Image(const CEGUI::EventArgs& event)
 
     m_level->m_background_manager->Add(background);
 
-    Load_BG_Image_List();
+    Load_BG_Image_List(background);
 
     return 1;
 }
@@ -422,8 +422,7 @@ bool cLevel_Settings::Delete_Background_Image(const CEGUI::EventArgs& event)
 
     // update list
     Load_BG_Image_List();
-    // clear background image gui
-    Update_BG_Image(CEGUI::EventArgs());
+    Clear_Layer_Field();
 
     return 1;
 }
@@ -437,13 +436,14 @@ bool cLevel_Settings::Set_Background_Image(const CEGUI::EventArgs& event)
 
     // selected
     if (item) {
+        Set_Layer_Controls_Enabled(true);
         // get background
         cBackground* background = static_cast<cBackground*>(item->getUserData());
         fs::path background_filename = background->m_image_1_filename;
 
         // type
-        CEGUI::Editbox* editbox = static_cast<CEGUI::Editbox*>(m_tabcontrol->getChild("level_settings_tab_background/combo_bg_image_type"));
-        editbox->setText(reinterpret_cast<const CEGUI::utf8*>(background->Get_Type_Name().c_str()));
+        m_tabcontrol->getChild("level_settings_tab_background/combo_bg_image_type")
+            ->setText(reinterpret_cast<const CEGUI::utf8*>(background->Get_Type_Name().c_str()));
         // filename
         CEGUI::Combobox* combobox = static_cast<CEGUI::Combobox*>(m_tabcontrol->getChild("level_settings_tab_background/combo_bg_image_name"));
         if (background_filename == fs::path())
@@ -451,7 +451,7 @@ bool cLevel_Settings::Set_Background_Image(const CEGUI::EventArgs& event)
         else
             combobox->setText(reinterpret_cast<const CEGUI::utf8*>(path_to_utf8(background_filename).c_str()));
         // position
-        editbox = static_cast<CEGUI::Editbox*>(m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_image_posx"));
+        auto* editbox = static_cast<CEGUI::Editbox*>(m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_image_posx"));
         editbox->setText(float_to_string(background->m_start_pos_x, 6, 0).c_str());
         editbox = static_cast<CEGUI::Editbox*>(m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_image_posy"));
         editbox->setText(float_to_string(background->m_start_pos_y, 6, 0).c_str());
@@ -523,7 +523,7 @@ bool cLevel_Settings::Update_BG_Colors(const CEGUI::EventArgs& event)
     return 1;
 }
 
-void cLevel_Settings::Load_BG_Image_List(void)
+void cLevel_Settings::Load_BG_Image_List(cBackground* selected)
 {
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
 
@@ -537,6 +537,7 @@ void cLevel_Settings::Load_BG_Image_List(void)
         img_container->removeChild(img_container->getChildAtIdx(0));
 
     std::vector<std::pair<std::string, float>> backgrounds;
+    CEGUI::ListboxItem* selected_item = nullptr;
 
     for (vector<cBackground*>::iterator itr = m_level->m_background_manager->objects.begin(); itr != m_level->m_background_manager->objects.end(); ++itr) {
         cBackground* background = (*itr);
@@ -551,6 +552,8 @@ void cLevel_Settings::Load_BG_Image_List(void)
         item->setSelectionColours(CEGUI::Colour(0.33f, 0.33f, 0.33f));
         item->setSelectionBrushImage("TSCLook256/ListboxSelectionBrush");
         listbox->addItem(item);
+        if (background == selected)
+            selected_item = item;
 
         // Add bgname-Z pair for this background
         if (!background->m_image_1_filename.empty()) {
@@ -581,6 +584,9 @@ void cLevel_Settings::Load_BG_Image_List(void)
         preview_image->setProperty("Image", std::get<0>(p));
         img_container->addChild(preview_image);
     }
+
+    if (selected_item)
+        listbox->setItemSelectState(selected_item, true);
 
     CEGUI::PushButton* button_add = static_cast<CEGUI::PushButton*>(m_tabcontrol->getChild("level_settings_tab_background/button_add_background_image"));
 
@@ -647,8 +653,21 @@ bool cLevel_Settings::Update_BG_Image(const CEGUI::EventArgs& event)
     return 1;
 }
 
+void cLevel_Settings::Set_Layer_Controls_Enabled(bool enabled)
+{
+    CEGUI::Window* tab = m_tabcontrol->getChild("level_settings_tab_background");
+    for (const char* name : {"button_delete_background_image", "combo_bg_image_type",
+                             "combo_bg_image_name", "editbox_bg_image_posx",
+                             "editbox_bg_image_posy", "editbox_bg_image_posz",
+                             "spinner_bg_image_speed_x", "spinner_bg_image_speed_y",
+                             "spinner_bg_image_const_vel_x", "spinner_bg_image_const_vel_y"}) {
+        tab->getChild(name)->setDisabled(!enabled);
+    }
+}
+
 void cLevel_Settings::Clear_Layer_Field(void)
 {
+    Set_Layer_Controls_Enabled(false);
     m_tabcontrol->getChild("level_settings_tab_background/combo_bg_image_type")->setText("Disabled");
     m_tabcontrol->getChild("level_settings_tab_background/combo_bg_image_name")->setText(UTF8_("(None)"));
     m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_image_posx")->setText("");
