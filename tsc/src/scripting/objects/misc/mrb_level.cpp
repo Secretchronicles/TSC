@@ -188,7 +188,7 @@ MRUBY_IMPLEMENT_EVENT(save_load);
 
 static Level_Values* Values_For(mrb_state* state, mrb_sym scope, bool create)
 {
-    auto* level = static_cast<cLevel*>(state->ud);
+    auto* level = static_cast<Level*>(state->ud);
     const std::string_view name = mrb_sym_name(state, scope);
     if (name == "scene")
         return &level->m_scene_values;
@@ -542,10 +542,10 @@ static mrb_value Get_Return_Stack(mrb_state* p_state, mrb_value self)
 {
     mrb_value ary = mrb_ary_new(p_state);
 
-    std::vector<cLevel_Player_Return_Entry>::const_iterator iter;
+    std::vector<LevelPlayerReturnEntry>::const_iterator iter;
     struct RClass* p_klass = mrb_class_get_under(p_state, mrb_class_get(p_state, "Level"), "StackEntry");
     for (iter=pLevel_Player->m_return_stack.begin(); iter != pLevel_Player->m_return_stack.end(); iter++) {
-        cLevel_Player_Return_Entry entry = *iter;
+        LevelPlayerReturnEntry entry = *iter;
         mrb_value args[2];
         args[0] = mrb_str_new_cstr(p_state, entry.level.c_str());
         args[1] = mrb_str_new_cstr(p_state, entry.entry.c_str());
@@ -888,11 +888,11 @@ static mrb_value Set_Drawing(mrb_state* p_state, bool line)
         }))
         mrb_raise(p_state, mrb_exc_get(p_state, "ArgumentError"), "drawing color must be eight hexadecimal AARRGGBB digits");
 
-    cLevel::Script_Drawing drawing;
+    Level::ScriptDrawing drawing;
     if (line)
-        drawing.shape = GL_line(x, y, w, h);
+        drawing.shape = GLLine(x, y, w, h);
     else
-        drawing.shape = GL_rect(x, y, w, h);
+        drawing.shape = GLRect(x, y, w, h);
     drawing.color = Color(std::string(hex));
     drawing.world_coordinates = world;
     pActive_Level->m_script_drawings.insert_or_assign(static_cast<int>(slot), drawing);

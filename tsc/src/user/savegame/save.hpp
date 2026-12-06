@@ -25,24 +25,24 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** cSave_Player_Return_Entry *** *** *** *** *** *** *** *** */
-    class cSave_Player_Return_Entry {
+    /* *** *** *** *** *** SavePlayerReturnEntry *** *** *** *** *** *** *** *** */
+    class SavePlayerReturnEntry {
     public:
-        cSave_Player_Return_Entry(const std::string& level, const std::string& entry);
+        SavePlayerReturnEntry(const std::string& level, const std::string& entry);
 
         std::string m_level;
         std::string m_entry;
     };
 
-    /* *** *** *** *** *** *** *** cSave *** *** *** *** *** *** *** *** *** *** */
-    class cSave {
+    /* *** *** *** *** *** *** *** Save *** *** *** *** *** *** *** *** *** *** */
+    class Save {
     public:
-        /// Load a savegame from the given file. The returned cSave
+        /// Load a savegame from the given file. The returned Save
         /// instance must be freed by you.
-        static cSave* Load_From_File(boost::filesystem::path filepath);
+        static Save* Load_From_File(boost::filesystem::path filepath);
 
-        cSave(void);
-        ~cSave(void);
+        Save(void);
+        ~Save(void);
 
         // Initialize data to empty values
         void Init(void);
@@ -65,8 +65,8 @@ namespace TSC {
         unsigned int m_lives;
         // points
         long m_points;
-        Course_Clear_Run m_course_clear;
-        Game_Values m_game_values;
+        CourseClearRun m_course_clear;
+        GameValues m_game_values;
         Level_Values m_scene_values;
         // jewels
         unsigned int m_jewels;
@@ -89,7 +89,7 @@ namespace TSC {
         bool m_scuba_gear = false;
 
         // return stack entries
-        std::vector<cSave_Player_Return_Entry> m_return_entries;
+        std::vector<SavePlayerReturnEntry> m_return_entries;
 
         // level data
         Save_LevelList m_levels;

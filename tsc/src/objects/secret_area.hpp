@@ -20,22 +20,22 @@
 
 namespace TSC {
 
-    class cSecret_Area: public cMovingSprite {
+    class SecretArea: public MovingSprite {
     public:
         // constructor
-        cSecret_Area(cSprite_Manager* sprite_manager);
+        SecretArea(SpriteManager* sprite_manager);
         // create from stream
-        cSecret_Area(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        SecretArea(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~cSecret_Area(void);
+        virtual ~SecretArea(void);
 
         // init defaults
         void Init();
         // copy this sprite
-        cSecret_Area* Create_Copy() const override;
+        SecretArea* Create_Copy() const override;
 
         virtual void Update(void);
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
         virtual void Set_Massive_Type(MassiveType type);
 
         // Create the MRuby object for this
@@ -48,7 +48,7 @@ namespace TSC {
         virtual bool Is_Draw_Valid(void);
 
         void Activate(void);
-        void Set_Rect(GL_rect rect, bool new_start_pos = false);
+        void Set_Rect(GLRect rect, bool new_start_pos = false);
 
         virtual void Editor_Activate(void);
         virtual void Editor_Deactivate(void);
@@ -56,7 +56,7 @@ namespace TSC {
 
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);
         virtual bool Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const;
-        virtual void Load_From_Savegame(cSave_Level_Object* save_object);
+        virtual void Load_From_Savegame(SaveLevelObject* save_object);
 
         CEGUI::Window* mp_msg_window;
         float m_transparency_counter;

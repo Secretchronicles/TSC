@@ -29,7 +29,7 @@ namespace TSC {
         boost::filesystem::path user_config_dir;
     };
 
-    /* *** *** *** *** *** cResource_Manager *** *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** ResourceManager *** *** *** *** *** *** *** *** *** *** *** *** */
 
     /* This class manages TSC’s resource paths for graphics and other stuff.
      * It is divided in two parts: The files included with TSC itself,
@@ -51,10 +51,10 @@ namespace TSC {
      *
      * The user directory is determined at runtime platform-specifically.
      */
-    class cResource_Manager {
+    class ResourceManager {
     public:
-        cResource_Manager(void);
-        ~cResource_Manager(void);
+        ResourceManager(void);
+        ~ResourceManager(void);
 
         // Create the necessary folders in the user directory
         void Init_User_Directory(void);
@@ -137,7 +137,7 @@ namespace TSC {
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
     // Resource Manager
-    extern cResource_Manager* pResource_Manager;
+    extern ResourceManager* pResource_Manager;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

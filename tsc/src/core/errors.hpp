@@ -69,7 +69,7 @@ namespace TSC {
 
     class InvalidMovingStateError : public TSCError {
     public:
-        explicit InvalidMovingStateError(Moving_state state);
+        explicit InvalidMovingStateError(MovingSpriteState state);
     };
 
     class EditorError : public TSCError {
@@ -79,11 +79,11 @@ namespace TSC {
 
     class EditorSpriteCopyFailedError : public EditorError {
     public:
-        explicit EditorSpriteCopyFailedError(cSprite* p_sprite);
-        cSprite* Get_Sprite();
+        explicit EditorSpriteCopyFailedError(Sprite* p_sprite);
+        Sprite* Get_Sprite();
 
     private:
-        cSprite* mp_sprite;
+        Sprite* mp_sprite;
     };
 
 }

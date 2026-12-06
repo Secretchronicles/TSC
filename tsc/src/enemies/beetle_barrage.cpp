@@ -32,14 +32,14 @@
 
 using namespace TSC;
 
-cBeetleBarrage::cBeetleBarrage(cSprite_Manager* p_sprite_manager)
-    : cEnemy(p_sprite_manager)
+BeetleBarrage::BeetleBarrage(SpriteManager* p_sprite_manager)
+    : Enemy(p_sprite_manager)
 {
     Init();
 }
 
-cBeetleBarrage::cBeetleBarrage(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager)
-    : cEnemy(p_sprite_manager)
+BeetleBarrage::BeetleBarrage(XmlAttributes& attributes, SpriteManager* p_sprite_manager)
+    : Enemy(p_sprite_manager)
 {
     Init();
 
@@ -52,15 +52,15 @@ cBeetleBarrage::cBeetleBarrage(XmlAttributes& attributes, cSprite_Manager* p_spr
     Set_Beetle_Fly_Distance(attributes.fetch<float>("fly_distance", 0.0f));
 }
 
-cBeetleBarrage::~cBeetleBarrage()
+BeetleBarrage::~BeetleBarrage()
 {
     //
 }
 
-void cBeetleBarrage::Init()
+void BeetleBarrage::Init()
 {
     m_type = TYPE_BEETLE_BARRAGE;
-    m_pos_z = 0.093f; // Ensure this is in front of cBeetle
+    m_pos_z = 0.093f; // Ensure this is in front of Beetle
     m_gravity_max = 24.0f;
     m_editor_pos_z = 0.089f;
     m_name = "Beetle Barrage";
@@ -83,22 +83,22 @@ void cBeetleBarrage::Init()
     m_kill_points = 100;
 }
 
-cBeetleBarrage* cBeetleBarrage::Create_Copy() const
+BeetleBarrage* BeetleBarrage::Create_Copy() const
 {
-    cBeetleBarrage* p_bb = new cBeetleBarrage(m_sprite_manager);
+    BeetleBarrage* p_bb = new BeetleBarrage(m_sprite_manager);
     p_bb->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     p_bb->Set_Direction(m_start_direction);
     return p_bb;
 }
 
-std::string cBeetleBarrage::Get_XML_Type_Name()
+std::string BeetleBarrage::Get_XML_Type_Name()
 {
     return "beetle_barrage";
 }
 
-xmlpp::Element* cBeetleBarrage::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* BeetleBarrage::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cEnemy::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = Enemy::Save_To_XML_Node(p_element);
 
     Add_Property(p_node, "direction", Get_Direction_Name(m_start_direction));
     Add_Property(p_node, "active_range", m_active_range);
@@ -109,7 +109,7 @@ xmlpp::Element* cBeetleBarrage::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
-void cBeetleBarrage::DownGrade(bool force /* = false */)
+void BeetleBarrage::DownGrade(bool force /* = false */)
 {
     if (force) // Falling/lava death
         Set_Rotation_Z(180.0f);
@@ -120,9 +120,9 @@ void cBeetleBarrage::DownGrade(bool force /* = false */)
     m_vely = 0.0f;
 }
 
-void cBeetleBarrage::Update()
+void BeetleBarrage::Update()
 {
-    cEnemy::Update();
+    Enemy::Update();
 
     if (!Can_Update_In_Range())
         return;
@@ -160,7 +160,7 @@ void cBeetleBarrage::Update()
     Update_Animation();
 }
 
-void cBeetleBarrage::Draw(cSurface_Request* p_request /* = NULL */)
+void BeetleBarrage::Draw(SurfaceRequest* p_request /* = NULL */)
 {
     if (!m_valid_draw)
         return;
@@ -176,7 +176,7 @@ void cBeetleBarrage::Draw(cSurface_Request* p_request /* = NULL */)
 
 
         // Draw the distance the beetles fly before distributing
-        cBeetle temp_beetle(m_sprite_manager); // Only for rect width!
+        Beetle temp_beetle(m_sprite_manager); // Only for rect width!
         float x, y;
         Calculate_Fly_Start(&temp_beetle, x, y);
         pVideo->Draw_Rect(x + temp_beetle.m_rect.m_w / 2.0 - 5.0f - pActive_Camera->m_x,
@@ -187,10 +187,10 @@ void cBeetleBarrage::Draw(cSurface_Request* p_request /* = NULL */)
                           &whitealpha128);
     }
 
-    cEnemy::Draw(p_request);
+    Enemy::Draw(p_request);
 }
 
-Col_Valid_Type cBeetleBarrage::Validate_Collision(cSprite* p_obj)
+Col_Valid_Type BeetleBarrage::Validate_Collision(Sprite* p_obj)
 {
     Col_Valid_Type basic_valid = Validate_Collision_Ghost(p_obj);
 
@@ -221,7 +221,7 @@ Col_Valid_Type cBeetleBarrage::Validate_Collision(cSprite* p_obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-void cBeetleBarrage::Handle_Collision_Player(cObjectCollision* p_collision)
+void BeetleBarrage::Handle_Collision_Player(ObjectCollision* p_collision)
 {
     // invalid
     if (p_collision->m_direction == DIR_UNDEFINED)
@@ -237,25 +237,25 @@ void cBeetleBarrage::Handle_Collision_Player(cObjectCollision* p_collision)
     }
 }
 
-void cBeetleBarrage::Handle_Collision_Enemy(cObjectCollision* p_collision)
+void BeetleBarrage::Handle_Collision_Enemy(ObjectCollision* p_collision)
 {
     Send_Collision(p_collision);
 }
 
-void cBeetleBarrage::Handle_Collision_Massive(cObjectCollision* p_collision)
+void BeetleBarrage::Handle_Collision_Massive(ObjectCollision* p_collision)
 {
     if (m_state == STA_OBJ_LINKED)
         return;
 
-    cSprite* p_colobj = m_sprite_manager->Get_Pointer(p_collision->m_number);
+    Sprite* p_colobj = m_sprite_manager->Get_Pointer(p_collision->m_number);
     if (p_colobj->m_type == TYPE_CRATE && p_collision->m_direction == DIR_TOP) {
         // Ouch. Crate from above
         DownGrade(true);
-        static_cast<cMovingSprite*>(p_colobj)->Reset_On_Ground();
+        static_cast<MovingSprite*>(p_colobj)->Reset_On_Ground();
     }
 }
 
-void cBeetleBarrage::Set_Moving_State(Moving_state new_state)
+void BeetleBarrage::Set_Moving_State(MovingSpriteState new_state)
 {
     if (new_state == m_state)
         return;
@@ -275,50 +275,50 @@ void cBeetleBarrage::Set_Moving_State(Moving_state new_state)
     m_state = new_state;
 }
 
-void cBeetleBarrage::Set_Active_Range(float range)
+void BeetleBarrage::Set_Active_Range(float range)
 {
     m_active_range = range;
 }
 
-float cBeetleBarrage::Get_Active_Range()
+float BeetleBarrage::Get_Active_Range()
 {
     return m_active_range;
 }
 
-void cBeetleBarrage::Calculate_Active_Area(const float& x, const float& y)
+void BeetleBarrage::Calculate_Active_Area(const float& x, const float& y)
 {
     m_active_area.Set_X(x + m_rect.m_w / 2.0);
     m_active_area.Set_Y(y + m_rect.m_h / 2.0);
     m_active_area.Set_Radius(m_active_range);
 }
 
-void cBeetleBarrage::Set_Beetle_Interval(float time)
+void BeetleBarrage::Set_Beetle_Interval(float time)
 {
     m_beetle_interval = time;
 }
 
-float cBeetleBarrage::Get_Beetle_Interval()
+float BeetleBarrage::Get_Beetle_Interval()
 {
     return m_beetle_interval;
 }
 
-void cBeetleBarrage::Set_Beetle_Spit_Count(int count)
+void BeetleBarrage::Set_Beetle_Spit_Count(int count)
 {
     m_beetle_spit_count = count;
 }
 
-int cBeetleBarrage::Get_Beetle_Spit_Count()
+int BeetleBarrage::Get_Beetle_Spit_Count()
 {
     return m_beetle_spit_count;
 }
 
-void cBeetleBarrage::Generate_Beetles()
+void BeetleBarrage::Generate_Beetles()
 {
-    Scripting::cSpit_Event evt;
+    Scripting::SpitEvent evt;
     evt.Fire(pActive_Level->m_mruby, this);
 
     for (int i=0; i < m_beetle_spit_count; i++) {
-        cBeetle* p_beetle = new cBeetle(m_sprite_manager);
+        Beetle* p_beetle = new Beetle(m_sprite_manager);
         float x, y;
         Calculate_Fly_Start(p_beetle, x, y);
 
@@ -331,23 +331,23 @@ void cBeetleBarrage::Generate_Beetles()
     }
 }
 
-void cBeetleBarrage::Set_Beetle_Fly_Distance(float distance)
+void BeetleBarrage::Set_Beetle_Fly_Distance(float distance)
 {
     m_beetle_fly_distance = distance;
 }
 
-float cBeetleBarrage::Get_Beetle_Fly_Distance()
+float BeetleBarrage::Get_Beetle_Fly_Distance()
 {
     return m_beetle_fly_distance;
 }
 
-void cBeetleBarrage::Calculate_Fly_Start(const cBeetle* p_beetle, float& x, float& y)
+void BeetleBarrage::Calculate_Fly_Start(const Beetle* p_beetle, float& x, float& y)
 {
     x = m_pos_x + m_rect.m_w / 2.0f - p_beetle->m_rect.m_w / 2.0f;
     y = m_pos_y + m_rect.m_h / 2.0f - p_beetle->m_rect.m_h / 2.0f - 5.0f;
 }
 
-void cBeetleBarrage::Editor_Activate()
+void BeetleBarrage::Editor_Activate()
 {
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
 
@@ -356,25 +356,25 @@ void cBeetleBarrage::Editor_Activate()
     pLevel_Editor->Add_Config_Widget(UTF8_("Fly distance"), _("Initial beetle flying distance"), p_editbox);
     // p_editbox->setValidationString("^\\d+$");
     p_editbox->setText(int_to_string(static_cast<int>(m_beetle_fly_distance)));
-    p_editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cBeetleBarrage::Editor_Fly_Distance_Text_Changed, this));
+    p_editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&BeetleBarrage::Editor_Fly_Distance_Text_Changed, this));
 
     // action area
     p_editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_beetlebarrage_range"));
     pLevel_Editor->Add_Config_Widget(UTF8_("Action range"), _("Radius in which it reacts on Alex"), p_editbox);
     // p_editbox->setValidationString("^\\d+$");
     p_editbox->setText(int_to_string(static_cast<int>(m_active_range)));
-    p_editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cBeetleBarrage::Editor_Range_Text_Changed, this));
+    p_editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&BeetleBarrage::Editor_Range_Text_Changed, this));
 
     p_editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_beetlebarrage_count"));
     pLevel_Editor->Add_Config_Widget(UTF8_("Count"), _("Number of beetles spit out at a time"), p_editbox);
     // p_editbox->setValidationString("^\\d+$");
     p_editbox->setText(int_to_string(m_beetle_spit_count));
-    p_editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cBeetleBarrage::Editor_Spit_Count_Text_Changed, this));
+    p_editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&BeetleBarrage::Editor_Spit_Count_Text_Changed, this));
 
     Editor_Init();
 }
 
-bool cBeetleBarrage::Editor_Fly_Distance_Text_Changed(const CEGUI::EventArgs& event)
+bool BeetleBarrage::Editor_Fly_Distance_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& args = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(args.window)->getText().c_str();
@@ -384,7 +384,7 @@ bool cBeetleBarrage::Editor_Fly_Distance_Text_Changed(const CEGUI::EventArgs& ev
 }
 
 
-bool cBeetleBarrage::Editor_Range_Text_Changed(const CEGUI::EventArgs& event)
+bool BeetleBarrage::Editor_Range_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& args = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(args.window)->getText().c_str();
@@ -393,7 +393,7 @@ bool cBeetleBarrage::Editor_Range_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cBeetleBarrage::Editor_Spit_Count_Text_Changed(const CEGUI::EventArgs& event)
+bool BeetleBarrage::Editor_Spit_Count_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& args = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(args.window)->getText().c_str();

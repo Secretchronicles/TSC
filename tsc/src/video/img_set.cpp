@@ -27,20 +27,20 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** cImageSet::FrameInfo *** *** *** *** *** *** *** *** *** *** */
-cImageSet::FrameInfo::FrameInfo()
+/* *** *** *** *** *** *** *** ImageSet::FrameInfo *** *** *** *** *** *** *** *** *** *** */
+ImageSet::FrameInfo::FrameInfo()
 {
     m_time_min = 0;
     m_time_max = 0;
 }
 
-/* *** *** *** *** *** *** *** cImageSet::Parser *** *** *** *** *** *** *** *** *** *** */
-cImageSet::Parser::Parser(uint32_t time)
+/* *** *** *** *** *** *** *** ImageSet::Parser *** *** *** *** *** *** *** *** *** *** */
+ImageSet::Parser::Parser(uint32_t time)
     : m_time_min(time), m_time_max(time)
 {
 }
 
-bool cImageSet::Parser::HandleMessage(const std::string* parts, unsigned int count, unsigned int line)
+bool ImageSet::Parser::HandleMessage(const std::string* parts, unsigned int count, unsigned int line)
 {
     if(count == 2 && parts[0] == "time") {
         // set min and max times to same thing
@@ -99,26 +99,26 @@ bool cImageSet::Parser::HandleMessage(const std::string* parts, unsigned int cou
     return true;
 }
 
-/* *** *** *** *** *** *** *** cImageSet::Surface *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** ImageSet::Surface *** *** *** *** *** *** *** *** *** *** */
 
-cImageSet::Surface::Surface(void)
+ImageSet::Surface::Surface(void)
 {
     m_image = NULL;
     m_time = 0;
 }
 
-cImageSet::Surface::~Surface(void)
+ImageSet::Surface::~Surface(void)
 {
     //
 }
 
-void cImageSet::Surface::Enter(void)
+void ImageSet::Surface::Enter(void)
 {
     // set random time for this frame
     m_time = m_info.m_time_min + rand() % (m_info.m_time_max - m_info.m_time_min + 1);
 }
 
-int cImageSet::Surface::Leave(void)
+int ImageSet::Surface::Leave(void)
 {
     // determine any branching to other frames
     if(m_info.m_branches.size() == 0)
@@ -140,9 +140,9 @@ int cImageSet::Surface::Leave(void)
     return -1;
 }
 
-/* *** *** *** *** *** *** *** cImageSet *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** ImageSet *** *** *** *** *** *** *** *** *** *** */
 
-cImageSet::cImageSet()
+ImageSet::ImageSet()
 {
     // animation data
     m_curr_img = -1;
@@ -155,11 +155,11 @@ cImageSet::cImageSet()
     m_anim_mod = 1.0f;
 }
 
-cImageSet::~cImageSet()
+ImageSet::~ImageSet()
 {
 }
 
-void cImageSet::Add_Image(cGL_Surface* image, uint32_t time /* = 0 */)
+void ImageSet::Add_Image(GLSurface* image, uint32_t time /* = 0 */)
 {
     // set to default time
     if (time == 0) {
@@ -177,7 +177,7 @@ void cImageSet::Add_Image(cGL_Surface* image, uint32_t time /* = 0 */)
     m_images.push_back(obj);
 }
 
-bool cImageSet::Add_Image_Set(const std::string& name, boost::filesystem::path path, uint32_t time /* = 0 */, int* start_num /* = NULL */, int* end_num /* = NULL */)
+bool ImageSet::Add_Image_Set(const std::string& name, boost::filesystem::path path, uint32_t time /* = 0 */, int* start_num /* = NULL */, int* end_num /* = NULL */)
 {
     int start, end;
     boost::filesystem::path filename;
@@ -193,7 +193,7 @@ bool cImageSet::Add_Image_Set(const std::string& name, boost::filesystem::path p
     if(path.extension() == utf8_to_path(".png")) {
         // Adding a single image
         filename = path;
-        cGL_Surface* surface = pVideo->Get_Surface(path);
+        GLSurface* surface = pVideo->Get_Surface(path);
         if(surface) {
             Add_Image(surface, time);
         }
@@ -220,7 +220,7 @@ bool cImageSet::Add_Image_Set(const std::string& name, boost::filesystem::path p
 
         // Add images
         for(Parser::List_Type::iterator itr = parser.m_images.begin(); itr != parser.m_images.end(); ++itr) {
-            cGL_Surface* surface = pVideo->Get_Surface(itr->m_filename);
+            GLSurface* surface = pVideo->Get_Surface(itr->m_filename);
             if(surface) {
                 Add_Image(surface, itr->m_time_min);
 
@@ -249,7 +249,7 @@ bool cImageSet::Add_Image_Set(const std::string& name, boost::filesystem::path p
     }
 }
 
-bool cImageSet::Set_Image_Set(const std::string& name, bool new_startimage /* =false */)
+bool ImageSet::Set_Image_Set(const std::string& name, bool new_startimage /* =false */)
 {
     Name_Map::iterator it = m_named_ranges.find(name);
 
@@ -278,7 +278,7 @@ bool cImageSet::Set_Image_Set(const std::string& name, bool new_startimage /* =f
     }
 }
 
-void cImageSet::Set_Image_Num(const int num, bool new_startimage /* = false */)
+void ImageSet::Set_Image_Num(const int num, bool new_startimage /* = false */)
 {
     if (m_curr_img == num) {
         return;
@@ -301,7 +301,7 @@ void cImageSet::Set_Image_Num(const int num, bool new_startimage /* = false */)
     }
 }
 
-cGL_Surface* cImageSet::Get_Image(const unsigned int num) const
+GLSurface* ImageSet::Get_Image(const unsigned int num) const
 {
     if (num >= m_images.size()) {
         return NULL;
@@ -310,7 +310,7 @@ cGL_Surface* cImageSet::Get_Image(const unsigned int num) const
     return m_images[num].m_image;
 }
 
-void cImageSet::Clear_Images(bool reset_image/*=false*/, bool reset_startimage/*=false*/)
+void ImageSet::Clear_Images(bool reset_image/*=false*/, bool reset_startimage/*=false*/)
 {
     m_curr_img = -1;
     m_images.clear();
@@ -321,7 +321,7 @@ void cImageSet::Clear_Images(bool reset_image/*=false*/, bool reset_startimage/*
     }
 }
 
-void cImageSet::Update_Animation(void)
+void ImageSet::Update_Animation(void)
 {
     // prevent calling twice within the same update cycle
     if (m_anim_last_ticks == pFramerate->m_last_ticks) {
@@ -372,7 +372,7 @@ void cImageSet::Update_Animation(void)
     return;
 }
 
-void cImageSet::Set_Time_All(const uint32_t time, const bool default_time /* = false */)
+void ImageSet::Set_Time_All(const uint32_t time, const bool default_time /* = false */)
 {
     for (Surface_List::iterator itr = m_images.begin(); itr != m_images.end(); ++itr) {
         Surface& obj = (*itr);
@@ -387,9 +387,9 @@ void cImageSet::Set_Time_All(const uint32_t time, const bool default_time /* = f
 }
 
 /* static */
-cGL_Surface* cImageSet::Fetch_Single_Image(const fs::path& path, int idx /*= 0*/)
+GLSurface* ImageSet::Fetch_Single_Image(const fs::path& path, int idx /*= 0*/)
 {
-    cSimpleImageSet images;
+    SimpleImageSet images;
 
     // Create the image set, then return the specified frame if it exists
     if(images.Add_Image_Set("main", path)) {
@@ -401,22 +401,22 @@ cGL_Surface* cImageSet::Fetch_Single_Image(const fs::path& path, int idx /*= 0*/
     }
 }
 
-/* *** *** *** *** *** *** cSimpleImageSet *** *** *** *** *** *** *** *** *** */
-cSimpleImageSet::cSimpleImageSet()
+/* *** *** *** *** *** *** SimpleImageSet *** *** *** *** *** *** *** *** *** */
+SimpleImageSet::SimpleImageSet()
     : m_image(NULL)
 {
 }
 
-cSimpleImageSet::~cSimpleImageSet()
+SimpleImageSet::~SimpleImageSet()
 {
 }
 
-std::string cSimpleImageSet::Get_Identity(void)
+std::string SimpleImageSet::Get_Identity(void)
 {
     return m_identity;
 }
 
-void cSimpleImageSet::Set_Image_Set_Image(cGL_Surface* new_image, bool new_startimage /*=false*/)
+void SimpleImageSet::Set_Image_Set_Image(GLSurface* new_image, bool new_startimage /*=false*/)
 {
     m_image = new_image;
 }

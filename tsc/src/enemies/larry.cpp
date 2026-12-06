@@ -35,14 +35,14 @@
 
 using namespace TSC;
 
-cLarry::cLarry(cSprite_Manager* p_sprite_manager)
-    : cEnemy(p_sprite_manager)
+Larry::Larry(SpriteManager* p_sprite_manager)
+    : Enemy(p_sprite_manager)
 {
     Init();
 }
 
-cLarry::cLarry(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager)
-    : cEnemy(p_sprite_manager)
+Larry::Larry(XmlAttributes& attributes, SpriteManager* p_sprite_manager)
+    : Enemy(p_sprite_manager)
 {
     Init();
 
@@ -50,12 +50,12 @@ cLarry::cLarry(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager)
     Set_Direction(Get_Direction_Id(attributes.fetch("direction", Get_Direction_Name(m_start_direction))));
 }
 
-cLarry::~cLarry()
+Larry::~Larry()
 {
     //
 }
 
-void cLarry::Init()
+void Larry::Init()
 {
     m_type = TYPE_LARRY;
     m_name = "Larry";
@@ -79,33 +79,33 @@ void cLarry::Init()
     Set_Direction(DIR_RIGHT);
 }
 
-cLarry* cLarry::Create_Copy() const
+Larry* Larry::Create_Copy() const
 {
-    cLarry* p_larry = new cLarry(m_sprite_manager);
+    Larry* p_larry = new Larry(m_sprite_manager);
     p_larry->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     p_larry->Set_Direction(m_start_direction);
     return p_larry;
 }
 
-std::string cLarry::Get_XML_Type_Name()
+std::string Larry::Get_XML_Type_Name()
 {
     return "larry";
 }
 
-xmlpp::Element* cLarry::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* Larry::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cEnemy::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = Enemy::Save_To_XML_Node(p_element);
 
     Add_Property(p_node, "direction", Get_Direction_Name(m_start_direction));
 
     return p_node;
 }
 
-void cLarry::DownGrade(bool force /* = false */)
+void Larry::DownGrade(bool force /* = false */)
 {
     if (m_state == STA_RUN || force) {
         if (!force) { // no downgrade event on falling death
-            Scripting::cDowngrade_Event evt(2, 2);
+            Scripting::DowngradeEvent evt(2, 2);
             evt.Fire(pActive_Level->m_mruby, this);
         }
 
@@ -118,15 +118,15 @@ void cLarry::DownGrade(bool force /* = false */)
         Explosion_Animation();
     }
     else if (m_state == STA_WALK) {
-        Scripting::cDowngrade_Event evt(1, 2);
+        Scripting::DowngradeEvent evt(1, 2);
         evt.Fire(pActive_Level->m_mruby, this);
         Fuse();
     }
 }
 
-void cLarry::Update()
+void Larry::Update()
 {
-    cEnemy::Update();
+    Enemy::Update();
     if (!Can_Update_In_Range())
         return;
 
@@ -185,22 +185,22 @@ void cLarry::Update()
     }
 }
 
-void cLarry::Draw(cSurface_Request* request)
+void Larry::Draw(SurfaceRequest* request)
 {
-    cEnemy::Draw(request);
+    Enemy::Draw(request);
     if (!m_valid_draw || request || editor_enabled || m_dead || m_state != STA_RUN)
         return;
 
     const float flicker = 0.5f + 0.5f * std::sin(m_explosion_counter * 1.8f);
     const Color glow(static_cast<uint8_t>(255), 181, 56, static_cast<uint8_t>(70 + flicker * 130));
-    auto* spark = new cCircle_Request();
+    auto* spark = new CircleRequest();
     pVideo->Draw_Circle(m_pos_x + m_rect.m_w * 0.5f, m_pos_y + m_rect.m_h * 0.17f,
         2.0f + flicker * (m_show_explosion_warning ? 4.0f : 2.0f), m_pos_z + 0.000002f, &glow, spark);
     spark->m_no_camera = m_no_camera;
     pRenderer->Add(spark);
 }
 
-void cLarry::Update_Normal_Dying()
+void Larry::Update_Normal_Dying()
 {
     // Hide larry behind the explosion clouds
     if (m_dying_counter > 12.0f) {
@@ -214,16 +214,16 @@ void cLarry::Update_Normal_Dying()
     }
 }
 
-void cLarry::Set_Direction(const ObjectDirection dir, bool initial /* = true */)
+void Larry::Set_Direction(const ObjectDirection dir, bool initial /* = true */)
 {
     if (m_start_direction == dir)
         return;
 
-    cEnemy::Set_Direction(dir, initial);
+    Enemy::Set_Direction(dir, initial);
     Update_Rotation_Hor(true);
 }
 
-Col_Valid_Type cLarry::Validate_Collision(cSprite* p_sprite)
+Col_Valid_Type Larry::Validate_Collision(Sprite* p_sprite)
 {
     Col_Valid_Type basic_valid = Validate_Collision_Ghost(p_sprite);
     if (basic_valid != COL_VTYPE_NOT_POSSIBLE)
@@ -254,17 +254,17 @@ Col_Valid_Type cLarry::Validate_Collision(cSprite* p_sprite)
     return COL_VTYPE_NOT_VALID;
 }
 
-void cLarry::Handle_Collision_Massive(cObjectCollision* p_collision)
+void Larry::Handle_Collision_Massive(ObjectCollision* p_collision)
 {
-    cEnemy::Handle_Collision_Massive(p_collision);
+    Enemy::Handle_Collision_Massive(p_collision);
 
     //Send_Collision(p_collision);
 
     // get colliding object
-    cSprite* p_collidor = m_sprite_manager->Get_Pointer(p_collision->m_number);
+    Sprite* p_collidor = m_sprite_manager->Get_Pointer(p_collision->m_number);
 
     if (p_collidor->m_type == TYPE_BALL) {
-        cBall* p_ball = static_cast<cBall*>(p_collidor);
+        Ball* p_ball = static_cast<Ball*>(p_collidor);
 
         // Immediately explode if hit by a fireball
         if (p_ball->m_ball_type == FIREBALL_DEFAULT)
@@ -273,14 +273,14 @@ void cLarry::Handle_Collision_Massive(cObjectCollision* p_collision)
     else if (p_collidor->m_type == TYPE_CRATE && p_collision->m_direction == DIR_TOP) {
         // Immediately explode if a crate falls onto it
         DownGrade(true);
-        static_cast<cMovingSprite*>(p_collidor)->Reset_On_Ground();
+        static_cast<MovingSprite*>(p_collidor)->Reset_On_Ground();
     }
 
     if (p_collision->m_direction == DIR_RIGHT || p_collision->m_direction == DIR_LEFT)
         Turn_Around(p_collision->m_direction);
 }
 
-void cLarry::Handle_Collision_Player(cObjectCollision* p_collision)
+void Larry::Handle_Collision_Player(ObjectCollision* p_collision)
 {
     if (p_collision->m_direction == DIR_UNDEFINED)
         return;
@@ -304,13 +304,13 @@ void cLarry::Handle_Collision_Player(cObjectCollision* p_collision)
         Turn_Around();
 }
 
-void cLarry::Handle_Collision_Enemy(cObjectCollision* p_collision)
+void Larry::Handle_Collision_Enemy(ObjectCollision* p_collision)
 {
     if (p_collision->m_direction == DIR_LEFT || p_collision->m_direction == DIR_RIGHT)
         Turn_Around();
 }
 
-void cLarry::Handle_Ball_Hit(const cBall& ball, const cObjectCollision* p_collision)
+void Larry::Handle_Ball_Hit(const Ball& ball, const ObjectCollision* p_collision)
 {
     if (ball.m_ball_type != FIREBALL_DEFAULT)
         return;
@@ -323,9 +323,9 @@ void cLarry::Handle_Ball_Hit(const cBall& ball, const cObjectCollision* p_collis
     pLevel_Player->Add_Kill_Multiplier();
 }
 
-void cLarry::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
+void Larry::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
 {
-    cEnemy::Turn_Around(col_dir);
+    Enemy::Turn_Around(col_dir);
 
     if (m_state == STA_WALK)
         Set_Image_Set("walk_turn");
@@ -338,7 +338,7 @@ void cLarry::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
     Update_Rotation_Hor();
 }
 
-void cLarry::Set_Moving_State(Moving_state new_state)
+void Larry::Set_Moving_State(MovingSpriteState new_state)
 {
     if (new_state == m_state)
         return;
@@ -360,7 +360,7 @@ void cLarry::Set_Moving_State(Moving_state new_state)
     Update_Rotation_Hor(); // In case of change in turning animation
 }
 
-void cLarry::Fuse()
+void Larry::Fuse()
 {
     Set_Moving_State(STA_RUN);
 
@@ -371,9 +371,9 @@ void cLarry::Fuse()
     Update_Rotation_Hor();
 }
 
-void cLarry::Kill_Objects_in_Explosion_Range()
+void Larry::Kill_Objects_in_Explosion_Range()
 {
-    GL_Circle explosion_radius(m_pos_x + m_rect.m_w / 2.0,
+    GLCircle explosion_radius(m_pos_x + m_rect.m_w / 2.0,
                                m_pos_y + m_rect.m_h / 2.0,
                                200.0f);
 
@@ -387,30 +387,30 @@ void cLarry::Kill_Objects_in_Explosion_Range()
     // Alex will be downgraded if hit and not killed instantly.
     cSprite_List::iterator iter;
     for (iter=objects.begin(); iter != objects.end(); iter++) {
-        cSprite* p_obj = *iter;
-        cEnemy* p_enemy = NULL;
-        cBaseBox* p_box = NULL;
-        cCrate* p_crate = NULL;
+        Sprite* p_obj = *iter;
+        Enemy* p_enemy = NULL;
+        BaseBox* p_box = NULL;
+        Crate* p_crate = NULL;
 
         if (p_obj->m_type == TYPE_PLAYER) // This means p_obj == pLevel_Player
             pLevel_Player->DownGrade_Player(true, false);
-        else if ((p_enemy = dynamic_cast<cEnemy*>(p_obj)))
+        else if ((p_enemy = dynamic_cast<Enemy*>(p_obj)))
             p_enemy->DownGrade(true);
-        else if ((p_box = dynamic_cast<cBaseBox*>(p_obj)))
+        else if ((p_box = dynamic_cast<BaseBox*>(p_obj)))
             p_box->Activate();
-        else if ((p_crate = dynamic_cast<cCrate*>(p_obj)))
+        else if ((p_crate = dynamic_cast<Crate*>(p_obj)))
             p_crate->Smash();
     }
 }
 
-void cLarry::Explosion_Animation()
+void Larry::Explosion_Animation()
 {
     auto emit_smoke = [&](const char* image, unsigned int quota, float z_offset,
                           float speed, float lifetime, float scale) {
-        auto* emitter = new cParticle_Emitter(m_sprite_manager);
+        auto* emitter = new ParticleEmitter(m_sprite_manager);
         emitter->Set_Emitter_Rect(m_col_rect);
         emitter->Set_Quota(quota);
-        emitter->Set_Pos_Z(cSprite::m_pos_z_front_passive_start + z_offset);
+        emitter->Set_Pos_Z(Sprite::m_pos_z_front_passive_start + z_offset);
         emitter->Set_Image(pVideo->Get_Surface(image));
         emitter->Set_Time_to_Live(lifetime, 0.3f);
         emitter->Set_Scale(scale);
@@ -428,12 +428,12 @@ void cLarry::Explosion_Animation()
     const float angles[] = {225.0f, 315.0f, 135.0f, 45.0f};
     for (unsigned int piece = 0; piece < 4; ++piece) {
         const unsigned int position = mirrored ? piece ^ 1U : piece;
-        auto* shard = new cParticle_Emitter(m_sprite_manager);
+        auto* shard = new ParticleEmitter(m_sprite_manager);
         shard->Set_Emitter_Rect(m_pos_x + (position % 2 + 0.5f) * m_rect.m_w * 0.5f,
             m_pos_y + m_rect.m_h * (position < 2 ? 0.46f : 0.82f), 0.0f, 0.0f);
         shard->Set_Quota(1);
         shard->Set_Image(pVideo->Get_Surface("enemy/larry/" + variant + "/burst_" + int_to_string(piece) + ".png"));
-        shard->Set_Pos_Z(cSprite::m_pos_z_front_passive_start + 0.025f);
+        shard->Set_Pos_Z(Sprite::m_pos_z_front_passive_start + 0.025f);
         shard->Set_Direction_Range(angles[position]);
         shard->Set_Speed(7.0f, 0.0f);
         shard->Set_Vertical_Gravity(1.0f);
@@ -446,7 +446,7 @@ void cLarry::Explosion_Animation()
     }
 }
 
-void cLarry::Editor_Activate()
+void Larry::Editor_Activate()
 {
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
 
@@ -456,13 +456,13 @@ void cLarry::Editor_Activate()
     p_combobox->addItem(new CEGUI::ListboxTextItem("left"));
     p_combobox->addItem(new CEGUI::ListboxTextItem("right"));
     p_combobox->setText(Get_Direction_Name(m_start_direction));
-    p_combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cLarry::On_Editor_Direction_Select, this));
+    p_combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Larry::On_Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Starting direction."), p_combobox);
 
     Editor_Init();
 }
 
-bool cLarry::On_Editor_Direction_Select(const CEGUI::EventArgs& event)
+bool Larry::On_Editor_Direction_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& args = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* p_item = static_cast<CEGUI::Combobox*>(args.window)->getSelectedItem();

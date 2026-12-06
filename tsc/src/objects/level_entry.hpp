@@ -35,19 +35,19 @@ namespace TSC {
     /* Level Entry
      *
     */
-    class cLevel_Entry : public cMovingSprite {
+    class LevelEntry : public MovingSprite {
     public:
         // constructor
-        cLevel_Entry(cSprite_Manager* sprite_manager);
+        LevelEntry(SpriteManager* sprite_manager);
         // create from stream
-        cLevel_Entry(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        LevelEntry(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~cLevel_Entry(void);
+        virtual ~LevelEntry(void);
 
         // init defaults
         void Init(void);
         // copy this sprite
-        cLevel_Entry* Create_Copy() const override;
+        LevelEntry* Create_Copy() const override;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
@@ -61,7 +61,7 @@ namespace TSC {
         virtual void Set_Massive_Type(MassiveType type);
 
         // draw
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
 
         // Get centered player position y
         float Get_Player_Pos_X(void) const;

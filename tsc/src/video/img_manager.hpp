@@ -24,16 +24,16 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** cSaved_Texture *** *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** SavedTexture *** *** *** *** *** *** *** *** *** *** *** *** */
 
 // software texture data
-    class cSaved_Texture {
+    class SavedTexture {
     public:
-        cSaved_Texture(void);
-        ~cSaved_Texture(void);
+        SavedTexture(void);
+        ~SavedTexture(void);
 
         // base surface
-        cGL_Surface* m_base;
+        GLSurface* m_base;
 
         // pixel data
         GLubyte* m_pixels;
@@ -51,36 +51,36 @@ namespace TSC {
         GLint m_wrap_t;
     };
 
-    typedef vector<cSaved_Texture*> Saved_Texture_List;
-    typedef vector<cGL_Surface*> GL_Surface_List;
+    typedef vector<SavedTexture*> Saved_Texture_List;
+    typedef vector<GLSurface*> GL_Surface_List;
 
-    /* *** *** *** *** *** *** cImage_Manager *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** ImageManager *** *** *** *** *** *** *** *** *** *** *** */
 
 //  Keeps track of all the images in memory
 //
 // Operators:
-//  - cImage_Manager [path]
-//  - cImage_Manager [identifier]
-    class cImage_Manager : public cObject_Manager<cGL_Surface> {
+//  - ImageManager [path]
+//  - ImageManager [identifier]
+    class ImageManager : public ObjectManager<GLSurface> {
     public:
-        cImage_Manager(void);
-        virtual ~cImage_Manager(void);
+        ImageManager(void);
+        virtual ~ImageManager(void);
 
         // Add a surface
-        virtual void Add(cGL_Surface* obj);
+        virtual void Add(GLSurface* obj);
 
         // Return the surface by path
-        cGL_Surface* Get_Pointer(const boost::filesystem::path& path);
+        GLSurface* Get_Pointer(const boost::filesystem::path& path);
 
         // Return the copied image
-        cGL_Surface* Copy(const boost::filesystem::path& path);
+        GLSurface* Copy(const boost::filesystem::path& path);
 
-        cGL_Surface* operator [](unsigned int identifier)
+        GLSurface* operator [](unsigned int identifier)
         {
-            return cObject_Manager<cGL_Surface>::Get_Pointer(identifier);
+            return ObjectManager<GLSurface>::Get_Pointer(identifier);
         }
 
-        cGL_Surface* operator [](const std::string& path)
+        GLSurface* operator [](const std::string& path)
         {
             return Get_Pointer(path);
         }
@@ -107,7 +107,7 @@ namespace TSC {
         virtual void Delete_All(void);
 
         virtual bool Delete(size_t array_num, bool delete_data = true);
-        virtual bool Delete(cGL_Surface* obj, bool delete_data = true);
+        virtual bool Delete(GLSurface* obj, bool delete_data = true);
 
         // highest opengl texture id found
         GLuint m_high_texture_id;
@@ -122,7 +122,7 @@ namespace TSC {
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 // Image Manager
-    extern cImage_Manager* pImage_Manager;
+    extern ImageManager* pImage_Manager;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

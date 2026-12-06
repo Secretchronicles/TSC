@@ -19,13 +19,13 @@
 
 namespace TSC {
     namespace Scripting {
-        class cKeyDown_Event: public cEvent {
+        class KeyDownEvent: public Event {
         public:
-            cKeyDown_Event(std::string keyname);
+            KeyDownEvent(std::string keyname);
             virtual std::string Event_Name();
             std::string Get_Keyname();
         protected:
-            virtual void Run_MRuby_Callback(cMRuby_Interpreter* p_mruby, mrb_value callback);
+            virtual void Run_MRuby_Callback(MRubyInterpreter* p_mruby, mrb_value callback);
         private:
             std::string m_keyname;
         };

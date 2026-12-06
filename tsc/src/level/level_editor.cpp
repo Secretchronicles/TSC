@@ -32,10 +32,10 @@
 using namespace TSC;
 
 // extern
-cEditor_Level* TSC::pLevel_Editor = NULL;
+EditorLevel* TSC::pLevel_Editor = NULL;
 
-cEditor_Level::cEditor_Level()
-    : cEditor()
+EditorLevel::EditorLevel()
+    : Editor()
 {
     mp_level = NULL;
     m_editor_item_tag = "level";
@@ -44,17 +44,17 @@ cEditor_Level::cEditor_Level()
     m_focused_exit = 0;
 }
 
-cEditor_Level::~cEditor_Level()
+EditorLevel::~EditorLevel()
 {
 }
 
 /* This function adds the files in pixmaps/game/background into
- * CEGUI's image manager, as one-image imagesets (cf. cEditor.load_cegui_images()
- * and cHud.load_images_into_cegui()). These images use the specifically
- * assigned resource group "backgrounds" (see cVideo.Init_CEGUI()).
+ * CEGUI's image manager, as one-image imagesets (cf. Editor.load_cegui_images()
+ * and Hud.load_images_into_cegui()). These images use the specifically
+ * assigned resource group "backgrounds" (see Video.Init_CEGUI()).
  * They are used in the background preview in the editor's level background
  * tab. */
-void cEditor_Level::load_background_images_into_cegui()
+void EditorLevel::load_background_images_into_cegui()
 {
     CEGUI::ImageManager& imgmanager   = CEGUI::ImageManager::getSingleton();
     std::vector<fs::path> backgrounds = Get_Directory_Files(pResource_Manager->Get_Game_Pixmaps_Directory() / utf8_to_path("game") / utf8_to_path("background"), ".png");
@@ -74,12 +74,12 @@ void cEditor_Level::load_background_images_into_cegui()
     }
 }
 
-void cEditor_Level::Enable(cSprite_Manager* p_sprite_manager)
+void EditorLevel::Enable(SpriteManager* p_sprite_manager)
 {
     if (m_enabled)
         return;
 
-    cEditor::Enable(p_sprite_manager);
+    Editor::Enable(p_sprite_manager);
     // The player is separate from the sprite manager's object list.
     pLevel_Player->Update_Position_Rect();
     mp_level->Pause_All_Timers();
@@ -88,18 +88,18 @@ void cEditor_Level::Enable(cSprite_Manager* p_sprite_manager)
     m_last_backup = std::chrono::steady_clock::now();
 }
 
-void cEditor_Level::Disable(void)
+void EditorLevel::Disable(void)
 {
     if (!m_enabled)
         return;
 
-    cEditor::Disable();
+    Editor::Disable();
     pLevel_Player->Update_Position_Rect();
     mp_level->Continue_All_Timers();
     editor_level_enabled = false;
 }
 
-bool cEditor_Level::Key_Down(const sf::Event& evt)
+bool EditorLevel::Key_Down(const sf::Event& evt)
 {
     const sf::Event::KeyPressed* keyPressed = evt.getIf<sf::Event::KeyPressed>();
     assert(keyPressed); // Caller in Handle_Input_Global() ensures this is a KeyPressed event
@@ -112,16 +112,16 @@ bool cEditor_Level::Key_Down(const sf::Event& evt)
         return false;
 
     // Handle general commands
-    if (cEditor::Key_Down(evt)) {
+    if (Editor::Key_Down(evt)) {
         return true;
     }
     // cycle levelexits
     else if (keyPressed->code == sf::Keyboard::Key::End) {
-        std::vector<cLevel_Exit*> level_exits;
+        std::vector<LevelExit*> level_exits;
         for (cSprite_List::iterator itr = mp_edited_sprite_manager->objects.begin(); itr != mp_edited_sprite_manager->objects.end(); ++itr) {
-            cSprite* obj = (*itr);
+            Sprite* obj = (*itr);
             if (obj->m_sprite_array == ARRAY_ACTIVE && obj->m_type == TYPE_LEVEL_EXIT) {
-                level_exits.push_back(static_cast<cLevel_Exit*>(obj));
+                level_exits.push_back(static_cast<LevelExit*>(obj));
             }
         }
 
@@ -157,13 +157,13 @@ bool cEditor_Level::Key_Down(const sf::Event& evt)
     // Handle level-editor-specific commands
     else if (keyPressed->code == sf::Keyboard::Key::M) {
         if (!pMouseCursor->m_selected_objects.empty()) {
-            cSprite* mouse_obj = pMouseCursor->m_selected_objects[0]->m_obj;
+            Sprite* mouse_obj = pMouseCursor->m_selected_objects[0]->m_obj;
 
             // change state of the base object
             if (cycle_object_massive_type(mouse_obj)) {
                 // change selected objects state to the base object state
                 for (SelectedObjectList::iterator itr = pMouseCursor->m_selected_objects.begin(); itr != pMouseCursor->m_selected_objects.end(); ++itr) {
-                    cSprite* obj = (*itr)->m_obj;
+                    Sprite* obj = (*itr)->m_obj;
 
                     // skip base object
                     if (obj == mouse_obj) {
@@ -185,7 +185,7 @@ bool cEditor_Level::Key_Down(const sf::Event& evt)
     return true;
 }
 
-void cEditor_Level::Set_Level(cLevel* p_level)
+void EditorLevel::Set_Level(Level* p_level)
 {
     if (mp_level != p_level) {
         m_backup_checkpoint.reset();
@@ -197,14 +197,14 @@ void cEditor_Level::Set_Level(cLevel* p_level)
     m_settings_screen.Set_Level(p_level);
 }
 
-fs::path cEditor_Level::Get_Backup_Path(const fs::path& filename) const
+fs::path EditorLevel::Get_Backup_Path(const fs::path& filename) const
 {
     const bool user_level = filename.parent_path() == pResource_Manager->Get_User_Level_Directory();
     return pResource_Manager->Get_User_Data_Directory() / "level-backups"
         / (user_level ? "user" : "shipped") / filename.filename();
 }
 
-void cEditor_Level::Remove_Backup(const fs::path& filename)
+void EditorLevel::Remove_Backup(const fs::path& filename)
 {
     boost::system::error_code error;
     fs::remove(Get_Backup_Path(filename), error);
@@ -213,7 +213,7 @@ void cEditor_Level::Remove_Backup(const fs::path& filename)
     }
 }
 
-bool cEditor_Level::Offer_Backup_Recovery()
+bool EditorLevel::Offer_Backup_Recovery()
 {
     const auto source = Get_Backup_Path(mp_level->m_level_filename);
     if (!File_Exists(source)) {
@@ -259,7 +259,7 @@ bool cEditor_Level::Offer_Backup_Recovery()
     }
 }
 
-void cEditor_Level::Update_Backup()
+void EditorLevel::Update_Backup()
 {
     const auto path = Get_Backup_Path(mp_level->m_level_filename);
     fs::path pending;
@@ -288,7 +288,7 @@ void cEditor_Level::Update_Backup()
     }
 }
 
-void cEditor_Level::Update()
+void EditorLevel::Update()
 {
     if (m_enabled && mp_level && mp_level->Is_Loaded() && Game_Action == GA_NONE) {
         if (m_offer_backup) {
@@ -307,10 +307,10 @@ void cEditor_Level::Update()
         }
     }
 
-    cEditor::Update();
+    Editor::Update();
 }
 
-bool cEditor_Level::Function_New(void)
+bool EditorLevel::Function_New(void)
 {
     std::string level_name = Box_Text_Input(_("Create a new Level"), C_("level", "Name"));
 
@@ -337,7 +337,7 @@ bool cEditor_Level::Function_New(void)
     return true;
 }
 
-void cEditor_Level::Function_Load(void)
+void EditorLevel::Function_Load(void)
 {
     std::string level_name = C_("level", "Name");
 
@@ -373,7 +373,7 @@ void cEditor_Level::Function_Load(void)
     }
 }
 
-void cEditor_Level::Function_Save(bool with_dialog /* = false */)
+void EditorLevel::Function_Save(bool with_dialog /* = false */)
 {
     // not loaded
     if (!pActive_Level->Is_Loaded()) {
@@ -393,7 +393,7 @@ void cEditor_Level::Function_Save(bool with_dialog /* = false */)
     }
 }
 
-void cEditor_Level::Function_Save_as(void)
+void EditorLevel::Function_Save_as(void)
 {
     std::string levelname = Box_Text_Input(_("Save Level as"), _("New name"), true);
 
@@ -414,7 +414,7 @@ void cEditor_Level::Function_Save_as(void)
     }
 }
 
-void cEditor_Level::Function_Delete(void)
+void EditorLevel::Function_Delete(void)
 {
     std::string levelname = pActive_Level->Get_Level_Name();
     const fs::path filename = pActive_Level->m_level_filename;
@@ -448,7 +448,7 @@ void cEditor_Level::Function_Delete(void)
     Game_Action_Data_End.add("screen_fadein_speed", "3");
 }
 
-void cEditor_Level::Function_Settings(void)
+void EditorLevel::Function_Settings(void)
 {
     Game_Action = GA_ENTER_LEVEL_SETTINGS;
     Game_Action_Data_Start.add("screen_fadeout", int_to_string(EFFECT_OUT_BLACK));
@@ -457,19 +457,19 @@ void cEditor_Level::Function_Settings(void)
     Game_Action_Data_End.add("screen_fadein_speed", "3");
 }
 
-std::vector<cSprite*> cEditor_Level::items_loader_callback(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager, void* p_data)
+std::vector<Sprite*> EditorLevel::items_loader_callback(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager, void* p_data)
 {
-    return cLevelLoader::Create_Level_Objects_From_XML_Tag(name, attributes, engine_version, p_sprite_manager);
+    return LevelLoader::Create_Level_Objects_From_XML_Tag(name, attributes, engine_version, p_sprite_manager);
 }
 
-std::vector<cSprite*> cEditor_Level::Parse_Items_File()
+std::vector<Sprite*> EditorLevel::Parse_Items_File()
 {
-    cEditorItemsLoader parser;
+    EditorItemsLoader parser;
     parser.parse_file(pResource_Manager->Get_Game_Editor("level_items.xml"), &m_sprite_manager, NULL, items_loader_callback);
     return parser.get_tagged_sprites();
 }
 
-bool cEditor_Level::cycle_object_massive_type(cSprite* obj) const
+bool EditorLevel::cycle_object_massive_type(Sprite* obj) const
 {
     // empty object or lava
     if (!obj || obj->m_sprite_array == ARRAY_LAVA) {
@@ -499,7 +499,7 @@ bool cEditor_Level::cycle_object_massive_type(cSprite* obj) const
     return true;
 }
 
-std::string cEditor_Level::Status_Bar_Ident() const
+std::string EditorLevel::Status_Bar_Ident() const
 {
     if (mp_level)
         return mp_level->Get_Level_Name();

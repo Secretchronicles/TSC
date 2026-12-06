@@ -28,28 +28,28 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** *** cOverworld_Manager *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** *** OverworldManager *** *** *** *** *** *** *** *** *** */
 
-cOverworld_Manager::cOverworld_Manager(cSprite_Manager* sprite_manager)
-    : cObject_Manager<cOverworld>()
+OverworldManager::OverworldManager(SpriteManager* sprite_manager)
+    : ObjectManager<Overworld>()
 {
     m_debug_mode = false;
     m_draw_layer = true;
     m_camera_mode = false;
 
-    m_camera = new cCamera(sprite_manager);
+    m_camera = new Camera(sprite_manager);
 
     Init();
 }
 
-cOverworld_Manager::~cOverworld_Manager(void)
+OverworldManager::~OverworldManager(void)
 {
     Delete_All();
 
     delete m_camera;
 }
 
-bool cOverworld_Manager::New(std::string name)
+bool OverworldManager::New(std::string name)
 {
     string_trim(name, ' ');
 
@@ -63,12 +63,12 @@ bool cOverworld_Manager::New(std::string name)
         return false;
     }
 
-    objects.push_back(new cOverworld(name));
+    objects.push_back(new Overworld(name));
 
     return true;
 }
 
-void cOverworld_Manager::Init(void)
+void OverworldManager::Init(void)
 {
     // if already loaded
     if (!objects.empty()) {
@@ -80,7 +80,7 @@ void cOverworld_Manager::Init(void)
     Load_Dir(pResource_Manager->Get_Game_Overworld_Directory());
 }
 
-void cOverworld_Manager::Load_Dir(const fs::path& dir, bool user_dir /* = false */)
+void OverworldManager::Load_Dir(const fs::path& dir, bool user_dir /* = false */)
 {
     // A standalone XML file takes precedence over a legacy directory with
     // the same name. Keep the world list sorted by the shared world ID.
@@ -106,7 +106,7 @@ void cOverworld_Manager::Load_Dir(const fs::path& dir, bool user_dir /* = false 
                 continue;
             }
 
-            objects.push_back(cOverworld::Load_From_Path(path, user_dir));
+            objects.push_back(Overworld::Load_From_Path(path, user_dir));
         }
         catch (const std::exception& ex) {
             cerr << path_to_utf8(path) << " " << ex.what() << endl;
@@ -114,12 +114,12 @@ void cOverworld_Manager::Load_Dir(const fs::path& dir, bool user_dir /* = false 
     }
 }
 
-bool cOverworld_Manager::Set_Active(const std::string& str)
+bool OverworldManager::Set_Active(const std::string& str)
 {
     return Set_Active(Get(str));
 }
 
-bool cOverworld_Manager::Set_Active(cOverworld* world)
+bool OverworldManager::Set_Active(Overworld* world)
 {
     if (!world) {
         return false;
@@ -136,10 +136,10 @@ bool cOverworld_Manager::Set_Active(cOverworld* world)
 
     // pre-update animations
     for (cSprite_List::iterator itr = world->m_sprite_manager->objects.begin(); itr != world->m_sprite_manager->objects.end(); ++itr) {
-        cSprite* obj = (*itr);
+        Sprite* obj = (*itr);
 
         if (obj->m_type == TYPE_PARTICLE_EMITTER) {
-            cParticle_Emitter* emitter = static_cast<cParticle_Emitter*>(obj);
+            ParticleEmitter* emitter = static_cast<ParticleEmitter*>(obj);
             emitter->Pre_Update();
         }
     }
@@ -147,7 +147,7 @@ bool cOverworld_Manager::Set_Active(cOverworld* world)
     return true;
 }
 
-void cOverworld_Manager::Reset(void)
+void OverworldManager::Reset(void)
 {
     // FIXME: Do not assume any specific overworld!
     // default Overworld
@@ -157,14 +157,14 @@ void cOverworld_Manager::Reset(void)
     pOverworld_Player->Set_Waypoint(pActive_Overworld->m_player_start_waypoint);
 
     // Reset all Waypoints
-    for (vector<cOverworld*>::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+    for (vector<Overworld*>::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         (*itr)->Reset_Waypoints();
     }
 }
 
-cOverworld* cOverworld_Manager::Get(const std::string& str)
+Overworld* OverworldManager::Get(const std::string& str)
 {
-    cOverworld* world = Get_from_Name(str);
+    Overworld* world = Get_from_Name(str);
 
     if (world) {
         return world;
@@ -173,10 +173,10 @@ cOverworld* cOverworld_Manager::Get(const std::string& str)
     return Get_from_Path(utf8_to_path(str));
 }
 
-cOverworld* cOverworld_Manager::Get_from_Path(const fs::path& path)
+Overworld* OverworldManager::Get_from_Path(const fs::path& path)
 {
-    for (vector<cOverworld*>::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
-        cOverworld* obj = (*itr);
+    for (vector<Overworld*>::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+        Overworld* obj = (*itr);
 
         if (obj->m_description->m_path == path || obj->m_description->m_path.filename() == path) {
             return obj;
@@ -186,10 +186,10 @@ cOverworld* cOverworld_Manager::Get_from_Path(const fs::path& path)
     return NULL;
 }
 
-cOverworld* cOverworld_Manager::Get_from_Name(const std::string& name)
+Overworld* OverworldManager::Get_from_Name(const std::string& name)
 {
-    for (vector<cOverworld*>::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
-        cOverworld* obj = (*itr);
+    for (vector<Overworld*>::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+        Overworld* obj = (*itr);
 
         if (obj->m_description->m_name.compare(name) == 0) {
             return obj;
@@ -199,7 +199,7 @@ cOverworld* cOverworld_Manager::Get_from_Name(const std::string& name)
     return NULL;
 }
 
-int cOverworld_Manager::Get_Array_Num(const std::string& path) const
+int OverworldManager::Get_Array_Num(const std::string& path) const
 {
     for (unsigned int i = 0; i < objects.size(); i++) {
         if (objects[i]->m_description->m_path.compare(path) == 0) {
@@ -212,7 +212,7 @@ int cOverworld_Manager::Get_Array_Num(const std::string& path) const
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cOverworld_Manager* pOverworld_Manager = NULL;
+OverworldManager* pOverworld_Manager = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

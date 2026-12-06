@@ -47,12 +47,12 @@ namespace TSC {
         // TODO: Pass the cMruby_Interpreter instance to the constructor!
         // There are cases where the event itself needs the interpreter,
         // see for example level_save_event!
-        class cEvent {
+        class Event {
         public:
-            void Fire(cMRuby_Interpreter* p_mruby, Scripting::cScriptable_Object* p_obj);
+            void Fire(MRubyInterpreter* p_mruby, Scripting::ScriptableObject* p_obj);
             virtual std::string Event_Name();
         protected:
-            virtual void Run_MRuby_Callback(cMRuby_Interpreter* p_mruby, mrb_value callback);
+            virtual void Run_MRuby_Callback(MRubyInterpreter* p_mruby, mrb_value callback);
         };
     };
 };

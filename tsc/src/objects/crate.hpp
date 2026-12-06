@@ -31,14 +31,14 @@ namespace TSC {
     /**
      * Box that can be moved around by Alex.
      */
-    class cCrate: public cMovingSprite {
+    class Crate: public MovingSprite {
     public:
         // contructor
-        cCrate(cSprite_Manager* p_sprite_manager);
-        cCrate(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager);
-        virtual ~cCrate();
+        Crate(SpriteManager* p_sprite_manager);
+        Crate(XmlAttributes& attributes, SpriteManager* p_sprite_manager);
+        virtual ~Crate();
 
-        virtual void Load_From_Savegame(cSave_Level_Object* p_save_object);
+        virtual void Load_From_Savegame(SaveLevelObject* p_save_object);
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
@@ -47,13 +47,13 @@ namespace TSC {
         }
 
         virtual void Update();
-        cCrate* Create_Copy() const override;
-        /*virtual void Draw(cSurface_Request* p_request = NULL);*/
+        Crate* Create_Copy() const override;
+        /*virtual void Draw(SurfaceRequest* p_request = NULL);*/
 
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);
 
     protected:
-        virtual void Handle_Collision_Player(cObjectCollision* p_collision);
+        virtual void Handle_Collision_Player(ObjectCollision* p_collision);
     public:
         virtual void Handle_out_of_Level(ObjectDirection dir);
 

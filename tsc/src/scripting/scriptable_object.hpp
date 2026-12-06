@@ -24,10 +24,10 @@ namespace TSC {
          * to all objects exposed to the mruby scripting
          * interface. That is, it holds the mruby event tables.
          */
-        class cScriptable_Object {
+        class ScriptableObject {
         public:
-            cScriptable_Object();
-            virtual ~cScriptable_Object();
+            ScriptableObject();
+            virtual ~ScriptableObject();
 
             void clear_event_handlers(const std::string& levelname = "");
             void register_event_handler(const std::string& evtname, mrb_value callback);

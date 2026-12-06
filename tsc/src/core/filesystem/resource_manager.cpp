@@ -34,13 +34,13 @@ namespace errc = boost::system::errc;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cResource_Manager *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** ResourceManager *** *** *** *** *** *** *** *** *** *** *** */
 
-cResource_Manager::cResource_Manager(void)
+ResourceManager::ResourceManager(void)
 {
     init_directories();
 
-    // Note cResource_Manager is instanciated only once globally, therefore
+    // Note ResourceManager is instanciated only once globally, therefore
     // printing this information here is fine.
     TSC_DEBUG_LOG("Game data directory: " << path_to_utf8(m_paths.game_data_dir) << "\n");
     TSC_DEBUG_LOG("User data directory: " << path_to_utf8(m_paths.user_data_dir) << "\n");
@@ -48,17 +48,17 @@ cResource_Manager::cResource_Manager(void)
     TSC_DEBUG_LOG("User config directory: " << path_to_utf8(m_paths.user_config_dir) << "\n");
 }
 
-cResource_Manager::~cResource_Manager(void)
+ResourceManager::~ResourceManager(void)
 {
 
 }
 
-fs::path cResource_Manager::Get_Game_Data_Directory()
+fs::path ResourceManager::Get_Game_Data_Directory()
 {
     return m_paths.game_data_dir;
 }
 
-void cResource_Manager::Init_User_Directory(void)
+void ResourceManager::Init_User_Directory(void)
 {
     // Create savegame directory
     if (!Dir_Exists(Get_User_Savegame_Directory())) {
@@ -94,224 +94,224 @@ void cResource_Manager::Init_User_Directory(void)
     }
 }
 
-fs::path cResource_Manager::Get_Game_Pixmaps_Directory()
+fs::path ResourceManager::Get_Game_Pixmaps_Directory()
 {
     return m_paths.game_data_dir / utf8_to_path(GAME_PIXMAPS_DIR);
 }
 
-fs::path cResource_Manager::Get_Game_Pixmap(std::string pixmap)
+fs::path ResourceManager::Get_Game_Pixmap(std::string pixmap)
 {
     return Get_Game_Pixmaps_Directory() / utf8_to_path(pixmap);
 }
 
-fs::path cResource_Manager::Get_User_Data_Directory()
+fs::path ResourceManager::Get_User_Data_Directory()
 {
     return m_paths.user_data_dir;
 }
 
-fs::path cResource_Manager::Get_User_Level_Directory()
+fs::path ResourceManager::Get_User_Level_Directory()
 {
     return m_paths.user_data_dir / utf8_to_path(USER_LEVEL_DIR);
 }
 
-fs::path cResource_Manager::Get_User_Level(std::string filename)
+fs::path ResourceManager::Get_User_Level(std::string filename)
 {
     return Get_User_Level_Directory() / utf8_to_path(filename);
 }
 
-fs::path cResource_Manager::Get_User_World(std::string filename)
+fs::path ResourceManager::Get_User_World(std::string filename)
 {
     return Get_User_World_Directory() / utf8_to_path(filename);
 }
 
-fs::path cResource_Manager::Get_User_Pixmap(std::string pixmap)
+fs::path ResourceManager::Get_User_Pixmap(std::string pixmap)
 {
     return Get_User_Pixmaps_Directory() / utf8_to_path("pixmaps") / utf8_to_path(pixmap);
 }
 
-fs::path cResource_Manager::Get_User_Savegame_Directory()
+fs::path ResourceManager::Get_User_Savegame_Directory()
 {
     return m_paths.user_data_dir / utf8_to_path(USER_SAVEGAME_DIR);
 }
 
-fs::path cResource_Manager::Get_User_Screenshot_Directory()
+fs::path ResourceManager::Get_User_Screenshot_Directory()
 {
     return m_paths.user_data_dir / utf8_to_path(USER_SCREENSHOT_DIR);
 }
 
-fs::path cResource_Manager::Get_User_Scripting_Directory()
+fs::path ResourceManager::Get_User_Scripting_Directory()
 {
     return m_paths.user_data_dir / utf8_to_path(USER_SCRIPTING_DIR);
 }
 
-fs::path cResource_Manager::Get_User_World_Directory()
+fs::path ResourceManager::Get_User_World_Directory()
 {
     return m_paths.user_data_dir / utf8_to_path(USER_WORLD_DIR);
 }
 
-fs::path cResource_Manager::Get_User_Campaign_Directory()
+fs::path ResourceManager::Get_User_Campaign_Directory()
 {
     return m_paths.user_data_dir / utf8_to_path(USER_CAMPAIGN_DIR);
 }
 
-fs::path cResource_Manager::Get_User_Imgcache_Directory()
+fs::path ResourceManager::Get_User_Imgcache_Directory()
 {
     return m_paths.user_cache_dir / utf8_to_path(USER_IMGCACHE_DIR);
 }
 
-fs::path cResource_Manager::Get_User_Pixmaps_Directory()
+fs::path ResourceManager::Get_User_Pixmaps_Directory()
 {
     std::string resolution = int_to_string(pPreferences->m_video_screen_w) + "x" + int_to_string(pPreferences->m_video_screen_h);
     return Get_User_Imgcache_Directory() / utf8_to_path(resolution);
 }
 
-fs::path cResource_Manager::Get_User_CEGUI_Logfile()
+fs::path ResourceManager::Get_User_CEGUI_Logfile()
 {
     return m_paths.user_cache_dir / utf8_to_path("cegui.log");
 }
 
-fs::path cResource_Manager::Get_User_GameConsole_Logfile()
+fs::path ResourceManager::Get_User_GameConsole_Logfile()
 {
     return m_paths.user_cache_dir / path_to_utf8("gameconsole.log");
 }
 
-fs::path cResource_Manager::Get_Game_Schema_Directory()
+fs::path ResourceManager::Get_Game_Schema_Directory()
 {
     return m_paths.game_data_dir / utf8_to_path(GAME_SCHEMA_DIR);
 }
 
-fs::path cResource_Manager::Get_Game_Schema(std::string schema)
+fs::path ResourceManager::Get_Game_Schema(std::string schema)
 {
     return Get_Game_Schema_Directory() / utf8_to_path(schema);
 }
 
-fs::path cResource_Manager::Get_Game_Level_Directory()
+fs::path ResourceManager::Get_Game_Level_Directory()
 {
     return m_paths.game_data_dir / utf8_to_path(GAME_LEVEL_DIR);
 }
 
-fs::path cResource_Manager::Get_Game_Level(std::string level)
+fs::path ResourceManager::Get_Game_Level(std::string level)
 {
     return Get_Game_Level_Directory() / utf8_to_path(level);
 }
 
-fs::path cResource_Manager::Get_Game_Translation_Directory()
+fs::path ResourceManager::Get_Game_Translation_Directory()
 {
     return m_paths.game_data_dir / utf8_to_path(GAME_TRANSLATION_DIR);
 }
 
-fs::path cResource_Manager::Get_Game_Translation(std::string transname)
+fs::path ResourceManager::Get_Game_Translation(std::string transname)
 {
     return Get_Game_Translation_Directory() / utf8_to_path(transname);
 }
 
-fs::path cResource_Manager::Get_Game_Sounds_Directory()
+fs::path ResourceManager::Get_Game_Sounds_Directory()
 {
     return m_paths.game_data_dir / utf8_to_path(GAME_SOUNDS_DIR);
 }
 
-fs::path cResource_Manager::Get_Game_Sound(std::string sound)
+fs::path ResourceManager::Get_Game_Sound(std::string sound)
 {
     return Get_Game_Sounds_Directory() / utf8_to_path(sound);
 }
 
-fs::path cResource_Manager::Get_Game_Campaign_Directory()
+fs::path ResourceManager::Get_Game_Campaign_Directory()
 {
     return m_paths.game_data_dir / utf8_to_path(GAME_CAMPAIGN_DIR);
 }
 
-fs::path cResource_Manager::Get_Game_Campaign(std::string campaign)
+fs::path ResourceManager::Get_Game_Campaign(std::string campaign)
 {
     return Get_Game_Campaign_Directory() / utf8_to_path(campaign);
 }
 
-fs::path cResource_Manager::Get_Game_Overworld_Directory()
+fs::path ResourceManager::Get_Game_Overworld_Directory()
 {
     return m_paths.game_data_dir / utf8_to_path(GAME_OVERWORLD_DIR);
 }
 
-fs::path cResource_Manager::Get_Game_Overworld(std::string overworld)
+fs::path ResourceManager::Get_Game_Overworld(std::string overworld)
 {
     return Get_Game_Overworld_Directory() / utf8_to_path(overworld);
 }
 
-fs::path cResource_Manager::Get_Gui_Scheme_Directory()
+fs::path ResourceManager::Get_Gui_Scheme_Directory()
 {
     return m_paths.game_data_dir / utf8_to_path(GUI_SCHEME_DIR);
 }
 
-fs::path cResource_Manager::Get_Gui_Imageset_Directory()
+fs::path ResourceManager::Get_Gui_Imageset_Directory()
 {
     return m_paths.game_data_dir / utf8_to_path(GUI_IMAGESET_DIR);
 }
 
-fs::path cResource_Manager::Get_Gui_Font_Directory()
+fs::path ResourceManager::Get_Gui_Font_Directory()
 {
     return m_paths.game_data_dir / utf8_to_path(GUI_FONT_DIR);
 }
 
-fs::path cResource_Manager::Get_Gui_LookNFeel_Directory()
+fs::path ResourceManager::Get_Gui_LookNFeel_Directory()
 {
     return m_paths.game_data_dir / utf8_to_path(GUI_LOOKNFEEL_DIR);
 }
 
-fs::path cResource_Manager::Get_Gui_Layout_Directory()
+fs::path ResourceManager::Get_Gui_Layout_Directory()
 {
     return m_paths.game_data_dir / utf8_to_path(GUI_LAYOUT_DIR);
 }
 
-fs::path cResource_Manager::Get_Gui_XmlSchema_Directory()
+fs::path ResourceManager::Get_Gui_XmlSchema_Directory()
 {
     return m_paths.game_data_dir / utf8_to_path(GUI_XMLSCHEMA_DIR);
 }
 
 
-fs::path cResource_Manager::Get_Game_Music_Directory()
+fs::path ResourceManager::Get_Game_Music_Directory()
 {
     return m_paths.game_data_dir / utf8_to_path(GAME_MUSIC_DIR);
 }
 
-fs::path cResource_Manager::Get_Game_Music(std::string music)
+fs::path ResourceManager::Get_Game_Music(std::string music)
 {
     return Get_Game_Music_Directory() / utf8_to_path(music);
 }
 
-fs::path cResource_Manager::Get_Game_Editor_Directory()
+fs::path ResourceManager::Get_Game_Editor_Directory()
 {
     return m_paths.game_data_dir / utf8_to_path(GAME_EDITOR_DIR);
 }
 
-fs::path cResource_Manager::Get_Game_Editor(std::string editor)
+fs::path ResourceManager::Get_Game_Editor(std::string editor)
 {
     return Get_Game_Editor_Directory() / utf8_to_path(editor);
 }
 
-fs::path cResource_Manager::Get_Game_Scripting_Directory()
+fs::path ResourceManager::Get_Game_Scripting_Directory()
 {
     return m_paths.game_data_dir / utf8_to_path(GAME_SCRIPTING_DIR);
 }
 
-fs::path cResource_Manager::Get_Game_Scripting(std::string script)
+fs::path ResourceManager::Get_Game_Scripting(std::string script)
 {
     return Get_Game_Scripting_Directory() / utf8_to_path(script);
 }
 
-fs::path cResource_Manager::Get_Game_Icon_Directory()
+fs::path ResourceManager::Get_Game_Icon_Directory()
 {
     return m_paths.game_data_dir / utf8_to_path(GAME_ICON_DIR);
 }
 
-fs::path cResource_Manager::Get_Game_Icon(std::string icon)
+fs::path ResourceManager::Get_Game_Icon(std::string icon)
 {
     return Get_Game_Icon_Directory() / utf8_to_path(icon);
 }
 
-fs::path cResource_Manager::Get_Preferences_File()
+fs::path ResourceManager::Get_Preferences_File()
 {
     return m_paths.user_config_dir / path_to_utf8("config.xml");
 }
 
-void cResource_Manager::init_directories()
+void ResourceManager::init_directories()
 {
     ////////// The (usually unwritable) game data directory //////////
 #ifdef _WIN32
@@ -388,7 +388,7 @@ void cResource_Manager::init_directories()
 }
 
 #ifdef __unix__
-fs::path cResource_Manager::xdg_get_directory(const std::string& envvarname, const fs::path defaultpath)
+fs::path ResourceManager::xdg_get_directory(const std::string& envvarname, const fs::path defaultpath)
 {
     char* envval = NULL;
     envval = getenv(envvarname.c_str());
@@ -409,7 +409,7 @@ fs::path cResource_Manager::xdg_get_directory(const std::string& envvarname, con
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cResource_Manager* pResource_Manager = NULL;
+ResourceManager* pResource_Manager = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

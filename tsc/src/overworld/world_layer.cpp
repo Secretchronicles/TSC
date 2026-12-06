@@ -28,16 +28,16 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** *** cLayer_Line_Point *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** *** LayerLinePoint *** *** *** *** *** *** *** *** *** */
 
-cLayer_Line_Point::cLayer_Line_Point(cSprite_Manager* sprite_manager, cOverworld* overworld, SpriteType new_type)
-    : cSprite(sprite_manager)
+LayerLinePoint::LayerLinePoint(SpriteManager* sprite_manager, Overworld* overworld, SpriteType new_type)
+    : Sprite(sprite_manager)
 {
     m_sprite_array = ARRAY_PASSIVE;
     m_type = new_type;
     m_massive_type = MASS_PASSIVE;
     // Show line connection points slightly above waypoints.
-    m_pos_z = cSprite::m_pos_z_massive_start + 0.007f;
+    m_pos_z = Sprite::m_pos_z_massive_start + 0.007f;
 
     m_overworld = overworld;
     m_linked_point = NULL;
@@ -64,7 +64,7 @@ cLayer_Line_Point::cLayer_Line_Point(cSprite_Manager* sprite_manager, cOverworld
     m_camera_range = 0;
 }
 
-cLayer_Line_Point::~cLayer_Line_Point(void)
+LayerLinePoint::~LayerLinePoint(void)
 {
     Destroy();
 
@@ -74,14 +74,14 @@ cLayer_Line_Point::~cLayer_Line_Point(void)
     }
 }
 
-xmlpp::Element* cLayer_Line_Point::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* LayerLinePoint::Save_To_XML_Node(xmlpp::Element* p_element)
 {
     // Do NOT call parent class’ method as we are no real sprite.
     // The layer writes the complete line, including both endpoints.
     return NULL;
 }
 
-void cLayer_Line_Point::Draw(cSurface_Request* request /* = NULL */)
+void LayerLinePoint::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (m_auto_destroy || !editor_world_enabled || !pOverworld_Manager->m_draw_layer) {
         return;
@@ -91,17 +91,17 @@ void cLayer_Line_Point::Draw(cSurface_Request* request /* = NULL */)
     pVideo->Draw_Rect(m_col_rect.m_x - pActive_Camera->m_x, m_col_rect.m_y - pActive_Camera->m_y, m_col_rect.m_w, m_col_rect.m_h, m_pos_z, &m_color);
 }
 
-void cLayer_Line_Point::Destroy(void)
+void LayerLinePoint::Destroy(void)
 {
     if (m_auto_destroy) {
         return;
     }
 
     if (m_type == TYPE_OW_LINE_START) {
-        m_overworld->m_layer->Delete(static_cast<cLayer_Line_Point_Start*>(this), false);
+        m_overworld->m_layer->Delete(static_cast<LayerLinePointStart*>(this), false);
     }
 
-    cSprite::Destroy();
+    Sprite::Destroy();
 
     // destroy linked point
     if (m_linked_point && !m_linked_point->m_auto_destroy) {
@@ -109,29 +109,29 @@ void cLayer_Line_Point::Destroy(void)
     }
 }
 
-float cLayer_Line_Point::Get_Line_Pos_X(void) const
+float LayerLinePoint::Get_Line_Pos_X(void) const
 {
     return m_pos_x + (m_col_rect.m_w * 0.5f);
 }
 
-float cLayer_Line_Point::Get_Line_Pos_Y(void) const
+float LayerLinePoint::Get_Line_Pos_Y(void) const
 {
     return m_pos_y + (m_col_rect.m_h * 0.5f);
 }
 
 
-/* *** *** *** *** *** *** *** *** cLayer_Line_Point_Start *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** *** LayerLinePointStart *** *** *** *** *** *** *** *** *** */
 
-cLayer_Line_Point_Start::cLayer_Line_Point_Start(cSprite_Manager* sprite_manager, cOverworld* overworld)
-    : cLayer_Line_Point(sprite_manager, overworld, TYPE_OW_LINE_START)
+LayerLinePointStart::LayerLinePointStart(SpriteManager* sprite_manager, Overworld* overworld)
+    : LayerLinePoint(sprite_manager, overworld, TYPE_OW_LINE_START)
 {
-    cLayer_Line_Point_Start::Init();
+    LayerLinePointStart::Init();
 }
 
-cLayer_Line_Point_Start::cLayer_Line_Point_Start(XmlAttributes& attributes, cSprite_Manager* sprite_manager, cOverworld* overworld)
-    : cLayer_Line_Point(sprite_manager, overworld, TYPE_OW_LINE_START)
+LayerLinePointStart::LayerLinePointStart(XmlAttributes& attributes, SpriteManager* sprite_manager, Overworld* overworld)
+    : LayerLinePoint(sprite_manager, overworld, TYPE_OW_LINE_START)
 {
-    cLayer_Line_Point_Start::Init();
+    LayerLinePointStart::Init();
 
     // Start
     Set_Pos(static_cast<float>(attributes.fetch<int>("X1", 0)) - 2, static_cast<float>(attributes.fetch<int>("Y1", 0)) -2, true);
@@ -143,7 +143,7 @@ cLayer_Line_Point_Start::cLayer_Line_Point_Start(XmlAttributes& attributes, cSpr
     m_origin = attributes.fetch<int>("origin", 0);
 }
 
-cLayer_Line_Point_Start::~cLayer_Line_Point_Start(void)
+LayerLinePointStart::~LayerLinePointStart(void)
 {
     Destroy();
 
@@ -153,21 +153,21 @@ cLayer_Line_Point_Start::~cLayer_Line_Point_Start(void)
     }
 }
 
-void cLayer_Line_Point_Start::Init(void)
+void LayerLinePointStart::Init(void)
 {
     m_anim_type = 0;
     m_origin = 0;
 
     // create end point
-    m_linked_point = new cLayer_Line_Point(m_sprite_manager, m_overworld, TYPE_OW_LINE_END);
+    m_linked_point = new LayerLinePoint(m_sprite_manager, m_overworld, TYPE_OW_LINE_END);
     m_linked_point->m_linked_point = this;
 }
 
-cLayer_Line_Point_Start* cLayer_Line_Point_Start::Create_Copy() const
+LayerLinePointStart* LayerLinePointStart::Create_Copy() const
 {
     // create layer line
     // hack : assume it's copied with the editor
-    cLayer_Line_Point_Start* layer_line = new cLayer_Line_Point_Start(m_sprite_manager, pWorld_Editor->mp_overworld);
+    LayerLinePointStart* layer_line = new LayerLinePointStart(m_sprite_manager, pWorld_Editor->mp_overworld);
     // start position
     layer_line->Set_Pos(m_pos_x, m_pos_y, true);
     // end position
@@ -177,16 +177,16 @@ cLayer_Line_Point_Start* cLayer_Line_Point_Start::Create_Copy() const
     return layer_line;
 }
 
-void cLayer_Line_Point_Start::Set_Sprite_Manager(cSprite_Manager* sprite_manager)
+void LayerLinePointStart::Set_Sprite_Manager(SpriteManager* sprite_manager)
 {
-    cSprite::Set_Sprite_Manager(sprite_manager);
+    Sprite::Set_Sprite_Manager(sprite_manager);
 
     if (m_linked_point) {
         m_linked_point->Set_Sprite_Manager(sprite_manager);
     }
 }
 
-void cLayer_Line_Point_Start::Draw(cSurface_Request* request /* = NULL */)
+void LayerLinePointStart::Draw(SurfaceRequest* request /* = NULL */)
 {
     // not a valid draw
     if (m_auto_destroy || m_linked_point->m_auto_destroy || !editor_world_enabled || !pOverworld_Manager->m_draw_layer) {
@@ -194,7 +194,7 @@ void cLayer_Line_Point_Start::Draw(cSurface_Request* request /* = NULL */)
     }
 
     // create request
-    cLine_Request* line_request = new cLine_Request();
+    LineRequest* line_request = new LineRequest();
 
     // drawing color
     Color color = darkgreen;
@@ -211,22 +211,22 @@ void cLayer_Line_Point_Start::Draw(cSurface_Request* request /* = NULL */)
     pRenderer->Add(line_request);
 
     // draw point rect
-    cLayer_Line_Point::Draw(request);
+    LayerLinePoint::Draw(request);
 }
 
-GL_line cLayer_Line_Point_Start::Get_Line(void) const
+GLLine LayerLinePointStart::Get_Line(void) const
 {
-    return GL_line(m_pos_x + (m_col_rect.m_w * 0.5f), m_pos_y + (m_col_rect.m_h * 0.5f), m_linked_point->m_pos_x + (m_linked_point->m_col_rect.m_w * 0.5f), m_linked_point->m_pos_y + (m_linked_point->m_col_rect.m_h * 0.5f));
+    return GLLine(m_pos_x + (m_col_rect.m_w * 0.5f), m_pos_y + (m_col_rect.m_h * 0.5f), m_linked_point->m_pos_x + (m_linked_point->m_col_rect.m_w * 0.5f), m_linked_point->m_pos_y + (m_linked_point->m_col_rect.m_h * 0.5f));
 }
 
-cWaypoint* cLayer_Line_Point_Start::Get_End_Waypoint(void) const
+Waypoint* LayerLinePointStart::Get_End_Waypoint(void) const
 {
     // get waypoint number
     int wp_num = m_overworld->Get_Waypoint_Collision(m_linked_point->m_col_rect);
 
     // no waypoint collision
     if (wp_num < 0) {
-        cLayer_Line_Point_Start* line_col = m_overworld->m_layer->Get_Line_Collision_Start(m_linked_point->m_col_rect);
+        LayerLinePointStart* line_col = m_overworld->m_layer->Get_Line_Collision_Start(m_linked_point->m_col_rect);
 
         // line collision
         if (line_col) {
@@ -239,14 +239,14 @@ cWaypoint* cLayer_Line_Point_Start::Get_End_Waypoint(void) const
     return m_overworld->Get_Waypoint(wp_num);
 }
 
-cWaypoint* cLayer_Line_Point_Start::Get_Start_Waypoint(void) const
+Waypoint* LayerLinePointStart::Get_Start_Waypoint(void) const
 {
     // get waypoint number
     int wp_num = m_overworld->Get_Waypoint_Collision(m_col_rect);
 
     // no waypoint collision
     if (wp_num < 0) {
-        cLayer_Line_Point_Start* line_col = m_overworld->m_layer->Get_Line_Collision_Start(m_col_rect);
+        LayerLinePointStart* line_col = m_overworld->m_layer->Get_Line_Collision_Start(m_col_rect);
 
         // line collision
         if (line_col) {
@@ -259,7 +259,7 @@ cWaypoint* cLayer_Line_Point_Start::Get_Start_Waypoint(void) const
     return m_overworld->Get_Waypoint(wp_num);
 }
 
-cWaypoint* cLayer_Line_Point_Start::Get_Waypoint_for_UID(int uid) const
+Waypoint* LayerLinePointStart::Get_Waypoint_for_UID(int uid) const
 {
     if (m_uid == uid)
         return Get_Start_Waypoint();
@@ -267,7 +267,7 @@ cWaypoint* cLayer_Line_Point_Start::Get_Waypoint_for_UID(int uid) const
         return Get_End_Waypoint();
 }
 
-cWaypoint* cLayer_Line_Point_Start::Get_Opposite_Waypoint_for_UID(int uid) const
+Waypoint* LayerLinePointStart::Get_Opposite_Waypoint_for_UID(int uid) const
 {
     if (m_uid == uid)
         return Get_End_Waypoint();
@@ -276,7 +276,7 @@ cWaypoint* cLayer_Line_Point_Start::Get_Opposite_Waypoint_for_UID(int uid) const
 }
 
 
-void cLayer_Line_Point_Start::Editor_Activate(void)
+void LayerLinePointStart::Editor_Activate(void)
 {
     // get window manager
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
@@ -287,13 +287,13 @@ void cLayer_Line_Point_Start::Editor_Activate(void)
 
     // editbox->setValidationString("^[+]?\\d*$");
     editbox->setText(int_to_string(m_origin));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cLayer_Line_Point_Start::Editor_Origin_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&LayerLinePointStart::Editor_Origin_Text_Changed, this));
 
     // init
     Editor_Init();
 }
 
-bool cLayer_Line_Point_Start::Editor_Origin_Text_Changed(const CEGUI::EventArgs& event)
+bool LayerLinePointStart::Editor_Origin_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -305,7 +305,7 @@ bool cLayer_Line_Point_Start::Editor_Origin_Text_Changed(const CEGUI::EventArgs&
 
 /* *** *** *** *** *** *** *** *** Line Collision *** *** *** *** *** *** *** *** *** */
 
-cLine_collision::cLine_collision(void)
+Linecollision::Linecollision(void)
 {
     m_line = NULL;
     m_line_number = -2;
@@ -314,21 +314,21 @@ cLine_collision::cLine_collision(void)
 
 /* *** *** *** *** *** *** *** *** Layer *** *** *** *** *** *** *** *** *** */
 
-cLayer::cLayer(cOverworld* origin)
+Layer::Layer(Overworld* origin)
 {
     m_overworld = origin;
 }
 
-cLayer::~cLayer(void)
+Layer::~Layer(void)
 {
     Delete_All();
 }
 
-void cLayer::Add(cLayer_Line_Point_Start* line_point)
+void Layer::Add(LayerLinePointStart* line_point)
 {
     for (LayerLineList::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         // get pointer
-        cLayer_Line_Point_Start* layer_line = (*itr);
+        LayerLinePointStart* layer_line = (*itr);
 
         // if already in layer
         if (layer_line == line_point) {
@@ -336,7 +336,7 @@ void cLayer::Add(cLayer_Line_Point_Start* line_point)
         }
     }
 
-    cObject_Manager<cLayer_Line_Point_Start>::Add(line_point);
+    ObjectManager<LayerLinePointStart>::Add(line_point);
 
     // check if in sprite manager
     if (m_overworld->m_sprite_manager->Get_Array_Num(line_point) == -1) {
@@ -350,10 +350,10 @@ void cLayer::Add(cLayer_Line_Point_Start* line_point)
     }
 }
 
-cLayer_Line_Point_Start* cLayer::Get_Line_Start_By_UID(int uid)
+LayerLinePointStart* Layer::Get_Line_Start_By_UID(int uid)
 {
     for(LayerLineList::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
-        cLayer_Line_Point_Start* layer_line = (*itr);
+        LayerLinePointStart* layer_line = (*itr);
 
         if (layer_line->m_uid == uid || layer_line->m_linked_point->m_uid == uid) {
             return layer_line;
@@ -363,7 +363,7 @@ cLayer_Line_Point_Start* cLayer::Get_Line_Start_By_UID(int uid)
     return NULL;
 }
 
-void cLayer::Save_To_XML_Node(xmlpp::Element* world)
+void Layer::Save_To_XML_Node(xmlpp::Element* world)
 {
 #ifdef USE_LIBXMLPP3
     auto* p_root = world->add_child_element("layer");
@@ -374,7 +374,7 @@ void cLayer::Save_To_XML_Node(xmlpp::Element* world)
     // lines
     LayerLineList::const_iterator iter;
     for (iter=objects.begin(); iter != objects.end(); iter++) {
-        cLayer_Line_Point_Start* p_line = *iter;
+        LayerLinePointStart* p_line = *iter;
 #ifdef USE_LIBXMLPP3
         xmlpp::Element* p_node = p_root->add_child_element("line");
 #else
@@ -394,17 +394,17 @@ void cLayer::Save_To_XML_Node(xmlpp::Element* world)
     }
 }
 
-void cLayer::Delete_All(void)
+void Layer::Delete_All(void)
 {
     // only clear array
     objects.clear();
 }
 
-cLayer_Line_Point_Start* cLayer::Get_Line_Collision_Start(const GL_rect& line_rect)
+LayerLinePointStart* Layer::Get_Line_Collision_Start(const GLRect& line_rect)
 {
     for (LayerLineList::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         // get pointer
-        cLayer_Line_Point_Start* layer_line = (*itr);
+        LayerLinePointStart* layer_line = (*itr);
 
         // check line 1
         if (line_rect.Intersects(layer_line->m_col_rect)) {
@@ -415,7 +415,7 @@ cLayer_Line_Point_Start* cLayer::Get_Line_Collision_Start(const GL_rect& line_re
     return NULL;
 }
 
-cLine_collision cLayer::Get_Line_Collision_Direction(float x, float y, ObjectDirection dir, float dir_size /* = 10 */, unsigned int check_size /* = 10 */) const
+Linecollision Layer::Get_Line_Collision_Direction(float x, float y, ObjectDirection dir, float dir_size /* = 10 */, unsigned int check_size /* = 10 */) const
 {
     if (dir == DIR_UP) {
         y -= dir_size;
@@ -438,21 +438,21 @@ cLine_collision cLayer::Get_Line_Collision_Direction(float x, float y, ObjectDir
     }
 
     // invalid direction
-    return cLine_collision();
+    return Linecollision();
 }
 
-cLine_collision cLayer::Get_Nearest(float x, float y, ObjectDirection dir /* = DIR_HORIZONTAL */, unsigned int check_size /* = 15 */, int only_origin_id /* = -1 */) const
+Linecollision Layer::Get_Nearest(float x, float y, ObjectDirection dir /* = DIR_HORIZONTAL */, unsigned int check_size /* = 15 */, int only_origin_id /* = -1 */) const
 {
     for (LayerLineList::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         // get pointer
-        cLayer_Line_Point_Start* layer_line = (*itr);
+        LayerLinePointStart* layer_line = (*itr);
 
         // line is not from waypoint
         if (only_origin_id >= 0 && only_origin_id != layer_line->m_origin) {
             continue;
         }
 
-        cLine_collision col = Get_Nearest_Line(layer_line, x, y, dir, check_size);
+        Linecollision col = Get_Nearest_Line(layer_line, x, y, dir, check_size);
 
         // found
         if (col.m_line) {
@@ -461,15 +461,15 @@ cLine_collision cLayer::Get_Nearest(float x, float y, ObjectDirection dir /* = D
     }
 
     // none found
-    return cLine_collision();
+    return Linecollision();
 }
 
-cLine_collision cLayer::Get_Nearest_Line(cLayer_Line_Point_Start* map_layer_line, float x, float y, ObjectDirection dir /* = DIR_HORIZONTAL */, unsigned int check_size /* = 15  */) const
+Linecollision Layer::Get_Nearest_Line(LayerLinePointStart* map_layer_line, float x, float y, ObjectDirection dir /* = DIR_HORIZONTAL */, unsigned int check_size /* = 15  */) const
 {
-    GL_line line_1, line_2;
+    GLLine line_1, line_2;
 
     // create map line
-    GL_line map_line = map_layer_line->Get_Line();
+    GLLine map_line = map_layer_line->Get_Line();
 
     // check into both directions from inside
     for (float csize = 0; csize < check_size; csize++) {
@@ -492,7 +492,7 @@ cLine_collision cLayer::Get_Nearest_Line(cLayer_Line_Point_Start* map_layer_line
         // debug drawing
         if (pOverworld_Manager->m_debug_mode && pOverworld_Manager->m_draw_layer) {
             // create request
-            cLine_Request* line_request = new cLine_Request();
+            LineRequest* line_request = new LineRequest();
             pVideo->Draw_Line(line_1.m_x1 - pActive_Camera->m_x, line_1.m_y1 - pActive_Camera->m_y, line_1.m_x2 - pActive_Camera->m_x, line_1.m_y2 - pActive_Camera->m_y, map_layer_line->m_pos_z + 0.001f, &white, line_request);
             line_request->m_line_width = 2;
             line_request->m_render_count = 50;
@@ -500,7 +500,7 @@ cLine_collision cLayer::Get_Nearest_Line(cLayer_Line_Point_Start* map_layer_line
             pRenderer->Add(line_request);
 
             // create request
-            line_request = new cLine_Request();
+            line_request = new LineRequest();
             pVideo->Draw_Line(line_2.m_x1 - pActive_Camera->m_x, line_2.m_y1 - pActive_Camera->m_y, line_2.m_x2 - pActive_Camera->m_x, line_2.m_y2 - pActive_Camera->m_y, map_layer_line->m_pos_z + 0.001f, &black, line_request);
             line_request->m_line_width = 2;
             line_request->m_render_count = 50;
@@ -510,7 +510,7 @@ cLine_collision cLayer::Get_Nearest_Line(cLayer_Line_Point_Start* map_layer_line
 
         // check direction line 1
         if (line_1.Intersects(&map_line)) {
-            cLine_collision col = cLine_collision();
+            Linecollision col = Linecollision();
 
             col.m_line = map_layer_line;
             col.m_line_number = Get_Array_Num(map_layer_line);
@@ -522,7 +522,7 @@ cLine_collision cLayer::Get_Nearest_Line(cLayer_Line_Point_Start* map_layer_line
 
         // check direction line 2
         if (line_2.Intersects(&map_line)) {
-            cLine_collision col = cLine_collision();
+            Linecollision col = Linecollision();
 
             col.m_line = map_layer_line;
             col.m_line_number = Get_Array_Num(map_layer_line);
@@ -534,7 +534,7 @@ cLine_collision cLayer::Get_Nearest_Line(cLayer_Line_Point_Start* map_layer_line
     }
 
     // not found
-    return cLine_collision();
+    return Linecollision();
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

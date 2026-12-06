@@ -23,17 +23,17 @@
 
 namespace TSC {
 
-    class cCampaign;
+    class Campaign;
 
-    /* *** *** *** *** *** *** *** cMenu_Base *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** MenuBase *** *** *** *** *** *** *** *** *** *** */
 
     /**
      * This is the base class for all menus.
      */
-    class cMenu_Base {
+    class MenuBase {
     public:
-        cMenu_Base(void);
-        virtual ~cMenu_Base(void);
+        MenuBase(void);
+        virtual ~MenuBase(void);
 
         virtual void Init(void);
         virtual void Init_GUI(void);
@@ -71,7 +71,7 @@ namespace TSC {
         GameMode m_exit_to_gamemode;
 
         // current menu sprites
-        typedef vector<cHudSprite*> HudSpriteList;
+        typedef vector<HudSprite*> HudSpriteList;
         HudSpriteList m_draw_list;
 
     protected:
@@ -79,12 +79,12 @@ namespace TSC {
         bool m_action;
     };
 
-    /* *** *** *** *** *** *** *** cMenu_Main *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** MenuMain *** *** *** *** *** *** *** *** *** *** */
 
     /**
      * This is the title screen menu.
      */
-    class cMenu_Main : public cMenu_Base {
+    class MenuMain : public MenuBase {
     public:
         void Init() override;
         void Init_GUI() override;
@@ -102,15 +102,15 @@ namespace TSC {
         std::vector<Entry> m_entries;
     };
 
-    /* *** *** *** *** *** *** *** cMenu_Start *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** MenuStart *** *** *** *** *** *** *** *** *** *** */
 
     /**
      * This is the level/campaign/world load menu.
      */
-    class cMenu_Start : public cMenu_Base {
+    class MenuStart : public MenuBase {
     public:
-        cMenu_Start(void);
-        virtual ~cMenu_Start(void);
+        MenuStart(void);
+        virtual ~MenuStart(void);
 
         virtual void Init(void);
         virtual void Init_GUI(void);
@@ -181,24 +181,24 @@ namespace TSC {
         bool Button_Back_Clicked(const CEGUI::EventArgs& event);
 
     private:
-        bool Open_Campaign_Editor(cCampaign* campaign);
+        bool Open_Campaign_Editor(Campaign* campaign);
         void Set_Campaign_Targets(unsigned int type, const std::string& selected = "");
         bool Save_Campaign_Editor();
         void Close_Campaign_Editor();
 
         CEGUI::Window* m_campaign_editor = nullptr;
-        cCampaign* m_edited_campaign = nullptr;
+        Campaign* m_edited_campaign = nullptr;
     };
 
-    /* *** *** *** *** *** *** *** cMenu_Options *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** MenuOptions *** *** *** *** *** *** *** *** *** *** */
 
     /**
      * This is the options screen.
      */
-    class cMenu_Options : public cMenu_Base {
+    class MenuOptions : public MenuBase {
     public:
-        cMenu_Options(void);
-        virtual ~cMenu_Options(void);
+        MenuOptions(void);
+        virtual ~MenuOptions(void);
 
         virtual void Init(void);
         virtual void Init_GUI(void);
@@ -317,9 +317,9 @@ namespace TSC {
         CEGUI::Slider* m_audio_slider_sound;
 
         // Shortcut item
-        class cShortcut_item {
+        class Shortcutitem {
         public:
-            cShortcut_item(const CEGUI::String& name, void* key, const void* key_default)
+            Shortcutitem(const CEGUI::String& name, void* key, const void* key_default)
             {
                 m_name = name;
                 m_key = key;
@@ -332,19 +332,19 @@ namespace TSC {
         };
     };
 
-    /* *** *** *** *** *** *** *** cMenu_Savegames *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** MenuSavegames *** *** *** *** *** *** *** *** *** *** */
 
     /**
      * This is the class for both the load and save menus.
      * Which of the two ones it is depends on the `type`
      * argument passed to the contructor.
      */
-    class cMenu_Savegames : public cMenu_Base {
+    class MenuSavegames : public MenuBase {
     private:
         static const unsigned int NUM_SAVEGAME_SLOTS = 9;
     public:
-        cMenu_Savegames(bool type);
-        virtual ~cMenu_Savegames(void);
+        MenuSavegames(bool type);
+        virtual ~MenuSavegames(void);
 
         virtual void Init(void);
         virtual void Init_GUI(void);
@@ -367,15 +367,15 @@ namespace TSC {
         bool TabControl_Keydown(const CEGUI::EventArgs& event);
     };
 
-    /* *** *** *** *** *** *** *** cMenu_Credits *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** MenuCredits *** *** *** *** *** *** *** *** *** *** */
 
     /**
      * This is the credits screen.
      */
-    class cMenu_Credits : public cMenu_Base {
+    class MenuCredits : public MenuBase {
     public:
-        cMenu_Credits(cHudSprite* p_tsc_logo);
-        virtual ~cMenu_Credits(void);
+        MenuCredits(HudSprite* p_tsc_logo);
+        virtual ~MenuCredits(void);
 
         virtual void Init(void);
         virtual void Init_GUI(void);
@@ -393,7 +393,7 @@ namespace TSC {
         */
         void Menu_Fade(bool fade_in = true);
     private:
-        cHudSprite* mp_tsc_logo;
+        HudSprite* mp_tsc_logo;
         std::vector<CEGUI::Window*> m_credit_lines;
     };
 

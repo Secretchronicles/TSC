@@ -35,19 +35,19 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cStaticEnemy *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** StaticEnemy *** *** *** *** *** *** *** *** *** *** *** */
 
-cStaticEnemy::cStaticEnemy(cSprite_Manager* sprite_manager)
-    : cEnemy(sprite_manager), m_path_state(sprite_manager)
+StaticEnemy::StaticEnemy(SpriteManager* sprite_manager)
+    : Enemy(sprite_manager), m_path_state(sprite_manager)
 {
-    cStaticEnemy::Init();
+    StaticEnemy::Init();
 }
 
 
-cStaticEnemy::cStaticEnemy(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cEnemy(sprite_manager), m_path_state(sprite_manager)
+StaticEnemy::StaticEnemy(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : Enemy(sprite_manager), m_path_state(sprite_manager)
 {
-    cStaticEnemy::Init();
+    StaticEnemy::Init();
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
@@ -74,12 +74,12 @@ cStaticEnemy::cStaticEnemy(XmlAttributes& attributes, cSprite_Manager* sprite_ma
     m_ice_resistance = attributes.fetch<float>("ice_resistance", m_ice_resistance);
 }
 
-cStaticEnemy::~cStaticEnemy(void)
+StaticEnemy::~StaticEnemy(void)
 {
     //
 }
 
-void cStaticEnemy::Init(void)
+void StaticEnemy::Init(void)
 {
     m_type = TYPE_STATIC_ENEMY;
     m_name = "Static Enemy";
@@ -96,15 +96,15 @@ void cStaticEnemy::Init(void)
     Set_Image_Set("main", true);
 }
 
-void cStaticEnemy::Init_Links(void)
+void StaticEnemy::Init_Links(void)
 {
     // link to parent path
     m_path_state.Set_Path_Identifier(m_path_state.m_path_identifier);
 }
 
-cStaticEnemy* cStaticEnemy::Create_Copy() const
+StaticEnemy* StaticEnemy::Create_Copy() const
 {
-    cStaticEnemy* static_enemy = new cStaticEnemy(m_sprite_manager);
+    StaticEnemy* static_enemy = new StaticEnemy(m_sprite_manager);
     static_enemy->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     static_enemy->Clear_Images();
     static_enemy->m_image_filename = m_image_filename;
@@ -118,14 +118,14 @@ cStaticEnemy* cStaticEnemy::Create_Copy() const
     return static_enemy;
 }
 
-std::string cStaticEnemy::Get_XML_Type_Name()
+std::string StaticEnemy::Get_XML_Type_Name()
 {
     return "static";
 }
 
-xmlpp::Element* cStaticEnemy::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* StaticEnemy::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cEnemy::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = Enemy::Save_To_XML_Node(p_element);
 
     Replace_Property(p_node, "image", m_image_filename);
     Add_Property(p_node, "rotation_speed", m_rotation_speed);
@@ -138,44 +138,44 @@ xmlpp::Element* cStaticEnemy::Save_To_XML_Node(xmlpp::Element* p_element)
 }
 
 
-void cStaticEnemy::Set_Sprite_Manager(cSprite_Manager* sprite_manager)
+void StaticEnemy::Set_Sprite_Manager(SpriteManager* sprite_manager)
 {
-    cSprite::Set_Sprite_Manager(sprite_manager);
+    Sprite::Set_Sprite_Manager(sprite_manager);
     m_path_state.Set_Sprite_Manager(sprite_manager);
 }
 
-void cStaticEnemy::Load_From_Savegame(cSave_Level_Object* save_object)
+void StaticEnemy::Load_From_Savegame(SaveLevelObject* save_object)
 {
-    cEnemy::Load_From_Savegame(save_object);
+    Enemy::Load_From_Savegame(save_object);
     m_path_state.Load_From_Savegame(save_object);
 }
 
-bool cStaticEnemy::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
+bool StaticEnemy::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 {
-    cEnemy::Save_To_Savegame_XML_Node(p_element);
+    Enemy::Save_To_Savegame_XML_Node(p_element);
 
     m_path_state.Save_To_Savegame_XML_Node(p_element);
 
     return true;
 }
 
-void cStaticEnemy::Set_Rotation_Speed(float speed)
+void StaticEnemy::Set_Rotation_Speed(float speed)
 {
     m_rotation_speed = speed;
 }
 
-void cStaticEnemy::Set_Path_Identifier(const std::string& path)
+void StaticEnemy::Set_Path_Identifier(const std::string& path)
 {
     m_path_state.Set_Path_Identifier(path);
     Set_Velocity(0.0f, 0.0f);
 }
 
-void cStaticEnemy::Set_Speed(float speed)
+void StaticEnemy::Set_Speed(float speed)
 {
     m_speed = speed;
 }
 
-void cStaticEnemy::DownGrade(bool force /* = false */)
+void StaticEnemy::DownGrade(bool force /* = false */)
 {
     Set_Dead(true);
     m_massive_type = MASS_PASSIVE;
@@ -188,9 +188,9 @@ void cStaticEnemy::DownGrade(bool force /* = false */)
     Set_Rotation_Z(180.0f);
 }
 
-void cStaticEnemy::Update(void)
+void StaticEnemy::Update(void)
 {
-    cEnemy::Update();
+    Enemy::Update();
     if (!m_freeze_counter) {
         Update_Animation();
     }
@@ -223,7 +223,7 @@ void cStaticEnemy::Update(void)
 
 }
 
-void cStaticEnemy::Draw(cSurface_Request* request /* = NULL */)
+void StaticEnemy::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
@@ -235,10 +235,10 @@ void cStaticEnemy::Draw(cSurface_Request* request /* = NULL */)
     }
 
     // enemy
-    cEnemy::Draw(request);
+    Enemy::Draw(request);
 }
 
-Col_Valid_Type cStaticEnemy::Validate_Collision(cSprite* obj)
+Col_Valid_Type StaticEnemy::Validate_Collision(Sprite* obj)
 {
     if (obj->m_massive_type == MASS_MASSIVE) {
         switch (obj->m_type) {
@@ -275,7 +275,7 @@ Col_Valid_Type cStaticEnemy::Validate_Collision(cSprite* obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-void cStaticEnemy::Handle_Collision_Player(cObjectCollision* collision)
+void StaticEnemy::Handle_Collision_Player(ObjectCollision* collision)
 {
     if (pLevel_Player->m_invincible)
         DownGrade(true);
@@ -283,14 +283,14 @@ void cStaticEnemy::Handle_Collision_Player(cObjectCollision* collision)
         pLevel_Player->DownGrade_Player();
 }
 
-void cStaticEnemy::Handle_Collision_Enemy(cObjectCollision* collision)
+void StaticEnemy::Handle_Collision_Enemy(ObjectCollision* collision)
 {
     // invalid
     if (collision->m_number < 0) {
         return;
     }
 
-    cEnemy* enemy = static_cast<cEnemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
+    Enemy* enemy = static_cast<Enemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
 
     // already dead
     if (enemy->m_dead) {
@@ -303,7 +303,7 @@ void cStaticEnemy::Handle_Collision_Enemy(cObjectCollision* collision)
     enemy->DownGrade(true);
 }
 
-void cStaticEnemy::Editor_Activate(void)
+void StaticEnemy::Editor_Activate(void)
 {
     // get window manager
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
@@ -313,7 +313,7 @@ void cStaticEnemy::Editor_Activate(void)
     pLevel_Editor->Add_Config_Widget(UTF8_("Image"), UTF8_("Image filename"), editbox);
 
     editbox->setText(m_image_filename.c_str());
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cStaticEnemy::Editor_Image_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&StaticEnemy::Editor_Image_Text_Changed, this));
 
     // rotation speed
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_static_enemy_rotation_speed"));
@@ -321,14 +321,14 @@ void cStaticEnemy::Editor_Activate(void)
 
     // editbox->setValidationString("[-+]?[0-9]*\\.?[0-9]*");
     editbox->setText(float_to_string(m_rotation_speed, 6, false));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cStaticEnemy::Editor_Rotation_Speed_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&StaticEnemy::Editor_Rotation_Speed_Text_Changed, this));
 
     // path
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_static_enemy_path_identifier"));
     pLevel_Editor->Add_Config_Widget(UTF8_("Path Identifier"), UTF8_("Name of the Path to move along."), editbox);
 
     editbox->setText(m_path_state.m_path_identifier.c_str());
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cStaticEnemy::Editor_Path_Identifier_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&StaticEnemy::Editor_Path_Identifier_Text_Changed, this));
 
     // speed
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_static_enemy_speed"));
@@ -336,7 +336,7 @@ void cStaticEnemy::Editor_Activate(void)
 
     // editbox->setValidationString("[-+]?[0-9]*\\.?[0-9]*");
     editbox->setText(float_to_string(m_speed, 6, false));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cStaticEnemy::Editor_Speed_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&StaticEnemy::Editor_Speed_Text_Changed, this));
 
     // fire resistant
     CEGUI::Combobox* combobox = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "editor_static_enemy_fire_resistant"));
@@ -351,7 +351,7 @@ void cStaticEnemy::Editor_Activate(void)
         combobox->setText(UTF8_("Disabled"));
     }
 
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cStaticEnemy::Editor_Fire_Resistant_Select, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&StaticEnemy::Editor_Fire_Resistant_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Fire Resistant"), UTF8_("If it is resistant against fire"), combobox);
 
     // ice resistance
@@ -360,13 +360,13 @@ void cStaticEnemy::Editor_Activate(void)
 
     // editbox->setValidationString("[+]?[0-9]*\\.?[0-9]*");
     editbox->setText(float_to_string(m_ice_resistance, 6, false));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cStaticEnemy::Editor_Ice_Resistance_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&StaticEnemy::Editor_Ice_Resistance_Text_Changed, this));
 
     // init
     Editor_Init();
 }
 
-bool cStaticEnemy::Editor_Image_Text_Changed(const CEGUI::EventArgs& event)
+bool StaticEnemy::Editor_Image_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -379,7 +379,7 @@ bool cStaticEnemy::Editor_Image_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cStaticEnemy::Editor_Rotation_Speed_Text_Changed(const CEGUI::EventArgs& event)
+bool StaticEnemy::Editor_Rotation_Speed_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -389,7 +389,7 @@ bool cStaticEnemy::Editor_Rotation_Speed_Text_Changed(const CEGUI::EventArgs& ev
     return true;
 }
 
-bool cStaticEnemy::Editor_Path_Identifier_Text_Changed(const CEGUI::EventArgs& event)
+bool StaticEnemy::Editor_Path_Identifier_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -399,7 +399,7 @@ bool cStaticEnemy::Editor_Path_Identifier_Text_Changed(const CEGUI::EventArgs& e
     return true;
 }
 
-bool cStaticEnemy::Editor_Speed_Text_Changed(const CEGUI::EventArgs& event)
+bool StaticEnemy::Editor_Speed_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -409,7 +409,7 @@ bool cStaticEnemy::Editor_Speed_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cStaticEnemy::Editor_Fire_Resistant_Select(const CEGUI::EventArgs& event)
+bool StaticEnemy::Editor_Fire_Resistant_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -424,7 +424,7 @@ bool cStaticEnemy::Editor_Fire_Resistant_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cStaticEnemy::Editor_Ice_Resistance_Text_Changed(const CEGUI::EventArgs& event)
+bool StaticEnemy::Editor_Ice_Resistance_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -438,7 +438,7 @@ bool cStaticEnemy::Editor_Ice_Resistance_Text_Changed(const CEGUI::EventArgs& ev
     return true;
 }
 
-std::string cStaticEnemy::Create_Name(void) const
+std::string StaticEnemy::Create_Name(void) const
 {
     std::string name = m_name; // dup
 

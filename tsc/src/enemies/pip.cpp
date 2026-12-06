@@ -34,18 +34,18 @@
 
 using namespace TSC;
 
-/* *** *** *** *** *** cPip *** *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** Pip *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cPip::cPip(cSprite_Manager* p_sprite_manager)
-    : cEnemy(p_sprite_manager)
+Pip::Pip(SpriteManager* p_sprite_manager)
+    : Enemy(p_sprite_manager)
 {
-    cPip::Init();
+    Pip::Init();
 }
 
-cPip::cPip(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager)
-    : cEnemy(p_sprite_manager)
+Pip::Pip(XmlAttributes& attributes, SpriteManager* p_sprite_manager)
+    : Enemy(p_sprite_manager)
 {
-    cPip::Init();
+    Pip::Init();
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
@@ -54,12 +54,12 @@ cPip::cPip(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager)
     Set_Direction(Get_Direction_Id(attributes.fetch("direction", Get_Direction_Name(m_start_direction))));
 }
 
-cPip::~cPip()
+Pip::~Pip()
 {
     //
 }
 
-void cPip::Init()
+void Pip::Init()
 {
     m_type = TYPE_PIP;
     m_name = "Pip";
@@ -77,56 +77,56 @@ void cPip::Init()
     m_kill_sound = "enemy/krush/die.ogg";
 }
 
-cPip* cPip::Create_Copy() const
+Pip* Pip::Create_Copy() const
 {
-    cPip* p_pip = new cPip(m_sprite_manager);
+    Pip* p_pip = new Pip(m_sprite_manager);
     p_pip->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     p_pip->Set_Direction(m_start_direction);
     return p_pip;
 }
 
-std::string cPip::Get_XML_Type_Name()
+std::string Pip::Get_XML_Type_Name()
 {
     return "pip";
 }
 
-xmlpp::Element* cPip::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* Pip::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cEnemy::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = Enemy::Save_To_XML_Node(p_element);
 
     Add_Property(p_node, "direction", Get_Direction_Name(m_start_direction));
 
     return p_node;
 }
 
-void cPip::Load_From_Savegame(cSave_Level_Object* p_save_object)
+void Pip::Load_From_Savegame(SaveLevelObject* p_save_object)
 {
     // pip_state
     if (p_save_object->exists("state")) {
-        Moving_state mov_state = static_cast<Moving_state>(string_to_int(p_save_object->Get_Value("state")));
+        MovingSpriteState mov_state = static_cast<MovingSpriteState>(string_to_int(p_save_object->Get_Value("state")));
 
         if (mov_state == STA_RUN)
             Set_Moving_State(mov_state);
     }
 
-    cEnemy::Load_From_Savegame(p_save_object);
+    Enemy::Load_From_Savegame(p_save_object);
 
     Update_Rotation_Hor();
 }
 
-void cPip::Set_Direction(const ObjectDirection dir)
+void Pip::Set_Direction(const ObjectDirection dir)
 {
     // already set
     if (m_start_direction == dir)
         return;
 
-    cEnemy::Set_Direction(dir, true);
+    Enemy::Set_Direction(dir, true);
     Update_Rotation_Hor(true);
 }
 
-void cPip::Turn_Around(ObjectDirection col_dir /* DIR_UNDEFINED */)
+void Pip::Turn_Around(ObjectDirection col_dir /* DIR_UNDEFINED */)
 {
-    cEnemy::Turn_Around(col_dir);
+    Enemy::Turn_Around(col_dir);
 
     if (col_dir == DIR_LEFT || col_dir == DIR_RIGHT || col_dir == DIR_UNDEFINED) {
         m_velx *= 0.5f;
@@ -134,7 +134,7 @@ void cPip::Turn_Around(ObjectDirection col_dir /* DIR_UNDEFINED */)
     }
 }
 
-void cPip::DownGrade(bool force /* = false */)
+void Pip::DownGrade(bool force /* = false */)
 {
     if (force) { // Falling death
         Set_Dead(true);
@@ -154,7 +154,7 @@ void cPip::DownGrade(bool force /* = false */)
                 big_pip_width = m_images[m_big_start].m_image->m_col_w; //Image width of a big pip
 
             // Spawn a second pip so it looks as if cut in two
-            auto* p_newpip = static_cast<cPip*>(Copy());
+            auto* p_newpip = static_cast<Pip*>(Copy());
             p_newpip->Set_Spawned(true); // Do not save into level file when editor is activated + saved!
             p_newpip->Set_Moving_State(STA_RUN);
             p_newpip->m_pos_x = m_pos_x + big_pip_width / 2; //Stay within bounds of original big pip
@@ -174,7 +174,7 @@ void cPip::DownGrade(bool force /* = false */)
             m_sprite_manager->Add(p_newpip);
 
             // animation
-            cParticle_Emitter* p_anim = new cParticle_Emitter(m_sprite_manager);
+            ParticleEmitter* p_anim = new ParticleEmitter(m_sprite_manager);
             Generate_Hit_Animation(p_anim);
             p_anim->Set_Speed(3.5f, 0.6f);
             p_anim->Set_Fading_Alpha(true);
@@ -184,7 +184,7 @@ void cPip::DownGrade(bool force /* = false */)
         else { // == STA_RUN
             Set_Scale_Directions(true, false, true, true);
             Set_Dead(true);
-            cParticle_Emitter* p_anim = new cParticle_Emitter(m_sprite_manager);
+            ParticleEmitter* p_anim = new ParticleEmitter(m_sprite_manager);
             Generate_Hit_Animation(p_anim);
             p_anim->Set_Speed(4.5f, 1.6f);
             p_anim->Set_Scale(0.6f);
@@ -200,7 +200,7 @@ void cPip::DownGrade(bool force /* = false */)
     }
 }
 
-void cPip::Set_Moving_State(Moving_state new_state)
+void Pip::Set_Moving_State(MovingSpriteState new_state)
 {
     if (new_state == m_state)
         return;
@@ -218,9 +218,9 @@ void cPip::Set_Moving_State(Moving_state new_state)
     Update_Velocity_Max();
 }
 
-void cPip::Update()
+void Pip::Update()
 {
-    cEnemy::Update();
+    Enemy::Update();
 
     if (!Can_Update_In_Range())
         return;
@@ -229,7 +229,7 @@ void cPip::Update()
     Update_Animation();
 }
 
-void cPip::Update_Velocity_Max()
+void Pip::Update_Velocity_Max()
 {
     if (m_state == STA_WALK) {
         m_velx_max = 2.0f;
@@ -241,7 +241,7 @@ void cPip::Update_Velocity_Max()
     }
 }
 
-Col_Valid_Type cPip::Validate_Collision(cSprite* p_obj)
+Col_Valid_Type Pip::Validate_Collision(Sprite* p_obj)
 {
     // basic validation checking
     Col_Valid_Type basic_valid = Validate_Collision_Ghost(p_obj);
@@ -273,7 +273,7 @@ Col_Valid_Type cPip::Validate_Collision(cSprite* p_obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-void cPip::Handle_Collision_Player(cObjectCollision* p_collision)
+void Pip::Handle_Collision_Player(ObjectCollision* p_collision)
 {
     // invalid
     if (p_collision->m_direction == DIR_UNDEFINED)
@@ -322,7 +322,7 @@ void cPip::Handle_Collision_Player(cObjectCollision* p_collision)
     }
 }
 
-void cPip::Handle_Collision_Enemy(cObjectCollision* p_collision)
+void Pip::Handle_Collision_Enemy(ObjectCollision* p_collision)
 {
     if (p_collision->m_direction == DIR_RIGHT || p_collision->m_direction == DIR_LEFT)
         Turn_Around(p_collision->m_direction);
@@ -330,7 +330,7 @@ void cPip::Handle_Collision_Enemy(cObjectCollision* p_collision)
     Send_Collision(p_collision);
 }
 
-void cPip::Handle_Collision_Massive(cObjectCollision* p_collision)
+void Pip::Handle_Collision_Massive(ObjectCollision* p_collision)
 {
     if (m_state == STA_OBJ_LINKED)
         return;
@@ -338,13 +338,13 @@ void cPip::Handle_Collision_Massive(cObjectCollision* p_collision)
     Send_Collision(p_collision);
 
     // get colliding object
-    cSprite* p_colobj = m_sprite_manager->Get_Pointer(p_collision->m_number);
+    Sprite* p_colobj = m_sprite_manager->Get_Pointer(p_collision->m_number);
     if (p_colobj->m_type == TYPE_BALL)
         return;
     else if (p_colobj->m_type == TYPE_CRATE && p_collision->m_direction == DIR_TOP) {
         // Ouch. Crate from above
         DownGrade(true);
-        static_cast<cMovingSprite*>(p_colobj)->Reset_On_Ground();
+        static_cast<MovingSprite*>(p_colobj)->Reset_On_Ground();
     }
 
     if (p_collision->m_direction == DIR_TOP && m_vely < 0.0f)
@@ -355,7 +355,7 @@ void cPip::Handle_Collision_Massive(cObjectCollision* p_collision)
         Turn_Around(p_collision->m_direction);
 }
 
-void cPip::Editor_Activate()
+void Pip::Editor_Activate()
 {
     CEGUI::WindowManager& wm = CEGUI::WindowManager::getSingleton();
 
@@ -365,14 +365,14 @@ void cPip::Editor_Activate()
     p_combo->addItem(new CEGUI::ListboxTextItem("left"));
     p_combo->addItem(new CEGUI::ListboxTextItem("right"));
     p_combo->setText(Get_Direction_Name(m_start_direction));
-    p_combo->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cPip::Editor_Direction_Select, this));
+    p_combo->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Pip::Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Starting direction"), p_combo);
 
     // init
     Editor_Init();
 }
 
-bool cPip::Editor_Direction_Select(const CEGUI::EventArgs& event)
+bool Pip::Editor_Direction_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& args = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* p_item = static_cast<CEGUI::Combobox*>(args.window)->getSelectedItem();

@@ -22,25 +22,25 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** cGee *** *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** Gee *** *** *** *** *** *** *** *** *** *** *** *** */
     /* Shocks you with Electro, Lava or Venom
     */
-    class cGee : public cEnemy {
+    class Gee : public Enemy {
     public:
         // constructor
-        cGee(cSprite_Manager* sprite_manager);
+        Gee(SpriteManager* sprite_manager);
         // create from stream
-        cGee(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        Gee(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~cGee(void);
+        virtual ~Gee(void);
 
         // init defaults
         void Init(void);
         // copy
-        cGee* Create_Copy() const override;
+        Gee* Create_Copy() const override;
 
         // load from savegame
-        virtual void Load_From_Savegame(cSave_Level_Object* save_object);
+        virtual void Load_From_Savegame(SaveLevelObject* save_object);
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
@@ -68,12 +68,12 @@ namespace TSC {
         virtual void Update_Normal_Dying(void);
 
         // set the moving state
-        void Set_Moving_State(Moving_state new_state);
+        void Set_Moving_State(MovingSpriteState new_state);
 
         // update
         virtual void Update(void);
         // draw
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
 
         // Start Movement
         void Activate(void);
@@ -94,12 +94,12 @@ namespace TSC {
          * returns 1 if an internal collision with this object is valid
          * returns 2 if the given object collides with this object (blocking)
         */
-        virtual Col_Valid_Type Validate_Collision(cSprite* obj);
+        virtual Col_Valid_Type Validate_Collision(Sprite* obj);
     protected:
         // collision from player
-        virtual void Handle_Collision_Player(cObjectCollision* collision);
+        virtual void Handle_Collision_Player(ObjectCollision* collision);
         // collision with massive
-        virtual void Handle_Collision_Massive(cObjectCollision* collision);
+        virtual void Handle_Collision_Massive(ObjectCollision* collision);
     public:
         // gee does not die in abyss
         virtual void Handle_out_of_Level(ObjectDirection dir);

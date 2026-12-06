@@ -17,27 +17,27 @@
 
 namespace TSC {
 
-cFirePlant::cFirePlant(cSprite_Manager* sprite_manager)
-    : cPowerUp(sprite_manager)
+FirePlant::FirePlant(SpriteManager* sprite_manager)
+    : PowerUp(sprite_manager)
 {
-    cFirePlant::Init();
+    FirePlant::Init();
 }
 
-cFirePlant::cFirePlant(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cPowerUp(sprite_manager)
+FirePlant::FirePlant(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : PowerUp(sprite_manager)
 {
-    cFirePlant::Init();
+    FirePlant::Init();
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
 }
 
-cFirePlant::~cFirePlant(void)
+FirePlant::~FirePlant(void)
 {
     //
 }
 
-void cFirePlant::Init(void)
+void FirePlant::Init(void)
 {
     m_type = TYPE_FIREPLANT;
     m_can_be_on_ground = false;
@@ -52,20 +52,20 @@ void cFirePlant::Init(void)
     m_particle_counter = 0.0f;
 }
 
-cFirePlant* cFirePlant::Create_Copy() const
+FirePlant* FirePlant::Create_Copy() const
 {
-    cFirePlant* fireplant = new cFirePlant(m_sprite_manager);
+    FirePlant* fireplant = new FirePlant(m_sprite_manager);
     fireplant->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     return fireplant;
 }
 
-void cFirePlant::Activate(void)
+void FirePlant::Activate(void)
 {
     if (!m_active) {
         return;
     }
 
-    cPowerUp::Activate();
+    PowerUp::Activate();
 
     pLevel_Player->Get_Item(TYPE_FIREPLANT);
 
@@ -81,7 +81,7 @@ void cFirePlant::Activate(void)
     }
 }
 
-void cFirePlant::Update(void)
+void FirePlant::Update(void)
 {
     if (!m_valid_update || !Is_Visible_On_Screen()) {
         return;
@@ -101,7 +101,7 @@ void cFirePlant::Update(void)
     m_particle_counter += pFramerate->m_speed_factor * 0.8f;
 
     if (m_particle_counter > 1.0f) {
-        cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+        ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
         anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
         anim->Set_Emitter_Rect(m_col_rect.m_x, m_col_rect.m_y + 10, m_col_rect.m_w, m_col_rect.m_h * 0.5f);
         anim->Set_Quota(static_cast<int>(m_particle_counter));

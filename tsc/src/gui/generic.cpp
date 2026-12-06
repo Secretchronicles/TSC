@@ -26,21 +26,21 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** cDialogBox *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** DialogBox *** *** *** *** *** *** *** *** *** *** */
 
-cDialogBox::cDialogBox(void)
+DialogBox::DialogBox(void)
 {
     finished = false;
     window = NULL;
     mouse_hide = false;
 }
 
-cDialogBox::~cDialogBox(void)
+DialogBox::~DialogBox(void)
 {
 
 }
 
-void cDialogBox::Init(void)
+void DialogBox::Init(void)
 {
     CEGUI::GUIContext& gui_context = CEGUI::System::getSingleton().getDefaultGUIContext();
 
@@ -55,7 +55,7 @@ void cDialogBox::Init(void)
     }
 }
 
-void cDialogBox::Exit(void)
+void DialogBox::Exit(void)
 {
     // hide mouse
     if (mouse_hide) {
@@ -66,7 +66,7 @@ void cDialogBox::Exit(void)
     CEGUI::WindowManager::getSingleton().destroyWindow(window);
 }
 
-void cDialogBox::Draw(void)
+void DialogBox::Draw(void)
 {
     Draw_Game();
     pVideo->Draw_Gradient(NULL, 0.905f, &whitealpha128, &black, DIR_VERTICAL);
@@ -76,40 +76,40 @@ void cDialogBox::Draw(void)
     pMouseCursor->Update_Position();
 }
 
-void cDialogBox::Update(void)
+void DialogBox::Update(void)
 {
     pFramerate->Update();
     Gui_Handle_Time();
 }
 
-/* *** *** *** *** *** *** *** cDialogBox_Text *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** DialogBoxText *** *** *** *** *** *** *** *** *** *** */
 
-cDialogBox_Text::cDialogBox_Text(void)
-    : cDialogBox()
+DialogBoxText::DialogBoxText(void)
+    : DialogBox()
 {
     layout_file = "box_text.layout";
 }
 
-cDialogBox_Text::~cDialogBox_Text(void)
+DialogBoxText::~DialogBoxText(void)
 {
 
 }
 
-void cDialogBox_Text::Init(std::string title_text)
+void DialogBoxText::Init(std::string title_text)
 {
-    cDialogBox::Init();
+    DialogBox::Init();
 
     // get window
     CEGUI::FrameWindow* box_window = static_cast<CEGUI::FrameWindow*>(window);
     box_window->setText(reinterpret_cast<const CEGUI::utf8*>(title_text.c_str()));
     box_window->setSizingEnabled(false);
-    box_window->getCloseButton()->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cDialogBox_Text::Button_window_quit_clicked, this));
+    box_window->getCloseButton()->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&DialogBoxText::Button_window_quit_clicked, this));
 
     // get editbox
     box_editbox = static_cast<CEGUI::Editbox*>(window->getChild("box_text_editbox"));
 }
 
-std::string cDialogBox_Text::Enter(std::string default_text, std::string title_text, bool auto_no_text /* = true */)
+std::string DialogBoxText::Enter(std::string default_text, std::string title_text, bool auto_no_text /* = true */)
 {
     pVideo->Render_Finish();
     Init(title_text);
@@ -163,32 +163,32 @@ std::string cDialogBox_Text::Enter(std::string default_text, std::string title_t
     return return_string;
 }
 
-bool cDialogBox_Text::Button_window_quit_clicked(const CEGUI::EventArgs& event)
+bool DialogBoxText::Button_window_quit_clicked(const CEGUI::EventArgs& event)
 {
     box_editbox->setText("");
     finished = true;
     return true;
 }
 
-/* *** *** *** *** *** *** *** cDialogBox_Question *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** DialogBoxQuestion *** *** *** *** *** *** *** *** *** *** */
 
-cDialogBox_Question::cDialogBox_Question(void)
-    : cDialogBox()
+DialogBoxQuestion::DialogBoxQuestion(void)
+    : DialogBox()
 {
     layout_file = "box_question.layout";
     box_window = NULL;
     return_value = -1;
 }
 
-cDialogBox_Question::~cDialogBox_Question(void)
+DialogBoxQuestion::~DialogBoxQuestion(void)
 {
 
 }
 
-void cDialogBox_Question::Init(bool with_cancel)
+void DialogBoxQuestion::Init(bool with_cancel)
 {
     pVideo->Render_Finish();
-    cDialogBox::Init();
+    DialogBox::Init();
 
     // get window
     box_window = static_cast<CEGUI::FrameWindow*>(window);
@@ -196,14 +196,14 @@ void cDialogBox_Question::Init(bool with_cancel)
 
     // subscribe close button
     if (with_cancel) {
-        box_window->getCloseButton()->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cDialogBox_Question::Button_cancel_clicked, this));
+        box_window->getCloseButton()->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&DialogBoxQuestion::Button_cancel_clicked, this));
     }
     else {
-        box_window->getCloseButton()->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cDialogBox_Question::Button_no_clicked, this));
+        box_window->getCloseButton()->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&DialogBoxQuestion::Button_no_clicked, this));
     }
 }
 
-int cDialogBox_Question::Enter(std::string text, bool with_cancel /* = false */)
+int DialogBoxQuestion::Enter(std::string text, bool with_cancel /* = false */)
 {
     Init(with_cancel);
 
@@ -234,9 +234,9 @@ int cDialogBox_Question::Enter(std::string text, bool with_cancel /* = false */)
     }
 
     // events
-    button_yes->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cDialogBox_Question::Button_yes_clicked, this));
-    button_no->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cDialogBox_Question::Button_no_clicked, this));
-    button_cancel->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cDialogBox_Question::Button_cancel_clicked, this));
+    button_yes->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&DialogBoxQuestion::Button_yes_clicked, this));
+    button_no->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&DialogBoxQuestion::Button_no_clicked, this));
+    button_cancel->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&DialogBoxQuestion::Button_cancel_clicked, this));
 
     finished = false;
 
@@ -302,21 +302,21 @@ int cDialogBox_Question::Enter(std::string text, bool with_cancel /* = false */)
     return return_value;
 }
 
-bool cDialogBox_Question::Button_yes_clicked(const CEGUI::EventArgs& event)
+bool DialogBoxQuestion::Button_yes_clicked(const CEGUI::EventArgs& event)
 {
     return_value = 1;
     finished = true;
     return true;
 }
 
-bool cDialogBox_Question::Button_no_clicked(const CEGUI::EventArgs& event)
+bool DialogBoxQuestion::Button_no_clicked(const CEGUI::EventArgs& event)
 {
     return_value = 0;
     finished = true;
     return true;
 }
 
-bool cDialogBox_Question::Button_cancel_clicked(const CEGUI::EventArgs& event)
+bool DialogBoxQuestion::Button_cancel_clicked(const CEGUI::EventArgs& event)
 {
     return_value = -1;
     finished = true;
@@ -377,7 +377,7 @@ void Draw_Static_Text(const std::string& text, const Color* color_text /* = &whi
         // draw background
         if (color_bg) {
             // create request
-            cRect_Request* request = new cRect_Request();
+            RectRequest* request = new RectRequest();
 
             pVideo->Draw_Rect(NULL, 0.9f, color_bg, request);
             request->m_render_count = wait_for_input ? 4 : 1;
@@ -419,7 +419,7 @@ void Draw_Static_Text(const std::string& text, const Color* color_text /* = &whi
 
 std::string Box_Text_Input(const std::string& default_text, const std::string& title_text, bool auto_no_text /* = true */)
 {
-    cDialogBox_Text* box = new cDialogBox_Text();
+    DialogBoxText* box = new DialogBoxText();
     std::string return_value = box->Enter(default_text, title_text, auto_no_text);
     delete box;
 
@@ -428,7 +428,7 @@ std::string Box_Text_Input(const std::string& default_text, const std::string& t
 
 int Box_Question(const std::string& text, bool with_cancel /* = false */)
 {
-    cDialogBox_Question* box = new cDialogBox_Question();
+    DialogBoxQuestion* box = new DialogBoxQuestion();
     int return_value = box->Enter(text, with_cancel);
     delete box;
 

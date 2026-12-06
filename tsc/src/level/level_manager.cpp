@@ -37,12 +37,12 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** cLevel_Manager *** *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** LevelManager *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cLevel_Manager::cLevel_Manager(void)
-    : cObject_Manager<cLevel>()
+LevelManager::LevelManager(void)
+    : ObjectManager<Level>()
 {
-    m_camera = new cCamera(NULL);
+    m_camera = new Camera(NULL);
 
     // set the first camera available
     if (pActive_Camera == NULL) {
@@ -50,24 +50,24 @@ cLevel_Manager::cLevel_Manager(void)
     }
 
     // always have one level around for the sprite manager
-    pActive_Level = new cLevel();
+    pActive_Level = new Level();
     Add(pActive_Level);
 
     m_camera->Set_Sprite_Manager(pActive_Level->m_sprite_manager);
 }
 
-cLevel_Manager::~cLevel_Manager(void)
+LevelManager::~LevelManager(void)
 {
     Delete_All();
     delete m_camera;
 }
 
-void cLevel_Manager::Init(void)
+void LevelManager::Init(void)
 {
 
 }
 
-void cLevel_Manager::Unload(void)
+void LevelManager::Unload(void)
 {
     m_game_values.level.clear();
     // disable fixed camera velocity
@@ -75,8 +75,8 @@ void cLevel_Manager::Unload(void)
 
     // always keep one level
     if (size() > 1) {
-        for (vector<cLevel*>::iterator itr = objects.begin(); itr != objects.end() - 1;) {
-            cLevel* obj = (*itr);
+        for (vector<Level*>::iterator itr = objects.begin(); itr != objects.end() - 1;) {
+            Level* obj = (*itr);
 
             itr = objects.erase(itr);
             delete obj;
@@ -97,7 +97,7 @@ void cLevel_Manager::Unload(void)
     pActive_Level->Unload();
 }
 
-cLevel* cLevel_Manager::New(std::string levelname)
+Level* LevelManager::New(std::string levelname)
 {
     // clear per-run data when creating a new level
     m_game_values.level.clear();
@@ -108,7 +108,7 @@ cLevel* cLevel_Manager::New(std::string levelname)
         return NULL;
     }
 
-    cLevel* level = new cLevel();
+    Level* level = new Level();
     // if failed to create
     if (!level->New(levelname)) {
         delete level;
@@ -119,7 +119,7 @@ cLevel* cLevel_Manager::New(std::string levelname)
     return level;
 }
 
-cLevel* cLevel_Manager::Load(std::string levelname , bool loading_sublevel /* = false */)
+Level* LevelManager::Load(std::string levelname , bool loading_sublevel /* = false */)
 {
     // clear player return stack when loading a level if not going to a sublevel
     if (!loading_sublevel) {
@@ -133,7 +133,7 @@ cLevel* cLevel_Manager::Load(std::string levelname , bool loading_sublevel /* = 
         && (parent == pResource_Manager->Get_Game_Level_Directory()
             || parent == pResource_Manager->Get_User_Level_Directory());
     const fs::path filename = explicit_level ? requested : Get_Path(levelname);
-    for (cLevel* level : objects) {
+    for (Level* level : objects) {
         if (!filename.empty() && level->m_level_filename == filename) {
             return level;
         }
@@ -142,12 +142,12 @@ cLevel* cLevel_Manager::Load(std::string levelname , bool loading_sublevel /* = 
         }
     }
 
-    cLevel* level = cLevel::Load_From_File(filename);
+    Level* level = Level::Load_From_File(filename);
     Add(level);
     return level;
 }
 
-bool cLevel_Manager::Set_Active(cLevel* level)
+bool LevelManager::Set_Active(Level* level)
 {
     if (!level) {
         return false;
@@ -161,10 +161,10 @@ bool cLevel_Manager::Set_Active(cLevel* level)
     return true;
 }
 
-cLevel* cLevel_Manager::Get(const std::string& levelname)
+Level* LevelManager::Get(const std::string& levelname)
 {
-    for (vector<cLevel*>::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
-        cLevel* obj = (*itr);
+    for (vector<Level*>::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+        Level* obj = (*itr);
 
         if (obj->Get_Level_Name().compare(levelname) == 0) {
             return obj;
@@ -174,7 +174,7 @@ cLevel* cLevel_Manager::Get(const std::string& levelname)
     return NULL;
 }
 
-fs::path cLevel_Manager::Get_Path(const std::string& levelname, bool check_only_user_dir /* = false */)
+fs::path LevelManager::Get_Path(const std::string& levelname, bool check_only_user_dir /* = false */)
 {
     // Strip off directories and file extension (although we should
     // only receive the plain level name here).
@@ -238,7 +238,7 @@ fs::path cLevel_Manager::Get_Path(const std::string& levelname, bool check_only_
     return fs::path();
 }
 
-void cLevel_Manager::Update(void)
+void LevelManager::Update(void)
 {
     // input
     pActive_Level->Process_Input();
@@ -294,7 +294,7 @@ void cLevel_Manager::Update(void)
     pFramerate->m_perf_timer[PERF_UPDATE_CAMERA]->Update();
 }
 
-void cLevel_Manager::Draw(void)
+void LevelManager::Draw(void)
 {
     // clear
     pVideo->Clear_Screen();
@@ -324,7 +324,7 @@ void cLevel_Manager::Draw(void)
     pFramerate->m_perf_timer[PERF_DRAW_LEVEL_EDITOR]->Update();
 }
 
-void cLevel_Manager::Finish_Level(bool win_music /* = false */, std::string taken_exit /* = "" */)
+void LevelManager::Finish_Level(bool win_music /* = false */, std::string taken_exit /* = "" */)
 {
     if (m_course_clear.entry_points && pActive_Level && !pActive_Level->m_level_filename.empty()) {
         auto& records = m_game_values.global;
@@ -353,13 +353,13 @@ void cLevel_Manager::Finish_Level(bool win_music /* = false */, std::string take
     Return_From_Level(win_music);
 }
 
-void cLevel_Manager::Abandon_Level()
+void LevelManager::Abandon_Level()
 {
     Game_Action_Data_Middle.add("unload_menu", "1");
     Return_From_Level(false);
 }
 
-void cLevel_Manager::Return_From_Level(bool win_music)
+void LevelManager::Return_From_Level(bool win_music)
 {
     gp_hud->Reset_Elapsed_Time();
 
@@ -391,7 +391,7 @@ void cLevel_Manager::Return_From_Level(bool win_music)
     Game_Action_Data_End.add("screen_fadein", int_to_string(EFFECT_IN_RANDOM));
 }
 
-void cLevel_Manager::Goto_Sub_Level(std::string str_level, const std::string& str_entry, Camera_movement move_camera /* = CAMERA_MOVE_FLY */, const std::string& path_identifier /* = "" */)
+void LevelManager::Goto_Sub_Level(std::string str_level, const std::string& str_entry, Camera_movement move_camera /* = CAMERA_MOVE_FLY */, const std::string& path_identifier /* = "" */)
 {
     // if empty use same level
     if (str_level.empty()) {
@@ -404,7 +404,7 @@ void cLevel_Manager::Goto_Sub_Level(std::string str_level, const std::string& st
         pLevel_Player->Reset(false);
 
         // get entry
-        cLevel_Entry* entry = pActive_Level->Get_Entry(str_entry);
+        LevelEntry* entry = pActive_Level->Get_Entry(str_entry);
 
         // use entry position
         if (entry) {
@@ -426,7 +426,7 @@ void cLevel_Manager::Goto_Sub_Level(std::string str_level, const std::string& st
                 // move along path
                 if (move_camera == CAMERA_MOVE_ALONG_PATH || move_camera == CAMERA_MOVE_ALONG_PATH_BACKWARDS) {
                     // create path state
-                    cPath_State path_state = cPath_State(pActive_Level->m_sprite_manager);
+                    PathState path_state = PathState(pActive_Level->m_sprite_manager);
                     // set parent path
                     path_state.Set_Path_Identifier(path_identifier);
 
@@ -464,10 +464,10 @@ void cLevel_Manager::Goto_Sub_Level(std::string str_level, const std::string& st
 
                             // keep particles on screen
                             for (cSprite_List::iterator itr = pActive_Level->m_sprite_manager->objects.begin(); itr != pActive_Level->m_sprite_manager->objects.end(); ++itr) {
-                                cSprite* obj = (*itr);
+                                Sprite* obj = (*itr);
 
                                 if (obj->m_type == TYPE_PARTICLE_EMITTER) {
-                                    cParticle_Emitter* emitter = static_cast<cParticle_Emitter*>(obj);
+                                    ParticleEmitter* emitter = static_cast<ParticleEmitter*>(obj);
                                     emitter->Update_Position();
                                 }
                             }
@@ -508,7 +508,7 @@ void cLevel_Manager::Goto_Sub_Level(std::string str_level, const std::string& st
     }
     // another level
     else {
-        cLevel* level = NULL;
+        Level* level = NULL;
         try {
             level = pLevel_Manager->Load(str_level, true);
         }
@@ -539,7 +539,7 @@ void cLevel_Manager::Goto_Sub_Level(std::string str_level, const std::string& st
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 // Level information handler
-cLevel_Manager* pLevel_Manager = NULL;
+LevelManager* pLevel_Manager = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

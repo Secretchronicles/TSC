@@ -18,24 +18,24 @@
 
 namespace TSC {
 
-    class cDebug_Window
+    class DebugWindow
     {
     public:
-        cDebug_Window(cSprite_Manager* p_sprite_manager);
-        ~cDebug_Window();
+        DebugWindow(SpriteManager* p_sprite_manager);
+        ~DebugWindow();
         void Show();
         void Hide();
         void Toggle();
         bool IsVisible();
 
-        void Set_Sprite_Manager(cSprite_Manager* p_sprite_manager);
+        void Set_Sprite_Manager(SpriteManager* p_sprite_manager);
         void Update();
     private:
-        cSprite_Manager* mp_sprite_manager;
+        SpriteManager* mp_sprite_manager;
         CEGUI::Window* mp_debugwin_root;
     };
 
-    extern cDebug_Window* gp_debug_window;
+    extern DebugWindow* gp_debug_window;
 }
 
 #endif /* TSC_DEBUG_WINDOW_HPP */

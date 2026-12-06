@@ -31,18 +31,18 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cJewel *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** Jewel *** *** *** *** *** *** *** *** *** *** *** */
 
-cJewel::cJewel(cSprite_Manager* sprite_manager, DefaultColor color /* = COL_BLUE */)
-    : cMovingSprite(sprite_manager, "item")
+Jewel::Jewel(SpriteManager* sprite_manager, DefaultColor color /* = COL_BLUE */)
+    : MovingSprite(sprite_manager, "item")
 {
-    cJewel::Init(color);
+    Jewel::Init(color);
 }
 
-cJewel::cJewel(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cMovingSprite(sprite_manager, "item")
+Jewel::Jewel(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : MovingSprite(sprite_manager, "item")
 {
-    cJewel::Init();
+    Jewel::Init();
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
@@ -50,12 +50,12 @@ cJewel::cJewel(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
     Set_Jewel_Color(Get_Color_Id(attributes.fetch("color", Get_Color_Name(m_color_type))));
 }
 
-cJewel::~cJewel(void)
+Jewel::~Jewel(void)
 {
     //
 }
 
-void cJewel::Init(DefaultColor color /* = COL_BLUE */)
+void Jewel::Init(DefaultColor color /* = COL_BLUE */)
 {
     m_sprite_array = ARRAY_ACTIVE;
     m_massive_type = MASS_PASSIVE;
@@ -66,22 +66,22 @@ void cJewel::Init(DefaultColor color /* = COL_BLUE */)
     Set_Jewel_Color(color);
 }
 
-cJewel* cJewel::Create_Copy() const
+Jewel* Jewel::Create_Copy() const
 {
-    cJewel* jewel = new cJewel(m_sprite_manager);
+    Jewel* jewel = new Jewel(m_sprite_manager);
     jewel->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     jewel->Set_Jewel_Color(m_color_type);
     return jewel;
 }
 
-std::string cJewel::Get_XML_Type_Name()
+std::string Jewel::Get_XML_Type_Name()
 {
     return "jewel";
 }
 
-xmlpp::Element* cJewel::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* Jewel::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cMovingSprite::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = MovingSprite::Save_To_XML_Node(p_element);
 
     // color
     Add_Property(p_node, "color", Get_Color_Name(m_color_type));
@@ -89,12 +89,12 @@ xmlpp::Element* cJewel::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
-void cJewel::Load_From_Savegame(cSave_Level_Object* save_object)
+void Jewel::Load_From_Savegame(SaveLevelObject* save_object)
 {
-    cMovingSprite::Load_From_Savegame(save_object);
+    MovingSprite::Load_From_Savegame(save_object);
 }
 
-void cJewel::Set_Jewel_Color(DefaultColor color)
+void Jewel::Set_Jewel_Color(DefaultColor color)
 {
     m_color_type = color == COL_RED ? COL_RED : COL_BLUE;
 
@@ -137,14 +137,14 @@ void cJewel::Set_Jewel_Color(DefaultColor color)
     }
 }
 
-void cJewel::Activate(void)
+void Jewel::Activate(void)
 {
     if (!m_active) {
         return;
     }
 
     // animation
-    cAnimation_Jewel* anim = new cAnimation_Jewel(m_sprite_manager, m_pos_x + (m_col_rect.m_w / 10), m_pos_y + (m_col_rect.m_h / 10));
+    AnimationJewel* anim = new AnimationJewel(m_sprite_manager, m_pos_x + (m_col_rect.m_w / 10), m_pos_y + (m_col_rect.m_h / 10));
 
     // gold
     unsigned int points = 0;
@@ -180,7 +180,7 @@ void cJewel::Activate(void)
 
     gp_hud->Add_Points(points, m_pos_x + m_col_rect.m_w / 2, m_pos_y + 2);
 
-    Scripting::cActivate_Event evt;
+    Scripting::ActivateEvent evt;
     evt.Fire(pActive_Level->m_mruby, this);
 
     // if spawned destroy
@@ -193,7 +193,7 @@ void cJewel::Activate(void)
     }
 }
 
-void cJewel::Update(void)
+void Jewel::Update(void)
 {
     if (!m_valid_update || !Is_Visible_On_Screen()) {
         return;
@@ -202,7 +202,7 @@ void cJewel::Update(void)
     Update_Animation();
 }
 
-void cJewel::Draw(cSurface_Request* request /* = NULL */)
+void Jewel::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
@@ -213,10 +213,10 @@ void cJewel::Draw(cSurface_Request* request /* = NULL */)
         return;
     }
 
-    cMovingSprite::Draw(request);
+    MovingSprite::Draw(request);
 }
 
-bool cJewel::Is_Update_Valid()
+bool Jewel::Is_Update_Valid()
 {
     // if not visible
     if (!m_active) {
@@ -226,7 +226,7 @@ bool cJewel::Is_Update_Valid()
     return true;
 }
 
-void cJewel::Handle_Collision_Player(cObjectCollision* collision)
+void Jewel::Handle_Collision_Player(ObjectCollision* collision)
 {
     // invalid
     if (collision->m_direction == DIR_UNDEFINED) {
@@ -236,15 +236,15 @@ void cJewel::Handle_Collision_Player(cObjectCollision* collision)
     Activate();
 }
 
-void cJewel::Handle_Collision_Lava(cObjectCollision* collision)
+void Jewel::Handle_Collision_Lava(ObjectCollision* collision)
 {
     Set_Active(false);
 }
 
-/* *** *** *** *** *** *** cJumpingJewel *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** JumpingJewel *** *** *** *** *** *** *** *** *** *** *** */
 
-cJumpingJewel::cJumpingJewel(cSprite_Manager* sprite_manager, DefaultColor color /* = COL_BLUE */)
-        : cJewel(sprite_manager, color)
+JumpingJewel::JumpingJewel(SpriteManager* sprite_manager, DefaultColor color /* = COL_BLUE */)
+        : Jewel(sprite_manager, color)
 {
     m_type = TYPE_JUMPING_JEWEL;
     Set_Spawned(true);
@@ -252,12 +252,12 @@ cJumpingJewel::cJumpingJewel(cSprite_Manager* sprite_manager, DefaultColor color
     m_vely = -18.0f;
 }
 
-cJumpingJewel::~cJumpingJewel(void)
+JumpingJewel::~JumpingJewel(void)
 {
     //
 }
 
-void cJumpingJewel::Update(void)
+void JumpingJewel::Update(void)
 {
     if (!m_active) {
         return;
@@ -275,15 +275,15 @@ void cJumpingJewel::Update(void)
     }
 }
 
-Col_Valid_Type cJumpingJewel::Validate_Collision(cSprite* obj)
+Col_Valid_Type JumpingJewel::Validate_Collision(Sprite* obj)
 {
     return COL_VTYPE_NOT_VALID;
 }
 
-/* *** *** *** *** *** *** cFallingJewel *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** FallingJewel *** *** *** *** *** *** *** *** *** *** *** */
 
-cFallingJewel::cFallingJewel(cSprite_Manager* sprite_manager, ObjectDirection dir /* = DIR_NOTHING */, DefaultColor color /* = COL_BLUE */)
-        : cJewel(sprite_manager, color)
+FallingJewel::FallingJewel(SpriteManager* sprite_manager, ObjectDirection dir /* = DIR_NOTHING */, DefaultColor color /* = COL_BLUE */)
+        : Jewel(sprite_manager, color)
 {
     m_type = TYPE_FALLING_JEWEL;
     m_camera_range = 2000;
@@ -312,12 +312,12 @@ cFallingJewel::cFallingJewel(cSprite_Manager* sprite_manager, ObjectDirection di
     }
 }
 
-cFallingJewel::~cFallingJewel(void)
+FallingJewel::~FallingJewel(void)
 {
     //
 }
 
-void cFallingJewel::Update(void)
+void FallingJewel::Update(void)
 {
     if (!Can_Update_In_Range()) {
         return;
@@ -331,7 +331,7 @@ void cFallingJewel::Update(void)
     }
 }
 
-Col_Valid_Type cFallingJewel::Validate_Collision(cSprite* obj)
+Col_Valid_Type FallingJewel::Validate_Collision(Sprite* obj)
 {
     // basic validation checking
     Col_Valid_Type basic_valid = Validate_Collision_Ghost(obj);
@@ -370,7 +370,7 @@ Col_Valid_Type cFallingJewel::Validate_Collision(cSprite* obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-void cFallingJewel::Handle_Collision_Massive(cObjectCollision* collision)
+void FallingJewel::Handle_Collision_Massive(ObjectCollision* collision)
 {
     if (collision->m_direction == DIR_RIGHT || collision->m_direction == DIR_LEFT) {
         Turn_Around(collision->m_direction);
@@ -394,7 +394,7 @@ void cFallingJewel::Handle_Collision_Massive(cObjectCollision* collision)
     }
 }
 
-void cFallingJewel::Handle_Collision_Box(ObjectDirection cdirection, GL_rect* r2)
+void FallingJewel::Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2)
 {
     // if unsupported collision direction
     if (cdirection != DIR_DOWN && cdirection != DIR_LEFT && cdirection != DIR_RIGHT) {

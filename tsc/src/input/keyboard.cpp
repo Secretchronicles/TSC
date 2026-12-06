@@ -36,19 +36,19 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** *** cKeyboard *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** *** Keyboard *** *** *** *** *** *** *** *** *** */
 
-cKeyboard::cKeyboard(void)
+Keyboard::Keyboard(void)
 {
 
 }
 
-cKeyboard::~cKeyboard(void)
+Keyboard::~Keyboard(void)
 {
 
 }
 
-bool cKeyboard::CEGUI_Handle_Key_Up(sf::Keyboard::Key key) const
+bool Keyboard::CEGUI_Handle_Key_Up(sf::Keyboard::Key key) const
 {
     // inject the scancode directly
     if (CEGUI::System::getSingleton().getDefaultGUIContext().injectKeyUp(SFMLKey_to_CEGUIKey(key))) {
@@ -59,7 +59,7 @@ bool cKeyboard::CEGUI_Handle_Key_Up(sf::Keyboard::Key key) const
     return false;
 }
 
-bool cKeyboard::Key_Up(const sf::Event& evt)
+bool Keyboard::Key_Up(const sf::Event& evt)
 {
     const sf::Event::KeyReleased* keyReleased = evt.getIf<sf::Event::KeyReleased>();
     assert(keyReleased); // Caller in Handle_Input_Global() ensures this is a KeyReleased event
@@ -92,7 +92,7 @@ bool cKeyboard::Key_Up(const sf::Event& evt)
     return false;
 }
 
-bool cKeyboard::CEGUI_Handle_Key_Down(sf::Keyboard::Key key) const
+bool Keyboard::CEGUI_Handle_Key_Down(sf::Keyboard::Key key) const
 {
     // inject the scancode
     if (CEGUI::System::getSingleton().getDefaultGUIContext().injectKeyDown(SFMLKey_to_CEGUIKey(key))) {
@@ -103,7 +103,7 @@ bool cKeyboard::CEGUI_Handle_Key_Down(sf::Keyboard::Key key) const
     return false;
 }
 
-bool cKeyboard::Key_Down(const sf::Event& evt)
+bool Keyboard::Key_Down(const sf::Event& evt)
 {
     const sf::Event::KeyPressed* keyPressed = evt.getIf<sf::Event::KeyPressed>();
     assert(keyPressed); // Caller in Handle_Input_Global() ensures this is a KeyPressed event
@@ -309,7 +309,7 @@ bool cKeyboard::Key_Down(const sf::Event& evt)
     return false;
 }
 
-bool cKeyboard::CEGUI_Handle_Text_Entered(uint32_t character)
+bool Keyboard::CEGUI_Handle_Text_Entered(uint32_t character)
 {
     if (CEGUI::System::getSingleton().getDefaultGUIContext().injectChar(character)) {
         // input got processed by the gui system
@@ -319,7 +319,7 @@ bool cKeyboard::CEGUI_Handle_Text_Entered(uint32_t character)
     return false;
 }
 
-bool cKeyboard::Text_Entered(const sf::Event& evt)
+bool Keyboard::Text_Entered(const sf::Event& evt)
 {
     const sf::Event::TextEntered* textEntered = evt.getIf<sf::Event::TextEntered>();
     assert(textEntered); // Caller in Handle_Input_Global() ensures this is a TextEntered event
@@ -331,7 +331,7 @@ bool cKeyboard::Text_Entered(const sf::Event& evt)
     return false;
 }
 
-CEGUI::Key::Scan cKeyboard::SFMLKey_to_CEGUIKey(const sf::Keyboard::Key key) const
+CEGUI::Key::Scan Keyboard::SFMLKey_to_CEGUIKey(const sf::Keyboard::Key key) const
 {
     switch (key) {
     case sf::Keyboard::Key::Backspace:
@@ -518,7 +518,7 @@ CEGUI::Key::Scan cKeyboard::SFMLKey_to_CEGUIKey(const sf::Keyboard::Key key) con
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cKeyboard* pKeyboard = NULL;
+Keyboard* pKeyboard = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

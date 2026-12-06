@@ -24,20 +24,20 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** *** OpenGL Surface *** *** *** *** *** *** *** *** *** */
 
-    class cGL_Surface {
+    class GLSurface {
     public:
-        cGL_Surface(void);
-        ~cGL_Surface(void);
+        GLSurface(void);
+        ~GLSurface(void);
 
         /* Blit the surface on the given position
          * if request is NULL automatically creates the request
         */
-        void Blit(float x, float y, float z, cSurface_Request* request = NULL) const;
+        void Blit(float x, float y, float z, SurfaceRequest* request = NULL) const;
         // Blit only the surface data on the given request
-        void Blit_Data(cSurface_Request* request) const;
+        void Blit_Data(SurfaceRequest* request) const;
 
-        // Copy cGL_Surface and return it
-        cGL_Surface* Copy(void) const;
+        // Copy GLSurface and return it
+        GLSurface* Copy(void) const;
 
         // Save the texture to a file
         void Save(const std::string& filename);
@@ -45,15 +45,15 @@ namespace TSC {
         // Set the ground type
         void Set_Ground_Type(GroundType gtype);
 
-        // Check if the OpenGL texture is used by another cGL_Surface
+        // Check if the OpenGL texture is used by another GLSurface
         bool Is_Texture_Use_Multiple(void) const;
 
         /* Return a software texture copy
          * only_filename: if set doesn't save the software texture but only the filename
         */
-        cSaved_Texture* Get_Software_Texture(bool only_filename = false);
+        SavedTexture* Get_Software_Texture(bool only_filename = false);
         // Load a software texture
-        void Load_Software_Texture(cSaved_Texture* soft_tex);
+        void Load_Software_Texture(SavedTexture* soft_tex);
 
         // Return the filename if created from a file, otherwise an
         // empty boost::filesystem::path instance.
@@ -63,7 +63,7 @@ namespace TSC {
         // .settings<->.png mappings resolved.
         boost::filesystem::path Get_Real_PNG_Path();
         // Set a function called on destruction
-        void Set_Destruction_Function(void (*nfunction)(cGL_Surface*));
+        void Set_Destruction_Function(void (*nfunction)(GLSurface*));
 
         // GL texture number
         GLuint m_image;
@@ -84,7 +84,7 @@ namespace TSC {
         float m_base_rot_y;
         float m_base_rot_z;
         // image collision data
-        GL_point m_col_pos;
+        GLPoint m_col_pos;
         float m_col_w;
         float m_col_h;
 
@@ -112,9 +112,9 @@ namespace TSC {
         // ground type
         GroundType m_ground_type;
     private:
-        void Copy_Image_Data(const cGL_Surface& source);
+        void Copy_Image_Data(const GLSurface& source);
         // function called on destruction
-        void (*destruction_function)(cGL_Surface*);
+        void (*destruction_function)(GLSurface*);
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

@@ -24,27 +24,27 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** *** cSpinBox *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** *** SpinBox *** *** *** *** *** *** *** *** *** */
 
-cSpinBox::cSpinBox(cSprite_Manager* sprite_manager)
-    : cBaseBox(sprite_manager)
+SpinBox::SpinBox(SpriteManager* sprite_manager)
+    : BaseBox(sprite_manager)
 {
-    cSpinBox::Init();
+    SpinBox::Init();
 }
 
-cSpinBox::cSpinBox(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cBaseBox(sprite_manager)
+SpinBox::SpinBox(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : BaseBox(sprite_manager)
 {
-    cSpinBox::Init();
-    cSpinBox::Load_From_XML(attributes);
+    SpinBox::Init();
+    SpinBox::Load_From_XML(attributes);
 }
 
-cSpinBox::~cSpinBox(void)
+SpinBox::~SpinBox(void)
 {
 
 }
 
-void cSpinBox::Init(void)
+void SpinBox::Init(void)
 {
     m_type = TYPE_SPIN_BOX;
     box_type = m_type;
@@ -64,9 +64,9 @@ void cSpinBox::Init(void)
     m_item_image = pVideo->Get_Surface("game/arrow/small/white/up.png");
 }
 
-cSpinBox* cSpinBox::Create_Copy() const
+SpinBox* SpinBox::Create_Copy() const
 {
-    cSpinBox* spinbox = new cSpinBox(m_sprite_manager);
+    SpinBox* spinbox = new SpinBox(m_sprite_manager);
     spinbox->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     spinbox->Set_Invisible(m_box_invisible);
     spinbox->Set_Useable_Count(m_start_useable_count, true);
@@ -74,24 +74,24 @@ cSpinBox* cSpinBox::Create_Copy() const
     return spinbox;
 }
 
-void cSpinBox::Load_From_XML(XmlAttributes& attributes)
+void SpinBox::Load_From_XML(XmlAttributes& attributes)
 {
-    cBaseBox::Load_From_XML(attributes);
+    BaseBox::Load_From_XML(attributes);
     Set_Breakable(attributes.fetch<bool>("breakable", false));
 }
 
-xmlpp::Element* cSpinBox::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* SpinBox::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    auto* box = cBaseBox::Save_To_XML_Node(p_element);
+    auto* box = BaseBox::Save_To_XML_Node(p_element);
     if (m_breakable)
         Add_Property(box, "breakable", 1);
     return box;
 }
 
-void cSpinBox::Load_From_Savegame(cSave_Level_Object* save_object)
+void SpinBox::Load_From_Savegame(SaveLevelObject* save_object)
 {
     if (m_breakable) {
-        cBaseBox::Load_From_Savegame(save_object);
+        BaseBox::Load_From_Savegame(save_object);
         if (save_object->exists("broken") && string_to_int(save_object->Get_Value("broken")))
             Set_Broken();
         return;
@@ -103,9 +103,9 @@ void cSpinBox::Load_From_Savegame(cSave_Level_Object* save_object)
     }
 }
 
-bool cSpinBox::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
+bool SpinBox::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 {
-    cBaseBox::Save_To_Savegame_XML_Node(p_element);
+    BaseBox::Save_To_Savegame_XML_Node(p_element);
 
     if (m_broken)
         Add_Property(p_element, "broken", 1);
@@ -118,7 +118,7 @@ bool cSpinBox::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     return true;
 }
 
-void cSpinBox::Set_Breakable(bool enabled)
+void SpinBox::Set_Breakable(bool enabled)
 {
     m_breakable = enabled;
     if (m_breakable) {
@@ -127,23 +127,23 @@ void cSpinBox::Set_Breakable(bool enabled)
     }
 }
 
-void cSpinBox::Set_Broken()
+void SpinBox::Set_Broken()
 {
     m_broken = true;
     m_massive_type = MASS_PASSIVE;
     Set_Active(false);
 }
 
-void cSpinBox::Activate(void)
+void SpinBox::Activate(void)
 {
     if (m_breakable) {
         if (m_broken)
             return;
         Set_Broken();
-        cBaseBox::Activate();
+        BaseBox::Activate();
 
         pAudio->Play_Sound("stomp_1.ogg");
-        auto* debris = new cParticle_Emitter(m_sprite_manager);
+        auto* debris = new ParticleEmitter(m_sprite_manager);
         debris->Set_Image(pVideo->Get_Surface("animation/particles/axis.png"));
         debris->Set_Emitter_Rect(m_col_rect);
         debris->Set_Quota(12);
@@ -163,7 +163,7 @@ void cSpinBox::Activate(void)
         return;
     }
 
-    cBaseBox::Activate();
+    BaseBox::Activate();
 
     m_spin = true;
     Update_Valid_Update();
@@ -175,7 +175,7 @@ void cSpinBox::Activate(void)
     Set_Image_Set("spin");
 }
 
-void cSpinBox::Stop(void)
+void SpinBox::Stop(void)
 {
     // already stopped spinning
     if (!m_spin) {
@@ -199,13 +199,13 @@ void cSpinBox::Stop(void)
     m_massive_type = MASS_MASSIVE;
 }
 
-void cSpinBox::Update(void)
+void SpinBox::Update(void)
 {
     if (!Can_Update_In_Range()) {
         return;
     }
 
-    cBaseBox::Update();
+    BaseBox::Update();
 
     if (m_spin) {
         m_spin_counter += pFramerate->m_speed_factor;
@@ -219,7 +219,7 @@ void cSpinBox::Update(void)
                 // set to massive for collision check
                 m_massive_type = MASS_MASSIVE;
                 // collision data
-                cObjectCollisionType* col_list = Collision_Check(&m_col_rect, COLLIDE_ONLY_BLOCKING);
+                ObjectCollisionType* col_list = Collision_Check(&m_col_rect, COLLIDE_ONLY_BLOCKING);
 
                 // check if spinning should continue
                 bool spin_again = false;
@@ -230,7 +230,7 @@ void cSpinBox::Update(void)
                 }
                 // colliding with an active object
                 else if (col_list->Is_Included(ARRAY_ACTIVE)) {
-                    cSprite* col_obj = col_list->Find_First(ARRAY_ACTIVE)->m_obj;
+                    Sprite* col_obj = col_list->Find_First(ARRAY_ACTIVE)->m_obj;
 
                     // check for items
                     if (col_obj->m_type == TYPE_BERRY_LIFE || col_obj->m_type == TYPE_BERRY_GROWTH ||
@@ -259,13 +259,13 @@ void cSpinBox::Update(void)
     }
 }
 
-bool cSpinBox::Is_Update_Valid(void)
+bool SpinBox::Is_Update_Valid(void)
 {
     if (m_spin) {
         return true;
     }
 
-    return cBaseBox::Is_Update_Valid();
+    return BaseBox::Is_Update_Valid();
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

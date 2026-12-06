@@ -37,18 +37,18 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cTurtleBoss *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** TurtleBoss *** *** *** *** *** *** *** *** *** *** *** */
 
-cTurtleBoss::cTurtleBoss(cSprite_Manager* sprite_manager)
-    : cEnemy(sprite_manager)
+TurtleBoss::TurtleBoss(SpriteManager* sprite_manager)
+    : Enemy(sprite_manager)
 {
-    cTurtleBoss::Init();
+    TurtleBoss::Init();
 }
 
-cTurtleBoss::cTurtleBoss(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cEnemy(sprite_manager)
+TurtleBoss::TurtleBoss(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : Enemy(sprite_manager)
 {
-    cTurtleBoss::Init();
+    TurtleBoss::Init();
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
@@ -73,12 +73,12 @@ cTurtleBoss::cTurtleBoss(XmlAttributes& attributes, cSprite_Manager* sprite_mana
 }
 
 
-cTurtleBoss::~cTurtleBoss(void)
+TurtleBoss::~TurtleBoss(void)
 {
     //
 }
 
-void cTurtleBoss::Init(void)
+void TurtleBoss::Init(void)
 {
     m_type = TYPE_TURTLE_BOSS;
     m_name = "Turtle Boss";
@@ -110,9 +110,9 @@ void cTurtleBoss::Init(void)
     Set_Direction(DIR_RIGHT, true);
 }
 
-cTurtleBoss* cTurtleBoss::Create_Copy() const
+TurtleBoss* TurtleBoss::Create_Copy() const
 {
-    cTurtleBoss* turtle = new cTurtleBoss(m_sprite_manager);
+    TurtleBoss* turtle = new TurtleBoss(m_sprite_manager);
     turtle->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     turtle->Set_Direction(m_start_direction, true);
     turtle->Set_Color(m_color_type);
@@ -123,14 +123,14 @@ cTurtleBoss* cTurtleBoss::Create_Copy() const
     return turtle;
 }
 
-std::string cTurtleBoss::Get_XML_Type_Name()
+std::string TurtleBoss::Get_XML_Type_Name()
 {
     return "turtleboss";
 }
 
-xmlpp::Element* cTurtleBoss::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* TurtleBoss::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cEnemy::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = Enemy::Save_To_XML_Node(p_element);
 
     Add_Property(p_node, "color", Get_Color_Name(m_color_type));
     Add_Property(p_node, "direction", Get_Direction_Name(m_start_direction));
@@ -142,7 +142,7 @@ xmlpp::Element* cTurtleBoss::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
-void cTurtleBoss::Set_Max_Hits(int nmax_hits)
+void TurtleBoss::Set_Max_Hits(int nmax_hits)
 {
     m_max_hits = nmax_hits;
 
@@ -151,7 +151,7 @@ void cTurtleBoss::Set_Max_Hits(int nmax_hits)
     }
 }
 
-void cTurtleBoss::Set_Max_Downgrade_Counts(int nmax_downgrade_counts)
+void TurtleBoss::Set_Max_Downgrade_Counts(int nmax_downgrade_counts)
 {
     m_max_downgrade_count = nmax_downgrade_counts;
 
@@ -160,7 +160,7 @@ void cTurtleBoss::Set_Max_Downgrade_Counts(int nmax_downgrade_counts)
     }
 }
 
-void cTurtleBoss::Set_Shell_Time(float nmax_downgrade_time)
+void TurtleBoss::Set_Shell_Time(float nmax_downgrade_time)
 {
     m_shell_time = nmax_downgrade_time;
 
@@ -169,18 +169,18 @@ void cTurtleBoss::Set_Shell_Time(float nmax_downgrade_time)
     }
 }
 
-void cTurtleBoss::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = false */)
+void TurtleBoss::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = false */)
 {
     if (dir != DIR_RIGHT && dir != DIR_LEFT) {
         cerr << "Warning : Unknown Turtle Boss direction set " << Get_Direction_Name(dir) << endl;
         return;
     }
 
-    cEnemy::Set_Direction(dir, new_start_direction);
+    Enemy::Set_Direction(dir, new_start_direction);
     Update_Rotation_Hor(new_start_direction);
 }
 
-void cTurtleBoss::Set_Color(DefaultColor col)
+void TurtleBoss::Set_Color(DefaultColor col)
 {
     // already set
     if (m_color_type == col) {
@@ -212,14 +212,14 @@ void cTurtleBoss::Set_Color(DefaultColor col)
     Set_Image_Set("still", true);
 }
 
-void cTurtleBoss::Set_Level_Ends_If_Killed(bool level_ends_if_killed)
+void TurtleBoss::Set_Level_Ends_If_Killed(bool level_ends_if_killed)
 {
     m_level_ends_if_killed = level_ends_if_killed;
 }
 
-void cTurtleBoss::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
+void TurtleBoss::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
 {
-    cEnemy::Turn_Around(col_dir);
+    Enemy::Turn_Around(col_dir);
 
     if (m_turtle_state == TURTLEBOSS_WALK) {
         m_velx *= 0.5f;
@@ -230,7 +230,7 @@ void cTurtleBoss::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
     Update_Rotation_Hor();
 }
 
-void cTurtleBoss::DownGrade(bool force /* = false */)
+void TurtleBoss::DownGrade(bool force /* = false */)
 {
     if (!force) {
         // normal walking
@@ -244,7 +244,7 @@ void cTurtleBoss::DownGrade(bool force /* = false */)
                 m_hits = 0;
                 m_downgrade_count++;
 
-                Scripting::cDowngrade_Event evt(m_downgrade_count, m_max_downgrade_count);
+                Scripting::DowngradeEvent evt(m_downgrade_count, m_max_downgrade_count);
                 evt.Fire(pActive_Level->m_mruby, this);
 
                 // die
@@ -295,7 +295,7 @@ void cTurtleBoss::DownGrade(bool force /* = false */)
     }
 }
 
-void cTurtleBoss::Update_Normal_Dying()
+void TurtleBoss::Update_Normal_Dying()
 {
     if (m_scale_x > 0.1f) {
         float speed_x = pFramerate->m_speed_factor * 10.0f;
@@ -322,7 +322,7 @@ void cTurtleBoss::Update_Normal_Dying()
             Generate_Stars(30);
 
             // set empty image
-            cMovingSprite::Set_Image(NULL, false, false);
+            MovingSprite::Set_Image(NULL, false, false);
             // reset counter
             m_dying_counter = 0.0f;
         }
@@ -345,12 +345,12 @@ void cTurtleBoss::Update_Normal_Dying()
     }
 }
 
-void cTurtleBoss::Update_Instant_Dying()
+void TurtleBoss::Update_Instant_Dying()
 {
     Update_Normal_Dying();
 }
 
-void cTurtleBoss::Set_Turtle_Moving_State(TurtleBoss_state new_state)
+void TurtleBoss::Set_Turtle_Moving_State(TurtleBoss_state new_state)
 {
     if (new_state == m_turtle_state) {
         return;
@@ -398,9 +398,9 @@ void cTurtleBoss::Set_Turtle_Moving_State(TurtleBoss_state new_state)
     Update_Rotation_Hor();
 }
 
-void cTurtleBoss::Update(void)
+void TurtleBoss::Update(void)
 {
-    cEnemy::Update();
+    Enemy::Update();
 
     if (!Can_Update_In_Range()) {
         return;
@@ -494,11 +494,11 @@ void cTurtleBoss::Update(void)
         // angry
         if (static_cast<int>(m_counter) % 2 == 1) {
             // slowly fade to the color
-            cMovingSprite::Set_Color(Color(static_cast<uint8_t>(255), 250 - static_cast<uint8_t>(m_counter * 1.5f), 250 - static_cast<uint8_t>(m_counter * 4)));
+            MovingSprite::Set_Color(Color(static_cast<uint8_t>(255), 250 - static_cast<uint8_t>(m_counter * 1.5f), 250 - static_cast<uint8_t>(m_counter * 4)));
         }
         // default
         else {
-            cMovingSprite::Set_Color(white);
+            MovingSprite::Set_Color(white);
         }
 
         // randomize direction
@@ -545,7 +545,7 @@ void cTurtleBoss::Update(void)
     }
 }
 
-void cTurtleBoss::Stand_Up(void)
+void TurtleBoss::Stand_Up(void)
 {
     if (m_turtle_state != TURTLEBOSS_SHELL_STAND && m_turtle_state != TURTLEBOSS_SHELL_RUN) {
         return;
@@ -554,7 +554,7 @@ void cTurtleBoss::Stand_Up(void)
     // get space needed to stand up
     float move_y = m_image->m_col_h - ((m_walk_start >= 0) ? m_images[m_walk_start].m_image->m_col_h : 0);
 
-    cObjectCollisionType* col_list = Collision_Check_Relative(0.0f, move_y, 0.0f, 0.0f, COLLIDE_ONLY_BLOCKING);
+    ObjectCollisionType* col_list = Collision_Check_Relative(0.0f, move_y, 0.0f, 0.0f, COLLIDE_ONLY_BLOCKING);
 
     // failed to stand up because something is blocking
     if (!col_list->empty()) {
@@ -569,7 +569,7 @@ void cTurtleBoss::Stand_Up(void)
     Set_Turtle_Moving_State(TURTLEBOSS_WALK);
 }
 
-bool cTurtleBoss::Hit_Enemy(cEnemy* enemy) const
+bool TurtleBoss::Hit_Enemy(Enemy* enemy) const
 {
     // invalid
     if (!enemy) {
@@ -590,7 +590,7 @@ bool cTurtleBoss::Hit_Enemy(cEnemy* enemy) const
     return true;
 }
 
-void cTurtleBoss::Throw_Fireballs(unsigned int amount /* = 6 */)
+void TurtleBoss::Throw_Fireballs(unsigned int amount /* = 6 */)
 {
     // start angle
     float ball_angle = -180.0f;
@@ -601,7 +601,7 @@ void cTurtleBoss::Throw_Fireballs(unsigned int amount /* = 6 */)
         // add step size to angle
         ball_angle += step_size;
 
-        cBall* ball = new cBall(m_sprite_manager);
+        Ball* ball = new Ball(m_sprite_manager);
         ball->Set_Pos(m_pos_x + m_col_rect.m_w / 2, m_pos_y + m_col_rect.m_h / 2, true);
         ball->Set_Origin(m_sprite_array, m_type);
         ball->Set_Ball_Type(FIREBALL_EXPLOSION);
@@ -617,16 +617,16 @@ void cTurtleBoss::Throw_Fireballs(unsigned int amount /* = 6 */)
         m_sprite_manager->Add(ball);
     }
 
-    cAnimation_Fireball* anim = new cAnimation_Fireball(m_sprite_manager, m_pos_x + (m_col_rect.m_w / 2), m_pos_y + (m_col_rect.m_h / 3), 10);
+    AnimationFireball* anim = new AnimationFireball(m_sprite_manager, m_pos_x + (m_col_rect.m_w / 2), m_pos_y + (m_col_rect.m_h / 3), 10);
     anim->Set_Fading_Speed(0.15f);
     anim->Set_Pos_Z(m_pos_z + m_pos_z_delta);
     pActive_Animation_Manager->Add(anim);
 }
 
-void cTurtleBoss::Generate_Stars(unsigned int amount /* = 1 */, float particle_scale /* = 0.4f */) const
+void TurtleBoss::Generate_Stars(unsigned int amount /* = 1 */, float particle_scale /* = 0.4f */) const
 {
     // animation
-    cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+    ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
     anim->Set_Pos(m_pos_x + (m_col_rect.m_w * 0.5f), m_pos_y + (m_col_rect.m_h * 0.5f));
     anim->Set_Image(pVideo->Get_Surface("animation/particles/star.png"));
     anim->Set_Quota(amount);
@@ -641,7 +641,7 @@ void cTurtleBoss::Generate_Stars(unsigned int amount /* = 1 */, float particle_s
     pActive_Animation_Manager->Add(anim);
 }
 
-void cTurtleBoss::Update_Velocity_Max(void)
+void TurtleBoss::Update_Velocity_Max(void)
 {
     if (m_color_type == COL_RED) {
         if (m_turtle_state == TURTLEBOSS_WALK) {
@@ -664,7 +664,7 @@ void cTurtleBoss::Update_Velocity_Max(void)
     }
 }
 
-Col_Valid_Type cTurtleBoss::Validate_Collision(cSprite* obj)
+Col_Valid_Type TurtleBoss::Validate_Collision(Sprite* obj)
 {
     // basic validation checking
     Col_Valid_Type basic_valid = Validate_Collision_Ghost(obj);
@@ -761,7 +761,7 @@ Col_Valid_Type cTurtleBoss::Validate_Collision(cSprite* obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-void cTurtleBoss::Handle_Collision_Player(cObjectCollision* collision)
+void TurtleBoss::Handle_Collision_Player(ObjectCollision* collision)
 {
     if (collision->m_direction == DIR_UNDEFINED || (m_turtle_state == TURTLEBOSS_SHELL_RUN && m_player_counter > 0.0f) || m_state == STA_OBJ_LINKED) {
         return;
@@ -788,7 +788,7 @@ void cTurtleBoss::Handle_Collision_Player(cObjectCollision* collision)
         }
 
         // animation
-        cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+        ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
         anim->Set_Pos(m_pos_x + (m_col_rect.m_w / 2), m_pos_y + (m_col_rect.m_h / 2));
         Generate_Hit_Animation(anim);
 
@@ -824,7 +824,7 @@ void cTurtleBoss::Handle_Collision_Player(cObjectCollision* collision)
             pAudio->Play_Sound("enemy/turtle/shell/hit.ogg");
             DownGrade();
 
-            cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+            ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
             anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
             anim->Set_Quota(4);
             anim->Set_Pos_Z(m_pos_z + 0.0001f);
@@ -887,9 +887,9 @@ void cTurtleBoss::Handle_Collision_Player(cObjectCollision* collision)
     }
 }
 
-void cTurtleBoss::Handle_Collision_Enemy(cObjectCollision* collision)
+void TurtleBoss::Handle_Collision_Enemy(ObjectCollision* collision)
 {
-    cEnemy* enemy = static_cast<cEnemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
+    Enemy* enemy = static_cast<Enemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
 
     if (m_turtle_state == TURTLEBOSS_SHELL_STAND) {
         // if able to collide
@@ -915,24 +915,24 @@ void cTurtleBoss::Handle_Collision_Enemy(cObjectCollision* collision)
     }
 }
 
-void cTurtleBoss::Handle_Collision_Massive(cObjectCollision* collision)
+void TurtleBoss::Handle_Collision_Massive(ObjectCollision* collision)
 {
     if (m_turtle_state == TURTLEBOSS_WALK) {
         Send_Collision(collision);
     }
     else if (m_turtle_state == TURTLEBOSS_SHELL_RUN) {
         if (collision->m_direction == DIR_RIGHT || collision->m_direction == DIR_LEFT) {
-            cSprite* col_object = m_sprite_manager->Get_Pointer(collision->m_number);
+            Sprite* col_object = m_sprite_manager->Get_Pointer(collision->m_number);
 
             // animation
-            cParticle_Emitter* anim = NULL;
+            ParticleEmitter* anim = NULL;
             if (collision->m_direction == DIR_RIGHT) {
-                anim = new cParticle_Emitter(m_sprite_manager);
+                anim = new ParticleEmitter(m_sprite_manager);
                 anim->Set_Pos(col_object->m_pos_x + col_object->m_col_pos.m_x + 4, m_pos_y + (m_col_rect.m_h / 1.35f), true);
                 anim->Set_Direction_Range(140.0f, 100.0f);
             }
             else {
-                anim = new cParticle_Emitter(m_sprite_manager);
+                anim = new ParticleEmitter(m_sprite_manager);
                 anim->Set_Pos(col_object->m_pos_x + col_object->m_col_pos.m_x + col_object->m_col_rect.m_w - 4, m_pos_y + (m_col_rect.m_h / 1.35f), true);
                 anim->Set_Direction_Range(320.0f, 100.0f);
             }
@@ -958,11 +958,11 @@ void cTurtleBoss::Handle_Collision_Massive(cObjectCollision* collision)
             // active object box collision
             if (collision->m_array == ARRAY_ACTIVE) {
                 // get colliding object
-                cSprite* col_object = m_sprite_manager->Get_Pointer(collision->m_number);
+                Sprite* col_object = m_sprite_manager->Get_Pointer(collision->m_number);
 
                 if (col_object->m_type == TYPE_BONUS_BOX || col_object->m_type == TYPE_SPIN_BOX) {
                     // get basebox
-                    cBaseBox* box = static_cast<cBaseBox*>(col_object);
+                    BaseBox* box = static_cast<BaseBox*>(col_object);
 
                     // if useable
                     if (box->m_useable_count != 0) {
@@ -990,7 +990,7 @@ void cTurtleBoss::Handle_Collision_Massive(cObjectCollision* collision)
     }
 }
 
-void cTurtleBoss::Editor_Activate(void)
+void TurtleBoss::Editor_Activate(void)
 {
     // get window manager
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
@@ -1002,7 +1002,7 @@ void cTurtleBoss::Editor_Activate(void)
     combobox->addItem(new CEGUI::ListboxTextItem("right"));
 
     combobox->setText(Get_Direction_Name(m_start_direction));
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cTurtleBoss::Editor_Direction_Select, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&TurtleBoss::Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Starting direction."), combobox);
 
     // max hits
@@ -1011,7 +1011,7 @@ void cTurtleBoss::Editor_Activate(void)
 
     // editbox->setValidationString("^[+]?\\d*$");
     editbox->setText(int_to_string(m_max_hits));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cTurtleBoss::Editor_Max_Hits_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&TurtleBoss::Editor_Max_Hits_Text_Changed, this));
 
     // max downgrades
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_turtle_boss_max_downgrade_count"));
@@ -1019,7 +1019,7 @@ void cTurtleBoss::Editor_Activate(void)
 
     // editbox->setValidationString("^[+]?\\d*$");
     editbox->setText(int_to_string(m_max_downgrade_count));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cTurtleBoss::Editor_Max_Downgrade_Counts_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&TurtleBoss::Editor_Max_Downgrade_Counts_Text_Changed, this));
 
     // max shell time
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_turtle_boss_max_shell_time"));
@@ -1027,7 +1027,7 @@ void cTurtleBoss::Editor_Activate(void)
 
     // editbox->setValidationString("[+]?[0-9]*\\.?[0-9]*");
     editbox->setText(float_to_string(m_shell_time, 6, false));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cTurtleBoss::Editor_Shell_Time_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&TurtleBoss::Editor_Shell_Time_Text_Changed, this));
 
     // level ends if killed
     combobox = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "editor_turtle_boss_level_ends_if_killed"));
@@ -1041,14 +1041,14 @@ void cTurtleBoss::Editor_Activate(void)
     else {
         combobox->setText(UTF8_("Disabled"));
     }
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cTurtleBoss::Editor_Level_Ends_If_Killed, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&TurtleBoss::Editor_Level_Ends_If_Killed, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("End Level"), UTF8_("End the level if it is killed."), combobox);
 
     // init
     Editor_Init();
 }
 
-bool cTurtleBoss::Editor_Direction_Select(const CEGUI::EventArgs& event)
+bool TurtleBoss::Editor_Direction_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -1058,7 +1058,7 @@ bool cTurtleBoss::Editor_Direction_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cTurtleBoss::Editor_Max_Hits_Text_Changed(const CEGUI::EventArgs& event)
+bool TurtleBoss::Editor_Max_Hits_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -1068,7 +1068,7 @@ bool cTurtleBoss::Editor_Max_Hits_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cTurtleBoss::Editor_Max_Downgrade_Counts_Text_Changed(const CEGUI::EventArgs& event)
+bool TurtleBoss::Editor_Max_Downgrade_Counts_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -1078,7 +1078,7 @@ bool cTurtleBoss::Editor_Max_Downgrade_Counts_Text_Changed(const CEGUI::EventArg
     return true;
 }
 
-bool cTurtleBoss::Editor_Shell_Time_Text_Changed(const CEGUI::EventArgs& event)
+bool TurtleBoss::Editor_Shell_Time_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -1088,7 +1088,7 @@ bool cTurtleBoss::Editor_Shell_Time_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cTurtleBoss::Editor_Level_Ends_If_Killed(const CEGUI::EventArgs& event)
+bool TurtleBoss::Editor_Level_Ends_If_Killed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -1103,7 +1103,7 @@ bool cTurtleBoss::Editor_Level_Ends_If_Killed(const CEGUI::EventArgs& event)
     return true;
 }
 
-std::string cTurtleBoss::Create_Name(void) const
+std::string TurtleBoss::Create_Name(void) const
 {
     std::string name = m_name; // dup
     name += " " + Get_Direction_Name(m_start_direction);
@@ -1112,22 +1112,22 @@ std::string cTurtleBoss::Create_Name(void) const
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-int cTurtleBoss::Get_Downgrade_Count()
+int TurtleBoss::Get_Downgrade_Count()
 {
     return m_downgrade_count;
 }
 
-int cTurtleBoss::Get_Max_Downgrade_Count()
+int TurtleBoss::Get_Max_Downgrade_Count()
 {
     return m_max_downgrade_count;
 }
 
-float cTurtleBoss::Get_Shell_Time()
+float TurtleBoss::Get_Shell_Time()
 {
     return m_shell_time;
 }
 
-bool cTurtleBoss::Get_Level_Ends_If_Killed()
+bool TurtleBoss::Get_Level_Ends_If_Killed()
 {
     return m_level_ends_if_killed;
 }

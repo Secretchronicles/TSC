@@ -19,12 +19,12 @@
 
 namespace TSC {
 
-class Berry_Variant {
+class BerryVariant {
 public:
-    Berry_Variant(const char* appearance, const char* name, int points)
+    BerryVariant(const char* appearance, const char* name, int points)
         : appearance(appearance), name(name), points(points) {}
-    virtual ~Berry_Variant() = default;
-    virtual void Animate(cBerry&) const {}
+    virtual ~BerryVariant() = default;
+    virtual void Animate(Berry&) const {}
 
     const char* appearance;
     const char* name;
@@ -32,14 +32,14 @@ public:
 };
 
 namespace {
-void Sparkles(cBerry& berry, float duration, Color color, Color variation,
+void Sparkles(Berry& berry, float duration, Color color, Color variation,
               float speed, float speed_variation, BlendingMode blend)
 {
     berry.m_counter += pFramerate->m_speed_factor * 0.8f;
     if (berry.m_counter <= 1.0f)
         return;
 
-    auto* effect = new cParticle_Emitter(berry.m_sprite_manager);
+    auto* effect = new ParticleEmitter(berry.m_sprite_manager);
     effect->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
     effect->Set_Emitter_Rect(berry.m_col_rect.m_x, berry.m_col_rect.m_y,
         berry.m_col_rect.m_w, berry.m_col_rect.m_h);
@@ -56,20 +56,20 @@ void Sparkles(cBerry& berry, float duration, Color color, Color variation,
     berry.m_counter -= static_cast<int>(berry.m_counter);
 }
 
-class Life_Berry_Variant final : public Berry_Variant {
+class LifeBerryVariant final : public BerryVariant {
 public:
-    Life_Berry_Variant() : Berry_Variant("game/items/berry_life.imgset", N_("Life berry"), 1000) {}
-    void Animate(cBerry& berry) const override
+    LifeBerryVariant() : BerryVariant("game/items/berry_life.imgset", N_("Life berry"), 1000) {}
+    void Animate(Berry& berry) const override
     {
         Sparkles(berry, 0.4f, Color(static_cast<uint8_t>(0), 100, 0),
             Color(static_cast<uint8_t>(30), 150, 30, 0), 0.5f, 0.5f, BLEND_ADD);
     }
 };
 
-class Ice_Berry_Variant final : public Berry_Variant {
+class IceBerryVariant final : public BerryVariant {
 public:
-    Ice_Berry_Variant() : Berry_Variant("game/items/berry_ice.imgset", N_("Ice berry"), 700) {}
-    void Animate(cBerry& berry) const override
+    IceBerryVariant() : BerryVariant("game/items/berry_ice.imgset", N_("Ice berry"), 700) {}
+    void Animate(Berry& berry) const override
     {
         Sparkles(berry, 0.6f, Color(static_cast<uint8_t>(180), 180, 255, 128),
             Color(static_cast<uint8_t>(50), 50, 0, 0), 0.2f, 0.1f, BLEND_NONE);
@@ -93,17 +93,17 @@ public:
     }
 };
 
-class Poison_Berry_Variant final : public Berry_Variant {
+class PoisonBerryVariant final : public BerryVariant {
 public:
-    Poison_Berry_Variant() : Berry_Variant("game/items/berry_poison.imgset", N_("Poisonous berry"), 0) {}
-    void Animate(cBerry& berry) const override
+    PoisonBerryVariant() : BerryVariant("game/items/berry_poison.imgset", N_("Poisonous berry"), 0) {}
+    void Animate(Berry& berry) const override
     {
         if (!berry.m_ground_object)
             return;
         berry.m_counter += pFramerate->m_speed_factor * 0.7f;
         if (berry.m_counter <= 1.0f)
             return;
-        auto* effect = new cParticle_Emitter(berry.m_sprite_manager);
+        auto* effect = new ParticleEmitter(berry.m_sprite_manager);
         effect->Set_Emitter_Rect(berry.m_col_rect.m_x + berry.m_col_rect.m_w * 0.3f,
             berry.m_col_rect.m_y + berry.m_col_rect.m_h * 0.91f, berry.m_col_rect.m_w * 0.4f, 0);
         effect->Set_Quota(static_cast<int>(berry.m_counter));
@@ -121,13 +121,13 @@ public:
     }
 };
 
-const Berry_Variant* Find_Berry_Variant(SpriteType type)
+const BerryVariant* Find_Berry_Variant(SpriteType type)
 {
-    static const Berry_Variant growth("game/items/berry_big.imgset", N_("Berry"), 500);
-    static const Berry_Variant ghost("game/items/berry_ghost.imgset", N_("Ghost berry"), 800);
-    static const Life_Berry_Variant life;
-    static const Ice_Berry_Variant ice;
-    static const Poison_Berry_Variant poison;
+    static const BerryVariant growth("game/items/berry_big.imgset", N_("Berry"), 500);
+    static const BerryVariant ghost("game/items/berry_ghost.imgset", N_("Ghost berry"), 800);
+    static const LifeBerryVariant life;
+    static const IceBerryVariant ice;
+    static const PoisonBerryVariant poison;
     switch (type) {
     case TYPE_BERRY_GROWTH: return &growth;
     case TYPE_BERRY_LIFE: return &life;
@@ -139,16 +139,16 @@ const Berry_Variant* Find_Berry_Variant(SpriteType type)
 }
 } // namespace
 
-cBerry::cBerry(cSprite_Manager* sprite_manager)
-    : cPowerUp(sprite_manager)
+Berry::Berry(SpriteManager* sprite_manager)
+    : PowerUp(sprite_manager)
 {
-    cBerry::Init();
+    Berry::Init();
 }
 
-cBerry::cBerry(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cPowerUp(sprite_manager)
+Berry::Berry(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : PowerUp(sprite_manager)
 {
-    cBerry::Init();
+    Berry::Init();
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
@@ -157,12 +157,12 @@ cBerry::cBerry(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
 }
 
 
-cBerry::~cBerry(void)
+Berry::~Berry(void)
 {
     //
 }
 
-void cBerry::Init(void)
+void Berry::Init(void)
 {
     m_velx = 3.0f;
     m_direction = DIR_RIGHT;
@@ -174,29 +174,29 @@ void cBerry::Init(void)
     m_glim_mod = true;
 }
 
-cBerry* cBerry::Create_Copy() const
+Berry* Berry::Create_Copy() const
 {
-    auto* berry = new cBerry(m_sprite_manager);
+    auto* berry = new Berry(m_sprite_manager);
     berry->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     berry->Set_Type(m_type);
     return berry;
 }
 
-std::string cBerry::Get_XML_Type_Name()
+std::string Berry::Get_XML_Type_Name()
 {
     return "berry";
 }
 
-xmlpp::Element* cBerry::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* Berry::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cPowerUp::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = PowerUp::Save_To_XML_Node(p_element);
 
     Add_Property(p_node, "berry_type", m_type);
 
     return p_node;
 }
 
-void cBerry::Set_Type(SpriteType new_type)
+void Berry::Set_Type(SpriteType new_type)
 {
     // already set
     if (m_type == new_type) {
@@ -218,13 +218,13 @@ void cBerry::Set_Type(SpriteType new_type)
     Set_Image_Set("main", true);
 }
 
-void cBerry::Activate(void)
+void Berry::Activate(void)
 {
     if (!m_active) {
         return;
     }
 
-    cPowerUp::Activate();
+    PowerUp::Activate();
 
     pLevel_Player->Get_Item(m_type);
 
@@ -241,7 +241,7 @@ void cBerry::Activate(void)
     }
 }
 
-void cBerry::Update(void)
+void Berry::Update(void)
 {
     if (!Can_Update_In_Range()) {
         return;
@@ -260,11 +260,11 @@ void cBerry::Update(void)
     m_variant->Animate(*this);
 }
 
-void cBerry::Col_Move(float move_x, float move_y, bool real, bool force, bool check_on_ground)
+void Berry::Col_Move(float move_x, float move_y, bool real, bool force, bool check_on_ground)
 {
     const float previous_x = m_pos_x;
     const bool was_grounded = m_ground_object != nullptr;
-    cPowerUp::Col_Move(move_x, move_y, real, force, check_on_ground);
+    PowerUp::Col_Move(move_x, move_y, real, force, check_on_ground);
 
     const float radius = m_col_rect.m_w * 0.5f;
     if (was_grounded && m_ground_object && radius > 0.0f) {
@@ -273,29 +273,29 @@ void cBerry::Col_Move(float move_x, float move_y, bool real, bool force, bool ch
     }
 }
 
-void cBerry::Draw(cSurface_Request* request)
+void Berry::Draw(SurfaceRequest* request)
 {
     if (!m_valid_draw || (m_spawned && editor_level_enabled))
         return;
 
     if (editor_enabled || m_roll_angle == 0.0f) {
-        cPowerUp::Draw(request);
+        PowerUp::Draw(request);
         return;
     }
 
-    auto* surface = request ? request : new cSurface_Request();
-    cPowerUp::Draw(surface);
+    auto* surface = request ? request : new SurfaceRequest();
+    PowerUp::Draw(surface);
     surface->m_rot_z += m_roll_angle;
     if (!request)
         pRenderer->Add(surface);
 }
 
-void cBerry::Handle_Collision_Massive(cObjectCollision* collision)
+void Berry::Handle_Collision_Massive(ObjectCollision* collision)
 {
     Turn_Around(collision->m_direction);
 }
 
-void cBerry::Handle_Collision_Box(ObjectDirection cdirection, GL_rect* r2)
+void Berry::Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2)
 {
     if (cdirection == DIR_DOWN) {
         m_vely = -30.0f;

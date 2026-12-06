@@ -5,17 +5,17 @@
 
 namespace TSC {
 
-class cBat : public cEnemy {
+class Bat : public Enemy {
 public:
-    cBat(XmlAttributes& attributes, cSprite_Manager* manager);
+    Bat(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
     void DownGrade(bool force = false) override;
     xmlpp::Element* Save_To_XML_Node(xmlpp::Element* parent) override;
 
 protected:
-    cBat* Create_Copy() const override;
+    Bat* Create_Copy() const override;
     std::string Get_XML_Type_Name() override;
-    void Handle_Collision_Player(cObjectCollision* collision) override;
+    void Handle_Collision_Player(ObjectCollision* collision) override;
 
 private:
     enum class Flight { Hanging, Swooping, Patrolling };

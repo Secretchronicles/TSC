@@ -19,20 +19,20 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cWorld_Sprite_Manager *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** WorldSpriteManager *** *** *** *** *** *** *** *** *** *** *** */
 
-cWorld_Sprite_Manager::cWorld_Sprite_Manager(cOverworld* overworld)
-    : cSprite_Manager(500)
+WorldSpriteManager::WorldSpriteManager(Overworld* overworld)
+    : SpriteManager(500)
 {
     m_overworld = overworld;
 }
 
-cWorld_Sprite_Manager::~cWorld_Sprite_Manager(void)
+WorldSpriteManager::~WorldSpriteManager(void)
 {
     Delete_All();
 }
 
-void cWorld_Sprite_Manager::Add(cSprite* sprite)
+void WorldSpriteManager::Add(Sprite* sprite)
 {
     // empty sprite
     if (!sprite) {
@@ -40,15 +40,15 @@ void cWorld_Sprite_Manager::Add(cSprite* sprite)
     }
 
     // add
-    cSprite_Manager::Add(sprite);
+    SpriteManager::Add(sprite);
 
     // Add to Waypoints array
     if (sprite->m_type == TYPE_OW_WAYPOINT) {
-        m_overworld->m_waypoints.push_back(static_cast<cWaypoint*>(sprite));
+        m_overworld->m_waypoints.push_back(static_cast<Waypoint*>(sprite));
     }
     // Add layer line point start to the world layer
     else if (sprite->m_type == TYPE_OW_LINE_START) {
-        m_overworld->m_layer->Add(static_cast<cLayer_Line_Point_Start*>(sprite));
+        m_overworld->m_layer->Add(static_cast<LayerLinePointStart*>(sprite));
     }
 }
 

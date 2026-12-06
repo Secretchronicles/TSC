@@ -54,7 +54,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
     mrb_get_args(p_state, "n", &type);
     std::string typestr(mrb_sym2name(p_state, type));
 
-    cBall* p_ball = new cBall(pActive_Level->m_sprite_manager);
+    Ball* p_ball = new Ball(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_ball;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -90,7 +90,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Ball_Type(mrb_state* p_state, mrb_value self)
 {
-    cBall* p_ball = Get_Data_Ptr<cBall>(p_state, self);
+    Ball* p_ball = Get_Data_Ptr<Ball>(p_state, self);
 
     switch (p_ball->m_ball_type) {
     case FIREBALL_DEFAULT:
@@ -117,7 +117,7 @@ static mrb_value Get_Ball_Type(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Destroy_With_Sound(mrb_state* p_state, mrb_value self)
 {
-    cBall* p_ball = Get_Data_Ptr<cBall>(p_state, self);
+    Ball* p_ball = Get_Data_Ptr<Ball>(p_state, self);
     p_ball->Destroy_Ball(true);
     return mrb_nil_value();
 }

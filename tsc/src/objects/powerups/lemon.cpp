@@ -24,29 +24,29 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cLemon *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** Lemon *** *** *** *** *** *** *** *** *** *** *** */
 
-cLemon::cLemon(cSprite_Manager* sprite_manager)
-    : cPowerUp(sprite_manager)
+Lemon::Lemon(SpriteManager* sprite_manager)
+    : PowerUp(sprite_manager)
 {
-    cLemon::Init();
+    Lemon::Init();
 }
 
-cLemon::cLemon(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cPowerUp(sprite_manager)
+Lemon::Lemon(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : PowerUp(sprite_manager)
 {
-    cLemon::Init();
+    Lemon::Init();
 
     // Position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
 }
 
-cLemon::~cLemon(void)
+Lemon::~Lemon(void)
 {
     //
 }
 
-void cLemon::Init(void)
+void Lemon::Init(void)
 {
     m_type = TYPE_LEMON;
     m_pos_z = 0.053f;
@@ -65,20 +65,20 @@ void cLemon::Init(void)
     m_name = _("Lemon");
 }
 
-cLemon* cLemon::Create_Copy() const
+Lemon* Lemon::Create_Copy() const
 {
-    cLemon* lemon = new cLemon(m_sprite_manager);
+    Lemon* lemon = new Lemon(m_sprite_manager);
     lemon->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     return lemon;
 }
 
-void cLemon::Activate(void)
+void Lemon::Activate(void)
 {
     if (!m_active) {
         return;
     }
 
-    cPowerUp::Activate();
+    PowerUp::Activate();
 
     // animation
     Generate_Particles(m_pos_x + m_col_rect.m_w * 0.5f, m_pos_y + m_col_rect.m_h * 0.5f, true, 20);
@@ -96,7 +96,7 @@ void cLemon::Activate(void)
     }
 }
 
-void cLemon::Update(void)
+void Lemon::Update(void)
 {
     if (!Can_Update_In_Range()) {
         return;
@@ -152,7 +152,7 @@ void cLemon::Update(void)
     }
 }
 
-void cLemon::Draw(cSurface_Request* request /* = NULL */)
+void Lemon::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
@@ -160,10 +160,10 @@ void cLemon::Draw(cSurface_Request* request /* = NULL */)
 
     Set_Color_Combine(m_glim_counter / 0.8f, m_glim_counter / 0.9f, m_glim_counter, GL_ADD);
 
-    cPowerUp::Draw();
+    PowerUp::Draw();
 }
 
-void cLemon::Generate_Particles(float x /* = 0.0f */, float y /* = 0.0f */, bool random /* = true */, unsigned int quota /* = 2 */) const
+void Lemon::Generate_Particles(float x /* = 0.0f */, float y /* = 0.0f */, bool random /* = true */, unsigned int quota /* = 2 */) const
 {
     if (Is_Float_Equal(x, 0.0f)) {
         x = m_pos_x;
@@ -179,7 +179,7 @@ void cLemon::Generate_Particles(float x /* = 0.0f */, float y /* = 0.0f */, bool
     particle_color.blue += static_cast<uint8_t>(m_glim_counter / 1.5f);
 
     // create emitter
-    cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+    ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
     anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
     anim->Set_Pos_Z(m_pos_z + 0.0001f);
 
@@ -205,7 +205,7 @@ void cLemon::Generate_Particles(float x /* = 0.0f */, float y /* = 0.0f */, bool
     pActive_Animation_Manager->Add(anim);
 }
 
-void cLemon::Handle_Collision_Massive(cObjectCollision* collision)
+void Lemon::Handle_Collision_Massive(ObjectCollision* collision)
 {
     if (collision->m_direction == DIR_RIGHT || collision->m_direction == DIR_LEFT) {
         Turn_Around(collision->m_direction);

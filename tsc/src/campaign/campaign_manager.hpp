@@ -23,7 +23,7 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** cCampaign *** *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** Campaign *** *** *** *** *** *** *** *** *** *** *** *** */
 
     enum CampaignTargetType {
         CMP_TARGET_LEVEL,
@@ -31,10 +31,10 @@ namespace TSC {
         CMP_TARGET_SCENE
     };
 
-    class cCampaign {
+    class Campaign {
     public:
-        cCampaign(void);
-        ~cCampaign(void);
+        Campaign(void);
+        ~Campaign(void);
 
         // Save. Raises xmlpp::exception on error.
         void Save_To_File(const boost::filesystem::path& filename);
@@ -58,29 +58,29 @@ namespace TSC {
         int m_user;
     };
 
-    /* *** *** *** *** *** cCampaign_Manager *** *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** CampaignManager *** *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cCampaign_Manager : public cObject_Manager<cCampaign> {
+    class CampaignManager : public ObjectManager<Campaign> {
     public:
-        cCampaign_Manager(void);
-        virtual ~cCampaign_Manager(void);
+        CampaignManager(void);
+        virtual ~CampaignManager(void);
 
         // load all campaigns
         void Load(void);
         // load a campaign
-        cCampaign* Load_Campaign(const boost::filesystem::path& filename);
+        Campaign* Load_Campaign(const boost::filesystem::path& filename);
 
-        cCampaign* Save_User_Campaign(cCampaign draft, cCampaign* original,
+        Campaign* Save_User_Campaign(Campaign draft, Campaign* original,
             const boost::filesystem::path& directory);
 
         // Get campaign from name
-        cCampaign* Get_from_Name(const std::string& name);
+        Campaign* Get_from_Name(const std::string& name);
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 // Campaign Manager
-    extern cCampaign_Manager* pCampaign_Manager;
+    extern CampaignManager* pCampaign_Manager;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

@@ -21,13 +21,13 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** *** *** cPerformance_Timer *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** PerformanceTimer *** *** *** *** *** *** *** *** *** *** */
 
 // counts milliseconds for 100 frames and sets them to ms
-    class cPerformance_Timer {
+    class PerformanceTimer {
     public:
-        cPerformance_Timer(void);
-        ~cPerformance_Timer(void);
+        PerformanceTimer(void);
+        ~PerformanceTimer(void);
 
         // reset
         void Reset(void);
@@ -43,16 +43,16 @@ namespace TSC {
         uint32_t ms;
     };
 
-    /* *** *** *** *** *** *** *** cFramerate *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** Framerate *** *** *** *** *** *** *** *** *** *** */
 
     /* Framerate class
      * speed factor is a float with that you multiply all your motions. For instance, if the targetfps is 100,
      * and the actual fps is 80, the speed factor will be set to 100/80, or 1.25.
     */
-    class cFramerate {
+    class Framerate {
     public:
-        cFramerate(void);
-        ~cFramerate(void);
+        Framerate(void);
+        ~Framerate(void);
 
         // Initialize with the given target fps
         void Init(const float target_fps = speedfactor_fps);
@@ -104,7 +104,7 @@ namespace TSC {
         // ticks since last section
         uint32_t m_perf_last_ticks;
 
-        typedef vector<cPerformance_Timer*> Performance_Timer_List;
+        typedef vector<PerformanceTimer*> Performance_Timer_List;
         Performance_Timer_List m_perf_timer;
     };
 
@@ -120,7 +120,7 @@ namespace TSC {
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 // Framerate class
-    extern cFramerate* pFramerate;
+    extern Framerate* pFramerate;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

@@ -21,17 +21,17 @@ using namespace TSC::Scripting;
  * `is_save' specifies if this is a save operation (true) or
  * a load operation (false).
  */
-cLevel_SaveLoad_Event::cLevel_SaveLoad_Event(bool is_save)
+LevelSaveLoadEvent::LevelSaveLoadEvent(bool is_save)
 {
     m_is_save = is_save;
 }
 
-std::string cLevel_SaveLoad_Event::Event_Name()
+std::string LevelSaveLoadEvent::Event_Name()
 {
     return "save_load";
 }
 
-void cLevel_SaveLoad_Event::Run_MRuby_Callback(cMRuby_Interpreter* p_mruby, mrb_value callback)
+void LevelSaveLoadEvent::Run_MRuby_Callback(MRubyInterpreter* p_mruby, mrb_value callback)
 {
     // For each handler registered, create one instance of ScriptData
     // and store it in the m_cpp_storage vector. Script developers
@@ -73,7 +73,7 @@ void cLevel_SaveLoad_Event::Run_MRuby_Callback(cMRuby_Interpreter* p_mruby, mrb_
  * for the SaveLoad event causes one entry in this vector.
  * Only useful for a save action after the event was fired.
  */
-std::vector<Script_Data> cLevel_SaveLoad_Event::Get_Storage()
+std::vector<Script_Data> LevelSaveLoadEvent::Get_Storage()
 {
     return m_cpp_storage;
 }
@@ -83,7 +83,7 @@ std::vector<Script_Data> cLevel_SaveLoad_Event::Get_Storage()
  * SaveLoad event receives one entry from this vector. Only useful for
  * a load action before the event was fired.
  */
-void cLevel_SaveLoad_Event::Set_Storage(const std::vector<Script_Data>& storage)
+void LevelSaveLoadEvent::Set_Storage(const std::vector<Script_Data>& storage)
 {
     m_cpp_storage = storage;
 }

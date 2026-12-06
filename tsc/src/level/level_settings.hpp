@@ -20,13 +20,13 @@
 #include "../core/global_basic.hpp"
 
 namespace TSC {
-    class cBackground;
+    class Background;
 
     /* *** *** *** *** *** *** *** Level Settings *** *** *** *** *** *** *** *** *** *** */
-    class cLevel_Settings {
+    class LevelSettings {
     public:
-        cLevel_Settings();
-        ~cLevel_Settings(void);
+        LevelSettings();
+        ~LevelSettings(void);
 
         void Init(void);
         void Exit(void);
@@ -45,7 +45,7 @@ namespace TSC {
         bool Key_Down(const sf::Event& evt);
 
         // Set the parent level
-        void Set_Level(cLevel* level);
+        void Set_Level(Level* level);
 
         // Adds a Background image
         bool Add_Background_Image(const CEGUI::EventArgs& event);
@@ -60,7 +60,7 @@ namespace TSC {
         // Updates the Colors
         bool Update_BG_Colors(const CEGUI::EventArgs& event);
         // Loads the Background image List
-        void Load_BG_Image_List(cBackground* selected = nullptr);
+        void Load_BG_Image_List(Background* selected = nullptr);
 
         // Updates the Background image
         bool Update_BG_Image(const CEGUI::EventArgs& event);
@@ -76,9 +76,9 @@ namespace TSC {
         bool m_active;
 
         // parent level
-        cLevel* m_level;
+        Level* m_level;
         // settings camera
-        cCamera* m_camera;
+        Camera* m_camera;
         // GUI
         CEGUI::Window* m_gui_window;
         CEGUI::TabControl* m_tabcontrol;

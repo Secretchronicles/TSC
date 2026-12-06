@@ -25,44 +25,44 @@
 using namespace TSC;
 
 // extern
-cEditor_World* TSC::pWorld_Editor = NULL;
+EditorWorld* TSC::pWorld_Editor = NULL;
 
-cEditor_World::cEditor_World()
-    : cEditor()
+EditorWorld::EditorWorld()
+    : Editor()
 {
     mp_overworld = NULL;
     m_editor_item_tag = "world";
     m_menu_filename = pResource_Manager->Get_Game_Editor("world_menu.xml");
 }
 
-cEditor_World::~cEditor_World()
+EditorWorld::~EditorWorld()
 {
 }
 
-void cEditor_World::Enable(cSprite_Manager* p_sprite_manager)
+void EditorWorld::Enable(SpriteManager* p_sprite_manager)
 {
     if (m_enabled)
         return;
 
-    cEditor::Enable(p_sprite_manager);
+    Editor::Enable(p_sprite_manager);
     editor_world_enabled = true;
 }
 
-void cEditor_World::Disable(void)
+void EditorWorld::Disable(void)
 {
     if (!m_enabled)
         return;
 
-    cEditor::Disable();
+    Editor::Disable();
     editor_world_enabled = false;
 }
 
-void cEditor_World::Set_World(cOverworld* p_world)
+void EditorWorld::Set_World(Overworld* p_world)
 {
     mp_overworld = p_world;
 }
 
-bool cEditor_World::Function_New(void)
+bool EditorWorld::Function_New(void)
 {
     std::string world_name = Box_Text_Input(_("Create a new World"), C_("world", "Name"));
     string_trim(world_name, ' ');
@@ -90,7 +90,7 @@ bool cEditor_World::Function_New(void)
     return false;
 }
 
-void cEditor_World::Function_Load(void)
+void EditorWorld::Function_Load(void)
 {
     std::string world_name = C_("world", "Name");
 
@@ -122,7 +122,7 @@ void cEditor_World::Function_Load(void)
     }
 }
 
-void cEditor_World::Function_Save(bool with_dialog /* = false */)
+void EditorWorld::Function_Save(bool with_dialog /* = false */)
 {
     // if denied
     if (with_dialog && !Box_Question(_("Save ") + mp_overworld->m_description->m_name + " ?")) {
@@ -132,24 +132,24 @@ void cEditor_World::Function_Save(bool with_dialog /* = false */)
     mp_overworld->Save();
 }
 
-std::vector<cSprite*> cEditor_World::items_loader_callback(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager, void* p_data)
+std::vector<Sprite*> EditorWorld::items_loader_callback(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager, void* p_data)
 {
-    cSprite* p_sprite = cOverworldLoader::Create_World_Object_From_XML(name, attributes, engine_version, p_sprite_manager, pActive_Overworld);
+    Sprite* p_sprite = OverworldLoader::Create_World_Object_From_XML(name, attributes, engine_version, p_sprite_manager, pActive_Overworld);
 
-    std::vector<cSprite*> result;
+    std::vector<Sprite*> result;
     result.push_back(p_sprite);
     return result;
 }
 
-std::vector<cSprite*> cEditor_World::Parse_Items_File()
+std::vector<Sprite*> EditorWorld::Parse_Items_File()
 {
-    cEditorItemsLoader parser;
+    EditorItemsLoader parser;
     parser.parse_file(pResource_Manager->Get_Game_Editor("world_items.xml"), &m_sprite_manager, NULL, items_loader_callback);
     return parser.get_tagged_sprites();
-    return std::vector<cSprite*>(); // FIXME ↑ Segfaults
+    return std::vector<Sprite*>(); // FIXME ↑ Segfaults
 }
 
-std::string cEditor_World::Status_Bar_Ident() const
+std::string EditorWorld::Status_Bar_Ident() const
 {
     if (mp_overworld)
         return mp_overworld->m_description->m_name;

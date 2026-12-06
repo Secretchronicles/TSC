@@ -17,22 +17,22 @@
 using namespace TSC;
 using namespace TSC::Scripting;
 
-cKeyDown_Event::cKeyDown_Event(std::string keyname)
+KeyDownEvent::KeyDownEvent(std::string keyname)
 {
     m_keyname = keyname;
 }
 
-std::string cKeyDown_Event::Get_Keyname()
+std::string KeyDownEvent::Get_Keyname()
 {
     return m_keyname;
 }
 
-std::string cKeyDown_Event::Event_Name()
+std::string KeyDownEvent::Event_Name()
 {
     return "key_down";
 }
 
-void cKeyDown_Event::Run_MRuby_Callback(cMRuby_Interpreter* p_mruby, mrb_value callback)
+void KeyDownEvent::Run_MRuby_Callback(MRubyInterpreter* p_mruby, mrb_value callback)
 {
     mrb_state* p_state = p_mruby->Get_MRuby_State();
     mrb_funcall(p_state,

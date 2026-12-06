@@ -32,42 +32,42 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** *** cMenu_Savegames *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** *** MenuSavegames *** *** *** *** *** *** *** *** *** */
 
-cMenu_Savegames::cMenu_Savegames(bool type)
-    : cMenu_Base()
+MenuSavegames::MenuSavegames(bool type)
+    : MenuBase()
 {
     m_type_save = type;
     m_menu_pos_y = 200.0f;
 }
 
-cMenu_Savegames::~cMenu_Savegames(void)
+MenuSavegames::~MenuSavegames(void)
 {
     //
 }
 
-void cMenu_Savegames::Init(void)
+void MenuSavegames::Init(void)
 {
-    cMenu_Base::Init();
+    MenuBase::Init();
 
     m_layout_file = "menu/savegame.layout";
 
     if (m_type_save) {
-        cHudSprite* hud_sprite = new cHudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
+        HudSprite* hud_sprite = new HudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
         hud_sprite->Set_Image(pVideo->Get_Surface("menu/save.png"));
         hud_sprite->Set_Pos(game_res_w * 0.2f, game_res_h * 0.15f);
         m_draw_list.push_back(hud_sprite);
-        hud_sprite = new cHudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
+        hud_sprite = new HudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
         hud_sprite->Set_Image(pVideo->Get_Surface("menu/items/save.png"));
         hud_sprite->Set_Pos(game_res_w * 0.07f, game_res_h * 0.24f);
         m_draw_list.push_back(hud_sprite);
     }
     else {
-        cHudSprite* hud_sprite = new cHudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
+        HudSprite* hud_sprite = new HudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
         hud_sprite->Set_Image(pVideo->Get_Surface("menu/load.png"));
         hud_sprite->Set_Pos(game_res_w * 0.2f, game_res_h * 0.15f);
         m_draw_list.push_back(hud_sprite);
-        hud_sprite = new cHudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
+        hud_sprite = new HudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
         hud_sprite->Set_Image(pVideo->Get_Surface("menu/items/load.png"));
         hud_sprite->Set_Pos(game_res_w * 0.07f, game_res_h * 0.24f);
         m_draw_list.push_back(hud_sprite);
@@ -76,9 +76,9 @@ void cMenu_Savegames::Init(void)
     Init_GUI();
 }
 
-void cMenu_Savegames::Init_GUI(void)
+void MenuSavegames::Init_GUI(void)
 {
-    cMenu_Base::Init_GUI();
+    MenuBase::Init_GUI();
 
     CEGUI::Window* p_tab             = static_cast<CEGUI::Listbox*>(m_gui_window->getChild("savegame_tabcontrol/tab_savegame"));
     CEGUI::Window* p_caption         = p_tab->getChild("caption_text");
@@ -86,25 +86,25 @@ void cMenu_Savegames::Init_GUI(void)
     CEGUI::PushButton* p_back_button = static_cast<CEGUI::PushButton*>(p_tab->getChild("back_button"));
     CEGUI::Listbox* p_listbox        = static_cast<CEGUI::Listbox*>(p_tab->getChild("savegame_listbox"));
 
-    m_gui_window->subscribeEvent(CEGUI::Window::EventKeyDown, CEGUI::Event::Subscriber(&cMenu_Savegames::TabControl_Keydown, this));
+    m_gui_window->subscribeEvent(CEGUI::Window::EventKeyDown, CEGUI::Event::Subscriber(&MenuSavegames::TabControl_Keydown, this));
 
     if (m_type_save) {
         p_tab->setText(UTF8_("Save"));
         p_caption->setText(UTF8_("Save the game"));
         p_ok_button->setText(UTF8_("Save"));
 
-        p_ok_button->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cMenu_Savegames::Button_Save_Clicked, this));
+        p_ok_button->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&MenuSavegames::Button_Save_Clicked, this));
     }
     else {
         p_tab->setText(UTF8_("Load"));
         p_caption->setText(UTF8_("Load a saved game"));
         p_ok_button->setText(UTF8_("Load"));
 
-        p_ok_button->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cMenu_Savegames::Button_Load_Clicked, this));
+        p_ok_button->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&MenuSavegames::Button_Load_Clicked, this));
     }
 
     p_back_button->setText(UTF8_("Back"));
-    p_back_button->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cMenu_Savegames::Button_Back_Clicked, this));
+    p_back_button->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&MenuSavegames::Button_Back_Clicked, this));
 
     // Give input focus to the listbox so keyboard navigation works.
     p_listbox->subscribeEvent(CEGUI::Window::EventKeyDown, CEGUI::Event::Subscriber(&Listbox_Keydown));
@@ -113,7 +113,7 @@ void cMenu_Savegames::Init_GUI(void)
     Update_Saved_Games_Text();
 }
 
-void cMenu_Savegames::Exit(void)
+void MenuSavegames::Exit(void)
 {
     Game_Action = GA_ENTER_MENU;
     Game_Action_Data_Middle.add("load_menu", int_to_string(MENU_MAIN));
@@ -122,13 +122,13 @@ void cMenu_Savegames::Exit(void)
     }
 }
 
-bool cMenu_Savegames::Button_Load_Clicked(const CEGUI::EventArgs& event)
+bool MenuSavegames::Button_Load_Clicked(const CEGUI::EventArgs& event)
 {
     CEGUI::Listbox* p_listbox = static_cast<CEGUI::Listbox*>(m_gui_window->getChild("savegame_tabcontrol/tab_savegame/savegame_listbox"));
     CEGUI::ListboxItem* p_item = p_listbox->getFirstSelectedItem();
     int slot = p_listbox->getItemIndex(p_item) + 1;
 
-    cSave* p_savegame = NULL;
+    Save* p_savegame = NULL;
     try {
         p_savegame = pSavegame->Load(slot);
     }
@@ -158,7 +158,7 @@ bool cMenu_Savegames::Button_Load_Clicked(const CEGUI::EventArgs& event)
 
     if (!level_name.empty()) {
         Game_Action = GA_ENTER_LEVEL;
-        cLevel* level = pLevel_Manager->Load(level_name);
+        Level* level = pLevel_Manager->Load(level_name);
         // only fade-out music if different
         if (pActive_Level->Get_Music_Filename().compare(level->Get_Music_Filename()) != 0) {
             Game_Action_Data_Start.add("music_fadeout", "1000");
@@ -179,7 +179,7 @@ bool cMenu_Savegames::Button_Load_Clicked(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Savegames::Button_Save_Clicked(const CEGUI::EventArgs& event)
+bool MenuSavegames::Button_Save_Clicked(const CEGUI::EventArgs& event)
 {
     // not valid (most likely title screen)
     if (pOverworld_Player->m_current_waypoint < 0 && !pActive_Level->Is_Loaded()) {
@@ -228,13 +228,13 @@ bool cMenu_Savegames::Button_Save_Clicked(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Savegames::Button_Back_Clicked(const CEGUI::EventArgs& event)
+bool MenuSavegames::Button_Back_Clicked(const CEGUI::EventArgs& event)
 {
     Exit();
     return true;
 }
 
-bool cMenu_Savegames::TabControl_Keydown(const CEGUI::EventArgs& event)
+bool MenuSavegames::TabControl_Keydown(const CEGUI::EventArgs& event)
 {
     const CEGUI::KeyEventArgs& ke = static_cast<const CEGUI::KeyEventArgs&>(event);
 
@@ -246,13 +246,13 @@ bool cMenu_Savegames::TabControl_Keydown(const CEGUI::EventArgs& event)
     return false;
 }
 
-bool cMenu_Savegames::Navigate_List(int direction)
+bool MenuSavegames::Navigate_List(int direction)
 {
     auto* listbox = static_cast<CEGUI::Listbox*>(m_gui_window->getChild("savegame_tabcontrol/tab_savegame/savegame_listbox"));
     return Listbox_Move_Selection(*listbox, direction);
 }
 
-void cMenu_Savegames::Item_Activated(int activated_item)
+void MenuSavegames::Item_Activated(int activated_item)
 {
     CEGUI::Window* button = m_gui_window->getChild("savegame_tabcontrol/tab_savegame/ok_button");
     if (button->isEffectiveDisabled()) {
@@ -268,7 +268,7 @@ void cMenu_Savegames::Item_Activated(int activated_item)
     }
 }
 
-std::string cMenu_Savegames::Set_Save_Description(unsigned int save_slot)
+std::string MenuSavegames::Set_Save_Description(unsigned int save_slot)
 {
     if (save_slot == 0 || save_slot > 9) {
         return "";
@@ -314,7 +314,7 @@ std::string cMenu_Savegames::Set_Save_Description(unsigned int save_slot)
     return Box_Text_Input(save_description, _("Enter Description"), auto_erase_description);
 }
 
-void cMenu_Savegames::Update_Saved_Games_Text(void)
+void MenuSavegames::Update_Saved_Games_Text(void)
 {
     CEGUI::Listbox* p_listbox = static_cast<CEGUI::Listbox*>(m_gui_window->getChild("savegame_tabcontrol/tab_savegame/savegame_listbox"));
 

@@ -22,21 +22,21 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** cRandom_Sound *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** RandomSound *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cRandom_Sound : public cSprite {
+    class RandomSound : public Sprite {
     public:
         // constructor
-        cRandom_Sound(cSprite_Manager* sprite_manager);
+        RandomSound(SpriteManager* sprite_manager);
         // create from stream
-        cRandom_Sound(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        RandomSound(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~cRandom_Sound(void);
+        virtual ~RandomSound(void);
 
         // initialize defaults
         void Init(void);
         // copy
-        cRandom_Sound* Create_Copy() const override;
+        RandomSound* Create_Copy() const override;
 
         // Set filename
         void Set_Filename(const std::string& str);
@@ -78,7 +78,7 @@ namespace TSC {
         // update
         virtual void Update(void);
         // draw
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
 
         // if update is valid for the current state
         virtual bool Is_Update_Valid();

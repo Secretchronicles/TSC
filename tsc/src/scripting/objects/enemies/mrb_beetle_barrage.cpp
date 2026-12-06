@@ -63,7 +63,7 @@ MRUBY_IMPLEMENT_EVENT(spit);
  */
 static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
 {
-    cBeetleBarrage* p_bb = new cBeetleBarrage(pActive_Level->m_sprite_manager);
+    BeetleBarrage* p_bb = new BeetleBarrage(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_bb;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -97,7 +97,7 @@ static mrb_value Set_Active_Range(mrb_state* p_state, mrb_value self)
     float range = 0.0f;
     mrb_get_args(p_state, "f", &range);
 
-    cBeetleBarrage* p_bb = Get_Data_Ptr<cBeetleBarrage>(p_state, self);
+    BeetleBarrage* p_bb = Get_Data_Ptr<BeetleBarrage>(p_state, self);
     p_bb->Set_Active_Range(range);
 
     return mrb_float_value(p_state, range);
@@ -112,7 +112,7 @@ static mrb_value Set_Active_Range(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Active_Range(mrb_state* p_state, mrb_value self)
 {
-    cBeetleBarrage* p_bb = Get_Data_Ptr<cBeetleBarrage>(p_state, self);
+    BeetleBarrage* p_bb = Get_Data_Ptr<BeetleBarrage>(p_state, self);
     return mrb_float_value(p_state, p_bb->Get_Active_Range());
 }
 
@@ -137,7 +137,7 @@ static mrb_value Set_Spit_Count(mrb_state* p_state, mrb_value self)
     int count = 0;
     mrb_get_args(p_state, "i", &count);
 
-    cBeetleBarrage* p_bb = Get_Data_Ptr<cBeetleBarrage>(p_state, self);
+    BeetleBarrage* p_bb = Get_Data_Ptr<BeetleBarrage>(p_state, self);
     p_bb->Set_Beetle_Spit_Count(count);
 
     return mrb_fixnum_value(count);
@@ -152,7 +152,7 @@ static mrb_value Set_Spit_Count(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Spit_Count(mrb_state* p_state, mrb_value self)
 {
-    cBeetleBarrage* p_bb = Get_Data_Ptr<cBeetleBarrage>(p_state, self);
+    BeetleBarrage* p_bb = Get_Data_Ptr<BeetleBarrage>(p_state, self);
     return mrb_fixnum_value(p_bb->Get_Beetle_Spit_Count());
 }
 
@@ -179,7 +179,7 @@ static mrb_value Set_Fly_Distance(mrb_state* p_state, mrb_value self)
     float distance = 0.0f;
     mrb_get_args(p_state, "f", &distance);
 
-    cBeetleBarrage* p_bb = Get_Data_Ptr<cBeetleBarrage>(p_state, self);
+    BeetleBarrage* p_bb = Get_Data_Ptr<BeetleBarrage>(p_state, self);
     p_bb->Set_Beetle_Fly_Distance(distance);
 
     return mrb_float_value(p_state, distance);
@@ -195,7 +195,7 @@ static mrb_value Set_Fly_Distance(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Fly_Distance(mrb_state* p_state, mrb_value self)
 {
-    cBeetleBarrage* p_bb = Get_Data_Ptr<cBeetleBarrage>(p_state, self);
+    BeetleBarrage* p_bb = Get_Data_Ptr<BeetleBarrage>(p_state, self);
     return mrb_float_value(p_state, p_bb->Get_Beetle_Fly_Distance());
 }
 

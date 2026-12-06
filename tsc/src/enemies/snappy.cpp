@@ -14,8 +14,8 @@
 
 namespace TSC {
 
-cSnappy::cSnappy(XmlAttributes& attributes, cSprite_Manager* manager)
-    : cEnemy(manager)
+Snappy::Snappy(XmlAttributes& attributes, SpriteManager* manager)
+    : Enemy(manager)
 {
     m_type = TYPE_SNAPPY;
     m_name = _("Snappy");
@@ -33,25 +33,25 @@ cSnappy::cSnappy(XmlAttributes& attributes, cSprite_Manager* manager)
     Set_Pos(attributes.fetch<float>("posx", 0), attributes.fetch<float>("posy", 0), true);
 }
 
-cSnappy* cSnappy::Create_Copy() const
+Snappy* Snappy::Create_Copy() const
 {
     XmlAttributes attrs;
     attrs["posx"] = float_to_string(m_start_pos_x);
     attrs["posy"] = float_to_string(m_start_pos_y);
     attrs["direction"] = Get_Direction_Name(m_start_direction);
-    return new cSnappy(attrs, m_sprite_manager);
+    return new Snappy(attrs, m_sprite_manager);
 }
 
-xmlpp::Element* cSnappy::Save_To_XML_Node(xmlpp::Element* parent)
+xmlpp::Element* Snappy::Save_To_XML_Node(xmlpp::Element* parent)
 {
-    auto* node = cEnemy::Save_To_XML_Node(parent);
+    auto* node = Enemy::Save_To_XML_Node(parent);
     Add_Property(node, "direction", Get_Direction_Name(m_start_direction));
     return node;
 }
 
-void cSnappy::Update()
+void Snappy::Update()
 {
-    cEnemy::Update();
+    Enemy::Update();
     if (m_dead || !m_active || !Can_Update_In_Range())
         return;
 
@@ -59,13 +59,13 @@ void cSnappy::Update()
     m_sprite_manager->Get_Colliding_Objects(nearby, m_col_rect, false, this);
     const float center_x = m_col_rect.m_x + m_col_rect.m_w * 0.5f;
     const float center_y = m_col_rect.m_y + m_col_rect.m_h * 0.5f;
-    const cWater* water = nullptr;
+    const Water* water = nullptr;
     for (const auto* target : nearby) {
         const auto& bounds = target->m_col_rect;
         if (target->m_type == TYPE_WATER && target->m_active &&
             center_x >= bounds.m_x && center_x < bounds.m_x + bounds.m_w &&
             center_y >= bounds.m_y && center_y < bounds.m_y + bounds.m_h) {
-            water = static_cast<const cWater*>(target);
+            water = static_cast<const Water*>(target);
             break;
         }
     }
@@ -102,13 +102,13 @@ void cSnappy::Update()
     Update_Animation();
 }
 
-void cSnappy::Draw(cSurface_Request* request)
+void Snappy::Draw(SurfaceRequest* request)
 {
     if (m_in_water || editor_enabled)
-        cEnemy::Draw(request);
+        Enemy::Draw(request);
 }
 
-void cSnappy::DownGrade(bool force)
+void Snappy::DownGrade(bool force)
 {
     if (m_dead)
         return;
@@ -120,21 +120,21 @@ void cSnappy::DownGrade(bool force)
         Set_Rotation_Z(180.0f);
 }
 
-Col_Valid_Type cSnappy::Validate_Collision(cSprite* target)
+Col_Valid_Type Snappy::Validate_Collision(Sprite* target)
 {
     if (target == pLevel_Player)
         return m_in_water && pLevel_Player->Is_Swimming() ? COL_VTYPE_INTERNAL : COL_VTYPE_NOT_VALID;
-    return cEnemy::Validate_Collision(target);
+    return Enemy::Validate_Collision(target);
 }
 
-void cSnappy::Handle_Collision_Massive(cObjectCollision* collision)
+void Snappy::Handle_Collision_Massive(ObjectCollision* collision)
 {
     if (collision->m_direction == DIR_LEFT || collision->m_direction == DIR_RIGHT)
         Turn_Around(collision->m_direction);
-    cEnemy::Handle_Collision_Massive(collision);
+    Enemy::Handle_Collision_Massive(collision);
 }
 
-void cSnappy::Handle_Collision_Player(cObjectCollision* collision)
+void Snappy::Handle_Collision_Player(ObjectCollision* collision)
 {
     if (m_in_water && collision->m_direction != DIR_UNDEFINED &&
         pLevel_Player->Is_Swimming() && !pLevel_Player->m_invincible)

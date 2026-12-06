@@ -96,9 +96,9 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** cLevel *** *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** Level *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cLevel::cLevel(void)
+Level::Level(void)
 {
     // settings
     Reset_Settings();
@@ -109,18 +109,18 @@ cLevel::cLevel(void)
     m_mruby = NULL; // Initialized in Init()
     m_mruby_has_been_initialized = false;
 
-    m_sprite_manager = new cSprite_Manager();
-    m_background_manager = new cBackground_Manager();
-    m_animation_manager = new cAnimation_Manager();
+    m_sprite_manager = new SpriteManager();
+    m_background_manager = new BackgroundManager();
+    m_animation_manager = new AnimationManager();
 
     // add default gradient layer
-    cBackground* gradient_background = new cBackground(m_sprite_manager);
+    Background* gradient_background = new Background(m_sprite_manager);
     gradient_background->Set_Type(BG_GR_VER);
     gradient_background->m_pos_z = 0.0001f;
     m_background_manager->Add(gradient_background);
 }
 
-cLevel::~cLevel(void)
+Level::~Level(void)
 {
     Unload();
 
@@ -130,7 +130,7 @@ cLevel::~cLevel(void)
     delete m_sprite_manager;
 }
 
-bool cLevel::New(std::string levelname)
+bool Level::New(std::string levelname)
 {
     Unload();
 
@@ -194,9 +194,9 @@ bool cLevel::New(std::string levelname)
 
 namespace {
 
-class Level_Loading_Display {
+class LevelLoadingDisplay {
 public:
-    Level_Loading_Display()
+    LevelLoadingDisplay()
     {
         auto* system = CEGUI::System::getSingletonPtr();
         m_can_display = pVideo && pVideo->mp_window->isOpen() && pRenderer &&
@@ -204,7 +204,7 @@ public:
             !Loading_Screen_Active();
     }
 
-    ~Level_Loading_Display()
+    ~LevelLoadingDisplay()
     {
         if (m_visible) {
             Loading_Screen_Exit();
@@ -259,13 +259,13 @@ private:
 
 }
 
-bool cLevel::Is_Level_Object_Element(const CEGUI::String& element)
+bool Level::Is_Level_Object_Element(const CEGUI::String& element)
 {
     return element == "information" || element == "settings" || element == "background" ||
-        element == "music" || element == "player" || cLevelLoader::Is_Object_Tag(element.c_str());
+        element == "music" || element == "player" || LevelLoader::Is_Object_Tag(element.c_str());
 }
 
-cLevel* cLevel::Load_From_File(fs::path filename)
+Level* Level::Load_From_File(fs::path filename)
 {
     if (filename.empty())
         throw(InvalidLevelError("Empty level filename!"));
@@ -274,8 +274,8 @@ cLevel* cLevel::Load_From_File(fs::path filename)
         throw (InvalidLevelError(msg));
     }
 
-    Level_Loading_Display display;
-    cLevelLoader loader([&display] { display.Update(); });
+    LevelLoadingDisplay display;
+    LevelLoader loader([&display] { display.Update(); });
 
     // supported level format
     if (filename.extension() == fs::path(".tsclvl")  || filename.extension() == fs::path(".smclvl")) {
@@ -287,14 +287,14 @@ cLevel* cLevel::Load_From_File(fs::path filename)
     }
 
     // Our level
-    std::unique_ptr<cLevel> p_level(loader.Get_Level());
+    std::unique_ptr<Level> p_level(loader.Get_Level());
 
-    // FIXME: Move this into cLevelLoader::on_end_document()
+    // FIXME: Move this into LevelLoader::on_end_document()
     /* late initialization
      * needed to create links to other objects
     */
     for (cSprite_List::iterator itr = p_level->m_sprite_manager->objects.begin(); itr != p_level->m_sprite_manager->objects.end(); ++itr) {
-        cSprite* obj = (*itr);
+        Sprite* obj = (*itr);
 
         obj->Init_Links();
         display.Update();
@@ -305,7 +305,7 @@ cLevel* cLevel::Load_From_File(fs::path filename)
     return p_level.release();
 }
 
-void cLevel::Unload(bool delayed /* = false */)
+void Level::Unload(bool delayed /* = false */)
 {
     if (delayed) {
         m_delayed_unload = true;
@@ -326,7 +326,7 @@ void cLevel::Unload(bool delayed /* = false */)
     m_background_manager->Delete_All();
 
     // add default gradient layer
-    cBackground* gradient_background = new cBackground(m_sprite_manager);
+    Background* gradient_background = new Background(m_sprite_manager);
     gradient_background->Set_Type(BG_GR_VER);
     gradient_background->m_pos_z = 0.0001f;
     m_background_manager->Add(gradient_background);
@@ -360,7 +360,7 @@ void cLevel::Unload(bool delayed /* = false */)
     m_sprite_manager->Delete_All();
 }
 
-void cLevel::Build_Save_Document(xmlpp::Document& doc, time_t saved_at)
+void Level::Build_Save_Document(xmlpp::Document& doc, time_t saved_at)
 {
     xmlpp::Element* p_root = doc.create_root_node("level");
     xmlpp::Element* p_node = NULL;
@@ -401,7 +401,7 @@ void cLevel::Build_Save_Document(xmlpp::Document& doc, time_t saved_at)
     // </settings>
 
     // backgrounds
-    vector<cBackground*>::iterator iter;
+    vector<Background*>::iterator iter;
     for (iter=m_background_manager->objects.begin(); iter != m_background_manager->objects.end(); iter++)
         (*iter)->Save_To_XML_Node(p_root);
 
@@ -418,7 +418,7 @@ void cLevel::Build_Save_Document(xmlpp::Document& doc, time_t saved_at)
 
     cSprite_List::iterator iter2;
     for (iter2=m_sprite_manager->objects.begin(); iter2 != m_sprite_manager->objects.end(); iter2++) {
-        cSprite* p_obj = *iter2;
+        Sprite* p_obj = *iter2;
 
         // skip spawned and destroyed objects
         if (p_obj->m_spawned || p_obj->m_auto_destroy)
@@ -440,7 +440,7 @@ void cLevel::Build_Save_Document(xmlpp::Document& doc, time_t saved_at)
     // </script>
 }
 
-std::string cLevel::Serialize_For_Backup()
+std::string Level::Serialize_For_Backup()
 {
     xmlpp::Document doc;
     // Keep comparisons stable across repeated snapshots of the same edits.
@@ -448,7 +448,7 @@ std::string cLevel::Serialize_For_Backup()
     return doc.write_to_string_formatted();
 }
 
-fs::path cLevel::Save_To_File(fs::path filename /* = fs::path() */)
+fs::path Level::Save_To_File(fs::path filename /* = fs::path() */)
 {
     xmlpp::Document doc;
     Build_Save_Document(doc, time(NULL));
@@ -461,7 +461,7 @@ fs::path cLevel::Save_To_File(fs::path filename /* = fs::path() */)
 
 // TODO: Merge Save() with Save_To_File() after ENABLE_NEW_LOADER
 // is the only variant?
-bool cLevel::Save(void)
+bool Level::Save(void)
 {
     const auto show_result = [](const std::string& text) {
         if (pLevel_Editor && pLevel_Editor->m_enabled)
@@ -502,13 +502,13 @@ bool cLevel::Save(void)
     return true;
 }
 
-void cLevel::Delete(void)
+void Level::Delete(void)
 {
     fs::remove(m_level_filename);
     Unload();
 }
 
-void cLevel::Reset_Settings(void)
+void Level::Reset_Settings(void)
 {
     // no engine version
     m_engine_version = -1;
@@ -524,12 +524,12 @@ void cLevel::Reset_Settings(void)
     m_land_type = LLT_UNDEFINED;
 
     // player
-    m_player_start_pos_x = cLevel_Player::m_default_pos_x;
-    m_player_start_pos_y = cLevel_Player::m_default_pos_y;
+    m_player_start_pos_x = LevelPlayer::m_default_pos_x;
+    m_player_start_pos_y = LevelPlayer::m_default_pos_y;
     m_player_start_direction = DIR_RIGHT;
 
     // camera
-    m_camera_limits = cCamera::m_default_limits;
+    m_camera_limits = Camera::m_default_limits;
     m_fixed_camera_hor_vel = 0.0f;
 
     // unload after exit
@@ -542,7 +542,7 @@ void cLevel::Reset_Settings(void)
     m_script_drawings.clear();
 }
 
-void cLevel::Init(void)
+void Level::Init(void)
 {
     // if not loaded
     if (!Is_Loaded()) {
@@ -558,10 +558,10 @@ void cLevel::Init(void)
 
     // pre-update animations
     for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
-        cSprite* obj = (*itr);
+        Sprite* obj = (*itr);
 
         if (obj->m_type == TYPE_PARTICLE_EMITTER) {
-            cParticle_Emitter* emitter = static_cast<cParticle_Emitter*>(obj);
+            ParticleEmitter* emitter = static_cast<ParticleEmitter*>(obj);
             emitter->Pre_Update();
         }
     }
@@ -579,12 +579,12 @@ void cLevel::Init(void)
     }
 }
 
-std::string cLevel::Get_Level_Name()
+std::string Level::Get_Level_Name()
 {
     return path_to_utf8(Trim_Filename(m_level_filename, false, false));
 }
 
-void cLevel::Set_Sprite_Manager(void)
+void Level::Set_Sprite_Manager(void)
 {
     pMouseCursor->Set_Sprite_Manager(m_sprite_manager);
     gp_debug_window->Set_Sprite_Manager(m_sprite_manager);
@@ -597,7 +597,7 @@ void cLevel::Set_Sprite_Manager(void)
     pLevel_Player->Set_Sprite_Manager(m_sprite_manager);
 }
 
-void cLevel::Enter(const GameMode old_mode /* = MODE_NOTHING */)
+void Level::Enter(const GameMode old_mode /* = MODE_NOTHING */)
 {
     // if not loaded
     if (!Is_Loaded()) {
@@ -616,7 +616,7 @@ void cLevel::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     pWorld_Editor->Disable();
 
     // set editor enabled state
-    // FIXME: Duplicates the information in pLevel_Editor->m_enabled (set in cLevel::Enter())
+    // FIXME: Duplicates the information in pLevel_Editor->m_enabled (set in Level::Enter())
     editor_enabled = pLevel_Editor->m_enabled;
 
     if (pLevel_Editor->m_enabled) {
@@ -649,7 +649,7 @@ void cLevel::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     gp_hud->Show();
 }
 
-void cLevel::Leave(const GameMode next_mode /* = MODE_NOTHING */)
+void Level::Leave(const GameMode next_mode /* = MODE_NOTHING */)
 {
     // if not in level mode
     if (Game_Mode != MODE_LEVEL) {
@@ -686,7 +686,7 @@ void cLevel::Leave(const GameMode next_mode /* = MODE_NOTHING */)
     gp_hud->Hide();
 }
 
-void cLevel::Update(void)
+void Level::Update(void)
 {
     if (m_delayed_unload) {
         Unload();
@@ -694,7 +694,7 @@ void cLevel::Update(void)
     }
 
     if (!m_next_level_filename.empty()) {
-        // TODO: This should NOT be in cLevel::Update()!
+        // TODO: This should NOT be in Level::Update()!
         // Level changing belongs to the game loop or so!
         throw (NotImplementedError("Cannot load next level yet!"));
         //Load( path_to_utf8(m_next_level_filename) );
@@ -703,7 +703,7 @@ void cLevel::Update(void)
     // if level-editor is not active
     if (!editor_level_enabled) {
         // backgrounds
-        for (vector<cBackground*>::iterator itr = m_background_manager->objects.begin(); itr != m_background_manager->objects.end(); ++itr) {
+        for (vector<Background*>::iterator itr = m_background_manager->objects.begin(); itr != m_background_manager->objects.end(); ++itr) {
             (*itr)->Update();
         }
 
@@ -720,7 +720,7 @@ void cLevel::Update(void)
     else {
         // only update particle emitters
         for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
-            cSprite* obj = (*itr);
+            Sprite* obj = (*itr);
 
             if (obj->m_type == TYPE_PARTICLE_EMITTER) {
                 obj->Update();
@@ -729,7 +729,7 @@ void cLevel::Update(void)
     }
 }
 
-void cLevel::Update_Late(void)
+void Level::Update_Late(void)
 {
     // if leveleditor is not active
     if (!editor_level_enabled) {
@@ -738,11 +738,11 @@ void cLevel::Update_Late(void)
     }
 }
 
-void cLevel::Draw_Layer_1(LevelDrawType type /* = LVL_DRAW */)
+void Level::Draw_Layer_1(LevelDrawType type /* = LVL_DRAW */)
 {
     // with background
     if (type != LVL_DRAW_NO_BG) {
-        for (vector<cBackground*>::iterator itr = m_background_manager->objects.begin(); itr != m_background_manager->objects.end(); ++itr) {
+        for (vector<Background*>::iterator itr = m_background_manager->objects.begin(); itr != m_background_manager->objects.end(); ++itr) {
             (*itr)->Draw();
         }
     }
@@ -758,7 +758,7 @@ void cLevel::Draw_Layer_1(LevelDrawType type /* = LVL_DRAW */)
     m_animation_manager->Draw();
 }
 
-void cLevel::Draw_Layer_2(LevelDrawType type /* = LVL_DRAW */)
+void Level::Draw_Layer_2(LevelDrawType type /* = LVL_DRAW */)
 {
     // only background
     if (type == LVL_DRAW_BG) {
@@ -768,7 +768,7 @@ void cLevel::Draw_Layer_2(LevelDrawType type /* = LVL_DRAW */)
     // ghost
     if (pLevel_Player->m_alex_type == ALEX_GHOST) {
         // create request
-        cRect_Request* request = new cRect_Request();
+        RectRequest* request = new RectRequest();
 
         Color color = Color(0.5f, 0.5f, 0.5f, 0.3f);
 
@@ -798,12 +798,12 @@ void cLevel::Draw_Layer_2(LevelDrawType type /* = LVL_DRAW */)
             const float z = 0.6f + slot * 0.001f;
             const float offset_x = drawing.world_coordinates ? pActive_Camera->m_x : 0.0f;
             const float offset_y = drawing.world_coordinates ? pActive_Camera->m_y : 0.0f;
-            if (const auto* rect = std::get_if<GL_rect>(&drawing.shape)) {
+            if (const auto* rect = std::get_if<GLRect>(&drawing.shape)) {
                 pVideo->Draw_Rect(rect->m_x - offset_x, rect->m_y - offset_y,
                     rect->m_w, rect->m_h, z, &drawing.color);
             }
             else {
-                const auto& line = std::get<GL_line>(drawing.shape);
+                const auto& line = std::get<GLLine>(drawing.shape);
                 pVideo->Draw_Line(line.m_x1 - offset_x, line.m_y1 - offset_y,
                     line.m_x2 - offset_x, line.m_y2 - offset_y, z, &drawing.color);
             }
@@ -811,7 +811,7 @@ void cLevel::Draw_Layer_2(LevelDrawType type /* = LVL_DRAW */)
     }
 }
 
-void cLevel::Process_Input(void)
+void Level::Process_Input(void)
 {
     // Omega Mode
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::O) && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::M) && !editor_enabled) {
@@ -837,7 +837,7 @@ void cLevel::Process_Input(void)
     }
 }
 
-void cLevel::Handle_Direction(input_identifier direction, bool pressed)
+void Level::Handle_Direction(input_identifier direction, bool pressed)
 {
     if (editor_enabled) {
         return;
@@ -857,12 +857,12 @@ void cLevel::Handle_Direction(input_identifier direction, bool pressed)
     default: return;
     }
 
-    Scripting::cKeyDown_Event event(name);
+    Scripting::KeyDownEvent event(name);
     event.Fire(m_mruby, pKeyboard);
     pLevel_Player->Action_Interact(direction);
 }
 
-bool cLevel::Key_Down(const sf::Event& evt)
+bool Level::Key_Down(const sf::Event& evt)
 {
     const sf::Event::KeyPressed* keyPressed = evt.getIf<sf::Event::KeyPressed>();
     assert(keyPressed); // Caller in Handle_Input_Global() ensures this is a KeyPressed event
@@ -877,7 +877,7 @@ bool cLevel::Key_Down(const sf::Event& evt)
         //DrawEffect( HORIZONTAL_VERTICAL_FADE );
         //pLevel_Player->Draw_Animation( ALEX_FIRE );
 
-        cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+        ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
         anim->Set_Emitter_Rect(pLevel_Player->m_pos_x + static_cast<float>(pLevel_Player->m_col_rect.m_w / 2), pLevel_Player->m_pos_y - 100, 10, 10);
         anim->Set_Emitter_Time_to_Live(-1);
         anim->Set_Emitter_Iteration_Interval(5);
@@ -907,19 +907,19 @@ bool cLevel::Key_Down(const sf::Event& evt)
     // ## Game
     // Shoot
     else if (keyPressed->code == pPreferences->m_key_shoot && !editor_enabled) {
-        Scripting::cKeyDown_Event evt("shoot");
+        Scripting::KeyDownEvent evt("shoot");
         evt.Fire(m_mruby, pKeyboard);
         pLevel_Player->Action_Shoot();
     }
     // Jump
     else if (keyPressed->code == pPreferences->m_key_jump && !editor_enabled) {
-        Scripting::cKeyDown_Event evt("jump");
+        Scripting::KeyDownEvent evt("jump");
         evt.Fire(m_mruby, pKeyboard);
         pLevel_Player->Action_Jump();
     }
     // Action
     else if (keyPressed->code == pPreferences->m_key_action && !editor_enabled) {
-        Scripting::cKeyDown_Event evt("action");
+        Scripting::KeyDownEvent evt("action");
         evt.Fire(m_mruby, pKeyboard);
         pLevel_Player->Action_Interact(INP_ACTION);
     }
@@ -941,7 +941,7 @@ bool cLevel::Key_Down(const sf::Event& evt)
     }
     // Request Item
     else if (keyPressed->code == pPreferences->m_key_item && !editor_enabled) {
-        Scripting::cKeyDown_Event evt("item");
+        Scripting::KeyDownEvent evt("item");
         evt.Fire(m_mruby, pKeyboard);
         pLevel_Player->Action_Interact(INP_ITEM);
     }
@@ -964,7 +964,7 @@ bool cLevel::Key_Down(const sf::Event& evt)
     return true;
 }
 
-bool cLevel::Key_Up(const sf::Event& evt)
+bool Level::Key_Up(const sf::Event& evt)
 {
     const sf::Event::KeyReleased* keyReleased = evt.getIf<sf::Event::KeyReleased>();
     assert(keyReleased); // Caller in Handle_Input_Global() ensures this is a KeyReleased event
@@ -1014,7 +1014,7 @@ bool cLevel::Key_Up(const sf::Event& evt)
     return true;
 }
 
-bool cLevel::Mouse_Down(sf::Mouse::Button button)
+bool Level::Mouse_Down(sf::Mouse::Button button)
 {
     // ## editor
     if (pLevel_Editor->Mouse_Down(button)) {
@@ -1030,7 +1030,7 @@ bool cLevel::Mouse_Down(sf::Mouse::Button button)
     return true;
 }
 
-bool cLevel::Mouse_Up(sf::Mouse::Button button)
+bool Level::Mouse_Up(sf::Mouse::Button button)
 {
     // ## editor
     if (pLevel_Editor->Mouse_Up(button)) {
@@ -1046,7 +1046,7 @@ bool cLevel::Mouse_Up(sf::Mouse::Button button)
     return true;
 }
 
-bool cLevel::Joy_Button_Down(unsigned int button)
+bool Level::Joy_Button_Down(unsigned int button)
 {
     // Shoot
     if (button == pPreferences->m_joy_button_shoot && !editor_enabled) {
@@ -1077,7 +1077,7 @@ bool cLevel::Joy_Button_Down(unsigned int button)
     return true;
 }
 
-bool cLevel::Joy_Button_Up(unsigned int button)
+bool Level::Joy_Button_Up(unsigned int button)
 {
     // only if not in Editor
     if (editor_level_enabled) {
@@ -1108,12 +1108,12 @@ bool cLevel::Joy_Button_Up(unsigned int button)
     return true;
 }
 
-fs::path cLevel::Get_Music_Filename() const
+fs::path Level::Get_Music_Filename() const
 {
     return fs::relative(m_musicfile, pResource_Manager->Get_Game_Music_Directory());
 }
 
-void cLevel::Set_Music(fs::path filename)
+void Level::Set_Music(fs::path filename)
 {
     // add music dir
     if (!filename.is_absolute())
@@ -1129,7 +1129,7 @@ void cLevel::Set_Music(fs::path filename)
     m_valid_music = File_Exists(filename);
 }
 
-void cLevel::Set_Filename(fs::path filename, bool rename_old /* = true */)
+void Level::Set_Filename(fs::path filename, bool rename_old /* = true */)
 {
     // erase file type and directory
     filename = Trim_Filename(filename, false, false);
@@ -1154,22 +1154,22 @@ void cLevel::Set_Filename(fs::path filename, bool rename_old /* = true */)
     m_level_filename = filename;
 }
 
-void cLevel::Set_Author(const std::string& name)
+void Level::Set_Author(const std::string& name)
 {
     m_author = name;
 }
 
-void cLevel::Set_Version(const std::string& level_version)
+void Level::Set_Version(const std::string& level_version)
 {
     m_version = level_version;
 }
 
-void cLevel::Set_Description(const std::string& level_description)
+void Level::Set_Description(const std::string& level_description)
 {
     m_description = level_description;
 }
 
-void cLevel::Set_Difficulty(const uint8_t level_difficulty)
+void Level::Set_Difficulty(const uint8_t level_difficulty)
 {
     m_difficulty = level_difficulty;
 
@@ -1179,28 +1179,28 @@ void cLevel::Set_Difficulty(const uint8_t level_difficulty)
     }
 }
 
-void cLevel::Set_Land_Type(const LevelLandType level_land_type)
+void Level::Set_Land_Type(const LevelLandType level_land_type)
 {
     m_land_type = level_land_type;
 }
 
-cLevel_Entry* cLevel::Get_Entry(const std::string& name)
+LevelEntry* Level::Get_Entry(const std::string& name)
 {
     if (name.empty()) {
         return NULL;
     }
 
-    std::vector<cLevel_Entry*> entries;
+    std::vector<LevelEntry*> entries;
 
     // Search for entries matching name
     for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
-        cSprite* obj = (*itr);
+        Sprite* obj = (*itr);
 
         if (obj->m_type != TYPE_LEVEL_ENTRY || obj->m_auto_destroy) {
             continue;
         }
 
-        cLevel_Entry* level_entry = static_cast<cLevel_Entry*>(obj);
+        LevelEntry* level_entry = static_cast<LevelEntry*>(obj);
 
         // found
         if (level_entry->m_entry_name.compare(name) == 0) {
@@ -1216,7 +1216,7 @@ cLevel_Entry* cLevel::Get_Entry(const std::string& name)
     return NULL;
 }
 
-bool cLevel::Is_Loaded(void) const
+bool Level::Is_Loaded(void) const
 {
     // if not loaded version is -1
     if (m_engine_version >= 0) {
@@ -1245,7 +1245,7 @@ bool cLevel::Is_Loaded(void) const
  * in the level and is thus rather expensive to call
  * performance-wise.
  */
-void cLevel::Count_Secrets(int& area_count, int& exit_count)
+void Level::Count_Secrets(int& area_count, int& exit_count)
 {
     cSprite_List secret_areas;
     cSprite_List possible_exits;
@@ -1255,7 +1255,7 @@ void cLevel::Count_Secrets(int& area_count, int& exit_count)
     // Gather a list of all secret areas and all level exits
     cSprite_List::iterator iter;
     for(iter=m_sprite_manager->objects.begin(); iter != m_sprite_manager->objects.end(); iter++) {
-        cSprite* obj = *iter;
+        Sprite* obj = *iter;
 
         // skip destroyed objects
         if (obj->m_auto_destroy)
@@ -1280,11 +1280,11 @@ void cLevel::Count_Secrets(int& area_count, int& exit_count)
     // Filter down the list of level exits to those that are
     // actually inside a secret area.
     for(iter=possible_exits.begin(); iter != possible_exits.begin(); iter++) {
-        cSprite* levelexit = *iter;
+        Sprite* levelexit = *iter;
 
         cSprite_List::iterator iter2;
         for(iter2=secret_areas.begin(); iter2 != secret_areas.end(); iter2++) {
-            cSprite* secret_area = *iter2;
+            Sprite* secret_area = *iter2;
 
             if (levelexit->m_col_rect.Intersects(secret_area->m_col_rect)) {
                 exit_count++;
@@ -1309,7 +1309,7 @@ void cLevel::Count_Secrets(int& area_count, int& exit_count)
  *
  * It should NEVER be called outside one of these contexts.
  */
-void cLevel::Reinitialize_MRuby_Interpreter()
+void Level::Reinitialize_MRuby_Interpreter()
 {
     TSC_DEBUG_LOG("Reinitializing mruby interpreter.\n");
 
@@ -1325,14 +1325,14 @@ void cLevel::Reinitialize_MRuby_Interpreter()
 
     // Initialize an mruby interpreter for this level. Each level has its own mruby
     // interpreter to prevent unintended object exchange between levels.
-    m_mruby = new Scripting::cMRuby_Interpreter(this);
+    m_mruby = new Scripting::MRubyInterpreter(this);
 
     // Run the mruby code associated with this level (this sets up
     // all the event handlers the user wants to register)
     m_mruby->Run_Code(m_script, "(level script)");
 }
 
-void cLevel::Pause_All_Timers(bool pause)
+void Level::Pause_All_Timers(bool pause)
 {
     using namespace Scripting;
 
@@ -1347,7 +1347,7 @@ void cLevel::Pause_All_Timers(bool pause)
     for(mrb_int i=0; i < len; i++) {
         // Wire out the underlying C++ timer and pause it.
         mrb_value rb_timer = mrb_ary_ref(p_state, timers, i);
-        cTimer* p_timer = Get_Data_Ptr<cTimer>(p_state, rb_timer);
+        Timer* p_timer = Get_Data_Ptr<Timer>(p_state, rb_timer);
 
         if (pause)
             p_timer->Pause();
@@ -1356,7 +1356,7 @@ void cLevel::Pause_All_Timers(bool pause)
     }
 }
 
-void cLevel::Continue_All_Timers()
+void Level::Continue_All_Timers()
 {
     Pause_All_Timers(false);
 }
@@ -1364,7 +1364,7 @@ void cLevel::Continue_All_Timers()
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 /// Currently running level (NULL if no level is active).
-cLevel* pActive_Level = NULL;
+Level* pActive_Level = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

@@ -42,27 +42,27 @@
 using namespace std;
 namespace TSC {
 
-/* *** *** *** *** *** *** cMenuHandler *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** MenuHandler *** *** *** *** *** *** *** *** *** *** *** */
 
-cMenuHandler::cMenuHandler(void)
+MenuHandler::MenuHandler(void)
 {
     m_background_path = menu_level_path();
     if (fs::is_regular_file(m_background_path))
-        m_level = cLevel::Load_From_File(m_background_path);
+        m_level = Level::Load_From_File(m_background_path);
     else
-        m_level = new cLevel();
+        m_level = new Level();
 
-    m_camera = new cCamera(m_level->m_sprite_manager);
-    m_player = new cSprite(m_level->m_sprite_manager);
+    m_camera = new Camera(m_level->m_sprite_manager);
+    m_player = new Sprite(m_level->m_sprite_manager);
     m_player->Set_Massive_Type(MASS_PASSIVE);
     Reset();
     Add_Logo();
 }
 
-void cMenuHandler::Add_Logo()
+void MenuHandler::Add_Logo()
 {
     // TSC logo image
-    mp_tsc_logo = new cHudSprite(m_level->m_sprite_manager);
+    mp_tsc_logo = new HudSprite(m_level->m_sprite_manager);
     mp_tsc_logo->Set_Image(pVideo->Get_Surface("game/logo/logo.png"));
     //mp_tsc_logo->Set_Pos(180.0f, 20.0f);
     mp_tsc_logo->Set_Pos(295.0f, 20.0f);
@@ -71,7 +71,7 @@ void cMenuHandler::Add_Logo()
     m_level->m_sprite_manager->Add(mp_tsc_logo); // Lets the sprite manager manage the memory
 }
 
-cMenuHandler::~cMenuHandler(void)
+MenuHandler::~MenuHandler(void)
 {
     Reset();
 
@@ -97,7 +97,7 @@ cMenuHandler::~cMenuHandler(void)
  * \returns
  * The 0-based index number of this menu item in the menu.
  */
-int cMenuHandler::Add_Menu_Item(sf::FloatRect rect, void* p_item)
+int MenuHandler::Add_Menu_Item(sf::FloatRect rect, void* p_item)
 {
     m_items.resize(m_items.size() + 1);
     m_items.back().m_rect = rect;
@@ -110,7 +110,7 @@ int cMenuHandler::Add_Menu_Item(sf::FloatRect rect, void* p_item)
     return m_items.size() - 1;
 }
 
-void cMenuHandler::Reset(void)
+void MenuHandler::Reset(void)
 {
     m_items.clear();
 
@@ -121,7 +121,7 @@ void cMenuHandler::Reset(void)
             pMenuCore->m_menu_data->Selected_Item_Changed(m_active);
 }
 
-void cMenuHandler::Set_Active(int num)
+void MenuHandler::Set_Active(int num)
 {
     // if not already active and exists
     if (num == m_active || num < 0 || static_cast<unsigned int>(num) >= m_items.size() ) {
@@ -132,7 +132,7 @@ void cMenuHandler::Set_Active(int num)
     pMenuCore->m_menu_data->Selected_Item_Changed(m_active);
 }
 
-void cMenuHandler::Update_Mouse(void)
+void MenuHandler::Update_Mouse(void)
 {
     int found = -1;
 
@@ -147,7 +147,7 @@ void cMenuHandler::Update_Mouse(void)
     Set_Active(found);
 }
 
-void cMenuHandler::Update(void)
+void MenuHandler::Update(void)
 {
     // level
     m_level->Update();
@@ -155,7 +155,7 @@ void cMenuHandler::Update(void)
     m_level->m_sprite_manager->Handle_Collision_Items();
 }
 
-void cMenuHandler::Draw(bool with_background /* = true */)
+void MenuHandler::Draw(bool with_background /* = true */)
 {
     if (with_background) {
         // draw menu level
@@ -167,7 +167,7 @@ void cMenuHandler::Draw(bool with_background /* = true */)
  * Returns the pointer associated with the currently active menu item,
  * or, if no item is active, NULL.
  */
-void* cMenuHandler::Get_Active_Item(void)
+void* MenuHandler::Get_Active_Item(void)
 {
     if (m_active < 0 || static_cast<unsigned int>(m_active) >= m_items.size()) {
         return NULL;
@@ -179,7 +179,7 @@ void* cMenuHandler::Get_Active_Item(void)
 /**
  * Returns the rectangle of the active item.
  */
-sf::FloatRect cMenuHandler::Get_Active_Item_Rect(void)
+sf::FloatRect MenuHandler::Get_Active_Item_Rect(void)
 {
     if (m_active < 0 || static_cast<unsigned int>(m_active) >= m_items.size()) {
         return sf::FloatRect();
@@ -188,12 +188,12 @@ sf::FloatRect cMenuHandler::Get_Active_Item_Rect(void)
     return m_items[m_active].m_rect;
 }
 
-unsigned int cMenuHandler::Get_Size(void) const
+unsigned int MenuHandler::Get_Size(void) const
 {
     return static_cast<unsigned int>(m_items.size());
 }
 
-fs::path cMenuHandler::menu_level_path()
+fs::path MenuHandler::menu_level_path()
 {
     const auto find_level = [](const std::string& name) {
         const auto filename = name + ".tsclvl";
@@ -203,11 +203,11 @@ fs::path cMenuHandler::menu_level_path()
 
     std::string level = pPreferences->m_menu_level;
     if (level.empty() || level == "auto") {
-        level = cPreferences::m_menu_level_default;
+        level = Preferences::m_menu_level_default;
         const int slot = pPreferences->m_last_save_slot;
         if (pSavegame && slot >= 0 && pSavegame->Is_Valid(static_cast<unsigned int>(slot))) {
             try {
-                std::unique_ptr<cSave> saved(pSavegame->Load(static_cast<unsigned int>(slot)));
+                std::unique_ptr<Save> saved(pSavegame->Load(static_cast<unsigned int>(slot)));
                 if (saved && saved->m_version > SAVEGAME_VERSION_UNSUPPORTED) {
                     if (saved->m_overworld_active == "World 2")
                         level = "menu_green_1";
@@ -222,18 +222,18 @@ fs::path cMenuHandler::menu_level_path()
     }
 
     auto path = find_level(level);
-    return fs::is_regular_file(path) ? path : find_level(cPreferences::m_menu_level_default);
+    return fs::is_regular_file(path) ? path : find_level(Preferences::m_menu_level_default);
 }
 
-bool cMenuHandler::Refresh_Background()
+bool MenuHandler::Refresh_Background()
 {
     const auto path = menu_level_path();
     if (path == m_background_path || !fs::is_regular_file(path))
         return false;
 
-    std::unique_ptr<cLevel> replacement;
+    std::unique_ptr<Level> replacement;
     try {
-        replacement.reset(cLevel::Load_From_File(path));
+        replacement.reset(Level::Load_From_File(path));
     }
     catch (const std::exception& error) {
         std::cerr << "Could not load a new title scene: " << error.what() << std::endl;
@@ -252,20 +252,20 @@ bool cMenuHandler::Refresh_Background()
     return true;
 }
 
-/* *** *** *** *** *** *** *** cMenuCore *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** MenuCore *** *** *** *** *** *** *** *** *** *** */
 
-cMenuCore::cMenuCore(void)
+MenuCore::MenuCore(void)
 {
     m_menu_id = MENU_NOTHING;
 
     m_menu_data = NULL;
-    m_handler = new cMenuHandler();
+    m_handler = new MenuHandler();
 
     // particle animation
-    m_animation_manager = new cAnimation_Manager();
+    m_animation_manager = new AnimationManager();
 
     // left side
-    cParticle_Emitter* anim = new cParticle_Emitter(m_handler->m_level->m_sprite_manager);
+    ParticleEmitter* anim = new ParticleEmitter(m_handler->m_level->m_sprite_manager);
     anim->Set_Image_Filename(utf8_to_path("clouds/default_1/1_middle.png"));
     anim->Set_Emitter_Rect(-100, static_cast<float>(-game_res_h), 0, game_res_h * 0.5f);
     anim->Set_Emitter_Time_to_Live(-1);
@@ -281,7 +281,7 @@ cMenuCore::cMenuCore(void)
     m_animation_manager->Add(anim);
 
     // right side
-    anim = new cParticle_Emitter(m_handler->m_level->m_sprite_manager);
+    anim = new ParticleEmitter(m_handler->m_level->m_sprite_manager);
     anim->Set_Image_Filename(utf8_to_path("clouds/default_1/1_middle.png"));
     anim->Set_Emitter_Rect(static_cast<float>(game_res_w) + 100, static_cast<float>(-game_res_h), 0, static_cast<float>(game_res_h) * 0.5f);
     anim->Set_Emitter_Time_to_Live(-1);
@@ -297,7 +297,7 @@ cMenuCore::cMenuCore(void)
     m_animation_manager->Add(anim);
 }
 
-cMenuCore::~cMenuCore(void)
+MenuCore::~MenuCore(void)
 {
     Unload();
 
@@ -305,7 +305,7 @@ cMenuCore::~cMenuCore(void)
     delete m_animation_manager;
 }
 
-bool cMenuCore::Handle_Event(const sf::Event& evt)
+bool MenuCore::Handle_Event(const sf::Event& evt)
 {
     if (evt.is<sf::Event::MouseMoved>()) {
         m_handler->Update_Mouse();
@@ -314,7 +314,7 @@ bool cMenuCore::Handle_Event(const sf::Event& evt)
     return false;
 }
 
-bool cMenuCore::Key_Down(const sf::Event& evt)
+bool MenuCore::Key_Down(const sf::Event& evt)
 {
     const sf::Event::KeyPressed* keyPressed = evt.getIf<sf::Event::KeyPressed>();
     assert(keyPressed); // Caller in Handle_Input_Global() ensures this is a KeyPressed event
@@ -351,7 +351,7 @@ bool cMenuCore::Key_Down(const sf::Event& evt)
     return true;
 }
 
-bool cMenuCore::Key_Up(const sf::Event& evt)
+bool MenuCore::Key_Up(const sf::Event& evt)
 {
     // nothing yet
     if (false) {
@@ -366,7 +366,7 @@ bool cMenuCore::Key_Up(const sf::Event& evt)
     return true;
 }
 
-void cMenuCore::Move_Selection(int direction)
+void MenuCore::Move_Selection(int direction)
 {
     if (m_menu_data && m_menu_data->Navigate_List(direction)) {
         return;
@@ -378,12 +378,12 @@ void cMenuCore::Move_Selection(int direction)
     }
 }
 
-bool cMenuCore::Navigate_Tab(int direction)
+bool MenuCore::Navigate_Tab(int direction)
 {
     return m_menu_data && m_menu_data->Navigate_Tab(direction);
 }
 
-bool cMenuCore::Joy_Button_Down(unsigned int button)
+bool MenuCore::Joy_Button_Down(unsigned int button)
 {
     // Activate button
     if (button == pPreferences->m_joy_button_action) {
@@ -404,7 +404,7 @@ bool cMenuCore::Joy_Button_Down(unsigned int button)
     return true;
 }
 
-bool cMenuCore::Joy_Button_Up(unsigned int button)
+bool MenuCore::Joy_Button_Up(unsigned int button)
 {
     // nothing yet
     if (false) {
@@ -419,7 +419,7 @@ bool cMenuCore::Joy_Button_Up(unsigned int button)
     return true;
 }
 
-bool cMenuCore::Mouse_Down(sf::Mouse::Button button)
+bool MenuCore::Mouse_Down(sf::Mouse::Button button)
 {
     // nothing yet
     if (button == sf::Mouse::Button::Left) {
@@ -439,13 +439,13 @@ bool cMenuCore::Mouse_Down(sf::Mouse::Button button)
     return true;
 }
 
-bool cMenuCore::Mouse_Up(sf::Mouse::Button button)
+bool MenuCore::Mouse_Up(sf::Mouse::Button button)
 {
     // not processed
     return false;
 }
 
-void cMenuCore::Load(const MenuID menu /* = MENU_MAIN */, const GameMode exit_gamemode /* = MODE_NOTHING */)
+void MenuCore::Load(const MenuID menu /* = MENU_MAIN */, const GameMode exit_gamemode /* = MODE_NOTHING */)
 {
     Unload();
     // reset menu handler
@@ -472,34 +472,34 @@ void cMenuCore::Load(const MenuID menu /* = MENU_MAIN */, const GameMode exit_ga
                 gp_debug_window->Set_Sprite_Manager(sprites);
             }
         }
-        m_menu_data = static_cast<cMenu_Base*>(new cMenu_Main());
+        m_menu_data = static_cast<MenuBase*>(new MenuMain());
     }
     // Start
     else if (m_menu_id == MENU_START) {
-        m_menu_data = static_cast<cMenu_Base*>(new cMenu_Start());
+        m_menu_data = static_cast<MenuBase*>(new MenuStart());
     }
     // Options
     else if (m_menu_id == MENU_OPTIONS) {
-        m_menu_data = static_cast<cMenu_Base*>(new cMenu_Options());
+        m_menu_data = static_cast<MenuBase*>(new MenuOptions());
     }
     // Load
     else if (m_menu_id == MENU_LOAD) {
-        m_menu_data = static_cast<cMenu_Base*>(new cMenu_Savegames(false));
+        m_menu_data = static_cast<MenuBase*>(new MenuSavegames(false));
     }
     // Save
     else if (m_menu_id == MENU_SAVE) {
-        m_menu_data = static_cast<cMenu_Base*>(new cMenu_Savegames(true));
+        m_menu_data = static_cast<MenuBase*>(new MenuSavegames(true));
     }
     // Credits
     else if (m_menu_id == MENU_CREDITS) {
-        m_menu_data = static_cast<cMenu_Base*>(new cMenu_Credits(m_handler->Get_TSC_Logo()));
+        m_menu_data = static_cast<MenuBase*>(new MenuCredits(m_handler->Get_TSC_Logo()));
     }
 
     m_menu_data->Set_Exit_To_Game_Mode(exit_gamemode);
     m_menu_data->Init();
 }
 
-void cMenuCore::Enter(const GameMode old_mode /* = MODE_NOTHING */)
+void MenuCore::Enter(const GameMode old_mode /* = MODE_NOTHING */)
 {
     // set active camera
     pActive_Camera = m_handler->m_camera;
@@ -525,19 +525,19 @@ void cMenuCore::Enter(const GameMode old_mode /* = MODE_NOTHING */)
 
         // pre-update animations
         for (cSprite_List::iterator itr = m_handler->m_level->m_sprite_manager->objects.begin(); itr != m_handler->m_level->m_sprite_manager->objects.end(); ++itr) {
-            cSprite* obj = (*itr);
+            Sprite* obj = (*itr);
 
             if (obj->m_type == TYPE_PARTICLE_EMITTER) {
-                cParticle_Emitter* emitter = static_cast<cParticle_Emitter*>(obj);
+                ParticleEmitter* emitter = static_cast<ParticleEmitter*>(obj);
                 emitter->Pre_Update();
             }
         }
 
-        for (cAnimation_Manager::cAnimation_List::iterator itr = m_animation_manager->objects.begin(); itr != m_animation_manager->objects.end(); ++itr) {
-            cAnimation* obj = (*itr);
+        for (AnimationManager::cAnimation_List::iterator itr = m_animation_manager->objects.begin(); itr != m_animation_manager->objects.end(); ++itr) {
+            Animation* obj = (*itr);
 
             if (obj->m_type == TYPE_PARTICLE_EMITTER) {
-                cParticle_Emitter* emitter = static_cast<cParticle_Emitter*>(obj);
+                ParticleEmitter* emitter = static_cast<ParticleEmitter*>(obj);
                 emitter->Pre_Update();
             }
         }
@@ -561,7 +561,7 @@ void cMenuCore::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     }
 }
 
-void cMenuCore::Leave(const GameMode next_mode /* = MODE_NOTHING */)
+void MenuCore::Leave(const GameMode next_mode /* = MODE_NOTHING */)
 {
     // if not in menu mode
     if (Game_Mode != MODE_MENU) {
@@ -578,7 +578,7 @@ void cMenuCore::Leave(const GameMode next_mode /* = MODE_NOTHING */)
     }
 }
 
-void cMenuCore::Unload(void)
+void MenuCore::Unload(void)
 {
     m_menu_id = MENU_NOTHING;
 
@@ -588,7 +588,7 @@ void cMenuCore::Unload(void)
     }
 }
 
-void cMenuCore::Update(void)
+void MenuCore::Update(void)
 {
     if (!m_menu_data) {
         return;
@@ -605,7 +605,7 @@ void cMenuCore::Update(void)
     pFramerate->m_perf_timer[PERF_UPDATE_MENU]->Update();
 }
 
-void cMenuCore::Draw(void)
+void MenuCore::Draw(void)
 {
     if (!m_menu_data) {
         return;
@@ -619,7 +619,7 @@ void cMenuCore::Draw(void)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cMenuCore* pMenuCore = NULL;
+MenuCore* pMenuCore = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

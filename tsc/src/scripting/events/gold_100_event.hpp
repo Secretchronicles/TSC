@@ -20,7 +20,7 @@
 namespace TSC {
     namespace Scripting {
 
-        class cGold_100_Event: public cEvent {
+        class Gold100Event: public Event {
         public:
             virtual std::string Event_Name()
             {

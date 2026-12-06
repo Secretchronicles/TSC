@@ -101,7 +101,7 @@ static void calculate_rand_values(mrb_state* p_state, mrb_value obj, mrb_float& 
  */
 static mrb_value Get_Time_to_Live(mrb_state* p_state,  mrb_value self)
 {
-    cAnimation* p_ani = Get_Data_Ptr<cAnimation>(p_state, self);
+    Animation* p_ani = Get_Data_Ptr<Animation>(p_state, self);
     return range_from_rand_values(p_state, p_ani->m_time_to_live, p_ani->m_time_to_live_rand);
 }
 
@@ -120,7 +120,7 @@ static mrb_value Set_Time_to_Live(mrb_state* p_state,  mrb_value self)
     mrb_float time, rand;
     calculate_rand_values(p_state, obj, time, rand);
 
-    cAnimation* p_ani = Get_Data_Ptr<cAnimation>(p_state, self);
+    Animation* p_ani = Get_Data_Ptr<Animation>(p_state, self);
     p_ani->Set_Time_to_Live(time, rand);
 
     return mrb_nil_value();
@@ -212,7 +212,7 @@ static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
 
     mrb_get_args(p_state, "ff|ff", &x, &y, &width, &height);
 
-    cParticle_Emitter* p_emitter = new cParticle_Emitter(pActive_Level->m_sprite_manager);
+    ParticleEmitter* p_emitter = new ParticleEmitter(pActive_Level->m_sprite_manager);
     p_emitter->Set_Emitter_Rect(x, y, width, height);
 
     // This is a generated object
@@ -248,7 +248,7 @@ static mrb_value Set_Z(mrb_state* p_state,  mrb_value self)
     mrb_float z;
     mrb_get_args(p_state, "f", &z);
 
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     p_emitter->Set_Pos_Z(z);
 
     return mrb_float_value(p_state, z);
@@ -264,7 +264,7 @@ static mrb_value Set_Z(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Get_Image_Filename(mrb_state* p_state,  mrb_value self)
 {
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     return mrb_str_new_cstr(p_state, path_to_utf8(p_emitter->m_image_filename).c_str());
 }
 
@@ -281,7 +281,7 @@ static mrb_value Set_Image_Filename(mrb_state* p_state,  mrb_value self)
     char* str = NULL;
     mrb_get_args(p_state, "z", &str);
 
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     p_emitter->Set_Image_Filename(utf8_to_path(str));
 
     return mrb_str_new_cstr(p_state, str);
@@ -296,7 +296,7 @@ static mrb_value Set_Image_Filename(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Get_Scale(mrb_state* p_state,  mrb_value self)
 {
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     return range_from_rand_values(p_state, p_emitter->m_size_scale, p_emitter->m_size_scale_rand);
 }
 
@@ -309,7 +309,7 @@ static mrb_value Get_Scale(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Get_Speed(mrb_state* p_state,  mrb_value self)
 {
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     return range_from_rand_values(p_state, p_emitter->m_vel, p_emitter->m_vel_rand);
 }
 
@@ -323,7 +323,7 @@ static mrb_value Get_Speed(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Get_Emitter_Time_To_Live(mrb_state* p_state,  mrb_value self)
 {
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     return mrb_float_value(p_state, p_emitter->m_emitter_time_to_live);
 }
 
@@ -336,7 +336,7 @@ static mrb_value Get_Emitter_Time_To_Live(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Get_Quota(mrb_state* p_state,  mrb_value self)
 {
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     return mrb_fixnum_value(p_emitter->m_emitter_quota);
 }
 
@@ -349,7 +349,7 @@ static mrb_value Get_Quota(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Get_Gravity_X(mrb_state* p_state,  mrb_value self)
 {
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     return range_from_rand_values(p_state, p_emitter->m_gravity_x, p_emitter->m_gravity_x_rand);
 }
 
@@ -362,7 +362,7 @@ static mrb_value Get_Gravity_X(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Get_Gravity_Y(mrb_state* p_state,  mrb_value self)
 {
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     return range_from_rand_values(p_state, p_emitter->m_gravity_y, p_emitter->m_gravity_y_rand);
 }
 
@@ -375,7 +375,7 @@ static mrb_value Get_Gravity_Y(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Get_Const_Rotation_X(mrb_state* p_state,  mrb_value self)
 {
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     return range_from_rand_values(p_state, p_emitter->m_const_rot_x, p_emitter->m_const_rot_x_rand);
 }
 
@@ -388,7 +388,7 @@ static mrb_value Get_Const_Rotation_X(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Get_Const_Rotation_Y(mrb_state* p_state,  mrb_value self)
 {
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     return range_from_rand_values(p_state, p_emitter->m_const_rot_y, p_emitter->m_const_rot_y_rand);
 }
 
@@ -401,7 +401,7 @@ static mrb_value Get_Const_Rotation_Y(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Get_Const_Rotation_Z(mrb_state* p_state,  mrb_value self)
 {
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     return range_from_rand_values(p_state, p_emitter->m_const_rot_z, p_emitter->m_const_rot_z_rand);
 }
 
@@ -414,7 +414,7 @@ static mrb_value Get_Const_Rotation_Z(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Inspect(mrb_state* p_state,  mrb_value self)
 {
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     const auto text = string_format("#<%s pos=(%.2f|%.2f) ETTL=%.2fs>",
                                     mrb_obj_classname(p_state, self),
                                     p_emitter->m_pos_x,
@@ -442,7 +442,7 @@ static mrb_value Set_Scale(mrb_state* p_state,  mrb_value self)
     mrb_float value, rand;
     calculate_rand_values(p_state, obj, value, rand);
 
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     p_emitter->Set_Scale(value, rand);
 
     return mrb_nil_value();
@@ -463,7 +463,7 @@ static mrb_value Set_Speed(mrb_state* p_state,  mrb_value self)
     mrb_float value, rand;
     calculate_rand_values(p_state, obj, value, rand);
 
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     p_emitter->Set_Speed(value, rand);
 
     return mrb_nil_value();
@@ -484,7 +484,7 @@ static mrb_value Set_Emitter_Time_To_Live(mrb_state* p_state,  mrb_value self)
     mrb_int value;
     mrb_get_args(p_state, "i", &value);
 
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     p_emitter->Set_Emitter_Time_to_Live(value);
 
     return mrb_nil_value();
@@ -502,7 +502,7 @@ static mrb_value Set_Quota(mrb_state* p_state, mrb_value self)
     mrb_int quota;
     mrb_get_args(p_state, "i", &quota);
 
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     p_emitter->Set_Quota(quota);
 
     return mrb_nil_value();
@@ -523,7 +523,7 @@ static mrb_value Set_Gravity_X(mrb_state* p_state,  mrb_value self)
     mrb_float value, rand;
     calculate_rand_values(p_state, obj, value, rand);
 
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     p_emitter->Set_Horizontal_Gravity(value, rand);
 
     return mrb_nil_value();
@@ -544,7 +544,7 @@ static mrb_value Set_Gravity_Y(mrb_state* p_state,  mrb_value self)
     mrb_float value, rand;
     calculate_rand_values(p_state, obj, value, rand);
 
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     p_emitter->Set_Vertical_Gravity(value, rand);
 
     return mrb_nil_value();
@@ -565,7 +565,7 @@ static mrb_value Set_Const_Rotation_X(mrb_state* p_state,  mrb_value self)
     mrb_float value, rand;
     calculate_rand_values(p_state, obj, value, rand);
 
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     p_emitter->Set_Const_Rotation_X(value, rand);
 
     return mrb_nil_value();
@@ -586,7 +586,7 @@ static mrb_value Set_Const_Rotation_Y(mrb_state* p_state,  mrb_value self)
     mrb_float value, rand;
     calculate_rand_values(p_state, obj, value, rand);
 
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     p_emitter->Set_Const_Rotation_Y(value, rand);
 
     return mrb_nil_value();
@@ -607,7 +607,7 @@ static mrb_value Set_Const_Rotation_Z(mrb_state* p_state,  mrb_value self)
     mrb_float value, rand;
     calculate_rand_values(p_state, obj, value, rand);
 
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     p_emitter->Set_Const_Rotation_Z(value, rand);
 
     return mrb_nil_value();
@@ -626,7 +626,7 @@ static mrb_value Set_Const_Rotation_Z(mrb_state* p_state,  mrb_value self)
 */
 static mrb_value Emit(mrb_state* p_state, mrb_value self)
 {
-    cParticle_Emitter* p_emitter = Get_Data_Ptr<cParticle_Emitter>(p_state, self);
+    ParticleEmitter* p_emitter = Get_Data_Ptr<ParticleEmitter>(p_state, self);
     p_emitter->Emit();
     return mrb_nil_value();
 }

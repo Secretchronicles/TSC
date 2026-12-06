@@ -14,21 +14,21 @@
 
 namespace TSC {
 
-    class Berry_Variant;
+    class BerryVariant;
 
-    class cBerry : public cPowerUp {
+    class Berry : public PowerUp {
     public:
         // constructor
-        cBerry(cSprite_Manager* sprite_manager);
+        Berry(SpriteManager* sprite_manager);
         // create from stream
-        cBerry(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        Berry(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~cBerry(void);
+        virtual ~Berry(void);
 
         // init defaults
         void Init(void);
         // copy
-        cBerry* Create_Copy() const override;
+        Berry* Create_Copy() const override;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
@@ -45,13 +45,13 @@ namespace TSC {
         // update
         virtual void Update(void);
         void Col_Move(float move_x, float move_y, bool real = false, bool force = false, bool check_on_ground = true) override;
-        void Draw(cSurface_Request* request = nullptr) override;
+        void Draw(SurfaceRequest* request = nullptr) override;
 
     protected:
         // collision with massive
-        virtual void Handle_Collision_Massive(cObjectCollision* collision);
+        virtual void Handle_Collision_Massive(ObjectCollision* collision);
         // collision from a box
-        virtual void Handle_Collision_Box(ObjectDirection cdirection, GL_rect* r2);
+        virtual void Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2);
 
     public:
         // glim animation modifier
@@ -64,7 +64,7 @@ namespace TSC {
         virtual std::string Get_XML_Type_Name();
 
     private:
-        const Berry_Variant* m_variant = nullptr;
+        const BerryVariant* m_variant = nullptr;
         float m_roll_angle = 0.0f;
     };
 

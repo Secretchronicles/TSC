@@ -5,22 +5,22 @@
 
 namespace TSC {
 
-class cFurbot : public cEnemy {
+class Furbot : public Enemy {
 public:
-    cFurbot(XmlAttributes& attributes, cSprite_Manager* manager);
+    Furbot(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
     void DownGrade(bool force = false) override;
-    void Handle_Ball_Hit(const cBall& ball, const cObjectCollision* collision) override;
+    void Handle_Ball_Hit(const Ball& ball, const ObjectCollision* collision) override;
     xmlpp::Element* Save_To_XML_Node(xmlpp::Element* parent) override;
     bool Save_To_Savegame_XML_Node(xmlpp::Element* node) const override;
-    void Load_From_Savegame(cSave_Level_Object* saved) override;
+    void Load_From_Savegame(SaveLevelObject* saved) override;
 
 protected:
-    cFurbot* Create_Copy() const override;
+    Furbot* Create_Copy() const override;
     std::string Get_XML_Type_Name() override { return "furbot"; }
-    Col_Valid_Type Validate_Collision(cSprite* target) override;
-    void Handle_Collision_Massive(cObjectCollision* collision) override;
-    void Handle_Collision_Player(cObjectCollision* collision) override;
+    Col_Valid_Type Validate_Collision(Sprite* target) override;
+    void Handle_Collision_Massive(ObjectCollision* collision) override;
+    void Handle_Collision_Player(ObjectCollision* collision) override;
 
 private:
     int m_hits_left = 3;

@@ -12,8 +12,8 @@
 
 namespace TSC {
 
-cBat::cBat(XmlAttributes& attributes, cSprite_Manager* manager)
-    : cEnemy(manager)
+Bat::Bat(XmlAttributes& attributes, SpriteManager* manager)
+    : Enemy(manager)
 {
     m_type = TYPE_BAT;
     m_name = _("Bat");
@@ -28,30 +28,30 @@ cBat::cBat(XmlAttributes& attributes, cSprite_Manager* manager)
     Set_Pos(attributes.fetch<float>("posx", 0), attributes.fetch<float>("posy", 0), true);
 }
 
-cBat* cBat::Create_Copy() const
+Bat* Bat::Create_Copy() const
 {
     XmlAttributes attributes;
     attributes["posx"] = float_to_string(m_start_pos_x);
     attributes["posy"] = float_to_string(m_start_pos_y);
     attributes["wake_range"] = float_to_string(m_wake_range);
-    return new cBat(attributes, m_sprite_manager);
+    return new Bat(attributes, m_sprite_manager);
 }
 
-std::string cBat::Get_XML_Type_Name()
+std::string Bat::Get_XML_Type_Name()
 {
     return "bat";
 }
 
-xmlpp::Element* cBat::Save_To_XML_Node(xmlpp::Element* parent)
+xmlpp::Element* Bat::Save_To_XML_Node(xmlpp::Element* parent)
 {
-    auto* node = cEnemy::Save_To_XML_Node(parent);
+    auto* node = Enemy::Save_To_XML_Node(parent);
     Add_Property(node, "wake_range", m_wake_range);
     return node;
 }
 
-void cBat::Update()
+void Bat::Update()
 {
-    cEnemy::Update();
+    Enemy::Update();
     if (m_dead || !m_active || !Can_Update_In_Range())
         return;
 
@@ -97,7 +97,7 @@ void cBat::Update()
     }
 }
 
-void cBat::DownGrade(bool force)
+void Bat::DownGrade(bool force)
 {
     if (m_dead)
         return;
@@ -110,7 +110,7 @@ void cBat::DownGrade(bool force)
         Set_Rotation_Z(180.0f);
 }
 
-void cBat::Handle_Collision_Player(cObjectCollision* collision)
+void Bat::Handle_Collision_Player(ObjectCollision* collision)
 {
     if (collision->m_direction == DIR_UNDEFINED)
         return;

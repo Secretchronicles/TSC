@@ -51,10 +51,10 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** Video class *** *** *** *** *** *** *** *** *** *** */
 
-    class cVideo {
+    class Video {
     public:
-        cVideo(void);
-        ~cVideo(void);
+        Video(void);
+        ~Video(void);
 
         /* Initialize the screen surface
          * reload_textures_from_file: if set reloads all textures from the original file
@@ -81,7 +81,7 @@ namespace TSC {
         /* Get the supported resolutions for the current screen pixel format
          * if flags aren't set they are set to the default
         */
-        vector<cSize_Int> Get_Supported_Resolutions(int flags = 0) const;
+        vector<SizeInt> Get_Supported_Resolutions(int flags = 0) const;
 
         // make the opengl context active for the current thread
         void Make_GL_Context_Current(void);
@@ -105,19 +105,19 @@ namespace TSC {
         /* Check if the image was already loaded and returns a pointer to it else it will be loaded
          * The returned image should not be deleted or modified.
          */
-        cGL_Surface* Get_Surface(boost::filesystem::path filename, bool print_errors = true);
+        GLSurface* Get_Surface(boost::filesystem::path filename, bool print_errors = true);
 
         // Software image
-        class cSoftware_Image {
+        class SoftwareImage {
         public:
-            cSoftware_Image(void)
+            SoftwareImage(void)
             {
                 m_sf_image = NULL;
                 m_settings = NULL;
             };
 
             sf::Image* m_sf_image;
-            cImage_Settings_Data* m_settings;
+            ImageSettingsData* m_settings;
             boost::filesystem::path m_real_png_path; /// The fully resolved path to the loaded PNG image file.
         };
 
@@ -126,14 +126,14 @@ namespace TSC {
          * load_settings : enable file settings if set to 1
          * print_errors : print errors if image couldn't be created or loaded
         */
-        cSoftware_Image Load_Image(boost::filesystem::path filename, bool load_settings = true, bool print_errors = true) const;
+        SoftwareImage Load_Image(boost::filesystem::path filename, bool load_settings = true, bool print_errors = true) const;
 
         /* Load and return the hardware image
          * use_settings : enable file settings if set to 1
          * print_errors : print errors if image couldn't be created or loaded
          * The returned image should be deleted if not used anymore
         */
-        cGL_Surface* Load_GL_Surface(boost::filesystem::path filename, bool use_settings = true, bool print_errors = true);
+        GLSurface* Load_GL_Surface(boost::filesystem::path filename, bool use_settings = true, bool print_errors = true);
 
         /* Convert to a scaled software image with a power of 2 size and 32 bits per pixel.
          * Conversion only happens if needed.
@@ -149,7 +149,7 @@ namespace TSC {
          * mipmap : create texture mipmaps
          * force_width/height : force the given width and height
         */
-        cGL_Surface* Create_Texture(sf::Image* p_sf_image, bool mipmap = false, unsigned int force_width = 0, unsigned int force_height = 0) const;
+        GLSurface* Create_Texture(sf::Image* p_sf_image, bool mipmap = false, unsigned int force_width = 0, unsigned int force_height = 0) const;
 
         /* Copy pixels to the bound GL texture
          * mipmap : create texture mipmaps
@@ -164,24 +164,24 @@ namespace TSC {
         /* Draw a rectangle
          * if request is NULL automatically creates the request
         */
-        void Draw_Rect(const GL_rect* rect, float z, const Color* color, cRect_Request* request = NULL) const;
-        void Draw_Rect(float x, float y, float width, float height, float z, const Color* color, cRect_Request* request = NULL) const;
+        void Draw_Rect(const GLRect* rect, float z, const Color* color, RectRequest* request = NULL) const;
+        void Draw_Rect(float x, float y, float width, float height, float z, const Color* color, RectRequest* request = NULL) const;
         /* Draw a gradient
          * if request is NULL automatically creates the request
         */
-        void Draw_Gradient(const GL_rect* rect, float z, const Color* color_1, const Color* color_2, ObjectDirection direction, cGradient_Request* request = NULL) const;
-        void Draw_Gradient(float x, float y, float width, float height, float z, const Color* color_1, const Color* color_2, ObjectDirection direction, cGradient_Request* request = NULL) const;
+        void Draw_Gradient(const GLRect* rect, float z, const Color* color_1, const Color* color_2, ObjectDirection direction, GradientRequest* request = NULL) const;
+        void Draw_Gradient(float x, float y, float width, float height, float z, const Color* color_1, const Color* color_2, ObjectDirection direction, GradientRequest* request = NULL) const;
         // Draw a circle
         //void Draw_Circle( GL_circle *circle, float z, Color *color, cCircleRequest *request = NULL );
-        void Draw_Circle(float x, float y, float radius, float z, const Color* color, cCircle_Request* request = NULL) const;
+        void Draw_Circle(float x, float y, float radius, float z, const Color* color, CircleRequest* request = NULL) const;
         // Draw a line
-        void Draw_Line(const GL_line* line, float z, const Color* color, cLine_Request* request = NULL) const;
-        void Draw_Line(float x1, float y1, float x2, float y2, float z, const Color* color, cLine_Request* request = NULL) const;
+        void Draw_Line(const GLLine* line, float z, const Color* color, LineRequest* request = NULL) const;
+        void Draw_Line(float x1, float y1, float x2, float y2, float z, const Color* color, LineRequest* request = NULL) const;
 
         /* Return the scale size if the image is bigger as the given size
          * also upscales if only_downscale is set to 0
         */
-        float Get_Scale(const cGL_Surface* image, float width, float height, bool only_downscale = true) const;
+        float Get_Scale(const GLSurface* image, float width, float height, bool only_downscale = true) const;
         // scale the size down if the width or height is bigger than the maximum supported texture size
         void Apply_Max_Texture_Size(int& width, int& height) const;
 
@@ -279,7 +279,7 @@ namespace TSC {
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 // Video Handler
-    extern cVideo* pVideo;
+    extern Video* pVideo;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

@@ -5,22 +5,22 @@
 
 namespace TSC {
 
-class cSnappy : public cEnemy {
+class Snappy : public Enemy {
 public:
-    cSnappy(XmlAttributes& attributes, cSprite_Manager* manager);
+    Snappy(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
-    void Draw(cSurface_Request* request = nullptr) override;
+    void Draw(SurfaceRequest* request = nullptr) override;
     void DownGrade(bool force = false) override;
     bool In_Water() const { return m_in_water; }
     mrb_value Create_MRuby_Object(mrb_state* state) override;
-    Col_Valid_Type Validate_Collision(cSprite* target) override;
+    Col_Valid_Type Validate_Collision(Sprite* target) override;
     xmlpp::Element* Save_To_XML_Node(xmlpp::Element* parent) override;
 
 protected:
-    cSnappy* Create_Copy() const override;
+    Snappy* Create_Copy() const override;
     std::string Get_XML_Type_Name() override { return "snappy"; }
-    void Handle_Collision_Massive(cObjectCollision* collision) override;
-    void Handle_Collision_Player(cObjectCollision* collision) override;
+    void Handle_Collision_Massive(ObjectCollision* collision) override;
+    void Handle_Collision_Player(ObjectCollision* collision) override;
 
 private:
     bool m_in_water = false;

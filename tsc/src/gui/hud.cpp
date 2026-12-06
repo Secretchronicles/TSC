@@ -46,10 +46,10 @@
 #define PLAYER_DEFAULT_LIVES 3
 
 // extern variables
-TSC::cHud* TSC::gp_hud = NULL;
+TSC::Hud* TSC::gp_hud = NULL;
 
 using namespace TSC;
-cHud::cHud()
+Hud::Hud()
     : m_points(0), m_jewels(0), m_lives(PLAYER_DEFAULT_LIVES),
       mp_display_item(NULL), m_rescue_item_type(TYPE_UNDEFINED),
       m_elapsed_time(0), m_last_time(std::chrono::system_clock::now()),
@@ -95,10 +95,10 @@ cHud::cHud()
     Set_Lives(PLAYER_DEFAULT_LIVES);
 }
 
-cHud::~cHud()
+Hud::~Hud()
 {
     // Delete all instances of unfinished minipoints
-    std::vector<cMiniPoints*>::iterator iter;
+    std::vector<MiniPoints*>::iterator iter;
     for(iter=m_active_mini_points.begin(); iter != m_active_mini_points.end(); iter++) {
         delete (*iter);
     }
@@ -113,7 +113,7 @@ cHud::~cHud()
     CEGUI::WindowManager::getSingleton().destroyWindow(mp_warning_text);
 }
 
-void cHud::Show()
+void Hud::Show()
 {
     mp_hud_root->show();
     Set_Boss_Health(Game_Mode == MODE_LEVEL && pActive_Level
@@ -134,7 +134,7 @@ void cHud::Show()
     }
 }
 
-void cHud::Set_Boss_Health(std::optional<float> fraction)
+void Hud::Set_Boss_Health(std::optional<float> fraction)
 {
     auto* meter = static_cast<CEGUI::ProgressBar*>(mp_hud_root->getChild("boss_health"));
     if (fraction)
@@ -142,12 +142,12 @@ void cHud::Set_Boss_Health(std::optional<float> fraction)
     meter->setVisible(fraction.has_value());
 }
 
-void cHud::Hide()
+void Hud::Hide()
 {
     mp_hud_root->hide();
 }
 
-void cHud::Update()
+void Hud::Update()
 {
     // Update elapsed time
     if (Game_Mode == MODE_LEVEL) {
@@ -171,7 +171,7 @@ void cHud::Update()
     }
 
     // Update all minipoints
-    std::vector<cMiniPoints*>::iterator iter;
+    std::vector<MiniPoints*>::iterator iter;
     for(iter=m_active_mini_points.begin(); iter != m_active_mini_points.end();) {
         if ((*iter)->Update()) {
             // If they're done displaying, delete them and remove them from the vector.
@@ -197,14 +197,14 @@ void cHud::Update()
     }
 }
 
-void cHud::Set_Points(long points)
+void Hud::Set_Points(long points)
 {
     m_points = points;
 
     mp_points_label->setText(string_format(_("Points %08ld"), m_points));
 }
 
-void cHud::Add_Points(long points, float x /* = 0.0f */, float y /* = 0.0f */, std::string strtext /* = "" */, const Color& color /* = 255 */, bool allow_multiplier /* = false */)
+void Hud::Add_Points(long points, float x /* = 0.0f */, float y /* = 0.0f */, std::string strtext /* = "" */, const Color& color /* = 255 */, bool allow_multiplier /* = false */)
 {
     if (allow_multiplier) {
         points = static_cast<unsigned int>(pLevel_Player->m_kill_multiplier * static_cast<float>(points));
@@ -221,20 +221,20 @@ void cHud::Add_Points(long points, float x /* = 0.0f */, float y /* = 0.0f */, s
         strtext = int_to_string(points);
     }
 
-    m_active_mini_points.push_back(new cMiniPoints(strtext, x, y, color));
+    m_active_mini_points.push_back(new MiniPoints(strtext, x, y, color));
 }
 
-void cHud::Reset_Points()
+void Hud::Reset_Points()
 {
     Set_Points(0);
 }
 
-long cHud::Get_Points()
+long Hud::Get_Points()
 {
     return m_points;
 }
 
-void cHud::Set_Jewels(int jewels)
+void Hud::Set_Jewels(int jewels)
 {
     m_jewels = jewels;
 
@@ -247,7 +247,7 @@ void cHud::Set_Jewels(int jewels)
         Add_Points(0, pLevel_Player->m_pos_x + pLevel_Player->m_image->m_w/3, pLevel_Player->m_pos_y + 5, "1UP", lightred);
 
         // Fire the Gold100 event
-        Scripting::cGold_100_Event evt;
+        Scripting::Gold100Event evt;
         evt.Fire(pActive_Level->m_mruby, pLevel_Player);
     }
 
@@ -257,22 +257,22 @@ void cHud::Set_Jewels(int jewels)
     // OLD Color color = Color(static_cast<uint8_t>(255), 255, 255 - (gold * 2));
 }
 
-void cHud::Add_Jewels(int jewels)
+void Hud::Add_Jewels(int jewels)
 {
     Set_Jewels(m_jewels + jewels);
 }
 
-void cHud::Reset_Jewels()
+void Hud::Reset_Jewels()
 {
     Set_Jewels(0);
 }
 
-int cHud::Get_Jewels()
+int Hud::Get_Jewels()
 {
     return m_jewels;
 }
 
-void cHud::Set_Lives(int lives)
+void Hud::Set_Lives(int lives)
 {
     m_lives = lives;
 
@@ -282,38 +282,38 @@ void cHud::Set_Lives(int lives)
     mp_lives_label->setText(string_format("[colour='FF00FF00']%02d x", m_lives));
 }
 
-void cHud::Add_Lives(int lives)
+void Hud::Add_Lives(int lives)
 {
     Set_Lives(m_lives + lives);
 }
 
-void cHud::Reset_Lives()
+void Hud::Reset_Lives()
 {
     Set_Lives(PLAYER_DEFAULT_LIVES);
 }
 
-int cHud::Get_Lives()
+int Hud::Get_Lives()
 {
     return m_lives;
 }
 
-void cHud::Set_Elapsed_Time(uint32_t milliseconds)
+void Hud::Set_Elapsed_Time(uint32_t milliseconds)
 {
     m_elapsed_time = milliseconds;
 }
 
-void cHud::Reset_Elapsed_Time()
+void Hud::Reset_Elapsed_Time()
 {
     m_elapsed_time = 0;
     m_last_time = std::chrono::system_clock::now();
 }
 
-uint32_t cHud::Get_Elapsed_Time()
+uint32_t Hud::Get_Elapsed_Time()
 {
     return m_elapsed_time;
 }
 
-void cHud::Set_Item(SpriteType item_type, bool sound /* = true */)
+void Hud::Set_Item(SpriteType item_type, bool sound /* = true */)
 {
     // play sound (savegame load is not in MODE_LEVEL)
     if (Game_Mode == MODE_LEVEL && sound) {
@@ -345,19 +345,19 @@ void cHud::Set_Item(SpriteType item_type, bool sound /* = true */)
     mp_item_image->show();
 }
 
-void cHud::Request_Item(void)
+void Hud::Request_Item(void)
 {
     if (Game_Mode != MODE_LEVEL)
-        throw(std::runtime_error("cHud::Reqeust_Item() may only be called in level mode!"));
+        throw(std::runtime_error("Hud::Reqeust_Item() may only be called in level mode!"));
 
     // Currently no rescue item
     if (m_rescue_item_type == TYPE_UNDEFINED)
         return;
 
-    GL_rect cam_rect = pLevel_Manager->m_camera->Get_Rect();
+    GLRect cam_rect = pLevel_Manager->m_camera->Get_Rect();
 
     // Spawn rescue item
-    cRescueItem* p_item = new cRescueItem(pActive_Level->m_sprite_manager);
+    RescueItem* p_item = new RescueItem(pActive_Level->m_sprite_manager);
     p_item->Set_Item_Type(m_rescue_item_type);
     p_item->Set_Pos(cam_rect.m_x + (cam_rect.m_w / 2.0f) - (BERRY_WIDTH / 2.0f),
                     cam_rect.m_y);
@@ -370,18 +370,18 @@ void cHud::Request_Item(void)
     mp_item_image->hide();
 }
 
-void cHud::Reset_Item(void)
+void Hud::Reset_Item(void)
 {
     m_rescue_item_type = TYPE_UNDEFINED;
     mp_item_image->hide();
 }
 
-SpriteType cHud::Get_Item(void)
+SpriteType Hud::Get_Item(void)
 {
     return m_rescue_item_type;
 }
 
-void cHud::Reset()
+void Hud::Reset()
 {
     Reset_Points();
     Reset_Jewels();
@@ -390,32 +390,32 @@ void cHud::Reset()
     Reset_Item();
 }
 
-void cHud::Set_Waypoint_Name(std::string name, Color color)
+void Hud::Set_Waypoint_Name(std::string name, Color color)
 {
     // TODO: Apply color
     mp_waypoint_label->setText(name);
 }
 
-void cHud::Set_World_Name(std::string name)
+void Hud::Set_World_Name(std::string name)
 {
     mp_world_label->setText(std::string("[colour='FFFFFF00']") + name);
 }
 
-void cHud::Set_Text(std::string message)
+void Hud::Set_Text(std::string message)
 {
     mp_message_text->setText(reinterpret_cast<const CEGUI::utf8*>(message.c_str())); // Caller has to translate it
     mp_message_text->show();
     m_text_counter = TEXT_DISPLAY_TIME;
 }
 
-void cHud::Show_Warning(const std::string& message)
+void Hud::Show_Warning(const std::string& message)
 {
     mp_warning_text->setText(reinterpret_cast<const CEGUI::utf8*>(message.c_str()));
     m_warning_until = std::chrono::steady_clock::now() + std::chrono::seconds(5);
     mp_warning_text->show();
 }
 
-void cHud::load_hud_images_into_cegui()
+void Hud::load_hud_images_into_cegui()
 {
     CEGUI::ImageManager& imgmanager = CEGUI::ImageManager::getSingleton();
 
@@ -428,7 +428,7 @@ void cHud::load_hud_images_into_cegui()
     m_ice_berry_img    = path_to_utf8(pResource_Manager->Get_User_Pixmap("game/items/berry_ice.png"));
 
     // Convert the pathes to the names they are stored under in CEGUI
-    // (see cEditor::load_cegui_image(), which is executed on game startup).
+    // (see Editor::load_cegui_image(), which is executed on game startup).
     string_replace_all(m_normal_berry_img, "/", "+");
     string_replace_all(m_fire_berry_img,   "/", "+");
     string_replace_all(m_ice_berry_img,    "/", "+");
@@ -439,7 +439,7 @@ void cHud::load_hud_images_into_cegui()
  * sizing of the HUD images according to global_upscalex and global_upscaley,
  * which need to be set previously to calling this function.
  */
-void cHud::Screen_Size_Changed()
+void Hud::Screen_Size_Changed()
 {
     // Size of the jewel image
     mp_hud_root->getChild("jewel_image")->setSize(CEGUI::USize(CEGUI::UDim(0, JEWEL_WIDTH),
@@ -460,8 +460,8 @@ void cHud::Screen_Size_Changed()
                            CEGUI::UDim(0, BERRY_HEIGHT));
 }
 
-cHudSprite::cHudSprite(cSprite_Manager* sprite_manager)
-    : cSprite(sprite_manager)
+HudSprite::HudSprite(SpriteManager* sprite_manager)
+    : Sprite(sprite_manager)
 {
     m_camera_range = 0;
     m_pos_z = 0.13f;
@@ -469,14 +469,14 @@ cHudSprite::cHudSprite(cSprite_Manager* sprite_manager)
     Set_Ignore_Camera(true);
 }
 
-cHudSprite::~cHudSprite(void)
+HudSprite::~HudSprite(void)
 {
 
 }
 
-cHudSprite* cHudSprite::Create_Copy() const
+HudSprite* HudSprite::Create_Copy() const
 {
-    cHudSprite* hud_sprite = new cHudSprite(m_sprite_manager);
+    HudSprite* hud_sprite = new HudSprite(m_sprite_manager);
     hud_sprite->Set_Image(m_start_image);
     hud_sprite->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     hud_sprite->m_type = m_type;
@@ -488,7 +488,7 @@ cHudSprite* cHudSprite::Create_Copy() const
     return hud_sprite;
 }
 
-cMiniPoints::cMiniPoints(std::string pointstext, float x, float y, Color color)
+MiniPoints::MiniPoints(std::string pointstext, float x, float y, Color color)
     : mp_label(NULL), m_counter(MINIPOINTS_DISPLAY_TIME),
       m_x(x), m_y(y)
 {
@@ -502,7 +502,7 @@ cMiniPoints::cMiniPoints(std::string pointstext, float x, float y, Color color)
     p_root->addChild(mp_label);
 }
 
-cMiniPoints::~cMiniPoints()
+MiniPoints::~MiniPoints()
 {
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
@@ -520,7 +520,7 @@ cMiniPoints::~cMiniPoints()
  *
  * Call this once per frame.
  */
-bool cMiniPoints::Update()
+bool MiniPoints::Update()
 {
     if (m_counter <= 0)
         return true;

@@ -23,21 +23,21 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** cEnemyStopper *** *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** EnemyStopper *** *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cEnemyStopper : public cMovingSprite {
+    class EnemyStopper : public MovingSprite {
     public:
         // constructor
-        cEnemyStopper(cSprite_Manager* sprite_manager);
+        EnemyStopper(SpriteManager* sprite_manager);
         // create from stream
-        cEnemyStopper(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        EnemyStopper(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~cEnemyStopper(void);
+        virtual ~EnemyStopper(void);
 
         // init defaults
         void Init(void);
         // copy
-        cEnemyStopper* Create_Copy() const override;
+        EnemyStopper* Create_Copy() const override;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
@@ -46,7 +46,7 @@ namespace TSC {
         }
 
         // draw
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
 
         // if draw is valid for the current state and position
         virtual bool Is_Draw_Valid(void);

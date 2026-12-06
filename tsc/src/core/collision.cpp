@@ -24,26 +24,26 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** cObjectCollisionType *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** ObjectCollisionType *** *** *** *** *** *** *** *** *** *** */
 
-cObjectCollisionType::cObjectCollisionType(void)
-    : cObject_Manager<cObjectCollision>()
+ObjectCollisionType::ObjectCollisionType(void)
+    : ObjectManager<ObjectCollision>()
 {
 
 }
 
-cObjectCollisionType::~cObjectCollisionType(void)
+ObjectCollisionType::~ObjectCollisionType(void)
 {
     Delete_All();
 }
 
-void cObjectCollisionType::Add(cObjectCollision* obj)
+void ObjectCollisionType::Add(ObjectCollision* obj)
 {
     if (!obj) {
         return;
     }
 
-    cObject_Manager<cObjectCollision>::Add(obj);
+    ObjectManager<ObjectCollision>::Add(obj);
 }
 
 // std::binary_function and std::bind2nd were deprecated in C++11 and REMOVED
@@ -54,48 +54,48 @@ void cObjectCollisionType::Add(cObjectCollision* obj)
 // bind as the functor's second argument - the same comparison, no removed API.
 
 // check if sprite
-bool cObjectCollisionType::Is_Included(const cSprite* obj)
+bool ObjectCollisionType::Is_Included(const Sprite* obj)
 {
     return std::find_if(objects.begin(), objects.end(),
-                        [obj](const cObjectCollision* col) { return col->m_obj == obj; }) != objects.end();
+                        [obj](const ObjectCollision* col) { return col->m_obj == obj; }) != objects.end();
 }
 
 // check if array type
-bool cObjectCollisionType::Is_Included(const ArrayType type)
+bool ObjectCollisionType::Is_Included(const ArrayType type)
 {
     return std::find_if(objects.begin(), objects.end(),
-                        [type](const cObjectCollision* col) { return col->m_obj->m_sprite_array == type; }) != objects.end();
+                        [type](const ObjectCollision* col) { return col->m_obj->m_sprite_array == type; }) != objects.end();
 }
 
 // check if sprite type
-bool cObjectCollisionType::Is_Included(const SpriteType type)
+bool ObjectCollisionType::Is_Included(const SpriteType type)
 {
     return std::find_if(objects.begin(), objects.end(),
-                        [type](const cObjectCollision* col) { return col->m_obj->m_type == type; }) != objects.end();
+                        [type](const ObjectCollision* col) { return col->m_obj->m_type == type; }) != objects.end();
 }
 
 // check if validation type
-bool cObjectCollisionType::Is_Included(const Col_Valid_Type type)
+bool ObjectCollisionType::Is_Included(const Col_Valid_Type type)
 {
     return std::find_if(objects.begin(), objects.end(),
-                        [type](const cObjectCollision* col) { return col->m_valid_type == type; }) != objects.end();
+                        [type](const ObjectCollision* col) { return col->m_valid_type == type; }) != objects.end();
 }
 
-cObjectCollision* cObjectCollisionType::Find_First(const ArrayType type)
+ObjectCollision* ObjectCollisionType::Find_First(const ArrayType type)
 {
     return *std::find_if(objects.begin(), objects.end(),
-                         [type](const cObjectCollision* col) { return col->m_obj->m_sprite_array == type; });
+                         [type](const ObjectCollision* col) { return col->m_obj->m_sprite_array == type; });
 }
 
-cObjectCollision* cObjectCollisionType::Find_First(const SpriteType type)
+ObjectCollision* ObjectCollisionType::Find_First(const SpriteType type)
 {
     return *std::find_if(objects.begin(), objects.end(),
-                         [type](const cObjectCollision* col) { return col->m_obj->m_type == type; });
+                         [type](const ObjectCollision* col) { return col->m_obj->m_type == type; });
 }
 
-/* *** *** *** *** *** *** *** cObjectCollision *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** ObjectCollision *** *** *** *** *** *** *** *** *** *** */
 
-cObjectCollision::cObjectCollision(void)
+ObjectCollision::ObjectCollision(void)
 {
     m_valid_type = COL_VTYPE_NOT_VALID;
     m_received = false;
@@ -105,23 +105,23 @@ cObjectCollision::cObjectCollision(void)
     m_array = ARRAY_UNDEFINED;
 }
 
-cObjectCollision::~cObjectCollision(void)
+ObjectCollision::~ObjectCollision(void)
 {
     //
 }
 
-void cObjectCollision::Set_Direction(const cSprite* base, const cSprite* col)
+void ObjectCollision::Set_Direction(const Sprite* base, const Sprite* col)
 {
     m_direction = Get_Collision_Direction(base, col);
 }
 
 /* *** *** *** *** *** *** *** functions *** *** *** *** *** *** *** *** *** *** */
 
-ObjectDirection Get_Collision_Direction(const cSprite* base, const cSprite* col)
+ObjectDirection Get_Collision_Direction(const Sprite* base, const Sprite* col)
 {
     // if valid moving sprite try the velocity based detection
     if (base->m_sprite_array == ARRAY_ENEMY || base->m_sprite_array == ARRAY_ACTIVE || base->m_sprite_array == ARRAY_PLAYER) {
-        const cMovingSprite* moving_base = static_cast<const cMovingSprite*>(base);
+        const MovingSprite* moving_base = static_cast<const MovingSprite*>(base);
 
         // top
         if (moving_base->m_vely < 0.0f) {
@@ -199,8 +199,8 @@ ObjectDirection Get_Collision_Direction(const cSprite* base, const cSprite* col)
     // ## advanced detection ( if base object is partly inside col object )
 
     // get the middle point
-    GL_point point_base = base->m_col_rect.Get_pos_middle();
-    GL_point point_col = col->m_col_rect.Get_pos_middle();
+    GLPoint point_base = base->m_col_rect.Get_pos_middle();
+    GLPoint point_col = col->m_col_rect.Get_pos_middle();
 
     // difference between points
     float diff_x = point_col.m_x - point_base.m_x;
@@ -247,7 +247,7 @@ bool Col_Circle(float x1, float y1, float r1, float x2, float y2, float r2, int 
 }
 
 // from SDL_collide ( Copyright (C) 2005 Amir Taaki ) - MIT License
-bool Col_Circle(const GL_Circle& c, const GL_rect& r, int offset /* = 1 */)
+bool Col_Circle(const GLCircle& c, const GLRect& r, int offset /* = 1 */)
 {
     /* if radius is not specified
     we approximate them using SDL_Surface's
@@ -263,7 +263,7 @@ bool Col_Circle(const GL_Circle& c, const GL_rect& r, int offset /* = 1 */)
 }
 
 // from SDL_collide ( Copyright (C) 2005 Amir Taaki ) - MIT License
-bool Col_Circle(cGL_Surface* a, float x1, float y1, cGL_Surface* b, float x2, float y2, int offset)
+bool Col_Circle(GLSurface* a, float x1, float y1, GLSurface* b, float x2, float y2, int offset)
 {
     /* if radius is not specified
     we approximate them using SDL_Surface's

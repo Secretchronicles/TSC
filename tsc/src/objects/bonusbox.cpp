@@ -42,22 +42,22 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** *** cBonusBox *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** *** BonusBox *** *** *** *** *** *** *** *** *** */
 
-cBonusBox::cBonusBox(cSprite_Manager* sprite_manager)
-    : cBaseBox(sprite_manager)
+BonusBox::BonusBox(SpriteManager* sprite_manager)
+    : BaseBox(sprite_manager)
 {
-    cBonusBox::Init();
+    BonusBox::Init();
 }
 
-cBonusBox::cBonusBox(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cBaseBox(sprite_manager)
+BonusBox::BonusBox(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : BaseBox(sprite_manager)
 {
-    cBonusBox::Init();
-    cBonusBox::Load_From_XML(attributes);
+    BonusBox::Init();
+    BonusBox::Load_From_XML(attributes);
 }
 
-cBonusBox::~cBonusBox(void)
+BonusBox::~BonusBox(void)
 {
     for (MovingSpriteList::iterator itr = m_active_items.begin(); itr != m_active_items.end(); ++itr) {
         delete *itr;
@@ -66,7 +66,7 @@ cBonusBox::~cBonusBox(void)
     m_active_items.clear();
 }
 
-void cBonusBox::Init(void)
+void BonusBox::Init(void)
 {
     m_type = TYPE_BONUS_BOX;
     m_force_best_item = false;
@@ -82,9 +82,9 @@ void cBonusBox::Init(void)
     mp_jewel_color_box      = NULL;
 }
 
-cBonusBox* cBonusBox::Create_Copy() const
+BonusBox* BonusBox::Create_Copy() const
 {
-    cBonusBox* bonusbox = new cBonusBox(m_sprite_manager);
+    BonusBox* bonusbox = new BonusBox(m_sprite_manager);
     bonusbox->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     bonusbox->Set_Animation_Type(m_anim_type);
     bonusbox->Set_Bonus_Type(box_type);
@@ -95,9 +95,9 @@ cBonusBox* cBonusBox::Create_Copy() const
     return bonusbox;
 }
 
-void cBonusBox::Load_From_XML(XmlAttributes& attributes)
+void BonusBox::Load_From_XML(XmlAttributes& attributes)
 {
-    cBaseBox::Load_From_XML(attributes);
+    BaseBox::Load_From_XML(attributes);
 
     // item
     Set_Bonus_Type(static_cast<SpriteType>(string_to_int(attributes["item"])));
@@ -108,9 +108,9 @@ void cBonusBox::Load_From_XML(XmlAttributes& attributes)
         Set_Jewel_Color(Get_Color_Id(attributes.fetch("gold_color", Get_Color_Name(m_jewel_color))));
 }
 
-xmlpp::Element* cBonusBox::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* BonusBox::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cBaseBox::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = BaseBox::Save_To_XML_Node(p_element);
 
     // force best possible item
     Add_Property(p_node, "force_best_item", m_force_best_item);
@@ -121,9 +121,9 @@ xmlpp::Element* cBonusBox::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
-void cBonusBox::Set_Useable_Count(int count, bool new_startcount /* = false */)
+void BonusBox::Set_Useable_Count(int count, bool new_startcount /* = false */)
 {
-    cBaseBox::Set_Useable_Count(count, new_startcount);
+    BaseBox::Set_Useable_Count(count, new_startcount);
 
     // disable
     if (!m_useable_count) {
@@ -137,7 +137,7 @@ void cBonusBox::Set_Useable_Count(int count, bool new_startcount /* = false */)
     Update_Valid_Update();
 }
 
-void cBonusBox::Set_Bonus_Type(SpriteType bonus_type)
+void BonusBox::Set_Bonus_Type(SpriteType bonus_type)
 {
     // already set
     if (box_type == bonus_type) {
@@ -157,34 +157,34 @@ void cBonusBox::Set_Bonus_Type(SpriteType bonus_type)
         m_item_image = pVideo->Get_Surface("game/editor/unknown.png");
     }
     else if (box_type == TYPE_BERRY_GROWTH) {
-        m_item_image = cImageSet::Fetch_Single_Image("game/items/berry_big.imgset");
+        m_item_image = ImageSet::Fetch_Single_Image("game/items/berry_big.imgset");
         m_name = _("Bonusbox Berry");
     }
     else if (box_type == TYPE_FIREPLANT) {
-        m_item_image = cImageSet::Fetch_Single_Image("game/items/berry_fire.imgset");
+        m_item_image = ImageSet::Fetch_Single_Image("game/items/berry_fire.imgset");
         m_name = _("Bonusbox Fire berry");
     }
     else if (box_type == TYPE_BERRY_ICE) {
-        m_item_image = cImageSet::Fetch_Single_Image("game/items/berry_ice.imgset");
+        m_item_image = ImageSet::Fetch_Single_Image("game/items/berry_ice.imgset");
         m_name = _("Bonusbox Ice berry");
     }
     else if (box_type == TYPE_BERRY_GHOST) {
-        m_item_image = cImageSet::Fetch_Single_Image("game/items/berry_ghost.imgset");
+        m_item_image = ImageSet::Fetch_Single_Image("game/items/berry_ghost.imgset");
         m_name = _("Bonusbox Ghost berry");
     }
     else if (box_type == TYPE_BERRY_LIFE) {
-        m_item_image = cImageSet::Fetch_Single_Image("game/items/berry_life.imgset");
+        m_item_image = ImageSet::Fetch_Single_Image("game/items/berry_life.imgset");
         m_name = _("Bonusbox 1-Up berry");
     }
     else if (box_type == TYPE_LEMON) {
-        m_item_image = cImageSet::Fetch_Single_Image("game/items/lemon.imgset");
+        m_item_image = ImageSet::Fetch_Single_Image("game/items/lemon.imgset");
         m_name = _("Bonusbox Lemon");
     }
     else if (box_type == TYPE_JEWEL) {
         Set_Jewel_Color(m_jewel_color);
     }
     else if (box_type == TYPE_BERRY_POISON) {
-        m_item_image = cImageSet::Fetch_Single_Image("game/items/berry_poison.imgset");
+        m_item_image = ImageSet::Fetch_Single_Image("game/items/berry_poison.imgset");
         m_name = _("Bonusbox Poisonous berry");
     }
     else {
@@ -193,7 +193,7 @@ void cBonusBox::Set_Bonus_Type(SpriteType bonus_type)
     }
 }
 
-void cBonusBox::Set_Force_Best_Item(bool enable)
+void BonusBox::Set_Force_Best_Item(bool enable)
 {
     // can't be set if random
     if (box_type == TYPE_POWERUP) {
@@ -203,7 +203,7 @@ void cBonusBox::Set_Force_Best_Item(bool enable)
     m_force_best_item = enable;
 }
 
-void cBonusBox::Set_Jewel_Color(DefaultColor new_color)
+void BonusBox::Set_Jewel_Color(DefaultColor new_color)
 {
     m_jewel_color = new_color == COL_RED ? COL_RED : COL_BLUE;
 
@@ -212,18 +212,18 @@ void cBonusBox::Set_Jewel_Color(DefaultColor new_color)
     }
 
     if (m_jewel_color == COL_BLUE) {
-        m_item_image = cImageSet::Fetch_Single_Image("game/items/goldpiece/yellow/jewel.imgset");
+        m_item_image = ImageSet::Fetch_Single_Image("game/items/goldpiece/yellow/jewel.imgset");
         m_name = _("Bonusbox Jewel");
     }
     else {
-        m_item_image = cImageSet::Fetch_Single_Image("game/items/goldpiece/red/jewel.imgset");
+        m_item_image = ImageSet::Fetch_Single_Image("game/items/goldpiece/red/jewel.imgset");
         m_name = _("Bonusbox Red Jewel");
     }
 }
 
-void cBonusBox::Activate(void)
+void BonusBox::Activate(void)
 {
-    cBaseBox::Activate();
+    BaseBox::Activate();
 
     bool random = false;
 
@@ -262,7 +262,7 @@ void cBonusBox::Activate(void)
     }
 
     // the item from this box
-    cMovingSprite* box_item = NULL;
+    MovingSprite* box_item = NULL;
 
     // no item
     if (box_type == TYPE_UNDEFINED) {
@@ -273,26 +273,26 @@ void cBonusBox::Activate(void)
              (current_alex_type == ALEX_SMALL || ((current_alex_type == ALEX_FIRE || current_alex_type == ALEX_ICE) && !gp_hud->Get_Item()))) {
         pAudio->Play_Sound("sprout_1.ogg");
 
-        cBerry* mushroom = new cBerry(m_sprite_manager);
+        Berry* mushroom = new Berry(m_sprite_manager);
         mushroom->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_start_pos_y - ((m_item_image->m_h - m_rect.m_h) / 2), true);
-        box_item = static_cast<cMovingSprite*>(mushroom);
+        box_item = static_cast<MovingSprite*>(mushroom);
     }
     else if (box_type == TYPE_FIREPLANT) {
         pAudio->Play_Sound("sprout_1.ogg");
-        box_item = static_cast<cMovingSprite*>(new cFirePlant(m_sprite_manager));
+        box_item = static_cast<MovingSprite*>(new FirePlant(m_sprite_manager));
         box_item->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_start_pos_y, true);
     }
     else if (box_type == TYPE_BERRY_GROWTH || box_type == TYPE_BERRY_LIFE || box_type == TYPE_BERRY_POISON || box_type == TYPE_BERRY_ICE || box_type == TYPE_BERRY_GHOST) {
         pAudio->Play_Sound("sprout_1.ogg");
 
-        cBerry* mushroom = new cBerry(m_sprite_manager);
+        Berry* mushroom = new Berry(m_sprite_manager);
         mushroom->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_start_pos_y - ((m_item_image->m_h - m_rect.m_h) / 2), true);
         mushroom->Set_Type(box_type);
-        box_item = static_cast<cMovingSprite*>(mushroom);
+        box_item = static_cast<MovingSprite*>(mushroom);
     }
     else if (box_type == TYPE_LEMON) {
         pAudio->Play_Sound("sprout_1.ogg");
-        cLemon* lemon = new cLemon(m_sprite_manager);
+        Lemon* lemon = new Lemon(m_sprite_manager);
         lemon->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_start_pos_y, true);
         lemon->Set_On_Top(this);
         lemon->Set_Spawned(true);
@@ -302,7 +302,7 @@ void cBonusBox::Activate(void)
     else if (box_type == TYPE_JEWEL) {
         pAudio->Play_Sound("item/jewel_1.ogg");
 
-        cJumpingJewel* jewel = new cJumpingJewel(m_sprite_manager, m_jewel_color);
+        JumpingJewel* jewel = new JumpingJewel(m_sprite_manager, m_jewel_color);
         jewel->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_pos_y, true);
         // add to global objects
         m_sprite_manager->Add(jewel);
@@ -329,7 +329,7 @@ void cBonusBox::Activate(void)
     }
 }
 
-void cBonusBox::Update(void)
+void BonusBox::Update(void)
 {
     if (!Can_Update_In_Range()) {
         return;
@@ -337,7 +337,7 @@ void cBonusBox::Update(void)
 
     // update active items
     for (MovingSpriteList::iterator itr = m_active_items.begin(); itr != m_active_items.end();) {
-        cPowerUp* powerup = static_cast<cPowerUp*>(*itr);
+        PowerUp* powerup = static_cast<PowerUp*>(*itr);
 
         if (!powerup->m_active) {
             ++itr;
@@ -372,17 +372,17 @@ void cBonusBox::Update(void)
         }
     }
 
-    cBaseBox::Update();
+    BaseBox::Update();
 }
 
-void cBonusBox::Draw(cSurface_Request* request /* = NULL */)
+void BonusBox::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
     }
 
     for (MovingSpriteList::iterator itr = m_active_items.begin(); itr != m_active_items.end(); ++itr) {
-        cMovingSprite* obj = (*itr);
+        MovingSprite* obj = (*itr);
 
         if (!obj->m_active) {
             continue;
@@ -391,23 +391,23 @@ void cBonusBox::Draw(cSurface_Request* request /* = NULL */)
         obj->Draw();
     }
 
-    cBaseBox::Draw(request);
+    BaseBox::Draw(request);
 }
 
-bool cBonusBox::Is_Update_Valid()
+bool BonusBox::Is_Update_Valid()
 {
     // if item is in animation
     if (!m_active_items.empty()) {
         return true;
     }
 
-    return cBaseBox::Is_Update_Valid();
+    return BaseBox::Is_Update_Valid();
 }
 
-void cBonusBox::Editor_Activate(void)
+void BonusBox::Editor_Activate(void)
 {
     // BaseBox Settings first
-    cBaseBox::Editor_Activate();
+    BaseBox::Editor_Activate();
 
     // get window manager
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
@@ -421,7 +421,7 @@ void cBonusBox::Editor_Activate(void)
 
     combobox->setText(reinterpret_cast<const CEGUI::utf8*>(m_anim_type.c_str()));
 
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cBonusBox::Editor_Animation_Select, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&BonusBox::Editor_Animation_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Animation"), UTF8_("Use the Power animation if the box has a good or needed item for this level"), combobox);
 
     // Item
@@ -469,7 +469,7 @@ void cBonusBox::Editor_Activate(void)
         combobox->setText(UTF8_("Empty"));
     }
 
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cBonusBox::Editor_Item_Select, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&BonusBox::Editor_Item_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Item"), UTF8_("The item that gets spawned"), combobox);
 
     // Force best item
@@ -485,7 +485,7 @@ void cBonusBox::Editor_Activate(void)
         mp_force_best_item_box->setText(UTF8_("Disabled"));
     }
 
-    mp_force_best_item_box->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cBonusBox::Editor_Force_best_item_Select, this));
+    mp_force_best_item_box->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&BonusBox::Editor_Force_best_item_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Force item"), UTF8_("Force best available item when activated"), mp_force_best_item_box);
 
     // gold color
@@ -495,23 +495,23 @@ void cBonusBox::Editor_Activate(void)
     mp_jewel_color_box->addItem(new CEGUI::ListboxTextItem("red"));
     mp_jewel_color_box->setText(Get_Color_Name(m_jewel_color));
 
-    mp_jewel_color_box->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cBonusBox::Editor_Jewel_Color_Select, this));
+    mp_jewel_color_box->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&BonusBox::Editor_Jewel_Color_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Jewel color"), UTF8_("Jewel color if the item is a jewel"), mp_jewel_color_box);
 
     // init
     Editor_Init();
 }
 
-void cBonusBox::Editor_Deactivate(void)
+void BonusBox::Editor_Deactivate(void)
 {
-    cBaseBox::Editor_Deactivate();
+    BaseBox::Editor_Deactivate();
 
     // Clear pointers for sane debugging
     mp_force_best_item_box = NULL;
     mp_jewel_color_box      = NULL;
 }
 
-void cBonusBox::Editor_State_Update(void)
+void BonusBox::Editor_State_Update(void)
 {
     // Force best item
     if (box_type == TYPE_UNDEFINED || box_type == TYPE_POWERUP || box_type == TYPE_BERRY_GROWTH || box_type == TYPE_BERRY_LIFE || box_type == TYPE_BERRY_POISON ||
@@ -531,7 +531,7 @@ void cBonusBox::Editor_State_Update(void)
     }
 }
 
-bool cBonusBox::Editor_Animation_Select(const CEGUI::EventArgs& event)
+bool BonusBox::Editor_Animation_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -541,7 +541,7 @@ bool cBonusBox::Editor_Animation_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cBonusBox::Editor_Item_Select(const CEGUI::EventArgs& event)
+bool BonusBox::Editor_Item_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -582,7 +582,7 @@ bool cBonusBox::Editor_Item_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cBonusBox::Editor_Force_best_item_Select(const CEGUI::EventArgs& event)
+bool BonusBox::Editor_Force_best_item_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -597,7 +597,7 @@ bool cBonusBox::Editor_Force_best_item_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cBonusBox::Editor_Jewel_Color_Select(const CEGUI::EventArgs& event)
+bool BonusBox::Editor_Jewel_Color_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();

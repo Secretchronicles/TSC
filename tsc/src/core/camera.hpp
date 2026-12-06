@@ -31,15 +31,15 @@ namespace TSC {
         CAMERA_MOVE_ALONG_PATH_BACKWARDS = 4 // Move the camera along a path backwards
     };
 
-    /* *** *** *** *** *** cCamera *** *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** Camera *** *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cCamera {
+    class Camera {
     public:
-        cCamera(cSprite_Manager* sprite_manager);
-        ~cCamera(void);
+        Camera(SpriteManager* sprite_manager);
+        ~Camera(void);
 
         // Set the parent sprite manager
-        void Set_Sprite_Manager(cSprite_Manager* sprite_manager);
+        void Set_Sprite_Manager(SpriteManager* sprite_manager);
 
         // set camera position
         void Set_Pos(float x, float y);
@@ -68,7 +68,7 @@ namespace TSC {
         // get centered player position y
         float Get_Center_Pos_Y(void) const;
         // get camera rect
-        GL_rect Get_Rect(void) const;
+        GLRect Get_Rect(void) const;
 
         // reset limits
         inline void Reset_Limits(void)
@@ -76,7 +76,7 @@ namespace TSC {
             m_limit_rect = m_default_limits;
         };
         // set limits
-        void Set_Limits(const GL_rect& rect);
+        void Set_Limits(const GLRect& rect);
         inline void Set_Limit_X(const float val)
         {
             m_limit_rect.m_x = val;
@@ -105,7 +105,7 @@ namespace TSC {
         void Update_Position(void) const;
 
         // the parent sprite manager
-        cSprite_Manager* m_sprite_manager;
+        SpriteManager* m_sprite_manager;
         // position
         float m_x, m_y;
         // additional position offset
@@ -113,13 +113,13 @@ namespace TSC {
         // horizontal look-ahead and vertical follow speeds
         float m_hor_offset_speed, m_ver_offset_speed;
         // limits
-        GL_rect m_limit_rect;
+        GLRect m_limit_rect;
 
         // fixed horizontal scrolling velocity
         float m_fixed_hor_vel;
 
         // default limits
-        static const GL_rect m_default_limits;
+        static const GLRect m_default_limits;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

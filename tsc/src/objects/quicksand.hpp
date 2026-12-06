@@ -5,9 +5,9 @@
 
 namespace TSC {
 
-class cQuicksand : public cSprite {
+class Quicksand : public Sprite {
 public:
-    cQuicksand(XmlAttributes& attributes, cSprite_Manager* manager);
+    Quicksand(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
     void Editor_Activate() override;
     xmlpp::Element* Save_To_XML_Node(xmlpp::Element* parent) override;
@@ -16,7 +16,7 @@ public:
     bool Is_Deadly() const { return m_deadly; }
 
 protected:
-    cQuicksand* Create_Copy() const override;
+    Quicksand* Create_Copy() const override;
     std::string Get_XML_Type_Name() override { return {}; }
 
 private:

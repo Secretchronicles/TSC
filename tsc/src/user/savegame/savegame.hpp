@@ -29,13 +29,13 @@ namespace TSC {
 #define SAVEGAME_VERSION 12
 #define SAVEGAME_VERSION_UNSUPPORTED 5
 
-    /* *** *** *** *** *** *** *** cSavegame *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** Savegame *** *** *** *** *** *** *** *** *** *** */
 
-// TODO: Maybe this class should be removed entirely and merged with cSave?
-    class cSavegame: public Scripting::cScriptable_Object {
+// TODO: Maybe this class should be removed entirely and merged with Save?
+    class Savegame: public Scripting::ScriptableObject {
     public:
-        cSavegame(void);
-        virtual ~cSavegame(void);
+        Savegame(void);
+        virtual ~Savegame(void);
 
         /* Load a save
         * Previous progress should be reset before.
@@ -55,7 +55,7 @@ namespace TSC {
          * Raises xmlpp exceptions or Errors::InvalidSavegameError when
          * something is wrong with the savegame file.
          */
-        cSave* Load(unsigned int save_slot);
+        Save* Load(unsigned int save_slot);
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
@@ -82,7 +82,7 @@ namespace TSC {
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 // The Savegame Handler
-    extern cSavegame* pSavegame;
+    extern Savegame* pSavegame;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

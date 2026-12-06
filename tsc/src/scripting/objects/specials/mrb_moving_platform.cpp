@@ -39,7 +39,7 @@ using namespace std;
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    cMoving_Platform* p_plat = new cMoving_Platform(pActive_Level->m_sprite_manager);
+    MovingPlatform* p_plat = new MovingPlatform(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_plat;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -59,7 +59,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Move_Type(mrb_state* p_state, mrb_value self)
 {
-    cMoving_Platform* p_plat = Get_Data_Ptr<cMoving_Platform>(p_state, self);
+    MovingPlatform* p_plat = Get_Data_Ptr<MovingPlatform>(p_state, self);
 
     switch (p_plat->m_move_type) {
     case MOVING_PLATFORM_TYPE_LINE:
@@ -89,7 +89,7 @@ static mrb_value Set_Move_Type(mrb_state* p_state, mrb_value self)
     mrb_get_args(p_state, "n", &typesym);
     std::string typestr(mrb_sym2name(p_state, typesym));
 
-    Moving_Platform_Type type;
+    MovingPlatformType type;
     if (typestr == "line")
         type = MOVING_PLATFORM_TYPE_LINE;
     else if (typestr == "circle")
@@ -103,7 +103,7 @@ static mrb_value Set_Move_Type(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cMoving_Platform* p_plat = Get_Data_Ptr<cMoving_Platform>(p_state, self);
+    MovingPlatform* p_plat = Get_Data_Ptr<MovingPlatform>(p_state, self);
     p_plat->Set_Move_Type(type);
 
     return mrb_symbol_value(typesym);
@@ -121,7 +121,7 @@ static mrb_value Set_Path_Identifier(mrb_state* p_state, mrb_value self)
     char* str = NULL;
     mrb_get_args(p_state, "z", &str);
 
-    cMoving_Platform* p_plat = Get_Data_Ptr<cMoving_Platform>(p_state, self);
+    MovingPlatform* p_plat = Get_Data_Ptr<MovingPlatform>(p_state, self);
     p_plat->Set_Path_Identifier(str);
 
     return mrb_str_new_cstr(p_state, str);
@@ -136,7 +136,7 @@ static mrb_value Set_Path_Identifier(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Path_Identifier(mrb_state* p_state, mrb_value self)
 {
-    cMoving_Platform* p_plat = Get_Data_Ptr<cMoving_Platform>(p_state, self);
+    MovingPlatform* p_plat = Get_Data_Ptr<MovingPlatform>(p_state, self);
     return mrb_str_new_cstr(p_state, p_plat->m_path_state.m_path_identifier.c_str());
 }
 
@@ -152,7 +152,7 @@ static mrb_value Set_Speed(mrb_state* p_state, mrb_value self)
     mrb_float speed;
     mrb_get_args(p_state, "f", &speed);
 
-    cMoving_Platform* p_plat = Get_Data_Ptr<cMoving_Platform>(p_state, self);
+    MovingPlatform* p_plat = Get_Data_Ptr<MovingPlatform>(p_state, self);
     p_plat->Set_Speed(speed);
 
     return mrb_float_value(p_state, speed);
@@ -167,7 +167,7 @@ static mrb_value Set_Speed(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Speed(mrb_state* p_state, mrb_value self)
 {
-    cMoving_Platform* p_plat = Get_Data_Ptr<cMoving_Platform>(p_state, self);
+    MovingPlatform* p_plat = Get_Data_Ptr<MovingPlatform>(p_state, self);
     return mrb_float_value(p_state, p_plat->m_speed);
 }
 
@@ -183,7 +183,7 @@ static mrb_value Set_Middle_Count(mrb_state* p_state, mrb_value self)
     mrb_int count;
     mrb_get_args(p_state, "i", &count);
 
-    cMoving_Platform* p_plat = Get_Data_Ptr<cMoving_Platform>(p_state, self);
+    MovingPlatform* p_plat = Get_Data_Ptr<MovingPlatform>(p_state, self);
     p_plat->Set_Middle_Count(count);
 
     return mrb_fixnum_value(count);
@@ -198,7 +198,7 @@ static mrb_value Set_Middle_Count(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Middle_Count(mrb_state* p_state, mrb_value self)
 {
-    cMoving_Platform* p_plat = Get_Data_Ptr<cMoving_Platform>(p_state, self);
+    MovingPlatform* p_plat = Get_Data_Ptr<MovingPlatform>(p_state, self);
     return mrb_fixnum_value(p_plat->m_middle_count);
 }
 

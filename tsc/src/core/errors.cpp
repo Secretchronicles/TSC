@@ -42,18 +42,18 @@ RestartedXmlParserError::RestartedXmlParserError()
 {
 }
 
-InvalidMovingStateError::InvalidMovingStateError(Moving_state state)
+InvalidMovingStateError::InvalidMovingStateError(MovingSpriteState state)
     : TSCError("Invalid moving state '" + std::to_string(state) + "' for this object!")
 {
 }
 
-EditorSpriteCopyFailedError::EditorSpriteCopyFailedError(cSprite* p_sprite)
+EditorSpriteCopyFailedError::EditorSpriteCopyFailedError(Sprite* p_sprite)
     : EditorError("Editor sprite '" + p_sprite->Create_Name() + "' copy failed!"),
       mp_sprite(p_sprite)
 {
 }
 
-cSprite* EditorSpriteCopyFailedError::Get_Sprite()
+Sprite* EditorSpriteCopyFailedError::Get_Sprite()
 {
     return mp_sprite;
 }

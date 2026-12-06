@@ -24,7 +24,7 @@ using namespace TSC;
 
 using namespace std;
 
-cOverworldLoader::cOverworldLoader(cOverworld& world)
+OverworldLoader::OverworldLoader(Overworld& world)
     // The caller owns the world; the parser fills it in place.
     : m_overworld(world)
 {
@@ -34,13 +34,13 @@ cOverworldLoader::cOverworldLoader(cOverworld& world)
  * SAX parser callbacks
  ***************************************/
 
-void cOverworldLoader::parse_file(fs::path filename)
+void OverworldLoader::parse_file(fs::path filename)
 {
     m_worldfile = filename;
     xmlpp::SaxParser::parse_file(path_to_utf8(m_worldfile));
 }
 
-void cOverworldLoader::on_end_document()
+void OverworldLoader::on_end_document()
 {
     // engine version entry not set
     if (m_overworld.m_engine_version < 0)
@@ -53,7 +53,7 @@ void cOverworldLoader::on_end_document()
     }
 }
 
-void cOverworldLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
+void OverworldLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
 {
     if (name == "layer")
         m_inside_layer = true;
@@ -79,7 +79,7 @@ void cOverworldLoader::on_start_element(const Glib::ustring& name, const xmlpp::
     }
 }
 
-void cOverworldLoader::on_end_element(const Glib::ustring& name)
+void OverworldLoader::on_end_element(const Glib::ustring& name)
 {
     // <property> tags are parsed cumulatively in on_start_element()
     // so all have been collected when the surrounding element
@@ -111,7 +111,7 @@ void cOverworldLoader::on_end_element(const Glib::ustring& name)
     else if (name == "background")
         Parse_Tag_Background();
     else {
-        cSprite* p_object = Create_World_Object_From_XML(name, m_current_properties, m_overworld.m_engine_version, m_overworld.m_sprite_manager, &m_overworld);
+        Sprite* p_object = Create_World_Object_From_XML(name, m_current_properties, m_overworld.m_engine_version, m_overworld.m_sprite_manager, &m_overworld);
 
         // valid
         if (p_object) {
@@ -133,13 +133,13 @@ void cOverworldLoader::on_end_element(const Glib::ustring& name)
  * Main tag parsers
  ***************************************/
 
-void cOverworldLoader::Parse_Tag_Information()
+void OverworldLoader::Parse_Tag_Information()
 {
     m_overworld.m_engine_version = string_to_int(m_current_properties["engine_version"]);
     m_overworld.m_last_saved = string_to_int64(m_current_properties["save_time"]);
 }
 
-void cOverworldLoader::Parse_Tag_Settings()
+void OverworldLoader::Parse_Tag_Settings()
 {
     // Author
     //m_overworld.author = m_current_properties["author"];
@@ -148,21 +148,21 @@ void cOverworldLoader::Parse_Tag_Settings()
     // Music
     m_overworld.m_musicfile = m_current_properties["music"];
     // Camera Limits
-    //pOverworldManager->camera->Set_Limits(GL_rect(    m_current_properties.fetch<int>("cam_limit_x"),
+    //pOverworldManager->camera->Set_Limits(GLRect(    m_current_properties.fetch<int>("cam_limit_x"),
     //                                              m_current_properties.fetch<int>("cam_limit_y"),
     //                                              m_current_properties.fetch<int>("cam_limit_w"),
     //                                              m_current_properties.fetch<int>("cam_limit_h")));
 }
 
-void cOverworldLoader::Parse_Tag_Player()
+void OverworldLoader::Parse_Tag_Player()
 {
     // Start Waypoint
     m_overworld.m_player_start_waypoint = m_current_properties.retrieve<int>("waypoint");
     // Moving state
-    m_overworld.m_player_moving_state = static_cast<Moving_state>(m_current_properties.retrieve<int>("moving_state"));
+    m_overworld.m_player_moving_state = static_cast<MovingSpriteState>(m_current_properties.retrieve<int>("moving_state"));
 }
 
-void cOverworldLoader::Parse_Tag_Background()
+void OverworldLoader::Parse_Tag_Background()
 {
     m_overworld.m_background_color = Color(static_cast<uint8_t>(m_current_properties.retrieve<int>("color_red")),
                                        m_current_properties.retrieve<int>("color_green"),
@@ -173,7 +173,7 @@ void cOverworldLoader::Parse_Tag_Background()
  * Create_World_Object_From_XML()
  ***************************************/
 
-cSprite* cOverworldLoader::Create_World_Object_From_XML(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager, cOverworld* p_overworld)
+Sprite* OverworldLoader::Create_World_Object_From_XML(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager, Overworld* p_overworld)
 {
     if (name == "sprite")
         return Create_Sprite_From_XML_Tag(attributes, engine_version, p_sprite_manager, p_overworld);
@@ -189,7 +189,7 @@ cSprite* cOverworldLoader::Create_World_Object_From_XML(const std::string& name,
     return NULL;
 }
 
-cSprite* cOverworldLoader::Create_Sprite_From_XML_Tag(XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager, cOverworld* p_overworld)
+Sprite* OverworldLoader::Create_Sprite_From_XML_Tag(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager, Overworld* p_overworld)
 {
     if (engine_version < 2) {
         // old version: change file and position name
@@ -215,7 +215,7 @@ cSprite* cOverworldLoader::Create_Sprite_From_XML_Tag(XmlAttributes& attributes,
     }
 
     // Create sprite
-    cSprite* p_sprite = new cSprite(attributes, p_sprite_manager);
+    Sprite* p_sprite = new Sprite(attributes, p_sprite_manager);
     // Set sprite type
     p_sprite->Set_Massive_Type(MASS_PASSIVE);
 
@@ -226,7 +226,7 @@ cSprite* cOverworldLoader::Create_Sprite_From_XML_Tag(XmlAttributes& attributes,
         p_sprite->m_start_pos_x = p_sprite->m_pos_x;
 
         // create other tiles now
-        cSprite* p_copy = p_sprite->Copy();
+        Sprite* p_copy = p_sprite->Copy();
 
         // middle
         p_copy->Set_Image(pVideo->Get_Surface(utf8_to_path("world/objects/bridge/bridge_1_ver_middle.png")), true);
@@ -241,32 +241,32 @@ cSprite* cOverworldLoader::Create_Sprite_From_XML_Tag(XmlAttributes& attributes,
     }
 
     /* Actually, this is the only one of 3 sprites that will be added to p_sprite_manager
-     * by the caller (see HACKs above). cLevelLoader solves this problem by returning
-     * a std::vector of cSprite instances instead, but retrospectively this seems
+     * by the caller (see HACKs above). LevelLoader solves this problem by returning
+     * a std::vector of Sprite instances instead, but retrospectively this seems
      * overkill for a problem that will be gone when backward compatibility is
      * finally dropped. */
     return p_sprite;
 }
 
-cSprite* cOverworldLoader::Create_Waypoint_From_XML_Tag(XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager, cOverworld* p_overworld)
+Sprite* OverworldLoader::Create_Waypoint_From_XML_Tag(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager, Overworld* p_overworld)
 {
     // if V.1.9 and lower : move y coordinate bottom to 0
     if (engine_version < 2 && attributes.exists("y"))
         attributes["y"] = float_to_string(attributes.retrieve<float>("y") - 600.0f);
 
-    return new cWaypoint(attributes, p_sprite_manager);
+    return new Waypoint(attributes, p_sprite_manager);
 }
 
-cSprite* cOverworldLoader::Create_Sound_From_XML_Tag(XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager, cOverworld* p_overworld)
+Sprite* OverworldLoader::Create_Sound_From_XML_Tag(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager, Overworld* p_overworld)
 {
     // if V.1.9 and lower : move y coordinate bottom to 0
     if (engine_version < 2 && attributes.exists("pos_y"))
         attributes["pos_y"] = float_to_string(attributes.retrieve<float>("pos_y") - 600.0f);
 
-    return new cRandom_Sound(attributes, p_sprite_manager);
+    return new RandomSound(attributes, p_sprite_manager);
 }
 
-cSprite* cOverworldLoader::Create_Line_From_XML_Tag(XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager, cOverworld* p_overworld)
+Sprite* OverworldLoader::Create_Line_From_XML_Tag(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager, Overworld* p_overworld)
 {
     // if V.1.9 and lower : move y coordinate bottom to 0
     if (engine_version < 2) {
@@ -277,7 +277,7 @@ cSprite* cOverworldLoader::Create_Line_From_XML_Tag(XmlAttributes& attributes, i
             attributes["Y2"] = float_to_string(attributes.retrieve<float>("Y2") - 600.0f);
     }
 
-    auto* line = new cLayer_Line_Point_Start(attributes, p_sprite_manager, p_overworld);
+    auto* line = new LayerLinePointStart(attributes, p_sprite_manager, p_overworld);
     if (engine_version >= 7) {
         line->m_uid = attributes.fetch<int>("start_uid", -1);
         line->m_linked_point->m_uid = attributes.fetch<int>("end_uid", -1);

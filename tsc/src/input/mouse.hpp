@@ -33,15 +33,15 @@ namespace TSC {
         DRAGMODE_SECRETAREA //< Draw a secret area,
     };
 
-    /* *** *** *** *** *** *** cSelectedObject *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** SelectedObject *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cSelectedObject {
+    class SelectedObject {
     public:
-        cSelectedObject(void);
-        ~cSelectedObject(void);
+        SelectedObject(void);
+        ~SelectedObject(void);
 
         // base object
-        cSprite* m_obj;
+        Sprite* m_obj;
         // additional selection mouse position
         int m_mouse_offset_x;
         int m_mouse_offset_y;
@@ -50,28 +50,28 @@ namespace TSC {
         bool m_user;
     };
 
-    typedef vector<cSelectedObject*> SelectedObjectList;
+    typedef vector<SelectedObject*> SelectedObjectList;
 
-    /* *** *** *** *** *** *** cCopyObject *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** CopyObject *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cCopyObject {
+    class CopyObject {
     public:
-        cCopyObject(void);
-        ~cCopyObject(void);
+        CopyObject(void);
+        ~CopyObject(void);
 
         // base object
-        cSprite* m_obj;
+        Sprite* m_obj;
         int m_editor_group = 0;
     };
 
-    typedef vector<cCopyObject*> CopyObjectList;
+    typedef vector<CopyObject*> CopyObjectList;
 
-    /* *** *** *** *** *** *** cMouseCursor *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** MouseCursor *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cMouseCursor : public cMovingSprite {
+    class MouseCursor : public MovingSprite {
     public:
-        cMouseCursor(cSprite_Manager* sprite_manager);
-        virtual ~cMouseCursor(void);
+        MouseCursor(SpriteManager* sprite_manager);
+        virtual ~MouseCursor(void);
 
         // Set active/visible
         virtual void Set_Active(bool enabled);
@@ -113,12 +113,12 @@ namespace TSC {
          * returns the collision if an object was found else NULL
          * The collision data should be deleted if not used anymore
         */
-        cObjectCollision* Get_First_Editor_Collsion(float px = 0.0f, float py = 0.0f);
+        ObjectCollision* Get_First_Editor_Collsion(float px = 0.0f, float py = 0.0f);
         /* Get the first object colliding with the mouse
          * returns the collision if an object was found else NULL
          * The collision data should be deleted if not used anymore
         */
-        cObjectCollision* Get_First_Mouse_Collision(const GL_rect& mouse_rect);
+        ObjectCollision* Get_First_Mouse_Collision(const GLRect& mouse_rect);
 
         // Update
         virtual void Update(void);
@@ -137,7 +137,7 @@ namespace TSC {
 
         // ## Hovered Object
         // Set new hovered object
-        void Set_Hovered_Object(cSprite* sprite);
+        void Set_Hovered_Object(Sprite* sprite);
         // update the hovered object position
         void Update_Hovered_Object(void);
 
@@ -149,18 +149,18 @@ namespace TSC {
 
         // ## Copy Objects
         // Add new copy object
-        void Add_Copy_Object(cSprite* sprite);
+        void Add_Copy_Object(Sprite* sprite);
         void Add_Copy_Objects(cSprite_List& spritelist);
         /* Remove a copy_object
          * returns true if removed
         */
-        bool Remove_Copy_Object(const cSprite* sprite);
+        bool Remove_Copy_Object(const Sprite* sprite);
         // clear copy object list
         void Clear_Copy_Objects(void);
         /* returns the position of the first top left copy object
          * if no copy_objects returns 0, 0
         */
-        GL_Vector Get_Copy_Object_Base(float px, float py);
+        GLVector Get_Copy_Object_Base(float px, float py);
         // paste copy object list
         void Paste_Copy_Objects(float px, float py);
 
@@ -169,33 +169,33 @@ namespace TSC {
          * from_user : if the user selected this object
          * Returns true if object got added or changed to user object
         */
-        bool Add_Selected_Object(cSprite* sprite, bool from_user = false);
+        bool Add_Selected_Object(Sprite* sprite, bool from_user = false);
         bool Group_Selected_Objects(bool ungroup);
         void Add_Selected_Objects(cSprite_List& spritelist, bool from_user = false);
         /* Remove a selected_object
          * returns true if found and removed
         */
-        bool Remove_Selected_Object(const cSprite* sprite, bool no_user = false);
+        bool Remove_Selected_Object(const Sprite* sprite, bool no_user = false);
         // Returns all selected objects
         cSprite_List Get_Selected_Objects(void);
         /* Gets the area enclosing all selected objects
          * if no objects are selected the rect is empty
         */
-        GL_rect Get_Selected_Objects_Rect(void);
+        GLRect Get_Selected_Objects_Rect(void);
         // clear selected object list
         void Clear_Selected_Objects(void);
         // updates the selected objects positions
-        cSprite_List Editor_Group_Members(cSprite* sprite) const;
-        bool Add_Selection_Member(cSprite* sprite, bool from_user);
+        cSprite_List Editor_Group_Members(Sprite* sprite) const;
+        bool Add_Selection_Member(Sprite* sprite, bool from_user);
         int Next_Editor_Group() const;
         void Update_Selected_Objects(void);
         // updates the selected object offset to the mouse position
-        void Update_Selected_Object_Offset(cSelectedObject* obj);
+        void Update_Selected_Object_Offset(SelectedObject* obj);
 
         /* returns true if the given object is a selected_object
          * if only_user is given only check user objects
         */
-        bool Is_Selected_Object(const cSprite* sprite, bool only_user = false);
+        bool Is_Selected_Object(const Sprite* sprite, bool only_user = false);
         // deletes the selected objects
         void Delete_Selected_Objects(void);
         // returns the selected objects size
@@ -208,7 +208,7 @@ namespace TSC {
         /* set new_pos of the nearest object in the snap range using the given object as the source
          * returns 0 if no object found
         */
-        bool Get_Snap_Pos(GL_point& new_pos, int snap, cSelectedObject* src_obj);
+        bool Get_Snap_Pos(GLPoint& new_pos, int snap, SelectedObject* src_obj);
         // update the snap position
         void Update_Snap_Pos(void);
         // Toggle Snap mode
@@ -216,7 +216,7 @@ namespace TSC {
 
         // ## Active Object
         // Set new active object
-        void Set_Active_Object(cSprite* sprite);
+        void Set_Active_Object(Sprite* sprite);
         // clear active object
         void Clear_Active_Object(void);
 
@@ -224,11 +224,11 @@ namespace TSC {
          * object is automatically added to the object manager
          * returns the new object
         */
-        cSprite* Copy(const cSprite* copy_object, float px, float py) const;
+        Sprite* Copy(const Sprite* copy_object, float px, float py) const;
         // Deletes the given Object
-        void Delete(cSprite* sprite);
+        void Delete(Sprite* sprite);
         // Set the mouse position to the given object
-        void Set_Object_Position(cSelectedObject* sel_obj);
+        void Set_Object_Position(SelectedObject* sel_obj);
 
         // Draws a rect around the m_hovering_object and selected objects
         void Draw_Object_Rects(void);
@@ -256,9 +256,9 @@ namespace TSC {
         // if object selection mode is active
         bool m_selection_mode;
         // selection rect
-        GL_rect m_selection_rect;
+        GLRect m_selection_rect;
         // Same as selection rect, but no negative dimensions
-        GL_rect m_normalized_selection_rect;
+        GLRect m_normalized_selection_rect;
 
         // if activated the mouse cursor movement moves the screen
         bool m_mover_mode;
@@ -273,18 +273,18 @@ namespace TSC {
         // if a snap position was found
         bool m_snap_pos_available;
         // position that is currently being snapped to
-        GL_point m_snap_pos;
+        GLPoint m_snap_pos;
 
         /* selected objects
          * the mouse object is also always a selected object
         */
         SelectedObjectList m_selected_objects;
         // currently colliding object with the mouse
-        cSelectedObject* m_hovering_object;
+        SelectedObject* m_hovering_object;
         // objects selected for copying
         CopyObjectList m_copy_objects;
         // settings activated object
-        cSprite* m_active_object;
+        Sprite* m_active_object;
 
         // buttons pressed state
         bool m_left;
@@ -292,7 +292,7 @@ namespace TSC {
         bool m_middle;
 
         // last clicked object
-        cSprite* m_last_clicked_object;
+        Sprite* m_last_clicked_object;
         // counter for catching double-clicks
         float m_click_counter;
         // Dragging mode (what happens if dragged)
@@ -302,7 +302,7 @@ namespace TSC {
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 // The Mouse
-    extern cMouseCursor* pMouseCursor;
+    extern MouseCursor* pMouseCursor;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

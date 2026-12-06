@@ -35,16 +35,16 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** cLevel *** *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** Level *** *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cLevel {
+    class Level {
     public:
 
         /// Loads a level from the given file.
-        static cLevel* Load_From_File(boost::filesystem::path filename);
+        static Level* Load_From_File(boost::filesystem::path filename);
 
-        cLevel(void);
-        virtual ~cLevel(void);
+        Level(void);
+        virtual ~Level(void);
 
         /* Create a new level with the given name (file extension and user
         * level directory are automatically added).
@@ -151,7 +151,7 @@ namespace TSC {
         void Set_Land_Type(const LevelLandType level_land_type);
 
         // Get entry with the given name
-        cLevel_Entry* Get_Entry(const std::string& name);
+        LevelEntry* Get_Entry(const std::string& name);
 
         // Return true if a level is loaded
         bool Is_Loaded(void) const;
@@ -179,13 +179,13 @@ namespace TSC {
         bool m_delayed_unload;
 
         // background manager
-        cBackground_Manager* m_background_manager;
+        BackgroundManager* m_background_manager;
         // animation manager
-        cAnimation_Manager* m_animation_manager;
+        AnimationManager* m_animation_manager;
         // sprite manager
-        cSprite_Manager* m_sprite_manager;
+        SpriteManager* m_sprite_manager;
         // MRuby interpreter used for this level
-        Scripting::cMRuby_Interpreter* m_mruby;
+        Scripting::MRubyInterpreter* m_mruby;
         // Do not re-Init() on sublevel loading.
         bool m_mruby_has_been_initialized;
 
@@ -208,12 +208,12 @@ namespace TSC {
 
         Course_Clear_Thresholds m_course_clear_thresholds = no_course_clear_thresholds;
 
-        struct Script_Drawing {
-            std::variant<GL_rect, GL_line> shape;
+        struct ScriptDrawing {
+            std::variant<GLRect, GLLine> shape;
             Color color;
             bool world_coordinates;
         };
-        std::map<int, Script_Drawing> m_script_drawings;
+        std::map<int, ScriptDrawing> m_script_drawings;
         // description
         std::string m_description;
         // difficulty ( 0 = undefined, 1 = dead easy and 100 = ultimate challenge )
@@ -228,7 +228,7 @@ namespace TSC {
         float m_player_start_pos_y;
         ObjectDirection m_player_start_direction;
         // camera
-        GL_rect m_camera_limits;
+        GLRect m_camera_limits;
         float m_fixed_camera_hor_vel;
         // Unload after exiting (for a sublevel used from the same level more than once)
         bool m_unload_after_exit;
@@ -237,7 +237,7 @@ namespace TSC {
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 // The Level
-    extern cLevel* pActive_Level;
+    extern Level* pActive_Level;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

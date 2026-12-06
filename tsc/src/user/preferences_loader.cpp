@@ -21,20 +21,20 @@
 using namespace TSC;
 using namespace std;
 
-cPreferencesLoader::cPreferencesLoader()
+PreferencesLoader::PreferencesLoader()
     : xmlpp::SaxParser()
 {
     mp_preferences = NULL;
 }
 
-cPreferencesLoader::~cPreferencesLoader()
+PreferencesLoader::~PreferencesLoader()
 {
-    // Do not delete the cPreferences instance — it is
+    // Do not delete the Preferences instance — it is
     // used by the caller and deleted by him.
     mp_preferences = NULL;
 }
 
-TSC::cPreferences* cPreferencesLoader::Get_Preferences()
+TSC::Preferences* PreferencesLoader::Get_Preferences()
 {
     return mp_preferences;
 }
@@ -43,28 +43,28 @@ TSC::cPreferences* cPreferencesLoader::Get_Preferences()
  * SAX parser callbacks
  ***************************************/
 
-void cPreferencesLoader::parse_file(fs::path filename)
+void PreferencesLoader::parse_file(fs::path filename)
 {
     m_preferences_file = filename;
 
     xmlpp::SaxParser::parse_file(path_to_utf8(filename));
 }
 
-void cPreferencesLoader::on_start_document()
+void PreferencesLoader::on_start_document()
 {
     if (mp_preferences)
         throw RestartedXmlParserError();
 
-    mp_preferences = new cPreferences();
+    mp_preferences = new Preferences();
     mp_preferences->m_config_filename = m_preferences_file;
 }
 
-void cPreferencesLoader::on_end_document()
+void PreferencesLoader::on_end_document()
 {
     //
 }
 
-void cPreferencesLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
+void PreferencesLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
 {
     if (name != "property" && name != "Item")
         return;
@@ -85,7 +85,7 @@ void cPreferencesLoader::on_start_element(const Glib::ustring& name, const xmlpp
     handle_property(key, value);
 }
 
-void cPreferencesLoader::handle_property(const std::string& name, const std::string& value)
+void PreferencesLoader::handle_property(const std::string& name, const std::string& value)
 {
     int val = 0;
 
@@ -279,7 +279,7 @@ void cPreferencesLoader::handle_property(const std::string& name, const std::str
     }
     else if (name == "joy_axis_dead_zone") {
         float value_percent = string_to_float(value);
-        if (value_percent >= 0.0f && value_percent <= cPreferences::m_joy_axis_dead_zone_max)
+        if (value_percent >= 0.0f && value_percent <= Preferences::m_joy_axis_dead_zone_max)
             mp_preferences->m_joy_axis_dead_zone = value_percent;
     }
     else if (name == "joy_axis_threshold") {
@@ -288,7 +288,7 @@ void cPreferencesLoader::handle_property(const std::string& name, const std::str
         float old_value = string_to_float(value);
         if (old_value > 100.0f && old_value <= 32767.0f) {
             mp_preferences->m_joy_axis_dead_zone = std::min(
-                old_value * (100.0f / 32767.0f), cPreferences::m_joy_axis_dead_zone_max);
+                old_value * (100.0f / 32767.0f), Preferences::m_joy_axis_dead_zone_max);
         }
     }
     else if (name == "joy_button_jump") {
@@ -329,7 +329,7 @@ void cPreferencesLoader::handle_property(const std::string& name, const std::str
     else if (name == "editor_item_image_size")
         mp_preferences->m_editor_item_image_size = string_to_int(value);
     else if (name == "editor_backup_minutes")
-        mp_preferences->m_editor_backup_minutes = std::clamp(string_to_int(value), 0, static_cast<int>(cPreferences::m_editor_backup_max_minutes));
+        mp_preferences->m_editor_backup_minutes = std::clamp(string_to_int(value), 0, static_cast<int>(Preferences::m_editor_backup_max_minutes));
     else {
         cerr << "Warning: Unknown config option '" << name << "'. Ignoring." << endl;
     }

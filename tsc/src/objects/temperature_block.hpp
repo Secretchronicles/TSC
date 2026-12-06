@@ -5,17 +5,17 @@
 
 namespace TSC {
 
-class cTemperature_Block : public cSprite {
+class TemperatureBlock : public Sprite {
 public:
-    cTemperature_Block(XmlAttributes& attributes, cSprite_Manager* manager);
+    TemperatureBlock(XmlAttributes& attributes, SpriteManager* manager);
     bool React_To_Projectile(bool fire);
     xmlpp::Element* Save_To_XML_Node(xmlpp::Element* parent) override;
     bool Save_To_Savegame_XML_Node(xmlpp::Element* node) const override;
-    void Load_From_Savegame(cSave_Level_Object* saved) override;
+    void Load_From_Savegame(SaveLevelObject* saved) override;
 
 protected:
-    cTemperature_Block* Create_Copy() const override;
-    void Handle_Collision_Player(cObjectCollision* collision) override;
+    TemperatureBlock* Create_Copy() const override;
+    void Handle_Collision_Player(ObjectCollision* collision) override;
 
 private:
     void Change_State();

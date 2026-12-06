@@ -9,8 +9,8 @@
 
 namespace TSC {
 
-cTemperature_Block::cTemperature_Block(XmlAttributes& attributes, cSprite_Manager* manager)
-    : cSprite(manager, "temperature_block"), m_hot(attributes.fetch<std::string>("kind", "ice") == "hot")
+TemperatureBlock::TemperatureBlock(XmlAttributes& attributes, SpriteManager* manager)
+    : Sprite(manager, "temperature_block"), m_hot(attributes.fetch<std::string>("kind", "ice") == "hot")
 {
     m_type = TYPE_TEMPERATURE_BLOCK;
     m_sprite_array = ARRAY_ACTIVE;
@@ -22,38 +22,38 @@ cTemperature_Block::cTemperature_Block(XmlAttributes& attributes, cSprite_Manage
     Set_Pos(attributes.fetch<float>("posx", 0), attributes.fetch<float>("posy", 0), true);
 }
 
-cTemperature_Block* cTemperature_Block::Create_Copy() const
+TemperatureBlock* TemperatureBlock::Create_Copy() const
 {
     XmlAttributes attributes;
     attributes["posx"] = float_to_string(m_start_pos_x);
     attributes["posy"] = float_to_string(m_start_pos_y);
     attributes["kind"] = m_hot ? "hot" : "ice";
-    return new cTemperature_Block(attributes, m_sprite_manager);
+    return new TemperatureBlock(attributes, m_sprite_manager);
 }
 
-xmlpp::Element* cTemperature_Block::Save_To_XML_Node(xmlpp::Element* parent)
+xmlpp::Element* TemperatureBlock::Save_To_XML_Node(xmlpp::Element* parent)
 {
-    auto* node = cSprite::Save_To_XML_Node(parent);
+    auto* node = Sprite::Save_To_XML_Node(parent);
     Add_Property(node, "kind", std::string(m_hot ? "hot" : "ice"));
     return node;
 }
 
-bool cTemperature_Block::Save_To_Savegame_XML_Node(xmlpp::Element* node) const
+bool TemperatureBlock::Save_To_Savegame_XML_Node(xmlpp::Element* node) const
 {
     if (!m_changed)
         return false;
-    cSprite::Save_To_Savegame_XML_Node(node);
+    Sprite::Save_To_Savegame_XML_Node(node);
     Add_Property(node, "temperature_changed", true);
     return true;
 }
 
-void cTemperature_Block::Load_From_Savegame(cSave_Level_Object* saved)
+void TemperatureBlock::Load_From_Savegame(SaveLevelObject* saved)
 {
     if (saved->Get_Value("temperature_changed") == "1")
         Change_State();
 }
 
-bool cTemperature_Block::React_To_Projectile(bool fire)
+bool TemperatureBlock::React_To_Projectile(bool fire)
 {
     if (m_changed || !m_active || fire == m_hot)
         return false;
@@ -61,7 +61,7 @@ bool cTemperature_Block::React_To_Projectile(bool fire)
     return true;
 }
 
-void cTemperature_Block::Change_State()
+void TemperatureBlock::Change_State()
 {
     m_changed = true;
     if (m_hot) {
@@ -74,7 +74,7 @@ void cTemperature_Block::Change_State()
     }
 }
 
-void cTemperature_Block::Handle_Collision_Player(cObjectCollision* collision)
+void TemperatureBlock::Handle_Collision_Player(ObjectCollision* collision)
 {
     if (m_hot && !m_changed && m_active && collision->m_direction != DIR_UNDEFINED)
         pLevel_Player->DownGrade_Player();

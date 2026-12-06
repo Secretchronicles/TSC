@@ -34,13 +34,13 @@ using namespace std;
 
 namespace TSC {
 
-bool cMenu_Options::Button_Back_Click(const CEGUI::EventArgs& event)
+bool MenuOptions::Button_Back_Click(const CEGUI::EventArgs& event)
 {
     Exit();
     return true;
 }
 
-bool cMenu_Options::Game_Always_Run_Select(const CEGUI::EventArgs& event)
+bool MenuOptions::Game_Always_Run_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -56,7 +56,7 @@ bool cMenu_Options::Game_Always_Run_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Game_Camera_Hor_Select(const CEGUI::EventArgs& event)
+bool MenuOptions::Game_Camera_Hor_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::Spinner* spinner_camera_hor = static_cast<CEGUI::Spinner*>(windowEventArgs.window);
@@ -67,7 +67,7 @@ bool cMenu_Options::Game_Camera_Hor_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Game_Camera_Ver_Select(const CEGUI::EventArgs& event)
+bool MenuOptions::Game_Camera_Ver_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::Spinner* spinner_camera_ver = static_cast<CEGUI::Spinner*>(windowEventArgs.window);
@@ -78,7 +78,7 @@ bool cMenu_Options::Game_Camera_Ver_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Game_Language_Select(const CEGUI::EventArgs& event)
+bool MenuOptions::Game_Language_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -95,7 +95,7 @@ bool cMenu_Options::Game_Language_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Game_Menu_Level_Select(const CEGUI::EventArgs& event)
+bool MenuOptions::Game_Menu_Level_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -105,7 +105,7 @@ bool cMenu_Options::Game_Menu_Level_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Game_Menu_Level_Text_Changed(const CEGUI::EventArgs& event)
+bool MenuOptions::Game_Menu_Level_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     pPreferences->m_menu_level = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -113,7 +113,7 @@ bool cMenu_Options::Game_Menu_Level_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Game_Button_Reset_Game_Clicked(const CEGUI::EventArgs& event)
+bool MenuOptions::Game_Button_Reset_Game_Clicked(const CEGUI::EventArgs& event)
 {
     pPreferences->Reset_Game();
 
@@ -127,7 +127,7 @@ bool cMenu_Options::Game_Button_Reset_Game_Clicked(const CEGUI::EventArgs& event
     return true;
 }
 
-bool cMenu_Options::Video_Resolution_Select(const CEGUI::EventArgs& event)
+bool MenuOptions::Video_Resolution_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -157,7 +157,7 @@ bool cMenu_Options::Video_Resolution_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Video_Bpp_Select(const CEGUI::EventArgs& event)
+bool MenuOptions::Video_Bpp_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -173,7 +173,7 @@ bool cMenu_Options::Video_Bpp_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Video_Fullscreen_Select(const CEGUI::EventArgs& event)
+bool MenuOptions::Video_Fullscreen_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -189,7 +189,7 @@ bool cMenu_Options::Video_Fullscreen_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Video_Vsync_Select(const CEGUI::EventArgs& event)
+bool MenuOptions::Video_Vsync_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -205,7 +205,7 @@ bool cMenu_Options::Video_Vsync_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Video_FPS_Limit_Select(const CEGUI::EventArgs& event)
+bool MenuOptions::Video_FPS_Limit_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::Spinner* spinner_fps_limit = static_cast<CEGUI::Spinner*>(windowEventArgs.window);
@@ -215,7 +215,7 @@ bool cMenu_Options::Video_FPS_Limit_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Video_Slider_Geometry_Quality_Changed(const CEGUI::EventArgs& event)
+bool MenuOptions::Video_Slider_Geometry_Quality_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     // set new value
@@ -224,7 +224,7 @@ bool cMenu_Options::Video_Slider_Geometry_Quality_Changed(const CEGUI::EventArgs
     return true;
 }
 
-bool cMenu_Options::Video_Slider_Texture_Quality_Changed(const CEGUI::EventArgs& event)
+bool MenuOptions::Video_Slider_Texture_Quality_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     // set new value
@@ -233,51 +233,51 @@ bool cMenu_Options::Video_Slider_Texture_Quality_Changed(const CEGUI::EventArgs&
     return true;
 }
 
-bool cMenu_Options::Video_Button_Reset_Clicked(const CEGUI::EventArgs& event)
+bool MenuOptions::Video_Button_Reset_Clicked(const CEGUI::EventArgs& event)
 {
-    CEGUI::ListboxItem* list_item = m_video_combo_resolution->findItemWithText(int_to_string(cPreferences::m_video_screen_w_default) + "x" + int_to_string(cPreferences::m_video_screen_h_default), NULL);
+    CEGUI::ListboxItem* list_item = m_video_combo_resolution->findItemWithText(int_to_string(Preferences::m_video_screen_w_default) + "x" + int_to_string(Preferences::m_video_screen_h_default), NULL);
     if (list_item) {
         m_video_combo_resolution->setItemSelectState(list_item, true);
 
-        m_vid_w = cPreferences::m_video_screen_w_default;
-        m_vid_h = cPreferences::m_video_screen_h_default;
+        m_vid_w = Preferences::m_video_screen_w_default;
+        m_vid_h = Preferences::m_video_screen_h_default;
     }
 
-    list_item = m_video_combo_bpp->findItemWithText(int_to_string(cPreferences::m_video_screen_bpp_default), NULL);
+    list_item = m_video_combo_bpp->findItemWithText(int_to_string(Preferences::m_video_screen_bpp_default), NULL);
     if (list_item) {
         m_video_combo_bpp->setItemSelectState(list_item, true);
-        m_vid_bpp = cPreferences::m_video_screen_bpp_default;
+        m_vid_bpp = Preferences::m_video_screen_bpp_default;
     }
 
-    if (cPreferences::m_video_fullscreen_default) {
+    if (Preferences::m_video_fullscreen_default) {
         m_video_combo_fullscreen->setText(UTF8_("On"));
     }
     else {
         m_video_combo_fullscreen->setText(UTF8_("Off"));
     }
-    m_vid_fullscreen = cPreferences::m_video_fullscreen_default;
+    m_vid_fullscreen = Preferences::m_video_fullscreen_default;
 
-    if (cPreferences::m_video_vsync_default) {
+    if (Preferences::m_video_vsync_default) {
         m_video_combo_vsync->setText(UTF8_("On"));
     }
     else {
         m_video_combo_vsync->setText(UTF8_("Off"));
     }
-    m_vid_vsync = cPreferences::m_video_vsync_default;
+    m_vid_vsync = Preferences::m_video_vsync_default;
 
-    m_video_spinner_fps_limit->setCurrentValue(cPreferences::m_video_fps_limit_default);
-    pPreferences->m_video_fps_limit = cPreferences::m_video_fps_limit_default;
+    m_video_spinner_fps_limit->setCurrentValue(Preferences::m_video_fps_limit_default);
+    pPreferences->m_video_fps_limit = Preferences::m_video_fps_limit_default;
 
-    m_video_slider_geometry_quality->setCurrentValue(cPreferences::m_geometry_quality_default);
-    m_vid_geometry_detail = cPreferences::m_geometry_quality_default;
+    m_video_slider_geometry_quality->setCurrentValue(Preferences::m_geometry_quality_default);
+    m_vid_geometry_detail = Preferences::m_geometry_quality_default;
 
-    m_video_slider_texture_quality->setCurrentValue(cPreferences::m_texture_quality_default);
-    m_vid_texture_detail = cPreferences::m_texture_quality_default;
+    m_video_slider_texture_quality->setCurrentValue(Preferences::m_texture_quality_default);
+    m_vid_texture_detail = Preferences::m_texture_quality_default;
 
     return true;
 }
 
-bool cMenu_Options::Video_Button_Apply_Clicked(const CEGUI::EventArgs& event)
+bool MenuOptions::Video_Button_Apply_Clicked(const CEGUI::EventArgs& event)
 {
     CEGUI::Window* p_options_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->getChild("options");
 
@@ -307,7 +307,7 @@ bool cMenu_Options::Video_Button_Apply_Clicked(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Video_Button_Recreate_Cache_Clicked(const CEGUI::EventArgs& event)
+bool MenuOptions::Video_Button_Recreate_Cache_Clicked(const CEGUI::EventArgs& event)
 {
     CEGUI::Window* p_options_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->getChild("options");
 
@@ -333,7 +333,7 @@ bool cMenu_Options::Video_Button_Recreate_Cache_Clicked(const CEGUI::EventArgs& 
     return true;
 }
 
-bool cMenu_Options::Audio_Hz_Select(const CEGUI::EventArgs& event)
+bool MenuOptions::Audio_Hz_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -352,7 +352,7 @@ bool cMenu_Options::Audio_Hz_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Audio_Music_Select(const CEGUI::EventArgs& event)
+bool MenuOptions::Audio_Music_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -370,7 +370,7 @@ bool cMenu_Options::Audio_Music_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Audio_Music_Volume_Changed(const CEGUI::EventArgs& event)
+bool MenuOptions::Audio_Music_Volume_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     uint8_t val = static_cast<uint8_t>(static_cast<CEGUI::Slider*>(windowEventArgs.window)->getCurrentValue());
@@ -382,7 +382,7 @@ bool cMenu_Options::Audio_Music_Volume_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Audio_Sound_Select(const CEGUI::EventArgs& event)
+bool MenuOptions::Audio_Sound_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -400,7 +400,7 @@ bool cMenu_Options::Audio_Sound_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Audio_Sound_Volume_Changed(const CEGUI::EventArgs& event)
+bool MenuOptions::Audio_Sound_Volume_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     uint8_t val = static_cast<uint8_t>(static_cast<CEGUI::Slider*>(windowEventArgs.window)->getCurrentValue());
@@ -412,7 +412,7 @@ bool cMenu_Options::Audio_Sound_Volume_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Audio_Button_Reset_Clicked(const CEGUI::EventArgs& event)
+bool MenuOptions::Audio_Button_Reset_Clicked(const CEGUI::EventArgs& event)
 {
     pPreferences->Reset_Audio();
     pAudio->m_music_volume = pPreferences->m_music_volume;
@@ -430,7 +430,7 @@ bool cMenu_Options::Audio_Button_Reset_Clicked(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Game_Editor_Show_Item_Images_Select(const CEGUI::EventArgs& event)
+bool MenuOptions::Game_Editor_Show_Item_Images_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -446,7 +446,7 @@ bool cMenu_Options::Game_Editor_Show_Item_Images_Select(const CEGUI::EventArgs& 
     return true;
 }
 
-bool cMenu_Options::Game_Editor_Item_Image_Size_Select(const CEGUI::EventArgs& event)
+bool MenuOptions::Game_Editor_Item_Image_Size_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::Spinner* spinner_item_image_size = static_cast<CEGUI::Spinner*>(windowEventArgs.window);
@@ -456,7 +456,7 @@ bool cMenu_Options::Game_Editor_Item_Image_Size_Select(const CEGUI::EventArgs& e
     return true;
 }
 
-bool cMenu_Options::Game_Editor_Backup_Interval_Changed(const CEGUI::EventArgs& event)
+bool MenuOptions::Game_Editor_Backup_Interval_Changed(const CEGUI::EventArgs& event)
 {
     const auto& args = static_cast<const CEGUI::WindowEventArgs&>(event);
     auto* spinner = static_cast<CEGUI::Spinner*>(args.window);
@@ -464,7 +464,7 @@ bool cMenu_Options::Game_Editor_Backup_Interval_Changed(const CEGUI::EventArgs& 
     return true;
 }
 
-bool cMenu_Options::Game_Editor_Auto_Hide_Mouse_Select(const CEGUI::EventArgs& event)
+bool MenuOptions::Game_Editor_Auto_Hide_Mouse_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -480,7 +480,7 @@ bool cMenu_Options::Game_Editor_Auto_Hide_Mouse_Select(const CEGUI::EventArgs& e
     return true;
 }
 
-bool cMenu_Options::Game_Button_Reset_Editor_Clicked(const CEGUI::EventArgs& event)
+bool MenuOptions::Game_Button_Reset_Editor_Clicked(const CEGUI::EventArgs& event)
 {
     pPreferences->Reset_Editor();
 

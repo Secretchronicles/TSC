@@ -23,17 +23,17 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** *** cStaticEnemy *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** StaticEnemy *** *** *** *** *** *** *** *** *** *** *** */
     /* It doesn't move but will hit you if you touch it.
      */
-    class cStaticEnemy : public cEnemy {
+    class StaticEnemy : public Enemy {
     public:
         // constructor
-        cStaticEnemy(cSprite_Manager* sprite_manager);
+        StaticEnemy(SpriteManager* sprite_manager);
         // create from stream
-        cStaticEnemy(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        StaticEnemy(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~cStaticEnemy(void);
+        virtual ~StaticEnemy(void);
 
         // init defaults
         void Init(void);
@@ -42,7 +42,7 @@ namespace TSC {
         */
         virtual void Init_Links(void);
         // copy
-        cStaticEnemy* Create_Copy() const override;
+        StaticEnemy* Create_Copy() const override;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
@@ -52,10 +52,10 @@ namespace TSC {
 
 
         // Set the parent sprite manager
-        virtual void Set_Sprite_Manager(cSprite_Manager* sprite_manager);
+        virtual void Set_Sprite_Manager(SpriteManager* sprite_manager);
 
         // load from savegame
-        virtual void Load_From_Savegame(cSave_Level_Object* save_object);
+        virtual void Load_From_Savegame(SaveLevelObject* save_object);
         // save to savegame
         virtual bool Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const;
 
@@ -74,19 +74,19 @@ namespace TSC {
         // update
         virtual void Update(void);
         // draw
-        virtual void Draw(cSurface_Request* request /* = NULL */);
+        virtual void Draw(SurfaceRequest* request /* = NULL */);
 
         /* Validate the given collision object
          * returns 0 if not valid
          * returns 1 if an internal collision with this object is valid
          * returns 2 if the given object collides with this object (blocking)
         */
-        virtual Col_Valid_Type Validate_Collision(cSprite* obj);
+        virtual Col_Valid_Type Validate_Collision(Sprite* obj);
     protected:
         // collision from player
-        virtual void Handle_Collision_Player(cObjectCollision* collision);
+        virtual void Handle_Collision_Player(ObjectCollision* collision);
         // collision from an enemy
-        virtual void Handle_Collision_Enemy(cObjectCollision* collision);
+        virtual void Handle_Collision_Enemy(ObjectCollision* collision);
 
     public:
         // leveleditor activation
@@ -110,7 +110,7 @@ namespace TSC {
         float m_speed;
 
         // path state if linked to a path
-        cPath_State m_path_state;
+        PathState m_path_state;
 
         // Save to XML node
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);

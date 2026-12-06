@@ -77,9 +77,9 @@ namespace TSC {
     extern bool editor_world_enabled;
 
 // Active camera class
-    extern cCamera* pActive_Camera;
+    extern Camera* pActive_Camera;
 // Active player
-    extern cSprite* pActive_Player;
+    extern Sprite* pActive_Player;
 
 
     /* *** *** *** *** *** *** *** Functions *** *** *** *** *** *** *** *** *** *** */

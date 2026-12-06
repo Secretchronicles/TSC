@@ -43,7 +43,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
 {
-    cPip* p_pip = new cPip(pActive_Level->m_sprite_manager);
+    Pip* p_pip = new Pip(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_pip;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 

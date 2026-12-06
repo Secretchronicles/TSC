@@ -25,22 +25,22 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** *** *** *** cBonusBox *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** *** BonusBox *** *** *** *** *** *** *** *** *** */
 
-    class cBonusBox : public cBaseBox {
+    class BonusBox : public BaseBox {
     public:
         // constructor
-        cBonusBox(cSprite_Manager* sprite_manager);
+        BonusBox(SpriteManager* sprite_manager);
         // create from stream
-        cBonusBox(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        BonusBox(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~cBonusBox(void);
+        virtual ~BonusBox(void);
 
         // init defaults
         void Init(void);
 
         // copy
-        cBonusBox* Create_Copy() const override;
+        BonusBox* Create_Copy() const override;
 
         // load from stream
         virtual void Load_From_XML(XmlAttributes& attributes);
@@ -78,7 +78,7 @@ namespace TSC {
         // update
         virtual void Update(void);
         // draw
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
 
         // if update is valid for the current state
         virtual bool Is_Update_Valid();
@@ -108,7 +108,7 @@ namespace TSC {
          * list of active item is available
          * and gets added to the level objects if finished
         */
-        typedef vector<cMovingSprite*> MovingSpriteList;
+        typedef vector<MovingSprite*> MovingSpriteList;
         MovingSpriteList m_active_items;
         // Jewel color
         DefaultColor m_jewel_color;

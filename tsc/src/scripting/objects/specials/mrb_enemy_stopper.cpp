@@ -44,7 +44,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    cEnemyStopper* p_es = new cEnemyStopper(pActive_Level->m_sprite_manager);
+    EnemyStopper* p_es = new EnemyStopper(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_es;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 

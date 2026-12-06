@@ -21,11 +21,11 @@
 
 namespace TSC {
 
-    class cMiniPoints
+    class MiniPoints
     {
     public:
-        cMiniPoints(std::string pointstext, float x, float y, Color color);
-        ~cMiniPoints();
+        MiniPoints(std::string pointstext, float x, float y, Color color);
+        ~MiniPoints();
 
         bool Update();
 
@@ -47,11 +47,11 @@ namespace TSC {
      * The HUD instance is global (`gp_hud` variable) and is not destroyed
      * when a level ends. It is always the same instance.
      */
-    class cHud
+    class Hud
     {
     public:
-        cHud();
-        ~cHud();
+        Hud();
+        ~Hud();
 
         void Show();
         void Hide();
@@ -98,7 +98,7 @@ namespace TSC {
         long m_points;
         int m_jewels;
         int m_lives;
-        cMovingSprite* mp_display_item; // Only for display
+        MovingSprite* mp_display_item; // Only for display
         SpriteType m_rescue_item_type; // This is what is stored across level switches
         uint32_t m_elapsed_time;
         std::chrono::system_clock::time_point m_last_time;
@@ -122,27 +122,27 @@ namespace TSC {
         std::string m_fire_berry_img;
         std::string m_ice_berry_img;
 
-        std::vector<cMiniPoints*> m_active_mini_points;
+        std::vector<MiniPoints*> m_active_mini_points;
 
         void load_hud_images_into_cegui();
     };
 
-    /* *** *** *** *** *** *** *** cHudSprite *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** HudSprite *** *** *** *** *** *** *** *** *** *** */
 
     /// Base class for image-showing HUD elements.
     /// This class is only kept for backwards-compatibility.
-    class cHudSprite : public cSprite {
+    class HudSprite : public Sprite {
     public:
-        cHudSprite(cSprite_Manager* sprite_manager);
-        virtual ~cHudSprite(void);
+        HudSprite(SpriteManager* sprite_manager);
+        virtual ~HudSprite(void);
 
         // copy this sprite
-        cHudSprite* Create_Copy() const override;
+        HudSprite* Create_Copy() const override;
     };
 
-    typedef vector<cHudSprite*> HudSpriteList;
+    typedef vector<HudSprite*> HudSpriteList;
 
-    extern cHud* gp_hud;
+    extern Hud* gp_hud;
 
 } // namespace TSC
 

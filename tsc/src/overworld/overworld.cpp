@@ -44,9 +44,9 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** *** cOverworld_description *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** *** Overworlddescription *** *** *** *** *** *** *** *** *** */
 
-cOverworld_description::cOverworld_description(const fs::path& directory, int user_dir)
+Overworlddescription::Overworlddescription(const fs::path& directory, int user_dir)
     : m_path(directory),
       m_name(_("Unnamed")),
       m_visible(true),
@@ -55,21 +55,21 @@ cOverworld_description::cOverworld_description(const fs::path& directory, int us
 {
 }
 
-cOverworld_description::~cOverworld_description(void)
+Overworlddescription::~Overworlddescription(void)
 {
     //
 }
 
-fs::path cOverworld_description::Get_Path()
+fs::path Overworlddescription::Get_Path()
 {
     return m_path;
 }
 
-/* *** *** *** *** *** *** *** *** cOverworld *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** *** Overworld *** *** *** *** *** *** *** *** *** */
 
-cOverworld::cOverworld(const std::string& name)
+Overworld::Overworld(const std::string& name)
     // Use the supplied name as the initial path, without assuming world_1 exists.
-    : cOverworld(utf8_to_path(name), 0)
+    : Overworld(utf8_to_path(name), 0)
 {
     // The default name for a new world is its path.
     m_description->m_name = name;
@@ -77,16 +77,16 @@ cOverworld::cOverworld(const std::string& name)
     m_engine_version = world_engine_version;
 }
 
-cOverworld* cOverworld::Load_From_Path(const fs::path& path, int user_dir)
+Overworld* Overworld::Load_From_Path(const fs::path& path, int user_dir)
 {
     TSC_DEBUG_LOG("Loading world from '" << path_to_utf8(path) << "'\n");
 
     const bool directory = fs::is_directory(path);
     const fs::path world_path = directory ? path : path.parent_path() / path.stem();
-    auto overworld = std::unique_ptr<cOverworld>(new cOverworld(world_path, user_dir));
+    auto overworld = std::unique_ptr<Overworld>(new Overworld(world_path, user_dir));
 
     // Read the main file, including the description and layer in the single-file format.
-    cOverworldLoader loader(*overworld);
+    OverworldLoader loader(*overworld);
     loader.parse_file(directory ? path / "world.xml" : path);
     if (!directory && (!loader.Has_Description() || !loader.Has_Layer())) {
         throw TSCError("Incomplete world XML: " + path_to_utf8(path));
@@ -94,11 +94,11 @@ cOverworld* cOverworld::Load_From_Path(const fs::path& path, int user_dir)
 
     // Legacy directories can store the description and layer in separate files.
     if (!loader.Has_Description()) {
-        cOverworldDescriptionLoader descloader(*overworld->m_description);
+        OverworldDescriptionLoader descloader(*overworld->m_description);
         descloader.parse_file(path / "description.xml");
     }
     if (!loader.Has_Layer()) {
-        cOverworldLayerLoader layerloader(overworld.get());
+        OverworldLayerLoader layerloader(overworld.get());
         layerloader.parse_file(path / "layer.xml");
         // Replace the default layer and take ownership of the parsed layer.
         delete overworld->m_layer;
@@ -108,7 +108,7 @@ cOverworld* cOverworld::Load_From_Path(const fs::path& path, int user_dir)
     return overworld.release();
 }
 
-cOverworld::~cOverworld(void)
+Overworld::~Overworld(void)
 {
     Unload();
 
@@ -118,12 +118,12 @@ cOverworld::~cOverworld(void)
     delete m_layer;
 }
 
-cOverworld::cOverworld(const fs::path& directory, int user_dir)
+Overworld::Overworld(const fs::path& directory, int user_dir)
 {
-    m_sprite_manager = new cWorld_Sprite_Manager(this);
-    m_animation_manager = new cAnimation_Manager();
-    m_description = new cOverworld_description(directory, user_dir);
-    m_layer = new cLayer(this);
+    m_sprite_manager = new WorldSpriteManager(this);
+    m_animation_manager = new AnimationManager();
+    m_description = new Overworlddescription(directory, user_dir);
+    m_layer = new Layer(this);
 
     m_engine_version = -1;
     m_last_saved = 0;
@@ -136,7 +136,7 @@ cOverworld::cOverworld(const fs::path& directory, int user_dir)
     m_player_moving_state = STA_STAY;
 }
 
-void cOverworld::Unload(void)
+void Overworld::Unload(void)
 {
     // not loaded
     if (!Is_Loaded()) {
@@ -157,7 +157,7 @@ void cOverworld::Unload(void)
     m_last_saved = 0;
 }
 
-void cOverworld::Save(void)
+void Overworld::Save(void)
 {
     pAudio->Play_Sound("editor/save.ogg");
 
@@ -180,7 +180,7 @@ void cOverworld::Save(void)
     gp_hud->Set_Text(_("World ") + m_description->m_name + _(" saved"));
 }
 
-void cOverworld::Save_To_File(const fs::path& path)
+void Overworld::Save_To_File(const fs::path& path)
 {
     xmlpp::Document doc;
     xmlpp::Element* p_root = doc.create_root_node("overworld");
@@ -234,7 +234,7 @@ void cOverworld::Save_To_File(const fs::path& path)
 
     cSprite_List::const_iterator iter;
     for (iter = m_sprite_manager->objects.begin(); iter != m_sprite_manager->objects.end(); iter++) {
-        cSprite* p_sprite = (*iter);
+        Sprite* p_sprite = (*iter);
 
         // Skip spawned and destroyed objects
         if (p_sprite->m_spawned || p_sprite->m_auto_destroy)
@@ -258,7 +258,7 @@ void cOverworld::Save_To_File(const fs::path& path)
     TSC_DEBUG_LOG("Wrote world file '" << path_to_utf8(path) << "'.\n");
 }
 
-void cOverworld::Enter(const GameMode old_mode /* = MODE_NOTHING */)
+void Overworld::Enter(const GameMode old_mode /* = MODE_NOTHING */)
 {
     if (game_exit) {
         return;
@@ -334,7 +334,7 @@ void cOverworld::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     gp_hud->Show();
 }
 
-void cOverworld::Leave(const GameMode next_mode /* = MODE_NOTHING */)
+void Overworld::Leave(const GameMode next_mode /* = MODE_NOTHING */)
 {
     // if not in world mode
     if (Game_Mode != MODE_OVERWORLD) {
@@ -370,7 +370,7 @@ void cOverworld::Leave(const GameMode next_mode /* = MODE_NOTHING */)
     gp_hud->Hide();
 }
 
-void cOverworld::Draw(void)
+void Overworld::Draw(void)
 {
     // Background
     pVideo->Clear_Screen();
@@ -386,7 +386,7 @@ void cOverworld::Draw(void)
     pFramerate->m_perf_timer[PERF_DRAW_OVERWORLD]->Update();
 }
 
-void cOverworld::Draw_Layer_1(void)
+void Overworld::Draw_Layer_1(void)
 {
     pVideo->Draw_Rect(NULL, 0.0001f, &m_background_color);
 
@@ -396,13 +396,13 @@ void cOverworld::Draw_Layer_1(void)
     m_animation_manager->Draw();
 }
 
-void cOverworld::Process_Input()
+void Overworld::Process_Input()
 {
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::O) && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::M) && !editor_world_enabled) {
         if (m_cheat_counter > 50.0f) {
             // all waypoint access
             gp_hud->Set_Text(_("Omega Mode unlocks all waypoints"));
-            for (cWaypoint* waypoint: m_waypoints) {
+            for (Waypoint* waypoint: m_waypoints) {
                 waypoint->Set_Access(true);
                 waypoint->Unlock_All_Exits();
             }
@@ -414,7 +414,7 @@ void cOverworld::Process_Input()
     }
 }
 
-void cOverworld::Update(void)
+void Overworld::Update(void)
 {
     if (!editor_world_enabled) {
         // Camera
@@ -430,7 +430,7 @@ void cOverworld::Update(void)
     else {
         // only update particle emitters
         for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
-            cSprite* obj = (*itr);
+            Sprite* obj = (*itr);
 
             if (obj->m_type == TYPE_PARTICLE_EMITTER) {
                 obj->Update();
@@ -447,7 +447,7 @@ void cOverworld::Update(void)
     pFramerate->m_perf_timer[PERF_UPDATE_OVERWORLD]->Update();
 }
 
-void cOverworld::Update_Camera(void)
+void Overworld::Update_Camera(void)
 {
     if (editor_world_enabled) {
         return;
@@ -474,14 +474,14 @@ void cOverworld::Update_Camera(void)
     }
 }
 
-void cOverworld::Move_From_Input(input_identifier direction)
+void Overworld::Move_From_Input(input_identifier direction)
 {
     if (!pOverworld_Manager->m_camera_mode && !editor_world_enabled) {
         pOverworld_Player->Action_Interact(direction);
     }
 }
 
-bool cOverworld::Key_Down(const sf::Event& evt)
+bool Overworld::Key_Down(const sf::Event& evt)
 {
     const sf::Event::KeyPressed* keyPressed = evt.getIf<sf::Event::KeyPressed>();
     assert(keyPressed); // Caller in Handle_Input_Global() ensures this is a KeyPressed event
@@ -538,7 +538,7 @@ bool cOverworld::Key_Down(const sf::Event& evt)
     return true;
 }
 
-bool cOverworld::Key_Up(const sf::Event& evt)
+bool Overworld::Key_Up(const sf::Event& evt)
 {
     // nothing yet
     if (false) {
@@ -553,7 +553,7 @@ bool cOverworld::Key_Up(const sf::Event& evt)
     return true;
 }
 
-bool cOverworld::Mouse_Down(sf::Mouse::Button button)
+bool Overworld::Mouse_Down(sf::Mouse::Button button)
 {
     // ## editor
     if (pWorld_Editor->Mouse_Down(button)) {
@@ -569,7 +569,7 @@ bool cOverworld::Mouse_Down(sf::Mouse::Button button)
     return true;
 }
 
-bool cOverworld::Mouse_Up(sf::Mouse::Button button)
+bool Overworld::Mouse_Up(sf::Mouse::Button button)
 {
     // ## editor
     if (pWorld_Editor->Mouse_Up(button)) {
@@ -585,7 +585,7 @@ bool cOverworld::Mouse_Up(sf::Mouse::Button button)
     return true;
 }
 
-bool cOverworld::Joy_Button_Down(unsigned int button)
+bool Overworld::Joy_Button_Down(unsigned int button)
 {
     // Exit
     if (button == pPreferences->m_joy_button_exit) {
@@ -604,7 +604,7 @@ bool cOverworld::Joy_Button_Down(unsigned int button)
     return true;
 }
 
-bool cOverworld::Joy_Button_Up(unsigned int button)
+bool Overworld::Joy_Button_Up(unsigned int button)
 {
     // nothing yet
     if (false) {
@@ -619,10 +619,10 @@ bool cOverworld::Joy_Button_Up(unsigned int button)
     return true;
 }
 
-cWaypoint* cOverworld::Get_Waypoint(const std::string& name)
+Waypoint* Overworld::Get_Waypoint(const std::string& name)
 {
     for (WaypointList::iterator itr = m_waypoints.begin(); itr != m_waypoints.end(); ++itr) {
-        cWaypoint* obj = (*itr);
+        Waypoint* obj = (*itr);
 
         // accessible
         if (obj->m_destination.compare(name) == 0) {
@@ -633,7 +633,7 @@ cWaypoint* cOverworld::Get_Waypoint(const std::string& name)
     return NULL;
 }
 
-cWaypoint* cOverworld::Get_Waypoint(unsigned int num)
+Waypoint* Overworld::Get_Waypoint(unsigned int num)
 {
     if (num >= m_waypoints.size()) {
         // out of bounds
@@ -644,7 +644,7 @@ cWaypoint* cOverworld::Get_Waypoint(unsigned int num)
     return m_waypoints[num];
 }
 
-int cOverworld::Get_Level_Waypoint_Num(std::string level_name)
+int Overworld::Get_Level_Waypoint_Num(std::string level_name)
 {
     // erase file type if set
     if (level_name.rfind(".txt") != std::string::npos || level_name.rfind(".smclvl") != std::string::npos || level_name.rfind(".tsclvl") != std::string::npos) {
@@ -654,13 +654,13 @@ int cOverworld::Get_Level_Waypoint_Num(std::string level_name)
     return Get_Waypoint_Num(level_name);
 }
 
-int cOverworld::Get_Waypoint_Num(const std::string& name)
+int Overworld::Get_Waypoint_Num(const std::string& name)
 {
     int count = 0;
 
     // search waypoint
     for (WaypointList::iterator itr = m_waypoints.begin(); itr != m_waypoints.end(); ++itr) {
-        cWaypoint* obj = (*itr);
+        Waypoint* obj = (*itr);
 
         if (obj->m_destination.compare(name) == 0) {
             // found
@@ -674,12 +674,12 @@ int cOverworld::Get_Waypoint_Num(const std::string& name)
     return -1;
 }
 
-int cOverworld::Get_Waypoint_Collision(const GL_rect& rect_2)
+int Overworld::Get_Waypoint_Collision(const GLRect& rect_2)
 {
     int count = 0;
 
     for (WaypointList::iterator itr = m_waypoints.begin(); itr != m_waypoints.end(); ++itr) {
-        cWaypoint* obj = (*itr);
+        Waypoint* obj = (*itr);
 
         if (rect_2.Intersects(obj->m_rect)) {
             return count;
@@ -691,7 +691,7 @@ int cOverworld::Get_Waypoint_Collision(const GL_rect& rect_2)
     return -1;
 }
 
-int cOverworld::Get_Last_Valid_Waypoint(void)
+int Overworld::Get_Last_Valid_Waypoint(void)
 {
     // no waypoints
     if (m_waypoints.empty()) {
@@ -707,10 +707,10 @@ int cOverworld::Get_Last_Valid_Waypoint(void)
     return -1;
 }
 
-void cOverworld::Update_Waypoint_text(void)
+void Overworld::Update_Waypoint_text(void)
 {
     // get waypoint
-    cWaypoint* waypoint = m_waypoints[pOverworld_Player->m_current_waypoint];
+    Waypoint* waypoint = m_waypoints[pOverworld_Player->m_current_waypoint];
 
     // set color
     Color color = static_cast<uint8_t>(0);
@@ -725,7 +725,7 @@ void cOverworld::Update_Waypoint_text(void)
     gp_hud->Set_Waypoint_Name(waypoint->Get_Destination(), color);
 }
 
-bool cOverworld::Goto_Next_Level(std::string taken_exit)
+bool Overworld::Goto_Next_Level(std::string taken_exit)
 {
     // if not in overworld only go to the next level on overworld enter
     if (Game_Mode != MODE_OVERWORLD) {
@@ -739,19 +739,19 @@ bool cOverworld::Goto_Next_Level(std::string taken_exit)
         taken_exit = m_exit_for_next_level;
     m_exit_for_next_level.clear();
 
-    cWaypoint* current_waypoint = pOverworld_Player->Get_Waypoint();
+    Waypoint* current_waypoint = pOverworld_Player->Get_Waypoint();
 
     // no Waypoint
     if (!current_waypoint) {
         return false;
     }
 
-    cWaypoint* next_waypoint = NULL;
+    Waypoint* next_waypoint = NULL;
     ObjectDirection new_direction = DIR_UNDEFINED;
     bool direct = false;
 
     const bool direct_default = std::any_of(current_waypoint->m_exits.begin(), current_waypoint->m_exits.end(),
-        [](const waypoint_exit& exit) { return exit.target_waypoint_uid >= 0 && exit.level_exit_name.empty(); });
+        [](const WaypointExit& exit) { return exit.target_waypoint_uid >= 0 && exit.level_exit_name.empty(); });
     if (taken_exit.empty() && !direct_default) { // legacy forward direction
         // Waypoint forward direction is invalid/unset
         if (current_waypoint->m_direction_forward == DIR_UNDEFINED) {
@@ -759,7 +759,7 @@ bool cOverworld::Goto_Next_Level(std::string taken_exit)
         }
 
         // Get Layer Line in front
-        cLayer_Line_Point_Start* front_line = pOverworld_Player->Get_Front_Line(current_waypoint->m_direction_forward);
+        LayerLinePointStart* front_line = pOverworld_Player->Get_Front_Line(current_waypoint->m_direction_forward);
 
         if (!front_line) {
             return false;
@@ -776,7 +776,7 @@ bool cOverworld::Goto_Next_Level(std::string taken_exit)
             return false;
         }
 
-        for(waypoint_exit& ex: current_waypoint->m_exits) {
+        for(WaypointExit& ex: current_waypoint->m_exits) {
             if (ex.level_exit_name == taken_exit) {
                 if (ex.target_waypoint_uid >= 0) {
                     auto* target = current_waypoint->Get_Direct_Target(ex);
@@ -791,7 +791,7 @@ bool cOverworld::Goto_Next_Level(std::string taken_exit)
                     continue;
                 }
 
-                cLayer_Line_Point_Start* walk_line = m_layer->Get_Line_Start_By_UID(ex.line_start_uid);
+                LayerLinePointStart* walk_line = m_layer->Get_Line_Start_By_UID(ex.line_start_uid);
 
                 if (walk_line) {
                     // Unlock the associated line pathes for further movements.
@@ -817,7 +817,7 @@ bool cOverworld::Goto_Next_Level(std::string taken_exit)
         next_waypoint->Set_Access(true);
 
         // animation
-        cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+        ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
         anim->Set_Emitter_Rect(next_waypoint->m_rect.m_x + (next_waypoint->m_rect.m_w * 0.5f), next_waypoint->m_rect.m_y + (next_waypoint->m_rect.m_h * 0.5f), 1.0f, 1.0f);
         anim->Set_Emitter_Time_to_Live(1.5f);
         anim->Set_Emitter_Iteration_Interval(0.05f);
@@ -848,10 +848,10 @@ bool cOverworld::Goto_Next_Level(std::string taken_exit)
     return  true;
 }
 
-void cOverworld::Reset_Waypoints(void)
+void Overworld::Reset_Waypoints(void)
 {
     for (WaypointList::iterator itr = m_waypoints.begin(); itr != m_waypoints.end(); ++itr) {
-        cWaypoint* obj = (*itr);
+        Waypoint* obj = (*itr);
 
         obj->Set_Access(obj->m_access_default);
         for (auto& exit : obj->m_exits)
@@ -859,7 +859,7 @@ void cOverworld::Reset_Waypoints(void)
     }
 }
 
-bool cOverworld::Is_Loaded(void) const
+bool Overworld::Is_Loaded(void) const
 {
     // if not loaded version is -1
     if (m_engine_version >= 0) {
@@ -871,7 +871,7 @@ bool cOverworld::Is_Loaded(void) const
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cOverworld* pActive_Overworld = NULL;
+Overworld* pActive_Overworld = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

@@ -129,7 +129,7 @@ static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Accelerate(mrb_state* p_state,  mrb_value self)
 {
-    cMovingSprite* p_sprite = Get_Data_Ptr<cMovingSprite>(p_state, self);
+    MovingSprite* p_sprite = Get_Data_Ptr<MovingSprite>(p_state, self);
     mrb_float velx;
     mrb_float vely;
     mrb_get_args(p_state, "ff", &velx, &vely);
@@ -178,7 +178,7 @@ static mrb_value Accelerate(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Get_Direction(mrb_state* p_state,  mrb_value self)
 {
-    cMovingSprite* p_sprite = Get_Data_Ptr<cMovingSprite>(p_state, self);
+    MovingSprite* p_sprite = Get_Data_Ptr<MovingSprite>(p_state, self);
     std::string dir;
     switch (p_sprite->m_direction) {
     case DIR_UNDEFINED:
@@ -258,7 +258,7 @@ static mrb_value Get_Direction(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Set_Direction(mrb_state* p_state,  mrb_value self)
 {
-    cMovingSprite* p_sprite = Get_Data_Ptr<cMovingSprite>(p_state, self);
+    MovingSprite* p_sprite = Get_Data_Ptr<MovingSprite>(p_state, self);
     mrb_sym rdir;
     mrb_get_args(p_state, "n", &rdir);
     std::string dirstr = mrb_sym2name(p_state, rdir);
@@ -318,7 +318,7 @@ static mrb_value Set_Direction(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Set_Start_Direction(mrb_state* p_state, mrb_value self)
 {
-    cMovingSprite* p_sprite = Get_Data_Ptr<cMovingSprite>(p_state, self);
+    MovingSprite* p_sprite = Get_Data_Ptr<MovingSprite>(p_state, self);
     mrb_sym rdir;
     mrb_get_args(p_state, "n", &rdir);
     std::string dirstr = mrb_sym2name(p_state, rdir);
@@ -379,7 +379,7 @@ static mrb_value Set_Start_Direction(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Start_Direction(mrb_state* p_state,  mrb_value self)
 {
-    cMovingSprite* p_sprite = Get_Data_Ptr<cMovingSprite>(p_state, self);
+    MovingSprite* p_sprite = Get_Data_Ptr<MovingSprite>(p_state, self);
     std::string dir;
     switch (p_sprite->m_start_direction) {
     case DIR_UNDEFINED:
@@ -449,7 +449,7 @@ static mrb_value Get_Start_Direction(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Get_Max_Gravity(mrb_state* p_state, mrb_value self)
 {
-    cMovingSprite* p_sprite = Get_Data_Ptr<cMovingSprite>(p_state, self);
+    MovingSprite* p_sprite = Get_Data_Ptr<MovingSprite>(p_state, self);
     return mrb_float_value(p_state, p_sprite->m_gravity_max);
 }
 
@@ -472,7 +472,7 @@ static mrb_value Get_Max_Gravity(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Set_Max_Gravity(mrb_state* p_state, mrb_value self)
 {
-    cMovingSprite* p_sprite = Get_Data_Ptr<cMovingSprite>(p_state, self);
+    MovingSprite* p_sprite = Get_Data_Ptr<MovingSprite>(p_state, self);
     mrb_float grav;
     mrb_get_args(p_state, "f", &grav);
 
@@ -491,7 +491,7 @@ static mrb_value Set_Max_Gravity(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Velocity_X(mrb_state* p_state,  mrb_value self)
 {
-    cMovingSprite* p_sprite = Get_Data_Ptr<cMovingSprite>(p_state, self);
+    MovingSprite* p_sprite = Get_Data_Ptr<MovingSprite>(p_state, self);
     return mrb_float_value(p_state, p_sprite->m_velx);
 }
 
@@ -505,7 +505,7 @@ static mrb_value Get_Velocity_X(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Get_Velocity_Y(mrb_state* p_state,  mrb_value self)
 {
-    cMovingSprite* p_sprite = Get_Data_Ptr<cMovingSprite>(p_state, self);
+    MovingSprite* p_sprite = Get_Data_Ptr<MovingSprite>(p_state, self);
     return mrb_float_value(p_state, p_sprite->m_vely);
 }
 
@@ -519,7 +519,7 @@ static mrb_value Get_Velocity_Y(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Get_Velocity(mrb_state* p_state,  mrb_value self)
 {
-    cMovingSprite* p_sprite = Get_Data_Ptr<cMovingSprite>(p_state, self);
+    MovingSprite* p_sprite = Get_Data_Ptr<MovingSprite>(p_state, self);
 
     mrb_value result = mrb_ary_new(p_state);
     mrb_ary_push(p_state, result, mrb_float_value(p_state, p_sprite->m_velx));
@@ -546,7 +546,7 @@ static mrb_value Get_Velocity(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Set_Velocity_X(mrb_state* p_state,  mrb_value self)
 {
-    cMovingSprite* p_sprite = Get_Data_Ptr<cMovingSprite>(p_state, self);
+    MovingSprite* p_sprite = Get_Data_Ptr<MovingSprite>(p_state, self);
     mrb_float xvel;
     mrb_get_args(p_state, "f", &xvel);
 
@@ -572,7 +572,7 @@ static mrb_value Set_Velocity_X(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Set_Velocity_Y(mrb_state* p_state,  mrb_value self)
 {
-    cMovingSprite* p_sprite = Get_Data_Ptr<cMovingSprite>(p_state, self);
+    MovingSprite* p_sprite = Get_Data_Ptr<MovingSprite>(p_state, self);
     mrb_float yvel;
     mrb_get_args(p_state, "f", &yvel);
 
@@ -606,7 +606,7 @@ static mrb_value Set_Velocity_Y(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Set_Velocity(mrb_state* p_state,  mrb_value self)
 {
-    cMovingSprite* p_sprite = Get_Data_Ptr<cMovingSprite>(p_state, self);
+    MovingSprite* p_sprite = Get_Data_Ptr<MovingSprite>(p_state, self);
     mrb_value ary;
     mrb_get_args(p_state, "o", &ary);
 
@@ -640,7 +640,7 @@ static mrb_value Set_Velocity(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Accelerate_X(mrb_state* p_state,  mrb_value self)
 {
-    cMovingSprite* p_sprite = Get_Data_Ptr<cMovingSprite>(p_state, self);
+    MovingSprite* p_sprite = Get_Data_Ptr<MovingSprite>(p_state, self);
     mrb_float a;
     mrb_get_args(p_state, "f", &a);
 
@@ -666,7 +666,7 @@ static mrb_value Accelerate_X(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Accelerate_Y(mrb_state* p_state,  mrb_value self)
 {
-    cMovingSprite* p_sprite = Get_Data_Ptr<cMovingSprite>(p_state, self);
+    MovingSprite* p_sprite = Get_Data_Ptr<MovingSprite>(p_state, self);
     mrb_float a;
     mrb_get_args(p_state, "f", &a);
 
@@ -685,7 +685,7 @@ static mrb_value Accelerate_Y(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Turn_Around(mrb_state* p_state, mrb_value self)
 {
-    cMovingSprite* p_sprite = Get_Data_Ptr<cMovingSprite>(p_state, self);
+    MovingSprite* p_sprite = Get_Data_Ptr<MovingSprite>(p_state, self);
     p_sprite->Turn_Around();
     return mrb_nil_value();
 }
@@ -700,7 +700,7 @@ static mrb_value Turn_Around(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Down_Grade(mrb_state* p_state, mrb_value self)
 {
-    cMovingSprite* p_sprite = Get_Data_Ptr<cMovingSprite>(p_state, self);
+    MovingSprite* p_sprite = Get_Data_Ptr<MovingSprite>(p_state, self);
     p_sprite->DownGrade();
     return mrb_nil_value();
 }
@@ -721,7 +721,7 @@ static mrb_value Down_Grade(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Reset_On_Ground(mrb_state* p_state, mrb_value self)
 {
-    cMovingSprite* p_sprite = Get_Data_Ptr<cMovingSprite>(p_state, self);
+    MovingSprite* p_sprite = Get_Data_Ptr<MovingSprite>(p_state, self);
     p_sprite->Reset_On_Ground();
     return mrb_nil_value();
 }

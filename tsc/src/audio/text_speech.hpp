@@ -7,12 +7,12 @@
 namespace TSC {
 
 /// A single, cancellable reading of a text box.
-class Text_Speech {
+class TextSpeech {
 public:
-    Text_Speech() = default;
-    ~Text_Speech();
-    Text_Speech(const Text_Speech&) = delete;
-    Text_Speech& operator=(const Text_Speech&) = delete;
+    TextSpeech() = default;
+    ~TextSpeech();
+    TextSpeech(const TextSpeech&) = delete;
+    TextSpeech& operator=(const TextSpeech&) = delete;
 
     static bool Is_Available();
     void Speak(const std::string& text, std::string language);

@@ -34,18 +34,18 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cEato *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** Eato *** *** *** *** *** *** *** *** *** *** *** */
 
-cEato::cEato(cSprite_Manager* sprite_manager)
-    : cEnemy(sprite_manager)
+Eato::Eato(SpriteManager* sprite_manager)
+    : Enemy(sprite_manager)
 {
-    cEato::Init();
+    Eato::Init();
 }
 
-cEato::cEato(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cEnemy(sprite_manager)
+Eato::Eato(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : Enemy(sprite_manager)
 {
-    cEato::Init();
+    Eato::Init();
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
@@ -57,12 +57,12 @@ cEato::cEato(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
     Set_Direction(Get_Direction_Id(attributes.fetch("direction", Get_Direction_Name(m_start_direction))));
 }
 
-cEato::~cEato(void)
+Eato::~Eato(void)
 {
     //
 }
 
-void cEato::Init(void)
+void Eato::Init(void)
 {
     m_type = TYPE_EATO;
     m_name = "Eato";
@@ -80,23 +80,23 @@ void cEato::Init(void)
     m_kill_points = 150;
 }
 
-cEato* cEato::Create_Copy() const
+Eato* Eato::Create_Copy() const
 {
-    cEato* eato = new cEato(m_sprite_manager);
+    Eato* eato = new Eato(m_sprite_manager);
     eato->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     eato->Set_Image_Dir(m_img_dir);
     eato->Set_Direction(m_start_direction);
     return eato;
 }
 
-std::string cEato::Get_XML_Type_Name()
+std::string Eato::Get_XML_Type_Name()
 {
     return "eato";
 }
 
-xmlpp::Element* cEato::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* Eato::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cEnemy::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = Enemy::Save_To_XML_Node(p_element);
 
     Add_Property(p_node, "image_dir", path_to_utf8(m_img_dir));
     Add_Property(p_node, "direction", Get_Direction_Name(m_start_direction));
@@ -104,7 +104,7 @@ xmlpp::Element* cEato::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
-void cEato::Set_Image_Dir(fs::path dir)
+void Eato::Set_Image_Dir(fs::path dir)
 {
     if (dir.empty()) {
         return;
@@ -126,14 +126,14 @@ void cEato::Set_Image_Dir(fs::path dir)
     Set_Image_Set("main");
 }
 
-void cEato::Set_Direction(const ObjectDirection dir)
+void Eato::Set_Direction(const ObjectDirection dir)
 {
     // already set
     if (m_start_direction == dir) {
         return;
     }
 
-    cEnemy::Set_Direction(dir, true);
+    Enemy::Set_Direction(dir, true);
 
     // clear
     Set_Rotation(0.0f, 0.0f, 0.0f, true);
@@ -166,7 +166,7 @@ void cEato::Set_Direction(const ObjectDirection dir)
     }
 }
 
-void cEato::DownGrade(bool force /* = false */)
+void Eato::DownGrade(bool force /* = false */)
 {
     Set_Dead(true);
     m_massive_type = MASS_PASSIVE;
@@ -174,7 +174,7 @@ void cEato::DownGrade(bool force /* = false */)
 
     if (!force) {
         // animation
-        cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+        ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
         Generate_Hit_Animation(anim);
 
         anim->Set_Scale(0.8f);
@@ -187,15 +187,15 @@ void cEato::DownGrade(bool force /* = false */)
     }
 }
 
-void cEato::Update_Normal_Dying()
+void Eato::Update_Normal_Dying()
 {
     // Immediately disappears
     Set_Active(false);
 }
 
-void cEato::Update(void)
+void Eato::Update(void)
 {
-    cEnemy::Update();
+    Enemy::Update();
 
     if (!Can_Update_In_Range()) {
         return;
@@ -204,7 +204,7 @@ void cEato::Update(void)
     Update_Animation();
 }
 
-Col_Valid_Type cEato::Validate_Collision(cSprite* obj)
+Col_Valid_Type Eato::Validate_Collision(Sprite* obj)
 {
     if (obj->m_massive_type == MASS_MASSIVE) {
         switch (obj->m_type) {
@@ -225,7 +225,7 @@ Col_Valid_Type cEato::Validate_Collision(cSprite* obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-void cEato::Handle_Collision_Player(cObjectCollision* collision)
+void Eato::Handle_Collision_Player(ObjectCollision* collision)
 {
     // unknown direction
     if (collision->m_direction == DIR_UNDEFINED) {
@@ -245,22 +245,22 @@ void cEato::Handle_Collision_Player(cObjectCollision* collision)
     }
 }
 
-void cEato::Handle_Collision_Massive(cObjectCollision* p_collision)
+void Eato::Handle_Collision_Massive(ObjectCollision* p_collision)
 {
     if (m_state == STA_OBJ_LINKED)
         return;
 
     Send_Collision(p_collision);
 
-    cSprite* p_colobj = m_sprite_manager->Get_Pointer(p_collision->m_number);
+    Sprite* p_colobj = m_sprite_manager->Get_Pointer(p_collision->m_number);
     if (p_colobj->m_type == TYPE_CRATE && p_collision->m_direction == DIR_TOP) {
         // Ouch. Crate from above
         DownGrade(true);
-        static_cast<cMovingSprite*>(p_colobj)->Reset_On_Ground();
+        static_cast<MovingSprite*>(p_colobj)->Reset_On_Ground();
     }
 }
 
-void cEato::Editor_Activate(void)
+void Eato::Editor_Activate(void)
 {
     // get window manager
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
@@ -278,7 +278,7 @@ void cEato::Editor_Activate(void)
     combobox->addItem(new CEGUI::ListboxTextItem("right_bottom"));
 
     combobox->setText(Get_Direction_Name(m_start_direction));
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cEato::Editor_Direction_Select, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Eato::Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Direction"), combobox);
 
     // image dir
@@ -286,12 +286,12 @@ void cEato::Editor_Activate(void)
     pLevel_Editor->Add_Config_Widget(UTF8_("Image directory"), UTF8_("Directory containing the images"), editbox);
 
     editbox->setText(path_to_utf8(m_img_dir).c_str());
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cEato::Editor_Image_Dir_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&Eato::Editor_Image_Dir_Text_Changed, this));
     // init
     Editor_Init();
 }
 
-bool cEato::Editor_Direction_Select(const CEGUI::EventArgs& event)
+bool Eato::Editor_Direction_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -301,7 +301,7 @@ bool cEato::Editor_Direction_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cEato::Editor_Image_Dir_Text_Changed(const CEGUI::EventArgs& event)
+bool Eato::Editor_Image_Dir_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -311,7 +311,7 @@ bool cEato::Editor_Image_Dir_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-std::string cEato::Create_Name(void) const
+std::string Eato::Create_Name(void) const
 {
     std::string name = m_name; // dup
     name += " ";

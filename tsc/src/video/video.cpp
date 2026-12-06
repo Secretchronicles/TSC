@@ -85,7 +85,7 @@ private:
 
 /* *** *** *** *** *** *** *** Video class *** *** *** *** *** *** *** *** *** *** */
 
-cVideo::cVideo(void)
+Video::Video(void)
 {
     mp_window = new sf::RenderWindow();
     m_opengl_version = 0;
@@ -101,8 +101,8 @@ cVideo::cVideo(void)
 
     m_audio_init_failed = false;
     m_joy_init_failed = false;
-    m_geometry_quality = cPreferences::m_geometry_quality_default;
-    m_texture_quality = cPreferences::m_texture_quality_default;
+    m_geometry_quality = Preferences::m_geometry_quality_default;
+    m_texture_quality = Preferences::m_texture_quality_default;
 
 #ifdef __unix__
     glx_context = NULL;
@@ -115,7 +115,7 @@ cVideo::cVideo(void)
     m_initialised = false;
 }
 
-cVideo::~cVideo(void)
+Video::~Video(void)
 {
     if (mp_default_tooltip) {
         CEGUI::WindowManager::getSingleton().destroyWindow(mp_default_tooltip);
@@ -139,7 +139,7 @@ cVideo::~cVideo(void)
     }
 }
 
-void cVideo::Init_CEGUI(void)
+void Video::Init_CEGUI(void)
 {
     const fs::path logpath = pResource_Manager->Get_User_CEGUI_Logfile();
     const std::string utf8_logpath = path_to_utf8(logpath);
@@ -212,7 +212,7 @@ void cVideo::Init_CEGUI(void)
     gui_context.setDefaultTooltipObject(mp_default_tooltip);
 }
 
-void cVideo::Init_Video(bool reload_textures_from_file /* = false */, bool use_preferences /* = true */)
+void Video::Init_Video(bool reload_textures_from_file /* = false */, bool use_preferences /* = true */)
 {
     Render_Finish();
 
@@ -357,7 +357,7 @@ void cVideo::Init_Video(bool reload_textures_from_file /* = false */, bool use_p
     }
 }
 
-void cVideo::Init_OpenGL(void)
+void Video::Init_OpenGL(void)
 {
     // viewport should cover the whole screen
     glViewport(0, 0, pPreferences->m_video_screen_w, pPreferences->m_video_screen_h);
@@ -412,7 +412,7 @@ void cVideo::Init_OpenGL(void)
     mp_window->display();
 }
 
-void cVideo::Init_Geometry(void)
+void Video::Init_Geometry(void)
 {
     Render_Finish();
 
@@ -451,7 +451,7 @@ void cVideo::Init_Geometry(void)
     }
 }
 
-void cVideo::Init_Texture_Detail(void)
+void Video::Init_Texture_Detail(void)
 {
     Render_Finish();
 
@@ -468,7 +468,7 @@ void cVideo::Init_Texture_Detail(void)
     }
 }
 
-void cVideo::Init_Resolution_Scale(void)
+void Video::Init_Resolution_Scale(void)
 {
     // up scale
     global_upscalex = static_cast<float>(pPreferences->m_video_screen_w) / static_cast<float>(game_res_w);
@@ -478,12 +478,12 @@ void cVideo::Init_Resolution_Scale(void)
     m_window_to_game_scale.y = static_cast<float>(game_res_h) / static_cast<float>(pPreferences->m_video_screen_h);
 }
 
-sf::Vector2f cVideo::Window_To_Game(sf::Vector2f position) const
+sf::Vector2f Video::Window_To_Game(sf::Vector2f position) const
 {
     return {Window_To_Game_Width(position.x), position.y * m_window_to_game_scale.y};
 }
 
-float cVideo::Window_To_Game_Width(float width) const
+float Video::Window_To_Game_Width(float width) const
 {
     return width * m_window_to_game_scale.x;
 }
@@ -500,7 +500,7 @@ float cVideo::Window_To_Game_Width(float width) const
  * If this is true (it's false by default), recreate the image cache even
  * if it already exists.
  */
-void cVideo::Init_Image_Cache(bool recreate /* = false */)
+void Video::Init_Image_Cache(bool recreate /* = false */)
 {
     m_imgcache_dir = pResource_Manager->Get_User_Imgcache_Directory();
     fs::path imgcache_dir_active = m_imgcache_dir / utf8_to_path(int_to_string(pPreferences->m_video_screen_w) + "x" + int_to_string(pPreferences->m_video_screen_h));
@@ -578,9 +578,9 @@ void cVideo::Init_Image_Cache(bool recreate /* = false */)
         }
 
         // load software image
-        cSoftware_Image software_image = Load_Image(filename);
+        SoftwareImage software_image = Load_Image(filename);
         sf::Image* p_sf_image = software_image.m_sf_image;
-        cImage_Settings_Data* settings = software_image.m_settings;
+        ImageSettingsData* settings = software_image.m_settings;
 
         // failed to load image
         if (!p_sf_image) {
@@ -608,7 +608,7 @@ void cVideo::Init_Image_Cache(bool recreate /* = false */)
         p_sf_image = Convert_To_Final_Software_Image(p_sf_image);
 
         // get final size for this resolution
-        cSize_Int size = settings->Get_Surface_Size(p_sf_image);
+        SizeInt size = settings->Get_Surface_Size(p_sf_image);
         delete settings;
         int new_width = size.m_width;
         int new_height = size.m_height;
@@ -674,7 +674,7 @@ void cVideo::Init_Image_Cache(bool recreate /* = false */)
 
 // OLD #ifdef _DEBUG
 // OLD             // update filename
-// OLD             cGL_Surface* surface_filename = pFont->Render_Text(pFont->m_font_small, path_to_utf8(filename), white);
+// OLD             GLSurface* surface_filename = pFont->Render_Text(pFont->m_font_small, path_to_utf8(filename), white);
 // OLD             // draw filename
 // OLD             surface_filename->Blit(game_res_w * 0.2f, game_res_h * 0.8f, 0.1f);
 // OLD #endif
@@ -691,36 +691,36 @@ void cVideo::Init_Image_Cache(bool recreate /* = false */)
     m_imgcache_dir = imgcache_dir_active;
 }
 
-int cVideo::Test_Video(int width, int height, int bpp, int flags /* = 0 */) const
+int Video::Test_Video(int width, int height, int bpp, int flags /* = 0 */) const
 {
     return sf::VideoMode(sf::Vector2u(width, height)).isValid();
 }
 
-vector<cSize_Int> cVideo::Get_Supported_Resolutions(int flags /* = 0 */) const
+vector<SizeInt> Video::Get_Supported_Resolutions(int flags /* = 0 */) const
 {
-    vector<cSize_Int> valid_resolutions;
+    vector<SizeInt> valid_resolutions;
 
     const std::vector<sf::VideoMode>& valid_modes = sf::VideoMode::getFullscreenModes();
 
     if (valid_modes.empty()) {
-        valid_resolutions.push_back(cSize_Int(2048, 1536));
-        valid_resolutions.push_back(cSize_Int(1600, 1200));
-        valid_resolutions.push_back(cSize_Int(1280, 1024));
-        valid_resolutions.push_back(cSize_Int(1024, 768));
-        valid_resolutions.push_back(cSize_Int(800, 600));
-        valid_resolutions.push_back(cSize_Int(640, 480));
+        valid_resolutions.push_back(SizeInt(2048, 1536));
+        valid_resolutions.push_back(SizeInt(1600, 1200));
+        valid_resolutions.push_back(SizeInt(1280, 1024));
+        valid_resolutions.push_back(SizeInt(1024, 768));
+        valid_resolutions.push_back(SizeInt(800, 600));
+        valid_resolutions.push_back(SizeInt(640, 480));
     }
     else {
         std::vector<sf::VideoMode>::const_iterator iter;
         for(iter=valid_modes.begin(); iter != valid_modes.end(); iter++) {
-            valid_resolutions.push_back(cSize_Int((*iter).size.x, (*iter).size.y));
+            valid_resolutions.push_back(SizeInt((*iter).size.x, (*iter).size.y));
         }
     }
 
     return valid_resolutions;
 }
 
-void cVideo::Make_GL_Context_Current(void)
+void Video::Make_GL_Context_Current(void)
 {
 // Not ported to SFML yet, because unused function
 // Part of the unfinished separate rendering thread implementation in TSC
@@ -741,7 +741,7 @@ void cVideo::Make_GL_Context_Current(void)
 //#endif
 }
 
-void cVideo::Make_GL_Context_Inactive(void)
+void Video::Make_GL_Context_Inactive(void)
 {
 #ifdef _WIN32
     wglMakeCurrent(NULL, NULL);
@@ -752,7 +752,7 @@ void cVideo::Make_GL_Context_Inactive(void)
 #endif
 }
 
-void cVideo::Render_From_Thread(void)
+void Video::Render_From_Thread(void)
 {
     Make_GL_Context_Current();
 
@@ -765,7 +765,7 @@ void cVideo::Render_From_Thread(void)
     Make_GL_Context_Inactive();
 }
 
-void cVideo::Render(bool threaded /* = false */)
+void Video::Render(bool threaded /* = false */)
 {
     Render_Finish();
 
@@ -781,7 +781,7 @@ void cVideo::Render(bool threaded /* = false */)
         pFramerate->m_perf_timer[PERF_RENDER_BUFFER]->Update();
 
         // switch active renderer
-        cRenderQueue* new_render = pRenderer;
+        RenderQueue* new_render = pRenderer;
         pRenderer = pRenderer_current;
         pRenderer_current = new_render;
 
@@ -794,7 +794,7 @@ void cVideo::Render(bool threaded /* = false */)
         // make main thread inactive
         Make_GL_Context_Inactive();
         // start render thread
-        m_render_thread = boost::thread(&cVideo::Render_From_Thread, this);
+        m_render_thread = boost::thread(&Video::Render_From_Thread, this);
     }
     // single thread mode
     else {
@@ -816,7 +816,7 @@ void cVideo::Render(bool threaded /* = false */)
     }
 }
 
-void cVideo::Render_Finish(void)
+void Video::Render_Finish(void)
 {
 #ifndef TSC_RENDER_THREAD_TEST
     return;
@@ -829,7 +829,7 @@ void cVideo::Render_Finish(void)
     Make_GL_Context_Current();
 }
 
-void cVideo::Toggle_Fullscreen(void)
+void Video::Toggle_Fullscreen(void)
 {
     Render_Finish();
 
@@ -847,7 +847,7 @@ void cVideo::Toggle_Fullscreen(void)
     glClearColor(clear_color[0], clear_color[1], clear_color[2], clear_color[3]);
 }
 
-cGL_Surface* cVideo::Get_Surface(fs::path filename, bool print_errors /* = true */)
+GLSurface* Video::Get_Surface(fs::path filename, bool print_errors /* = true */)
 {
     // .settings file type can't be used directly
     if (filename.extension() == fs::path(".settings"))
@@ -859,7 +859,7 @@ cGL_Surface* cVideo::Get_Surface(fs::path filename, bool print_errors /* = true 
     }
 
     // check if already loaded
-    cGL_Surface* image = pImage_Manager->Get_Pointer(path_to_utf8(filename));
+    GLSurface* image = pImage_Manager->Get_Pointer(path_to_utf8(filename));
     // already loaded
     if (image) {
         return image;
@@ -875,17 +875,17 @@ cGL_Surface* cVideo::Get_Surface(fs::path filename, bool print_errors /* = true 
     return image;
 }
 
-cVideo::cSoftware_Image cVideo::Load_Image(boost::filesystem::path filename, bool load_settings /* = true */, bool print_errors /* = true */) const
+Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool load_settings /* = true */, bool print_errors /* = true */) const
 {
     // pixmaps dir must be given
     if (!filename.is_absolute()) {
         filename = fs::absolute(filename, pResource_Manager->Get_Game_Pixmaps_Directory());
     }
 
-    cSoftware_Image software_image = cSoftware_Image();
+    SoftwareImage software_image = SoftwareImage();
     sf::Image* p_sf_image = new sf::Image();
     bool successfully_loaded = false;
-    cImage_Settings_Data* settings = NULL;
+    ImageSettingsData* settings = NULL;
     fs::path source_png = filename;
     fs::path final_png_path;
 
@@ -952,7 +952,7 @@ cVideo::cSoftware_Image cVideo::Load_Image(boost::filesystem::path filename, boo
     return software_image;
 }
 
-cGL_Surface* cVideo::Load_GL_Surface(boost::filesystem::path filename, bool use_settings /* = true */, bool print_errors /* = true */)
+GLSurface* Video::Load_GL_Surface(boost::filesystem::path filename, bool use_settings /* = true */, bool print_errors /* = true */)
 {
     // pixmaps dir must be given
     if (!filename.is_absolute()) {
@@ -960,17 +960,17 @@ cGL_Surface* cVideo::Load_GL_Surface(boost::filesystem::path filename, bool use_
     }
 
     // load software image
-    cSoftware_Image software_image = Load_Image(filename, use_settings, print_errors);
+    SoftwareImage software_image = Load_Image(filename, use_settings, print_errors);
     sf::Image* p_sf_image = software_image.m_sf_image;
-    cImage_Settings_Data* settings = software_image.m_settings;
+    ImageSettingsData* settings = software_image.m_settings;
 
     // final surface
-    cGL_Surface* image = NULL;
+    GLSurface* image = NULL;
 
     // with settings
     if (settings) {
         // get the size
-        cSize_Int size = settings->Get_Surface_Size(p_sf_image);
+        SizeInt size = settings->Get_Surface_Size(p_sf_image);
         Apply_Max_Texture_Size(size.m_width, size.m_height);
         // get basic settings surface
         image = pVideo->Create_Texture(p_sf_image, settings->m_mipmap, size.m_width, size.m_height);
@@ -1002,7 +1002,7 @@ cGL_Surface* cVideo::Load_GL_Surface(boost::filesystem::path filename, bool use_
  * is expanded to a size that fits the power-of-2 rule; the newly created
  * pixels are set to transparency.
  */
-sf::Image* cVideo::Convert_To_Final_Software_Image(sf::Image* p_sf_image) const
+sf::Image* Video::Convert_To_Final_Software_Image(sf::Image* p_sf_image) const
 {
     // get power of two size
     sf::Vector2u cursize = p_sf_image->getSize();
@@ -1025,7 +1025,7 @@ sf::Image* cVideo::Convert_To_Final_Software_Image(sf::Image* p_sf_image) const
     return p_sf_image;
 }
 
-cGL_Surface* cVideo::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = false */, unsigned int force_width /* = 0 */, unsigned int force_height /* = 0 */) const
+GLSurface* Video::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = false */, unsigned int force_width /* = 0 */, unsigned int force_height /* = 0 */) const
 {
     if (!p_sf_image) {
         return NULL;
@@ -1114,7 +1114,7 @@ cGL_Surface* cVideo::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = fals
     delete p_sf_image;
 
     // create OpenGL surface class
-    cGL_Surface* image = new cGL_Surface();
+    GLSurface* image = new GLSurface();
     image->m_image = image_num;
     image->m_tex_w = texture_width;
     image->m_tex_h = texture_height;
@@ -1138,7 +1138,7 @@ cGL_Surface* cVideo::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = fals
     return image;
 }
 
-void cVideo::Create_GL_Texture(unsigned int width, unsigned int height, const void* pixels, bool mipmap /* = false */) const
+void Video::Create_GL_Texture(unsigned int width, unsigned int height, const void* pixels, bool mipmap /* = false */) const
 {
     // unsigned byte is an unsigned 8-bit integer (1 byte)
     // create mipmaps
@@ -1168,7 +1168,7 @@ void cVideo::Create_GL_Texture(unsigned int width, unsigned int height, const vo
     }
 }
 
-Color cVideo::Get_Pixel(int x, int y) const
+Color Video::Get_Pixel(int x, int y) const
 {
     GLubyte* pixel = new GLubyte[3];
     // read it. The same GL_PACK_ALIGNMENT trap as in Save_Screenshot, and a
@@ -1189,12 +1189,12 @@ Color cVideo::Get_Pixel(int x, int y) const
     return color;
 }
 
-void cVideo::Clear_Screen(void) const
+void Video::Clear_Screen(void) const
 {
-    pRenderer->Add(new cClear_Request());
+    pRenderer->Add(new ClearRequest());
 }
 
-void cVideo::Draw_Rect(const GL_rect* rect, float z, const Color* color, cRect_Request* request /* = NULL */) const
+void Video::Draw_Rect(const GLRect* rect, float z, const Color* color, RectRequest* request /* = NULL */) const
 {
     if (!rect) {
         Draw_Rect(0, 0, static_cast<float>(game_res_w), static_cast<float>(game_res_h), z, color, request);
@@ -1204,7 +1204,7 @@ void cVideo::Draw_Rect(const GL_rect* rect, float z, const Color* color, cRect_R
     }
 }
 
-void cVideo::Draw_Rect(float x, float y, float width, float height, float z, const Color* color, cRect_Request* request /* = NULL */) const
+void Video::Draw_Rect(float x, float y, float width, float height, float z, const Color* color, RectRequest* request /* = NULL */) const
 {
     if (!color || height == 0 || width == 0) {
         return;
@@ -1215,7 +1215,7 @@ void cVideo::Draw_Rect(float x, float y, float width, float height, float z, con
     if (!request) {
         create_request = true;
         // create request
-        request = new cRect_Request();
+        request = new RectRequest();
     }
 
     // rect
@@ -1236,7 +1236,7 @@ void cVideo::Draw_Rect(float x, float y, float width, float height, float z, con
     }
 }
 
-void cVideo::Draw_Gradient(const GL_rect* rect, float z, const Color* color_1, const Color* color_2, ObjectDirection direction, cGradient_Request* request /* = NULL */) const
+void Video::Draw_Gradient(const GLRect* rect, float z, const Color* color_1, const Color* color_2, ObjectDirection direction, GradientRequest* request /* = NULL */) const
 {
     if (!rect) {
         Draw_Gradient(0, 0, static_cast<float>(game_res_w), static_cast<float>(game_res_h), z, color_1, color_2, direction, request);
@@ -1246,7 +1246,7 @@ void cVideo::Draw_Gradient(const GL_rect* rect, float z, const Color* color_1, c
     }
 }
 
-void cVideo::Draw_Gradient(float x, float y, float width, float height, float z, const Color* color_1, const Color* color_2, ObjectDirection direction, cGradient_Request* request /* = NULL */) const
+void Video::Draw_Gradient(float x, float y, float width, float height, float z, const Color* color_1, const Color* color_2, ObjectDirection direction, GradientRequest* request /* = NULL */) const
 {
     if (!color_1 || !color_2 || height == 0 || width == 0) {
         return;
@@ -1257,7 +1257,7 @@ void cVideo::Draw_Gradient(float x, float y, float width, float height, float z,
     if (!request) {
         create_request = true;
         // create request
-        request = new cGradient_Request();
+        request = new GradientRequest();
     }
 
     // rect
@@ -1282,7 +1282,7 @@ void cVideo::Draw_Gradient(float x, float y, float width, float height, float z,
     }
 }
 
-void cVideo::Draw_Circle(float x, float y, float radius, float z, const Color* color, cCircle_Request* request /* = NULL */) const
+void Video::Draw_Circle(float x, float y, float radius, float z, const Color* color, CircleRequest* request /* = NULL */) const
 {
     if (!color || radius <= 0) {
         return;
@@ -1293,7 +1293,7 @@ void cVideo::Draw_Circle(float x, float y, float radius, float z, const Color* c
     if (!request) {
         create_request = true;
         // create request
-        request = new cCircle_Request();
+        request = new CircleRequest();
     }
 
     // position
@@ -1314,7 +1314,7 @@ void cVideo::Draw_Circle(float x, float y, float radius, float z, const Color* c
     }
 }
 
-void cVideo::Draw_Line(const GL_line* line, float z, const Color* color, cLine_Request* request /* = NULL */) const
+void Video::Draw_Line(const GLLine* line, float z, const Color* color, LineRequest* request /* = NULL */) const
 {
     if (!line) {
         return;
@@ -1323,7 +1323,7 @@ void cVideo::Draw_Line(const GL_line* line, float z, const Color* color, cLine_R
     Draw_Line(line->m_x1, line->m_y1, line->m_x2, line->m_y2, z, color, request);
 }
 
-void cVideo::Draw_Line(float x1, float y1, float x2, float y2, float z, const Color* color, cLine_Request* request /* = NULL */) const
+void Video::Draw_Line(float x1, float y1, float x2, float y2, float z, const Color* color, LineRequest* request /* = NULL */) const
 {
     if (!color) {
         return;
@@ -1334,7 +1334,7 @@ void cVideo::Draw_Line(float x1, float y1, float x2, float y2, float z, const Co
     if (!request) {
         create_request = true;
         // create request
-        request = new cLine_Request();
+        request = new LineRequest();
     }
 
     // line
@@ -1355,7 +1355,7 @@ void cVideo::Draw_Line(float x1, float y1, float x2, float y2, float z, const Co
     }
 }
 
-float cVideo::Get_Scale(const cGL_Surface* image, float width, float height, bool only_downscale /* = true */) const
+float Video::Get_Scale(const GLSurface* image, float width, float height, bool only_downscale /* = true */) const
 {
     if (!image) {
         return 0;
@@ -1375,7 +1375,7 @@ float cVideo::Get_Scale(const cGL_Surface* image, float width, float height, boo
     return 1;
 }
 
-void cVideo::Apply_Max_Texture_Size(int& width, int& height) const
+void Video::Apply_Max_Texture_Size(int& width, int& height) const
 {
     if (width > m_max_texture_size) {
         // change height to keep aspect ratio
@@ -1407,7 +1407,7 @@ void cVideo::Apply_Max_Texture_Size(int& width, int& height) const
  * from image helper functions
  * MIT license
 */
-bool cVideo::Downscale_Image(const unsigned char* const orig, int width, int height, int channels, unsigned char* resampled, int block_size_x, int block_size_y) const
+bool Video::Downscale_Image(const unsigned char* const orig, int width, int height, int channels, unsigned char* resampled, int block_size_x, int block_size_y) const
 {
     // error check
     if (width <= 0 || height <= 0 || channels <= 0 || orig == NULL || resampled == NULL || block_size_x <= 0 || block_size_y <= 0) {
@@ -1468,7 +1468,7 @@ bool cVideo::Downscale_Image(const unsigned char* const orig, int width, int hei
     return true;
 }
 
-void cVideo::Save_Screenshot(void)
+void Video::Save_Screenshot(void)
 {
     Render_Finish();
 
@@ -1523,7 +1523,7 @@ void cVideo::Save_Screenshot(void)
     }
 }
 
-void cVideo::Save_Surface(const fs::path& filename, const unsigned char* data, unsigned int width, unsigned int height, unsigned int bpp /* = 4 */, bool reverse_data /* = false */) const
+void Video::Save_Surface(const fs::path& filename, const unsigned char* data, unsigned int width, unsigned int height, unsigned int bpp /* = 4 */, bool reverse_data /* = false */) const
 {
     FILE* fp = NULL;
 
@@ -1540,7 +1540,7 @@ void cVideo::Save_Surface(const fs::path& filename, const unsigned char* data, u
 #endif
 
     if (!fp) {
-        cerr << "Warning: cVideo :: Save_Surface : Could not create file " << path_to_utf8(filename) << " for writing" << endl;
+        cerr << "Warning: Video :: Save_Surface : Could not create file " << path_to_utf8(filename) << " for writing" << endl;
         return;
     }
 
@@ -1553,7 +1553,7 @@ void cVideo::Save_Surface(const fs::path& filename, const unsigned char* data, u
         png_color_type = PNG_COLOR_TYPE_RGB;
     }
     else {
-        cerr << "Warning: cVideo :: Save_Surface : " << filename.c_str() << " Unknown bytes per pixel " << bpp << endl;
+        cerr << "Warning: Video :: Save_Surface : " << filename.c_str() << " Unknown bytes per pixel " << bpp << endl;
         fclose(fp);
         return;
     }
@@ -1611,7 +1611,7 @@ static void Handle_Important_Events(const sf::Event& event)
     }
 }
 
-std::optional<sf::Event> cVideo::PollEvent() {
+std::optional<sf::Event> Video::PollEvent() {
     std::optional<sf::Event> opt_event = mp_window->pollEvent();
     if (opt_event) {
         Handle_Important_Events(*opt_event);
@@ -1619,7 +1619,7 @@ std::optional<sf::Event> cVideo::PollEvent() {
     return opt_event;
 }
 
-std::optional<sf::Event> cVideo::WaitEvent() {
+std::optional<sf::Event> Video::WaitEvent() {
     std::optional<sf::Event> opt_event = mp_window->waitEvent();
     if (opt_event) {
         Handle_Important_Events(*opt_event);
@@ -1643,7 +1643,7 @@ void Draw_Effect_Out(Effect_Fadeout effect /* = EFFECT_OUT_RANDOM */, float spee
             color.alpha = static_cast<uint8_t>(45 - (45 * i));
 
             // create request
-            cRect_Request* request = new cRect_Request();
+            RectRequest* request = new RectRequest();
             pVideo->Draw_Rect(NULL, 0.9f, &color, request);
 
             request->m_render_count = 2;
@@ -1690,7 +1690,7 @@ void Draw_Effect_Out(Effect_Fadeout effect /* = EFFECT_OUT_RANDOM */, float spee
             }
 
             // draw gradient
-            cGradient_Request* gradient_request = new cGradient_Request();
+            GradientRequest* gradient_request = new GradientRequest();
 
             // horizontal
             if (hor) {
@@ -1711,7 +1711,7 @@ void Draw_Effect_Out(Effect_Fadeout effect /* = EFFECT_OUT_RANDOM */, float spee
             // add request
             pRenderer->Add(gradient_request);
 
-            gradient_request = new cGradient_Request();
+            gradient_request = new GradientRequest();
 
             // horizontal
             if (hor) {
@@ -1741,7 +1741,7 @@ void Draw_Effect_Out(Effect_Fadeout effect /* = EFFECT_OUT_RANDOM */, float spee
     }
     case EFFECT_OUT_BIG_ITEM: {
         float f = 0.1f;
-        cGL_Surface* image = NULL;
+        GLSurface* image = NULL;
 
         // item based on the camera x position
         if (pActive_Camera->m_x < 2000) {
@@ -1771,7 +1771,7 @@ void Draw_Effect_Out(Effect_Fadeout effect /* = EFFECT_OUT_RANDOM */, float spee
 
             // ## item
             // create request
-            cSurface_Request* request = new cSurface_Request();
+            SurfaceRequest* request = new SurfaceRequest();
             image->Blit((game_res_w * 0.5f) - ((image->m_w * f) / 2) , game_res_h * 0.5f - ((image->m_h * f) / 2), 0.9f, request);
 
             request->m_blend_sfactor = GL_SRC_ALPHA;
@@ -1791,7 +1791,7 @@ void Draw_Effect_Out(Effect_Fadeout effect /* = EFFECT_OUT_RANDOM */, float spee
             color = Color(0, 0, 0, static_cast<uint8_t>(50 + (f * 4)));
 
             // create request
-            cRect_Request* rect_request = new cRect_Request();
+            RectRequest* rect_request = new RectRequest();
             pVideo->Draw_Rect(NULL, 0.901f, &color, rect_request);
 
             // add request
@@ -1833,7 +1833,7 @@ void Draw_Effect_Out(Effect_Fadeout effect /* = EFFECT_OUT_RANDOM */, float spee
 
             for (unsigned int g = 0; g < 50; g++) {
                 // create request
-                cRect_Request* request = new cRect_Request();
+                RectRequest* request = new RectRequest();
                 pVideo->Draw_Rect(Get_Random_Float(-rect_size * 0.5f, game_res_w - rect_size * 0.5f), Get_Random_Float(-rect_size * 0.5f, game_res_h - rect_size * 0.5f), rect_size, rect_size, 0.9f, &rand_color, request);
 
                 request->m_render_count = 2;
@@ -1871,7 +1871,7 @@ void Draw_Effect_Out(Effect_Fadeout effect /* = EFFECT_OUT_RANDOM */, float spee
 
         unsigned int activated_tiles = 0;
 
-        GL_rect dest(0, 0, static_cast<float>(game_res_w) / tiles_num_hor, static_cast<float>(game_res_h) / tiles_num_ver);
+        GLRect dest(0, 0, static_cast<float>(game_res_w) / tiles_num_hor, static_cast<float>(game_res_h) / tiles_num_ver);
         Color color = black;
 
         // update until the latest tile did fade in
@@ -1915,7 +1915,7 @@ void Draw_Effect_Out(Effect_Fadeout effect /* = EFFECT_OUT_RANDOM */, float spee
                     color.alpha = static_cast<uint8_t>(grid[y][x] * 0.4f);
 
                     // create request
-                    cRect_Request* request = new cRect_Request();
+                    RectRequest* request = new RectRequest();
                     pVideo->Draw_Rect(&dest, 0.9f, &color, request);
 
                     // rotation
@@ -1964,7 +1964,7 @@ void Draw_Effect_Out(Effect_Fadeout effect /* = EFFECT_OUT_RANDOM */, float spee
         // size
         float rect_size = 20;
         // rect used for grid drawing
-        GL_rect rect;
+        GLRect rect;
 
         // animate until size reached the limit
         while (rect_size < 35) {
@@ -2000,7 +2000,7 @@ void Draw_Effect_Out(Effect_Fadeout effect /* = EFFECT_OUT_RANDOM */, float spee
                     rect.m_h = Get_Random_Float(1.0f, 0.2f + (rect_size * 1.5f));
 
                     // create request
-                    cRect_Request* request = new cRect_Request();
+                    RectRequest* request = new RectRequest();
                     pVideo->Draw_Rect(&rect, 0.9f, &color, request);
 
                     request->m_render_count = 2;
@@ -2016,7 +2016,7 @@ void Draw_Effect_Out(Effect_Fadeout effect /* = EFFECT_OUT_RANDOM */, float spee
             rect_color.blue = static_cast<uint8_t>(start_color.blue * 0.1f * color_mod);
             rect_color.alpha = static_cast<uint8_t>(rect_size * 3);
             // create request
-            cRect_Request* request = new cRect_Request();
+            RectRequest* request = new RectRequest();
             pVideo->Draw_Rect(NULL, 0.9f, &rect_color, request);
 
             request->m_render_count = 2;
@@ -2058,7 +2058,7 @@ void Draw_Effect_In(Effect_Fadein effect /* = EFFECT_IN_RANDOM */, float speed /
             color.alpha = static_cast<uint8_t>(255 * i);
 
             // create request
-            cRect_Request* request = new cRect_Request();
+            RectRequest* request = new RectRequest();
             pVideo->Draw_Rect(NULL, 0.9f, &color, request);
 
             // add request
@@ -2084,7 +2084,7 @@ void Draw_Effect_In(Effect_Fadein effect /* = EFFECT_IN_RANDOM */, float speed /
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cVideo* pVideo = NULL;
+Video* pVideo = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

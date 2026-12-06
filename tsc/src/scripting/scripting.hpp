@@ -57,12 +57,12 @@ namespace TSC {
             return p_result;
         }
 
-        class cMRuby_Interpreter {
+        class MRubyInterpreter {
         public:
             // Create a new MRuby instance for the given level.
-            cMRuby_Interpreter(cLevel* p_level);
+            MRubyInterpreter(Level* p_level);
             // Destructor
-            ~cMRuby_Interpreter();
+            ~MRubyInterpreter();
 
             // Execute MRuby code. If an exception occurs
             // (including syntax errors), false is returned,
@@ -93,8 +93,8 @@ namespace TSC {
             mrb_state* Get_MRuby_State();
             // Returns the game console execution context.
             const mrbc_context* Get_Console_Context() const;
-            // Returns the cLevel* we’re associated with.
-            cLevel* Get_Level();
+            // Returns the Level* we’re associated with.
+            Level* Get_Level();
             // Ensure an object doesn't get GC'ed.
             mrb_int Protect_From_GC(mrb_value obj);
             // Release the protection for an object created with Protect_From_GC().
@@ -102,7 +102,7 @@ namespace TSC {
         private:
             mrb_state* mp_mruby;
             mrbc_context* mp_console_ctx;
-            cLevel* mp_level;
+            Level* mp_level;
             std::vector<mrb_value> m_callbacks;
             boost::mutex m_callback_mutex;
 

@@ -39,24 +39,24 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** cMoving_Platform *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** MovingPlatform *** *** *** *** *** *** *** *** *** *** */
 
-cMoving_Platform::cMoving_Platform(cSprite_Manager* sprite_manager)
-    : cMovingSprite(sprite_manager, "moving_platform"), m_path_state(sprite_manager)
+MovingPlatform::MovingPlatform(SpriteManager* sprite_manager)
+    : MovingSprite(sprite_manager, "moving_platform"), m_path_state(sprite_manager)
 {
-    cMoving_Platform::Init();
+    MovingPlatform::Init();
 }
 
-cMoving_Platform::cMoving_Platform(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cMovingSprite(sprite_manager, "moving_platform"), m_path_state(sprite_manager)
+MovingPlatform::MovingPlatform(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : MovingSprite(sprite_manager, "moving_platform"), m_path_state(sprite_manager)
 {
-    cMoving_Platform::Init();
+    MovingPlatform::Init();
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
 
     // move type
-    Set_Move_Type(static_cast<Moving_Platform_Type>(attributes.fetch<int>("move_type", m_move_type)));
+    Set_Move_Type(static_cast<MovingPlatformType>(attributes.fetch<int>("move_type", m_move_type)));
 
     // massive type
     Set_Massive_Type(Get_Massive_Type_Id(attributes.fetch("massive_type", Get_Massive_Type_Name(m_massive_type))));
@@ -99,12 +99,12 @@ cMoving_Platform::cMoving_Platform(XmlAttributes& attributes, cSprite_Manager* s
     Set_Image_Top_Right(utf8_to_path(attributes.fetch("image_top_right", path_to_utf8(m_right_filename))));
 }
 
-cMoving_Platform::~cMoving_Platform(void)
+MovingPlatform::~MovingPlatform(void)
 {
     //
 }
 
-void cMoving_Platform::Init(void)
+void MovingPlatform::Init(void)
 {
     m_sprite_array = ARRAY_ACTIVE;
     m_type = TYPE_MOVING_PLATFORM;
@@ -151,15 +151,15 @@ void cMoving_Platform::Init(void)
     Update_Rect();
 }
 
-void cMoving_Platform::Init_Links(void)
+void MovingPlatform::Init_Links(void)
 {
     // link to parent path
     m_path_state.Set_Path_Identifier(m_path_state.m_path_identifier);
 }
 
-cMoving_Platform* cMoving_Platform::Create_Copy() const
+MovingPlatform* MovingPlatform::Create_Copy() const
 {
-    cMoving_Platform* moving_platform = new cMoving_Platform(m_sprite_manager);
+    MovingPlatform* moving_platform = new MovingPlatform(m_sprite_manager);
     moving_platform->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     moving_platform->Set_Move_Type(m_move_type);
     moving_platform->Set_Path_Identifier(m_path_state.m_path_identifier);
@@ -177,14 +177,14 @@ cMoving_Platform* cMoving_Platform::Create_Copy() const
     return moving_platform;
 }
 
-std::string cMoving_Platform::Get_XML_Type_Name()
+std::string MovingPlatform::Get_XML_Type_Name()
 {
     return int_to_string(m_move_type);
 }
 
-xmlpp::Element* cMoving_Platform::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* MovingPlatform::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cMovingSprite::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = MovingSprite::Save_To_XML_Node(p_element);
 
     // massive type
     Add_Property(p_node, "massive_type", Get_Massive_Type_Name(m_massive_type));
@@ -226,28 +226,28 @@ xmlpp::Element* cMoving_Platform::Save_To_XML_Node(xmlpp::Element* p_element)
 }
 
 
-void cMoving_Platform::Set_Sprite_Manager(cSprite_Manager* sprite_manager)
+void MovingPlatform::Set_Sprite_Manager(SpriteManager* sprite_manager)
 {
-    cSprite::Set_Sprite_Manager(sprite_manager);
+    Sprite::Set_Sprite_Manager(sprite_manager);
     m_path_state.Set_Sprite_Manager(sprite_manager);
 }
 
-void cMoving_Platform::Load_From_Savegame(cSave_Level_Object* save_object)
+void MovingPlatform::Load_From_Savegame(SaveLevelObject* save_object)
 {
-    cMovingSprite::Load_From_Savegame(save_object);
+    MovingSprite::Load_From_Savegame(save_object);
 
     // platform state
     if (save_object->exists("platform_state")) {
-        m_platform_state = static_cast<Moving_Platform_State>(string_to_int(save_object->Get_Value("platform_state")));
+        m_platform_state = static_cast<MovingPlatformState>(string_to_int(save_object->Get_Value("platform_state")));
     }
 
     // path state
     m_path_state.Load_From_Savegame(save_object);
 }
 
-bool cMoving_Platform::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
+bool MovingPlatform::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 {
-    cMovingSprite::Save_To_Savegame_XML_Node(p_element);
+    MovingSprite::Save_To_Savegame_XML_Node(p_element);
 
     // platform state
     Add_Property(p_element, "platform_state", int_to_string(m_platform_state));
@@ -258,7 +258,7 @@ bool cMoving_Platform::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) cons
     return true;
 }
 
-void cMoving_Platform::Set_Move_Type(Moving_Platform_Type move_type)
+void MovingPlatform::Set_Move_Type(MovingPlatformType move_type)
 {
     m_move_type = move_type;
 
@@ -272,13 +272,13 @@ void cMoving_Platform::Set_Move_Type(Moving_Platform_Type move_type)
     }
 }
 
-void cMoving_Platform::Set_Path_Identifier(const std::string& identifier)
+void MovingPlatform::Set_Path_Identifier(const std::string& identifier)
 {
     m_path_state.Set_Path_Identifier(identifier);
     Set_Velocity(0, 0);
 }
 
-void cMoving_Platform::Set_Massive_Type(MassiveType new_type)
+void MovingPlatform::Set_Massive_Type(MassiveType new_type)
 {
     m_massive_type = new_type;
 
@@ -296,12 +296,12 @@ void cMoving_Platform::Set_Massive_Type(MassiveType new_type)
     }
 }
 
-void cMoving_Platform::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = false */)
+void MovingPlatform::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = false */)
 {
     // save old direction
     ObjectDirection start_direction_old = m_start_direction;
     // set direction
-    cMovingSprite::Set_Direction(dir, new_start_direction);
+    MovingSprite::Set_Direction(dir, new_start_direction);
 
     if (new_start_direction) {
         // changed direction
@@ -317,7 +317,7 @@ void cMoving_Platform::Set_Direction(const ObjectDirection dir, bool new_start_d
     Update_Velocity();
 }
 
-void cMoving_Platform::Set_Max_Distance(int new_max_distance)
+void MovingPlatform::Set_Max_Distance(int new_max_distance)
 {
     if (new_max_distance < 0) {
         new_max_distance = 0;
@@ -328,7 +328,7 @@ void cMoving_Platform::Set_Max_Distance(int new_max_distance)
     m_max_distance_slow_down_pos = m_max_distance * 0.2f;
 }
 
-void cMoving_Platform::Set_Speed(float val)
+void MovingPlatform::Set_Speed(float val)
 {
     m_speed = val;
     m_lowest_speed = m_speed * 0.3f;
@@ -337,7 +337,7 @@ void cMoving_Platform::Set_Speed(float val)
     Update_Velocity();
 }
 
-void cMoving_Platform::Set_Touch_Time(float val)
+void MovingPlatform::Set_Touch_Time(float val)
 {
     m_touch_time = val;
 
@@ -346,7 +346,7 @@ void cMoving_Platform::Set_Touch_Time(float val)
     }
 }
 
-void cMoving_Platform::Set_Shake_Time(float val)
+void MovingPlatform::Set_Shake_Time(float val)
 {
     m_shake_time = val;
 
@@ -355,7 +355,7 @@ void cMoving_Platform::Set_Shake_Time(float val)
     }
 }
 
-void cMoving_Platform::Set_Touch_Move_Time(float val)
+void MovingPlatform::Set_Touch_Move_Time(float val)
 {
     m_touch_move_time = val;
 
@@ -369,7 +369,7 @@ void cMoving_Platform::Set_Touch_Move_Time(float val)
     Set_Velocity(0, 0);
 }
 
-void cMoving_Platform::Set_Middle_Count(const unsigned int val)
+void MovingPlatform::Set_Middle_Count(const unsigned int val)
 {
     m_middle_count = val;
 
@@ -378,7 +378,7 @@ void cMoving_Platform::Set_Middle_Count(const unsigned int val)
     }
 }
 
-void cMoving_Platform::Set_Image_Top_Left(const fs::path& path)
+void MovingPlatform::Set_Image_Top_Left(const fs::path& path)
 {
     m_left_filename = path;
     m_left_image.Clear_Images();
@@ -389,7 +389,7 @@ void cMoving_Platform::Set_Image_Top_Left(const fs::path& path)
     Update_Rect();
 }
 
-void cMoving_Platform::Set_Image_Top_Middle(const fs::path& path)
+void MovingPlatform::Set_Image_Top_Middle(const fs::path& path)
 {
     m_middle_filename = path;
     m_middle_image.Clear_Images();
@@ -399,7 +399,7 @@ void cMoving_Platform::Set_Image_Top_Middle(const fs::path& path)
     Update_Rect();
 }
 
-void cMoving_Platform::Set_Image_Top_Right(const fs::path& path)
+void MovingPlatform::Set_Image_Top_Right(const fs::path& path)
 {
     m_right_filename = path;
     m_right_image.Clear_Images();
@@ -409,7 +409,7 @@ void cMoving_Platform::Set_Image_Top_Right(const fs::path& path)
     Update_Rect();
 }
 
-void cMoving_Platform::Update(void)
+void MovingPlatform::Update(void)
 {
     if (!Can_Update_In_Range()) {
         return;
@@ -657,7 +657,7 @@ void cMoving_Platform::Update(void)
     }
 }
 
-void cMoving_Platform::Draw(cSurface_Request* request /* = NULL */)
+void MovingPlatform::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
@@ -669,7 +669,7 @@ void cMoving_Platform::Draw(cSurface_Request* request /* = NULL */)
     }
 
     // platform images
-    cSurface_Request* surface_request;
+    SurfaceRequest* surface_request;
     float x = 0;
 
     if (!editor_level_enabled) {
@@ -684,9 +684,9 @@ void cMoving_Platform::Draw(cSurface_Request* request /* = NULL */)
         m_start_image = m_image;
         // create request
 
-        surface_request = new cSurface_Request();
+        surface_request = new SurfaceRequest();
         // draw only first image complete
-        cMovingSprite::Draw(surface_request);
+        MovingSprite::Draw(surface_request);
         surface_request->m_pos_x += x;
         x += m_left_image.m_image->m_w;
         // add request
@@ -700,8 +700,8 @@ void cMoving_Platform::Draw(cSurface_Request* request /* = NULL */)
         m_start_image = m_image;
         for (unsigned int i = 0; i < m_middle_count; i++) {
             // create request
-            surface_request = new cSurface_Request();
-            cMovingSprite::Draw_Image(surface_request);
+            surface_request = new SurfaceRequest();
+            MovingSprite::Draw_Image(surface_request);
             surface_request->m_pos_x += x;
             x += m_middle_image.m_image->m_w;
             // add request
@@ -715,8 +715,8 @@ void cMoving_Platform::Draw(cSurface_Request* request /* = NULL */)
         m_image = m_right_image.m_image;
         m_start_image = m_image;
         // create request
-        surface_request = new cSurface_Request();
-        cMovingSprite::Draw_Image(surface_request);
+        surface_request = new SurfaceRequest();
+        MovingSprite::Draw_Image(surface_request);
         surface_request->m_pos_x += x;
         //x += m_images[2]->w;
         // add request
@@ -746,7 +746,7 @@ void cMoving_Platform::Draw(cSurface_Request* request /* = NULL */)
         }
         else if (m_move_type == MOVING_PLATFORM_TYPE_CIRCLE) {
             // circle
-            cCircle_Request* circle_request = new cCircle_Request();
+            CircleRequest* circle_request = new CircleRequest();
             pVideo->Draw_Circle(m_start_pos_x - pActive_Camera->m_x, m_start_pos_y - m_max_distance - pActive_Camera->m_y, static_cast<float>(m_max_distance), m_pos_z - 0.0001f, &m_editor_color, circle_request);
             circle_request->m_line_width = 2;
             // add request
@@ -755,7 +755,7 @@ void cMoving_Platform::Draw(cSurface_Request* request /* = NULL */)
     }
 }
 
-void cMoving_Platform::Update_Rect(void)
+void MovingPlatform::Update_Rect(void)
 {
     // clear
     m_col_rect.m_w = 0;
@@ -793,7 +793,7 @@ void cMoving_Platform::Update_Rect(void)
     m_start_rect.m_h = m_rect.m_h;
 }
 
-void cMoving_Platform::Update_Velocity(void)
+void MovingPlatform::Update_Velocity(void)
 {
     if (m_move_type != MOVING_PLATFORM_TYPE_LINE) {
         return;
@@ -828,7 +828,7 @@ void cMoving_Platform::Update_Velocity(void)
     }
 }
 
-bool cMoving_Platform::Is_Update_Valid()
+bool MovingPlatform::Is_Update_Valid()
 {
     // if not visible
     if (!m_active) {
@@ -838,9 +838,9 @@ bool cMoving_Platform::Is_Update_Valid()
     return true;
 }
 
-bool cMoving_Platform::Is_Draw_Valid(void)
+bool MovingPlatform::Is_Draw_Valid(void)
 {
-    bool valid = cMovingSprite::Is_Draw_Valid();
+    bool valid = MovingSprite::Is_Draw_Valid();
 
     // if editor enabled
     if (editor_enabled) {
@@ -853,10 +853,10 @@ bool cMoving_Platform::Is_Draw_Valid(void)
     return valid;
 }
 
-Col_Valid_Type cMoving_Platform::Validate_Collision(cSprite* obj)
+Col_Valid_Type MovingPlatform::Validate_Collision(Sprite* obj)
 {
     if (obj->m_type == TYPE_PLAYER || obj->m_sprite_array == ARRAY_ENEMY) {
-        cMovingSprite* moving_sprite = static_cast<cMovingSprite*>(obj);
+        MovingSprite* moving_sprite = static_cast<MovingSprite*>(obj);
 
         Col_Valid_Type validation = Validate_Collision_Object_On_Top(moving_sprite);
 
@@ -884,7 +884,7 @@ Col_Valid_Type cMoving_Platform::Validate_Collision(cSprite* obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-void cMoving_Platform::Handle_Collision_Player(cObjectCollision* collision)
+void MovingPlatform::Handle_Collision_Player(ObjectCollision* collision)
 {
     if (collision->m_direction == DIR_TOP) {
         // set to touched
@@ -899,7 +899,7 @@ void cMoving_Platform::Handle_Collision_Player(cObjectCollision* collision)
     Handle_Move_Object_Collision(collision);
 }
 
-void cMoving_Platform::Handle_Collision_Enemy(cObjectCollision* collision)
+void MovingPlatform::Handle_Collision_Enemy(ObjectCollision* collision)
 {
     // send collision
     Send_Collision(collision);
@@ -907,7 +907,7 @@ void cMoving_Platform::Handle_Collision_Enemy(cObjectCollision* collision)
     Handle_Move_Object_Collision(collision);
 }
 
-void cMoving_Platform::Editor_Activate(void)
+void MovingPlatform::Editor_Activate(void)
 {
     // get window manager
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
@@ -933,7 +933,7 @@ void cMoving_Platform::Editor_Activate(void)
         combobox->setText("path");
     }
 
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cMoving_Platform::Editor_Move_Type_Select, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MovingPlatform::Editor_Move_Type_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Move Type"), UTF8_("Movement type."), combobox);
 
     // path identifier
@@ -941,7 +941,7 @@ void cMoving_Platform::Editor_Activate(void)
     pLevel_Editor->Add_Config_Widget(UTF8_("Path Identifier"), UTF8_("Name of the Path to move along."), mp_path_box);
 
     mp_path_box->setText(m_path_state.m_path_identifier.c_str());
-    mp_path_box->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cMoving_Platform::Editor_Path_Identifier_Text_Changed, this));
+    mp_path_box->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&MovingPlatform::Editor_Path_Identifier_Text_Changed, this));
 
     // direction
     mp_direction_box = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "editor_moving_platform_direction"));
@@ -952,7 +952,7 @@ void cMoving_Platform::Editor_Activate(void)
     mp_direction_box->addItem(new CEGUI::ListboxTextItem("right"));
 
     mp_direction_box->setText(Get_Direction_Name(m_start_direction));
-    mp_direction_box->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cMoving_Platform::Editor_Direction_Select, this));
+    mp_direction_box->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MovingPlatform::Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Starting direction."), mp_direction_box);
 
     // max distance
@@ -961,7 +961,7 @@ void cMoving_Platform::Editor_Activate(void)
 
     // mp_distance_box->setValidationString("^[+]?\\d*$");
     mp_distance_box->setText(int_to_string(m_max_distance));
-    mp_distance_box->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cMoving_Platform::Editor_Max_Distance_Text_Changed, this));
+    mp_distance_box->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&MovingPlatform::Editor_Max_Distance_Text_Changed, this));
 
     // speed
     CEGUI::Editbox* editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_moving_platform_speed"));
@@ -969,7 +969,7 @@ void cMoving_Platform::Editor_Activate(void)
 
     // editbox->setValidationString("[+]?[0-9]*\\.?[0-9]*");
     editbox->setText(float_to_string(m_speed, 6, false));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cMoving_Platform::Editor_Speed_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&MovingPlatform::Editor_Speed_Text_Changed, this));
 
     // touch time
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_moving_platform_touch_time"));
@@ -977,7 +977,7 @@ void cMoving_Platform::Editor_Activate(void)
 
     // editbox->setValidationString("[+]?[0-9]*\\.?[0-9]*");
     editbox->setText(float_to_string(m_touch_time, 6, false));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cMoving_Platform::Editor_Touch_Time_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&MovingPlatform::Editor_Touch_Time_Text_Changed, this));
 
     // shake time
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_moving_platform_shake_time"));
@@ -985,7 +985,7 @@ void cMoving_Platform::Editor_Activate(void)
 
     // editbox->setValidationString("[+]?[0-9]*\\.?[0-9]*");
     editbox->setText(float_to_string(m_shake_time, 6, false));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cMoving_Platform::Editor_Shake_Time_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&MovingPlatform::Editor_Shake_Time_Text_Changed, this));
 
     // touch move time
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_moving_platform_move_time"));
@@ -993,7 +993,7 @@ void cMoving_Platform::Editor_Activate(void)
 
     // editbox->setValidationString("[+]?[0-9]*\\.?[0-9]*");
     editbox->setText(float_to_string(m_touch_move_time, 6, false));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cMoving_Platform::Editor_Touch_Move_Time_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&MovingPlatform::Editor_Touch_Move_Time_Text_Changed, this));
 
     // horizontal middle image count
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_moving_platform_hor_middle_count"));
@@ -1001,7 +1001,7 @@ void cMoving_Platform::Editor_Activate(void)
 
     // editbox->setValidationString("^[+]?\\d*$");
     editbox->setText(int_to_string(m_middle_count));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cMoving_Platform::Editor_Hor_Middle_Count_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&MovingPlatform::Editor_Hor_Middle_Count_Text_Changed, this));
 
     fs::path rel;
 
@@ -1010,29 +1010,29 @@ void cMoving_Platform::Editor_Activate(void)
     pLevel_Editor->Add_Config_Widget(UTF8_("Image top left"), UTF8_("Image top left"), editbox);
 
     editbox->setText(path_to_utf8(m_left_filename));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cMoving_Platform::Editor_Image_Top_Left_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&MovingPlatform::Editor_Image_Top_Left_Text_Changed, this));
 
     // image top middle
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_moving_platform_image_top_middle"));
     pLevel_Editor->Add_Config_Widget(UTF8_("Image top middle"), UTF8_("Image top middle"), editbox);
 
     editbox->setText(path_to_utf8(m_middle_filename));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cMoving_Platform::Editor_Image_Top_Middle_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&MovingPlatform::Editor_Image_Top_Middle_Text_Changed, this));
 
     // image top right
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_moving_platform_image_top_right"));
     pLevel_Editor->Add_Config_Widget(UTF8_("Image top right"), UTF8_("Image top right"), editbox);
 
     editbox->setText(path_to_utf8(m_right_filename));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cMoving_Platform::Editor_Image_Top_Right_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&MovingPlatform::Editor_Image_Top_Right_Text_Changed, this));
 
     // init
     Editor_Init();
 }
 
-void cMoving_Platform::Editor_Deactivate(void)
+void MovingPlatform::Editor_Deactivate(void)
 {
-    cMovingSprite::Editor_Deactivate();
+    MovingSprite::Editor_Deactivate();
 
     // Clear pointers for debugging sanety
     mp_path_box      = NULL;
@@ -1040,7 +1040,7 @@ void cMoving_Platform::Editor_Deactivate(void)
     mp_direction_box = NULL;
 }
 
-void cMoving_Platform::Editor_State_Update(void)
+void MovingPlatform::Editor_State_Update(void)
 {
     if (m_move_type == MOVING_PLATFORM_TYPE_PATH || m_move_type == MOVING_PLATFORM_TYPE_PATH_BACKWARDS) {
         mp_path_box->setEnabled(true);
@@ -1084,7 +1084,7 @@ void cMoving_Platform::Editor_State_Update(void)
     }
 }
 
-bool cMoving_Platform::Editor_Move_Type_Select(const CEGUI::EventArgs& event)
+bool MovingPlatform::Editor_Move_Type_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -1108,7 +1108,7 @@ bool cMoving_Platform::Editor_Move_Type_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMoving_Platform::Editor_Path_Identifier_Text_Changed(const CEGUI::EventArgs& event)
+bool MovingPlatform::Editor_Path_Identifier_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -1119,7 +1119,7 @@ bool cMoving_Platform::Editor_Path_Identifier_Text_Changed(const CEGUI::EventArg
 }
 
 
-bool cMoving_Platform::Editor_Direction_Select(const CEGUI::EventArgs& event)
+bool MovingPlatform::Editor_Direction_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -1129,7 +1129,7 @@ bool cMoving_Platform::Editor_Direction_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMoving_Platform::Editor_Max_Distance_Text_Changed(const CEGUI::EventArgs& event)
+bool MovingPlatform::Editor_Max_Distance_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -1139,7 +1139,7 @@ bool cMoving_Platform::Editor_Max_Distance_Text_Changed(const CEGUI::EventArgs& 
     return true;
 }
 
-bool cMoving_Platform::Editor_Speed_Text_Changed(const CEGUI::EventArgs& event)
+bool MovingPlatform::Editor_Speed_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -1149,7 +1149,7 @@ bool cMoving_Platform::Editor_Speed_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMoving_Platform::Editor_Touch_Time_Text_Changed(const CEGUI::EventArgs& event)
+bool MovingPlatform::Editor_Touch_Time_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -1159,7 +1159,7 @@ bool cMoving_Platform::Editor_Touch_Time_Text_Changed(const CEGUI::EventArgs& ev
     return true;
 }
 
-bool cMoving_Platform::Editor_Shake_Time_Text_Changed(const CEGUI::EventArgs& event)
+bool MovingPlatform::Editor_Shake_Time_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -1169,7 +1169,7 @@ bool cMoving_Platform::Editor_Shake_Time_Text_Changed(const CEGUI::EventArgs& ev
     return true;
 }
 
-bool cMoving_Platform::Editor_Touch_Move_Time_Text_Changed(const CEGUI::EventArgs& event)
+bool MovingPlatform::Editor_Touch_Move_Time_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -1179,7 +1179,7 @@ bool cMoving_Platform::Editor_Touch_Move_Time_Text_Changed(const CEGUI::EventArg
     return true;
 }
 
-bool cMoving_Platform::Editor_Hor_Middle_Count_Text_Changed(const CEGUI::EventArgs& event)
+bool MovingPlatform::Editor_Hor_Middle_Count_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -1189,7 +1189,7 @@ bool cMoving_Platform::Editor_Hor_Middle_Count_Text_Changed(const CEGUI::EventAr
     return true;
 }
 
-bool cMoving_Platform::Editor_Image_Top_Left_Text_Changed(const CEGUI::EventArgs& event)
+bool MovingPlatform::Editor_Image_Top_Left_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -1199,7 +1199,7 @@ bool cMoving_Platform::Editor_Image_Top_Left_Text_Changed(const CEGUI::EventArgs
     return true;
 }
 
-bool cMoving_Platform::Editor_Image_Top_Middle_Text_Changed(const CEGUI::EventArgs& event)
+bool MovingPlatform::Editor_Image_Top_Middle_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -1209,7 +1209,7 @@ bool cMoving_Platform::Editor_Image_Top_Middle_Text_Changed(const CEGUI::EventAr
     return true;
 }
 
-bool cMoving_Platform::Editor_Image_Top_Right_Text_Changed(const CEGUI::EventArgs& event)
+bool MovingPlatform::Editor_Image_Top_Right_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -1219,7 +1219,7 @@ bool cMoving_Platform::Editor_Image_Top_Right_Text_Changed(const CEGUI::EventArg
     return true;
 }
 
-std::string cMoving_Platform::Create_Name(void) const
+std::string MovingPlatform::Create_Name(void) const
 {
     std::string name;
 

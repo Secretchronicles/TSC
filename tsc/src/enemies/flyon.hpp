@@ -22,25 +22,25 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** cFlyon *** *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** Flyon *** *** *** *** *** *** *** *** *** *** *** *** */
     /*  Eats your butt in the sky.
     */
-    class cFlyon : public cEnemy {
+    class Flyon : public Enemy {
     public:
         // constructor
-        cFlyon(cSprite_Manager* sprite_manager);
+        Flyon(SpriteManager* sprite_manager);
         // create from stream
-        cFlyon(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        Flyon(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~cFlyon(void);
+        virtual ~Flyon(void);
 
         // initialize defaults
         void Init(void);
         // copy
-        cFlyon* Create_Copy() const override;
+        Flyon* Create_Copy() const override;
 
         // load from savegame
-        virtual void Load_From_Savegame(cSave_Level_Object* save_object);
+        virtual void Load_From_Savegame(SaveLevelObject* save_object);
         // save to savegame
         virtual bool Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const;
 
@@ -68,12 +68,12 @@ namespace TSC {
         virtual void Update_Normal_Dying(void);
 
         // set the moving state
-        void Set_Moving_State(Moving_state new_state);
+        void Set_Moving_State(MovingSpriteState new_state);
 
         // update
         virtual void Update(void);
         // draw
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
 
         // Returns the distance to the end position
         float Get_End_Distance(void) const;
@@ -88,10 +88,10 @@ namespace TSC {
          * returns 1 if an internal collision with this object is valid
          * returns 2 if the given object collides with this object (blocking)
         */
-        virtual Col_Valid_Type Validate_Collision(cSprite* obj);
+        virtual Col_Valid_Type Validate_Collision(Sprite* obj);
     protected:
         // collision from player
-        virtual void Handle_Collision_Player(cObjectCollision* collision);
+        virtual void Handle_Collision_Player(ObjectCollision* collision);
     public:
         // flyon does not die in abyss
         virtual void Handle_out_of_Level(ObjectDirection dir);

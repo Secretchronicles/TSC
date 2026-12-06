@@ -21,13 +21,13 @@
 
 namespace TSC {
 
-    class GL_Circle {
+    class GLCircle {
     public:
-        GL_Circle()
+        GLCircle()
             : m_x(0), m_y(0), m_radius(0) {}
-        GL_Circle(float x, float y, float r)
+        GLCircle(float x, float y, float r)
             : m_x(x), m_y(y), m_radius(r) {}
-        GL_Circle(const GL_Circle& c)
+        GLCircle(const GLCircle& c)
             : m_x(c.Get_X()), m_y(c.Get_Y()), m_radius(c.Get_Radius()) {}
 
         inline float Get_X() const
@@ -56,13 +56,13 @@ namespace TSC {
             m_radius = r;
         }
 
-        inline GL_point Get_Top_Left_Point()
+        inline GLPoint Get_Top_Left_Point()
         {
-            return GL_point(m_x - m_radius, m_y - m_radius);
+            return GLPoint(m_x - m_radius, m_y - m_radius);
         }
-        inline GL_rect Get_Outer_Rect()
+        inline GLRect Get_Outer_Rect()
         {
-            return GL_rect(m_x - m_radius, m_y - m_radius, 2 * m_radius, 2 * m_radius);
+            return GLRect(m_x - m_radius, m_y - m_radius, 2 * m_radius, 2 * m_radius);
         }
 
         inline void Clear()
@@ -70,9 +70,9 @@ namespace TSC {
             m_x = m_y = m_radius = 0;
         }
 
-        bool Intersects(const GL_Circle& c) const;
-        bool Intersects(const GL_rect& r) const;
-        // bool Intersects(const GL_point& p); // TODO
+        bool Intersects(const GLCircle& c) const;
+        bool Intersects(const GLRect& r) const;
+        // bool Intersects(const GLPoint& p); // TODO
 
     private:
         float m_x;

@@ -37,14 +37,14 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** Background class *** *** *** *** *** *** *** *** *** *** */
 
-    class cBackground : public cImageSet{
+    class Background : public ImageSet{
     public:
         // default constructor
-        cBackground(cSprite_Manager* sprite_manager);
+        Background(SpriteManager* sprite_manager);
         // create from stream
-        cBackground(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        Background(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        ~cBackground(void);
+        ~Background(void);
 
         // Init defaults
         void Init(void);
@@ -56,7 +56,7 @@ namespace TSC {
         void Save_To_XML_Node(xmlpp::Element* p_parent);
 
         // Set the parent sprite manager
-        void Set_Sprite_Manager(cSprite_Manager* sprite_manager);
+        void Set_Sprite_Manager(SpriteManager* sprite_manager);
         // Sets the type of Background
         void Set_Type(const BackgroundType type);
         void Set_Type(const std::string& type);
@@ -71,7 +71,7 @@ namespace TSC {
         void Set_Pos_Z(const float val);
         // Set the Background image
         void Set_Image(const boost::filesystem::path& img_file_1);
-        virtual void Set_Image_Set_Image(cGL_Surface* new_image, bool new_imagestart = false) {
+        virtual void Set_Image_Set_Image(GLSurface* new_image, bool new_imagestart = false) {
             m_image_1 = new_image;
         }
         // Set the Background Image scrolling speed
@@ -94,7 +94,7 @@ namespace TSC {
         static std::string Get_Type_Name(const BackgroundType type);
 
         // the parent sprite manager
-        cSprite_Manager* m_sprite_manager;
+        SpriteManager* m_sprite_manager;
         // type
         BackgroundType m_type;
         // position
@@ -107,7 +107,7 @@ namespace TSC {
 
         // - background image settings
         // image
-        cGL_Surface* m_image_1;
+        GLSurface* m_image_1;
         // image filename
         boost::filesystem::path m_image_1_filename;
         // scrolling speed
@@ -123,12 +123,12 @@ namespace TSC {
         Color m_color_2;
     };
 
-    /* *** *** *** *** *** cBackground_Manager *** *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** BackgroundManager *** *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cBackground_Manager : public cObject_Manager<cBackground> {
+    class BackgroundManager : public ObjectManager<Background> {
     public:
-        cBackground_Manager(void);
-        virtual ~cBackground_Manager(void);
+        BackgroundManager(void);
+        virtual ~BackgroundManager(void);
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

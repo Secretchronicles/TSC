@@ -35,17 +35,17 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** Base Animation class *** *** *** *** *** *** *** *** *** *** */
 
-    class cAnimation : public cMovingSprite {
+    class Animation : public MovingSprite {
     public:
-        cAnimation(cSprite_Manager* sprite_manager, std::string type_name = "sprite");
-        virtual ~cAnimation(void);
+        Animation(SpriteManager* sprite_manager, std::string type_name = "sprite");
+        virtual ~Animation(void);
 
         // initialize animation
         virtual void Init_Anim(void);
         // update animation
         virtual void Update(void);
         // draw animation
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
@@ -74,71 +74,71 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** *** Blinking points *** *** *** *** *** *** *** *** *** */
 
-    class cAnimation_Jewel : public cAnimation {
+    class AnimationJewel : public Animation {
     public:
-        cAnimation_Jewel(cSprite_Manager* sprite_manager, float posx, float posy, float height = 40.0f, float width = 20.0f);
-        virtual ~cAnimation_Jewel(void);
+        AnimationJewel(SpriteManager* sprite_manager, float posx, float posy, float height = 40.0f, float width = 20.0f);
+        virtual ~AnimationJewel(void);
 
         // update
         virtual void Update(void);
         // draw
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
 
-        typedef vector<cSprite*> BlinkPointList;
+        typedef vector<Sprite*> BlinkPointList;
         BlinkPointList m_objects;
     };
 
     /* *** *** *** *** *** *** *** Fireball Animation *** *** *** *** *** *** *** *** *** *** */
 
-    class cAnimation_Fireball_Item : public cMovingSprite {
+    class AnimationFireballItem : public MovingSprite {
     public:
-        cAnimation_Fireball_Item(cSprite_Manager* sprite_manager)
-            : cMovingSprite(sprite_manager)
+        AnimationFireballItem(SpriteManager* sprite_manager)
+            : MovingSprite(sprite_manager)
         {
             m_counter = 0.0f;
         }
 
-        virtual ~cAnimation_Fireball_Item(void) {}
+        virtual ~AnimationFireballItem(void) {}
 
         // lifetime
         float m_counter;
     };
 
-    class cAnimation_Fireball : public cAnimation {
+    class AnimationFireball : public Animation {
     public:
-        cAnimation_Fireball(cSprite_Manager* sprite_manager, float posx, float posy, unsigned int power = 5);
-        virtual ~cAnimation_Fireball(void);
+        AnimationFireball(SpriteManager* sprite_manager, float posx, float posy, unsigned int power = 5);
+        virtual ~AnimationFireball(void);
 
         // update
         virtual void Update(void);
         // draw
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
 
-        typedef vector<cAnimation_Fireball_Item*> FireAnimList;
+        typedef vector<AnimationFireballItem*> FireAnimList;
         FireAnimList m_objects;
     };
 
     /* *** *** *** *** *** *** *** Particle Emitter item *** *** *** *** *** *** *** *** *** *** */
 
 // forward declare
-    class cParticle_Emitter;
+    class ParticleEmitter;
 
 // Particle Item
-    class cParticle : public cMovingSprite {
+    class Particle : public MovingSprite {
     public:
-        cParticle(cParticle_Emitter* parent);
-        virtual ~cParticle(void);
+        Particle(ParticleEmitter* parent);
+        virtual ~Particle(void);
 
         // update
         virtual void Update(void);
         // draw
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
 
         // set gravity
         void Set_Gravity(float x, float y);
 
         // parent particle emitter
-        cParticle_Emitter* m_parent;
+        ParticleEmitter* m_parent;
         // time to live
         float m_time_to_live;
         // constant rotation
@@ -163,19 +163,19 @@ namespace TSC {
         PCM_DELETE = 2
     };
 
-    class cParticle_Emitter : public cAnimation {
+    class ParticleEmitter : public Animation {
     public:
         // constructor
-        cParticle_Emitter(cSprite_Manager* sprite_manager);
+        ParticleEmitter(SpriteManager* sprite_manager);
         // create from stream
-        cParticle_Emitter(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        ParticleEmitter(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~cParticle_Emitter(void);
+        virtual ~ParticleEmitter(void);
 
         // Init
         virtual void Init(void);
         // copy
-        cParticle_Emitter* Create_Copy() const override;
+        ParticleEmitter* Create_Copy() const override;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
@@ -199,10 +199,10 @@ namespace TSC {
         // update position and clipping
         void Update_Position(void);
         // Draw everything
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
 
         // keep particles in the given rectangle
-        void Keep_Particles_In_Rect(const GL_rect& clip_rect, ParticleClipMode mode = PCM_MOVE);
+        void Keep_Particles_In_Rect(const GLRect& clip_rect, ParticleClipMode mode = PCM_MOVE);
 
         // if update is valid for the current state
         virtual bool Is_Update_Valid();
@@ -212,7 +212,7 @@ namespace TSC {
         /* Set image
          * does not set the image filename
         */
-        virtual void Set_Image(cGL_Surface* img);
+        virtual void Set_Image(GLSurface* img);
         // Set the image with the filename. `filename' should
         // be relative to the pixmaps/ directory (but it’s converted if
         // it’s an absolute path).
@@ -227,7 +227,7 @@ namespace TSC {
         void Set_Particle_Based_On_Emitter_Pos(float val);
         // Set the Emitter rect
         void Set_Emitter_Rect(float x, float y, float w = 0.0f, float h = 0.0f);
-        void Set_Emitter_Rect(const GL_rect& rect);
+        void Set_Emitter_Rect(const GLRect& rect);
         /* Set time to live for the Emitter in seconds
          * set -1 for infinite
         */
@@ -266,7 +266,7 @@ namespace TSC {
         virtual void Set_Blending(BlendingMode mode);
         // set the clipping rect
         void Set_Clip_Rect(float x, float y, float w, float h);
-        void Set_Clip_Rect(const GL_rect& rect);
+        void Set_Clip_Rect(const GLRect& rect);
         // set the clip mode
         void Set_Clip_Mode(ParticleClipMode mode);
 
@@ -359,7 +359,7 @@ namespace TSC {
         BlendingMode m_blending;
 
         // keep particles in this rect
-        GL_rect m_clip_rect;
+        GLRect m_clip_rect;
         // clip mode
         ParticleClipMode m_clip_mode;
 
@@ -370,14 +370,14 @@ namespace TSC {
         virtual std::string Get_XML_Type_Name();
 
     private:
-        struct Return_Particle {
-            void operator()(cParticle* particle) const noexcept;
+        struct ReturnParticle {
+            void operator()(Particle* particle) const noexcept;
         };
-        using Particle_Ptr = std::unique_ptr<cParticle, Return_Particle>;
+        using Particle_Ptr = std::unique_ptr<Particle, ReturnParticle>;
         Particle_Ptr Create_Particle();
 
         // The pool must outlive the active particles that own its slots.
-        boost::pool<> m_particle_pool{sizeof(cParticle), 8};
+        boost::pool<> m_particle_pool{sizeof(Particle), 8};
         std::vector<Particle_Ptr> m_objects;
 
         // time alive
@@ -388,26 +388,26 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** Animation Manager *** *** *** *** *** *** *** *** *** *** */
 
-    class cAnimation_Manager : public cObject_Manager<cAnimation> {
+    class AnimationManager : public ObjectManager<Animation> {
     public:
-        cAnimation_Manager(void);
-        virtual ~cAnimation_Manager(void);
+        AnimationManager(void);
+        virtual ~AnimationManager(void);
 
         // Add an animation object with the given settings
-        virtual void Add(cAnimation* animation);
+        virtual void Add(Animation* animation);
 
         // Update the objects
         void Update(void);
         // Draw the objects
         void Draw(void);
 
-        typedef vector<cAnimation*> cAnimation_List;
+        typedef vector<Animation*> cAnimation_List;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 // The Animation Manager
-    extern cAnimation_Manager* pActive_Animation_Manager;
+    extern AnimationManager* pActive_Animation_Manager;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

@@ -40,16 +40,16 @@ namespace TSC {
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cLevel_Exit::cLevel_Exit(cSprite_Manager* sprite_manager)
-    : cMovingSprite(sprite_manager, "levelexit")
+LevelExit::LevelExit(SpriteManager* sprite_manager)
+    : MovingSprite(sprite_manager, "levelexit")
 {
-    cLevel_Exit::Init();
+    LevelExit::Init();
 }
 
-cLevel_Exit::cLevel_Exit(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cMovingSprite(sprite_manager, "levelexit")
+LevelExit::LevelExit(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : MovingSprite(sprite_manager, "levelexit")
 {
-    cLevel_Exit::Init();
+    LevelExit::Init();
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
@@ -89,11 +89,11 @@ cLevel_Exit::cLevel_Exit(XmlAttributes& attributes, cSprite_Manager* sprite_mana
     Set_Direction(Get_Direction_Id(attributes.fetch<std::string>("direction", default_direction)));
 }
 
-cLevel_Exit::~cLevel_Exit(void)
+LevelExit::~LevelExit(void)
 {
 }
 
-void cLevel_Exit::Init(void)
+void LevelExit::Init(void)
 {
     m_sprite_array = ARRAY_ACTIVE;
     m_type = TYPE_LEVEL_EXIT;
@@ -122,9 +122,9 @@ void cLevel_Exit::Init(void)
     mp_destination_level_box = NULL;
 }
 
-cLevel_Exit* cLevel_Exit::Create_Copy() const
+LevelExit* LevelExit::Create_Copy() const
 {
-    cLevel_Exit* level_exit = new cLevel_Exit(m_sprite_manager);
+    LevelExit* level_exit = new LevelExit(m_sprite_manager);
     level_exit->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     level_exit->Set_Type(m_exit_type);
     level_exit->Set_Camera_Motion(m_exit_motion);
@@ -137,14 +137,14 @@ cLevel_Exit* cLevel_Exit::Create_Copy() const
     return level_exit;
 }
 
-std::string cLevel_Exit::Get_XML_Type_Name()
+std::string LevelExit::Get_XML_Type_Name()
 {
     return int_to_string(m_exit_type);
 }
 
-xmlpp::Element* cLevel_Exit::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* LevelExit::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cMovingSprite::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = MovingSprite::Save_To_XML_Node(p_element);
 
     // camera motion
     Add_Property(p_node, "camera_motion", m_exit_motion);
@@ -181,17 +181,17 @@ xmlpp::Element* cLevel_Exit::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
-void cLevel_Exit::Set_Direction(const ObjectDirection dir, bool initial /* = true */)
+void LevelExit::Set_Direction(const ObjectDirection dir, bool initial /* = true */)
 {
     // already set
     if (m_direction == dir) {
         return;
     }
 
-    cMovingSprite::Set_Direction(dir, initial);
+    MovingSprite::Set_Direction(dir, initial);
 }
 
-std::string cLevel_Exit::Create_Name(void) const
+std::string LevelExit::Create_Name(void) const
 {
     std::string name = m_name; // dup
 
@@ -221,7 +221,7 @@ std::string cLevel_Exit::Create_Name(void) const
     return name;
 }
 
-void cLevel_Exit::Draw(cSurface_Request* request /* = NULL */)
+void LevelExit::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
@@ -231,7 +231,7 @@ void cLevel_Exit::Draw(cSurface_Request* request /* = NULL */)
     pVideo->Draw_Rect(m_col_rect.m_x - pActive_Camera->m_x, m_col_rect.m_y - pActive_Camera->m_y, m_col_rect.m_w, m_col_rect.m_h, m_editor_pos_z, &m_editor_color);
 }
 
-void cLevel_Exit::Play_Finish_Animation() const
+void LevelExit::Play_Finish_Animation() const
 {
     auto* image = pVideo->Get_Surface("game/finish/sigil.png");
     if (!image || game_exit || !pLevel_Player->m_active)
@@ -250,7 +250,7 @@ void cLevel_Exit::Play_Finish_Animation() const
         const float progress = elapsed / duration;
         const float rise = 24.0f * progress * (2.0f - progress);
         const float opacity = std::min(1.0f, std::min(progress * 7.0f, (1.0f - progress) * 4.0f));
-        auto* seal = new cSurface_Request();
+        auto* seal = new SurfaceRequest();
         image->Blit_Data(seal);
         seal->m_pos_x = x - seal->m_w * 0.5f;
         seal->m_pos_y = y - seal->m_h - rise;
@@ -267,7 +267,7 @@ void cLevel_Exit::Play_Finish_Animation() const
     }
 }
 
-void cLevel_Exit::Activate(void)
+void LevelExit::Activate(void)
 {
     // Drop item (e.g., shell), as it can't be transported
     pLevel_Player->Release_Item();
@@ -368,7 +368,7 @@ void cLevel_Exit::Activate(void)
     }
 
     if (m_exit_type == LEVEL_EXIT_TELEPORT) {
-        auto* burst = new cParticle_Emitter(m_sprite_manager);
+        auto* burst = new ParticleEmitter(m_sprite_manager);
         burst->Set_Image(pVideo->Get_Surface("animation/particles/star_2.png"));
         burst->Set_Emitter_Rect(pLevel_Player->m_col_rect);
         burst->Set_Quota(16);
@@ -397,7 +397,7 @@ void cLevel_Exit::Activate(void)
     pLevel_Player->Clear_Collisions();
 
     // Fire exit event
-    Scripting::cExit_Event evt;
+    Scripting::ExitEvent evt;
     evt.Fire(pActive_Level->m_mruby, this);
 
     // exit level
@@ -431,12 +431,12 @@ void cLevel_Exit::Activate(void)
     }
 }
 
-void cLevel_Exit::Set_Type(Level_Exit_type exit_type)
+void LevelExit::Set_Type(Level_Exit_type exit_type)
 {
     m_exit_type = exit_type;
 }
 
-void cLevel_Exit::Set_Camera_Motion(Camera_movement camera_motion)
+void LevelExit::Set_Camera_Motion(Camera_movement camera_motion)
 {
     m_exit_motion = camera_motion;
 }
@@ -444,7 +444,7 @@ void cLevel_Exit::Set_Camera_Motion(Camera_movement camera_motion)
 /**
  * Reset the level's editor color according to its current properties.
  */
-void cLevel_Exit::Refresh_Color(void)
+void LevelExit::Refresh_Color(void)
 {
     if (m_dest_level.empty() && m_dest_entry.empty()) // Level finish
         m_editor_color = yellow;
@@ -460,7 +460,7 @@ void cLevel_Exit::Refresh_Color(void)
     m_editor_color.alpha = 128;
 }
 
-void cLevel_Exit::Set_Level(std::string filename)
+void LevelExit::Set_Level(std::string filename)
 {
     if (filename.empty() && m_dest_entry.empty()) {
         m_dest_level.clear();
@@ -472,17 +472,17 @@ void cLevel_Exit::Set_Level(std::string filename)
     Refresh_Color();
 }
 
-std::string cLevel_Exit::Get_Level() const
+std::string LevelExit::Get_Level() const
 {
     return m_dest_level;
 }
 
-fs::path cLevel_Exit::Get_Level_Path()
+fs::path LevelExit::Get_Level_Path()
 {
     return pLevel_Manager->Get_Path(m_dest_level);
 }
 
-void cLevel_Exit::Set_Entry(const std::string& entry_name)
+void LevelExit::Set_Entry(const std::string& entry_name)
 {
     // Set new name
     m_dest_entry = entry_name;
@@ -490,27 +490,27 @@ void cLevel_Exit::Set_Entry(const std::string& entry_name)
     Refresh_Color();
 }
 
-void cLevel_Exit::Set_Return_Level(const std::string& level)
+void LevelExit::Set_Return_Level(const std::string& level)
 {
     m_return_level = level;
 }
 
-void cLevel_Exit::Set_Return_Entry(const std::string& entry)
+void LevelExit::Set_Return_Entry(const std::string& entry)
 {
     m_return_entry = entry;
 }
 
-void cLevel_Exit::Set_Exit_Name(const std::string& name)
+void LevelExit::Set_Exit_Name(const std::string& name)
 {
     m_exit_name = name;
 }
 
-void cLevel_Exit::Set_Path_Identifier(const std::string& identifier)
+void LevelExit::Set_Path_Identifier(const std::string& identifier)
 {
     m_path_identifier = identifier;
 }
 
-bool cLevel_Exit::Is_Draw_Valid(void)
+bool LevelExit::Is_Draw_Valid(void)
 {
     // if editor not enabled
     if (!editor_enabled) {
@@ -525,7 +525,7 @@ bool cLevel_Exit::Is_Draw_Valid(void)
     return true;
 }
 
-void cLevel_Exit::Editor_Activate(void)
+void LevelExit::Editor_Activate(void)
 {
     // get window manager
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
@@ -539,7 +539,7 @@ void cLevel_Exit::Editor_Activate(void)
         type->setText(UTF8_("Teleport"));
     else
         type->setText(m_exit_type == LEVEL_EXIT_WARP ? UTF8_("Warp") : UTF8_("Beam"));
-    type->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cLevel_Exit::Editor_Type_Select, this));
+    type->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&LevelExit::Editor_Type_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Type"), UTF8_("Whether the exit animates the player entering it"), type);
 
     auto* direction = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "level_exit_direction"));
@@ -549,7 +549,7 @@ void cLevel_Exit::Editor_Activate(void)
     direction->addItem(new CEGUI::ListboxTextItem("right"));
     direction->addItem(new CEGUI::ListboxTextItem("left"));
     direction->setText(Get_Direction_Name(m_start_direction));
-    direction->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cLevel_Exit::Editor_Direction_Select, this));
+    direction->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&LevelExit::Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Direction to press to use the exit"), direction);
 
     // motion
@@ -573,7 +573,7 @@ void cLevel_Exit::Editor_Activate(void)
         combobox->setText("path");
     }
 
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cLevel_Exit::Editor_Motion_Select, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&LevelExit::Editor_Motion_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Motion"), UTF8_("Camera Motion"), combobox);
 
     // destination level
@@ -581,50 +581,50 @@ void cLevel_Exit::Editor_Activate(void)
     pLevel_Editor->Add_Config_Widget(UTF8_("Destination Level"), UTF8_("Name of the level that should be entered. If empty uses the current level."), mp_destination_level_box);
 
     mp_destination_level_box->setText(Get_Level());
-    mp_destination_level_box->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cLevel_Exit::Editor_Destination_Level_Text_Changed, this));
+    mp_destination_level_box->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&LevelExit::Editor_Destination_Level_Text_Changed, this));
 
     // destination entry
     CEGUI::Editbox* editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "level_exit_destination_entry"));
     pLevel_Editor->Add_Config_Widget(UTF8_("Destination Entry"), UTF8_("Name of the Entry in the destination level. If empty the entry point is the player start position."), editbox);
 
     editbox->setText(m_dest_entry.c_str());
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cLevel_Exit::Editor_Destination_Entry_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&LevelExit::Editor_Destination_Entry_Text_Changed, this));
 
     // return level
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "level_exit_return_level"));
     pLevel_Editor->Add_Config_Widget(UTF8_("Return Level"), UTF8_("Name of the level that should be pushed onto return stack."), editbox);
 
     editbox->setText(m_return_level);
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cLevel_Exit::Editor_Return_Level_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&LevelExit::Editor_Return_Level_Text_Changed, this));
 
     // return entry
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "level_exit_return_entry"));
     pLevel_Editor->Add_Config_Widget(UTF8_("Return Entry"), UTF8_("Name of the Entry in the return level."), editbox);
 
     editbox->setText(m_return_entry.c_str());
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cLevel_Exit::Editor_Return_Entry_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&LevelExit::Editor_Return_Entry_Text_Changed, this));
 
     // exit name (for overworld path determination)
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "level_exit_name"));
     pLevel_Editor->Add_Config_Widget(UTF8_("Exit Name"), UTF8_("Name of the Exit (use this in the overworld editor to set the path selected by this exit)."), editbox);
 
     editbox->setText(m_exit_name.c_str());
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cLevel_Exit::Editor_Exit_Name_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&LevelExit::Editor_Exit_Name_Text_Changed, this));
 
     // path identifier
     mp_path_ident_box = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "level_exit_path_identifier"));
     pLevel_Editor->Add_Config_Widget(UTF8_("Path Identifier"), UTF8_("Name of the Path to use for the camera movement."), mp_path_ident_box);
 
     mp_path_ident_box->setText(m_path_identifier.c_str());
-    mp_path_ident_box->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cLevel_Exit::Editor_Path_Identifier_Text_Changed, this));
+    mp_path_ident_box->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&LevelExit::Editor_Path_Identifier_Text_Changed, this));
 
     // init
     Editor_Init();
 }
 
-void cLevel_Exit::Editor_Deactivate(void)
+void LevelExit::Editor_Deactivate(void)
 {
-    cMovingSprite::Editor_Deactivate();
+    MovingSprite::Editor_Deactivate();
 
     // Clear pointers for sake of sane debugging
     mp_path_ident_box        = NULL;
@@ -632,7 +632,7 @@ void cLevel_Exit::Editor_Deactivate(void)
 }
 
 
-void cLevel_Exit::Editor_State_Update(void)
+void LevelExit::Editor_State_Update(void)
 {
     if (m_exit_motion == CAMERA_MOVE_ALONG_PATH || m_exit_motion == CAMERA_MOVE_ALONG_PATH_BACKWARDS) {
         mp_path_ident_box->setEnabled(true);
@@ -648,7 +648,7 @@ void cLevel_Exit::Editor_State_Update(void)
     }
 }
 
-bool cLevel_Exit::Editor_Type_Select(const CEGUI::EventArgs& event)
+bool LevelExit::Editor_Type_Select(const CEGUI::EventArgs& event)
 {
     const auto& args = static_cast<const CEGUI::WindowEventArgs&>(event);
     auto* item = static_cast<CEGUI::Combobox*>(args.window)->getSelectedItem();
@@ -656,7 +656,7 @@ bool cLevel_Exit::Editor_Type_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cLevel_Exit::Editor_Direction_Select(const CEGUI::EventArgs& event)
+bool LevelExit::Editor_Direction_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -666,7 +666,7 @@ bool cLevel_Exit::Editor_Direction_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cLevel_Exit::Editor_Motion_Select(const CEGUI::EventArgs& event)
+bool LevelExit::Editor_Motion_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -690,7 +690,7 @@ bool cLevel_Exit::Editor_Motion_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cLevel_Exit::Editor_Destination_Level_Text_Changed(const CEGUI::EventArgs& event)
+bool LevelExit::Editor_Destination_Level_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -700,7 +700,7 @@ bool cLevel_Exit::Editor_Destination_Level_Text_Changed(const CEGUI::EventArgs& 
     return true;
 }
 
-bool cLevel_Exit::Editor_Destination_Entry_Text_Changed(const CEGUI::EventArgs& event)
+bool LevelExit::Editor_Destination_Entry_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -710,7 +710,7 @@ bool cLevel_Exit::Editor_Destination_Entry_Text_Changed(const CEGUI::EventArgs& 
     return true;
 }
 
-bool cLevel_Exit::Editor_Return_Level_Text_Changed(const CEGUI::EventArgs& event)
+bool LevelExit::Editor_Return_Level_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -720,7 +720,7 @@ bool cLevel_Exit::Editor_Return_Level_Text_Changed(const CEGUI::EventArgs& event
     return true;
 }
 
-bool cLevel_Exit::Editor_Return_Entry_Text_Changed(const CEGUI::EventArgs& event)
+bool LevelExit::Editor_Return_Entry_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -730,7 +730,7 @@ bool cLevel_Exit::Editor_Return_Entry_Text_Changed(const CEGUI::EventArgs& event
     return true;
 }
 
-bool cLevel_Exit::Editor_Exit_Name_Text_Changed(const CEGUI::EventArgs& event)
+bool LevelExit::Editor_Exit_Name_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -740,7 +740,7 @@ bool cLevel_Exit::Editor_Exit_Name_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cLevel_Exit::Editor_Path_Identifier_Text_Changed(const CEGUI::EventArgs& event)
+bool LevelExit::Editor_Path_Identifier_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -750,7 +750,7 @@ bool cLevel_Exit::Editor_Path_Identifier_Text_Changed(const CEGUI::EventArgs& ev
     return true;
 }
 
-void cLevel_Exit::Set_Massive_Type(MassiveType type)
+void LevelExit::Set_Massive_Type(MassiveType type)
 {
     // Ignore to prevent "m" toggling in level editor
 }

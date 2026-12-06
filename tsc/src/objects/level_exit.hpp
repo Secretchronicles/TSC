@@ -37,19 +37,19 @@ namespace TSC {
     /* Level exit
      * or if a destination or entry is given it gets you there
     */
-    class cLevel_Exit : public cMovingSprite {
+    class LevelExit : public MovingSprite {
     public:
         // constructor
-        cLevel_Exit(cSprite_Manager* sprite_manager);
+        LevelExit(SpriteManager* sprite_manager);
         // create from stream
-        cLevel_Exit(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        LevelExit(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~cLevel_Exit(void);
+        virtual ~LevelExit(void);
 
         // init defaults
         void Init(void);
         // copy this sprite
-        cLevel_Exit* Create_Copy() const override;
+        LevelExit* Create_Copy() const override;
 
         // Set direction
         virtual void Set_Direction(const ObjectDirection dir, bool initial = true);
@@ -63,7 +63,7 @@ namespace TSC {
         }
 
         // draw
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
 
         // Activate
         void Activate(void);

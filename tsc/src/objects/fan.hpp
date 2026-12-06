@@ -5,14 +5,14 @@
 
 namespace TSC {
 
-class cFan : public cSprite {
+class Fan : public Sprite {
 public:
-    cFan(XmlAttributes& attributes, cSprite_Manager* manager);
+    Fan(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
     xmlpp::Element* Save_To_XML_Node(xmlpp::Element* parent) override;
 
 protected:
-    cFan* Create_Copy() const override;
+    Fan* Create_Copy() const override;
 
 private:
     ObjectDirection m_direction = DIR_RIGHT;

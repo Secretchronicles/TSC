@@ -44,7 +44,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
 {
-    cSpika* p_spika = new cSpika(pActive_Level->m_sprite_manager);
+    Spika* p_spika = new Spika(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_spika;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -95,7 +95,7 @@ static mrb_value Set_Color(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cSpika* p_spika = Get_Data_Ptr<cSpika>(p_state, self);
+    Spika* p_spika = Get_Data_Ptr<Spika>(p_state, self);
     p_spika->Set_Color(col);
 
     return mrb_symbol_value(color);
@@ -111,7 +111,7 @@ static mrb_value Set_Color(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Color(mrb_state* p_state, mrb_value self)
 {
-    cSpika* p_spika = Get_Data_Ptr<cSpika>(p_state, self);
+    Spika* p_spika = Get_Data_Ptr<Spika>(p_state, self);
     switch (p_spika->m_color_type) {
     case COL_ORANGE:
         return str2sym(p_state, "orange");

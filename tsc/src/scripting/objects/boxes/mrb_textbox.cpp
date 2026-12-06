@@ -47,7 +47,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    cText_Box* p_box = new cText_Box(pActive_Level->m_sprite_manager);
+    TextBox* p_box = new TextBox(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_box;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -80,7 +80,7 @@ static mrb_value Set_Text(mrb_state* p_state, mrb_value self)
     char* text = NULL;
     mrb_get_args(p_state, "z", &text);
 
-    cText_Box* p_box = Get_Data_Ptr<cText_Box>(p_state, self);
+    TextBox* p_box = Get_Data_Ptr<TextBox>(p_state, self);
     p_box->Set_Script_Text(text);
 
     return mrb_str_new_cstr(p_state, text);
@@ -95,7 +95,7 @@ static mrb_value Set_Text(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Text(mrb_state* p_state, mrb_value self)
 {
-    cText_Box* p_box = Get_Data_Ptr<cText_Box>(p_state, self);
+    TextBox* p_box = Get_Data_Ptr<TextBox>(p_state, self);
     return mrb_str_new_cstr(p_state, p_box->Get_Text().c_str());
 }
 
@@ -114,7 +114,7 @@ static mrb_value Activate(mrb_state* mrb, mrb_value self)
     if (!std::isfinite(seconds) || seconds < 0)
         mrb_raise(mrb, E_ARGUMENT_ERROR, "message duration must be finite and nonnegative");
 
-    cText_Box* box = Get_Data_Ptr<cText_Box>(mrb, self);
+    TextBox* box = Get_Data_Ptr<TextBox>(mrb, self);
     box->Activate_For(seconds);
     return mrb_nil_value();
 }

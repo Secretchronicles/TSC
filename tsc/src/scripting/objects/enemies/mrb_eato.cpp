@@ -42,7 +42,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
 {
-    cEato* p_eato = new cEato(pActive_Level->m_sprite_manager);
+    Eato* p_eato = new Eato(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_eato;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -67,7 +67,7 @@ static mrb_value Set_Image_Dir(mrb_state* p_state, mrb_value self)
     char* cdir = NULL;
     mrb_get_args(p_state, "z", &cdir);
 
-    cEato* p_eato = Get_Data_Ptr<cEato>(p_state, self);
+    Eato* p_eato = Get_Data_Ptr<Eato>(p_state, self);
     p_eato->Set_Image_Dir(utf8_to_path(cdir));
 
     return mrb_str_new_cstr(p_state, cdir);
@@ -82,7 +82,7 @@ static mrb_value Set_Image_Dir(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Image_Dir(mrb_state* p_state,  mrb_value self)
 {
-    cEato* p_eato = Get_Data_Ptr<cEato>(p_state, self);
+    Eato* p_eato = Get_Data_Ptr<Eato>(p_state, self);
     return mrb_str_new_cstr(p_state, path_to_utf8(p_eato->m_img_dir).c_str());
 }
 

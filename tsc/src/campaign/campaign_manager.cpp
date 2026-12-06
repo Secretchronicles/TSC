@@ -28,21 +28,21 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** cCampaign *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** Campaign *** *** *** *** *** *** *** *** *** *** */
 
-cCampaign::cCampaign(void)
+Campaign::Campaign(void)
 {
     m_target_type = CMP_TARGET_WORLD;
     m_last_saved = 0;
     m_user = 0;
 }
 
-cCampaign::~cCampaign(void)
+Campaign::~Campaign(void)
 {
 
 }
 
-void cCampaign::Save_To_File(const fs::path& filename)
+void Campaign::Save_To_File(const fs::path& filename)
 {
     xmlpp::Document doc;
     xmlpp::Element* p_root = doc.create_root_node("campaign");
@@ -88,19 +88,19 @@ void cCampaign::Save_To_File(const fs::path& filename)
     TSC_DEBUG_LOG("Wrote campaign file '" << path_to_utf8(filename) << "'.\n");
 }
 
-/* *** *** *** *** *** *** *** cCampaign_Manager *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** CampaignManager *** *** *** *** *** *** *** *** *** *** */
 
-cCampaign_Manager::cCampaign_Manager(void)
+CampaignManager::CampaignManager(void)
 {
     Load();
 }
 
-cCampaign_Manager::~cCampaign_Manager(void)
+CampaignManager::~CampaignManager(void)
 {
     Delete_All();
 }
 
-void cCampaign_Manager::Load(void)
+void CampaignManager::Load(void)
 {
     // if already loaded
     if (!objects.empty()) {
@@ -112,7 +112,7 @@ void cCampaign_Manager::Load(void)
 
     for (vector<fs::path>::iterator itr = user_files.begin(); itr != user_files.end(); ++itr) {
         fs::path user_campaign_filename = (*itr);
-        cCampaign* campaign = Load_Campaign(user_campaign_filename);
+        Campaign* campaign = Load_Campaign(user_campaign_filename);
 
         // remove base directory
         user_campaign_filename = user_campaign_filename.filename();
@@ -139,7 +139,7 @@ void cCampaign_Manager::Load(void)
 
     for (vector<fs::path>::iterator itr = game_files.begin(); itr != game_files.end(); ++itr) {
         fs::path campaign_filename = (*itr);
-        cCampaign* campaign = Load_Campaign(campaign_filename);
+        Campaign* campaign = Load_Campaign(campaign_filename);
 
         if (campaign) {
             Add(campaign);
@@ -147,14 +147,14 @@ void cCampaign_Manager::Load(void)
     }
 }
 
-cCampaign* cCampaign_Manager::Load_Campaign(const fs::path& filename)
+Campaign* CampaignManager::Load_Campaign(const fs::path& filename)
 {
     if (!File_Exists(filename)) {
         cerr << "Error : Campaign loading failed : " << path_to_utf8(filename) << endl;
         return NULL;
     }
 
-    cCampaignLoader parser;
+    CampaignLoader parser;
     parser.parse_file(filename);
 
     TSC_DEBUG_LOG("Loaded campaign file: " << path_to_utf8(filename) << "\n");
@@ -163,7 +163,7 @@ cCampaign* cCampaign_Manager::Load_Campaign(const fs::path& filename)
     return campaign;
 }
 
-cCampaign* cCampaign_Manager::Save_User_Campaign(cCampaign draft, cCampaign* original,
+Campaign* CampaignManager::Save_User_Campaign(Campaign draft, Campaign* original,
     const fs::path& directory)
 {
     string_trim(draft.m_name, ' ');
@@ -198,15 +198,15 @@ cCampaign* cCampaign_Manager::Save_User_Campaign(cCampaign draft, cCampaign* ori
         return original;
     }
 
-    auto campaign = std::make_unique<cCampaign>(std::move(draft));
+    auto campaign = std::make_unique<Campaign>(std::move(draft));
     Add(campaign.get());
     return campaign.release();
 }
 
-cCampaign* cCampaign_Manager::Get_from_Name(const std::string& name)
+Campaign* CampaignManager::Get_from_Name(const std::string& name)
 {
-    for (vector<cCampaign*>::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
-        cCampaign* obj = (*itr);
+    for (vector<Campaign*>::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+        Campaign* obj = (*itr);
 
         if (obj->m_name.compare(name) == 0) {
             return obj;
@@ -218,7 +218,7 @@ cCampaign* cCampaign_Manager::Get_from_Name(const std::string& name)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cCampaign_Manager* pCampaign_Manager = NULL;
+CampaignManager* pCampaign_Manager = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

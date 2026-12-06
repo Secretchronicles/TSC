@@ -12,8 +12,8 @@
 
 namespace TSC {
 
-cPowerUp::cPowerUp(cSprite_Manager* sprite_manager)
-    : cMovingSprite(sprite_manager, "item")
+PowerUp::PowerUp(SpriteManager* sprite_manager)
+    : MovingSprite(sprite_manager, "item")
 {
     m_sprite_array = ARRAY_ACTIVE;
     m_massive_type = MASS_PASSIVE;
@@ -24,17 +24,17 @@ cPowerUp::cPowerUp(cSprite_Manager* sprite_manager)
     m_counter = 0;
 }
 
-cPowerUp::~cPowerUp(void)
+PowerUp::~PowerUp(void)
 {
     //
 }
 
-void cPowerUp::Load_From_Savegame(cSave_Level_Object* save_object)
+void PowerUp::Load_From_Savegame(SaveLevelObject* save_object)
 {
-    cMovingSprite::Load_From_Savegame(save_object);
+    MovingSprite::Load_From_Savegame(save_object);
 }
 
-void cPowerUp::Draw(cSurface_Request* request /* = NULL */)
+void PowerUp::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
@@ -45,10 +45,10 @@ void cPowerUp::Draw(cSurface_Request* request /* = NULL */)
         return;
     }
 
-    cMovingSprite::Draw(request);
+    MovingSprite::Draw(request);
 }
 
-bool cPowerUp::Is_Update_Valid(void)
+bool PowerUp::Is_Update_Valid(void)
 {
     // if not visible
     if (!m_active) {
@@ -58,16 +58,16 @@ bool cPowerUp::Is_Update_Valid(void)
     return true;
 }
 
-void cPowerUp::Activate(void)
+void PowerUp::Activate(void)
 {
     if (!m_active)
         return;
 
-    Scripting::cActivate_Event evt;
+    Scripting::ActivateEvent evt;
     evt.Fire(pActive_Level->m_mruby, this);
 }
 
-Col_Valid_Type cPowerUp::Validate_Collision(cSprite* obj)
+Col_Valid_Type PowerUp::Validate_Collision(Sprite* obj)
 {
     // basic validation checking
     Col_Valid_Type basic_valid = Validate_Collision_Ghost(obj);
@@ -106,7 +106,7 @@ Col_Valid_Type cPowerUp::Validate_Collision(cSprite* obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-void cPowerUp::Handle_out_of_Level(ObjectDirection dir)
+void PowerUp::Handle_out_of_Level(ObjectDirection dir)
 {
     if (dir == DIR_LEFT) {
         m_pos_x = pActive_Camera->m_limit_rect.m_x;
@@ -118,7 +118,7 @@ void cPowerUp::Handle_out_of_Level(ObjectDirection dir)
     Turn_Around(dir);
 }
 
-void cPowerUp::Handle_Collision_Player(cObjectCollision* collision)
+void PowerUp::Handle_Collision_Player(ObjectCollision* collision)
 {
     // invalid
     if (collision->m_direction == DIR_UNDEFINED) {

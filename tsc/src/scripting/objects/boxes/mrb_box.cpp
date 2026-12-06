@@ -99,7 +99,7 @@ static mrb_value Set_Animation_Type(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cBaseBox* p_box = Get_Data_Ptr<cBaseBox>(p_state, self);
+    BaseBox* p_box = Get_Data_Ptr<BaseBox>(p_state, self);
     p_box->Set_Animation_Type(anitype);
 
     return mrb_symbol_value(type);
@@ -115,7 +115,7 @@ static mrb_value Set_Animation_Type(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Animation_Type(mrb_state* p_state, mrb_value self)
 {
-    cBaseBox* p_box = Get_Data_Ptr<cBaseBox>(p_state, self);
+    BaseBox* p_box = Get_Data_Ptr<BaseBox>(p_state, self);
     return str2sym(p_state, p_box->m_anim_type);
 }
 
@@ -143,7 +143,7 @@ static mrb_value Set_Usable_Count(mrb_state* p_state, mrb_value self)
     mrb_int count;
     mrb_get_args(p_state, "i", &count);
 
-    cBaseBox* p_box = Get_Data_Ptr<cBaseBox>(p_state, self);
+    BaseBox* p_box = Get_Data_Ptr<BaseBox>(p_state, self);
     p_box->Set_Useable_Count(count, true);
 
     return mrb_fixnum_value(count);
@@ -159,7 +159,7 @@ static mrb_value Set_Usable_Count(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Usable_Count(mrb_state* p_state, mrb_value self)
 {
-    cBaseBox* p_box = Get_Data_Ptr<cBaseBox>(p_state, self);
+    BaseBox* p_box = Get_Data_Ptr<BaseBox>(p_state, self);
     return mrb_fixnum_value(p_box->m_start_useable_count);
 }
 
@@ -174,7 +174,7 @@ static mrb_value Get_Usable_Count(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Remaining_Usable_Count(mrb_state* p_state, mrb_value self)
 {
-    cBaseBox* p_box = Get_Data_Ptr<cBaseBox>(p_state, self);
+    BaseBox* p_box = Get_Data_Ptr<BaseBox>(p_state, self);
     return mrb_fixnum_value(p_box->m_useable_count);
 }
 
@@ -240,7 +240,7 @@ static mrb_value Set_Invisible(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cBaseBox* p_box = Get_Data_Ptr<cBaseBox>(p_state, self);
+    BaseBox* p_box = Get_Data_Ptr<BaseBox>(p_state, self);
     p_box->Set_Invisible(invis);
 
     return mrb_symbol_value(type);
@@ -256,7 +256,7 @@ static mrb_value Set_Invisible(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Invisible(mrb_state* p_state, mrb_value self)
 {
-    cBaseBox* p_box = Get_Data_Ptr<cBaseBox>(p_state, self);
+    BaseBox* p_box = Get_Data_Ptr<BaseBox>(p_state, self);
     switch (p_box->m_box_invisible) {
     case BOX_VISIBLE:
         return str2sym(p_state, "visible");
@@ -281,7 +281,7 @@ static mrb_value Get_Invisible(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Activate(mrb_state* p_state, mrb_value self)
 {
-    cBaseBox* p_box = Get_Data_Ptr<cBaseBox>(p_state, self);
+    BaseBox* p_box = Get_Data_Ptr<BaseBox>(p_state, self);
     p_box->Activate();
     return mrb_nil_value();
 }

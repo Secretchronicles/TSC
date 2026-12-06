@@ -39,27 +39,27 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** cSave_Player_Return_Entry *** *** *** *** *** *** *** *** */
-cSave_Player_Return_Entry::cSave_Player_Return_Entry(const std::string& level, const std::string& entry) :
+/* *** *** *** *** *** SavePlayerReturnEntry *** *** *** *** *** *** *** *** */
+SavePlayerReturnEntry::SavePlayerReturnEntry(const std::string& level, const std::string& entry) :
     m_level(level), m_entry(entry)
 {
 }
 
-/* *** *** *** *** *** *** *** cSavegame *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** Savegame *** *** *** *** *** *** *** *** *** *** */
 
-cSavegame::cSavegame(void)
+Savegame::Savegame(void)
 {
     m_savegame_dir = pResource_Manager->Get_User_Savegame_Directory();
 }
 
-cSavegame::~cSavegame(void)
+Savegame::~Savegame(void)
 {
     //
 }
 
-int cSavegame::Load_Game(unsigned int save_slot)
+int Savegame::Load_Game(unsigned int save_slot)
 {
-    cSave* savegame = Load(save_slot);
+    Save* savegame = Load(save_slot);
 
     if (!savegame) {
         return 0;
@@ -83,10 +83,10 @@ int cSavegame::Load_Game(unsigned int save_slot)
     if (!savegame->m_overworlds.empty()) {
         for (Save_OverworldList::iterator itr = savegame->m_overworlds.begin(); itr != savegame->m_overworlds.end(); ++itr) {
             // get savegame overworld pointer
-            cSave_Overworld* save_overworld = (*itr);
+            SaveOverworld* save_overworld = (*itr);
 
             // get overworld
-            cOverworld* overworld = pOverworld_Manager->Get_from_Name(save_overworld->m_name);
+            Overworld* overworld = pOverworld_Manager->Get_from_Name(save_overworld->m_name);
 
             if (!overworld) {
                 cerr << "Warning : Savegame " << save_slot << " : Overworld " << save_overworld->m_name << " not found" << endl;
@@ -95,13 +95,13 @@ int cSavegame::Load_Game(unsigned int save_slot)
 
             for (Save_Overworld_WaypointList::iterator wp_itr = save_overworld->m_waypoints.begin(); wp_itr != save_overworld->m_waypoints.end(); ++wp_itr) {
                 // get savegame waypoint pointer
-                cSave_Overworld_Waypoint* save_waypoint = (*wp_itr);
+                SaveOverworldWaypoint* save_waypoint = (*wp_itr);
 
                 // get overworld waypoint
-                cWaypoint* waypoint = nullptr;
+                Waypoint* waypoint = nullptr;
                 if (save_waypoint->m_waypoint_uid >= 0) {
                     const auto match = std::find_if(overworld->m_waypoints.begin(), overworld->m_waypoints.end(),
-                        [save_waypoint](cWaypoint* candidate) {
+                        [save_waypoint](Waypoint* candidate) {
                             return candidate->m_uid == save_waypoint->m_waypoint_uid &&
                                 candidate->Get_Destination() == save_waypoint->m_destination;
                         });
@@ -154,8 +154,8 @@ int cSavegame::Load_Game(unsigned int save_slot)
     // load levels
     if (!savegame->m_levels.empty()) {
         for (Save_LevelList::iterator itr = savegame->m_levels.begin(); itr != savegame->m_levels.end(); ++itr) {
-            cSave_Level* save_level = (*itr);
-            cLevel* level = pLevel_Manager->Load(save_level->m_name, true);
+            SaveLevel* save_level = (*itr);
+            Level* level = pLevel_Manager->Load(save_level->m_name, true);
 
             if (!level) {
                 cerr << "Warning : Couldn't load Savegame Level " << save_level->m_name << endl;
@@ -185,7 +185,7 @@ int cSavegame::Load_Game(unsigned int save_slot)
 
             // spawned objects
             for (cSprite_List::iterator itr = save_level->m_spawned_objects.begin(); itr != save_level->m_spawned_objects.end(); ++itr) {
-                cSprite* sprite = (*itr);
+                Sprite* sprite = (*itr);
 
                 sprite->Set_Sprite_Manager(level->m_sprite_manager);
                 sprite->Set_Spawned(true);
@@ -196,13 +196,13 @@ int cSavegame::Load_Game(unsigned int save_slot)
 
             // objects data
             for (Save_Level_ObjectList::iterator itr = save_level->m_level_objects.begin(); itr != save_level->m_level_objects.end(); ++itr) {
-                cSave_Level_Object* save_object = (*itr);
+                SaveLevelObject* save_object = (*itr);
 
                 // get position
                 int posx = string_to_int(save_object->Get_Value("posx"));
                 int posy = string_to_int(save_object->Get_Value("posy"));
 
-                cSprite* level_object = level->m_sprite_manager->Get_from_Position(posx, posy, save_object->m_type);
+                Sprite* level_object = level->m_sprite_manager->Get_from_Position(posx, posy, save_object->m_type);
 
                 // if not anymore available
                 if (!level_object) {
@@ -214,7 +214,7 @@ int cSavegame::Load_Game(unsigned int save_slot)
                 //If the currently loaded object is a shell (loose or with army in it) and if it was linked, call the Get_Item
                 //method to properly set it up with the player
                 if (save_object ->m_type == TYPE_SHELL  || save_object -> m_type == TYPE_ARMY) {
-                    cArmy* army = static_cast<cArmy*>(level_object);
+                    Army* army = static_cast<Army*>(level_object);
                     if (army ->m_state == STA_OBJ_LINKED) {
                         pLevel_Player ->Get_Item(army ->m_type, false, army);
                     }
@@ -224,7 +224,7 @@ int cSavegame::Load_Game(unsigned int save_slot)
             // Feed the data stored in the file back to the
             // Saveload event. pSavegame holds the event
             // table required for this.
-            Scripting::cLevel_SaveLoad_Event evt(false);
+            Scripting::LevelSaveLoadEvent evt(false);
             evt.Set_Storage(save_level->m_script_datas);
             evt.Fire(level->m_mruby, pSavegame);
         }
@@ -250,7 +250,7 @@ int cSavegame::Load_Game(unsigned int save_slot)
         else {
             pLevel_Player->Set_Type(static_cast<Alex_type>(savegame->m_player_type), false, false);
         }
-        pLevel_Player -> Set_Moving_State(static_cast<Moving_state>(savegame->m_player_state));
+        pLevel_Player -> Set_Moving_State(static_cast<MovingSpriteState>(savegame->m_player_state));
     }
 
     //Set invincibility time and lemon time for player
@@ -281,7 +281,7 @@ int cSavegame::Load_Game(unsigned int save_slot)
     }
 
     gp_hud->Set_Points(savegame->m_points);
-    pLevel_Manager->m_course_clear = save_type == 1 ? savegame->m_course_clear : Course_Clear_Run{};
+    pLevel_Manager->m_course_clear = save_type == 1 ? savegame->m_course_clear : CourseClearRun{};
     gp_hud->Set_Jewels(savegame->m_jewels);
     gp_hud->Set_Lives(savegame->m_lives);
     gp_hud->Set_Item(static_cast<SpriteType>(savegame->m_itembox_item), false);
@@ -291,7 +291,7 @@ int cSavegame::Load_Game(unsigned int save_slot)
 
     pLevel_Player->Clear_Return();
     if (!savegame->m_return_entries.empty()) {
-        std::vector<cSave_Player_Return_Entry>::const_iterator return_iter;
+        std::vector<SavePlayerReturnEntry>::const_iterator return_iter;
         for (return_iter = savegame->m_return_entries.begin(); return_iter != savegame->m_return_entries.end(); return_iter++) {
             pLevel_Player->Push_Return(return_iter->m_level, return_iter->m_entry);
         }
@@ -304,14 +304,14 @@ int cSavegame::Load_Game(unsigned int save_slot)
     return save_type;
 }
 
-bool cSavegame::Save_Game(unsigned int save_slot, std::string description)
+bool Savegame::Save_Game(unsigned int save_slot, std::string description)
 {
     if (pLevel_Player->m_alex_type == ALEX_DEAD || gp_hud->Get_Lives() < 0) {
         cerr << "Error : Couldn't save savegame " << description << " because of invalid game state" << endl;
         return false;
     }
 
-    cSave* savegame = new cSave();
+    Save* savegame = new Save();
 
     // General stuff
     savegame->m_version = SAVEGAME_VERSION;
@@ -334,8 +334,8 @@ bool cSavegame::Save_Game(unsigned int save_slot, std::string description)
     savegame->m_itembox_item = gp_hud->Get_Item();
 
     // player return stack
-    for (std::vector<cLevel_Player_Return_Entry>::const_iterator itr = pLevel_Player->m_return_stack.begin(); itr != pLevel_Player->m_return_stack.end(); itr++) {
-        savegame->m_return_entries.push_back(cSave_Player_Return_Entry(itr->level, itr->entry));
+    for (std::vector<LevelPlayerReturnEntry>::const_iterator itr = pLevel_Player->m_return_stack.begin(); itr != pLevel_Player->m_return_stack.end(); itr++) {
+        savegame->m_return_entries.push_back(SavePlayerReturnEntry(itr->level, itr->entry));
     }
 
     // if in a level
@@ -346,14 +346,14 @@ bool cSavegame::Save_Game(unsigned int save_slot, std::string description)
 
         // Create save data for all loaded levels. Note that if a user entered
         // a sublevel, multiple levels can be loaded.
-        for (vector<cLevel*>::iterator itr = pLevel_Manager->objects.begin(); itr != pLevel_Manager->objects.end(); ++itr) {
-            cLevel* level = (*itr);
+        for (vector<Level*>::iterator itr = pLevel_Manager->objects.begin(); itr != pLevel_Manager->objects.end(); ++itr) {
+            Level* level = (*itr);
 
             if (!level->Is_Loaded()) {
                 continue;
             }
 
-            cSave_Level* save_level = new cSave_Level();
+            SaveLevel* save_level = new SaveLevel();
 
             // General info about the level
             save_level->m_name = path_to_utf8(Trim_Filename(level->m_level_filename, false, false));
@@ -368,14 +368,14 @@ bool cSavegame::Save_Game(unsigned int save_slot, std::string description)
                 // savegame (pSavegame holds the event table for the
                 // level saving events).
                 // TODO: Why not have mruby saving in sublevels?
-                Scripting::cLevel_SaveLoad_Event evt(true);
+                Scripting::LevelSaveLoadEvent evt(true);
                 evt.Fire(pActive_Level->m_mruby, pSavegame);
                 save_level->m_script_datas = evt.Get_Storage();
             }
 
             // All the sprites in the level.
             for (cSprite_List::iterator itr = level->m_sprite_manager->objects.begin(); itr != level->m_sprite_manager->objects.end(); ++itr) {
-                cSprite* p_obj = (*itr);
+                Sprite* p_obj = (*itr);
 
                 /* Spawned objects. These cannot be in the level XML
                  * by definition, e.g. they can be generated by level
@@ -395,28 +395,28 @@ bool cSavegame::Save_Game(unsigned int save_slot, std::string description)
     }
 
     // save overworld progress
-    for (vector<cOverworld*>::iterator itr = pOverworld_Manager->objects.begin(); itr != pOverworld_Manager->objects.end(); ++itr) {
+    for (vector<Overworld*>::iterator itr = pOverworld_Manager->objects.begin(); itr != pOverworld_Manager->objects.end(); ++itr) {
         // Get Overworld
-        cOverworld* overworld = (*itr);
+        Overworld* overworld = (*itr);
 
         // create Overworld
-        cSave_Overworld* save_overworld = new cSave_Overworld();
+        SaveOverworld* save_overworld = new SaveOverworld();
         save_overworld->m_name = overworld->m_description->m_name;
 
         // Waypoints
         for (cSprite_List::iterator wp_itr = overworld->m_sprite_manager->objects.begin(); wp_itr != overworld->m_sprite_manager->objects.end(); ++wp_itr) {
             // get waypoint
-            cSprite* obj = static_cast<cSprite*>(*wp_itr);
+            Sprite* obj = static_cast<Sprite*>(*wp_itr);
 
             if (obj->m_type != TYPE_OW_WAYPOINT) {
                 continue;
             }
 
             // get waypoint
-            cWaypoint* waypoint = static_cast<cWaypoint*>(obj);
+            Waypoint* waypoint = static_cast<Waypoint*>(obj);
 
             // create savegame waypoint
-            cSave_Overworld_Waypoint* save_waypoint = new cSave_Overworld_Waypoint();
+            SaveOverworldWaypoint* save_waypoint = new SaveOverworldWaypoint();
 
             // destination
             save_waypoint->m_destination = waypoint->Get_Destination();
@@ -473,28 +473,28 @@ bool cSavegame::Save_Game(unsigned int save_slot, std::string description)
     return true;
 }
 
-cSave* cSavegame::Load(unsigned int save_slot)
+Save* Savegame::Load(unsigned int save_slot)
 {
     fs::path save_dir = pResource_Manager->Get_User_Savegame_Directory();
     fs::path filename = save_dir / utf8_to_path(int_to_string(save_slot) + ".tscsav");
 
-    cSave* savegame = NULL; //The save game object read from the save state file
+    Save* savegame = NULL; //The save game object read from the save state file
 
     //First try to load the game using the newer format
     if (File_Exists(filename)) {
-        savegame = cSave::Load_From_File(filename);
+        savegame = Save::Load_From_File(filename);
     }
     else {
         //If it is not in the newer tscsav format, try the older .smcsav format
         fs::path filename_smc = save_dir / utf8_to_path(int_to_string(save_slot) + ".smcsav");
         if (File_Exists(filename_smc)) {
-            savegame = cSave::Load_From_File(filename_smc);
+            savegame = Save::Load_From_File(filename_smc);
         }
         else {
             //If it is not in the other two formats, try the very old .save format
             fs::path filename_old = m_savegame_dir / utf8_to_path(int_to_string(save_slot) + ".save");
             if (File_Exists(filename_old)) {
-                savegame = cSave::Load_From_File(filename_old);
+                savegame = Save::Load_From_File(filename_old);
             }
             else {
                 //There is not a file in any useful format -- throw an exception
@@ -505,12 +505,12 @@ cSave* cSavegame::Load(unsigned int save_slot)
         }
     }
 
-    std::unique_ptr<cSave> loaded(savegame);
+    std::unique_ptr<Save> loaded(savegame);
 
     //Now check to make sure each level referenced in the save file exists
     if (!savegame->m_levels.empty()) {
         for (Save_LevelList::iterator itr = savegame->m_levels.begin(); itr != savegame->m_levels.end(); ++itr) {
-            cSave_Level* save_level = (*itr);
+            SaveLevel* save_level = (*itr);
             fs::path filename = pLevel_Manager->Get_Path(save_level->m_name);
             if (filename.empty()) {
                 throw(InvalidLevelError("Empty level filename!"));
@@ -526,7 +526,7 @@ cSave* cSavegame::Load(unsigned int save_slot)
     return loaded.release();
 }
 
-std::string cSavegame::Get_Description(unsigned int save_slot, bool only_description /* = false */)
+std::string Savegame::Get_Description(unsigned int save_slot, bool only_description /* = false */)
 {
     std::string str_description;
 
@@ -536,7 +536,7 @@ std::string cSavegame::Get_Description(unsigned int save_slot, bool only_descrip
     }
 
     // Raises exceptions if fails; caller must take care of them.
-    cSave* savegame = Load(save_slot);
+    Save* savegame = Load(save_slot);
 
     // complete description
     if (!only_description) {
@@ -549,7 +549,7 @@ std::string cSavegame::Get_Description(unsigned int save_slot, bool only_descrip
             bool found_active = false;
 
             for (Save_LevelList::iterator itr = savegame->m_levels.begin(); itr != savegame->m_levels.end(); ++itr) {
-                cSave_Level* level = (*itr);
+                SaveLevel* level = (*itr);
 
                 // if active level
                 if (!Is_Float_Equal(level->m_level_pos_x, 0.0f) && !Is_Float_Equal(level->m_level_pos_y, 0.0f)) {
@@ -575,14 +575,14 @@ std::string cSavegame::Get_Description(unsigned int save_slot, bool only_descrip
     return str_description;
 }
 
-bool cSavegame::Is_Valid(unsigned int save_slot) const
+bool Savegame::Is_Valid(unsigned int save_slot) const
 {
     fs::path save_dir = pResource_Manager->Get_User_Savegame_Directory();
     return (File_Exists(save_dir / utf8_to_path(int_to_string(save_slot) + ".tscsav")) || File_Exists(save_dir / utf8_to_path(int_to_string(save_slot) + ".smcsav")) ||
             File_Exists(save_dir / utf8_to_path(int_to_string(save_slot) + ".save")));
 }
 
-cSavegame* pSavegame = NULL;
+Savegame* pSavegame = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

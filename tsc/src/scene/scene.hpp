@@ -27,17 +27,17 @@ namespace TSC {
         class Action;
     }
 
-    class cScene {
+    class Scene {
     public:
-        cScene(void);
-        virtual ~cScene(void);
+        Scene(void);
+        virtual ~Scene(void);
 
-        /* Allocates the appropriate instance of a subclass of cScene
+        /* Allocates the appropriate instance of a subclass of Scene
          * for the given scene name and returns a pointer to the
          * allocated storage. Do not use directly; this function is
          * only meant to be called from the main game loop.
          * Returns NULL if the scene name does not exist. */
-        static cScene* Load_Scene(std::string name);
+        static Scene* Load_Scene(std::string name);
         static std::vector<std::string> Get_Scene_Names();
 
         void Enter(const GameMode old_mode = MODE_NOTHING);
@@ -111,11 +111,11 @@ namespace TSC {
     private:
         void End_Scene();
 
-        cSprite_Manager* mp_sprite_manager;
-        cCamera* mp_camera;
+        SpriteManager* mp_sprite_manager;
+        Camera* mp_camera;
 
         // The scene's background image, i.e. the scene image that is in use.
-        cSprite* mp_scene_image;
+        Sprite* mp_scene_image;
         // The story narration box shown in the lower third of the window.
         CEGUI::Window* mp_story_box;
 
@@ -130,7 +130,7 @@ namespace TSC {
         std::string m_name;
     };
 
-    extern cScene* pActive_Scene;
+    extern Scene* pActive_Scene;
 }
 
 #endif /* TSC_SCENE_HPP */

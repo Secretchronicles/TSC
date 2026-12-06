@@ -26,32 +26,32 @@
 
 using namespace TSC;
 
-cCrate::cCrate(cSprite_Manager* p_sprite_manager)
-    : cMovingSprite(p_sprite_manager, "crate")
+Crate::Crate(SpriteManager* p_sprite_manager)
+    : MovingSprite(p_sprite_manager, "crate")
 {
     Init();
 }
 
-cCrate::cCrate(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager)
-    : cMovingSprite(p_sprite_manager, "crate")
+Crate::Crate(XmlAttributes& attributes, SpriteManager* p_sprite_manager)
+    : MovingSprite(p_sprite_manager, "crate")
 {
     Init();
     Set_Pos(attributes.fetch<float>("posx", 0), attributes.fetch<float>("posy", 0), true);
 }
 
-cCrate* cCrate::Create_Copy() const
+Crate* Crate::Create_Copy() const
 {
-    cCrate* p_crate = new cCrate(m_sprite_manager);
+    Crate* p_crate = new Crate(m_sprite_manager);
     p_crate->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     return p_crate;
 }
 
-cCrate::~cCrate()
+Crate::~Crate()
 {
     //
 }
 
-void cCrate::Init()
+void Crate::Init()
 {
     m_type = TYPE_CRATE;
     m_blowable = true;
@@ -71,11 +71,11 @@ void cCrate::Init()
     Set_Image_Set("main", true);
 }
 
-void cCrate::Load_From_Savegame(cSave_Level_Object* p_saveobj)
+void Crate::Load_From_Savegame(SaveLevelObject* p_saveobj)
 {
     // state
     if (p_saveobj->exists("state")) {
-        m_state = static_cast<Moving_state>(string_to_int(p_saveobj->Get_Value("state")));
+        m_state = static_cast<MovingSpriteState>(string_to_int(p_saveobj->Get_Value("state")));
     }
 
     // new position x
@@ -99,16 +99,16 @@ void cCrate::Load_From_Savegame(cSave_Level_Object* p_saveobj)
     }
 }
 
-void cCrate::Update()
+void Crate::Update()
 {
     if (!Can_Update_In_Range())
         return;
     if (m_crate_state == CRATE_DEAD)
         return;
 
-    cMovingSprite::Update();
+    MovingSprite::Update();
 
-    // cMovingSprite::Update does not call cSprite::Update, so update animation directly
+    // MovingSprite::Update does not call Sprite::Update, so update animation directly
     Update_Animation();
 
     // Slow down if moving
@@ -123,21 +123,21 @@ void cCrate::Update()
     }
 }
 
-std::string cCrate::Get_XML_Type_Name()
+std::string Crate::Get_XML_Type_Name()
 {
     return "crate";
 }
 
-xmlpp::Element* cCrate::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* Crate::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cMovingSprite::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = MovingSprite::Save_To_XML_Node(p_element);
 
     // No configuration currently
 
     return p_node;
 }
 
-void cCrate::Handle_Collision_Player(cObjectCollision* p_collision)
+void Crate::Handle_Collision_Player(ObjectCollision* p_collision)
 {
     if (m_crate_state == CRATE_DEAD)
         return;
@@ -159,7 +159,7 @@ void cCrate::Handle_Collision_Player(cObjectCollision* p_collision)
     pAudio->Play_Sound("wood_1.ogg");
 }
 
-void cCrate::Handle_out_of_Level(ObjectDirection dir)
+void Crate::Handle_out_of_Level(ObjectDirection dir)
 {
     // abyss
     if (dir == DIR_BOTTOM) {
@@ -176,7 +176,7 @@ void cCrate::Handle_out_of_Level(ObjectDirection dir)
 
 }
 
-void cCrate::Smash()
+void Crate::Smash()
 {
     m_crate_state = CRATE_DEAD;
     m_massive_type = MASS_PASSIVE;
@@ -185,18 +185,18 @@ void cCrate::Smash()
     Smash_Animation();
 
     // Any objects standing on this crate need to fall down now.
-    cObjectCollisionType* col_list = Collision_Check_Relative(0.0f, -1.0, 0.0f, 1.0f, COLLIDE_ONLY_BLOCKING);
-    for(cObjectCollision* p_col: col_list->objects) {
-        static_cast<cMovingSprite*>(p_col->m_obj)->Reset_On_Ground();
+    ObjectCollisionType* col_list = Collision_Check_Relative(0.0f, -1.0, 0.0f, 1.0f, COLLIDE_ONLY_BLOCKING);
+    for(ObjectCollision* p_col: col_list->objects) {
+        static_cast<MovingSprite*>(p_col->m_obj)->Reset_On_Ground();
     }
 }
 
-void cCrate::Smash_Animation()
+void Crate::Smash_Animation()
 {
-    cParticle_Emitter* p_em = new cParticle_Emitter(m_sprite_manager);
+    ParticleEmitter* p_em = new ParticleEmitter(m_sprite_manager);
     p_em->Set_Emitter_Rect(m_col_rect);
     p_em->Set_Quota(4);
-    p_em->Set_Pos_Z(cSprite::m_pos_z_front_passive_start + 0.01f);
+    p_em->Set_Pos_Z(Sprite::m_pos_z_front_passive_start + 0.01f);
     p_em->Set_Image(pVideo->Get_Surface("animation/particles/axis.png"));
     p_em->Set_Color(orange);
     p_em->Set_Time_to_Live(10.0f);

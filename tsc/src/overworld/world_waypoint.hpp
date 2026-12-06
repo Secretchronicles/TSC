@@ -34,7 +34,7 @@ namespace TSC {
      * This struct encapsulates information about a possibility
      * to leave a waypoint on the world map.
      */
-    struct waypoint_exit
+    struct WaypointExit
     {
         /// Leave direction (for mapping the user's key presses)
         ObjectDirection direction = DIR_UNDEFINED;
@@ -51,27 +51,27 @@ namespace TSC {
         bool locked_by_default = true;
     };
 
-    /* *** *** *** *** *** *** cWaypoint *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** Waypoint *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cWaypoint : public cSprite {
+    class Waypoint : public Sprite {
     public:
         // constructor
-        cWaypoint(cSprite_Manager* sprite_manager);
+        Waypoint(SpriteManager* sprite_manager);
         // create from stream
-        cWaypoint(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        Waypoint(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~cWaypoint(void);
+        virtual ~Waypoint(void);
 
         // Init defaults
         void Init(void);
 
         // copy this object
-        cWaypoint* Create_Copy() const override;
+        Waypoint* Create_Copy() const override;
 
         // Update
         virtual void Update(void);
         // Draw
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
 
         // Set direction forward (DEPRECATED)
         void Set_Direction_Forward(ObjectDirection direction);
@@ -85,8 +85,8 @@ namespace TSC {
         bool Unlock_Exit(std::string exit_name);
         // Unlock all exits of this waypoint.
         void Unlock_All_Exits();
-        cWaypoint* Get_Direct_Target(const waypoint_exit& exit) const;
-        ObjectDirection Get_Exit_Direction(const waypoint_exit& exit) const;
+        Waypoint* Get_Direct_Target(const WaypointExit& exit) const;
+        ObjectDirection Get_Exit_Direction(const WaypointExit& exit) const;
 
         // Set the Destination, either a level or world name (NOT a path!)
         void Set_Destination(std::string level_or_worldname);
@@ -146,12 +146,12 @@ namespace TSC {
         bool m_glim_mod;
 
         // arrow forward (DEPRECATED)
-        cGL_Surface* m_arrow_forward;
+        GLSurface* m_arrow_forward;
         // arrow backward (DEPRECATED)
-        cGL_Surface* m_arrow_backward;
+        GLSurface* m_arrow_backward;
 
         // All exits the user may take from this waypoint.
-        std::vector<waypoint_exit> m_exits;
+        std::vector<WaypointExit> m_exits;
 
         CEGUI::Combobox* mp_wp_exits_box;
         CEGUI::Combobox* mp_wp_exit_dir_box;
@@ -167,7 +167,7 @@ namespace TSC {
     private:
         void rebuild_waypoint_exit_list();
         void update_exit_widgets();
-        waypoint_exit* get_edited_waypoint_exit();
+        WaypointExit* get_edited_waypoint_exit();
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

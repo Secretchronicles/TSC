@@ -57,7 +57,7 @@ MRUBY_IMPLEMENT_EVENT(downgrade);
  */
 static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
 {
-    cTurtleBoss* p_turtle = new cTurtleBoss(pActive_Level->m_sprite_manager);
+    TurtleBoss* p_turtle = new TurtleBoss(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_turtle;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -79,7 +79,7 @@ static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Is_Walking(mrb_state* p_state, mrb_value self)
 {
-    cTurtleBoss* p_turtle = Get_Data_Ptr<cTurtleBoss>(p_state, self);
+    TurtleBoss* p_turtle = Get_Data_Ptr<TurtleBoss>(p_state, self);
     return p_turtle->m_turtle_state == TURTLEBOSS_WALK ? mrb_true_value() : mrb_false_value();
 }
 
@@ -92,7 +92,7 @@ static mrb_value Is_Walking(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Is_Shell_Standing(mrb_state* p_state, mrb_value self)
 {
-    cTurtleBoss* p_turtle = Get_Data_Ptr<cTurtleBoss>(p_state, self);
+    TurtleBoss* p_turtle = Get_Data_Ptr<TurtleBoss>(p_state, self);
     return p_turtle->m_turtle_state == TURTLEBOSS_SHELL_STAND ? mrb_true_value() : mrb_false_value();
 }
 
@@ -105,7 +105,7 @@ static mrb_value Is_Shell_Standing(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Is_Shell_Moving(mrb_state* p_state, mrb_value self)
 {
-    cTurtleBoss* p_turtle = Get_Data_Ptr<cTurtleBoss>(p_state, self);
+    TurtleBoss* p_turtle = Get_Data_Ptr<TurtleBoss>(p_state, self);
     return p_turtle->m_turtle_state == TURTLEBOSS_SHELL_RUN ? mrb_true_value() : mrb_false_value();
 }
 
@@ -119,7 +119,7 @@ static mrb_value Is_Shell_Moving(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Is_Shelled(mrb_state* p_state, mrb_value self)
 {
-    cTurtleBoss* p_turtle = Get_Data_Ptr<cTurtleBoss>(p_state, self);
+    TurtleBoss* p_turtle = Get_Data_Ptr<TurtleBoss>(p_state, self);
     return p_turtle->m_turtle_state == TURTLEBOSS_SHELL_RUN || p_turtle->m_turtle_state == TURTLEBOSS_SHELL_STAND ? mrb_true_value() : mrb_false_value();
 }
 
@@ -133,7 +133,7 @@ static mrb_value Is_Shelled(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Is_Angry(mrb_state* p_state, mrb_value self)
 {
-    cTurtleBoss* p_turtle = Get_Data_Ptr<cTurtleBoss>(p_state, self);
+    TurtleBoss* p_turtle = Get_Data_Ptr<TurtleBoss>(p_state, self);
     return p_turtle->m_turtle_state == TURTLEBOSS_STAND_ANGRY ? mrb_true_value() : mrb_false_value();
 }
 
@@ -147,7 +147,7 @@ static mrb_value Is_Angry(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Stand_Up(mrb_state* p_state, mrb_value self)
 {
-    cTurtleBoss* p_turtle = Get_Data_Ptr<cTurtleBoss>(p_state, self);
+    TurtleBoss* p_turtle = Get_Data_Ptr<TurtleBoss>(p_state, self);
     p_turtle->Stand_Up();
 
     return mrb_nil_value();
@@ -173,7 +173,7 @@ static mrb_value Throw_Fireballs(mrb_state* p_state, mrb_value self)
     mrb_int amount = -1;
     mrb_get_args(p_state, "|i", &amount);
 
-    cTurtleBoss* p_turtle = Get_Data_Ptr<cTurtleBoss>(p_state, self);
+    TurtleBoss* p_turtle = Get_Data_Ptr<TurtleBoss>(p_state, self);
 
     if (amount < 0)
         p_turtle->Throw_Fireballs();
@@ -209,7 +209,7 @@ static mrb_value Set_Max_Hits(mrb_state* p_state, mrb_value self)
         return mrb_nil_value();
     }
 
-    cTurtleBoss* p_turtle = Get_Data_Ptr<cTurtleBoss>(p_state, self);
+    TurtleBoss* p_turtle = Get_Data_Ptr<TurtleBoss>(p_state, self);
     p_turtle->Set_Max_Hits(hits);
 
     return mrb_fixnum_value(hits);
@@ -225,7 +225,7 @@ static mrb_value Set_Max_Hits(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Max_Hits(mrb_state* p_state, mrb_value self)
 {
-    cTurtleBoss* p_turtle = Get_Data_Ptr<cTurtleBoss>(p_state, self);
+    TurtleBoss* p_turtle = Get_Data_Ptr<TurtleBoss>(p_state, self);
     return mrb_fixnum_value(p_turtle->m_max_hits);
 }
 
@@ -255,7 +255,7 @@ static mrb_value Set_Max_Downgrade_Count(mrb_state* p_state, mrb_value self)
         return mrb_nil_value();
     }
 
-    cTurtleBoss* p_turtle = Get_Data_Ptr<cTurtleBoss>(p_state, self);
+    TurtleBoss* p_turtle = Get_Data_Ptr<TurtleBoss>(p_state, self);
     p_turtle->Set_Max_Downgrade_Counts(downgrades);
 
     return mrb_fixnum_value(downgrades);
@@ -287,7 +287,7 @@ static mrb_value Set_Shell_Time(mrb_state* p_state, mrb_value self)
         return mrb_nil_value();
     }
 
-    cTurtleBoss* p_turtle = Get_Data_Ptr<cTurtleBoss>(p_state, self);
+    TurtleBoss* p_turtle = Get_Data_Ptr<TurtleBoss>(p_state, self);
     p_turtle->Set_Shell_Time(time);
 
     return mrb_float_value(p_state, time);
@@ -302,7 +302,7 @@ static mrb_value Set_Shell_Time(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Shell_Time(mrb_state* p_state, mrb_value self)
 {
-    cTurtleBoss* p_turtle = Get_Data_Ptr<cTurtleBoss>(p_state, self);
+    TurtleBoss* p_turtle = Get_Data_Ptr<TurtleBoss>(p_state, self);
     return mrb_float_value(p_state, p_turtle->Get_Shell_Time());
 }
 
@@ -316,7 +316,7 @@ static mrb_value Get_Shell_Time(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Max_Downgrade_Count(mrb_state* p_state, mrb_value self)
 {
-    cTurtleBoss* p_turtle = Get_Data_Ptr<cTurtleBoss>(p_state, self);
+    TurtleBoss* p_turtle = Get_Data_Ptr<TurtleBoss>(p_state, self);
     return mrb_fixnum_value(p_turtle->Get_Max_Downgrade_Count());
 }
 
@@ -343,7 +343,7 @@ static mrb_value Set_Level_Ends_If_Killed(mrb_state* p_state, mrb_value self)
     mrb_bool ends;
     mrb_get_args(p_state, "b", &ends);
 
-    cTurtleBoss* p_turtle = Get_Data_Ptr<cTurtleBoss>(p_state, self);
+    TurtleBoss* p_turtle = Get_Data_Ptr<TurtleBoss>(p_state, self);
     p_turtle->Set_Level_Ends_If_Killed(ends);
 
     return mrb_bool_value(ends);
@@ -359,7 +359,7 @@ static mrb_value Set_Level_Ends_If_Killed(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Does_Level_End_If_Killed(mrb_state* p_state, mrb_value self)
 {
-    cTurtleBoss* p_turtle = Get_Data_Ptr<cTurtleBoss>(p_state, self);
+    TurtleBoss* p_turtle = Get_Data_Ptr<TurtleBoss>(p_state, self);
     return mrb_bool_value(p_turtle->Get_Level_Ends_If_Killed());
 }
 
@@ -373,7 +373,7 @@ static mrb_value Does_Level_End_If_Killed(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Downgrade_Count(mrb_state* p_state, mrb_value self)
 {
-    cTurtleBoss* p_turtle = Get_Data_Ptr<cTurtleBoss>(p_state, self);
+    TurtleBoss* p_turtle = Get_Data_Ptr<TurtleBoss>(p_state, self);
     return mrb_fixnum_value(p_turtle->Get_Downgrade_Count());
 }
 

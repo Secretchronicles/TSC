@@ -30,7 +30,7 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** Movement states *** *** *** *** *** *** *** *** *** *** */
 
-    enum Moving_state {
+    enum MovingSpriteState {
         STA_STAY    = 0,
         STA_WALK    = 1,
         // This one is abused special movements
@@ -54,26 +54,26 @@ namespace TSC {
         COLLIDE_COMPLETE = 3
     };
 
-    /* *** *** *** *** *** *** *** cMovingSprite *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** MovingSprite *** *** *** *** *** *** *** *** *** *** */
 
-    class cMovingSprite : public cSprite {
+    class MovingSprite : public Sprite {
     public:
         // constructor
-        cMovingSprite(cSprite_Manager* sprite_manager, std::string type_name = "sprite");
+        MovingSprite(SpriteManager* sprite_manager, std::string type_name = "sprite");
         // create from stream
-        cMovingSprite(XmlAttributes& attributes, cSprite_Manager* sprite_manager, std::string type_name = "sprite");
+        MovingSprite(XmlAttributes& attributes, SpriteManager* sprite_manager, std::string type_name = "sprite");
         // destructor
-        virtual ~cMovingSprite(void);
+        virtual ~MovingSprite(void);
 
         // load from save game
-        virtual void Load_From_Savegame(cSave_Level_Object* save_object);
+        virtual void Load_From_Savegame(SaveLevelObject* save_object);
         // save to save game
         virtual bool Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const;
 
         // Init defaults
         void Init(void);
         // copy this object
-        cMovingSprite* Create_Copy() const override;
+        MovingSprite* Create_Copy() const override;
 
         // Create the MRuby instance for this object.
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
@@ -85,7 +85,7 @@ namespace TSC {
          * if new_start_image is set the default start_image will be set to the given image
          * if del_img is set the given image will be deleted
         */
-        virtual void Set_Image(cGL_Surface* new_image, bool new_start_image = false, bool del_img = false);
+        virtual void Set_Image(GLSurface* new_image, bool new_start_image = false, bool del_img = false);
 
         /* Set the direction
          * if new_start_direction is set also set the start/editor direction
@@ -186,14 +186,14 @@ namespace TSC {
         /* draw
         * if request is NULL automatically creates the request
         */
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
 
         /* Check if moving the current collision rect position with the given values is valid
          * check_type : set which collision types are added to the list
          * objects : if set check these object instead of all
          * The collision data should be deleted if not used anymore
         */
-        cObjectCollisionType* Collision_Check_Relative(const float x, const float y, const float w = 0.0f, const float h = 0.0f, const ColCheckType check_type = COLLIDE_COMPLETE, cSprite_List* objects = NULL)
+        ObjectCollisionType* Collision_Check_Relative(const float x, const float y, const float w = 0.0f, const float h = 0.0f, const ColCheckType check_type = COLLIDE_COMPLETE, cSprite_List* objects = NULL)
         {
             return Collision_Check_Absolute(m_col_rect.m_x + x, m_col_rect.m_y + y, w, h, check_type, objects);
         }
@@ -203,14 +203,14 @@ namespace TSC {
          * objects : if set check these object instead of all
          * The collision data should be deleted if not used anymore
         */
-        cObjectCollisionType* Collision_Check_Absolute(const float x, const float y, const float w = 0.0f, const float h = 0.0f, const ColCheckType check_type = COLLIDE_COMPLETE, cSprite_List* objects = NULL);
+        ObjectCollisionType* Collision_Check_Absolute(const float x, const float y, const float w = 0.0f, const float h = 0.0f, const ColCheckType check_type = COLLIDE_COMPLETE, cSprite_List* objects = NULL);
         /* Check if the given position is valid
          * new_rect : this is the source collision rect
          * check_type : set which collision types are added to the list
          * objects : if set check these object instead of all
          * The collision data should be deleted if not used anymore
         */
-        cObjectCollisionType* Collision_Check(const GL_rect& new_rect, const ColCheckType check_type = COLLIDE_COMPLETE, cSprite_List* objects = NULL);
+        ObjectCollisionType* Collision_Check(const GLRect& new_rect, const ColCheckType check_type = COLLIDE_COMPLETE, cSprite_List* objects = NULL);
 
         // Check if the given movement goes out of the level rect and handle possible out of level events
         void Check_And_Handle_Out_Of_Level(const float move_x, const float move_y);
@@ -220,7 +220,7 @@ namespace TSC {
         bool Is_Out_Of_Level_Top(const float move_y) const;
         bool Is_Out_Of_Level_Bottom(const float move_x) const;
         // Set the ground object
-        virtual bool Set_On_Ground(cSprite* obj, bool set_on_top = true);
+        virtual bool Set_On_Ground(Sprite* obj, bool set_on_top = true);
         // Check if the Object is onground and sets the state to onground
         virtual void Check_on_Ground(void);
         // object looses onground state
@@ -251,28 +251,28 @@ namespace TSC {
         /* handle collision with object that moves it with the current velocity
          * if moved object gets stuck it is downgraded
         */
-        void Handle_Move_Object_Collision(const cObjectCollision* collision);
+        void Handle_Move_Object_Collision(const ObjectCollision* collision);
 
         /* Validate the given collision object
          * returns 0 if not valid
          * returns 1 if an internal collision with this object is valid
          * returns 2 if the given object collides with this object (blocking)
         */
-        virtual Col_Valid_Type Validate_Collision(cSprite* obj);
+        virtual Col_Valid_Type Validate_Collision(Sprite* obj);
         /* Check if colliding with ghost objects
          * returns normal validation type if it can be handled else 3
          */
-        virtual Col_Valid_Type Validate_Collision_Ghost(cSprite* obj);
+        virtual Col_Valid_Type Validate_Collision_Ghost(Sprite* obj);
         /* Validate the collision if this could be moving and the object could be on top
          * returns -1 if nothing found
         */
-        Col_Valid_Type Validate_Collision_Object_On_Top(cMovingSprite* moving_sprite);
+        Col_Valid_Type Validate_Collision_Object_On_Top(MovingSprite* moving_sprite);
         /* send a collision to an object based from the given collision
          * handle_now : if set to true it is handled now instead of adding it to the list
         */
-        virtual void Send_Collision(const cObjectCollision* collision, bool handle_now = false);
+        virtual void Send_Collision(const ObjectCollision* collision, bool handle_now = false);
         // default collision handler
-        virtual void Handle_Collision(cObjectCollision* collision);
+        virtual void Handle_Collision(ObjectCollision* collision);
         // handle moved out of Level event
         virtual void Handle_out_of_Level(ObjectDirection dir) {};
 
@@ -290,12 +290,12 @@ namespace TSC {
         // can be on a ground object
         bool m_can_be_on_ground;
         // colliding ground object
-        cSprite* m_ground_object;
+        Sprite* m_ground_object;
 
         /* the different states
          * look at the definitions
          */
-        Moving_state m_state;
+        MovingSpriteState m_state;
 
         // ice resistance
         float m_ice_resistance;
@@ -308,7 +308,7 @@ namespace TSC {
          * sprite_list : objects to check
          * stop_on_internal : if set stops moving if internal collision was found
         */
-        cObjectCollisionType* Col_Move_in_Steps(float move_x, float move_y, float step_size_x, float step_size_y, float final_pos_x, float final_pos_y, cSprite_List sprite_list, bool stop_on_internal = false);
+        ObjectCollisionType* Col_Move_in_Steps(float move_x, float move_y, float step_size_x, float step_size_y, float final_pos_x, float final_pos_y, cSprite_List sprite_list, bool stop_on_internal = false);
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

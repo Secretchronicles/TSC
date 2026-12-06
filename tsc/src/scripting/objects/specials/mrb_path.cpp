@@ -53,7 +53,7 @@ struct mrb_data_type TSC::Scripting::rtTSC_Path_Segment = {"TscPathSegment", PS_
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    cPath* p_path = new cPath(pActive_Level->m_sprite_manager);
+    Path* p_path = new Path(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_path;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -86,7 +86,7 @@ static mrb_value Set_Identifier(mrb_state* p_state, mrb_value self)
     char* ident = NULL;
     mrb_get_args(p_state, "z", &ident);
 
-    cPath* p_path = Get_Data_Ptr<cPath>(p_state, self);
+    Path* p_path = Get_Data_Ptr<Path>(p_state, self);
     p_path->Set_Identifier(ident);
 
     return mrb_str_new_cstr(p_state, ident);
@@ -102,7 +102,7 @@ static mrb_value Set_Identifier(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Identifier(mrb_state* p_state, mrb_value self)
 {
-    cPath* p_path = Get_Data_Ptr<cPath>(p_state, self);
+    Path* p_path = Get_Data_Ptr<Path>(p_state, self);
 
     if (p_path->m_identifier.empty())
         return mrb_nil_value();
@@ -132,7 +132,7 @@ static mrb_value Set_Show_Line(mrb_state* p_state, mrb_value self)
     mrb_bool show;
     mrb_get_args(p_state, "b", &show);
 
-    cPath* p_path = Get_Data_Ptr<cPath>(p_state, self);
+    Path* p_path = Get_Data_Ptr<Path>(p_state, self);
     p_path->Set_Show_Line(show);
 
     return mrb_bool_value(show);
@@ -148,7 +148,7 @@ static mrb_value Set_Show_Line(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Does_Show_Line(mrb_state* p_state, mrb_value self)
 {
-    cPath* p_path = Get_Data_Ptr<cPath>(p_state, self);
+    Path* p_path = Get_Data_Ptr<Path>(p_state, self);
     return mrb_bool_value(p_path->m_show_line);
 }
 
@@ -174,7 +174,7 @@ static mrb_value Set_Rewind(mrb_state* p_state, mrb_value self)
     mrb_bool rewind;
     mrb_get_args(p_state, "b", &rewind);
 
-    cPath* p_path = Get_Data_Ptr<cPath>(p_state, self);
+    Path* p_path = Get_Data_Ptr<Path>(p_state, self);
     p_path->Set_Rewind(rewind);
 
     return mrb_bool_value(rewind);
@@ -190,7 +190,7 @@ static mrb_value Set_Rewind(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Does_Rewind(mrb_state* p_state, mrb_value self)
 {
-    cPath* p_path = Get_Data_Ptr<cPath>(p_state, self);
+    Path* p_path = Get_Data_Ptr<Path>(p_state, self);
     return mrb_bool_value(p_path->m_rewind);
 }
 
@@ -221,8 +221,8 @@ static mrb_value Add_Segment(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cPath*         p_path    = Get_Data_Ptr<cPath>(p_state, self);
-    cPath_Segment* p_segment = Get_Data_Ptr<cPath_Segment>(p_state, segment);
+    Path*         p_path    = Get_Data_Ptr<Path>(p_state, self);
+    PathSegment* p_segment = Get_Data_Ptr<PathSegment>(p_state, segment);
 
     p_path->Add_Segment(*p_segment);
 
@@ -253,15 +253,15 @@ static mrb_value Each_Segment(mrb_state* p_state, mrb_value self)
     mrb_value block;
     mrb_get_args(p_state, "&", &block);
 
-    cPath* p_path = Get_Data_Ptr<cPath>(p_state, self);
+    Path* p_path = Get_Data_Ptr<Path>(p_state, self);
 
-    cPath::PathList::const_iterator iter;
+    Path::PathList::const_iterator iter;
     struct RClass* p_rcPath_Segment = mrb_class_get_under(p_state, mrb_class_get(p_state, "Path"), "Segment");
     for (iter = p_path->m_segments.begin(); iter != p_path->m_segments.end(); iter++) {
-        cPath_Segment segment = *iter;
-        cPath_Segment* p_segment = new cPath_Segment;
+        PathSegment segment = *iter;
+        PathSegment* p_segment = new PathSegment;
 
-        // We need to copy the cPath_Segment instance to a persistant pointer,
+        // We need to copy the PathSegment instance to a persistant pointer,
         // because `segment' goes out of scope at the end of the for loop!
         // The mruby Path::Segment class properly `delete's that pointer.
         p_segment->Set_Pos(segment.m_x1, segment.m_y1, segment.m_x2, segment.m_y2);
@@ -288,15 +288,15 @@ static mrb_value Segments(mrb_state* p_state, mrb_value self)
 {
     mrb_value ary;
 
-    cPath* p_path = Get_Data_Ptr<cPath>(p_state, self);
+    Path* p_path = Get_Data_Ptr<Path>(p_state, self);
 
-    cPath::PathList::const_iterator iter;
+    Path::PathList::const_iterator iter;
     struct RClass* p_rcPath_Segment = mrb_class_get_under(p_state, mrb_class_get(p_state, "Path"), "Segment");
     for (iter = p_path->m_segments.begin(); iter != p_path->m_segments.end(); iter++) {
-        cPath_Segment segment = *iter;
-        cPath_Segment* p_segment = new cPath_Segment;
+        PathSegment segment = *iter;
+        PathSegment* p_segment = new PathSegment;
 
-        // We need to copy the cPath_Segment instance to a persistant pointer,
+        // We need to copy the PathSegment instance to a persistant pointer,
         // because `segment' goes out of scope at the end of the for loop!
         // The mruby Path::Segment class properly `delete's that pointer.
         p_segment->Set_Pos(segment.m_x1, segment.m_y1, segment.m_x2, segment.m_y2);
@@ -349,7 +349,7 @@ static mrb_value PS_Initialize(mrb_state* p_state, mrb_value self)
     float startx, starty, targetx, targety;
     mrb_get_args(p_state, "ffff", &startx, &starty, &targetx, &targety);
 
-    cPath_Segment* p_segment = new cPath_Segment();
+    PathSegment* p_segment = new PathSegment();
     DATA_PTR(self) = p_segment;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -361,7 +361,7 @@ static mrb_value PS_Initialize(mrb_state* p_state, mrb_value self)
 // GC callback
 static void PS_Free(mrb_state* p_state, void* ptr)
 {
-    cPath_Segment* p_segment = (cPath_Segment*) ptr;
+    PathSegment* p_segment = (PathSegment*) ptr;
 
     delete p_segment;
 }
@@ -375,7 +375,7 @@ static void PS_Free(mrb_state* p_state, void* ptr)
  */
 static mrb_value PS_Get_Start_X(mrb_state* p_state, mrb_value self)
 {
-    cPath_Segment* p_segment = static_cast<cPath_Segment*>(mrb_data_get_ptr(p_state, self, &rtTSC_Path_Segment));
+    PathSegment* p_segment = static_cast<PathSegment*>(mrb_data_get_ptr(p_state, self, &rtTSC_Path_Segment));
 
     return mrb_float_value(p_state, p_segment->m_x1);
 }
@@ -389,7 +389,7 @@ static mrb_value PS_Get_Start_X(mrb_state* p_state, mrb_value self)
  */
 static mrb_value PS_Get_Start_Y(mrb_state* p_state, mrb_value self)
 {
-    cPath_Segment* p_segment = static_cast<cPath_Segment*>(mrb_data_get_ptr(p_state, self, &rtTSC_Path_Segment));
+    PathSegment* p_segment = static_cast<PathSegment*>(mrb_data_get_ptr(p_state, self, &rtTSC_Path_Segment));
 
     return mrb_float_value(p_state, p_segment->m_y1);
 }
@@ -403,7 +403,7 @@ static mrb_value PS_Get_Start_Y(mrb_state* p_state, mrb_value self)
  */
 static mrb_value PS_Get_Target_X(mrb_state* p_state, mrb_value self)
 {
-    cPath_Segment* p_segment = static_cast<cPath_Segment*>(mrb_data_get_ptr(p_state, self, &rtTSC_Path_Segment));
+    PathSegment* p_segment = static_cast<PathSegment*>(mrb_data_get_ptr(p_state, self, &rtTSC_Path_Segment));
 
     return mrb_float_value(p_state, p_segment->m_x2);
 }
@@ -417,7 +417,7 @@ static mrb_value PS_Get_Target_X(mrb_state* p_state, mrb_value self)
  */
 static mrb_value PS_Get_Target_Y(mrb_state* p_state, mrb_value self)
 {
-    cPath_Segment* p_segment = static_cast<cPath_Segment*>(mrb_data_get_ptr(p_state, self, &rtTSC_Path_Segment));
+    PathSegment* p_segment = static_cast<PathSegment*>(mrb_data_get_ptr(p_state, self, &rtTSC_Path_Segment));
 
     return mrb_float_value(p_state, p_segment->m_y2);
 }

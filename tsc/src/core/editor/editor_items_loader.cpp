@@ -20,17 +20,17 @@
 using namespace std;
 
 using namespace TSC;
-cEditorItemsLoader::cEditorItemsLoader()
+EditorItemsLoader::EditorItemsLoader()
 {
     //
 }
 
-cEditorItemsLoader::~cEditorItemsLoader()
+EditorItemsLoader::~EditorItemsLoader()
 {
     //
 }
 
-void cEditorItemsLoader::parse_file(fs::path filename, cSprite_Manager* p_sm, void* p_data, std::vector<cSprite*> (*cb)(const std::string&, XmlAttributes&, int, cSprite_Manager*, void*))
+void EditorItemsLoader::parse_file(fs::path filename, SpriteManager* p_sm, void* p_data, std::vector<Sprite*> (*cb)(const std::string&, XmlAttributes&, int, SpriteManager*, void*))
 {
     m_items_file = filename;
     mp_sprite_manager = p_sm;
@@ -39,17 +39,17 @@ void cEditorItemsLoader::parse_file(fs::path filename, cSprite_Manager* p_sm, vo
     xmlpp::SaxParser::parse_file(path_to_utf8(filename));
 }
 
-void cEditorItemsLoader::on_start_document()
+void EditorItemsLoader::on_start_document()
 {
     //
 }
 
-void cEditorItemsLoader::on_end_document()
+void EditorItemsLoader::on_end_document()
 {
     //
 }
 
-void cEditorItemsLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
+void EditorItemsLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
 {
     if (name == "property" || name == "Property") {
         std::string key;
@@ -72,7 +72,7 @@ void cEditorItemsLoader::on_start_element(const Glib::ustring& name, const xmlpp
     }
 }
 
-void cEditorItemsLoader::on_end_element(const Glib::ustring& name)
+void EditorItemsLoader::on_end_element(const Glib::ustring& name)
 {
     // <property> tags are parsed cumulatively in on_start_element()
     // so all have been collected when the surrounding element
@@ -94,11 +94,11 @@ void cEditorItemsLoader::on_end_element(const Glib::ustring& name)
      * TSC distribution itself and the devs keep them up to date. In other words:
      * the editor does not even allow the user to place legacy objects in a level.
      * Thus, each tag in the *_items.xml file is guaranteed to create exactly one
-     * sprite on parsing. Hence it is okay if we reduce the std::vector<cSprite*>
+     * sprite on parsing. Hence it is okay if we reduce the std::vector<Sprite*>
      * vector returned by the level parser to its first element. There cannot,
      * ever, be more than one element in this vector if the *_items.xml files are
      * maintained properly by the TSC devs and do not contain legacy tags. */
-    std::vector<cSprite*> sprites = mfp_callback(objname, m_current_properties, level_engine_version, mp_sprite_manager, mp_data);
+    std::vector<Sprite*> sprites = mfp_callback(objname, m_current_properties, level_engine_version, mp_sprite_manager, mp_data);
 
     if (sprites.empty()) {
         cerr << "Warning: Editor item could not be created: " << objname << endl;
@@ -123,7 +123,7 @@ void cEditorItemsLoader::on_end_element(const Glib::ustring& name)
     m_current_properties.clear();
 }
 
-vector<cSprite*> cEditorItemsLoader::get_tagged_sprites()
+vector<Sprite*> EditorItemsLoader::get_tagged_sprites()
 {
     return m_tagged_sprites;
 }

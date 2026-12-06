@@ -5,15 +5,15 @@
 
 namespace TSC {
 
-class cCompactor : public cSprite {
+class Compactor : public Sprite {
 public:
-    cCompactor(XmlAttributes& attributes, cSprite_Manager* manager);
+    Compactor(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
-    void Draw(cSurface_Request* request = nullptr) override;
+    void Draw(SurfaceRequest* request = nullptr) override;
     xmlpp::Element* Save_To_XML_Node(xmlpp::Element* parent) override;
 
 protected:
-    cCompactor* Create_Copy() const override;
+    Compactor* Create_Copy() const override;
 
 private:
     float m_stroke;

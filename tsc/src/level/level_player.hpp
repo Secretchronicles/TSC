@@ -55,7 +55,7 @@ namespace TSC {
     };
 
     /* *** *** *** *** *** *** *** Level player return stack entry *** *** *** *** *** *** *** *** *** *** */
-    class cLevel_Player_Return_Entry {
+    class LevelPlayerReturnEntry {
     public:
         std::string level;
         std::string entry;
@@ -63,15 +63,15 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** Level player *** *** *** *** *** *** *** *** *** *** */
 
-    class cLevel_Player : public cMovingSprite {
+    class LevelPlayer : public MovingSprite {
     public:
         // constructor
-        cLevel_Player(cSprite_Manager* sprite_manager);
+        LevelPlayer(SpriteManager* sprite_manager);
         // destructor
-        virtual ~cLevel_Player(void);
+        virtual ~LevelPlayer(void);
 
         // copy
-        cLevel_Player* Create_Copy() const override;
+        LevelPlayer* Create_Copy() const override;
 
         // Init
         virtual void Init(void);
@@ -90,7 +90,7 @@ namespace TSC {
         virtual void Set_Direction(const ObjectDirection dir, bool new_start_direction = false);
 
         // Set the ground object
-        virtual bool Set_On_Ground(cSprite* obj, bool set_on_top = true);
+        virtual bool Set_On_Ground(Sprite* obj, bool set_on_top = true);
 
         /* downgrade state ( if small alex : dies )
          * force : dies or a complete downgrade
@@ -110,7 +110,7 @@ namespace TSC {
         // moves in the current direction
         void Move_Player(float velocity, float vel_wrongway);
         // generate foot clouds
-        void Generate_Feet_Clouds(cParticle_Emitter* anim = NULL);
+        void Generate_Feet_Clouds(ParticleEmitter* anim = NULL);
         // Update the walking
         void Update_Walking(void);
         // Update the running
@@ -175,13 +175,13 @@ namespace TSC {
         void Set_Type(Alex_type new_type, bool animation = true, bool sound = true, bool temp_power = false);
         void Set_Type(SpriteType item_type, bool animation = true, bool sound = true, bool temp_power = false);
         // set the moving state
-        void Set_Moving_State(Moving_state new_state);
+        void Set_Moving_State(MovingSpriteState new_state);
 
         // default update
         virtual void Update(void);
 
         // Draw
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
         /* Draw an animation using the given new type
          * ends with the new type set
         */
@@ -202,7 +202,7 @@ namespace TSC {
          * and it will not be placed in the itembox
          * base : must be given on non-item objects ( like shell )
          */
-        void Get_Item(SpriteType item_type, bool force = false, cMovingSprite* base = NULL);
+        void Get_Item(SpriteType item_type, bool force = false, MovingSprite* base = NULL);
 
         // returns the current velocity modifier
         float Get_Vel_Modifier(void) const;
@@ -249,18 +249,18 @@ namespace TSC {
          * returns 1 if an internal collision with this object is valid
          * returns 2 if the given object collides with this object (blocking)
         */
-        virtual Col_Valid_Type Validate_Collision(cSprite* obj);
+        virtual Col_Valid_Type Validate_Collision(Sprite* obj);
 
     protected:
         bool Try_Activate_Level_Exit(ObjectDirection direction);
         // collision from an enemy
-        virtual void Handle_Collision_Enemy(cObjectCollision* collision);
+        virtual void Handle_Collision_Enemy(ObjectCollision* collision);
         // collision with massive
-        virtual void Handle_Collision_Massive(cObjectCollision* collision);
+        virtual void Handle_Collision_Massive(ObjectCollision* collision);
         // collision with passive
-        virtual void Handle_Collision_Passive(cObjectCollision* collision);
+        virtual void Handle_Collision_Passive(ObjectCollision* collision);
         // collision with lava
-        virtual void Handle_Collision_Lava(cObjectCollision* collision);
+        virtual void Handle_Collision_Lava(ObjectCollision* collision);
     public:
         // handle moved out of Level event
         virtual void Handle_out_of_Level(ObjectDirection dir);
@@ -352,7 +352,7 @@ namespace TSC {
         // fire/ice-ball shoot counter
         float m_shoot_counter;
         // active/holding object ( f.e. shell )
-        cMovingSprite* m_active_object;
+        MovingSprite* m_active_object;
         // direction when ducking started ( for the anti stuck under a block test )
         ObjectDirection m_duck_direction;
         // Are we going through a level exit/level entry right now?
@@ -363,13 +363,13 @@ namespace TSC {
         static const float m_default_pos_y;
 
         // Level return stack
-        std::vector<cLevel_Player_Return_Entry> m_return_stack;
+        std::vector<LevelPlayerReturnEntry> m_return_stack;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 // The Player
-    extern cLevel_Player* pLevel_Player;
+    extern LevelPlayer* pLevel_Player;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

@@ -25,7 +25,7 @@ using namespace TSC::Scripting;
  * handling. Each level has its own mruby interpreter attached, but
  * while the sublevel is active, mruby handlers from the outer
  * main level are “suspended” and should not be run. Problem is,
- * some objects, most notably the level player (cLevel_Player singleton
+ * some objects, most notably the level player (LevelPlayer singleton
  * instance), is shared amongst all currently active levels. This is
  * a design flaw that should probably be fixed, but to work around
  * the problem m_callbacks just maps an event handler by both level
@@ -33,17 +33,17 @@ using namespace TSC::Scripting;
  * different from the active one (pActive_Level), this would actually
  * work and have effect on the currently invisible level. However, this
  * is unintended and not allowed by the outbound interface of the
- * cScriptable_Object class hence. When a sublevel is destroyed, it
+ * ScriptableObject class hence. When a sublevel is destroyed, it
  * is required to remove all objects it has from the `m_callbacks'
  * member by employing clear_event_handlers() with its level name
  * passed. */
 
-cScriptable_Object::cScriptable_Object()
+ScriptableObject::ScriptableObject()
 {
     //
 }
 
-cScriptable_Object::~cScriptable_Object()
+ScriptableObject::~ScriptableObject()
 {
     clear_event_handlers();
 }
@@ -51,7 +51,7 @@ cScriptable_Object::~cScriptable_Object()
 /**
  * Clear all event handlers for all events. This is necessary when
  * you wipe out the mruby interpreter and set up a new one, as does
- * cLevel::Reinitialize_MRuby_Interpreter(), because deleting the
+ * Level::Reinitialize_MRuby_Interpreter(), because deleting the
  * mruby interpreter automatically invalidates any mruby object
  * reference (`mrb_value`) still flying around. If you don’t clear
  * the event handler list (which precisely holds `mrb_values`) you
@@ -72,7 +72,7 @@ cScriptable_Object::~cScriptable_Object()
  * same name cannot be loaded at the same time, so this is not a
  * problem here.
  */
-void cScriptable_Object::clear_event_handlers(const std::string& levelname /* = "" */)
+void ScriptableObject::clear_event_handlers(const std::string& levelname /* = "" */)
 {
     if (levelname.empty())
         m_callbacks.clear();
@@ -87,12 +87,12 @@ void cScriptable_Object::clear_event_handlers(const std::string& levelname /* = 
  *
  * \param evtname
  *   Name of the event to register for. This has to match a return value
- *   of a cEvent::Event_Name() override (otherwise the handler will
+ *   of a Event::Event_Name() override (otherwise the handler will
  *   never get executed).
  * \param callback
  *   An mruby proc object to be executed when the event gets fired.
  */
-void cScriptable_Object::register_event_handler(const std::string& evtname, mrb_value callback)
+void ScriptableObject::register_event_handler(const std::string& evtname, mrb_value callback)
 {
     m_callbacks[get_active_level_name()][evtname].push_back(callback);
 }
@@ -105,7 +105,7 @@ void cScriptable_Object::register_event_handler(const std::string& evtname, mrb_
  *
  * \returns Iterator pointing to the first callback.
  */
-std::vector<mrb_value>::iterator cScriptable_Object::event_handlers_begin(const std::string& evtname)
+std::vector<mrb_value>::iterator ScriptableObject::event_handlers_begin(const std::string& evtname)
 {
     return m_callbacks[get_active_level_name()][evtname].begin();
 }
@@ -118,12 +118,12 @@ std::vector<mrb_value>::iterator cScriptable_Object::event_handlers_begin(const 
  *
  * \returns Iterator pointing post the last callback (termination iterator).
  */
-std::vector<mrb_value>::iterator cScriptable_Object::event_handlers_end(const std::string& evtname)
+std::vector<mrb_value>::iterator ScriptableObject::event_handlers_end(const std::string& evtname)
 {
     return m_callbacks[get_active_level_name()][evtname].end();
 }
 
-std::string cScriptable_Object::get_active_level_name()
+std::string ScriptableObject::get_active_level_name()
 {
     return path_to_utf8(pActive_Level->m_level_filename.stem());
 }

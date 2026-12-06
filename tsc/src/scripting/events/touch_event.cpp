@@ -19,22 +19,22 @@
 using namespace TSC;
 using namespace TSC::Scripting;
 
-cTouch_Event::cTouch_Event(cSprite* p_collided)
+TouchEvent::TouchEvent(Sprite* p_collided)
 {
     mp_collided = p_collided;
 }
 
-std::string cTouch_Event::Event_Name()
+std::string TouchEvent::Event_Name()
 {
     return "touch";
 }
 
-cSprite* cTouch_Event::Get_Collided()
+Sprite* TouchEvent::Get_Collided()
 {
     return mp_collided;
 }
 
-void cTouch_Event::Run_MRuby_Callback(cMRuby_Interpreter* p_mruby, mrb_value callback)
+void TouchEvent::Run_MRuby_Callback(MRubyInterpreter* p_mruby, mrb_value callback)
 {
     mrb_state* p_state = p_mruby->Get_MRuby_State();
 

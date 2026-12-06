@@ -19,24 +19,24 @@
 
 namespace TSC {
 
-    class cLava: public cMovingSprite {
+    class Lava: public MovingSprite {
     public:
-        cLava(cSprite_Manager* p_sprite_manager, bool full_tile = false);
-        cLava(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager);
-        virtual ~cLava();
+        Lava(SpriteManager* p_sprite_manager, bool full_tile = false);
+        Lava(XmlAttributes& attributes, SpriteManager* p_sprite_manager);
+        virtual ~Lava();
 
-        cLava* Create_Copy() const override;
+        Lava* Create_Copy() const override;
         virtual void Update();
-        void Set_Image(cGL_Surface* image, bool new_start_image = false, bool delete_image = false) override;
-        virtual void Draw(cSurface_Request* p_request = NULL);
+        void Set_Image(GLSurface* image, bool new_start_image = false, bool delete_image = false) override;
+        virtual void Draw(SurfaceRequest* p_request = NULL);
 
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);
 
         void Set_Massive_Type(MassiveType type);
 
     protected:
-        virtual void Handle_Collision_Player(cObjectCollision* p_collision);
-        virtual void Handle_Collision_Enemy(cObjectCollision* p_collision);
+        virtual void Handle_Collision_Player(ObjectCollision* p_collision);
+        virtual void Handle_Collision_Enemy(ObjectCollision* p_collision);
 
     protected:
         virtual std::string Get_XML_Type_Name();

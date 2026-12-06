@@ -8,7 +8,7 @@
 
 namespace TSC {
 
-mrb_value cSnappy::Create_MRuby_Object(mrb_state* state)
+mrb_value Snappy::Create_MRuby_Object(mrb_state* state)
 {
     return mrb_obj_value(Data_Wrap_Struct(state, mrb_class_get(state, "Snappy"), &Scripting::rtTSC_Scriptable, this));
 }
@@ -33,7 +33,7 @@ void Init_Snappy(mrb_state* state)
         attrs["posx"] = float_to_string(static_cast<float>(x));
         attrs["posy"] = float_to_string(static_cast<float>(y));
         auto* sprites = pActive_Level->m_sprite_manager;
-        auto* fish = new cSnappy(attrs, sprites);
+        auto* fish = new Snappy(attrs, sprites);
         DATA_PTR(self) = fish;
         DATA_TYPE(self) = &rtTSC_Scriptable;
         fish->Set_Spawned(true);
@@ -41,7 +41,7 @@ void Init_Snappy(mrb_state* state)
         return self;
     }, MRB_ARGS_REQ(2));
     mrb_define_method(state, klass, "in_water?", [](mrb_state* state, mrb_value self) {
-        return mrb_bool_value(Get_Data_Ptr<cSnappy>(state, self)->In_Water());
+        return mrb_bool_value(Get_Data_Ptr<Snappy>(state, self)->In_Water());
     }, MRB_ARGS_NONE());
 }
 

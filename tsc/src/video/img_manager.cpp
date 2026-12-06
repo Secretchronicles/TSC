@@ -25,9 +25,9 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** cSaved_Texture *** *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** SavedTexture *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cSaved_Texture::cSaved_Texture(void)
+SavedTexture::SavedTexture(void)
 {
     m_base = NULL;
     m_pixels = NULL;
@@ -42,27 +42,27 @@ cSaved_Texture::cSaved_Texture(void)
     m_wrap_t = 0;
 }
 
-cSaved_Texture::~cSaved_Texture(void)
+SavedTexture::~SavedTexture(void)
 {
     if (m_pixels) {
         delete[] m_pixels;
     }
 }
 
-/* *** *** *** *** *** *** cImage_Manager *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** ImageManager *** *** *** *** *** *** *** *** *** *** *** */
 
-cImage_Manager::cImage_Manager(void)
-    : cObject_Manager<cGL_Surface>()
+ImageManager::ImageManager(void)
+    : ObjectManager<GLSurface>()
 {
     m_high_texture_id = 0;
 }
 
-cImage_Manager::~cImage_Manager(void)
+ImageManager::~ImageManager(void)
 {
-    cImage_Manager::Delete_All();
+    ImageManager::Delete_All();
 }
 
-void cImage_Manager::Add(cGL_Surface* obj)
+void ImageManager::Add(GLSurface* obj)
 {
     if (!obj) {
         return;
@@ -72,11 +72,11 @@ void cImage_Manager::Add(cGL_Surface* obj)
     obj->m_managed = true;
 
     // Add and remember index where it was stored
-    cObject_Manager<cGL_Surface>::Add(obj);
+    ObjectManager<GLSurface>::Add(obj);
     m_index_table[path_to_utf8(obj->m_path)] = objects.size() - 1;
 }
 
-cGL_Surface* cImage_Manager::Get_Pointer(const fs::path& path)
+GLSurface* ImageManager::Get_Pointer(const fs::path& path)
 {
     std::unordered_map<std::string, size_t>::iterator iter =
         m_index_table.find(path_to_utf8(path));
@@ -90,7 +90,7 @@ cGL_Surface* cImage_Manager::Get_Pointer(const fs::path& path)
     }
 }
 
-cGL_Surface* cImage_Manager::Copy(const fs::path& path)
+GLSurface* ImageManager::Copy(const fs::path& path)
 {
     std::unordered_map<std::string, size_t>::iterator iter =
         m_index_table.find(path_to_utf8(path));
@@ -106,7 +106,7 @@ cGL_Surface* cImage_Manager::Copy(const fs::path& path)
 
 // Must be called on the loading screen, i.e. after Loading_Screen_Init() and
 // before Loading_Screen_Exit().
-void cImage_Manager::Grab_Textures(bool from_file /* = false */, bool draw_gui /* = false */)
+void ImageManager::Grab_Textures(bool from_file /* = false */, bool draw_gui /* = false */)
 {
     // progress bar
     CEGUI::ProgressBar* progress_bar = NULL;
@@ -125,7 +125,7 @@ void cImage_Manager::Grab_Textures(bool from_file /* = false */, bool draw_gui /
     // save all textures
     for (GL_Surface_List::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         // get surface
-        cGL_Surface* obj = (*itr);
+        GLSurface* obj = (*itr);
 
         // skip surfaces with an already deleted texture
         if (!glIsTexture(obj->m_image)) {
@@ -152,7 +152,7 @@ void cImage_Manager::Grab_Textures(bool from_file /* = false */, bool draw_gui /
     }
 }
 
-void cImage_Manager::Restore_Textures(bool draw_gui /* = false */)
+void ImageManager::Restore_Textures(bool draw_gui /* = false */)
 {
     // progress bar
     CEGUI::ProgressBar* progress_bar = NULL;
@@ -171,7 +171,7 @@ void cImage_Manager::Restore_Textures(bool draw_gui /* = false */)
     // load back into hardware textures
     for (Saved_Texture_List::iterator itr = m_saved_textures.begin(); itr != m_saved_textures.end(); ++itr) {
         // get saved texture
-        cSaved_Texture* soft_tex = (*itr);
+        SavedTexture* soft_tex = (*itr);
 
         // load it
         soft_tex->m_base->Load_Software_Texture(soft_tex);
@@ -193,11 +193,11 @@ void cImage_Manager::Restore_Textures(bool draw_gui /* = false */)
     m_saved_textures.clear();
 }
 
-void cImage_Manager::Delete_Image_Textures(void)
+void ImageManager::Delete_Image_Textures(void)
 {
     for (GL_Surface_List::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         // get object
-        cGL_Surface* obj = (*itr);
+        GLSurface* obj = (*itr);
 
         if (obj->m_auto_del_img && glIsTexture(obj->m_image)) {
             glDeleteTextures(1, &obj->m_image);
@@ -205,7 +205,7 @@ void cImage_Manager::Delete_Image_Textures(void)
     }
 }
 
-bool cImage_Manager::Delete(size_t array_num, bool delete_data)
+bool ImageManager::Delete(size_t array_num, bool delete_data)
 {
     if (array_num < objects.size()) {
         std::string filepath = path_to_utf8(objects[array_num]->m_path);
@@ -220,10 +220,10 @@ bool cImage_Manager::Delete(size_t array_num, bool delete_data)
     return true;
 }
 
-bool cImage_Manager::Delete(cGL_Surface* obj, bool delete_data)
+bool ImageManager::Delete(GLSurface* obj, bool delete_data)
 {
     std::string filepath = path_to_utf8(obj->m_path);
-    if (cObject_Manager::Delete(obj, delete_data)) {
+    if (ObjectManager::Delete(obj, delete_data)) {
         m_index_table.erase(filepath);
         return true;
     }
@@ -232,7 +232,7 @@ bool cImage_Manager::Delete(cGL_Surface* obj, bool delete_data)
     }
 }
 
-void cImage_Manager::Delete_Hardware_Textures(void)
+void ImageManager::Delete_Hardware_Textures(void)
 {
     // delete all hardware surfaces
     for (GLuint i = 0; i < m_high_texture_id; i++) {
@@ -245,17 +245,17 @@ void cImage_Manager::Delete_Hardware_Textures(void)
     m_high_texture_id = 0;
 }
 
-void cImage_Manager::Delete_All(void)
+void ImageManager::Delete_All(void)
 {
-    // stops cGL_Surface destructor from checking if GL texture id still in use
+    // stops GLSurface destructor from checking if GL texture id still in use
     Delete_Image_Textures();
-    cObject_Manager<cGL_Surface>::Delete_All();
+    ObjectManager<GLSurface>::Delete_All();
     m_index_table.clear();
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cImage_Manager* pImage_Manager = NULL;
+ImageManager* pImage_Manager = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

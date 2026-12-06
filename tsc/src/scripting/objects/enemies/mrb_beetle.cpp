@@ -46,7 +46,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
 {
-    cBeetle* p_beetle = new cBeetle(pActive_Level->m_sprite_manager);
+    Beetle* p_beetle = new Beetle(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_beetle;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -71,7 +71,7 @@ static mrb_value Set_Rest_Living_Time(mrb_state* p_state, mrb_value self)
     float time = 0.0f;
     mrb_get_args(p_state, "f", &time);
 
-    cBeetle* p_beetle = Get_Data_Ptr<cBeetle>(p_state, self);
+    Beetle* p_beetle = Get_Data_Ptr<Beetle>(p_state, self);
     p_beetle->Set_Rest_Living_Time(time);
 
     return mrb_float_value(p_state, time);
@@ -86,7 +86,7 @@ static mrb_value Set_Rest_Living_Time(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Rest_Living_Time(mrb_state* p_state, mrb_value self)
 {
-    cBeetle* p_beetle = Get_Data_Ptr<cBeetle>(p_state, self);
+    Beetle* p_beetle = Get_Data_Ptr<Beetle>(p_state, self);
     return mrb_float_value(p_state, p_beetle->Get_Rest_Living_Time());
 }
 
@@ -130,7 +130,7 @@ static mrb_value Set_Color(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cBeetle* p_beetle = Get_Data_Ptr<cBeetle>(p_state, self);
+    Beetle* p_beetle = Get_Data_Ptr<Beetle>(p_state, self);
     p_beetle->Set_Color(col);
 
     return mrb_symbol_value(color);
@@ -146,7 +146,7 @@ static mrb_value Set_Color(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Color(mrb_state* p_state, mrb_value self)
 {
-    cBeetle* p_beetle = Get_Data_Ptr<cBeetle>(p_state, self);
+    Beetle* p_beetle = Get_Data_Ptr<Beetle>(p_state, self);
 
     switch (p_beetle->Get_Color()) {
     case COL_BLUE:

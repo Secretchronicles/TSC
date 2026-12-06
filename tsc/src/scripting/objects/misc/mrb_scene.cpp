@@ -44,7 +44,7 @@ static void Play_Scene(std::string scene)
  * Calling this method plays the scene with the name C<scene>, which
  * has to be a string, e.g. C<"01_prologue"> (to play the prologue scene).
  * The canonical scene name mapping can be found in the source code
- * of the C<cScene::Load_Scene()> function.
+ * of the C<Scene::Load_Scene()> function.
  *
  * This method returns, but on the next frame update after return
  * the game mode switches to scene mode. Once the scene has completed,
@@ -64,7 +64,7 @@ static mrb_value Play(mrb_state* p_state, mrb_value self)
     // In order to give early feedback on nonexisting scenes,
     // try to load the scene here temporaryly. If that fails,
     // raise. Otherwise register the scene for regular play.
-    cScene* p_scene = cScene::Load_Scene(scene_name);
+    Scene* p_scene = Scene::Load_Scene(scene_name);
     if (p_scene) {
         delete p_scene;
         Play_Scene(scene_name);

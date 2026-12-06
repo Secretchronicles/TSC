@@ -22,7 +22,7 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cResource_Manager *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** ResourceManager *** *** *** *** *** *** *** *** *** *** *** */
 
 fs::path Trim_Filename(fs::path filename, bool keep_dir /* = true */, bool keep_end /* = true */)
 {

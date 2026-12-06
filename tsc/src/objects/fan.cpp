@@ -10,8 +10,8 @@
 
 namespace TSC {
 
-cFan::cFan(XmlAttributes& attributes, cSprite_Manager* manager)
-    : cSprite(manager, "fan")
+Fan::Fan(XmlAttributes& attributes, SpriteManager* manager)
+    : Sprite(manager, "fan")
 {
     m_type = TYPE_ACTIVE_SPRITE;
     m_sprite_array = ARRAY_ACTIVE;
@@ -30,30 +30,30 @@ cFan::cFan(XmlAttributes& attributes, cSprite_Manager* manager)
     m_name = _("Fan") + std::string(" (") + Get_Direction_Name(m_direction) + ")";
 }
 
-cFan* cFan::Create_Copy() const
+Fan* Fan::Create_Copy() const
 {
     XmlAttributes attributes;
     attributes["posx"] = float_to_string(m_start_pos_x);
     attributes["posy"] = float_to_string(m_start_pos_y);
     attributes["direction"] = Get_Direction_Name(m_direction);
-    return new cFan(attributes, m_sprite_manager);
+    return new Fan(attributes, m_sprite_manager);
 }
 
-xmlpp::Element* cFan::Save_To_XML_Node(xmlpp::Element* parent)
+xmlpp::Element* Fan::Save_To_XML_Node(xmlpp::Element* parent)
 {
-    auto* node = cSprite::Save_To_XML_Node(parent);
+    auto* node = Sprite::Save_To_XML_Node(parent);
     Add_Property(node, "direction", Get_Direction_Name(m_direction));
     return node;
 }
 
-void cFan::Update()
+void Fan::Update()
 {
     if (!m_active || !Can_Update_In_Range())
         return;
 
     constexpr float reach = 160.0f;
     constexpr float push = 7.5f;
-    GL_rect air = m_col_rect;
+    GLRect air = m_col_rect;
     float dx = 0.0f;
     float dy = 0.0f;
     switch (m_direction) {
@@ -79,11 +79,11 @@ void cFan::Update()
         break;
     }
 
-    const auto apply = [&](cSprite* target) {
+    const auto apply = [&](Sprite* target) {
         if (!target || target == this || !target->m_active || !target->m_blowable ||
             !air.Intersects(target->m_col_rect))
             return;
-        if (auto* moving = dynamic_cast<cMovingSprite*>(target))
+        if (auto* moving = dynamic_cast<MovingSprite*>(target))
             moving->Col_Move(dx, dy);
         else
             target->Move(dx, dy);

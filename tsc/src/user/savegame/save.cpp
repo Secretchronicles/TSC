@@ -23,14 +23,14 @@
 
 using namespace TSC;
 
-/* *** *** *** *** *** *** *** cSave *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** Save *** *** *** *** *** *** *** *** *** *** */
 
-cSave::cSave(void)
+Save::Save(void)
 {
     Init();
 }
 
-cSave::~cSave(void)
+Save::~Save(void)
 {
     for (Save_LevelList::iterator itr = m_levels.begin(); itr != m_levels.end(); ++itr) {
         delete *itr;
@@ -45,7 +45,7 @@ cSave::~cSave(void)
     m_overworlds.clear();
 }
 
-void cSave::Init(void)
+void Save::Init(void)
 {
     m_game_values = {};
     m_scene_values.clear();
@@ -80,23 +80,23 @@ void cSave::Init(void)
     m_overworld_current_waypoint = 0;
 }
 
-cSave* cSave::Load_From_File(fs::path filepath)
+Save* Save::Load_From_File(fs::path filepath)
 {
     TSC_DEBUG_LOG("Loading savegame file '" << path_to_utf8(filepath) << "'\n");
 
-    cSavegameLoader loader;
+    SavegameLoader loader;
     loader.parse_file(filepath);
     return loader.Get_Save();
 }
 
-std::string cSave::Get_Active_Level(void)
+std::string Save::Get_Active_Level(void)
 {
     if (m_levels.empty()) {
         return "";
     }
 
     for (Save_LevelList::iterator itr = m_levels.begin(); itr != m_levels.end(); ++itr) {
-        cSave_Level* save_level = (*itr);
+        SaveLevel* save_level = (*itr);
 
         if (pLevel_Manager->Get_Path(save_level->m_name).empty()) {
             continue;
@@ -111,7 +111,7 @@ std::string cSave::Get_Active_Level(void)
     return "";
 }
 
-void cSave::Write_To_File(fs::path filepath)
+void Save::Write_To_File(fs::path filepath)
 {
     xmlpp::Document doc;
     xmlpp::Element* p_root = doc.create_root_node("savegame");
@@ -165,9 +165,9 @@ void cSave::Write_To_File(fs::path filepath)
     // </player>
 
     // player return stack
-    std::vector<cSave_Player_Return_Entry>::const_iterator return_iter;
+    std::vector<SavePlayerReturnEntry>::const_iterator return_iter;
     for (return_iter = m_return_entries.begin(); return_iter != m_return_entries.end(); return_iter++) {
-        cSave_Player_Return_Entry item = *return_iter;
+        SavePlayerReturnEntry item = *return_iter;
 
 #ifdef USE_LIBXMLPP3
         p_node = p_root->add_child_element("return");
@@ -184,14 +184,14 @@ void cSave::Write_To_File(fs::path filepath)
     // levels
     Save_LevelList::const_iterator iter;
     for (iter=m_levels.begin(); iter != m_levels.end(); iter++) {
-        cSave_Level* p_level = *iter;
+        SaveLevel* p_level = *iter;
         p_level->Save_To_Node(p_root);
     }
 
     // Overworlds
     Save_OverworldList::const_iterator oiter;
     for (oiter=m_overworlds.begin(); oiter != m_overworlds.end(); oiter++) {
-        cSave_Overworld* p_overworld = *oiter;
+        SaveOverworld* p_overworld = *oiter;
 
         // <overworld>
 #ifdef USE_LIBXMLPP3
@@ -204,7 +204,7 @@ void cSave::Write_To_File(fs::path filepath)
 
         Save_Overworld_WaypointList::const_iterator wpiter;
         for (wpiter=p_overworld->m_waypoints.begin(); wpiter != p_overworld->m_waypoints.end(); wpiter++) {
-            cSave_Overworld_Waypoint* p_wp = *wpiter;
+            SaveOverworldWaypoint* p_wp = *wpiter;
 
             // skip empty waypoints
             if (p_wp->m_destination.empty())
@@ -223,7 +223,7 @@ void cSave::Write_To_File(fs::path filepath)
 
             for(size_t i=0; i < p_wp->m_exits.size(); i++) {
                 std::string str_pos     = int_to_string(i);
-                const waypoint_exit& ex = p_wp->m_exits[i];
+                const WaypointExit& ex = p_wp->m_exits[i];
 
                 Add_Property(p_waypoint_node, "waypoint_exit_" + str_pos + "_locked", ex.locked);
             }

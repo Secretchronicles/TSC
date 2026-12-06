@@ -27,11 +27,11 @@
 #include "debug_window.hpp"
 
 // extern
-TSC::cDebug_Window* TSC::gp_debug_window = NULL;
+TSC::DebugWindow* TSC::gp_debug_window = NULL;
 
 using namespace TSC;
 
-cDebug_Window::cDebug_Window(cSprite_Manager* p_sprite_manager)
+DebugWindow::DebugWindow(SpriteManager* p_sprite_manager)
     : mp_sprite_manager(p_sprite_manager),
       mp_debugwin_root(NULL)
 {
@@ -43,7 +43,7 @@ cDebug_Window::cDebug_Window(cSprite_Manager* p_sprite_manager)
     mp_debugwin_root->setText(UTF8_("Debugging Information"));
 }
 
-cDebug_Window::~cDebug_Window()
+DebugWindow::~DebugWindow()
 {
     if (mp_debugwin_root) {
         CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->removeChild(mp_debugwin_root);
@@ -52,17 +52,17 @@ cDebug_Window::~cDebug_Window()
     }
 }
 
-void cDebug_Window::Show()
+void DebugWindow::Show()
 {
     mp_debugwin_root->show();
 }
 
-void cDebug_Window::Hide()
+void DebugWindow::Hide()
 {
     mp_debugwin_root->hide();
 }
 
-void cDebug_Window::Toggle()
+void DebugWindow::Toggle()
 {
     if (mp_debugwin_root->isVisible())
         Hide();
@@ -80,17 +80,17 @@ void cDebug_Window::Toggle()
  * possibly interested objects when it becomes active. Care
  * needs to be taken that Set_Sprite_Manager() really is called
  * each time such a condition happens somewhere in the code. */
-void cDebug_Window::Set_Sprite_Manager(cSprite_Manager* p_sprite_manager)
+void DebugWindow::Set_Sprite_Manager(SpriteManager* p_sprite_manager)
 {
     mp_sprite_manager = p_sprite_manager;
 }
 
-bool cDebug_Window::IsVisible()
+bool DebugWindow::IsVisible()
 {
     return mp_debugwin_root->isVisible();
 }
 
-void cDebug_Window::Update()
+void DebugWindow::Update()
 {
     if (!IsVisible())
         return;
@@ -143,7 +143,7 @@ void cDebug_Window::Update()
     int bonusboxes = 0;
     int goldboxes = 0;
     int moving_platforms = 0;
-    for (cSprite* p_obj: mp_sprite_manager->objects) {
+    for (Sprite* p_obj: mp_sprite_manager->objects) {
         if (p_obj->m_massive_type == MASS_HALFMASSIVE) {
             halfmassives++;
         }
@@ -152,7 +152,7 @@ void cDebug_Window::Update()
         }
         else if (p_obj->m_type == TYPE_BONUS_BOX) {
             bonusboxes++;
-            if (static_cast<const cBonusBox*>(p_obj)->box_type == TYPE_JEWEL) {
+            if (static_cast<const BonusBox*>(p_obj)->box_type == TYPE_JEWEL) {
                 goldboxes++;
             }
         }

@@ -23,28 +23,28 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** *** *** *** cSpinBox *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** *** SpinBox *** *** *** *** *** *** *** *** *** */
 
-    class cSpinBox : public cBaseBox {
+    class SpinBox : public BaseBox {
     public:
         // constructor
-        cSpinBox(cSprite_Manager* sprite_manager);
+        SpinBox(SpriteManager* sprite_manager);
         // create from stream
-        cSpinBox(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        SpinBox(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~cSpinBox(void);
+        virtual ~SpinBox(void);
 
         // init defaults
         void Init(void);
 
         // copy
-        cSpinBox* Create_Copy() const override;
+        SpinBox* Create_Copy() const override;
 
         // load from stream
         virtual void Load_From_XML(XmlAttributes& attributes);
 
         // load from savegame
-        virtual void Load_From_Savegame(cSave_Level_Object* save_object);
+        virtual void Load_From_Savegame(SaveLevelObject* save_object);
         // save to savegame
         virtual bool Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const;
 

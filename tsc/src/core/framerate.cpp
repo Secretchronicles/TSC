@@ -21,26 +21,26 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cPerformance_Timer *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** PerformanceTimer *** *** *** *** *** *** *** *** *** *** *** */
 
-cPerformance_Timer::cPerformance_Timer(void)
+PerformanceTimer::PerformanceTimer(void)
 {
     Reset();
 }
 
-cPerformance_Timer::~cPerformance_Timer(void)
+PerformanceTimer::~PerformanceTimer(void)
 {
 
 }
 
-void cPerformance_Timer::Reset(void)
+void PerformanceTimer::Reset(void)
 {
     frame_counter = 0;
     ms_counter = 0;
     ms = 0;
 }
 
-void cPerformance_Timer::Update(void)
+void PerformanceTimer::Update(void)
 {
     // count frame
     frame_counter++;
@@ -59,9 +59,9 @@ void cPerformance_Timer::Update(void)
 }
 
 
-/* *** *** *** *** *** *** cFramerate *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** Framerate *** *** *** *** *** *** *** *** *** *** *** */
 
-cFramerate::cFramerate(void)
+Framerate::Framerate(void)
 {
     m_fps_target = 0;
     m_fps = 0.0f;
@@ -79,11 +79,11 @@ cFramerate::cFramerate(void)
 
     // create performance timers
     for (unsigned int i = 0; i < 24; i++) {
-        m_perf_timer.push_back(new cPerformance_Timer());
+        m_perf_timer.push_back(new PerformanceTimer());
     }
 }
 
-cFramerate::~cFramerate(void)
+Framerate::~Framerate(void)
 {
     // clear performance timer
     for (Performance_Timer_List::iterator itr = m_perf_timer.begin(); itr != m_perf_timer.end(); ++itr) {
@@ -93,7 +93,7 @@ cFramerate::~cFramerate(void)
     m_perf_timer.clear();
 }
 
-void cFramerate::Init(const float target_fps /* = speedfactor_fps */)
+void Framerate::Init(const float target_fps /* = speedfactor_fps */)
 {
     m_fps_target = target_fps;
     m_max_elapsed_ticks = 100;
@@ -102,7 +102,7 @@ void cFramerate::Init(const float target_fps /* = speedfactor_fps */)
     Reset();
 }
 
-void cFramerate::Update(void)
+void Framerate::Update(void)
 {
     const uint32_t current_ticks = TSC_GetTicks();
 
@@ -161,7 +161,7 @@ void cFramerate::Update(void)
     m_last_ticks = current_ticks;
 }
 
-void cFramerate::Reset(void)
+void Framerate::Reset(void)
 {
     m_last_ticks = TSC_GetTicks();
     m_elapsed_ticks = 1;
@@ -178,12 +178,12 @@ void cFramerate::Reset(void)
     }
 }
 
-void cFramerate::Set_Max_Elapsed_Ticks(const uint32_t ticks)
+void Framerate::Set_Max_Elapsed_Ticks(const uint32_t ticks)
 {
     m_max_elapsed_ticks = ticks;
 }
 
-void cFramerate::Set_Fixed_Speedfacor(const float val)
+void Framerate::Set_Fixed_Speedfacor(const float val)
 {
     m_force_speed_factor = val;
 }
@@ -211,7 +211,7 @@ bool Is_Frame_Time(const unsigned int fps)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cFramerate* pFramerate = NULL;
+Framerate* pFramerate = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

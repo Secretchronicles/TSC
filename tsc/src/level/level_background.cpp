@@ -29,27 +29,27 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** cBackground *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** Background *** *** *** *** *** *** *** *** *** *** */
 
-cBackground::cBackground(cSprite_Manager* sprite_manager)
+Background::Background(SpriteManager* sprite_manager)
 {
-    cBackground::Init();
-    cBackground::Set_Sprite_Manager(sprite_manager);
+    Background::Init();
+    Background::Set_Sprite_Manager(sprite_manager);
 }
 
-cBackground::cBackground(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
+Background::Background(XmlAttributes& attributes, SpriteManager* sprite_manager)
 {
-    cBackground::Init();
-    cBackground::Set_Sprite_Manager(sprite_manager);
-    cBackground::Load_From_Attributes(attributes);
+    Background::Init();
+    Background::Set_Sprite_Manager(sprite_manager);
+    Background::Load_From_Attributes(attributes);
 }
 
-cBackground::~cBackground(void)
+Background::~Background(void)
 {
     //
 }
 
-void cBackground::Init(void)
+void Background::Init(void)
 {
     m_sprite_manager = NULL;
     m_type = BG_NONE;
@@ -71,7 +71,7 @@ void cBackground::Init(void)
     m_const_vel_y = 0.0f;
 }
 
-void cBackground::Load_From_Attributes(XmlAttributes& attributes)
+void Background::Load_From_Attributes(XmlAttributes& attributes)
 {
     Set_Type(static_cast<BackgroundType>(string_to_int(attributes["type"])));
 
@@ -99,7 +99,7 @@ void cBackground::Load_From_Attributes(XmlAttributes& attributes)
     }
 }
 
-void cBackground::Save_To_XML_Node(xmlpp::Element* p_parent)
+void Background::Save_To_XML_Node(xmlpp::Element* p_parent)
 {
     if (m_type == BG_NONE)
         return;
@@ -145,17 +145,17 @@ void cBackground::Save_To_XML_Node(xmlpp::Element* p_parent)
     // </background>
 }
 
-void cBackground::Set_Sprite_Manager(cSprite_Manager* sprite_manager)
+void Background::Set_Sprite_Manager(SpriteManager* sprite_manager)
 {
     m_sprite_manager = sprite_manager;
 }
 
-void cBackground::Set_Type(const BackgroundType type)
+void Background::Set_Type(const BackgroundType type)
 {
     m_type = type;
 }
 
-void cBackground::Set_Type(const std::string& type)
+void Background::Set_Type(const std::string& type)
 {
     if (type.compare("Disabled") == 0) {
         m_type = BG_NONE;
@@ -180,17 +180,17 @@ void cBackground::Set_Type(const std::string& type)
     }
 }
 
-void cBackground::Set_Color_1(const Color& color)
+void Background::Set_Color_1(const Color& color)
 {
     m_color_1 = color;
 }
 
-void cBackground::Set_Color_2(const Color& color)
+void Background::Set_Color_2(const Color& color)
 {
     m_color_2 = color;
 }
 
-void cBackground::Set_Image(const fs::path& img_file_1)
+void Background::Set_Image(const fs::path& img_file_1)
 {
     m_image_1_filename = img_file_1;
 
@@ -210,13 +210,13 @@ void cBackground::Set_Image(const fs::path& img_file_1)
     Set_Image_Set("main", true);
 }
 
-void cBackground::Set_Scroll_Speed(const float x /* = 1.0f */, const float y /* = 1.0f */)
+void Background::Set_Scroll_Speed(const float x /* = 1.0f */, const float y /* = 1.0f */)
 {
     m_speed_x = x;
     m_speed_y = y;
 }
 
-void cBackground::Set_Start_Pos(const float x, const float y)
+void Background::Set_Start_Pos(const float x, const float y)
 {
     m_start_pos_x = x;
     m_start_pos_y = y;
@@ -225,26 +225,26 @@ void cBackground::Set_Start_Pos(const float x, const float y)
     m_pos_y = m_start_pos_y;
 }
 
-void cBackground::Set_Pos_Z(const float val)
+void Background::Set_Pos_Z(const float val)
 {
     m_pos_z = val;
 }
 
-void cBackground::Set_Const_Velocity_X(const float vel)
+void Background::Set_Const_Velocity_X(const float vel)
 {
     m_const_vel_x = vel;
     // reset current position
     m_pos_x = m_start_pos_x;
 }
 
-void cBackground::Set_Const_Velocity_Y(const float vel)
+void Background::Set_Const_Velocity_Y(const float vel)
 {
     m_const_vel_y = vel;
     // reset current position
     m_pos_y = m_start_pos_y;
 }
 
-void cBackground::Update(void)
+void Background::Update(void)
 {
     Update_Animation();
 
@@ -257,7 +257,7 @@ void cBackground::Update(void)
     }
 }
 
-void cBackground::Draw(void)
+void Background::Draw(void)
 {
     // gradient
     if (m_type == BG_GR_VER || m_type == BG_GR_HOR) {
@@ -322,7 +322,7 @@ void cBackground::Draw(void)
     }
 }
 
-void cBackground::Draw_Gradient(void)
+void Background::Draw_Gradient(void)
 {
     // no need to draw a gradient if both colors are the same
     if (m_color_1 == m_color_2) {
@@ -355,12 +355,12 @@ void cBackground::Draw_Gradient(void)
     }
 }
 
-std::string cBackground::Get_Type_Name(void) const
+std::string Background::Get_Type_Name(void) const
 {
     return Get_Type_Name(m_type);
 }
 
-std::string cBackground::Get_Type_Name(const BackgroundType type)
+std::string Background::Get_Type_Name(const BackgroundType type)
 {
     switch (type) {
     case BG_NONE:
@@ -382,17 +382,17 @@ std::string cBackground::Get_Type_Name(const BackgroundType type)
     return "Unknown";
 }
 
-/* *** *** *** *** *** *** cBackground_Manager *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** BackgroundManager *** *** *** *** *** *** *** *** *** *** *** */
 
-cBackground_Manager::cBackground_Manager(void)
-    : cObject_Manager<cBackground>()
+BackgroundManager::BackgroundManager(void)
+    : ObjectManager<Background>()
 {
     //
 }
 
-cBackground_Manager::~cBackground_Manager(void)
+BackgroundManager::~BackgroundManager(void)
 {
-    cBackground_Manager::Delete_All();
+    BackgroundManager::Delete_All();
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

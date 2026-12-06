@@ -37,16 +37,16 @@ namespace TSC {
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cLevel_Entry::cLevel_Entry(cSprite_Manager* sprite_manager)
-    : cMovingSprite(sprite_manager, "level_entry")
+LevelEntry::LevelEntry(SpriteManager* sprite_manager)
+    : MovingSprite(sprite_manager, "level_entry")
 {
-    cLevel_Entry::Init();
+    LevelEntry::Init();
 }
 
-cLevel_Entry::cLevel_Entry(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cMovingSprite(sprite_manager, "level_entry")
+LevelEntry::LevelEntry(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : MovingSprite(sprite_manager, "level_entry")
 {
-    cLevel_Entry::Init();
+    LevelEntry::Init();
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
@@ -58,11 +58,11 @@ cLevel_Entry::cLevel_Entry(XmlAttributes& attributes, cSprite_Manager* sprite_ma
     Set_Direction(Get_Direction_Id(attributes.fetch("direction", Get_Direction_Name(m_start_direction))));
 }
 
-cLevel_Entry::~cLevel_Entry(void)
+LevelEntry::~LevelEntry(void)
 {
 }
 
-void cLevel_Entry::Init(void)
+void LevelEntry::Init(void)
 {
     m_sprite_array = ARRAY_ACTIVE;
     m_type = TYPE_LEVEL_ENTRY;
@@ -86,9 +86,9 @@ void cLevel_Entry::Init(void)
     m_editor_color.alpha = 128;
 }
 
-cLevel_Entry* cLevel_Entry::Create_Copy() const
+LevelEntry* LevelEntry::Create_Copy() const
 {
-    cLevel_Entry* level_entry = new cLevel_Entry(m_sprite_manager);
+    LevelEntry* level_entry = new LevelEntry(m_sprite_manager);
     level_entry->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     level_entry->Set_Type(m_entry_type);
     level_entry->Set_Direction(m_start_direction);
@@ -96,14 +96,14 @@ cLevel_Entry* cLevel_Entry::Create_Copy() const
     return level_entry;
 }
 
-std::string cLevel_Entry::Get_XML_Type_Name()
+std::string LevelEntry::Get_XML_Type_Name()
 {
     return int_to_string(m_entry_type);
 }
 
-xmlpp::Element* cLevel_Entry::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* LevelEntry::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cMovingSprite::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = MovingSprite::Save_To_XML_Node(p_element);
 
     // direction
     if (m_entry_type == LEVEL_ENTRY_WARP)
@@ -115,17 +115,17 @@ xmlpp::Element* cLevel_Entry::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
-void cLevel_Entry::Set_Direction(const ObjectDirection dir)
+void LevelEntry::Set_Direction(const ObjectDirection dir)
 {
     // already set
     if (m_direction == dir) {
         return;
     }
 
-    cMovingSprite::Set_Direction(dir, true);
+    MovingSprite::Set_Direction(dir, true);
 }
 
-std::string cLevel_Entry::Create_Name(void) const
+std::string LevelEntry::Create_Name(void) const
 {
     std::string name = m_name; // Dup
 
@@ -152,7 +152,7 @@ std::string cLevel_Entry::Create_Name(void) const
     return name;
 }
 
-void cLevel_Entry::Draw(cSurface_Request* request /* = NULL */)
+void LevelEntry::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
@@ -162,14 +162,14 @@ void cLevel_Entry::Draw(cSurface_Request* request /* = NULL */)
     pVideo->Draw_Rect(m_col_rect.m_x - pActive_Camera->m_x, m_col_rect.m_y - pActive_Camera->m_y, m_col_rect.m_w, m_col_rect.m_h, m_editor_pos_z, &m_editor_color);
 }
 
-void cLevel_Entry::Activate(void)
+void LevelEntry::Activate(void)
 {
     // warp player in
     if (m_entry_type == LEVEL_ENTRY_WARP) {
         pAudio->Play_Sound("leave_pipe.ogg");
 
         // set state to linked to stop checking for on ground objects which sometimes changes the position
-        Moving_state player_state = pLevel_Player->m_state;
+        MovingSpriteState player_state = pLevel_Player->m_state;
         pLevel_Player->m_state = STA_OBJ_LINKED;
 
         pLevel_Player->Stop_Ducking();
@@ -238,10 +238,10 @@ void cLevel_Entry::Activate(void)
             pActive_Camera->Center();
             // keep particles on screen
             for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
-                cSprite* obj = (*itr);
+                Sprite* obj = (*itr);
 
                 if (obj->m_type == TYPE_PARTICLE_EMITTER) {
-                    cParticle_Emitter* emitter = static_cast<cParticle_Emitter*>(obj);
+                    ParticleEmitter* emitter = static_cast<ParticleEmitter*>(obj);
                     emitter->Update_Position();
                 }
             }
@@ -270,16 +270,16 @@ void cLevel_Entry::Activate(void)
     pLevel_Player->Clear_Collisions();
 
     // Fire entry event
-    Scripting::cEnter_Event evt;
+    Scripting::EnterEvent evt;
     evt.Fire(pActive_Level->m_mruby, this);
 }
 
-void cLevel_Entry::Set_Type(Level_Entry_type new_type)
+void LevelEntry::Set_Type(Level_Entry_type new_type)
 {
     m_entry_type = new_type;
 }
 
-float cLevel_Entry::Get_Player_Pos_X(void) const
+float LevelEntry::Get_Player_Pos_X(void) const
 {
     if (m_entry_type == LEVEL_ENTRY_WARP) {
         // left
@@ -301,7 +301,7 @@ float cLevel_Entry::Get_Player_Pos_X(void) const
     return 0;
 }
 
-float cLevel_Entry::Get_Player_Pos_Y(void) const
+float LevelEntry::Get_Player_Pos_Y(void) const
 {
     if (m_entry_type == LEVEL_ENTRY_WARP) {
         // up
@@ -323,7 +323,7 @@ float cLevel_Entry::Get_Player_Pos_Y(void) const
     return 0;
 }
 
-void cLevel_Entry::Set_Name(const std::string& str_name)
+void LevelEntry::Set_Name(const std::string& str_name)
 {
     // Set new name
     m_entry_name = str_name;
@@ -334,7 +334,7 @@ void cLevel_Entry::Set_Name(const std::string& str_name)
     }
 }
 
-bool cLevel_Entry::Is_Draw_Valid(void)
+bool LevelEntry::Is_Draw_Valid(void)
 {
     // if editor not enabled
     if (!editor_enabled) {
@@ -349,7 +349,7 @@ bool cLevel_Entry::Is_Draw_Valid(void)
     return true;
 }
 
-void cLevel_Entry::Editor_Activate(void)
+void LevelEntry::Editor_Activate(void)
 {
     // get window manager
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
@@ -365,7 +365,7 @@ void cLevel_Entry::Editor_Activate(void)
         combobox->addItem(new CEGUI::ListboxTextItem("left"));
         combobox->setText(Get_Direction_Name(m_start_direction));
 
-        combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cLevel_Entry::Editor_Direction_Select, this));
+        combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&LevelEntry::Editor_Direction_Select, this));
         pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("The direction to come out"), combobox);
     }
 
@@ -374,13 +374,13 @@ void cLevel_Entry::Editor_Activate(void)
     pLevel_Editor->Add_Config_Widget(reinterpret_cast<const CEGUI::utf8*>(C_("level", "Name")), UTF8_("Name for identification"), editbox);
 
     editbox->setText(m_entry_name.c_str());
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cLevel_Entry::Editor_Name_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&LevelEntry::Editor_Name_Text_Changed, this));
 
     // init
     Editor_Init();
 }
 
-bool cLevel_Entry::Editor_Direction_Select(const CEGUI::EventArgs& event)
+bool LevelEntry::Editor_Direction_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -390,7 +390,7 @@ bool cLevel_Entry::Editor_Direction_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cLevel_Entry::Editor_Name_Text_Changed(const CEGUI::EventArgs& event)
+bool LevelEntry::Editor_Name_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -400,7 +400,7 @@ bool cLevel_Entry::Editor_Name_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-void cLevel_Entry::Set_Massive_Type(MassiveType type)
+void LevelEntry::Set_Massive_Type(MassiveType type)
 {
     // Ignore to prevent "m" toggling in level editor
 }

@@ -20,22 +20,22 @@ using namespace TSC;
 using namespace TSC::Scripting;
 using namespace std;
 
-cLevel_Load_Event::cLevel_Load_Event(std::string save_data)
+LevelLoadEvent::LevelLoadEvent(std::string save_data)
 {
     m_save_data = save_data;
 }
 
-std::string cLevel_Load_Event::Event_Name()
+std::string LevelLoadEvent::Event_Name()
 {
     return "load";
 }
 
-std::string cLevel_Load_Event::Get_Save_Data()
+std::string LevelLoadEvent::Get_Save_Data()
 {
     return m_save_data;
 }
 
-void cLevel_Load_Event::Run_MRuby_Callback(cMRuby_Interpreter* p_mruby, mrb_value callback)
+void LevelLoadEvent::Run_MRuby_Callback(MRubyInterpreter* p_mruby, mrb_value callback)
 {
     mrb_state* p_state = p_mruby->Get_MRuby_State();
     mrb_value mod_json = mrb_const_get(p_state, mrb_obj_value(p_state->object_class), mrb_intern_cstr(p_state, "JSON"));

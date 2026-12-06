@@ -20,13 +20,13 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** *** *** *** cFile_parser *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** *** Fileparser *** *** *** *** *** *** *** *** *** */
 
 // Base class for parsing text files
-    class cFile_parser {
+    class Fileparser {
     public:
-        cFile_parser(void);
-        virtual ~cFile_parser(void);
+        Fileparser(void);
+        virtual ~Fileparser(void);
 
         // Parses the given file
         bool Parse(const boost::filesystem::path& filename);

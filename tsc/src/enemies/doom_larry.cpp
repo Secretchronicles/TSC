@@ -26,14 +26,14 @@
 
 using namespace TSC;
 
-cDoomLarry::cDoomLarry(cSprite_Manager* p_sprite_manager)
-    : cLarry(p_sprite_manager)
+DoomLarry::DoomLarry(SpriteManager* p_sprite_manager)
+    : Larry(p_sprite_manager)
 {
     Init();
 }
 
-cDoomLarry::cDoomLarry(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager)
-    : cLarry(p_sprite_manager)
+DoomLarry::DoomLarry(XmlAttributes& attributes, SpriteManager* p_sprite_manager)
+    : Larry(p_sprite_manager)
 {
     Init();
 
@@ -41,12 +41,12 @@ cDoomLarry::cDoomLarry(XmlAttributes& attributes, cSprite_Manager* p_sprite_mana
     Set_Direction(Get_Direction_Id(attributes.fetch("direction", Get_Direction_Name(m_start_direction))));
 }
 
-cDoomLarry::~cDoomLarry()
+DoomLarry::~DoomLarry()
 {
     //
 }
 
-void cDoomLarry::Init()
+void DoomLarry::Init()
 {
     //The Doom_Larry constructor will have called the Larry constructor, creating an image set full of grey Larry
     //images that we do not want
@@ -77,22 +77,22 @@ void cDoomLarry::Init()
     Set_Direction(DIR_RIGHT);
 }
 
-cDoomLarry* cDoomLarry::Create_Copy() const
+DoomLarry* DoomLarry::Create_Copy() const
 {
-    cDoomLarry* p_dl = new cDoomLarry(m_sprite_manager);
+    DoomLarry* p_dl = new DoomLarry(m_sprite_manager);
     p_dl->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     p_dl->Set_Direction(m_start_direction);
     return p_dl;
 }
 
-std::string cDoomLarry::Get_XML_Type_Name()
+std::string DoomLarry::Get_XML_Type_Name()
 {
     return "doom_larry";
 }
 
-void cDoomLarry::Kill_Objects_in_Explosion_Range()
+void DoomLarry::Kill_Objects_in_Explosion_Range()
 {
-    GL_Circle explosion_radius(m_pos_x + m_rect.m_w / 2.0,
+    GLCircle explosion_radius(m_pos_x + m_rect.m_w / 2.0,
                                m_pos_y + m_rect.m_h / 2.0,
                                200.0f);
 
@@ -106,18 +106,18 @@ void cDoomLarry::Kill_Objects_in_Explosion_Range()
     // Alex WILL be killed instantly.
     cSprite_List::iterator iter;
     for (iter=objects.begin(); iter != objects.end(); iter++) {
-        cSprite* p_obj = *iter;
-        cEnemy* p_enemy = NULL;
-        cBaseBox* p_box = NULL;
-        cCrate* p_crate = NULL;
+        Sprite* p_obj = *iter;
+        Enemy* p_enemy = NULL;
+        BaseBox* p_box = NULL;
+        Crate* p_crate = NULL;
 
         if (p_obj->m_type == TYPE_PLAYER) // This means p_obj == pLevel_Player
             pLevel_Player->DownGrade_Player(true, true);
-        else if ((p_enemy = dynamic_cast<cEnemy*>(p_obj)))
+        else if ((p_enemy = dynamic_cast<Enemy*>(p_obj)))
             p_enemy->DownGrade(true);
-        else if ((p_box = dynamic_cast<cBaseBox*>(p_obj)))
+        else if ((p_box = dynamic_cast<BaseBox*>(p_obj)))
             p_box->Activate();
-        else if ((p_crate = dynamic_cast<cCrate*>(p_obj)))
+        else if ((p_crate = dynamic_cast<Crate*>(p_obj)))
             p_crate->Smash();
     }
 }

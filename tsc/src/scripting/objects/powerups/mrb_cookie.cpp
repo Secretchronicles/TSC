@@ -46,7 +46,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    cCookie* p_cookie = new cCookie(pActive_Level->m_sprite_manager);
+    Cookie* p_cookie = new Cookie(pActive_Level->m_sprite_manager);
 
     DATA_PTR(self) = p_cookie;
     DATA_TYPE(self) = &rtTSC_Scriptable;
@@ -72,7 +72,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Activate(mrb_state* p_state, mrb_value self)
 {
-    cCookie* p_cookie = Get_Data_Ptr<cCookie>(p_state, self);
+    Cookie* p_cookie = Get_Data_Ptr<Cookie>(p_state, self);
     p_cookie->Activate();
     return mrb_nil_value();
 }

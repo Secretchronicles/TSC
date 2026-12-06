@@ -39,7 +39,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    cBerry* p_berry = new cBerry(pActive_Level->m_sprite_manager);
+    Berry* p_berry = new Berry(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_berry;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -105,7 +105,7 @@ static mrb_value Set_Type(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cBerry* p_berry = Get_Data_Ptr<cBerry>(p_state, self);
+    Berry* p_berry = Get_Data_Ptr<Berry>(p_state, self);
     p_berry->Set_Type(spritetype);
 
     return mrb_symbol_value(type);
@@ -121,7 +121,7 @@ static mrb_value Set_Type(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Type(mrb_state* p_state, mrb_value self)
 {
-    cBerry* p_berry = Get_Data_Ptr<cBerry>(p_state, self);
+    Berry* p_berry = Get_Data_Ptr<Berry>(p_state, self);
     switch (p_berry->m_type) {
     case TYPE_BERRY_GROWTH:
         return str2sym(p_state, "red");
@@ -159,7 +159,7 @@ static mrb_value Set_Glim_Mode(mrb_state* p_state, mrb_value self)
     mrb_bool glim;
     mrb_get_args(p_state, "b", &glim);
 
-    cBerry* p_berry = Get_Data_Ptr<cBerry>(p_state, self);
+    Berry* p_berry = Get_Data_Ptr<Berry>(p_state, self);
     p_berry->m_glim_mod = glim;
 
     return mrb_bool_value(glim);
@@ -174,7 +174,7 @@ static mrb_value Set_Glim_Mode(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Glim_Mode(mrb_state* p_state, mrb_value self)
 {
-    cBerry* p_berry = Get_Data_Ptr<cBerry>(p_state, self);
+    Berry* p_berry = Get_Data_Ptr<Berry>(p_state, self);
     return mrb_bool_value(p_berry->m_glim_mod);
 }
 
@@ -191,7 +191,7 @@ static mrb_value Get_Glim_Mode(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Activate(mrb_state* p_state, mrb_value self)
 {
-    cBerry* p_berry = Get_Data_Ptr<cBerry>(p_state, self);
+    Berry* p_berry = Get_Data_Ptr<Berry>(p_state, self);
     p_berry->Activate();
     return mrb_nil_value();
 }

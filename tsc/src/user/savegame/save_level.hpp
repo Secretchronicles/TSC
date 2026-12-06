@@ -1,5 +1,5 @@
 /***************************************************************************
- * save_level.cpp - Handler for saving a cLevel instance to a savegame.
+ * save_level.cpp - Handler for saving a Level instance to a savegame.
  *
  * Copyright © 2003 - 2011 Florian Richter
  * Copyright © 2012-2020 The TSC Contributors
@@ -24,25 +24,25 @@ namespace TSC {
     //     key => [typename, value_as_string]
     typedef std::map<std::string, std::pair<std::string, std::string>> Script_Data;
 
-    /* *** *** *** *** *** *** *** cSave_Level_Object_Property *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** SaveLevelObjectProperty *** *** *** *** *** *** *** *** *** *** */
     /**
     * Legacy class that holds the diff for a single attribute
     * of a regular level object. See the description of
-    * cSave_Level_Object for why this class still exists (backward
+    * SaveLevelObject for why this class still exists (backward
     * compatibility only).
     *
     * This class is only used for level loading still, level saving uses
     * a newer mechanism already that doesn’t need it.
     */
-    class cSave_Level_Object_Property {
+    class SaveLevelObjectProperty {
     public:
-        cSave_Level_Object_Property(const std::string& new_name = "", const std::string& new_value = "");
+        SaveLevelObjectProperty(const std::string& new_name = "", const std::string& new_value = "");
         std::string m_name;
         std::string m_value;
     };
-    typedef vector<cSave_Level_Object_Property> Save_Level_Object_ProprtyList;
+    typedef vector<SaveLevelObjectProperty> Save_Level_Object_ProprtyList;
 
-    /* *** *** *** *** *** *** *** cSave_Level_Object *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** SaveLevelObject *** *** *** *** *** *** *** *** *** *** */
     /**
      * Legacy class for loading regular level objects from diffs.
      * The old save system stored only diffs in the savegame files for
@@ -54,10 +54,10 @@ namespace TSC {
      * This class is only used for level loading still, level saving uses
      * a newer mechanism already that doesn’t need it.
      */
-    class cSave_Level_Object {
+    class SaveLevelObject {
     public:
-        cSave_Level_Object(void);
-        ~cSave_Level_Object(void);
+        SaveLevelObject(void);
+        ~SaveLevelObject(void);
         // Check if property exists
         bool exists(const std::string& val_name);
         // Returns the value
@@ -66,18 +66,18 @@ namespace TSC {
         // object properties
         Save_Level_Object_ProprtyList m_properties;
     };
-    typedef vector<cSave_Level_Object*> Save_Level_ObjectList;
+    typedef vector<SaveLevelObject*> Save_Level_ObjectList;
 
-    /* *** *** *** *** *** *** *** cSave_Level *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** SaveLevel *** *** *** *** *** *** *** *** *** *** */
     /**
-     * Represents a cLevel instance in the savegame containing a list of
+     * Represents a Level instance in the savegame containing a list of
      * all spawned sprites. Note a single savegame may include multiple
      * levels when a user saves while or after he visited a sublevel
      */
-    class cSave_Level {
+    class SaveLevel {
     public:
-        cSave_Level(void);
-        ~cSave_Level(void);
+        SaveLevel(void);
+        ~SaveLevel(void);
 
         void Save_To_Node(xmlpp::Element* p_parent_node);
 
@@ -89,16 +89,16 @@ namespace TSC {
         float m_level_pos_y;
 
         /// List of objects that originate from the level XML.
-        std::vector<const cSprite*> m_regular_objects;
+        std::vector<const Sprite*> m_regular_objects;
         /// List of spawned objects (i.e. not from the level XML).
-        /// TODO: Should probably be list of const cSprite* also.
-        cSprite_List m_spawned_objects; // TODO: Should be std::vector<const cSprite*>, however, during loading this is filled via new() (in contrast to saving)
+        /// TODO: Should probably be list of const Sprite* also.
+        cSprite_List m_spawned_objects; // TODO: Should be std::vector<const Sprite*>, however, during loading this is filled via new() (in contrast to saving)
         /** Legacy list of objects that originate from the level XML.
          * This member is intended to be removed once we break the
          * save level format. It holds diffs rather than entire
          * objects and is used only during savegame level loading
          * still, savegame level saving already uses the proper new
-         * m_regular_objects member above that holds complete cSprite
+         * m_regular_objects member above that holds complete Sprite
          * instances rather than diffs. */
         Save_Level_ObjectList m_level_objects;
 
@@ -107,7 +107,7 @@ namespace TSC {
         std::vector<Script_Data> m_script_datas;
     };
 
-    typedef vector<cSave_Level*> Save_LevelList;
+    typedef vector<SaveLevel*> Save_LevelList;
 }
 
 #endif

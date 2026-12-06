@@ -32,10 +32,10 @@
 using namespace std;
 using namespace TSC;
 
-cScene::cScene(void)
-    : mp_sprite_manager(new cSprite_Manager()),
-      mp_camera(new cCamera(mp_sprite_manager)),
-      mp_scene_image(new cSprite(mp_sprite_manager)),
+Scene::Scene(void)
+    : mp_sprite_manager(new SpriteManager()),
+      mp_camera(new Camera(mp_sprite_manager)),
+      mp_scene_image(new Sprite(mp_sprite_manager)),
       mp_story_box(nullptr),
       m_next_game_action(GA_ENTER_LEVEL)
 {
@@ -47,7 +47,7 @@ cScene::cScene(void)
 
     /* Construct the story narration box. The box is attached in
      * Enter(), detached in Leave(), and destroyed in the destructor.
-     * This allows having multiple cScene instances around without
+     * This allows having multiple Scene instances around without
      * CEGUI complaining about colliding window names.
      * It is shown when Show_Story_Box() is called during the
      * action sequence execution. */
@@ -62,7 +62,7 @@ cScene::cScene(void)
     mp_story_box->hide();
 }
 
-cScene::~cScene(void)
+Scene::~Scene(void)
 {
     // Already detached in Leave(). If not, CEGUI's destroyWindow()
     // probably takes care of detaching the window from its parent.
@@ -72,7 +72,7 @@ cScene::~cScene(void)
     delete mp_sprite_manager; // Delete mp_scene_image
 }
 
-void cScene::Enter(const GameMode old_mode)
+void Scene::Enter(const GameMode old_mode)
 {
     TSC_DEBUG_LOG("Entering scene\n");
 
@@ -92,7 +92,7 @@ void cScene::Enter(const GameMode old_mode)
         addChild(mp_story_box);
 }
 
-void cScene::Leave(const GameMode next_mode)
+void Scene::Leave(const GameMode next_mode)
 {
     pMouseCursor->Reset(false);
     pAudio->Fadeout_Music(1000);
@@ -107,7 +107,7 @@ void cScene::Leave(const GameMode next_mode)
     TSC_DEBUG_LOG("Leaving scene\n");
 }
 
-void cScene::Update(void)
+void Scene::Update(void)
 {
     // Execute all actions in the action sequence
     for (auto iter=m_action_sequence.begin(); iter != m_action_sequence.end(); ) {
@@ -132,8 +132,8 @@ void cScene::Update(void)
 
 // End the scene, and return to the requested level or the credits.
 // (Changing Game_Action subsequently causes the main loop to call
-// cScene::Leave() and then destroy it).
-void cScene::End_Scene()
+// Scene::Leave() and then destroy it).
+void Scene::End_Scene()
 {
     Game_Action_Data_Start.add("screen_fadeout", int_to_string(EFFECT_OUT_HORIZONTAL_VERTICAL));
     Game_Action_Data_Start.add("screen_fadeout_speed", "3");
@@ -202,7 +202,7 @@ void cScene::End_Scene()
     Game_Action_Data_End.add("screen_fadein_speed", "3");
 }
 
-void cScene::Draw(void)
+void Scene::Draw(void)
 {
     // clear
     pVideo->Clear_Screen();
@@ -210,80 +210,80 @@ void cScene::Draw(void)
     mp_sprite_manager->Draw_Items();
 }
 
-void cScene::Set_Next_Game_Action(enum GameAction next, std::string name, std::string entry)
+void Scene::Set_Next_Game_Action(enum GameAction next, std::string name, std::string entry)
 {
     m_next_game_action = next;
     m_next_name = name;
     m_next_arg = entry;
 }
 
-void cScene::Set_Scene_Image(std::string scene_image)
+void Scene::Set_Scene_Image(std::string scene_image)
 {
     mp_scene_image->Set_Image(pVideo->Get_Surface(utf8_to_path(scene_image)), true);
 }
 
-void cScene::Show_Story_Box()
+void Scene::Show_Story_Box()
 {
     mp_story_box->show();
 }
 
-void cScene::Hide_Story_Box()
+void Scene::Hide_Story_Box()
 {
     mp_story_box->hide();
 }
 
-void cScene::Set_Story_Text(std::string text)
+void Scene::Set_Story_Text(std::string text)
 {
     mp_story_box->setText(reinterpret_cast<const CEGUI::utf8*>(text.c_str()));
 }
 
-bool cScene::Key_Down(const sf::Event& evt)
+bool Scene::Key_Down(const sf::Event& evt)
 {
     return m_action_sequence[0]->Key_Down(evt);
 }
 
-bool cScene::Key_Up(const sf::Event& evt)
+bool Scene::Key_Up(const sf::Event& evt)
 {
     return m_action_sequence[0]->Key_Up(evt);
 }
 
-bool cScene::Mouse_Down(sf::Mouse::Button button)
+bool Scene::Mouse_Down(sf::Mouse::Button button)
 {
     return m_action_sequence[0]->Mouse_Down(button);
 }
 
-bool cScene::Mouse_Up(sf::Mouse::Button button)
+bool Scene::Mouse_Up(sf::Mouse::Button button)
 {
     return m_action_sequence[0]->Mouse_Up(button);
 }
 
-bool cScene::Joy_Button_Down(unsigned int button)
+bool Scene::Joy_Button_Down(unsigned int button)
 {
     return m_action_sequence[0]->Joy_Button_Down(button);
 }
 
-bool cScene::Joy_Button_Up(unsigned int button)
+bool Scene::Joy_Button_Up(unsigned int button)
 {
     return m_action_sequence[0]->Joy_Button_Up(button);
 }
 
-std::string cScene::Get_Name()
+std::string Scene::Get_Name()
 {
     return m_name;
 }
 
 namespace {
-struct Named_Scene {
+struct NamedScene {
     const char* name;
-    cScene* (*create)();
+    Scene* (*create)();
 };
 
-const Named_Scene scenes[] = {
-    {"01_prologue", []() -> cScene* { return new cPrologueScene(); }}
+const NamedScene scenes[] = {
+    {"01_prologue", []() -> Scene* { return new PrologueScene(); }}
 };
 }
 
-cScene* cScene::Load_Scene(std::string name)
+Scene* Scene::Load_Scene(std::string name)
 {
     for (const auto& scene : scenes) {
         if (scene.name == name)
@@ -292,7 +292,7 @@ cScene* cScene::Load_Scene(std::string name)
     return nullptr;
 }
 
-std::vector<std::string> cScene::Get_Scene_Names()
+std::vector<std::string> Scene::Get_Scene_Names()
 {
     std::vector<std::string> names;
     for (const auto& scene : scenes)
@@ -301,4 +301,4 @@ std::vector<std::string> cScene::Get_Scene_Names()
 }
 
 // Currently running scene, NULL if no scene is active
-cScene* TSC::pActive_Scene = nullptr;
+Scene* TSC::pActive_Scene = nullptr;

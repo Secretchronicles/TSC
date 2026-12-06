@@ -40,7 +40,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    cFirePlant* p_fireberry = new cFirePlant(pActive_Level->m_sprite_manager);
+    FirePlant* p_fireberry = new FirePlant(pActive_Level->m_sprite_manager);
 
     DATA_PTR(self) = p_fireberry;
     DATA_TYPE(self) = &rtTSC_Scriptable;
@@ -67,7 +67,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Activate(mrb_state* p_state, mrb_value self)
 {
-    cFirePlant* p_fireberry = Get_Data_Ptr<cFirePlant>(p_state, self);
+    FirePlant* p_fireberry = Get_Data_Ptr<FirePlant>(p_state, self);
     p_fireberry->Activate();
     return mrb_nil_value();
 }

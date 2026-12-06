@@ -29,7 +29,7 @@ using namespace std;
  * For subclasses, you don’t want to override Fire(), but rather
  * Run_MRuby_Callback() and Event_Name().
  */
-void cEvent::Fire(cMRuby_Interpreter* p_mruby, Scripting::cScriptable_Object* p_obj)
+void Event::Fire(MRubyInterpreter* p_mruby, Scripting::ScriptableObject* p_obj)
 {
     // Menu level has no mruby interpreter
     if (!p_mruby)
@@ -60,7 +60,7 @@ void cEvent::Fire(cMRuby_Interpreter* p_mruby, Scripting::cScriptable_Object* p_
  * you pass to the MRUBY_IMPLEMENT_EVENT and MRUBY_EVENT_HANDLER
  * macros that implement the "on_*" methods.
  */
-std::string cEvent::Event_Name()
+std::string Event::Event_Name()
 {
     return "generic";
 }
@@ -77,7 +77,7 @@ std::string cEvent::Event_Name()
  * Leave p_mruby->Get_MRuby_State()->exc set to get that exception automatically
  * printed out to cerr (via the Fire() method that calls this method).
  */
-void cEvent::Run_MRuby_Callback(cMRuby_Interpreter* p_mruby, mrb_value callback)
+void Event::Run_MRuby_Callback(MRubyInterpreter* p_mruby, mrb_value callback)
 {
     mrb_funcall(p_mruby->Get_MRuby_State(), callback, "call", 0);
 }

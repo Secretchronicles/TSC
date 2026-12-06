@@ -20,20 +20,20 @@ using namespace TSC;
 
 using namespace std;
 
-cCampaignLoader::cCampaignLoader()
+CampaignLoader::CampaignLoader()
     : xmlpp::SaxParser()
 {
     mp_campaign = NULL;
 }
 
-cCampaignLoader::~cCampaignLoader()
+CampaignLoader::~CampaignLoader()
 {
-    // Do not delete the cCampaign instance — it is used by the
+    // Do not delete the Campaign instance — it is used by the
     // caller and deleted by him.
     mp_campaign = NULL;
 }
 
-cCampaign* cCampaignLoader::Get_Campaign()
+Campaign* CampaignLoader::Get_Campaign()
 {
     return mp_campaign;
 }
@@ -42,26 +42,26 @@ cCampaign* cCampaignLoader::Get_Campaign()
  * SAX parser callbacks
  ***************************************/
 
-void cCampaignLoader::parse_file(boost::filesystem::path filename)
+void CampaignLoader::parse_file(boost::filesystem::path filename)
 {
     m_campaignfile = filename;
     xmlpp::SaxParser::parse_file(path_to_utf8(filename));
 }
 
-void cCampaignLoader::on_start_document()
+void CampaignLoader::on_start_document()
 {
     if (mp_campaign)
         throw(RestartedXmlParserError());
 
-    mp_campaign = new cCampaign();
+    mp_campaign = new Campaign();
 }
 
-void cCampaignLoader::on_end_document()
+void CampaignLoader::on_end_document()
 {
     //
 }
 
-void cCampaignLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
+void CampaignLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
 {
     if (name == "property") {
         std::string key;
@@ -89,7 +89,7 @@ void cCampaignLoader::on_start_element(const Glib::ustring& name, const xmlpp::S
     }
 }
 
-void cCampaignLoader::on_end_element(const Glib::ustring& name)
+void CampaignLoader::on_end_element(const Glib::ustring& name)
 {
     // <property> tags are parsed cumulatively in on_start_element()
     // so all have been collected when the surrounding element
@@ -110,14 +110,14 @@ void cCampaignLoader::on_end_element(const Glib::ustring& name)
     m_current_properties.clear();
 }
 
-void cCampaignLoader::Handle_Information()
+void CampaignLoader::Handle_Information()
 {
     mp_campaign->m_name         = m_current_properties["name"];
     mp_campaign->m_description  = m_current_properties["description"];
     mp_campaign->m_last_saved   = string_to_int64(m_current_properties["save_time"]);
 }
 
-void cCampaignLoader::Handle_Target()
+void CampaignLoader::Handle_Target()
 {
     mp_campaign->m_target = m_current_properties["name"];
 

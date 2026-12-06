@@ -37,18 +37,18 @@ namespace TSC {
         BOX_INVISIBLE_SEMI_MASSIVE = 3
     };
 
-    /* *** *** *** *** *** *** *** *** cBaseBox *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** *** BaseBox *** *** *** *** *** *** *** *** *** */
 
-    class cBaseBox : public cMovingSprite {
+    class BaseBox : public MovingSprite {
     public:
-        cBaseBox(cSprite_Manager* sprite_manager);
-        virtual ~cBaseBox(void);
+        BaseBox(SpriteManager* sprite_manager);
+        virtual ~BaseBox(void);
 
         // load from stream
         virtual void Load_From_XML(XmlAttributes& attributes);
 
         // load from savegame
-        virtual void Load_From_Savegame(cSave_Level_Object* save_object);
+        virtual void Load_From_Savegame(SaveLevelObject* save_object);
         // save to savegame
         virtual bool Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const;
 
@@ -77,7 +77,7 @@ namespace TSC {
         // check for collision with objects
         void Check_Collision(ObjectDirection col_direction);
         // collision with the given enemy
-        void Col_Enemy(cSprite* obj);
+        void Col_Enemy(Sprite* obj);
 
         // activate
         virtual void Activate(void);
@@ -85,7 +85,7 @@ namespace TSC {
         // update
         virtual void Update(void);
         // draw
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
 
         // Generate activation Particles
         void Generate_Activation_Particles(void);
@@ -100,12 +100,12 @@ namespace TSC {
          * returns 1 if an internal collision with this object is valid
          * returns 2 if the given object collides with this object (blocking)
         */
-        virtual Col_Valid_Type Validate_Collision(cSprite* obj);
+        virtual Col_Valid_Type Validate_Collision(Sprite* obj);
     protected:
         // handle the basic box player collision
-        virtual void Handle_Collision_Player(cObjectCollision* collision);
+        virtual void Handle_Collision_Player(ObjectCollision* collision);
         // handle the basic box enemy collision
-        virtual void Handle_Collision_Enemy(cObjectCollision* collision);
+        virtual void Handle_Collision_Enemy(ObjectCollision* collision);
 
     public:
         // editor activation
@@ -121,7 +121,7 @@ namespace TSC {
         SpriteType box_type;
 
         // leveleditor item image
-        cGL_Surface* m_item_image;
+        GLSurface* m_item_image;
 
         // moving direction when activated
         ObjectDirection m_move_col_dir;

@@ -36,20 +36,20 @@ namespace TSC {
     /* The uber-evolved walking Turtle
      * Likes to play roller coaster with alex and bursts out in fire if he gets mad.
     */
-    class cTurtleBoss : public cEnemy {
+    class TurtleBoss : public Enemy {
     public:
         // constructor
-        cTurtleBoss(cSprite_Manager* sprite_manager);
+        TurtleBoss(SpriteManager* sprite_manager);
         // create from stream
-        cTurtleBoss(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        TurtleBoss(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~cTurtleBoss(void);
+        virtual ~TurtleBoss(void);
 
         // init defaults
         void Init(void);
 
         // copy
-        cTurtleBoss* Create_Copy() const override;
+        TurtleBoss* Create_Copy() const override;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
@@ -95,7 +95,7 @@ namespace TSC {
         /* Hit the given enemy
          * returns true if enemy could get hit
         */
-        bool Hit_Enemy(cEnemy* enemy) const;
+        bool Hit_Enemy(Enemy* enemy) const;
         // Throw Fireballs upwards
         void Throw_Fireballs(unsigned int amount = 6);
         // Generates Star Particles
@@ -109,14 +109,14 @@ namespace TSC {
          * returns 1 if an internal collision with this object is valid
          * returns 2 if the given object collides with this object (blocking)
         */
-        virtual Col_Valid_Type Validate_Collision(cSprite* obj);
+        virtual Col_Valid_Type Validate_Collision(Sprite* obj);
     protected:
         // collision from player
-        virtual void Handle_Collision_Player(cObjectCollision* collision);
+        virtual void Handle_Collision_Player(ObjectCollision* collision);
         // collision from an enemy
-        virtual void Handle_Collision_Enemy(cObjectCollision* collision);
+        virtual void Handle_Collision_Enemy(ObjectCollision* collision);
         // collision with massive
-        virtual void Handle_Collision_Massive(cObjectCollision* collision);
+        virtual void Handle_Collision_Massive(ObjectCollision* collision);
 
     public:
         // editor activation

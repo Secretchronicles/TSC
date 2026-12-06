@@ -23,25 +23,25 @@ using namespace TSC;
 
 using namespace std;
 
-cOverworldLayerLoader::cOverworldLayerLoader(cOverworld* p_overworld)
+OverworldLayerLoader::OverworldLayerLoader(Overworld* p_overworld)
     : xmlpp::SaxParser()
 {
     mp_layer = NULL;
     mp_overworld = p_overworld;
 }
 
-cOverworldLayerLoader::~cOverworldLayerLoader()
+OverworldLayerLoader::~OverworldLayerLoader()
 {
     // The caller owns mp_overworld. Delete the parsed layer if it was not released.
     delete mp_layer;
 }
 
-cLayer* cOverworldLayerLoader::Release_Layer()
+Layer* OverworldLayerLoader::Release_Layer()
 {
     return std::exchange(mp_layer, nullptr);
 }
 
-cOverworld* cOverworldLayerLoader::Get_Overworld()
+Overworld* OverworldLayerLoader::Get_Overworld()
 {
     return mp_overworld;
 }
@@ -50,26 +50,26 @@ cOverworld* cOverworldLayerLoader::Get_Overworld()
  * SAX parser callbacks
  ***************************************/
 
-void cOverworldLayerLoader::parse_file(fs::path filename)
+void OverworldLayerLoader::parse_file(fs::path filename)
 {
     m_layerfile = filename;
     xmlpp::SaxParser::parse_file(path_to_utf8(filename));
 }
 
-void cOverworldLayerLoader::on_start_document()
+void OverworldLayerLoader::on_start_document()
 {
     if (mp_layer)
         throw RestartedXmlParserError();
 
-    mp_layer = new cLayer(mp_overworld);
+    mp_layer = new Layer(mp_overworld);
 }
 
-void cOverworldLayerLoader::on_end_document()
+void OverworldLayerLoader::on_end_document()
 {
     //
 }
 
-void cOverworldLayerLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
+void OverworldLayerLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
 {
     if (name == "property" || name == "Property") {
         std::string key;
@@ -92,7 +92,7 @@ void cOverworldLayerLoader::on_start_element(const Glib::ustring& name, const xm
     }
 }
 
-void cOverworldLayerLoader::on_end_element(const Glib::ustring& name)
+void OverworldLayerLoader::on_end_element(const Glib::ustring& name)
 {
     // Already handled
     if (name == "property" || name == "Property")
@@ -115,7 +115,7 @@ void cOverworldLayerLoader::on_end_element(const Glib::ustring& name)
  * Helpers
  ***************************************/
 
-void cOverworldLayerLoader::handle_line()
+void OverworldLayerLoader::handle_line()
 {
     // if V.1.9 and lower: move y coordinate bottom to 0
     if (mp_overworld->m_engine_version < 2) {
@@ -127,5 +127,5 @@ void cOverworldLayerLoader::handle_line()
     }
 
     // Add layer line
-    mp_layer->Add(new cLayer_Line_Point_Start(m_current_properties, mp_overworld->m_sprite_manager, mp_overworld));
+    mp_layer->Add(new LayerLinePointStart(m_current_properties, mp_overworld->m_sprite_manager, mp_overworld));
 }

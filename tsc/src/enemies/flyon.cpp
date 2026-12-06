@@ -37,18 +37,18 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cFlyon *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** Flyon *** *** *** *** *** *** *** *** *** *** *** */
 
-cFlyon::cFlyon(cSprite_Manager* sprite_manager)
-    : cEnemy(sprite_manager)
+Flyon::Flyon(SpriteManager* sprite_manager)
+    : Enemy(sprite_manager)
 {
-    cFlyon::Init();
+    Flyon::Init();
 }
 
-cFlyon::cFlyon(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cEnemy(sprite_manager)
+Flyon::Flyon(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : Enemy(sprite_manager)
 {
-    cFlyon::Init();
+    Flyon::Init();
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
@@ -66,12 +66,12 @@ cFlyon::cFlyon(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
     Set_Speed(attributes.fetch<float>("speed", m_speed));
 }
 
-cFlyon::~cFlyon(void)
+Flyon::~Flyon(void)
 {
     //
 }
 
-void cFlyon::Init(void)
+void Flyon::Init(void)
 {
     m_type = TYPE_FLYON;
     m_name = "Flyon";
@@ -95,9 +95,9 @@ void cFlyon::Init(void)
     m_move_back = false;
 }
 
-cFlyon* cFlyon::Create_Copy() const
+Flyon* Flyon::Create_Copy() const
 {
-    cFlyon* flyon = new cFlyon(m_sprite_manager);
+    Flyon* flyon = new Flyon(m_sprite_manager);
     flyon->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     flyon->Set_Direction(m_start_direction);
     flyon->Set_Image_Dir(m_img_dir);
@@ -106,14 +106,14 @@ cFlyon* cFlyon::Create_Copy() const
     return flyon;
 }
 
-std::string cFlyon::Get_XML_Type_Name()
+std::string Flyon::Get_XML_Type_Name()
 {
     return "flyon";
 }
 
-xmlpp::Element* cFlyon::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* Flyon::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cEnemy::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = Enemy::Save_To_XML_Node(p_element);
 
     Add_Property(p_node, "direction", Get_Direction_Name(m_start_direction));
     Add_Property(p_node, "image_dir", path_to_utf8(m_img_dir));
@@ -123,9 +123,9 @@ xmlpp::Element* cFlyon::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
-void cFlyon::Load_From_Savegame(cSave_Level_Object* save_object)
+void Flyon::Load_From_Savegame(SaveLevelObject* save_object)
 {
-    cEnemy::Load_From_Savegame(save_object);
+    Enemy::Load_From_Savegame(save_object);
 
     // move_back
     if (save_object->exists("move_back")) {
@@ -133,9 +133,9 @@ void cFlyon::Load_From_Savegame(cSave_Level_Object* save_object)
     }
 }
 
-bool cFlyon::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
+bool Flyon::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 {
-    cEnemy::Save_To_Savegame_XML_Node(p_element);
+    Enemy::Save_To_Savegame_XML_Node(p_element);
 
     // move_back ( only save if needed )
     if (m_move_back) {
@@ -145,7 +145,7 @@ bool cFlyon::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     return true;
 }
 
-void cFlyon::Set_Image_Dir(fs::path dir)
+void Flyon::Set_Image_Dir(fs::path dir)
 {
     if (dir.empty()) {
         return;
@@ -168,7 +168,7 @@ void cFlyon::Set_Image_Dir(fs::path dir)
     Set_Image_Set("fly", true);
 }
 
-void cFlyon::Set_Direction(const ObjectDirection dir)
+void Flyon::Set_Direction(const ObjectDirection dir)
 {
     // already set
     if (dir == m_direction) {
@@ -180,7 +180,7 @@ void cFlyon::Set_Direction(const ObjectDirection dir)
         return;
     }
 
-    cEnemy::Set_Direction(dir, true);
+    Enemy::Set_Direction(dir, true);
 
     // clear
     Set_Rotation(0.0f, 0.0f, 0.0f, true);
@@ -202,7 +202,7 @@ void cFlyon::Set_Direction(const ObjectDirection dir)
     Update_Dest_Vel();
 }
 
-void cFlyon::Set_Max_Distance(float nmax_distance)
+void Flyon::Set_Max_Distance(float nmax_distance)
 {
     m_max_distance = nmax_distance;
 
@@ -211,7 +211,7 @@ void cFlyon::Set_Max_Distance(float nmax_distance)
     }
 }
 
-void cFlyon::Set_Speed(float val)
+void Flyon::Set_Speed(float val)
 {
     if (m_speed < 0.1f) {
         m_speed = 0.1f;
@@ -222,7 +222,7 @@ void cFlyon::Set_Speed(float val)
     Update_Dest_Vel();
 }
 
-void cFlyon::DownGrade(bool force /* = false */)
+void Flyon::DownGrade(bool force /* = false */)
 {
     Set_Dead(true);
     m_massive_type = MASS_PASSIVE;
@@ -232,7 +232,7 @@ void cFlyon::DownGrade(bool force /* = false */)
 
     if (!force) {
         // animation
-        cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+        ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
         Generate_Hit_Animation(anim);
 
         anim->Set_Speed(5.0f, 0.6f);
@@ -245,13 +245,13 @@ void cFlyon::DownGrade(bool force /* = false */)
     }
 }
 
-void cFlyon::Update_Normal_Dying()
+void Flyon::Update_Normal_Dying()
 {
     // Immediately disappears
     Set_Active(false);
 }
 
-void cFlyon::Set_Moving_State(Moving_state new_state)
+void Flyon::Set_Moving_State(MovingSpriteState new_state)
 {
     if (new_state == m_state) {
         return;
@@ -276,9 +276,9 @@ void cFlyon::Set_Moving_State(Moving_state new_state)
     m_state = new_state;
 }
 
-void cFlyon::Update(void)
+void Flyon::Update(void)
 {
-    cEnemy::Update();
+    Enemy::Update();
 
     if (!Can_Update_In_Range()) {
         return;
@@ -298,7 +298,7 @@ void cFlyon::Update(void)
         }
         // no more waiting try to jump out
         else {
-            GL_rect rect1 = m_col_rect;
+            GLRect rect1 = m_col_rect;
 
             if (m_direction == DIR_UP) {
                 rect1.m_y -= 40.0f;
@@ -415,7 +415,7 @@ void cFlyon::Update(void)
     }
 }
 
-void cFlyon::Draw(cSurface_Request* request /* = NULL */)
+void Flyon::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
@@ -437,10 +437,10 @@ void cFlyon::Draw(cSurface_Request* request /* = NULL */)
         }
     }
 
-    cEnemy::Draw(request);
+    Enemy::Draw(request);
 }
 
-float cFlyon::Get_End_Distance(void) const
+float Flyon::Get_End_Distance(void) const
 {
     switch (m_direction) {
     case DIR_LEFT: {
@@ -463,7 +463,7 @@ float cFlyon::Get_End_Distance(void) const
     return 0;
 }
 
-void cFlyon::Update_Dest_Vel(void)
+void Flyon::Update_Dest_Vel(void)
 {
     if (m_direction == DIR_UP) {
         m_dest_velx = 0.0f;
@@ -487,9 +487,9 @@ void cFlyon::Update_Dest_Vel(void)
     }
 }
 
-bool cFlyon::Is_Draw_Valid(void)
+bool Flyon::Is_Draw_Valid(void)
 {
-    bool valid = cEnemy::Is_Draw_Valid();
+    bool valid = Enemy::Is_Draw_Valid();
 
     // if editor enabled
     if (editor_enabled) {
@@ -502,7 +502,7 @@ bool cFlyon::Is_Draw_Valid(void)
     return valid;
 }
 
-Col_Valid_Type cFlyon::Validate_Collision(cSprite* obj)
+Col_Valid_Type Flyon::Validate_Collision(Sprite* obj)
 {
     if (obj->m_massive_type == MASS_MASSIVE) {
         if (obj->m_type == TYPE_PLAYER) {
@@ -518,7 +518,7 @@ Col_Valid_Type cFlyon::Validate_Collision(cSprite* obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-void cFlyon::Handle_Collision_Player(cObjectCollision* collision)
+void Flyon::Handle_Collision_Player(ObjectCollision* collision)
 {
     // unknown direction
     if (collision->m_direction == DIR_UNDEFINED) {
@@ -538,16 +538,16 @@ void cFlyon::Handle_Collision_Player(cObjectCollision* collision)
     pLevel_Player->DownGrade_Player();
 }
 
-void cFlyon::Handle_out_of_Level(ObjectDirection dir)
+void Flyon::Handle_out_of_Level(ObjectDirection dir)
 {
     // Flyons don’t die in abyss.
     if (dir == DIR_BOTTOM)
         return;
     else
-        cEnemy::Handle_out_of_Level(dir);
+        Enemy::Handle_out_of_Level(dir);
 }
 
-void cFlyon::Editor_Activate(void)
+void Flyon::Editor_Activate(void)
 {
     // get window manager
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
@@ -561,7 +561,7 @@ void cFlyon::Editor_Activate(void)
     combobox->addItem(new CEGUI::ListboxTextItem("right"));
 
     combobox->setText(Get_Direction_Name(m_start_direction));
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cFlyon::Editor_Direction_Select, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Flyon::Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Direction it moves into."), combobox);
 
     // image dir
@@ -569,7 +569,7 @@ void cFlyon::Editor_Activate(void)
     pLevel_Editor->Add_Config_Widget(UTF8_("Image directory"), UTF8_("Directory containing the images"), editbox);
 
     editbox->setText(path_to_utf8(m_img_dir).c_str());
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cFlyon::Editor_Image_Dir_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&Flyon::Editor_Image_Dir_Text_Changed, this));
 
     // max distance
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_flyon_max_distance"));
@@ -577,7 +577,7 @@ void cFlyon::Editor_Activate(void)
 
     // editbox->setValidationString("^[+]?\\d*$");
     editbox->setText(int_to_string(static_cast<int>(m_max_distance)));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cFlyon::Editor_Max_Distance_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&Flyon::Editor_Max_Distance_Text_Changed, this));
 
     // speed
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_flyon_speed"));
@@ -585,13 +585,13 @@ void cFlyon::Editor_Activate(void)
 
     // editbox->setValidationString("[+]?[0-9]*\\.?[0-9]*");
     editbox->setText(float_to_string(m_speed, 6, false));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cFlyon::Editor_Speed_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&Flyon::Editor_Speed_Text_Changed, this));
 
     // init
     Editor_Init();
 }
 
-bool cFlyon::Editor_Direction_Select(const CEGUI::EventArgs& event)
+bool Flyon::Editor_Direction_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -601,7 +601,7 @@ bool cFlyon::Editor_Direction_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cFlyon::Editor_Image_Dir_Text_Changed(const CEGUI::EventArgs& event)
+bool Flyon::Editor_Image_Dir_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -611,7 +611,7 @@ bool cFlyon::Editor_Image_Dir_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cFlyon::Editor_Max_Distance_Text_Changed(const CEGUI::EventArgs& event)
+bool Flyon::Editor_Max_Distance_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -621,7 +621,7 @@ bool cFlyon::Editor_Max_Distance_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cFlyon::Editor_Speed_Text_Changed(const CEGUI::EventArgs& event)
+bool Flyon::Editor_Speed_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -631,7 +631,7 @@ bool cFlyon::Editor_Speed_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-std::string cFlyon::Create_Name(void) const
+std::string Flyon::Create_Name(void) const
 {
     std::string name = "Flyon "; // dup
     name += _(Get_Direction_Name(m_start_direction).c_str());

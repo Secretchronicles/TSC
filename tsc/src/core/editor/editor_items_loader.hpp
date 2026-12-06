@@ -21,19 +21,19 @@
 
 namespace TSC {
 
-    class cEditorItemsLoader: public xmlpp::SaxParser {
+    class EditorItemsLoader: public xmlpp::SaxParser {
     public:
-        cEditorItemsLoader();
-        virtual ~cEditorItemsLoader();
+        EditorItemsLoader();
+        virtual ~EditorItemsLoader();
 
         // Parse the given filename. Use this function instead of bare xmlpp’s
         // parse_file() that accepts a Glib::ustring — this function sets
         // some internal members. `cb' is used to retrieve the sprites;
-        // it should point to cLevelLoader::Create_Level_Objects_From_XML_Tag
+        // it should point to LevelLoader::Create_Level_Objects_From_XML_Tag
         // or a similar function. `p_data' is passed as-is to your callback.
-        virtual void parse_file(boost::filesystem::path filename, cSprite_Manager* p_sm, void* p_data, std::vector<cSprite*> (*cb)(const std::string&, XmlAttributes&, int, cSprite_Manager*, void*));
-        // Retrieve the tagged cSprite instances found by the parser.
-        vector<cSprite*> get_tagged_sprites();
+        virtual void parse_file(boost::filesystem::path filename, SpriteManager* p_sm, void* p_data, std::vector<Sprite*> (*cb)(const std::string&, XmlAttributes&, int, SpriteManager*, void*));
+        // Retrieve the tagged Sprite instances found by the parser.
+        vector<Sprite*> get_tagged_sprites();
 
     protected: // SAX parser callbacks
         virtual void on_start_document();
@@ -49,9 +49,9 @@ namespace TSC {
         // `value' attribute. on_end_element() must clear this at its end.
         XmlAttributes m_current_properties;
 
-        vector<cSprite*> m_tagged_sprites;
-        std::vector<cSprite*> (*mfp_callback)(const std::string&, XmlAttributes&, int, cSprite_Manager*, void*);
-        cSprite_Manager* mp_sprite_manager;
+        vector<Sprite*> m_tagged_sprites;
+        std::vector<Sprite*> (*mfp_callback)(const std::string&, XmlAttributes&, int, SpriteManager*, void*);
+        SpriteManager* mp_sprite_manager;
 
         // User data for callback
         void* mp_data;

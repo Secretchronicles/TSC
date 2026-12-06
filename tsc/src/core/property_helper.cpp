@@ -613,7 +613,7 @@ ObjectDirection Get_Direction_Id(const std::string& str_direction)
     return DIR_UNDEFINED;
 }
 
-Color Get_Sprite_Color(const cSprite* sprite)
+Color Get_Sprite_Color(const Sprite* sprite)
 {
     switch (sprite->m_sprite_array) {
     case ARRAY_ENEMY: {

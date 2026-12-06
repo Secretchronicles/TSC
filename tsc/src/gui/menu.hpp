@@ -25,15 +25,15 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** *** cMenuHandler *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** MenuHandler *** *** *** *** *** *** *** *** *** *** *** */
 
     /*
     * handle dynamic Menu-Items
     */
-    class cMenuHandler {
+    class MenuHandler {
     public:
-        cMenuHandler(void);
-        ~cMenuHandler(void);
+        MenuHandler(void);
+        ~MenuHandler(void);
 
         // Adds a Menu item to the menu
         int Add_Menu_Item(sf::FloatRect p_rect, void* p_item);
@@ -56,7 +56,7 @@ namespace TSC {
         // Draw
         void Draw(bool with_background = true);
 
-        inline cHudSprite* Get_TSC_Logo(){ return mp_tsc_logo; }
+        inline HudSprite* Get_TSC_Logo(){ return mp_tsc_logo; }
 
         // Returns the currently active Menu Item
         void* Get_Active_Item(void);
@@ -66,11 +66,11 @@ namespace TSC {
         unsigned int Get_Size(void) const;
 
         // menu camera
-        cCamera* m_camera;
+        Camera* m_camera;
         // menu level
-        cLevel* m_level;
+        Level* m_level;
         // menu player (currently only used to set the pActive_Player)
-        cSprite* m_player;
+        Sprite* m_player;
 
         /* The currently active Menu Item
         * if set to -1 nothing is active
@@ -90,15 +90,15 @@ namespace TSC {
         boost::filesystem::path m_background_path;
 
         MenuList m_items;
-        cHudSprite* mp_tsc_logo;
+        HudSprite* mp_tsc_logo;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cMenuCore {
+    class MenuCore {
     public:
-        cMenuCore(void);
-        ~cMenuCore(void);
+        MenuCore(void);
+        ~MenuCore(void);
 
         // Handle Input event
         bool Handle_Event(const sf::Event& ev);
@@ -151,18 +151,18 @@ namespace TSC {
         MenuID m_menu_id;
 
         // Menu class
-        cMenu_Base* m_menu_data;
+        MenuBase* m_menu_data;
 
         // Menu handler
-        cMenuHandler* m_handler;
+        MenuHandler* m_handler;
         // Menu Animation Manager
-        cAnimation_Manager* m_animation_manager;
+        AnimationManager* m_animation_manager;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 // The Menu
-    extern cMenuCore* pMenuCore;
+    extern MenuCore* pMenuCore;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

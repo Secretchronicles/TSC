@@ -30,18 +30,18 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cGee *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** Gee *** *** *** *** *** *** *** *** *** *** *** */
 
-cGee::cGee(cSprite_Manager* sprite_manager)
-    : cEnemy(sprite_manager)
+Gee::Gee(SpriteManager* sprite_manager)
+    : Enemy(sprite_manager)
 {
-    cGee::Init();
+    Gee::Init();
 }
 
-cGee::cGee(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cEnemy(sprite_manager)
+Gee::Gee(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : Enemy(sprite_manager)
 {
-    cGee::Init();
+    Gee::Init();
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
@@ -66,12 +66,12 @@ cGee::cGee(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
 }
 
 
-cGee::~cGee(void)
+Gee::~Gee(void)
 {
     //
 }
 
-void cGee::Init(void)
+void Gee::Init(void)
 {
     m_type = TYPE_GEE;
     m_camera_range = 1000;
@@ -97,9 +97,9 @@ void cGee::Init(void)
     m_clouds_counter = 0.0f;
 }
 
-cGee* cGee::Create_Copy() const
+Gee* Gee::Create_Copy() const
 {
-    cGee* gee = new cGee(m_sprite_manager);
+    Gee* gee = new Gee(m_sprite_manager);
     gee->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     gee->Set_Direction(m_start_direction);
     gee->Set_Max_Distance(m_max_distance);
@@ -110,14 +110,14 @@ cGee* cGee::Create_Copy() const
     return gee;
 }
 
-std::string cGee::Get_XML_Type_Name()
+std::string Gee::Get_XML_Type_Name()
 {
     return "gee";
 }
 
-xmlpp::Element* cGee::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* Gee::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cEnemy::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = Enemy::Save_To_XML_Node(p_element);
 
     Add_Property(p_node, "direction", Get_Direction_Name(m_start_direction));
     Add_Property(p_node, "max_distance", static_cast<int>(m_max_distance));
@@ -129,16 +129,16 @@ xmlpp::Element* cGee::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
-void cGee::Load_From_Savegame(cSave_Level_Object* save_object)
+void Gee::Load_From_Savegame(SaveLevelObject* save_object)
 {
-    cEnemy::Load_From_Savegame(save_object);
+    Enemy::Load_From_Savegame(save_object);
 
     Update_Rotation_Hor();
 }
 
-// new_start_direction is ignored by this override of cMovingSprite::Set_Direction(),
+// new_start_direction is ignored by this override of MovingSprite::Set_Direction(),
 // it’s only there to keep the chain established by `virtual'.
-void cGee::Set_Direction(const ObjectDirection dir, bool new_start_direction)
+void Gee::Set_Direction(const ObjectDirection dir, bool new_start_direction)
 {
     // already set
     if (m_start_direction == dir) {
@@ -146,14 +146,14 @@ void cGee::Set_Direction(const ObjectDirection dir, bool new_start_direction)
     }
 
     // set direction
-    cEnemy::Set_Direction(dir, true);
+    Enemy::Set_Direction(dir, true);
     // change left and right to horizontal direction
     if (m_start_direction == DIR_LEFT || m_start_direction == DIR_RIGHT) {
-        cEnemy::Set_Direction(DIR_HORIZONTAL, true);
+        Enemy::Set_Direction(DIR_HORIZONTAL, true);
     }
     // change up and down to vertical direction
     else if (m_start_direction == DIR_UP || m_start_direction == DIR_DOWN) {
-        cEnemy::Set_Direction(DIR_VERTICAL, true);
+        Enemy::Set_Direction(DIR_VERTICAL, true);
     }
 
     if (m_state == STA_FLY) {
@@ -178,7 +178,7 @@ void cGee::Set_Direction(const ObjectDirection dir, bool new_start_direction)
     Set_Pos(m_start_pos_x, m_start_pos_y);
 }
 
-void cGee::Set_Max_Distance(int nmax_distance)
+void Gee::Set_Max_Distance(int nmax_distance)
 {
     m_max_distance = nmax_distance;
 
@@ -187,7 +187,7 @@ void cGee::Set_Max_Distance(int nmax_distance)
     }
 }
 
-void cGee::Set_Color(DefaultColor col)
+void Gee::Set_Color(DefaultColor col)
 {
     // already set
     if (m_color_type == col) {
@@ -233,14 +233,14 @@ void cGee::Set_Color(DefaultColor col)
     Set_Image_Set("main", true);
 }
 
-void cGee::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
+void Gee::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
 {
-    cEnemy::Turn_Around(col_dir);
+    Enemy::Turn_Around(col_dir);
     // update direction rotation
     Update_Rotation_Hor();
 }
 
-void cGee::DownGrade(bool force /* = false */)
+void Gee::DownGrade(bool force /* = false */)
 {
     Set_Dead(true);
     m_massive_type = MASS_PASSIVE;
@@ -256,13 +256,13 @@ void cGee::DownGrade(bool force /* = false */)
     }
 }
 
-void cGee::Update_Normal_Dying()
+void Gee::Update_Normal_Dying()
 {
     // Instantly disappear
     Set_Active(false);
 }
 
-void cGee::Set_Moving_State(Moving_state new_state)
+void Gee::Set_Moving_State(MovingSpriteState new_state)
 {
     if (new_state == m_state) {
         return;
@@ -309,9 +309,9 @@ void cGee::Set_Moving_State(Moving_state new_state)
     m_state = new_state;
 }
 
-void cGee::Update(void)
+void Gee::Update(void)
 {
-    cEnemy::Update();
+    Enemy::Update();
 
     if (!Can_Update_In_Range()) {
         return;
@@ -359,7 +359,7 @@ void cGee::Update(void)
     }
 }
 
-void cGee::Draw(cSurface_Request* request /* = NULL */)
+void Gee::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
@@ -375,10 +375,10 @@ void cGee::Draw(cSurface_Request* request /* = NULL */)
         }
     }
 
-    cEnemy::Draw(request);
+    Enemy::Draw(request);
 }
 
-void cGee::Activate(void)
+void Gee::Activate(void)
 {
     // if empty maximum distance or empty walk distance
     if (!m_max_distance || !m_fly_distance) {
@@ -394,14 +394,14 @@ void cGee::Activate(void)
     }
 }
 
-void cGee::Stop(void)
+void Gee::Stop(void)
 {
     Set_Moving_State(STA_STAY);
 }
 
-void cGee::Generate_Particles(unsigned int amount /* = 4 */) const
+void Gee::Generate_Particles(unsigned int amount /* = 4 */) const
 {
-    cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+    ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
     anim->Set_Image(pVideo->Get_Surface("animation/particles/cloud.png"));
     anim->Set_Pos_Z(m_pos_z - 0.00001f);
     anim->Set_Emitter_Rect(m_col_rect.m_x + (m_col_rect.m_w * 0.3f), m_col_rect.m_y + (m_col_rect.m_h * 0.2f), m_col_rect.m_w * 0.4f, m_col_rect.m_h * 0.3f);
@@ -441,7 +441,7 @@ void cGee::Generate_Particles(unsigned int amount /* = 4 */) const
     pActive_Animation_Manager->Add(anim);
 }
 
-bool cGee::Is_At_Max_Distance(void) const
+bool Gee::Is_At_Max_Distance(void) const
 {
     if (m_direction == DIR_UP) {
         if (m_pos_y - m_start_pos_y < -m_max_distance) {
@@ -467,9 +467,9 @@ bool cGee::Is_At_Max_Distance(void) const
     return false;
 }
 
-bool cGee::Is_Draw_Valid(void)
+bool Gee::Is_Draw_Valid(void)
 {
-    bool valid = cEnemy::Is_Draw_Valid();
+    bool valid = Enemy::Is_Draw_Valid();
 
     // if editor enabled
     if (editor_enabled) {
@@ -482,7 +482,7 @@ bool cGee::Is_Draw_Valid(void)
     return valid;
 }
 
-Col_Valid_Type cGee::Validate_Collision(cSprite* obj)
+Col_Valid_Type Gee::Validate_Collision(Sprite* obj)
 {
     if (obj->m_massive_type == MASS_MASSIVE) {
         switch (obj->m_type) {
@@ -503,7 +503,7 @@ Col_Valid_Type cGee::Validate_Collision(cSprite* obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-void cGee::Handle_Collision_Player(cObjectCollision* collision)
+void Gee::Handle_Collision_Player(ObjectCollision* collision)
 {
     // unknown direction
     if (collision->m_direction == DIR_UNDEFINED) {
@@ -543,21 +543,21 @@ void cGee::Handle_Collision_Player(cObjectCollision* collision)
     }
 }
 
-void cGee::Handle_out_of_Level(ObjectDirection dir)
+void Gee::Handle_out_of_Level(ObjectDirection dir)
 {
     // Gees don’t die in abyss.
     if (dir == DIR_BOTTOM)
         return;
     else
-        cEnemy::Handle_out_of_Level(dir);
+        Enemy::Handle_out_of_Level(dir);
 }
 
-void cGee::Handle_Collision_Massive(cObjectCollision* collision)
+void Gee::Handle_Collision_Massive(ObjectCollision* collision)
 {
     Send_Collision(collision);
 }
 
-void cGee::Editor_Activate(void)
+void Gee::Editor_Activate(void)
 {
     // get window manager
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
@@ -569,7 +569,7 @@ void cGee::Editor_Activate(void)
     combobox->addItem(new CEGUI::ListboxTextItem("vertical"));
 
     combobox->setText(Get_Direction_Name(m_start_direction));
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cGee::Editor_Direction_Select, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Gee::Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Starting direction."), combobox);
 
     // max distance
@@ -578,7 +578,7 @@ void cGee::Editor_Activate(void)
 
     // editbox->setValidationString("^[+]?\\d*$");
     editbox->setText(int_to_string(m_max_distance));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cGee::Editor_Max_Distance_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&Gee::Editor_Max_Distance_Text_Changed, this));
 
     // always fly
     combobox = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "editor_gee_always_fly"));
@@ -594,7 +594,7 @@ void cGee::Editor_Activate(void)
         combobox->setText(UTF8_("Disabled"));
     }
 
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cGee::Editor_Always_Fly_Select, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Gee::Editor_Always_Fly_Select, this));
 
     // wait time
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_gee_wait_time"));
@@ -602,7 +602,7 @@ void cGee::Editor_Activate(void)
 
     // editbox->setValidationString("[+]?[0-9]*\\.?[0-9]*");
     editbox->setText(float_to_string(m_wait_time, 6, false));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cGee::Editor_Wait_Time_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&Gee::Editor_Wait_Time_Text_Changed, this));
 
     // fly distance
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_gee_fly_distance"));
@@ -610,13 +610,13 @@ void cGee::Editor_Activate(void)
 
     // editbox->setValidationString("^[+]?\\d*$");
     editbox->setText(int_to_string(m_fly_distance));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cGee::Editor_Fly_Distance_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&Gee::Editor_Fly_Distance_Text_Changed, this));
 
     // init
     Editor_Init();
 }
 
-bool cGee::Editor_Direction_Select(const CEGUI::EventArgs& event)
+bool Gee::Editor_Direction_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -626,7 +626,7 @@ bool cGee::Editor_Direction_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cGee::Editor_Max_Distance_Text_Changed(const CEGUI::EventArgs& event)
+bool Gee::Editor_Max_Distance_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -636,7 +636,7 @@ bool cGee::Editor_Max_Distance_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cGee::Editor_Always_Fly_Select(const CEGUI::EventArgs& event)
+bool Gee::Editor_Always_Fly_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -651,7 +651,7 @@ bool cGee::Editor_Always_Fly_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cGee::Editor_Wait_Time_Text_Changed(const CEGUI::EventArgs& event)
+bool Gee::Editor_Wait_Time_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -661,7 +661,7 @@ bool cGee::Editor_Wait_Time_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cGee::Editor_Fly_Distance_Text_Changed(const CEGUI::EventArgs& event)
+bool Gee::Editor_Fly_Distance_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -671,7 +671,7 @@ bool cGee::Editor_Fly_Distance_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-std::string cGee::Create_Name(void) const
+std::string Gee::Create_Name(void) const
 {
     std::string name = m_name; // dup
     name += " ";

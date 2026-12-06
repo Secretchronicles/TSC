@@ -21,26 +21,26 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** *** *** cSize_Int *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** SizeInt *** *** *** *** *** *** *** *** *** *** */
 
 // class for width and height in int
-    class cSize_Int {
+    class SizeInt {
     public:
-        cSize_Int(void)
+        SizeInt(void)
         {
             m_width = 0;
             m_height = 0;
         }
 
-        cSize_Int(int width, int height)
+        SizeInt(int width, int height)
             : m_width(width), m_height(height) {}
 
-        inline bool operator == (const cSize_Int& other) const
+        inline bool operator == (const SizeInt& other) const
         {
             return (m_width == other.m_width) && (m_height == other.m_height);
         }
 
-        inline bool operator != (const cSize_Int& other) const
+        inline bool operator != (const SizeInt& other) const
         {
             return (m_width != other.m_width) || (m_height != other.m_height);
         }
@@ -48,26 +48,26 @@ namespace TSC {
         int m_width, m_height;
     };
 
-    /* *** *** *** *** *** *** *** cSize_Float *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** SizeFloat *** *** *** *** *** *** *** *** *** *** */
 
 // class for width and height in float
-    class cSize_Float {
+    class SizeFloat {
     public:
-        cSize_Float(void)
+        SizeFloat(void)
         {
             m_width = 0;
             m_height = 0;
         }
 
-        cSize_Float(float width, float height)
+        SizeFloat(float width, float height)
             : m_width(width), m_height(height) {}
 
-        inline bool operator == (const cSize_Float& other) const
+        inline bool operator == (const SizeFloat& other) const
         {
             return Is_Float_Equal(m_width, other.m_width) && Is_Float_Equal(m_height, other.m_height);
         }
 
-        inline bool operator != (const cSize_Float& other) const
+        inline bool operator != (const SizeFloat& other) const
         {
             return !Is_Float_Equal(m_width, other.m_width) || !Is_Float_Equal(m_height, other.m_height);
         }

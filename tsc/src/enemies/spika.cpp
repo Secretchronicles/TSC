@@ -35,18 +35,18 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cSpika *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** Spika *** *** *** *** *** *** *** *** *** *** *** */
 
-cSpika::cSpika(cSprite_Manager* sprite_manager)
-    : cEnemy(sprite_manager)
+Spika::Spika(SpriteManager* sprite_manager)
+    : Enemy(sprite_manager)
 {
-    cSpika::Init();
+    Spika::Init();
 }
 
-cSpika::cSpika(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cEnemy(sprite_manager)
+Spika::Spika(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : Enemy(sprite_manager)
 {
-    cSpika::Init();
+    Spika::Init();
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
@@ -56,12 +56,12 @@ cSpika::cSpika(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
 }
 
 
-cSpika::~cSpika(void)
+Spika::~Spika(void)
 {
     //
 }
 
-void cSpika::Init(void)
+void Spika::Init(void)
 {
     m_type = TYPE_SPIKA;
     m_name = "Spika";
@@ -76,29 +76,29 @@ void cSpika::Init(void)
     Set_Color(COL_ORANGE);
 }
 
-cSpika* cSpika::Create_Copy() const
+Spika* Spika::Create_Copy() const
 {
-    cSpika* spika = new cSpika(m_sprite_manager);
+    Spika* spika = new Spika(m_sprite_manager);
     spika->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     spika->Set_Color(m_color_type);
     return spika;
 }
 
-std::string cSpika::Get_XML_Type_Name()
+std::string Spika::Get_XML_Type_Name()
 {
     return "spika";
 }
 
-xmlpp::Element* cSpika::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* Spika::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cEnemy::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = Enemy::Save_To_XML_Node(p_element);
 
     Add_Property(p_node, "color", Get_Color_Name(m_color_type));
 
     return p_node;
 }
 
-void cSpika::Set_Color(DefaultColor col)
+void Spika::Set_Color(DefaultColor col)
 {
     // already set
     if (m_color_type == col) {
@@ -157,7 +157,7 @@ void cSpika::Set_Color(DefaultColor col)
     Set_Image_Set("main", true);
 }
 
-void cSpika::DownGrade(bool force /* = false */)
+void Spika::DownGrade(bool force /* = false */)
 {
     Set_Dead(true);
     m_massive_type = MASS_PASSIVE;
@@ -176,9 +176,9 @@ void cSpika::DownGrade(bool force /* = false */)
     }
 }
 
-void cSpika::Update(void)
+void Spika::Update(void)
 {
-    cEnemy::Update();
+    Enemy::Update();
 
     if (!Can_Update_In_Range()) {
         return;
@@ -190,16 +190,16 @@ void cSpika::Update(void)
     }
 
     // check for player
-    GL_rect player_rect = pLevel_Player->m_col_rect;
+    GLRect player_rect = pLevel_Player->m_col_rect;
     player_rect.m_x += (pLevel_Player->m_col_rect.m_w / 2);
     player_rect.m_w = 1;
 
     // rect
-    GL_rect rect_left = m_col_rect;
+    GLRect rect_left = m_col_rect;
     rect_left.m_y -= 10;
     rect_left.m_h += 10;
 
-    GL_rect rect_right = rect_left;
+    GLRect rect_right = rect_left;
     // left
     rect_left.m_x -= m_detection_size + (m_col_rect.m_w / 2);
     rect_left.m_w += m_detection_size;
@@ -242,7 +242,7 @@ void cSpika::Update(void)
     }
 }
 
-Col_Valid_Type cSpika::Validate_Collision(cSprite* obj)
+Col_Valid_Type Spika::Validate_Collision(Sprite* obj)
 {
     // basic validation checking
     Col_Valid_Type basic_valid = Validate_Collision_Ghost(obj);
@@ -278,7 +278,7 @@ Col_Valid_Type cSpika::Validate_Collision(cSprite* obj)
             // collide only if moving
             if (!Is_Float_Equal(m_velx, 0.0f)) {
                 // if enemy is spika and more powerful
-                if (obj->m_type == TYPE_SPIKA && m_speed < static_cast<cSpika*>(obj)->m_speed) {
+                if (obj->m_type == TYPE_SPIKA && m_speed < static_cast<Spika*>(obj)->m_speed) {
                     return COL_VTYPE_BLOCKING;
                 }
 
@@ -300,7 +300,7 @@ Col_Valid_Type cSpika::Validate_Collision(cSprite* obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-void cSpika::Handle_Collision_Player(cObjectCollision* collision)
+void Spika::Handle_Collision_Player(ObjectCollision* collision)
 {
     if (pLevel_Player->m_invincible) {
         DownGrade(true);
@@ -314,14 +314,14 @@ void cSpika::Handle_Collision_Player(cObjectCollision* collision)
     }
 }
 
-void cSpika::Handle_Collision_Enemy(cObjectCollision* collision)
+void Spika::Handle_Collision_Enemy(ObjectCollision* collision)
 {
     // invalid
     if (collision->m_number < 0) {
         return;
     }
 
-    cEnemy* enemy = static_cast<cEnemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
+    Enemy* enemy = static_cast<Enemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
 
     // already dead
     if (enemy->m_dead) {
@@ -330,7 +330,7 @@ void cSpika::Handle_Collision_Enemy(cObjectCollision* collision)
 
     // if spika
     if (enemy->m_type == TYPE_SPIKA) {
-        cSpika* spika = static_cast<cSpika*>(enemy);
+        Spika* spika = static_cast<Spika*>(enemy);
 
         // if colliding spika is more powerful
         if (m_speed < spika->m_speed) {
@@ -342,7 +342,7 @@ void cSpika::Handle_Collision_Enemy(cObjectCollision* collision)
     // state change for turtle boss
     if (enemy->m_type == TYPE_TURTLE_BOSS) {
         // todo : remove hackiness and implement a better generic downgrade handler
-        cTurtleBoss* turtle_boss = static_cast<cTurtleBoss*>(enemy);
+        TurtleBoss* turtle_boss = static_cast<TurtleBoss*>(enemy);
 
         // downgrade until state change
         for (int i = turtle_boss->m_hits; i < turtle_boss->m_max_hits; i++) {
@@ -382,7 +382,7 @@ void cSpika::Handle_Collision_Enemy(cObjectCollision* collision)
     }
 }
 
-void cSpika::Handle_Collision_Massive(cObjectCollision* collision)
+void Spika::Handle_Collision_Massive(ObjectCollision* collision)
 {
     if (m_state == STA_OBJ_LINKED) {
         return;
@@ -391,7 +391,7 @@ void cSpika::Handle_Collision_Massive(cObjectCollision* collision)
     Send_Collision(collision);
 
     // get colliding object
-    cSprite* col_object = m_sprite_manager->Get_Pointer(collision->m_number);
+    Sprite* col_object = m_sprite_manager->Get_Pointer(collision->m_number);
 
     if (col_object->m_type == TYPE_BALL) {
         return;
@@ -399,7 +399,7 @@ void cSpika::Handle_Collision_Massive(cObjectCollision* collision)
     else if (col_object->m_type == TYPE_CRATE && collision->m_direction == DIR_TOP) {
         // Ouch. Crate from above
         DownGrade(true);
-        static_cast<cMovingSprite*>(col_object)->Reset_On_Ground();
+        static_cast<MovingSprite*>(col_object)->Reset_On_Ground();
     }
 
     if (collision->m_direction == DIR_TOP) {
@@ -417,7 +417,7 @@ void cSpika::Handle_Collision_Massive(cObjectCollision* collision)
     }
 }
 
-void cSpika::Handle_Collision_Box(ObjectDirection cdirection, GL_rect* r2)
+void Spika::Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2)
 {
     if (cdirection == DIR_DOWN) {
         m_vely = -10.0f;

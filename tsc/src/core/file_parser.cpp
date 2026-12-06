@@ -25,19 +25,19 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** *** cFile_parser *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** *** Fileparser *** *** *** *** *** *** *** *** *** */
 
-cFile_parser::cFile_parser(void)
+Fileparser::Fileparser(void)
 {
     //
 }
 
-cFile_parser::~cFile_parser(void)
+Fileparser::~Fileparser(void)
 {
     //
 }
 
-bool cFile_parser::Parse(const fs::path& filename)
+bool Fileparser::Parse(const fs::path& filename)
 {
     fs::ifstream ifs(filename, ios::in);
 
@@ -59,7 +59,7 @@ bool cFile_parser::Parse(const fs::path& filename)
     return true;
 }
 
-bool cFile_parser::Parse_Line(std::string str_line, int line_num)
+bool Fileparser::Parse_Line(std::string str_line, int line_num)
 {
     if (str_line.empty()) {
         return true;
@@ -118,7 +118,7 @@ bool cFile_parser::Parse_Line(std::string str_line, int line_num)
     return success;
 }
 
-bool cFile_parser::HandleMessage(const std::string* parts, unsigned int count, unsigned int line)
+bool Fileparser::HandleMessage(const std::string* parts, unsigned int count, unsigned int line)
 {
     // virtual
     return true;

@@ -23,8 +23,8 @@
 
 using namespace TSC;
 
-cLava::cLava(cSprite_Manager* p_sprite_manager, bool full_tile)
-    : cMovingSprite(p_sprite_manager, "lava"), m_full_tile(full_tile)
+Lava::Lava(SpriteManager* p_sprite_manager, bool full_tile)
+    : MovingSprite(p_sprite_manager, "lava"), m_full_tile(full_tile)
 {
     Init();
 }
@@ -37,8 +37,8 @@ std::string Lava_Layer(XmlAttributes& attributes)
 }
 }
 
-cLava::cLava(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager)
-    : cMovingSprite(p_sprite_manager, "lava"),
+Lava::Lava(XmlAttributes& attributes, SpriteManager* p_sprite_manager)
+    : MovingSprite(p_sprite_manager, "lava"),
       m_full_tile(attributes.fetch<bool>("full_tile", false)),
       m_layer(Lava_Layer(attributes))
 {
@@ -46,22 +46,22 @@ cLava::cLava(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager)
     Set_Pos(attributes.fetch<float>("posx", 0), attributes.fetch<float>("posy", 0), true);
 }
 
-cLava* cLava::Create_Copy() const
+Lava* Lava::Create_Copy() const
 {
     XmlAttributes attrs;
     attrs["posx"] = float_to_string(m_start_pos_x);
     attrs["posy"] = float_to_string(m_start_pos_y);
     attrs["full_tile"] = m_full_tile ? "1" : "0";
     attrs["layer"] = m_layer;
-    return new cLava(attrs, m_sprite_manager);
+    return new Lava(attrs, m_sprite_manager);
 }
 
-cLava::~cLava()
+Lava::~Lava()
 {
     //
 }
 
-void cLava::Init()
+void Lava::Init()
 {
     m_type = TYPE_ACTIVE_SPRITE;
     m_sprite_array = ARRAY_LAVA;
@@ -81,34 +81,34 @@ void cLava::Init()
     Set_Image_Set("main", true);
 }
 
-void cLava::Set_Image(cGL_Surface* image, bool new_start_image, bool delete_image)
+void Lava::Set_Image(GLSurface* image, bool new_start_image, bool delete_image)
 {
-    cMovingSprite::Set_Image(image, new_start_image, delete_image);
+    MovingSprite::Set_Image(image, new_start_image, delete_image);
     if ((m_full_tile || !m_layer.empty()) && image) {
-        m_col_pos = GL_point(0, 0);
+        m_col_pos = GLPoint(0, 0);
         m_col_rect.m_w = m_rect.m_w;
         m_col_rect.m_h = m_rect.m_h;
         Update_Position_Rect();
     }
 }
 
-void cLava::Update()
+void Lava::Update()
 {
     Update_Animation();
 }
 
-void cLava::Draw(cSurface_Request* p_request /* = NULL */)
+void Lava::Draw(SurfaceRequest* p_request /* = NULL */)
 {
     if (!m_valid_draw)
         return;
 
     if (!m_full_tile || !m_layer.empty()) {
-        cMovingSprite::Draw(p_request);
+        MovingSprite::Draw(p_request);
         return;
     }
 
-    auto* request = p_request ? p_request : new cSurface_Request();
-    cMovingSprite::Draw(request);
+    auto* request = p_request ? p_request : new SurfaceRequest();
+    MovingSprite::Draw(request);
     // The bottom of each surface frame is opaque. Mirror it so both ends
     // of the fill meet the bottom edge of the surface or another fill tile.
     request->m_texture_top = 1.0f;
@@ -119,10 +119,10 @@ void cLava::Draw(cSurface_Request* p_request /* = NULL */)
     }
 }
 
-void cLava::Handle_Collision_Player(cObjectCollision* p_collision)
+void Lava::Handle_Collision_Player(ObjectCollision* p_collision)
 {
     if (pLevel_Player->m_omega_mode)
-        pLevel_Player->m_vely = -35.0f; // Same as in cLevel_Player::Handle_out_of_Level()
+        pLevel_Player->m_vely = -35.0f; // Same as in LevelPlayer::Handle_out_of_Level()
     else {
         // Lava collision means instant death, even for invincible Alex
         // (i.e. star or hurt short-term invincibility).
@@ -130,17 +130,17 @@ void cLava::Handle_Collision_Player(cObjectCollision* p_collision)
     }
 }
 
-void cLava::Handle_Collision_Enemy(cObjectCollision* p_collision)
+void Lava::Handle_Collision_Enemy(ObjectCollision* p_collision)
 {
-    cEnemy* p_enemy = static_cast<cEnemy*>(p_collision->m_obj);
+    Enemy* p_enemy = static_cast<Enemy*>(p_collision->m_obj);
 
     // Lava collision means instant death.
     p_enemy->DownGrade(true);
 }
 
-xmlpp::Element* cLava::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* Lava::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cMovingSprite::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = MovingSprite::Save_To_XML_Node(p_element);
 
     if (!m_layer.empty())
         Add_Property(p_node, "layer", m_layer);
@@ -150,12 +150,12 @@ xmlpp::Element* cLava::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
-std::string cLava::Get_XML_Type_Name()
+std::string Lava::Get_XML_Type_Name()
 {
     return "lava";
 }
 
-void cLava::Set_Massive_Type(MassiveType type)
+void Lava::Set_Massive_Type(MassiveType type)
 {
     // Ignore to prevent "m" toggling in level editor
 }

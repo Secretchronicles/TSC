@@ -21,8 +21,8 @@
 using namespace std;
 using namespace TSC;
 
-cPrologueScene::cPrologueScene(void)
-    : cScene()
+PrologueScene::PrologueScene(void)
+    : Scene()
 {
     namespace TSA = TSC::SceneActions;
 
@@ -40,6 +40,6 @@ cPrologueScene::cPrologueScene(void)
     m_action_sequence.push_back(new TSA::NextUp(this, GA_ENTER_WORLD, "world_1"));
 }
 
-cPrologueScene::~cPrologueScene(void)
+PrologueScene::~PrologueScene(void)
 {
 }

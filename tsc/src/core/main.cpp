@@ -94,7 +94,7 @@ int main(int argc, char** argv)
                 // NONZERO when the game data is not where TSC will look for
                 // it, which is what the packaging jobs check a built AppImage
                 // with before it is published.
-                cResource_Manager paths;
+                ResourceManager paths;
 
                 boost::filesystem::path datadir = paths.Get_Game_Data_Directory();
                 boost::filesystem::path scheme  = paths.Get_Gui_Scheme_Directory() / utf8_to_path("TSCLook256.scheme");
@@ -243,20 +243,20 @@ void Init_Game(void)
 
     // Init Stage 1 - core classes
     TSC_DEBUG_LOG("Initializing resource manager and core classes\n");
-    pResource_Manager = new cResource_Manager();
-    pVideo = new cVideo();
-    pAudio = new cAudio();
-    pFramerate = new cFramerate();
-    pRenderer = new cRenderQueue(200);
-    pRenderer_current = new cRenderQueue(200);
-    pImage_Manager = new cImage_Manager();
-    pSound_Manager = new cSound_Manager();
-    pSettingsParser = new cImage_Settings_Parser();
+    pResource_Manager = new ResourceManager();
+    pVideo = new Video();
+    pAudio = new Audio();
+    pFramerate = new Framerate();
+    pRenderer = new RenderQueue(200);
+    pRenderer_current = new RenderQueue(200);
+    pImage_Manager = new ImageManager();
+    pSound_Manager = new SoundManager();
+    pSettingsParser = new ImageSettingsParser();
 
     // Init Stage 2 - set preferences and init audio and the video screen
 
     // load user data
-    pPreferences = cPreferences::Load_From_File(pResource_Manager->Get_Preferences_File());
+    pPreferences = Preferences::Load_From_File(pResource_Manager->Get_Preferences_File());
     pVideo->m_geometry_quality = pPreferences->m_geometry_quality;
     pVideo->m_texture_quality = pPreferences->m_texture_quality;
     pAudio->m_music_volume = pPreferences->m_music_volume;
@@ -277,16 +277,16 @@ void Init_Game(void)
     pVideo->Init_Video();
 
     TSC_DEBUG_LOG("Loading campaigns\n");
-    pCampaign_Manager = new cCampaign_Manager();
+    pCampaign_Manager = new CampaignManager();
 
     TSC_DEBUG_LOG("Setting up level player\n");
-    pLevel_Player = new cLevel_Player(NULL);
+    pLevel_Player = new LevelPlayer(NULL);
     pLevel_Player->m_disallow_managed_delete = true;
     // set the first active player available
     pActive_Player = pLevel_Player;
 
     TSC_DEBUG_LOG("Loading levels\n");
-    pLevel_Manager = new cLevel_Manager();
+    pLevel_Manager = new LevelManager();
     // set the first animation manager available
     pActive_Animation_Manager = pActive_Level->m_animation_manager;
     // set the first active sprite manager available
@@ -302,30 +302,30 @@ void Init_Game(void)
     pVideo->Init_Image_Cache(false);
 
     // Init Stage 3 - game classes
-    gp_hud = new cHud();
+    gp_hud = new Hud();
     pLevel_Player->Init();
 
-    gp_game_console = new cGame_Console();
+    gp_game_console = new GameConsole();
 
-    pLevel_Editor = new cEditor_Level();
+    pLevel_Editor = new EditorLevel();
     pLevel_Editor->Init();
 
-    pWorld_Editor = new cEditor_World();
+    pWorld_Editor = new EditorWorld();
     pWorld_Editor->Init();
 
-    pMouseCursor = new cMouseCursor(pActive_Level->m_sprite_manager);
-    pKeyboard = new cKeyboard();
-    pJoystick = new cJoystick();
+    pMouseCursor = new MouseCursor(pActive_Level->m_sprite_manager);
+    pKeyboard = new Keyboard();
+    pJoystick = new Joystick();
     pLevel_Manager->Init();
-    // note : set any sprite manager as cOverworld_Manager::Load sets it again
-    pOverworld_Player = new cOverworld_Player(pActive_Level->m_sprite_manager, NULL);
-    pOverworld_Manager = new cOverworld_Manager(pActive_Level->m_sprite_manager);
-    gp_debug_window = new cDebug_Window(pActive_Level->m_sprite_manager);
+    // note : set any sprite manager as OverworldManager::Load sets it again
+    pOverworld_Player = new OverworldPlayer(pActive_Level->m_sprite_manager, NULL);
+    pOverworld_Manager = new OverworldManager(pActive_Level->m_sprite_manager);
+    gp_debug_window = new DebugWindow(pActive_Level->m_sprite_manager);
     // set default overworld active
     pOverworld_Player->Set_Overworld(pOverworld_Manager->Get("World 1"));
     pOverworld_Manager->Set_Active("World 1");
-    pMenuCore = new cMenuCore();
-    pSavegame = new cSavegame();
+    pMenuCore = new MenuCore();
+    pSavegame = new Savegame();
 
     // cache
     TSC_DEBUG_LOG("Preloading images and sounds...\n");

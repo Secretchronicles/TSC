@@ -39,30 +39,30 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** *** cMenu_Start *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** *** MenuStart *** *** *** *** *** *** *** *** *** */
 
-cMenu_Start::cMenu_Start(void)
-    : cMenu_Base()
+MenuStart::MenuStart(void)
+    : MenuBase()
 {
 
 }
 
-cMenu_Start::~cMenu_Start(void)
+MenuStart::~MenuStart(void)
 {
 
 }
 
-void cMenu_Start::Init(void)
+void MenuStart::Init(void)
 {
-    cMenu_Base::Init();
+    MenuBase::Init();
 
     m_layout_file = "menu/start.layout";
 
-    cHudSprite* hud_sprite = new cHudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
+    HudSprite* hud_sprite = new HudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
     hud_sprite->Set_Image(pVideo->Get_Surface("menu/start.png"));
     hud_sprite->Set_Pos(static_cast<float>(game_res_w) * 0.02f, 140);
     m_draw_list.push_back(hud_sprite);
-    hud_sprite = new cHudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
+    hud_sprite = new HudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
     hud_sprite->Set_Image(pVideo->Get_Surface("menu/items/overworld.png"));
     hud_sprite->Set_Pos(static_cast<float>(game_res_w) / 20, 210);
     m_draw_list.push_back(hud_sprite);
@@ -70,9 +70,9 @@ void cMenu_Start::Init(void)
     Init_GUI();
 }
 
-void cMenu_Start::Init_GUI(void)
+void MenuStart::Init_GUI(void)
 {
-    cMenu_Base::Init_GUI();
+    MenuBase::Init_GUI();
 
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
 
@@ -81,8 +81,8 @@ void cMenu_Start::Init_GUI(void)
     tabcontrol->activate();
 
     // events
-    tabcontrol->subscribeEvent(CEGUI::TabControl::EventSelectionChanged, CEGUI::Event::Subscriber(&cMenu_Start::TabControl_Selection_Changed, this));
-    tabcontrol->subscribeEvent(CEGUI::Window::EventKeyDown, CEGUI::Event::Subscriber(&cMenu_Start::TabControl_Keydown, this));
+    tabcontrol->subscribeEvent(CEGUI::TabControl::EventSelectionChanged, CEGUI::Event::Subscriber(&MenuStart::TabControl_Selection_Changed, this));
+    tabcontrol->subscribeEvent(CEGUI::Window::EventKeyDown, CEGUI::Event::Subscriber(&MenuStart::TabControl_Keydown, this));
 
     // ### Campaign ###
     CEGUI::Listbox* listbox_campaigns = static_cast<CEGUI::Listbox*>(p_root->getChild("menu_overworld/tabcontrol_main/tab_campaign/listbox_campaigns"));
@@ -90,8 +90,8 @@ void cMenu_Start::Init_GUI(void)
     // events
     listbox_campaigns->subscribeEvent(CEGUI::Window::EventKeyDown, CEGUI::Event::Subscriber(&Listbox_Keydown));
     listbox_campaigns->subscribeEvent(CEGUI::Window::EventCharacterKey, CEGUI::Event::Subscriber(&Listbox_Character_Key));
-    listbox_campaigns->subscribeEvent(CEGUI::Listbox::EventSelectionChanged, CEGUI::Event::Subscriber(&cMenu_Start::Campaign_Select, this));
-    listbox_campaigns->subscribeEvent(CEGUI::Listbox::EventMouseDoubleClick, CEGUI::Event::Subscriber(&cMenu_Start::Campaign_Select_final_list, this));
+    listbox_campaigns->subscribeEvent(CEGUI::Listbox::EventSelectionChanged, CEGUI::Event::Subscriber(&MenuStart::Campaign_Select, this));
+    listbox_campaigns->subscribeEvent(CEGUI::Listbox::EventMouseDoubleClick, CEGUI::Event::Subscriber(&MenuStart::Campaign_Select_final_list, this));
 
     auto* campaign_tab = tabcontrol->getChild("tab_campaign");
     auto* new_campaign = campaign_tab->getChild("button_campaign_new");
@@ -103,7 +103,7 @@ void cMenu_Start::Init_GUI(void)
     edit_campaign->subscribeEvent(CEGUI::PushButton::EventClicked,
         [this, listbox_campaigns](const CEGUI::EventArgs&) {
             const auto* item = listbox_campaigns->getFirstSelectedItem();
-            return item && Open_Campaign_Editor(static_cast<cCampaign*>(item->getUserData()));
+            return item && Open_Campaign_Editor(static_cast<Campaign*>(item->getUserData()));
         });
 
     // ### World ###
@@ -112,30 +112,30 @@ void cMenu_Start::Init_GUI(void)
     // events
     listbox_worlds->subscribeEvent(CEGUI::Window::EventKeyDown, CEGUI::Event::Subscriber(&Listbox_Keydown));
     listbox_worlds->subscribeEvent(CEGUI::Window::EventCharacterKey, CEGUI::Event::Subscriber(&Listbox_Character_Key));
-    listbox_worlds->subscribeEvent(CEGUI::Listbox::EventSelectionChanged, CEGUI::Event::Subscriber(&cMenu_Start::World_Select, this));
-    listbox_worlds->subscribeEvent(CEGUI::Listbox::EventMouseDoubleClick, CEGUI::Event::Subscriber(&cMenu_Start::World_Select_final_list, this));
+    listbox_worlds->subscribeEvent(CEGUI::Listbox::EventSelectionChanged, CEGUI::Event::Subscriber(&MenuStart::World_Select, this));
+    listbox_worlds->subscribeEvent(CEGUI::Listbox::EventMouseDoubleClick, CEGUI::Event::Subscriber(&MenuStart::World_Select_final_list, this));
 
     auto* button_world_new = static_cast<CEGUI::PushButton*>(p_root->getChild("menu_overworld/tabcontrol_main/tab_world/button_world_new"));
     button_world_new->setText(UTF8_("New"));
-    button_world_new->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cMenu_Start::Button_World_New_Clicked, this));
+    button_world_new->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&MenuStart::Button_World_New_Clicked, this));
 
     // ### Level ###
     CEGUI::Listbox* listbox_levels = static_cast<CEGUI::Listbox*>(p_root->getChild("menu_overworld/tabcontrol_main/tab_level/listbox_levels"));
     listbox_levels->setSortingEnabled(true);
 
     // events
-    listbox_levels->subscribeEvent(CEGUI::Listbox::EventSelectionChanged, CEGUI::Event::Subscriber(&cMenu_Start::Level_Select, this));
-    listbox_levels->subscribeEvent(CEGUI::Listbox::EventMouseDoubleClick, CEGUI::Event::Subscriber(&cMenu_Start::Level_Select_Final_List, this));
+    listbox_levels->subscribeEvent(CEGUI::Listbox::EventSelectionChanged, CEGUI::Event::Subscriber(&MenuStart::Level_Select, this));
+    listbox_levels->subscribeEvent(CEGUI::Listbox::EventMouseDoubleClick, CEGUI::Event::Subscriber(&MenuStart::Level_Select_Final_List, this));
     listbox_levels->subscribeEvent(CEGUI::Window::EventKeyDown, CEGUI::Event::Subscriber(&Listbox_Keydown));
     listbox_levels->subscribeEvent(CEGUI::Window::EventCharacterKey, CEGUI::Event::Subscriber(&Listbox_Character_Key));
 
     // Level Buttons
     CEGUI::PushButton* button_new = static_cast<CEGUI::PushButton*>(p_root->getChild("menu_overworld/tabcontrol_main/tab_level/button_level_new"));
-    button_new->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cMenu_Start::Button_Level_New_Clicked, this));
+    button_new->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&MenuStart::Button_Level_New_Clicked, this));
     CEGUI::PushButton* button_edit = static_cast<CEGUI::PushButton*>(p_root->getChild("menu_overworld/tabcontrol_main/tab_level/button_level_edit"));
-    button_edit->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cMenu_Start::Button_Level_Edit_Clicked, this));
+    button_edit->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&MenuStart::Button_Level_Edit_Clicked, this));
     CEGUI::PushButton* button_delete = static_cast<CEGUI::PushButton*>(p_root->getChild("menu_overworld/tabcontrol_main/tab_level/button_level_delete"));
-    button_delete->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cMenu_Start::Button_Level_Delete_Clicked, this));
+    button_delete->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&MenuStart::Button_Level_Delete_Clicked, this));
 
     // Button Enter
     CEGUI::PushButton* button_enter = static_cast<CEGUI::PushButton*>(p_root->getChild("menu_overworld/button_enter"));
@@ -143,8 +143,8 @@ void cMenu_Start::Init_GUI(void)
     CEGUI::PushButton* button_back = static_cast<CEGUI::PushButton*>(p_root->getChild("menu_overworld/button_back"));
 
     // events
-    button_enter->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cMenu_Start::Button_Enter_Clicked, this));
-    button_back->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cMenu_Start::Button_Back_Clicked, this));
+    button_enter->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&MenuStart::Button_Enter_Clicked, this));
+    button_back->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&MenuStart::Button_Back_Clicked, this));
 
     Update_Lists();
 
@@ -181,7 +181,7 @@ void cMenu_Start::Init_GUI(void)
     listbox_worlds->activate();
 }
 
-void cMenu_Start::Exit(void)
+void MenuStart::Exit(void)
 {
     if (m_campaign_editor) {
         Close_Campaign_Editor();
@@ -194,10 +194,10 @@ void cMenu_Start::Exit(void)
     }
 }
 
-void cMenu_Start::Update(void)
+void MenuStart::Update(void)
 {
     Listbox_Searchbuffer_Update();
-    cMenu_Base::Update();
+    MenuBase::Update();
 
     if (!m_action) {
         return;
@@ -209,9 +209,9 @@ void cMenu_Start::Update(void)
     Load_Selected();
 }
 
-void cMenu_Start::Draw(void)
+void MenuStart::Draw(void)
 {
-    cMenu_Base::Draw();
+    MenuBase::Draw();
     Draw_End();
 }
 
@@ -232,7 +232,7 @@ public:
 };
 }
 
-void cMenu_Start::Get_Levels(const fs::path& dir, bool user_level)
+void MenuStart::Get_Levels(const fs::path& dir, bool user_level)
 {
     CEGUI::Window* root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
     auto* list = static_cast<CEGUI::Listbox*>(root->getChild("menu_overworld/tabcontrol_main/tab_level/listbox_levels"));
@@ -244,7 +244,7 @@ void cMenu_Start::Get_Levels(const fs::path& dir, bool user_level)
     }
 }
 
-bool cMenu_Start::Highlight_Level(std::string lvl_name)
+bool MenuStart::Highlight_Level(std::string lvl_name)
 {
     if (lvl_name.empty()) {
         return false;
@@ -286,7 +286,7 @@ bool cMenu_Start::Highlight_Level(std::string lvl_name)
     return true;
 }
 
-void cMenu_Start::Load_Selected(void)
+void MenuStart::Load_Selected(void)
 {
     if (m_campaign_editor)
         return;
@@ -324,13 +324,13 @@ void cMenu_Start::Load_Selected(void)
     }
 }
 
-void cMenu_Start::Load_Campaign(std::string name)
+void MenuStart::Load_Campaign(std::string name)
 {
     if (gp_hud->Get_Points() > 0 && !Box_Question(_("This will reset your current progress.\nContinue ?"))) {
         return;
     }
 
-    cCampaign* new_campaign = pCampaign_Manager->Get_from_Name(name);
+    Campaign* new_campaign = pCampaign_Manager->Get_from_Name(name);
 
     // if not available
     if (!new_campaign) {
@@ -366,13 +366,13 @@ void cMenu_Start::Load_Campaign(std::string name)
     }
 }
 
-void cMenu_Start::Load_World(std::string name)
+void MenuStart::Load_World(std::string name)
 {
     if (gp_hud->Get_Points() > 0 && !Box_Question(_("This will reset your current progress.\nContinue ?"))) {
         return;
     }
 
-    cOverworld* new_world = pOverworld_Manager->Get_from_Name(name);
+    Overworld* new_world = pOverworld_Manager->Get_from_Name(name);
 
     // if not available
     if (!new_world) {
@@ -392,7 +392,7 @@ void cMenu_Start::Load_World(std::string name)
     }
 }
 
-bool cMenu_Start::Load_Level(const fs::path& level_path)
+bool MenuStart::Load_Level(const fs::path& level_path)
 {
     if (gp_hud->Get_Points() > 0 && !Box_Question(_("This will reset your current progress.\nContinue ?"))) {
         return false;
@@ -423,7 +423,7 @@ bool cMenu_Start::Load_Level(const fs::path& level_path)
     return true;
 }
 
-void cMenu_Start::Update_Lists(void)
+void MenuStart::Update_Lists(void)
 {
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
 
@@ -432,8 +432,8 @@ void cMenu_Start::Update_Lists(void)
     listbox_campaigns->resetList();
 
     // campaign names
-    for (vector<cCampaign*>::const_iterator itr = pCampaign_Manager->objects.begin(); itr != pCampaign_Manager->objects.end(); ++itr) {
-        cCampaign* campaign = (*itr);
+    for (vector<Campaign*>::const_iterator itr = pCampaign_Manager->objects.begin(); itr != pCampaign_Manager->objects.end(); ++itr) {
+        Campaign* campaign = (*itr);
 
         CEGUI::ListboxTextItem* item = new CEGUI::ListboxTextItem(reinterpret_cast<const CEGUI::utf8*>(campaign->m_name.c_str()));
         item->setUserData(campaign);
@@ -466,8 +466,8 @@ void cMenu_Start::Update_Lists(void)
     listbox_worlds->resetList();
 
     // overworld names
-    for (vector<cOverworld*>::const_iterator itr = pOverworld_Manager->objects.begin(); itr != pOverworld_Manager->objects.end(); ++itr) {
-        const cOverworld_description* world = (*itr)->m_description;
+    for (vector<Overworld*>::const_iterator itr = pOverworld_Manager->objects.begin(); itr != pOverworld_Manager->objects.end(); ++itr) {
+        const Overworlddescription* world = (*itr)->m_description;
 
         if (!world->m_visible) {
 #ifdef _DEBUG
@@ -513,7 +513,7 @@ void cMenu_Start::Update_Lists(void)
     Get_Levels(pResource_Manager->Get_User_Level_Directory(), true);
 }
 
-bool cMenu_Start::TabControl_Selection_Changed(const CEGUI::EventArgs& e)
+bool MenuStart::TabControl_Selection_Changed(const CEGUI::EventArgs& e)
 {
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
 
@@ -533,7 +533,7 @@ bool cMenu_Start::TabControl_Selection_Changed(const CEGUI::EventArgs& e)
     return true;
 }
 
-bool cMenu_Start::Navigate_Tab(int direction)
+bool MenuStart::Navigate_Tab(int direction)
 {
     if (m_campaign_editor)
         return true;
@@ -545,7 +545,7 @@ bool cMenu_Start::Navigate_Tab(int direction)
     return true;
 }
 
-bool cMenu_Start::Navigate_List(int direction)
+bool MenuStart::Navigate_List(int direction)
 {
     if (m_campaign_editor)
         return true;
@@ -560,7 +560,7 @@ bool cMenu_Start::Navigate_List(int direction)
     return Listbox_Move_Selection(*listbox, direction);
 }
 
-bool cMenu_Start::TabControl_Keydown(const CEGUI::EventArgs& e)
+bool MenuStart::TabControl_Keydown(const CEGUI::EventArgs& e)
 {
     const CEGUI::KeyEventArgs& ke = static_cast<const CEGUI::KeyEventArgs&>(e);
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
@@ -594,7 +594,7 @@ bool cMenu_Start::TabControl_Keydown(const CEGUI::EventArgs& e)
     return false;
 }
 
-bool cMenu_Start::Open_Campaign_Editor(cCampaign* campaign)
+bool MenuStart::Open_Campaign_Editor(Campaign* campaign)
 {
     if (m_campaign_editor)
         return false;
@@ -646,7 +646,7 @@ bool cMenu_Start::Open_Campaign_Editor(cCampaign* campaign)
     return true;
 }
 
-void cMenu_Start::Set_Campaign_Targets(unsigned int type, const std::string& selected)
+void MenuStart::Set_Campaign_Targets(unsigned int type, const std::string& selected)
 {
     std::set<std::string> names;
     if (type == CMP_TARGET_WORLD) {
@@ -660,7 +660,7 @@ void cMenu_Start::Set_Campaign_Targets(unsigned int type, const std::string& sel
             names.insert(path_to_utf8(static_cast<LevelListItem*>(levels->getListboxItemFromIndex(i))->path.stem()));
     }
     else {
-        const auto scenes = cScene::Get_Scene_Names();
+        const auto scenes = Scene::Get_Scene_Names();
         names.insert(scenes.begin(), scenes.end());
     }
 
@@ -677,7 +677,7 @@ void cMenu_Start::Set_Campaign_Targets(unsigned int type, const std::string& sel
     }
 }
 
-bool cMenu_Start::Save_Campaign_Editor()
+bool MenuStart::Save_Campaign_Editor()
 {
     auto* form = m_campaign_editor;
     auto* status = form->getChild("status");
@@ -688,7 +688,7 @@ bool cMenu_Start::Save_Campaign_Editor()
         return true;
     }
 
-    cCampaign draft;
+    Campaign draft;
     draft.m_name = form->getChild("campaign_name")->getText().c_str();
     string_trim(draft.m_name, ' ');
     if (draft.m_name.empty()) {
@@ -703,7 +703,7 @@ bool cMenu_Start::Save_Campaign_Editor()
     draft.m_target_type = static_cast<CampaignTargetType>(types->getSelectedItem()->getID());
     draft.m_target = targets->getSelectedItem()->getText().c_str();
 
-    cCampaign* saved;
+    Campaign* saved;
     try {
         saved = pCampaign_Manager->Save_User_Campaign(std::move(draft), m_edited_campaign,
             pResource_Manager->Get_User_Campaign_Directory());
@@ -732,7 +732,7 @@ bool cMenu_Start::Save_Campaign_Editor()
     return true;
 }
 
-void cMenu_Start::Close_Campaign_Editor()
+void MenuStart::Close_Campaign_Editor()
 {
     auto* form = m_campaign_editor;
     m_campaign_editor = nullptr;
@@ -742,7 +742,7 @@ void cMenu_Start::Close_Campaign_Editor()
     m_gui_window->getChild("tabcontrol_main/tab_campaign/listbox_campaigns")->activate();
 }
 
-bool cMenu_Start::Campaign_Select(const CEGUI::EventArgs& event)
+bool MenuStart::Campaign_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Listbox*>(windowEventArgs.window)->getFirstSelectedItem();
@@ -753,7 +753,7 @@ bool cMenu_Start::Campaign_Select(const CEGUI::EventArgs& event)
 
     // set description
     if (item) {
-        const auto* campaign = static_cast<const cCampaign*>(item->getUserData());
+        const auto* campaign = static_cast<const Campaign*>(item->getUserData());
         editbox_campaign_description->setText(reinterpret_cast<const CEGUI::utf8*>(campaign->m_description.c_str()));
     }
     // clear
@@ -764,7 +764,7 @@ bool cMenu_Start::Campaign_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Start::Campaign_Select_final_list(const CEGUI::EventArgs& event)
+bool MenuStart::Campaign_Select_final_list(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Listbox*>(windowEventArgs.window)->getFirstSelectedItem();
@@ -777,7 +777,7 @@ bool cMenu_Start::Campaign_Select_final_list(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Start::World_Select(const CEGUI::EventArgs& event)
+bool MenuStart::World_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Listbox*>(windowEventArgs.window)->getFirstSelectedItem();
@@ -810,7 +810,7 @@ bool cMenu_Start::World_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Start::World_Select_final_list(const CEGUI::EventArgs& event)
+bool MenuStart::World_Select_final_list(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Listbox*>(windowEventArgs.window)->getFirstSelectedItem();
@@ -823,7 +823,7 @@ bool cMenu_Start::World_Select_final_list(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Start::Level_Select(const CEGUI::EventArgs& event)
+bool MenuStart::Level_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Listbox*>(windowEventArgs.window)->getFirstSelectedItem();
@@ -846,7 +846,7 @@ bool cMenu_Start::Level_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Start::Level_Select_Final_List(const CEGUI::EventArgs& event)
+bool MenuStart::Level_Select_Final_List(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Listbox*>(windowEventArgs.window)->getFirstSelectedItem();
@@ -860,7 +860,7 @@ bool cMenu_Start::Level_Select_Final_List(const CEGUI::EventArgs& event)
 }
 
 
-bool cMenu_Start::Button_World_New_Clicked(const CEGUI::EventArgs& event)
+bool MenuStart::Button_World_New_Clicked(const CEGUI::EventArgs& event)
 {
     if (gp_hud->Get_Points() > 0 && !Box_Question(_("This will reset your current progress.\nContinue ?"))) {
         return true;
@@ -876,7 +876,7 @@ bool cMenu_Start::Button_World_New_Clicked(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Start::Button_Level_New_Clicked(const CEGUI::EventArgs& event)
+bool MenuStart::Button_Level_New_Clicked(const CEGUI::EventArgs& event)
 {
     if (!pLevel_Editor->Function_New()) {
         // aborted/failed
@@ -891,7 +891,7 @@ bool cMenu_Start::Button_Level_New_Clicked(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Start::Button_Level_Edit_Clicked(const CEGUI::EventArgs& event)
+bool MenuStart::Button_Level_Edit_Clicked(const CEGUI::EventArgs& event)
 {
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
 
@@ -907,7 +907,7 @@ bool cMenu_Start::Button_Level_Edit_Clicked(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Start::Button_Level_Delete_Clicked(const CEGUI::EventArgs& event)
+bool MenuStart::Button_Level_Delete_Clicked(const CEGUI::EventArgs& event)
 {
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
 
@@ -933,13 +933,13 @@ bool cMenu_Start::Button_Level_Delete_Clicked(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Start::Button_Enter_Clicked(const CEGUI::EventArgs& event)
+bool MenuStart::Button_Enter_Clicked(const CEGUI::EventArgs& event)
 {
     Load_Selected();
     return true;
 }
 
-bool cMenu_Start::Button_Back_Clicked(const CEGUI::EventArgs& event)
+bool MenuStart::Button_Back_Clicked(const CEGUI::EventArgs& event)
 {
     Exit();
     return true;

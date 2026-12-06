@@ -40,7 +40,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    cBonusBox* p_box = new cBonusBox(pActive_Level->m_sprite_manager);
+    BonusBox* p_box = new BonusBox(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_box;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -126,7 +126,7 @@ static mrb_value Set_Bonus_Type(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cBonusBox* p_box = Get_Data_Ptr<cBonusBox>(p_state, self);
+    BonusBox* p_box = Get_Data_Ptr<BonusBox>(p_state, self);
     p_box->Set_Bonus_Type(bonustype);
 
     return mrb_nil_value();
@@ -141,7 +141,7 @@ static mrb_value Set_Bonus_Type(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Bonus_Type(mrb_state* p_state, mrb_value self)
 {
-    cBonusBox* p_box = Get_Data_Ptr<cBonusBox>(p_state, self);
+    BonusBox* p_box = Get_Data_Ptr<BonusBox>(p_state, self);
     switch (p_box->box_type) {
     case TYPE_UNDEFINED:
         return str2sym(p_state, "undefined");
@@ -191,7 +191,7 @@ static mrb_value Set_Force_Best_Item(mrb_state* p_state, mrb_value self)
     mrb_bool force;
     mrb_get_args(p_state, "b", &force);
 
-    cBonusBox* p_box = Get_Data_Ptr<cBonusBox>(p_state, self);
+    BonusBox* p_box = Get_Data_Ptr<BonusBox>(p_state, self);
     p_box->Set_Force_Best_Item(force);
 
     return mrb_bool_value(force);
@@ -207,7 +207,7 @@ static mrb_value Set_Force_Best_Item(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Does_Force_Best_Item(mrb_state* p_state, mrb_value self)
 {
-    cBonusBox* p_box = Get_Data_Ptr<cBonusBox>(p_state, self);
+    BonusBox* p_box = Get_Data_Ptr<BonusBox>(p_state, self);
     return mrb_bool_value(p_box->m_force_best_item);
 }
 
@@ -245,7 +245,7 @@ static mrb_value Set_Jewel_Color(mrb_state* p_state, mrb_value self)
         return mrb_nil_value();
     }
 
-    cBonusBox* p_box = Get_Data_Ptr<cBonusBox>(p_state, self);
+    BonusBox* p_box = Get_Data_Ptr<BonusBox>(p_state, self);
     p_box->Set_Jewel_Color(col);
 
     return mrb_symbol_value(color);
@@ -261,7 +261,7 @@ static mrb_value Set_Jewel_Color(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Jewel_Color(mrb_state* p_state, mrb_value self)
 {
-    cBonusBox* p_box = Get_Data_Ptr<cBonusBox>(p_state, self);
+    BonusBox* p_box = Get_Data_Ptr<BonusBox>(p_state, self);
     switch (p_box->m_jewel_color) {
     case COL_DEFAULT:
         return str2sym(p_state, "default");

@@ -21,7 +21,7 @@ namespace TSC {
 
     namespace Scripting {
 
-        class cEnter_Event: public cEvent {
+        class EnterEvent: public Event {
         public:
             virtual std::string Event_Name()
             {

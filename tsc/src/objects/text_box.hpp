@@ -22,21 +22,21 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** *** *** *** cText_Box *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** *** TextBox *** *** *** *** *** *** *** *** *** */
 
-    class cText_Box : public cBaseBox {
+    class TextBox : public BaseBox {
     public:
         // constructor
-        cText_Box(cSprite_Manager* sprite_manager);
+        TextBox(SpriteManager* sprite_manager);
         // create from stream
-        cText_Box(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        TextBox(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~cText_Box(void);
+        virtual ~TextBox(void);
 
         // init defaults
         void Init(void);
         // copy
-        cText_Box* Create_Copy() const override;
+        TextBox* Create_Copy() const override;
 
         // load from stream
         virtual void Load_From_XML(XmlAttributes& attributes);
@@ -44,7 +44,7 @@ namespace TSC {
         // Activate
         virtual void Activate(void);
         void Activate_For(double seconds);
-        static void Show_Dialog(cSprite& speaker, const std::string& text, const std::string& language, double seconds);
+        static void Show_Dialog(Sprite& speaker, const std::string& text, const std::string& language, double seconds);
 
         // update
         virtual void Update(void);

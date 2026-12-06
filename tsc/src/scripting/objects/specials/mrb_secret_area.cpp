@@ -57,7 +57,7 @@ MRUBY_IMPLEMENT_EVENT(activate);
  */
 static mrb_value Activate(mrb_state* p_state, mrb_value self)
 {
-    cSecret_Area* p_secarea = Get_Data_Ptr<cSecret_Area>(p_state, self);
+    SecretArea* p_secarea = Get_Data_Ptr<SecretArea>(p_state, self);
     p_secarea->Activate();
 
     return mrb_nil_value();
@@ -71,7 +71,7 @@ static mrb_value Activate(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Activated(mrb_state* p_state, mrb_value self)
 {
-    cSecret_Area* p_secarea = Get_Data_Ptr<cSecret_Area>(p_state, self);
+    SecretArea* p_secarea = Get_Data_Ptr<SecretArea>(p_state, self);
 
     if (p_secarea->m_activated)
         return mrb_true_value();

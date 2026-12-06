@@ -69,7 +69,7 @@ MRUBY_IMPLEMENT_EVENT(downgrade);
  */
 static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
 {
-    cFurball* p_furball = new cFurball(pActive_Level->m_sprite_manager);
+    Furball* p_furball = new Furball(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_furball;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -118,7 +118,7 @@ static mrb_value Set_Color(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cFurball* p_furball = Get_Data_Ptr<cFurball>(p_state, self);
+    Furball* p_furball = Get_Data_Ptr<Furball>(p_state, self);
     p_furball->Set_Color(col);
 
     return mrb_symbol_value(color);
@@ -135,7 +135,7 @@ static mrb_value Set_Color(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Is_Boss(mrb_state* p_state, mrb_value self)
 {
-    cFurball* p_furball = Get_Data_Ptr<cFurball>(p_state, self);
+    Furball* p_furball = Get_Data_Ptr<Furball>(p_state, self);
     return p_furball->m_color_type == COL_BLACK ? mrb_true_value() : mrb_false_value();
 }
 
@@ -149,7 +149,7 @@ static mrb_value Is_Boss(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Color(mrb_state* p_state, mrb_value self)
 {
-    cFurball* p_furball = Get_Data_Ptr<cFurball>(p_state, self);
+    Furball* p_furball = Get_Data_Ptr<Furball>(p_state, self);
 
     switch (p_furball->m_color_type) {
     case COL_BROWN:
@@ -194,7 +194,7 @@ static mrb_value Set_Max_Downgrade_Count(mrb_state* p_state, mrb_value self)
     mrb_int downgrades;
     mrb_get_args(p_state, "i", &downgrades);
 
-    cFurball* p_furball = Get_Data_Ptr<cFurball>(p_state, self);
+    Furball* p_furball = Get_Data_Ptr<Furball>(p_state, self);
     if (p_furball->m_color_type != COL_BLACK) {
         mrb_raise(p_state, MRB_TYPE_ERROR(p_state), "This is not a boss furball.");
         return mrb_nil_value(); // Not reached
@@ -218,7 +218,7 @@ static mrb_value Set_Max_Downgrade_Count(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Max_Downgrade_Count(mrb_state* p_state, mrb_value self)
 {
-    cFurball* p_furball = Get_Data_Ptr<cFurball>(p_state, self);
+    Furball* p_furball = Get_Data_Ptr<Furball>(p_state, self);
     return mrb_fixnum_value(p_furball->Get_Max_Downgrade_Count());
 }
 
@@ -251,7 +251,7 @@ static mrb_value Set_Level_Ends_If_Killed(mrb_state* p_state, mrb_value self)
     mrb_bool ends;
     mrb_get_args(p_state, "b", &ends);
 
-    cFurball* p_furball = Get_Data_Ptr<cFurball>(p_state, self);
+    Furball* p_furball = Get_Data_Ptr<Furball>(p_state, self);
     if (p_furball->m_color_type != COL_BLACK) {
         mrb_raise(p_state, MRB_TYPE_ERROR(p_state), "This is not a boss furball.");
         return mrb_nil_value(); // Not reached
@@ -270,7 +270,7 @@ static mrb_value Set_Level_Ends_If_Killed(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Does_Level_End_If_Killed(mrb_state* p_state, mrb_value self)
 {
-    cFurball* p_furball = Get_Data_Ptr<cFurball>(p_state, self);
+    Furball* p_furball = Get_Data_Ptr<Furball>(p_state, self);
     return mrb_bool_value(p_furball->Level_Ends_If_Killed());
 }
 

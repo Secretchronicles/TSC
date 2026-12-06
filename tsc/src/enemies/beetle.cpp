@@ -30,14 +30,14 @@
 
 using namespace TSC;
 
-cBeetle::cBeetle(cSprite_Manager* p_sprite_manager)
-    : cEnemy(p_sprite_manager)
+Beetle::Beetle(SpriteManager* p_sprite_manager)
+    : Enemy(p_sprite_manager)
 {
     Init();
 }
 
-cBeetle::cBeetle(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager)
-    : cEnemy(p_sprite_manager)
+Beetle::Beetle(XmlAttributes& attributes, SpriteManager* p_sprite_manager)
+    : Enemy(p_sprite_manager)
 {
     Init();
 
@@ -51,15 +51,15 @@ cBeetle::cBeetle(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager)
     Update_Rotation_Hor();
 }
 
-cBeetle::~cBeetle()
+Beetle::~Beetle()
 {
     //
 }
 
-void cBeetle::Init()
+void Beetle::Init()
 {
     m_type = TYPE_BEETLE;
-    m_pos_z = 0.092f; // Ensure this is behind cBeetleBarrage
+    m_pos_z = 0.092f; // Ensure this is behind BeetleBarrage
     m_gravity_max = 0.0f;
     m_editor_pos_z = 0.089f;
     m_name = "Beetle";
@@ -81,23 +81,23 @@ void cBeetle::Init()
     m_kill_points = 100;
 }
 
-cBeetle* cBeetle::Create_Copy() const
+Beetle* Beetle::Create_Copy() const
 {
-    cBeetle* p_beetle = new cBeetle(m_sprite_manager);
+    Beetle* p_beetle = new Beetle(m_sprite_manager);
     p_beetle->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     p_beetle->Set_Direction(m_start_direction);
     p_beetle->Set_Color(m_color);
     return p_beetle;
 }
 
-std::string cBeetle::Get_XML_Type_Name()
+std::string Beetle::Get_XML_Type_Name()
 {
     return "beetle";
 }
 
-xmlpp::Element* cBeetle::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* Beetle::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cEnemy::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = Enemy::Save_To_XML_Node(p_element);
 
     Add_Property(p_node, "direction", Get_Direction_Name(m_start_direction));
     Add_Property(p_node, "color", Get_Color_Name(m_color));
@@ -105,7 +105,7 @@ xmlpp::Element* cBeetle::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
-void cBeetle::DownGrade(bool force /* = false */)
+void Beetle::DownGrade(bool force /* = false */)
 {
     if (force) // Falling/lava death
         Set_Rotation_Z(180.0f);
@@ -116,9 +116,9 @@ void cBeetle::DownGrade(bool force /* = false */)
     m_vely = 0.0f;
 }
 
-void cBeetle::Update()
+void Beetle::Update()
 {
-    cEnemy::Update();
+    Enemy::Update();
 
     if (!Can_Update_In_Range())
         return;
@@ -130,7 +130,7 @@ void cBeetle::Update()
             m_generation_in_progress = false;
             m_generation_max_y = 0.0f;
             m_vely = 0.0f;
-            m_pos_z = 0.094f; // Ensure this is now in front of cBeetleBarrage -- looks weird if they fly behind the plant
+            m_pos_z = 0.094f; // Ensure this is now in front of BeetleBarrage -- looks weird if they fly behind the plant
         }
     }
     else {
@@ -162,15 +162,15 @@ void cBeetle::Update()
     Update_Animation();
 }
 
-void cBeetle::Draw(cSurface_Request* p_request /* = NULL */)
+void Beetle::Draw(SurfaceRequest* p_request /* = NULL */)
 {
     if (!m_valid_draw)
         return;
 
-    cEnemy::Draw(p_request);
+    Enemy::Draw(p_request);
 }
 
-Col_Valid_Type cBeetle::Validate_Collision(cSprite* p_obj)
+Col_Valid_Type Beetle::Validate_Collision(Sprite* p_obj)
 {
     if (p_obj->m_massive_type == MASS_MASSIVE) {
         switch (p_obj->m_type) {
@@ -186,7 +186,7 @@ Col_Valid_Type cBeetle::Validate_Collision(cSprite* p_obj)
         return COL_VTYPE_NOT_VALID;
 }
 
-void cBeetle::Handle_Collision_Player(cObjectCollision* p_collision)
+void Beetle::Handle_Collision_Player(ObjectCollision* p_collision)
 {
     // invalid
     if (p_collision->m_direction == DIR_UNDEFINED)
@@ -218,32 +218,32 @@ void cBeetle::Handle_Collision_Player(cObjectCollision* p_collision)
     }
 }
 
-void cBeetle::Handle_Collision_Massive(cObjectCollision* p_collision)
+void Beetle::Handle_Collision_Massive(ObjectCollision* p_collision)
 {
     if (m_state == STA_OBJ_LINKED)
         return;
 
     Send_Collision(p_collision);
 
-    cSprite* p_colobj = m_sprite_manager->Get_Pointer(p_collision->m_number);
+    Sprite* p_colobj = m_sprite_manager->Get_Pointer(p_collision->m_number);
     if (p_colobj->m_type == TYPE_CRATE && p_collision->m_direction == DIR_TOP) {
         // Ouch. Crate from above
         DownGrade(true);
-        static_cast<cMovingSprite*>(p_colobj)->Reset_On_Ground();
+        static_cast<MovingSprite*>(p_colobj)->Reset_On_Ground();
     }
 }
 
-float cBeetle::Get_Rest_Living_Time()
+float Beetle::Get_Rest_Living_Time()
 {
     return m_rest_living_time;
 }
 
-void cBeetle::Set_Rest_Living_Time(float time)
+void Beetle::Set_Rest_Living_Time(float time)
 {
     m_rest_living_time = time;
 }
 
-void cBeetle::Set_Color(DefaultColor color)
+void Beetle::Set_Color(DefaultColor color)
 {
     Clear_Images();
     Add_Image_Set("fly", utf8_to_path("enemy/beetle/" + Get_Color_Name(color) + "/fly.imgset"));
@@ -252,12 +252,12 @@ void cBeetle::Set_Color(DefaultColor color)
     m_color = color;
 }
 
-DefaultColor cBeetle::Get_Color()
+DefaultColor Beetle::Get_Color()
 {
     return m_color;
 }
 
-void cBeetle::Editor_Activate()
+void Beetle::Editor_Activate()
 {
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
 
@@ -266,7 +266,7 @@ void cBeetle::Editor_Activate()
     p_combo->addItem(new CEGUI::ListboxTextItem("left"));
     p_combo->addItem(new CEGUI::ListboxTextItem("right"));
     p_combo->setText(Get_Direction_Name(m_start_direction));
-    p_combo->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cBeetle::Editor_Direction_Select, this));
+    p_combo->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Beetle::Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Starting direction."), p_combo);
 
     // color
@@ -277,13 +277,13 @@ void cBeetle::Editor_Activate()
     p_combo->addItem(new CEGUI::ListboxTextItem("violet"));
     p_combo->addItem(new CEGUI::ListboxTextItem("yellow"));
     p_combo->setText(Get_Color_Name(m_color));
-    p_combo->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cBeetle::Editor_Color_Select, this));
+    p_combo->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Beetle::Editor_Color_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Color"), UTF8_("Color."), p_combo);
 
     Editor_Init();
 }
 
-bool cBeetle::Editor_Direction_Select(const CEGUI::EventArgs& event)
+bool Beetle::Editor_Direction_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& args = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* p_item = static_cast<CEGUI::Combobox*>(args.window)->getSelectedItem();
@@ -293,7 +293,7 @@ bool cBeetle::Editor_Direction_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cBeetle::Editor_Color_Select(const CEGUI::EventArgs& event)
+bool Beetle::Editor_Color_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& args = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* p_item = static_cast<CEGUI::Combobox*>(args.window)->getSelectedItem();
@@ -302,12 +302,12 @@ bool cBeetle::Editor_Color_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cBeetle::Is_Doing_Beetle_Barrage_Generation()
+bool Beetle::Is_Doing_Beetle_Barrage_Generation()
 {
     return m_generation_in_progress;
 }
 
-void cBeetle::Do_Beetle_Barrage_Generation(float distance)
+void Beetle::Do_Beetle_Barrage_Generation(float distance)
 {
     m_generation_max_y = m_pos_y - distance;
     m_generation_in_progress = true;

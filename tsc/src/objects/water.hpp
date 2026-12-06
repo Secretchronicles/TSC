@@ -5,9 +5,9 @@
 
 namespace TSC {
 
-class cWater : public cSprite {
+class Water : public Sprite {
 public:
-    cWater(XmlAttributes& attributes, cSprite_Manager* manager);
+    Water(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
     void Editor_Activate() override;
     xmlpp::Element* Save_To_XML_Node(xmlpp::Element* parent) override;
@@ -16,7 +16,7 @@ public:
     float Current_Y() const { return m_current_y; }
 
 protected:
-    cWater* Create_Copy() const override;
+    Water* Create_Copy() const override;
     std::string Get_XML_Type_Name() override { return {}; }
 
 private:

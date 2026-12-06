@@ -23,8 +23,8 @@ float Read_Range(XmlAttributes& attributes, const char* property, float fallback
 }
 }
 
-cWater::cWater(XmlAttributes& attributes, cSprite_Manager* manager)
-    : cSprite(manager, "water"),
+Water::Water(XmlAttributes& attributes, SpriteManager* manager)
+    : Sprite(manager, "water"),
       m_width(Read_Range(attributes, "width", 192.0f, 16.0f, 8192.0f)),
       m_height(Read_Range(attributes, "height", 128.0f, 16.0f, 8192.0f)),
       m_current_x(Read_Range(attributes, "current_x", 0.0f, -8.0f, 8.0f)),
@@ -41,7 +41,7 @@ cWater::cWater(XmlAttributes& attributes, cSprite_Manager* manager)
     Set_Color(255, 255, 255, 125);
 }
 
-void cWater::Set_Size(float width, float height)
+void Water::Set_Size(float width, float height)
 {
     m_width = width;
     m_height = height;
@@ -51,7 +51,7 @@ void cWater::Set_Size(float width, float height)
     }
 }
 
-cWater* cWater::Create_Copy() const
+Water* Water::Create_Copy() const
 {
     XmlAttributes attrs;
     attrs["posx"] = float_to_string(m_start_pos_x);
@@ -60,12 +60,12 @@ cWater* cWater::Create_Copy() const
     attrs["height"] = float_to_string(m_height);
     attrs["current_x"] = float_to_string(m_current_x);
     attrs["current_y"] = float_to_string(m_current_y);
-    return new cWater(attrs, m_sprite_manager);
+    return new Water(attrs, m_sprite_manager);
 }
 
-xmlpp::Element* cWater::Save_To_XML_Node(xmlpp::Element* parent)
+xmlpp::Element* Water::Save_To_XML_Node(xmlpp::Element* parent)
 {
-    auto* node = cSprite::Save_To_XML_Node(parent);
+    auto* node = Sprite::Save_To_XML_Node(parent);
     Add_Property(node, "width", m_width);
     Add_Property(node, "height", m_height);
     Add_Property(node, "current_x", m_current_x);
@@ -73,7 +73,7 @@ xmlpp::Element* cWater::Save_To_XML_Node(xmlpp::Element* parent)
     return node;
 }
 
-void cWater::Update()
+void Water::Update()
 {
     if (!m_active || !Can_Update_In_Range())
         return;
@@ -81,14 +81,14 @@ void cWater::Update()
     cSprite_List targets;
     m_sprite_manager->Get_Colliding_Objects(targets, m_col_rect, false, this);
     for (auto* object : targets) {
-        auto* moving = dynamic_cast<cMovingSprite*>(object);
+        auto* moving = dynamic_cast<MovingSprite*>(object);
         if (moving && moving->m_active && moving->m_type != TYPE_PLAYER &&
             moving->m_gravity_max > 0.0f && moving->m_vely > 3.2f)
             moving->m_vely = 3.2f;
     }
 }
 
-void cWater::Editor_Activate()
+void Water::Editor_Activate()
 {
     auto& manager = CEGUI::WindowManager::getSingleton();
     const auto add = [&](const char* id, const CEGUI::String& label, float& value, float low, float high, float step) {

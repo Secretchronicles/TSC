@@ -29,10 +29,10 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cEnemy *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** Enemy *** *** *** *** *** *** *** *** *** *** *** */
 
-cEnemy::cEnemy(cSprite_Manager* sprite_manager)
-    : cMovingSprite(sprite_manager, "enemy")
+Enemy::Enemy(SpriteManager* sprite_manager)
+    : MovingSprite(sprite_manager, "enemy")
 {
     m_sprite_array = ARRAY_ENEMY;
     m_type = TYPE_ENEMY;
@@ -58,14 +58,14 @@ cEnemy::cEnemy(cSprite_Manager* sprite_manager)
     m_can_be_hit_from_shell = true;
 }
 
-cEnemy::~cEnemy(void)
+Enemy::~Enemy(void)
 {
 
 }
 
-void cEnemy::Load_From_Savegame(cSave_Level_Object* save_object)
+void Enemy::Load_From_Savegame(SaveLevelObject* save_object)
 {
-    cMovingSprite::Load_From_Savegame(save_object);
+    MovingSprite::Load_From_Savegame(save_object);
 
     // dead
     if (save_object->exists("dead")) {
@@ -73,9 +73,9 @@ void cEnemy::Load_From_Savegame(cSave_Level_Object* save_object)
     }
 }
 
-bool cEnemy::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
+bool Enemy::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 {
-    cMovingSprite::Save_To_Savegame_XML_Node(p_element);
+    MovingSprite::Save_To_Savegame_XML_Node(p_element);
 
     // dead ( only save if needed )
     if (m_dead) {
@@ -85,23 +85,23 @@ bool cEnemy::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     return true;
 }
 
-void cEnemy::Set_Dead(bool enable /* = true */)
+void Enemy::Set_Dead(bool enable /* = true */)
 {
     m_dead = enable;
     m_can_be_ground = false; // Once dead can’t stand on it anymore
 
     if (m_dead) {
         // Issue the die event
-        Scripting::cDie_Event evt;
+        Scripting::DieEvent evt;
         evt.Fire(pActive_Level->m_mruby, this);
     }
 
     Update_Valid_Update();
 }
 
-void cEnemy::Update(void)
+void Enemy::Update(void)
 {
-    cMovingSprite::Update();
+    MovingSprite::Update();
 
     // dying animation
     if (m_dead && m_active) {
@@ -109,7 +109,7 @@ void cEnemy::Update(void)
     }
 }
 
-void cEnemy::Update_Dying()
+void Enemy::Update_Dying()
 {
     // Increase dying animation counter
     m_dying_counter += pFramerate->m_speed_factor;
@@ -123,7 +123,7 @@ void cEnemy::Update_Dying()
         Update_Normal_Dying();
 }
 
-void cEnemy::Update_Normal_Dying()
+void Enemy::Update_Normal_Dying()
 {
     float speed = pFramerate->m_speed_factor * 0.05f;
 
@@ -136,7 +136,7 @@ void cEnemy::Update_Normal_Dying()
     }
 }
 
-void cEnemy::Update_Instant_Dying()
+void Enemy::Update_Instant_Dying()
 {
     // a little bit upwards first
     if (m_dying_counter < 5.0f)
@@ -151,7 +151,7 @@ void cEnemy::Update_Instant_Dying()
     }
 }
 
-void cEnemy::Update_Late(void)
+void Enemy::Update_Late(void)
 {
     // another object controls me
     if (m_state == STA_OBJ_LINKED) {
@@ -160,7 +160,7 @@ void cEnemy::Update_Late(void)
 
         // handle collisions manually
         m_massive_type = MASS_MASSIVE;
-        cObjectCollisionType* col_list = Collision_Check(&m_col_rect);
+        ObjectCollisionType* col_list = Collision_Check(&m_col_rect);
         Add_Collisions(col_list, true);
         delete col_list;
         Handle_Collisions();
@@ -168,7 +168,7 @@ void cEnemy::Update_Late(void)
     }
 }
 
-void cEnemy::Update_Velocity(void)
+void Enemy::Update_Velocity(void)
 {
     // note: this is currently only useful for walker enemy types
     if (m_direction == DIR_RIGHT) {
@@ -193,14 +193,14 @@ void cEnemy::Update_Velocity(void)
     }
 }
 
-void cEnemy::Generate_Hit_Animation(cParticle_Emitter* anim /* = NULL */) const
+void Enemy::Generate_Hit_Animation(ParticleEmitter* anim /* = NULL */) const
 {
     bool create_anim = false;
 
     if (!anim) {
         create_anim = true;
         // create animation
-        anim = new cParticle_Emitter(m_sprite_manager);
+        anim = new ParticleEmitter(m_sprite_manager);
     }
 
     anim->Set_Emitter_Rect(m_col_rect.m_x, m_pos_y + (m_col_rect.m_h / 3), m_col_rect.m_w);
@@ -246,33 +246,33 @@ void cEnemy::Generate_Hit_Animation(cParticle_Emitter* anim /* = NULL */) const
     }
 }
 
-void cEnemy::Handle_Collision(cObjectCollision* collision)
+void Enemy::Handle_Collision(ObjectCollision* collision)
 {
     if (m_dead) {
         return;
     }
 
-    cMovingSprite::Handle_Collision(collision);
+    MovingSprite::Handle_Collision(collision);
 }
 
-void cEnemy::Handle_Collision_Lava(cObjectCollision* p_collision)
+void Enemy::Handle_Collision_Lava(ObjectCollision* p_collision)
 {
     if (p_collision->m_direction == DIR_UNDEFINED)
         return;
 
-    // Delegate to cLava::Handle_Collision_Enemy()
+    // Delegate to Lava::Handle_Collision_Enemy()
     Send_Collision(p_collision);
 }
 
-void cEnemy::Handle_Collision_Massive(cObjectCollision* p_collision)
+void Enemy::Handle_Collision_Massive(ObjectCollision* p_collision)
 {
     if (p_collision->m_obj->m_type == TYPE_CRATE)
         Send_Collision(p_collision);
     else
-        cMovingSprite::Handle_Collision_Massive(p_collision);
+        MovingSprite::Handle_Collision_Massive(p_collision);
 }
 
-void cEnemy::Handle_out_of_Level(ObjectDirection dir)
+void Enemy::Handle_out_of_Level(ObjectDirection dir)
 {
     // abyss
     if (dir == DIR_BOTTOM) {
@@ -294,7 +294,7 @@ void cEnemy::Handle_out_of_Level(ObjectDirection dir)
 // Note that, depending on the ball type, this hook is only called
 // if the enemy is vulnerable to the given type of ball (m_fire_reistant
 // and m_ice_resistance).
-void cEnemy::Handle_Ball_Hit(const cBall& ball, const cObjectCollision* p_collision)
+void Enemy::Handle_Ball_Hit(const Ball& ball, const ObjectCollision* p_collision)
 {
     Ball_Destroy_Animation(ball);
 
@@ -317,12 +317,12 @@ void cEnemy::Handle_Ball_Hit(const cBall& ball, const cObjectCollision* p_collis
     }
 }
 
-xmlpp::Element* cEnemy::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* Enemy::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    return cMovingSprite::Save_To_XML_Node(p_element);
+    return MovingSprite::Save_To_XML_Node(p_element);
 }
 
-std::string cEnemy::Create_Name() const
+std::string Enemy::Create_Name() const
 {
     std::stringstream ss;
     ss << m_name
@@ -331,7 +331,7 @@ std::string cEnemy::Create_Name() const
     return ss.str();
 }
 
-bool cEnemy::Is_Update_Valid()
+bool Enemy::Is_Update_Valid()
 {
     if (m_dead || m_freeze_counter)
         return false;
@@ -339,10 +339,10 @@ bool cEnemy::Is_Update_Valid()
     return true;
 }
 
-void cEnemy::Ball_Destroy_Animation(const cBall& ball)
+void Enemy::Ball_Destroy_Animation(const Ball& ball)
 {
     // animation
-    cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+    ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
     anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
     anim->Set_Time_to_Live(0.2f, 0.4f);
     anim->Set_Fading_Alpha(true);
@@ -372,10 +372,10 @@ void cEnemy::Ball_Destroy_Animation(const cBall& ball)
     pActive_Animation_Manager->Add(anim);
 }
 
-void cEnemy::Ball_Generate_Jewel(const cObjectCollision* p_collision)
+void Enemy::Ball_Generate_Jewel(const ObjectCollision* p_collision)
 {
     // create jewel
-    cMovingSprite* jewel = new cFallingJewel(m_sprite_manager, p_collision->m_direction);
+    MovingSprite* jewel = new FallingJewel(m_sprite_manager, p_collision->m_direction);
     jewel->Set_Spawned(true);
     // set optimal position
     jewel->Set_Pos(m_rect.m_x + ((m_rect.m_w / 2) - (jewel->m_rect.m_w / 2)), m_rect.m_y + ((m_rect.m_h / 2) - (jewel->m_rect.m_h / 2)), true);
@@ -383,7 +383,7 @@ void cEnemy::Ball_Generate_Jewel(const cObjectCollision* p_collision)
     m_sprite_manager->Add(jewel);
 }
 
-void cEnemy::Set_Massive_Type(MassiveType type)
+void Enemy::Set_Massive_Type(MassiveType type)
 {
     // Ignore to prevent "m" toggling in editor
 }

@@ -22,17 +22,17 @@ namespace TSC {
 
     /**
      * Parser for the main world file. The caller owns the world this
-     * parser fills. The description and layer XML files are parsed by
-     * separate loaders.
+     * parser fills. For legacy worlds, the description and layer may
+     * come from separate XML files.
      *
-     * Use cOverworld::Load_From_Directory() to load a playable world.
-     * This parser is a private API and only loads the main file.
+     * Use Overworld::Load_From_Path() to load a playable world.
+     * This parser is a private API.
      */
-    class cOverworldLoader: public xmlpp::SaxParser {
+    class OverworldLoader: public xmlpp::SaxParser {
     public:
-        static cSprite* Create_World_Object_From_XML(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager, cOverworld* p_overworld);
+        static Sprite* Create_World_Object_From_XML(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager, Overworld* p_overworld);
 
-        explicit cOverworldLoader(cOverworld& world);
+        explicit OverworldLoader(Overworld& world);
 
         // Parse the given world file. Use this function instead of bare xmlpp’s
         // parse_file() that accepts a Glib::ustring — this function sets
@@ -53,13 +53,13 @@ namespace TSC {
         void Parse_Tag_Background();
 
     private:
-        static cSprite* Create_Sprite_From_XML_Tag(XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager, cOverworld* p_overworld);
-        static cSprite* Create_Waypoint_From_XML_Tag(XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager, cOverworld* p_overworld);
-        static cSprite* Create_Sound_From_XML_Tag(XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager, cOverworld* p_overworld);
-        static cSprite* Create_Line_From_XML_Tag(XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager, cOverworld* p_overworld);
+        static Sprite* Create_Sprite_From_XML_Tag(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager, Overworld* p_overworld);
+        static Sprite* Create_Waypoint_From_XML_Tag(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager, Overworld* p_overworld);
+        static Sprite* Create_Sound_From_XML_Tag(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager, Overworld* p_overworld);
+        static Sprite* Create_Line_From_XML_Tag(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager, Overworld* p_overworld);
 
-        // The cOverworld instance this parser builds up.
-        cOverworld& m_overworld;
+        // The Overworld instance this parser builds up.
+        Overworld& m_overworld;
         // The world file we’re parsing
         boost::filesystem::path m_worldfile;
         // The <property> results we found before the current tag.

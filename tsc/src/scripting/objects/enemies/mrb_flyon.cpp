@@ -48,7 +48,7 @@ using namespace TSC::Scripting;
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
 
-    cFlyon* p_flyon = new cFlyon(pActive_Level->m_sprite_manager);
+    Flyon* p_flyon = new Flyon(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_flyon;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -83,7 +83,7 @@ static mrb_value Set_Image_Dir(mrb_state* p_state, mrb_value self)
     char* cdir = NULL;
     mrb_get_args(p_state, "z", &cdir);
 
-    cFlyon* p_flyon = Get_Data_Ptr<cFlyon>(p_state, self);
+    Flyon* p_flyon = Get_Data_Ptr<Flyon>(p_state, self);
     p_flyon->Set_Image_Dir(utf8_to_path(cdir));
 
     return mrb_str_new_cstr(p_state, cdir);
@@ -99,7 +99,7 @@ static mrb_value Set_Image_Dir(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Image_Dir(mrb_state* p_state, mrb_value self)
 {
-    cFlyon* p_flyon = Get_Data_Ptr<cFlyon>(p_state, self);
+    Flyon* p_flyon = Get_Data_Ptr<Flyon>(p_state, self);
     return mrb_str_new_cstr(p_state, path_to_utf8(p_flyon->m_img_dir).c_str());
 }
 
@@ -125,7 +125,7 @@ static mrb_value Set_Max_Distance(mrb_state* p_state, mrb_value self)
     mrb_float maxdistance;
     mrb_get_args(p_state, "f", &maxdistance);
 
-    cFlyon* p_flyon = Get_Data_Ptr<cFlyon>(p_state, self);
+    Flyon* p_flyon = Get_Data_Ptr<Flyon>(p_state, self);
     p_flyon->Set_Max_Distance(maxdistance);
 
     return mrb_float_value(p_state, maxdistance);
@@ -140,7 +140,7 @@ static mrb_value Set_Max_Distance(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Max_Distance(mrb_state* p_state, mrb_value self)
 {
-    cFlyon* p_flyon = Get_Data_Ptr<cFlyon>(p_state, self);
+    Flyon* p_flyon = Get_Data_Ptr<Flyon>(p_state, self);
     return mrb_float_value(p_state, p_flyon->m_max_distance);
 }
 
@@ -156,7 +156,7 @@ static mrb_value Set_Speed(mrb_state* p_state, mrb_value self)
     mrb_float speed;
     mrb_get_args(p_state, "f", &speed);
 
-    cFlyon* p_flyon = Get_Data_Ptr<cFlyon>(p_state, self);
+    Flyon* p_flyon = Get_Data_Ptr<Flyon>(p_state, self);
     p_flyon->Set_Speed(speed);
 
     return mrb_float_value(p_state, speed);
@@ -171,7 +171,7 @@ static mrb_value Set_Speed(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Speed(mrb_state* p_state, mrb_value self)
 {
-    cFlyon* p_flyon = Get_Data_Ptr<cFlyon>(p_state, self);
+    Flyon* p_flyon = Get_Data_Ptr<Flyon>(p_state, self);
     return mrb_float_value(p_state, p_flyon->m_speed);
 }
 
@@ -203,7 +203,7 @@ static mrb_value Set_Wait_Time(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cFlyon* p_flyon = Get_Data_Ptr<cFlyon>(p_state, self);
+    Flyon* p_flyon = Get_Data_Ptr<Flyon>(p_state, self);
     p_flyon->m_wait_time = time;
 
     return mrb_float_value(p_state, time);
@@ -219,7 +219,7 @@ static mrb_value Set_Wait_Time(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Wait_Time(mrb_state* p_state, mrb_value self)
 {
-    cFlyon* p_flyon = Get_Data_Ptr<cFlyon>(p_state, self);
+    Flyon* p_flyon = Get_Data_Ptr<Flyon>(p_state, self);
     return mrb_float_value(p_state, p_flyon->m_wait_time);
 }
 
@@ -232,7 +232,7 @@ static mrb_value Get_Wait_Time(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_End_Distance(mrb_state* p_state, mrb_value self)
 {
-    cFlyon* p_flyon = Get_Data_Ptr<cFlyon>(p_state, self);
+    Flyon* p_flyon = Get_Data_Ptr<Flyon>(p_state, self);
     return mrb_float_value(p_state, p_flyon->Get_End_Distance());
 }
 
@@ -245,7 +245,7 @@ static mrb_value Get_End_Distance(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Is_Moving_Backwards(mrb_state* p_state, mrb_value self)
 {
-    cFlyon* p_flyon = Get_Data_Ptr<cFlyon>(p_state, self);
+    Flyon* p_flyon = Get_Data_Ptr<Flyon>(p_state, self);
     return mrb_bool_value(p_flyon->m_move_back);
 }
 

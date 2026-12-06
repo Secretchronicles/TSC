@@ -14,19 +14,19 @@
 
 namespace TSC {
 
-    class cCookie : public cPowerUp {
+    class Cookie : public PowerUp {
     public:
         // constructor
-        cCookie(cSprite_Manager* sprite_manager);
+        Cookie(SpriteManager* sprite_manager);
         // create from stream
-        cCookie(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        Cookie(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~cCookie(void);
+        virtual ~Cookie(void);
 
         // init defaults
         void Init(void);
         // copy
-        cCookie* Create_Copy() const override;
+        Cookie* Create_Copy() const override;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)

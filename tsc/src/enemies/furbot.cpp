@@ -14,8 +14,8 @@
 
 namespace TSC {
 
-cFurbot::cFurbot(XmlAttributes& attributes, cSprite_Manager* manager)
-    : cEnemy(manager)
+Furbot::Furbot(XmlAttributes& attributes, SpriteManager* manager)
+    : Enemy(manager)
 {
     m_type = TYPE_FURBOT;
     m_name = _("Furbot");
@@ -30,39 +30,39 @@ cFurbot::cFurbot(XmlAttributes& attributes, cSprite_Manager* manager)
     Set_Pos(attributes.fetch<float>("posx", 0), attributes.fetch<float>("posy", 0), true);
 }
 
-cFurbot* cFurbot::Create_Copy() const
+Furbot* Furbot::Create_Copy() const
 {
     XmlAttributes attributes;
     attributes["posx"] = float_to_string(m_start_pos_x);
     attributes["posy"] = float_to_string(m_start_pos_y);
     attributes["direction"] = Get_Direction_Name(m_start_direction);
-    return new cFurbot(attributes, m_sprite_manager);
+    return new Furbot(attributes, m_sprite_manager);
 }
 
-xmlpp::Element* cFurbot::Save_To_XML_Node(xmlpp::Element* parent)
+xmlpp::Element* Furbot::Save_To_XML_Node(xmlpp::Element* parent)
 {
-    auto* node = cEnemy::Save_To_XML_Node(parent);
+    auto* node = Enemy::Save_To_XML_Node(parent);
     Add_Property(node, "direction", Get_Direction_Name(m_start_direction));
     return node;
 }
 
-bool cFurbot::Save_To_Savegame_XML_Node(xmlpp::Element* node) const
+bool Furbot::Save_To_Savegame_XML_Node(xmlpp::Element* node) const
 {
-    cEnemy::Save_To_Savegame_XML_Node(node);
+    Enemy::Save_To_Savegame_XML_Node(node);
     Add_Property(node, "hits_left", m_hits_left);
     return true;
 }
 
-void cFurbot::Load_From_Savegame(cSave_Level_Object* saved)
+void Furbot::Load_From_Savegame(SaveLevelObject* saved)
 {
-    cEnemy::Load_From_Savegame(saved);
+    Enemy::Load_From_Savegame(saved);
     if (saved->exists("hits_left"))
         m_hits_left = std::clamp(string_to_int(saved->Get_Value("hits_left")), 0, 3);
 }
 
-void cFurbot::Update()
+void Furbot::Update()
 {
-    cEnemy::Update();
+    Enemy::Update();
     if (m_dead || !m_active || !Can_Update_In_Range())
         return;
 
@@ -78,7 +78,7 @@ void cFurbot::Update()
         Update_Animation();
 }
 
-void cFurbot::DownGrade(bool force)
+void Furbot::DownGrade(bool force)
 {
     if (m_dead || (!force && m_hit_recovery > 0))
         return;
@@ -99,21 +99,21 @@ void cFurbot::DownGrade(bool force)
         Set_Rotation_Z(180.0f);
 }
 
-Col_Valid_Type cFurbot::Validate_Collision(cSprite* target)
+Col_Valid_Type Furbot::Validate_Collision(Sprite* target)
 {
     if (target->m_type == TYPE_ENEMY_STOPPER)
         return COL_VTYPE_BLOCKING;
-    return cEnemy::Validate_Collision(target);
+    return Enemy::Validate_Collision(target);
 }
 
-void cFurbot::Handle_Collision_Massive(cObjectCollision* collision)
+void Furbot::Handle_Collision_Massive(ObjectCollision* collision)
 {
     if (collision->m_direction == DIR_LEFT || collision->m_direction == DIR_RIGHT)
         Turn_Around(collision->m_direction);
-    cEnemy::Handle_Collision_Massive(collision);
+    Enemy::Handle_Collision_Massive(collision);
 }
 
-void cFurbot::Handle_Collision_Player(cObjectCollision* collision)
+void Furbot::Handle_Collision_Player(ObjectCollision* collision)
 {
     if (collision->m_direction == DIR_UNDEFINED)
         return;
@@ -134,10 +134,10 @@ void cFurbot::Handle_Collision_Player(cObjectCollision* collision)
     }
 }
 
-void cFurbot::Handle_Ball_Hit(const cBall& ball, const cObjectCollision* collision)
+void Furbot::Handle_Ball_Hit(const Ball& ball, const ObjectCollision* collision)
 {
     if (ball.m_ball_type != FIREBALL_DEFAULT || (m_hits_left == 1 && m_hit_recovery == 0)) {
-        cEnemy::Handle_Ball_Hit(ball, collision);
+        Enemy::Handle_Ball_Hit(ball, collision);
         return;
     }
     DownGrade();

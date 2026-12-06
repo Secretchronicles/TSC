@@ -44,9 +44,9 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** cSelectedObject *** *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** SelectedObject *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cSelectedObject::cSelectedObject(void)
+SelectedObject::SelectedObject(void)
 {
     m_obj = NULL;
 
@@ -56,43 +56,43 @@ cSelectedObject::cSelectedObject(void)
     m_user = false;
 }
 
-cSelectedObject::~cSelectedObject(void)
+SelectedObject::~SelectedObject(void)
 {
 
 }
 
-/* *** *** *** *** *** cCopyObject *** *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** CopyObject *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cCopyObject::cCopyObject(void)
+CopyObject::CopyObject(void)
 {
     m_obj = NULL;
 }
 
-cCopyObject::~cCopyObject(void)
+CopyObject::~CopyObject(void)
 {
     if (m_obj) {
         delete m_obj;
     }
 }
 
-/* *** *** *** *** *** cMouseCursor *** *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** MouseCursor *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cMouseCursor::cMouseCursor(cSprite_Manager* sprite_manager)
-    : cMovingSprite(sprite_manager)
+MouseCursor::MouseCursor(SpriteManager* sprite_manager)
+    : MovingSprite(sprite_manager)
 {
     m_type = TYPE_MOUSECURSOR;
 
     m_click_counter = 0.0f;
 
     m_selection_mode = false;
-    m_selection_rect = GL_rect(0, 0, 0, 0);
+    m_selection_rect = GLRect(0, 0, 0, 0);
 
-    m_hovering_object = new cSelectedObject();
+    m_hovering_object = new SelectedObject();
     m_active_object = NULL;
 
     m_snap_to_object_mode = false;
     m_snap_pos_available = false;
-    m_snap_pos = GL_point();
+    m_snap_pos = GLPoint();
 
     m_fastcopy_mode = false;
     m_mover_mode = false;
@@ -106,20 +106,20 @@ cMouseCursor::cMouseCursor(cSprite_Manager* sprite_manager)
     Set_Active(false);
 }
 
-cMouseCursor::~cMouseCursor(void)
+MouseCursor::~MouseCursor(void)
 {
     Clear_Copy_Objects();
     Clear_Selected_Objects();
     delete m_hovering_object;
 }
 
-void cMouseCursor::Set_Active(bool enabled)
+void MouseCursor::Set_Active(bool enabled)
 {
-    cMovingSprite::Set_Active(enabled);
+    MovingSprite::Set_Active(enabled);
     CEGUI::System::getSingleton().getDefaultGUIContext().getMouseCursor().setVisible(enabled);
 }
 
-void cMouseCursor::Reset(bool clear_copy_buffer /* = true */)
+void MouseCursor::Reset(bool clear_copy_buffer /* = true */)
 {
     // only clear copy buffer if requested
     if (clear_copy_buffer) {
@@ -146,7 +146,7 @@ void cMouseCursor::Reset(bool clear_copy_buffer /* = true */)
     }
 }
 
-bool cMouseCursor::Handle_Event(const sf::Event& ev)
+bool MouseCursor::Handle_Event(const sf::Event& ev)
 {
     if (const auto* mouseMoved = ev.getIf<sf::Event::MouseMoved>()) {
         CEGUI::System::getSingleton().getDefaultGUIContext().injectMousePosition(static_cast<float>(mouseMoved->position.x), static_cast<float>(mouseMoved->position.y));
@@ -180,7 +180,7 @@ bool cMouseCursor::Handle_Event(const sf::Event& ev)
     return false;
 }
 
-bool cMouseCursor::Handle_Mouse_Down(sf::Mouse::Button button)
+bool MouseCursor::Handle_Mouse_Down(sf::Mouse::Button button)
 {
     CEGUI::GUIContext& gui_context = CEGUI::System::getSingleton().getDefaultGUIContext();
 
@@ -242,7 +242,7 @@ bool cMouseCursor::Handle_Mouse_Down(sf::Mouse::Button button)
     return false;
 }
 
-bool cMouseCursor::Handle_Mouse_Wheel(float delta)
+bool MouseCursor::Handle_Mouse_Wheel(float delta)
 {
     // mouse wheel
     if (CEGUI::System::getSingleton().getDefaultGUIContext().injectMouseWheelChange(delta))
@@ -251,7 +251,7 @@ bool cMouseCursor::Handle_Mouse_Wheel(float delta)
         return false;
 }
 
-bool cMouseCursor::Handle_Mouse_Up(sf::Mouse::Button button)
+bool MouseCursor::Handle_Mouse_Up(sf::Mouse::Button button)
 {
     CEGUI::GUIContext& gui_context = CEGUI::System::getSingleton().getDefaultGUIContext();
 
@@ -312,7 +312,7 @@ bool cMouseCursor::Handle_Mouse_Up(sf::Mouse::Button button)
     return false;
 }
 
-bool cMouseCursor::Handle_Mouse_Move(const sf::Event& evt)
+bool MouseCursor::Handle_Mouse_Move(const sf::Event& evt)
 {
     if (Game_Mode == MODE_LEVEL && pLevel_Editor->m_enabled) {
         if (pLevel_Editor->Mouse_Move(evt)) {
@@ -329,7 +329,7 @@ bool cMouseCursor::Handle_Mouse_Move(const sf::Event& evt)
     return false;
 }
 
-cObjectCollision* cMouseCursor::Get_First_Editor_Collsion(float px /* = 0.0f */, float py /* = 0.0f */)
+ObjectCollision* MouseCursor::Get_First_Editor_Collsion(float px /* = 0.0f */, float py /* = 0.0f */)
 {
     if (m_mover_mode) {
         return NULL;
@@ -344,7 +344,7 @@ cObjectCollision* cMouseCursor::Get_First_Editor_Collsion(float px /* = 0.0f */,
     }
 
     // mouse rect
-    GL_rect mouse_rect;
+    GLRect mouse_rect;
 
     // use given posx
     if (!Is_Float_Equal(px, 0.0f)) {
@@ -369,14 +369,14 @@ cObjectCollision* cMouseCursor::Get_First_Editor_Collsion(float px /* = 0.0f */,
     return Get_First_Mouse_Collision(mouse_rect);
 }
 
-cObjectCollision* cMouseCursor::Get_First_Mouse_Collision(const GL_rect& mouse_rect)
+ObjectCollision* MouseCursor::Get_First_Mouse_Collision(const GLRect& mouse_rect)
 {
     cSprite_List sprite_objects;
     m_sprite_manager->Get_Objects_sorted(sprite_objects, true, true);
 
     // check objects
     for (cSprite_List::reverse_iterator itr = sprite_objects.rbegin(); itr != sprite_objects.rend(); ++itr) {
-        cSprite* obj = (*itr);
+        Sprite* obj = (*itr);
 
         // ignore spawned or destroyed objects
         if (obj->m_spawned || obj->m_auto_destroy) {
@@ -394,7 +394,7 @@ cObjectCollision* cMouseCursor::Get_First_Mouse_Collision(const GL_rect& mouse_r
     return NULL;
 }
 
-void cMouseCursor::Update(void)
+void MouseCursor::Update(void)
 {
     // only if editor is enabled
     if (!editor_enabled) {
@@ -404,7 +404,7 @@ void cMouseCursor::Update(void)
     Update_Doubleclick();
 }
 
-void cMouseCursor::Draw(void)
+void MouseCursor::Draw(void)
 {
     // only if editor is enabled
     if (!editor_enabled) {
@@ -422,7 +422,7 @@ void cMouseCursor::Draw(void)
     }
 }
 
-void cMouseCursor::Update_Position(void)
+void MouseCursor::Update_Position(void)
 {
     if (!m_mover_mode) {
         auto position = pVideo->Window_To_Game(sf::Vector2f(sf::Mouse::getPosition(*pVideo->mp_window)));
@@ -444,7 +444,7 @@ void cMouseCursor::Update_Position(void)
     }
 }
 
-void cMouseCursor::Update_Doubleclick(void)
+void MouseCursor::Update_Doubleclick(void)
 {
     if (m_click_counter) {
         m_click_counter -= pFramerate->m_speed_factor;
@@ -455,7 +455,7 @@ void cMouseCursor::Update_Doubleclick(void)
     }
 }
 
-void cMouseCursor::Left_Click_Down(void)
+void MouseCursor::Left_Click_Down(void)
 {
     if (m_mover_mode) {
         return;
@@ -465,7 +465,7 @@ void cMouseCursor::Left_Click_Down(void)
     if (!m_hovering_object->m_obj) {
         // if shift is pressed
         if (pKeyboard->Is_Shift_Down() && !pKeyboard->Is_Ctrl_Down()) {
-            cObjectCollision* col = Get_First_Editor_Collsion();
+            ObjectCollision* col = Get_First_Editor_Collsion();
 
             // collision with an object
             if (col) {
@@ -520,7 +520,7 @@ void cMouseCursor::Left_Click_Down(void)
     }
 }
 
-void cMouseCursor::Double_Click(bool activate /* = true */)
+void MouseCursor::Double_Click(bool activate /* = true */)
 {
     Clear_Active_Object();
 
@@ -532,7 +532,7 @@ void cMouseCursor::Double_Click(bool activate /* = true */)
     m_click_counter = 0.0f;
 }
 
-void cMouseCursor::Set_Hovered_Object(cSprite* sprite)
+void MouseCursor::Set_Hovered_Object(Sprite* sprite)
 {
     // return if mouse object is the same or in mouse selection mode
     if (m_hovering_object->m_obj == sprite || (sprite && m_selection_mode)) {
@@ -556,7 +556,7 @@ void cMouseCursor::Set_Hovered_Object(cSprite* sprite)
     Update_Selected_Object_Offset(m_hovering_object);
 }
 
-void cMouseCursor::Update_Hovered_Object(void)
+void MouseCursor::Update_Hovered_Object(void)
 {
     if (!editor_enabled || !m_hovering_object->m_obj || (m_mover_mode && (Game_Mode == MODE_LEVEL || Game_Mode == MODE_OVERWORLD))) {
         return;
@@ -572,7 +572,7 @@ void cMouseCursor::Update_Hovered_Object(void)
     }
 }
 
-void cMouseCursor::Add_Copy_Object(cSprite* sprite)
+void MouseCursor::Add_Copy_Object(Sprite* sprite)
 {
     if (!sprite) {
         return;
@@ -585,7 +585,7 @@ void cMouseCursor::Add_Copy_Object(cSprite* sprite)
         }
     }
 
-    cSprite* copy = sprite->Copy();
+    Sprite* copy = sprite->Copy();
 
     // can't be copied
     if (!copy) {
@@ -593,13 +593,13 @@ void cMouseCursor::Add_Copy_Object(cSprite* sprite)
     }
 
     // insert object
-    cCopyObject* copy_object = new cCopyObject();
+    CopyObject* copy_object = new CopyObject();
     copy_object->m_obj = copy;
     copy_object->m_editor_group = sprite->m_editor_group;
     m_copy_objects.push_back(copy_object);
 }
 
-void cMouseCursor::Add_Copy_Objects(cSprite_List& spritelist)
+void MouseCursor::Add_Copy_Objects(cSprite_List& spritelist)
 {
     if (spritelist.empty()) {
         return;
@@ -607,20 +607,20 @@ void cMouseCursor::Add_Copy_Objects(cSprite_List& spritelist)
 
     // insert all objects
     for (cSprite_List::iterator itr = spritelist.begin(); itr != spritelist.end(); ++itr) {
-        cSprite* obj = (*itr);
+        Sprite* obj = (*itr);
 
         Add_Copy_Object(obj);
     }
 }
 
-bool cMouseCursor::Remove_Copy_Object(const cSprite* sprite)
+bool MouseCursor::Remove_Copy_Object(const Sprite* sprite)
 {
     if (!sprite) {
         return false;
     }
 
     for (CopyObjectList::iterator itr = m_copy_objects.begin(); itr != m_copy_objects.end(); ++itr) {
-        cCopyObject* copy_obj = (*itr);
+        CopyObject* copy_obj = (*itr);
 
         if (copy_obj->m_obj == sprite) {
             m_copy_objects.erase(itr);
@@ -633,7 +633,7 @@ bool cMouseCursor::Remove_Copy_Object(const cSprite* sprite)
     return false;
 }
 
-void cMouseCursor::Clear_Copy_Objects(void)
+void MouseCursor::Clear_Copy_Objects(void)
 {
     for (CopyObjectList::iterator itr = m_copy_objects.begin(); itr != m_copy_objects.end(); ++itr) {
         delete *itr;
@@ -642,9 +642,9 @@ void cMouseCursor::Clear_Copy_Objects(void)
     m_copy_objects.clear();
 }
 
-GL_Vector cMouseCursor::Get_Copy_Object_Base(float px, float py)
+GLVector MouseCursor::Get_Copy_Object_Base(float px, float py)
 {
-    GL_Vector vec = GL_Vector();
+    GLVector vec = GLVector();
 
     if (m_copy_objects.empty()) {
         return vec;
@@ -655,7 +655,7 @@ GL_Vector cMouseCursor::Get_Copy_Object_Base(float px, float py)
     float base_y = m_copy_objects[0]->m_obj->m_pos_y;
 
     for (CopyObjectList::iterator itr = m_copy_objects.begin(); itr != m_copy_objects.end(); ++itr) {
-        cCopyObject* copy_obj = (*itr);
+        CopyObject* copy_obj = (*itr);
 
         // if more in top or left
         if (copy_obj->m_obj->m_pos_x < base_x || copy_obj->m_obj->m_pos_y < base_y) {
@@ -670,7 +670,7 @@ GL_Vector cMouseCursor::Get_Copy_Object_Base(float px, float py)
     return vec;
 }
 
-void cMouseCursor::Paste_Copy_Objects(float px, float py)
+void MouseCursor::Paste_Copy_Objects(float px, float py)
 {
     if (m_copy_objects.empty()) {
         return;
@@ -680,13 +680,13 @@ void cMouseCursor::Paste_Copy_Objects(float px, float py)
     std::unordered_map<int, int> groups;
 
     for (CopyObjectList::iterator itr = m_copy_objects.begin(); itr != m_copy_objects.end(); ++itr) {
-        cCopyObject* copy_obj = (*itr);
+        CopyObject* copy_obj = (*itr);
 
         // set base vector
-        GL_Vector base_vec = Get_Copy_Object_Base(copy_obj->m_obj->m_pos_x, copy_obj->m_obj->m_pos_y);
+        GLVector base_vec = Get_Copy_Object_Base(copy_obj->m_obj->m_pos_x, copy_obj->m_obj->m_pos_y);
 
         // copy
-        cSprite* new_object = Copy(copy_obj->m_obj, px + base_vec.x, py + base_vec.y);
+        Sprite* new_object = Copy(copy_obj->m_obj, px + base_vec.x, py + base_vec.y);
 
         if (new_object) {
             if (copy_obj->m_editor_group > 0) {
@@ -709,7 +709,7 @@ void cMouseCursor::Paste_Copy_Objects(float px, float py)
     Add_Selected_Objects(new_objects, true);
 }
 
-cSprite_List cMouseCursor::Editor_Group_Members(cSprite* sprite) const
+cSprite_List MouseCursor::Editor_Group_Members(Sprite* sprite) const
 {
     if (!sprite)
         return {};
@@ -724,7 +724,7 @@ cSprite_List cMouseCursor::Editor_Group_Members(cSprite* sprite) const
     return members;
 }
 
-int cMouseCursor::Next_Editor_Group() const
+int MouseCursor::Next_Editor_Group() const
 {
     std::unordered_set<int> occupied;
     for (auto* candidate : m_sprite_manager->objects) {
@@ -737,11 +737,11 @@ int cMouseCursor::Next_Editor_Group() const
     return id;
 }
 
-bool cMouseCursor::Group_Selected_Objects(bool ungroup)
+bool MouseCursor::Group_Selected_Objects(bool ungroup)
 {
-    std::unordered_set<cSprite*> sprites;
+    std::unordered_set<Sprite*> sprites;
     for (const auto* selection : m_selected_objects) {
-        if (selection->m_user && typeid(*selection->m_obj) == typeid(cSprite)) {
+        if (selection->m_user && typeid(*selection->m_obj) == typeid(Sprite)) {
             for (auto* member : Editor_Group_Members(selection->m_obj))
                 sprites.insert(member);
         }
@@ -758,7 +758,7 @@ bool cMouseCursor::Group_Selected_Objects(bool ungroup)
     return changed;
 }
 
-bool cMouseCursor::Add_Selected_Object(cSprite* sprite, bool from_user /* = false */)
+bool MouseCursor::Add_Selected_Object(Sprite* sprite, bool from_user /* = false */)
 {
     bool added = false;
     for (auto* member : Editor_Group_Members(sprite))
@@ -766,7 +766,7 @@ bool cMouseCursor::Add_Selected_Object(cSprite* sprite, bool from_user /* = fals
     return added;
 }
 
-bool cMouseCursor::Add_Selection_Member(cSprite* sprite, bool from_user)
+bool MouseCursor::Add_Selection_Member(Sprite* sprite, bool from_user)
 {
     if (!sprite) {
         return false;
@@ -774,7 +774,7 @@ bool cMouseCursor::Add_Selection_Member(cSprite* sprite, bool from_user)
 
     // check if not already added
     for (SelectedObjectList::iterator itr = m_selected_objects.begin(); itr != m_selected_objects.end(); ++itr) {
-        cSelectedObject* sel_obj = (*itr);
+        SelectedObject* sel_obj = (*itr);
 
         if (sel_obj->m_obj == sprite) {
             // overwrite user if given
@@ -788,7 +788,7 @@ bool cMouseCursor::Add_Selection_Member(cSprite* sprite, bool from_user)
     }
 
     // insert object
-    cSelectedObject* selected_object = new cSelectedObject();
+    SelectedObject* selected_object = new SelectedObject();
     selected_object->m_obj = sprite;
     selected_object->m_user = from_user;
     m_selected_objects.push_back(selected_object);
@@ -798,7 +798,7 @@ bool cMouseCursor::Add_Selection_Member(cSprite* sprite, bool from_user)
     return true;
 }
 
-void cMouseCursor::Add_Selected_Objects(cSprite_List& spritelist, bool from_user /* = false */)
+void MouseCursor::Add_Selected_Objects(cSprite_List& spritelist, bool from_user /* = false */)
 {
     if (spritelist.empty()) {
         return;
@@ -806,20 +806,20 @@ void cMouseCursor::Add_Selected_Objects(cSprite_List& spritelist, bool from_user
 
     // insert all objects
     for (cSprite_List::iterator itr = spritelist.begin(); itr != spritelist.end(); ++itr) {
-        cSprite* obj = (*itr);
+        Sprite* obj = (*itr);
 
         Add_Selected_Object(obj, from_user);
     }
 }
 
-bool cMouseCursor::Remove_Selected_Object(const cSprite* sprite, bool no_user /* = false */)
+bool MouseCursor::Remove_Selected_Object(const Sprite* sprite, bool no_user /* = false */)
 {
     if (!sprite) {
         return false;
     }
 
     for (SelectedObjectList::iterator itr = m_selected_objects.begin(); itr != m_selected_objects.end(); ++itr) {
-        cSelectedObject* sel_obj = (*itr);
+        SelectedObject* sel_obj = (*itr);
 
         if (sel_obj->m_obj == sprite) {
             // don't delete user added selected object
@@ -837,12 +837,12 @@ bool cMouseCursor::Remove_Selected_Object(const cSprite* sprite, bool no_user /*
     return false;
 }
 
-cSprite_List cMouseCursor::Get_Selected_Objects(void)
+cSprite_List MouseCursor::Get_Selected_Objects(void)
 {
     cSprite_List spritelist;
 
     for (SelectedObjectList::iterator itr = m_selected_objects.begin(); itr != m_selected_objects.end(); ++itr) {
-        cSelectedObject* object = (*itr);
+        SelectedObject* object = (*itr);
 
         spritelist.push_back(object->m_obj);
     }
@@ -850,20 +850,20 @@ cSprite_List cMouseCursor::Get_Selected_Objects(void)
     return spritelist;
 }
 
-GL_rect cMouseCursor::Get_Selected_Objects_Rect(void)
+GLRect MouseCursor::Get_Selected_Objects_Rect(void)
 {
     if (m_selected_objects.empty()) {
-        return GL_rect();
+        return GLRect();
     }
 
     // set dimension of first object
-    GL_rect sel_rect = m_selected_objects[0]->m_obj->m_start_rect;
+    GLRect sel_rect = m_selected_objects[0]->m_obj->m_start_rect;
 
     for (SelectedObjectList::iterator itr = m_selected_objects.begin(); itr != m_selected_objects.end(); ++itr) {
-        cSelectedObject* obj = (*itr);
+        SelectedObject* obj = (*itr);
 
         // shortcut to the rect
-        const GL_rect obj_rect = obj->m_obj->m_start_rect;
+        const GLRect obj_rect = obj->m_obj->m_start_rect;
 
         // update left-most position and width
         if (sel_rect.m_x > obj_rect.m_x) {
@@ -888,7 +888,7 @@ GL_rect cMouseCursor::Get_Selected_Objects_Rect(void)
     return sel_rect;
 }
 
-void cMouseCursor::Clear_Selected_Objects(void)
+void MouseCursor::Clear_Selected_Objects(void)
 {
     for (SelectedObjectList::iterator itr = m_selected_objects.begin(); itr != m_selected_objects.end(); ++itr) {
         delete *itr;
@@ -897,7 +897,7 @@ void cMouseCursor::Clear_Selected_Objects(void)
     m_selected_objects.clear();
 }
 
-void cMouseCursor::Update_Selected_Objects(void)
+void MouseCursor::Update_Selected_Objects(void)
 {
     if (!editor_enabled || (m_mover_mode && (Game_Mode == MODE_LEVEL || Game_Mode == MODE_OVERWORLD))) {
         return;
@@ -905,7 +905,7 @@ void cMouseCursor::Update_Selected_Objects(void)
 
     // update selected objects position with the mouse offset
     for (SelectedObjectList::iterator itr = m_selected_objects.begin(); itr != m_selected_objects.end(); ++itr) {
-        cSelectedObject* sel_obj = (*itr);
+        SelectedObject* sel_obj = (*itr);
 
         if (!m_left || m_selection_mode) {
             Update_Selected_Object_Offset(sel_obj);
@@ -918,7 +918,7 @@ void cMouseCursor::Update_Selected_Objects(void)
     }
 
     for (SelectedObjectList::iterator itr = m_selected_objects.begin(); itr != m_selected_objects.end(); ++itr) {
-        cSelectedObject* sel_obj = (*itr);
+        SelectedObject* sel_obj = (*itr);
 
         // left mouse is pressed
         if (m_left) {
@@ -927,7 +927,7 @@ void cMouseCursor::Update_Selected_Objects(void)
     }
 }
 
-void cMouseCursor::Update_Selected_Object_Offset(cSelectedObject* obj)
+void MouseCursor::Update_Selected_Object_Offset(SelectedObject* obj)
 {
     if (!obj) {
         return;
@@ -943,14 +943,14 @@ void cMouseCursor::Update_Selected_Object_Offset(cSelectedObject* obj)
     obj->m_mouse_offset_y = static_cast<int>(m_pos_y) - static_cast<int>(obj->m_obj->m_start_pos_y);
 }
 
-bool cMouseCursor::Is_Selected_Object(const cSprite* sprite, bool only_user /* = false */)
+bool MouseCursor::Is_Selected_Object(const Sprite* sprite, bool only_user /* = false */)
 {
     if (!sprite) {
         return false;
     }
 
     for (SelectedObjectList::iterator itr = m_selected_objects.begin(); itr != m_selected_objects.end(); ++itr) {
-        cSelectedObject* sel_obj = (*itr);
+        SelectedObject* sel_obj = (*itr);
 
         if (sel_obj->m_obj == sprite) {
             // if only user objects
@@ -966,7 +966,7 @@ bool cMouseCursor::Is_Selected_Object(const cSprite* sprite, bool only_user /* =
     return false;
 }
 
-void cMouseCursor::Delete_Selected_Objects(void)
+void MouseCursor::Delete_Selected_Objects(void)
 {
     for (int i = m_selected_objects.size() - 1; i >= 0; i--) {
         Delete(m_selected_objects[i]->m_obj);
@@ -975,16 +975,16 @@ void cMouseCursor::Delete_Selected_Objects(void)
     Clear_Selected_Objects();
 }
 
-bool cMouseCursor::Get_Snap_Pos(GL_point& new_pos, int snap, cSelectedObject* src_obj)
+bool MouseCursor::Get_Snap_Pos(GLPoint& new_pos, int snap, SelectedObject* src_obj)
 {
-    GL_rect src_rect;
-    GL_rect full_snap_rect;
-    GL_point multiselect_offset;
+    GLRect src_rect;
+    GLRect full_snap_rect;
+    GLPoint multiselect_offset;
 
     // set bounding box for multiple objects
     if (m_selected_objects.size() > 1) {
         src_rect = Get_Selected_Objects_Rect();
-        full_snap_rect = GL_rect(src_rect.m_x - snap, src_rect.m_y - snap, src_rect.m_w + snap * 2, src_rect.m_h + snap * 2);
+        full_snap_rect = GLRect(src_rect.m_x - snap, src_rect.m_y - snap, src_rect.m_w + snap * 2, src_rect.m_h + snap * 2);
 
         // offset between selected object and bounding box
         multiselect_offset.m_x = src_obj->m_obj->m_start_rect.m_x - src_rect.m_x;
@@ -995,8 +995,8 @@ bool cMouseCursor::Get_Snap_Pos(GL_point& new_pos, int snap, cSelectedObject* sr
         src_rect.m_y = (m_pos_y - src_obj->m_mouse_offset_y) - multiselect_offset.m_y;
     }
     else {
-        src_rect = GL_rect(m_pos_x - src_obj->m_mouse_offset_x, m_pos_y - src_obj->m_mouse_offset_y, src_obj->m_obj->m_start_rect.m_w, src_obj->m_obj->m_start_rect.m_h);
-        full_snap_rect = GL_rect(src_obj->m_obj->m_start_rect.m_x - snap, src_obj->m_obj->m_start_rect.m_y - snap, src_obj->m_obj->m_start_rect.m_w + snap * 2, src_obj->m_obj->m_start_rect.m_h + snap * 2);
+        src_rect = GLRect(m_pos_x - src_obj->m_mouse_offset_x, m_pos_y - src_obj->m_mouse_offset_y, src_obj->m_obj->m_start_rect.m_w, src_obj->m_obj->m_start_rect.m_h);
+        full_snap_rect = GLRect(src_obj->m_obj->m_start_rect.m_x - snap, src_obj->m_obj->m_start_rect.m_y - snap, src_obj->m_obj->m_start_rect.m_w + snap * 2, src_obj->m_obj->m_start_rect.m_h + snap * 2);
     }
 
     float distance_left = snap + 1;
@@ -1008,11 +1008,11 @@ bool cMouseCursor::Get_Snap_Pos(GL_point& new_pos, int snap, cSelectedObject* sr
 
     // counter for number of snapable objects
     int num_snap_obj = 0;
-    cSprite* snap_obj = NULL;
+    Sprite* snap_obj = NULL;
 
     // check objects for overlap
     for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
-        cSprite* obj = (*itr);
+        Sprite* obj = (*itr);
 
         // don't check selected objects
         if (Is_Selected_Object(obj, false)) {
@@ -1101,7 +1101,7 @@ bool cMouseCursor::Get_Snap_Pos(GL_point& new_pos, int snap, cSelectedObject* sr
         return false;
     }
 
-    const GL_rect snap_obj_rect = snap_obj->m_start_rect;
+    const GLRect snap_obj_rect = snap_obj->m_start_rect;
 
     // snap to colliding object
     // vertical
@@ -1193,14 +1193,14 @@ bool cMouseCursor::Get_Snap_Pos(GL_point& new_pos, int snap, cSelectedObject* sr
     return true;
 }
 
-void cMouseCursor::Update_Snap_Pos(void)
+void MouseCursor::Update_Snap_Pos(void)
 {
     if (m_snap_to_object_mode && m_left && m_hovering_object->m_obj) {
         m_snap_pos_available = Get_Snap_Pos(m_snap_pos, 10, m_hovering_object);
     }
 }
 
-void cMouseCursor::Toggle_Snap_Mode(void)
+void MouseCursor::Toggle_Snap_Mode(void)
 {
     m_snap_to_object_mode = !m_snap_to_object_mode;
 
@@ -1212,7 +1212,7 @@ void cMouseCursor::Toggle_Snap_Mode(void)
     }
 }
 
-void cMouseCursor::Set_Active_Object(cSprite* sprite)
+void MouseCursor::Set_Active_Object(Sprite* sprite)
 {
     // clear existing
     Clear_Active_Object();
@@ -1223,7 +1223,7 @@ void cMouseCursor::Set_Active_Object(cSprite* sprite)
     }
 }
 
-void cMouseCursor::Clear_Active_Object(void)
+void MouseCursor::Clear_Active_Object(void)
 {
     if (!m_active_object) {
         return;
@@ -1234,7 +1234,7 @@ void cMouseCursor::Clear_Active_Object(void)
     m_active_object = NULL;
 }
 
-cSprite* cMouseCursor::Copy(const cSprite* copy_object, float px, float py) const
+Sprite* MouseCursor::Copy(const Sprite* copy_object, float px, float py) const
 {
     if (!copy_object) {
         return NULL;
@@ -1248,12 +1248,12 @@ cSprite* cMouseCursor::Copy(const cSprite* copy_object, float px, float py) cons
 
     // if invalid
     if (!copy_object->Is_Sprite_Managed()) {
-        cerr << "Warning : cMouseCursor copy : invalid object array : " << copy_object->m_sprite_array << endl;
+        cerr << "Warning : MouseCursor copy : invalid object array : " << copy_object->m_sprite_array << endl;
         return NULL;
     }
 
     // copy
-    cSprite* new_sprite = copy_object->Copy();
+    Sprite* new_sprite = copy_object->Copy();
 
     // failed to copy
     if (!new_sprite) {
@@ -1271,7 +1271,7 @@ cSprite* cMouseCursor::Copy(const cSprite* copy_object, float px, float py) cons
     return new_sprite;
 }
 
-void cMouseCursor::Delete(cSprite* sprite)
+void MouseCursor::Delete(Sprite* sprite)
 {
     // if invalid
     if (!sprite || !sprite->Is_Sprite_Managed()) {
@@ -1304,7 +1304,7 @@ void cMouseCursor::Delete(cSprite* sprite)
     }
 }
 
-void cMouseCursor::Set_Object_Position(cSelectedObject* sel_obj)
+void MouseCursor::Set_Object_Position(SelectedObject* sel_obj)
 {
     // if in snap mode and snap available
     if (m_snap_to_object_mode && m_snap_pos_available) {
@@ -1316,10 +1316,10 @@ void cMouseCursor::Set_Object_Position(cSelectedObject* sel_obj)
     }
 }
 
-void cMouseCursor::Draw_Object_Rects(void)
+void MouseCursor::Draw_Object_Rects(void)
 {
     // current hover rect
-    GL_rect hover_rect;
+    GLRect hover_rect;
     // current object color
     Color obj_color = white;
 
@@ -1333,7 +1333,7 @@ void cMouseCursor::Draw_Object_Rects(void)
         obj_color = Get_Massive_Type_Color(m_hovering_object->m_obj->m_massive_type);
 
         // create request
-        cRect_Request* request = new cRect_Request();
+        RectRequest* request = new RectRequest();
         pVideo->Draw_Rect(&hover_rect, 0.6f, &obj_color, request);
 
         if (m_fastcopy_mode) {
@@ -1356,7 +1356,7 @@ void cMouseCursor::Draw_Object_Rects(void)
         obj_color = white;
 
         for (SelectedObjectList::iterator itr = m_selected_objects.begin(); itr != m_selected_objects.end(); ++itr) {
-            cSprite* object = (*itr)->m_obj;
+            Sprite* object = (*itr)->m_obj;
 
             // check if visible on screen or mouse object
             if (!object->Is_Visible_On_Screen() || object == m_hovering_object->m_obj) {
@@ -1386,7 +1386,7 @@ void cMouseCursor::Draw_Object_Rects(void)
             }
 
             // create request
-            cRect_Request* rect_request = new cRect_Request();
+            RectRequest* rect_request = new RectRequest();
             pVideo->Draw_Rect(&hover_rect, pos_z, &obj_color, rect_request);
 
             rect_request->m_line_width = 2.0f;
@@ -1403,8 +1403,8 @@ void cMouseCursor::Draw_Object_Rects(void)
     // draw bounding box if multiple objects snapped at once
     if (m_left && m_snap_to_object_mode && m_selected_objects.size() > 1) {
         // create request
-        cRect_Request* rect_request = new cRect_Request();
-        GL_rect sel_rect = Get_Selected_Objects_Rect();
+        RectRequest* rect_request = new RectRequest();
+        GLRect sel_rect = Get_Selected_Objects_Rect();
         pVideo->Draw_Rect(sel_rect.m_x - pActive_Camera->m_x, sel_rect.m_y - pActive_Camera->m_y, sel_rect.m_w, sel_rect.m_h, 0.51f, &lightgrey, rect_request);
 
         // not filled
@@ -1415,7 +1415,7 @@ void cMouseCursor::Draw_Object_Rects(void)
     }
 }
 
-void cMouseCursor::Start_Selection(void)
+void MouseCursor::Start_Selection(void)
 {
     Clear_Hovered_Object();
     m_selection_mode = true;
@@ -1423,14 +1423,14 @@ void cMouseCursor::Start_Selection(void)
     m_selection_rect.m_y = m_y + pActive_Camera->m_y;
 }
 
-void cMouseCursor::End_Selection(void)
+void MouseCursor::End_Selection(void)
 {
     if (m_selection_mode) {
         m_selection_mode = false;
 
         if (m_dragmode == DRAGMODE_SECRETAREA && Game_Mode == MODE_LEVEL) {
             // Insert secret area into the level
-            cSecret_Area* secarea = new cSecret_Area(pActive_Level->m_sprite_manager);
+            SecretArea* secarea = new SecretArea(pActive_Level->m_sprite_manager);
             secarea->Set_Rect(m_normalized_selection_rect);
             pActive_Level->m_sprite_manager->Add(secarea);
 
@@ -1442,7 +1442,7 @@ void cMouseCursor::End_Selection(void)
     Update_Position();
 }
 
-void cMouseCursor::Update_Selection(void)
+void MouseCursor::Update_Selection(void)
 {
     if (!m_selection_mode) {
         return;
@@ -1452,7 +1452,7 @@ void cMouseCursor::Update_Selection(void)
     m_selection_rect.m_h = m_y - m_selection_rect.m_y + pActive_Camera->m_y;
 
     // create collision checking rect
-    GL_rect rect = GL_rect(m_selection_rect.m_x, m_selection_rect.m_y, 0.0f, 0.0f);
+    GLRect rect = GLRect(m_selection_rect.m_x, m_selection_rect.m_y, 0.0f, 0.0f);
 
     // negative to positive
     if (m_selection_rect.m_w < 0.0f) {
@@ -1490,7 +1490,7 @@ void cMouseCursor::Update_Selection(void)
 
         // add selected objects
         for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
-            cSprite* obj = (*itr);
+            Sprite* obj = (*itr);
 
             // don't check spawned/destroyed objects
             if (obj->m_spawned || obj->m_auto_destroy) {
@@ -1511,7 +1511,7 @@ void cMouseCursor::Update_Selection(void)
     }
 
     // ## inner rect
-    cRect_Request* rect_request = new cRect_Request();
+    RectRequest* rect_request = new RectRequest();
     pVideo->Draw_Rect(m_selection_rect.m_x - pActive_Camera->m_x + 0.5f, m_selection_rect.m_y - pActive_Camera->m_y + 0.5f, m_selection_rect.m_w, m_selection_rect.m_h, 0.509f, &white, rect_request);
 
     // not filled
@@ -1524,7 +1524,7 @@ void cMouseCursor::Update_Selection(void)
 
     // ## outer rect
     // create request
-    rect_request = new cRect_Request();
+    rect_request = new RectRequest();
     pVideo->Draw_Rect(m_selection_rect.m_x - pActive_Camera->m_x, m_selection_rect.m_y - pActive_Camera->m_y, m_selection_rect.m_w, m_selection_rect.m_h, 0.51f, &lightblue, rect_request);
 
     // not filled
@@ -1534,7 +1534,7 @@ void cMouseCursor::Update_Selection(void)
     pRenderer->Add(rect_request);
 }
 
-void cMouseCursor::Toggle_Mover_Mode(void)
+void MouseCursor::Toggle_Mover_Mode(void)
 {
     m_mover_mode = !m_mover_mode;
 
@@ -1549,7 +1549,7 @@ void cMouseCursor::Toggle_Mover_Mode(void)
     }
 }
 
-void cMouseCursor::Mover_Update(int move_x, int move_y)
+void MouseCursor::Mover_Update(int move_x, int move_y)
 {
     if (!m_mover_mode) {
         return;
@@ -1580,18 +1580,18 @@ void cMouseCursor::Mover_Update(int move_x, int move_y)
     }
 }
 
-void cMouseCursor::Set_Drag_Mode(DragMode mode)
+void MouseCursor::Set_Drag_Mode(DragMode mode)
 {
     m_dragmode = mode;
 }
 
-void cMouseCursor::Editor_Update(void)
+void MouseCursor::Editor_Update(void)
 {
     if (!editor_enabled) {
         return;
     }
 
-    cObjectCollision* col = Get_First_Editor_Collsion();
+    ObjectCollision* col = Get_First_Editor_Collsion();
 
     // if no collision
     if (!col) {
@@ -1628,7 +1628,7 @@ void cMouseCursor::Editor_Update(void)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cMouseCursor* pMouseCursor = NULL;
+MouseCursor* pMouseCursor = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

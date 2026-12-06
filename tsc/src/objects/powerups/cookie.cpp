@@ -17,27 +17,27 @@
 
 namespace TSC {
 
-cCookie::cCookie(cSprite_Manager* sprite_manager)
-    : cPowerUp(sprite_manager)
+Cookie::Cookie(SpriteManager* sprite_manager)
+    : PowerUp(sprite_manager)
 {
-    cCookie::Init();
+    Cookie::Init();
 }
 
-cCookie::cCookie(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cPowerUp(sprite_manager)
+Cookie::Cookie(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : PowerUp(sprite_manager)
 {
-    cCookie::Init();
+    Cookie::Init();
 
     // Position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
 }
 
-cCookie::~cCookie(void)
+Cookie::~Cookie(void)
 {
     //
 }
 
-void cCookie::Init(void)
+void Cookie::Init(void)
 {
     m_type = TYPE_COOKIE;
     m_can_be_on_ground = false;
@@ -51,27 +51,27 @@ void cCookie::Init(void)
     m_particle_counter = 0.0f;
 }
 
-cCookie* cCookie::Create_Copy() const
+Cookie* Cookie::Create_Copy() const
 {
-    cCookie* cookie = new cCookie(m_sprite_manager);
+    Cookie* cookie = new Cookie(m_sprite_manager);
     cookie->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     return cookie;
 }
 
-void cCookie::Activate(void)
+void Cookie::Activate(void)
 {
     if (!m_active) {
         return;
     }
 
-    cPowerUp::Activate();
+    PowerUp::Activate();
 
     pLevel_Player->Get_Item(TYPE_COOKIE);
 
     gp_hud->Add_Points(4000, m_pos_x + (m_image ? m_image->m_w / 2 : 0), m_pos_y);
 
     // Particle burst on collection
-    cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+    ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
     anim->Set_Image(pVideo->Get_Surface("animation/particles/dirt.png"));
     anim->Set_Emitter_Rect(m_pos_x, m_pos_y, m_rect.m_w, m_rect.m_h);
     anim->Set_Quota(20);
@@ -93,7 +93,7 @@ void cCookie::Activate(void)
     }
 }
 
-void cCookie::Update(void)
+void Cookie::Update(void)
 {
     if (!m_valid_update || !Is_Visible_On_Screen()) {
         return;
@@ -103,7 +103,7 @@ void cCookie::Update(void)
 
     // particles
     if (m_particle_counter >= 1.0f) {
-        cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+        ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
         anim->Set_Image(pVideo->Get_Surface("animation/particles/dirt.png"));
         anim->Set_Emitter_Rect(m_pos_x, m_pos_y, m_rect.m_w, m_rect.m_h);
         anim->Set_Quota(static_cast<int>(m_particle_counter));

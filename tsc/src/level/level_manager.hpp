@@ -31,12 +31,12 @@ namespace TSC {
 #define LEVEL_DEFAULT_MUSIC "land/land_5.ogg"
 #define LEVEL_DEFAULT_BACKGROUND "game/background/green_junglehills.png"
 
-    /* *** *** *** *** *** cLevel_Manager  *** *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** LevelManager  *** *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cLevel_Manager : public cObject_Manager<cLevel> {
+    class LevelManager : public ObjectManager<Level> {
     public:
-        cLevel_Manager(void);
-        virtual ~cLevel_Manager(void);
+        LevelManager(void);
+        virtual ~LevelManager(void);
 
         // Load level descriptions
         void Init(void);
@@ -46,16 +46,16 @@ namespace TSC {
         /* Create a level and returns it if doesn't already exists
          * The new level is not set active.
         */
-        cLevel* New(std::string levelname);
+        Level* New(std::string levelname);
         /* Load level and returns it if successful
          * If the level is already loaded it is returned but not reloaded.
          * The loaded level is not set active.
         */
-        cLevel* Load(std::string levelname, bool loading_sublevel = false);
+        Level* Load(std::string levelname, bool loading_sublevel = false);
         // Set active level
-        bool Set_Active(cLevel* level);
+        bool Set_Active(Level* level);
         // Get level pointer
-        cLevel* Get(const std::string& levelname);
+        Level* Get(const std::string& levelname);
         /* Return the level path if level is valid else empty().
          * check_only_user_dir : only check user directory for the level and
          * skip levels included in the game.
@@ -82,11 +82,11 @@ namespace TSC {
         void Goto_Sub_Level(std::string str_level, const std::string& str_entry, Camera_movement move_camera = CAMERA_MOVE_FLY, const std::string& path_identifier = "");
 
 
-        Course_Clear_Run m_course_clear;
-        Game_Values m_game_values;
+        CourseClearRun m_course_clear;
+        GameValues m_game_values;
 
         // level camera
-        cCamera* m_camera;
+        Camera* m_camera;
 
     private:
         void Return_From_Level(bool win_music);
@@ -95,7 +95,7 @@ namespace TSC {
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 // The Level Manager
-    extern cLevel_Manager* pLevel_Manager;
+    extern LevelManager* pLevel_Manager;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

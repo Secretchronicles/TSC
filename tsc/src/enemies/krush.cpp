@@ -33,18 +33,18 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** cKrush *** *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** Krush *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cKrush::cKrush(cSprite_Manager* sprite_manager)
-    : cEnemy(sprite_manager)
+Krush::Krush(SpriteManager* sprite_manager)
+    : Enemy(sprite_manager)
 {
-    cKrush::Init();
+    Krush::Init();
 }
 
-cKrush::cKrush(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cEnemy(sprite_manager)
+Krush::Krush(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : Enemy(sprite_manager)
 {
-    cKrush::Init();
+    Krush::Init();
 
     Set_Start_Small(attributes.fetch<bool>("start_small", false));
 
@@ -56,12 +56,12 @@ cKrush::cKrush(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
 }
 
 
-cKrush::~cKrush(void)
+Krush::~Krush(void)
 {
     //
 }
 
-void cKrush::Init(void)
+void Krush::Init(void)
 {
     m_type = TYPE_KRUSH;
     m_name = "Krush";
@@ -78,23 +78,23 @@ void cKrush::Init(void)
     m_kill_sound = "enemy/krush/die.ogg";
 }
 
-cKrush* cKrush::Create_Copy() const
+Krush* Krush::Create_Copy() const
 {
-    cKrush* krush = new cKrush(m_sprite_manager);
+    Krush* krush = new Krush(m_sprite_manager);
     krush->Set_Start_Small(m_start_small);
     krush->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     krush->Set_Direction(m_start_direction);
     return krush;
 }
 
-std::string cKrush::Get_XML_Type_Name()
+std::string Krush::Get_XML_Type_Name()
 {
     return "krush";
 }
 
-xmlpp::Element* cKrush::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* Krush::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cEnemy::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = Enemy::Save_To_XML_Node(p_element);
 
     Add_Property(p_node, "direction", Get_Direction_Name(m_start_direction));
     if (m_start_small) {
@@ -105,37 +105,37 @@ xmlpp::Element* cKrush::Save_To_XML_Node(xmlpp::Element* p_element)
 }
 
 
-void cKrush::Load_From_Savegame(cSave_Level_Object* save_object)
+void Krush::Load_From_Savegame(SaveLevelObject* save_object)
 {
     // krush_state
     if (save_object->exists("state")) {
-        Moving_state mov_state = static_cast<Moving_state>(string_to_int(save_object->Get_Value("state")));
+        MovingSpriteState mov_state = static_cast<MovingSpriteState>(string_to_int(save_object->Get_Value("state")));
 
         if (mov_state == STA_RUN) {
             Set_Moving_State(mov_state);
         }
     }
 
-    cEnemy::Load_From_Savegame(save_object);
+    Enemy::Load_From_Savegame(save_object);
 
     Update_Rotation_Hor();
 }
 
-void cKrush::Set_Direction(const ObjectDirection dir)
+void Krush::Set_Direction(const ObjectDirection dir)
 {
     // already set
     if (m_start_direction == dir) {
         return;
     }
 
-    cEnemy::Set_Direction(dir, true);
+    Enemy::Set_Direction(dir, true);
 
     Update_Rotation_Hor(true);
 }
 
-void cKrush::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
+void Krush::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
 {
-    cEnemy::Turn_Around(col_dir);
+    Enemy::Turn_Around(col_dir);
 
     if (col_dir == DIR_LEFT || col_dir == DIR_RIGHT || col_dir == DIR_UNDEFINED) {
         m_velx *= 0.5f;
@@ -143,13 +143,13 @@ void cKrush::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
     }
 }
 
-void cKrush::DownGrade(bool force /* = false */)
+void Krush::DownGrade(bool force /* = false */)
 {
     // default stomp downgrade
     if (!force) {
         // big to small walking
         if (m_state == STA_WALK) {
-            Scripting::cDowngrade_Event evt(1, 2);
+            Scripting::DowngradeEvent evt(1, 2);
             evt.Fire(pActive_Level->m_mruby, this);
 
             Set_Moving_State(STA_RUN);
@@ -158,7 +158,7 @@ void cKrush::DownGrade(bool force /* = false */)
                 Col_Move(0.0f, m_images[m_big_end].m_image->m_col_h - m_images[m_small_start].m_image->m_col_h, true, true);
 
             // animation
-            cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+            ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
             Generate_Hit_Animation(anim);
             anim->Set_Speed(3.5f, 0.6f);
             anim->Set_Fading_Alpha(true);
@@ -166,14 +166,14 @@ void cKrush::DownGrade(bool force /* = false */)
             pActive_Animation_Manager->Add(anim);
         }
         else if (m_state == STA_RUN) {
-            Scripting::cDowngrade_Event evt(2, 2);
+            Scripting::DowngradeEvent evt(2, 2);
             evt.Fire(pActive_Level->m_mruby, this);
 
             Set_Scale_Directions(true, false, true, true);
             Set_Dead(true);
 
             // animation
-            cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+            ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
             Generate_Hit_Animation(anim);
             anim->Set_Speed(4.5f, 1.6f);
             anim->Set_Scale(0.6f);
@@ -194,7 +194,7 @@ void cKrush::DownGrade(bool force /* = false */)
     }
 }
 
-void cKrush::Set_Start_Small(bool small)
+void Krush::Set_Start_Small(bool small)
 {
     if (m_start_small == small) {
         return;
@@ -208,7 +208,7 @@ void cKrush::Set_Start_Small(bool small)
     Set_Pos(x, y);
 }
 
-void cKrush::Set_Moving_State(Moving_state new_state, bool new_start_image)
+void Krush::Set_Moving_State(MovingSpriteState new_state, bool new_start_image)
 {
     if (new_state == m_state && !new_start_image) {
         return;
@@ -230,9 +230,9 @@ void cKrush::Set_Moving_State(Moving_state new_state, bool new_start_image)
     Update_Velocity_Max();
 }
 
-void cKrush::Update(void)
+void Krush::Update(void)
 {
-    cEnemy::Update();
+    Enemy::Update();
 
     if (!Can_Update_In_Range()) {
         return;
@@ -242,7 +242,7 @@ void cKrush::Update(void)
     Update_Animation();
 }
 
-void cKrush::Update_Velocity_Max(void)
+void Krush::Update_Velocity_Max(void)
 {
     if (m_state == STA_WALK) {
         m_velx_max = 3.0f;
@@ -254,7 +254,7 @@ void cKrush::Update_Velocity_Max(void)
     }
 }
 
-Col_Valid_Type cKrush::Validate_Collision(cSprite* obj)
+Col_Valid_Type Krush::Validate_Collision(Sprite* obj)
 {
     // basic validation checking
     Col_Valid_Type basic_valid = Validate_Collision_Ghost(obj);
@@ -302,7 +302,7 @@ Col_Valid_Type cKrush::Validate_Collision(cSprite* obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-void cKrush::Handle_Collision_Player(cObjectCollision* collision)
+void Krush::Handle_Collision_Player(ObjectCollision* collision)
 {
     // invalid
     if (collision->m_direction == DIR_UNDEFINED) {
@@ -336,7 +336,7 @@ void cKrush::Handle_Collision_Player(cObjectCollision* collision)
     }
 }
 
-void cKrush::Handle_Collision_Enemy(cObjectCollision* collision)
+void Krush::Handle_Collision_Enemy(ObjectCollision* collision)
 {
     if (collision->m_direction == DIR_RIGHT || collision->m_direction == DIR_LEFT) {
         Turn_Around(collision->m_direction);
@@ -345,7 +345,7 @@ void cKrush::Handle_Collision_Enemy(cObjectCollision* collision)
     Send_Collision(collision);
 }
 
-void cKrush::Handle_Collision_Massive(cObjectCollision* collision)
+void Krush::Handle_Collision_Massive(ObjectCollision* collision)
 {
     if (m_state == STA_OBJ_LINKED) {
         return;
@@ -354,7 +354,7 @@ void cKrush::Handle_Collision_Massive(cObjectCollision* collision)
     Send_Collision(collision);
 
     // get colliding object
-    cSprite* col_object = m_sprite_manager->Get_Pointer(collision->m_number);
+    Sprite* col_object = m_sprite_manager->Get_Pointer(collision->m_number);
 
     if (col_object->m_type == TYPE_BALL) {
         return;
@@ -362,7 +362,7 @@ void cKrush::Handle_Collision_Massive(cObjectCollision* collision)
     else if (col_object->m_type == TYPE_CRATE && collision->m_direction == DIR_TOP) {
         // Ouch. Crate from above
         DownGrade(true);
-        static_cast<cMovingSprite*>(col_object)->Reset_On_Ground();
+        static_cast<MovingSprite*>(col_object)->Reset_On_Ground();
     }
 
     if (collision->m_direction == DIR_TOP) {
@@ -380,7 +380,7 @@ void cKrush::Handle_Collision_Massive(cObjectCollision* collision)
     }
 }
 
-void cKrush::Handle_Collision_Box(ObjectDirection cdirection, GL_rect* r2)
+void Krush::Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2)
 {
     pAudio->Play_Sound(m_kill_sound);
     gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true );
@@ -388,7 +388,7 @@ void cKrush::Handle_Collision_Box(ObjectDirection cdirection, GL_rect* r2)
     DownGrade(true);
 }
 
-void cKrush::Editor_Activate(void)
+void Krush::Editor_Activate(void)
 {
     // get window manager
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
@@ -401,19 +401,19 @@ void cKrush::Editor_Activate(void)
 
     combobox->setText(Get_Direction_Name(m_start_direction));
 
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cKrush::Editor_Direction_Select, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Krush::Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Starting direction."), combobox);
 
     auto* starts_small = static_cast<CEGUI::ToggleButton*>(wmgr.createWindow("TSCLook256/Checkbox", "editor_krush_start_small"));
     starts_small->setSelected(m_start_small);
-    starts_small->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged, CEGUI::Event::Subscriber(&cKrush::Editor_Start_Small_Changed, this));
+    starts_small->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged, CEGUI::Event::Subscriber(&Krush::Editor_Start_Small_Changed, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Start small"), UTF8_("Start in the smaller, faster form."), starts_small);
 
     // init
     Editor_Init();
 }
 
-bool cKrush::Editor_Direction_Select(const CEGUI::EventArgs& event)
+bool Krush::Editor_Direction_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -423,7 +423,7 @@ bool cKrush::Editor_Direction_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cKrush::Editor_Start_Small_Changed(const CEGUI::EventArgs& event)
+bool Krush::Editor_Start_Small_Changed(const CEGUI::EventArgs& event)
 {
     const auto& args = static_cast<const CEGUI::WindowEventArgs&>(event);
     Set_Start_Small(static_cast<CEGUI::ToggleButton*>(args.window)->isSelected());

@@ -30,39 +30,39 @@ namespace TSC {
 const float doubled_pi = static_cast<float>(M_PI * 2.0f);
 static GLuint last_bind_texture = 0;
 
-/* *** *** *** *** *** *** cRender_Request *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** RenderRequest *** *** *** *** *** *** *** *** *** *** *** */
 
-cRender_Request::cRender_Request(void)
+RenderRequest::RenderRequest(void)
 {
     m_type = REND_NOTHING;
     m_pos_z = 0.0f;
     m_render_count = 1;
 }
 
-cRender_Request::~cRender_Request(void)
+RenderRequest::~RenderRequest(void)
 {
 
 }
 
-void cRender_Request::Draw(void)
+void RenderRequest::Draw(void)
 {
     // virtual
 }
 
-/* *** *** *** *** *** *** cClear_Request *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** ClearRequest *** *** *** *** *** *** *** *** *** *** *** */
 
-cClear_Request::cClear_Request(void)
-    : cRender_Request()
+ClearRequest::ClearRequest(void)
+    : RenderRequest()
 {
     m_type = REND_CLEAR;
 }
 
-cClear_Request::~cClear_Request(void)
+ClearRequest::~ClearRequest(void)
 {
 
 }
 
-void cClear_Request::Draw(void)
+void ClearRequest::Draw(void)
 {
     // clear screen
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -70,10 +70,10 @@ void cClear_Request::Draw(void)
     glLoadIdentity();
 }
 
-/* *** *** *** *** *** *** cRender_Request_Advanced *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** RenderRequestAdvanced *** *** *** *** *** *** *** *** *** *** *** */
 
-cRender_Request_Advanced::cRender_Request_Advanced(void)
-    : cRender_Request()
+RenderRequestAdvanced::RenderRequestAdvanced(void)
+    : RenderRequest()
 {
     m_global_scale = true;
     m_no_camera = true;
@@ -94,12 +94,12 @@ cRender_Request_Advanced::cRender_Request_Advanced(void)
     m_combine_color[2] = 0.0f;
 }
 
-cRender_Request_Advanced::~cRender_Request_Advanced(void)
+RenderRequestAdvanced::~RenderRequestAdvanced(void)
 {
 
 }
 
-void cRender_Request_Advanced::Render_Basic(void)
+void RenderRequestAdvanced::Render_Basic(void)
 {
     // tried to replace this with gl push and pop but that was a lot slower on a Radeon X850 Pro
     // clear the matrix (default position and orientation)
@@ -116,7 +116,7 @@ void cRender_Request_Advanced::Render_Basic(void)
     }
 }
 
-void cRender_Request_Advanced::Render_Basic_Clear(void) const
+void RenderRequestAdvanced::Render_Basic_Clear(void) const
 {
     // clear blend factor
     if (m_blend_sfactor != GL_SRC_ALPHA || m_blend_dfactor != GL_ONE_MINUS_SRC_ALPHA) {
@@ -134,7 +134,7 @@ void cRender_Request_Advanced::Render_Basic_Clear(void) const
 #endif
 }
 
-void cRender_Request_Advanced::Render_Advanced(void)
+void RenderRequestAdvanced::Render_Advanced(void)
 {
     // rotation
     if (m_rot_x != 0.0f) {
@@ -157,7 +157,7 @@ void cRender_Request_Advanced::Render_Advanced(void)
     }
 }
 
-void cRender_Request_Advanced::Render_Advanced_Clear(void) const
+void RenderRequestAdvanced::Render_Advanced_Clear(void) const
 {
     // clear color modifications
     if (m_combine_type != 0) {
@@ -168,24 +168,24 @@ void cRender_Request_Advanced::Render_Advanced_Clear(void) const
     }
 }
 
-/* *** *** *** *** *** *** cLine_Request *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** LineRequest *** *** *** *** *** *** *** *** *** *** *** */
 
-cLine_Request::cLine_Request(void)
-    : cRender_Request_Advanced()
+LineRequest::LineRequest(void)
+    : RenderRequestAdvanced()
 {
     m_type = REND_LINE;
     m_color = static_cast<uint8_t>(0);
-    m_line = GL_line(0.0f, 0.0f, 0.0f, 0.0f);
+    m_line = GLLine(0.0f, 0.0f, 0.0f, 0.0f);
     m_line_width = 1.0f;
     m_stipple_pattern = 0;
 }
 
-cLine_Request::~cLine_Request(void)
+LineRequest::~LineRequest(void)
 {
 
 }
 
-void cLine_Request::Draw(void)
+void LineRequest::Draw(void)
 {
     Render_Basic();
 
@@ -242,15 +242,15 @@ void cLine_Request::Draw(void)
     Render_Basic_Clear();
 }
 
-/* *** *** *** *** *** *** cRect_Request *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** RectRequest *** *** *** *** *** *** *** *** *** *** *** */
 
-cRect_Request::cRect_Request(void)
-    : cRender_Request_Advanced()
+RectRequest::RectRequest(void)
+    : RenderRequestAdvanced()
 {
     m_type = REND_RECT;
     m_color = static_cast<uint8_t>(0);
 
-    m_rect = GL_rect(0.0f, 0.0f, 0.0f, 0.0f);
+    m_rect = GLRect(0.0f, 0.0f, 0.0f, 0.0f);
     m_filled = true;
     m_scale_x = 1.0f;
     m_scale_y = 1.0f;
@@ -260,12 +260,12 @@ cRect_Request::cRect_Request(void)
     m_stipple_pattern = 0;
 }
 
-cRect_Request::~cRect_Request(void)
+RectRequest::~RectRequest(void)
 {
 
 }
 
-void cRect_Request::Draw(void)
+void RectRequest::Draw(void)
 {
     Render_Basic();
 
@@ -344,24 +344,24 @@ void cRect_Request::Draw(void)
     Render_Basic_Clear();
 }
 
-/* *** *** *** *** *** *** cGradient_Request *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** GradientRequest *** *** *** *** *** *** *** *** *** *** *** */
 
-cGradient_Request::cGradient_Request(void)
-    : cRender_Request_Advanced()
+GradientRequest::GradientRequest(void)
+    : RenderRequestAdvanced()
 {
     m_type = REND_GRADIENT;
-    m_rect = GL_rect(0.0f, 0.0f, 0.0f, 0.0f);
+    m_rect = GLRect(0.0f, 0.0f, 0.0f, 0.0f);
     m_dir = DIR_UNDEFINED;
     m_color_1 = static_cast<uint8_t>(0);
     m_color_2 = static_cast<uint8_t>(0);
 }
 
-cGradient_Request::~cGradient_Request(void)
+GradientRequest::~GradientRequest(void)
 {
 
 }
 
-void cGradient_Request::Draw(void)
+void GradientRequest::Draw(void)
 {
     Render_Basic();
 
@@ -409,25 +409,25 @@ void cGradient_Request::Draw(void)
     Render_Basic_Clear();
 }
 
-/* *** *** *** *** *** *** cCircle_Request *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** CircleRequest *** *** *** *** *** *** *** *** *** *** *** */
 
-cCircle_Request::cCircle_Request(void)
-    : cRender_Request_Advanced()
+CircleRequest::CircleRequest(void)
+    : RenderRequestAdvanced()
 {
     m_type = REND_CIRCLE;
     m_color = static_cast<uint8_t>(0);
-    m_pos = GL_point(0.0f, 0.0f);
+    m_pos = GLPoint(0.0f, 0.0f);
     m_radius = 0.1f;
     // default is filled
     m_line_width = 0;
 }
 
-cCircle_Request::~cCircle_Request(void)
+CircleRequest::~CircleRequest(void)
 {
 
 }
 
-void cCircle_Request::Draw(void)
+void CircleRequest::Draw(void)
 {
     Render_Basic();
 
@@ -501,10 +501,10 @@ void cCircle_Request::Draw(void)
     Render_Basic_Clear();
 }
 
-/* *** *** *** *** *** *** cSurface_Request *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** SurfaceRequest *** *** *** *** *** *** *** *** *** *** *** */
 
-cSurface_Request::cSurface_Request(void)
-    : cRender_Request_Advanced()
+SurfaceRequest::SurfaceRequest(void)
+    : RenderRequestAdvanced()
 {
     m_type = REND_SURFACE;
     m_texture_id = 0;
@@ -524,14 +524,14 @@ cSurface_Request::cSurface_Request(void)
     m_delete_texture = false;
 }
 
-cSurface_Request::~cSurface_Request(void)
+SurfaceRequest::~SurfaceRequest(void)
 {
     if (m_delete_texture && glIsTexture(m_texture_id)) {
         glDeleteTextures(1, &m_texture_id);
     }
 }
 
-void cSurface_Request::Draw(void)
+void SurfaceRequest::Draw(void)
 {
     // draw shadow
     if (m_shadow_pos) {
@@ -654,19 +654,19 @@ void cSurface_Request::Draw(void)
     Render_Basic_Clear();
 }
 
-/* *** *** *** *** *** *** cRenderQueue *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** RenderQueue *** *** *** *** *** *** *** *** *** *** *** */
 
-cRenderQueue::cRenderQueue(unsigned int reserve_items)
+RenderQueue::RenderQueue(unsigned int reserve_items)
 {
     m_render_data.reserve(reserve_items);
 }
 
-cRenderQueue::~cRenderQueue(void)
+RenderQueue::~RenderQueue(void)
 {
     Clear();
 }
 
-void cRenderQueue::Add(cRender_Request* obj)
+void RenderQueue::Add(RenderRequest* obj)
 {
     if (!obj) {
         return;
@@ -686,15 +686,15 @@ void cRenderQueue::Add(cRender_Request* obj)
 /**
  * Executes all render requests collected via Add().
  */
-void cRenderQueue::Render(bool clear /* = true */)
+void RenderQueue::Render(bool clear /* = true */)
 {
     // z position sort
-    std::sort(m_render_data.begin(), m_render_data.end(), zpos_sort());
+    std::sort(m_render_data.begin(), m_render_data.end(), ZposSort());
     // reset last texture
     last_bind_texture = 0;
 
     for (RenderList::iterator itr = m_render_data.begin(); itr != m_render_data.end(); ++itr) {
-        cRender_Request* obj = (*itr);
+        RenderRequest* obj = (*itr);
 
         obj->Draw();
         obj->m_render_count--;
@@ -705,10 +705,10 @@ void cRenderQueue::Render(bool clear /* = true */)
     }
 }
 
-void cRenderQueue::Fake_Render(unsigned int amount /* = 1 */, bool clear /* = true */)
+void RenderQueue::Fake_Render(unsigned int amount /* = 1 */, bool clear /* = true */)
 {
     for (RenderList::iterator itr = m_render_data.begin(); itr != m_render_data.end(); ++itr) {
-        cRender_Request* obj = (*itr);
+        RenderRequest* obj = (*itr);
         obj->m_render_count -= amount;
     }
 
@@ -717,10 +717,10 @@ void cRenderQueue::Fake_Render(unsigned int amount /* = 1 */, bool clear /* = tr
     }
 }
 
-void cRenderQueue::Clear(bool force /* = true */)
+void RenderQueue::Clear(bool force /* = true */)
 {
     for (RenderList::iterator itr = m_render_data.begin(); itr != m_render_data.end();) {
-        cRender_Request* obj = (*itr);
+        RenderRequest* obj = (*itr);
 
         // if forced or finished rendering
         if (force || obj->m_render_count <= 0) {
@@ -736,8 +736,8 @@ void cRenderQueue::Clear(bool force /* = true */)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cRenderQueue* pRenderer = NULL;
-cRenderQueue* pRenderer_current = NULL;
+RenderQueue* pRenderer = NULL;
+RenderQueue* pRenderer_current = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

@@ -12,8 +12,8 @@
 
 namespace TSC {
 
-cWraith::cWraith(XmlAttributes& attributes, cSprite_Manager* manager)
-    : cEnemy(manager), m_ghost_only(attributes.fetch<bool>("ghost_only", false))
+Wraith::Wraith(XmlAttributes& attributes, SpriteManager* manager)
+    : Enemy(manager), m_ghost_only(attributes.fetch<bool>("ghost_only", false))
 {
     m_type = TYPE_WRAITH;
     m_name = m_ghost_only ? _("Hidden wraith") : _("Wraith");
@@ -32,38 +32,38 @@ cWraith::cWraith(XmlAttributes& attributes, cSprite_Manager* manager)
     Set_Color(255, 255, 255, 205);
 }
 
-cWraith* cWraith::Create_Copy() const
+Wraith* Wraith::Create_Copy() const
 {
     XmlAttributes attributes;
     attributes["posx"] = float_to_string(m_start_pos_x);
     attributes["posy"] = float_to_string(m_start_pos_y);
     attributes["ghost_only"] = bool_to_string(m_ghost_only);
-    return new cWraith(attributes, m_sprite_manager);
+    return new Wraith(attributes, m_sprite_manager);
 }
 
-xmlpp::Element* cWraith::Save_To_XML_Node(xmlpp::Element* parent)
+xmlpp::Element* Wraith::Save_To_XML_Node(xmlpp::Element* parent)
 {
-    auto* node = cEnemy::Save_To_XML_Node(parent);
+    auto* node = Enemy::Save_To_XML_Node(parent);
     Add_Property(node, "ghost_only", m_ghost_only);
     return node;
 }
 
-bool cWraith::Can_Interact(const cLevel_Player& player) const
+bool Wraith::Can_Interact(const LevelPlayer& player) const
 {
     return m_active && !m_dead && player.m_active && player.m_alex_type != ALEX_DEAD &&
         (!m_ghost_only || player.m_alex_type == ALEX_GHOST);
 }
 
-Col_Valid_Type cWraith::Validate_Collision(cSprite* target)
+Col_Valid_Type Wraith::Validate_Collision(Sprite* target)
 {
     if (target == pLevel_Player && pLevel_Player && Can_Interact(*pLevel_Player))
         return COL_VTYPE_INTERNAL;
     return COL_VTYPE_NOT_VALID;
 }
 
-void cWraith::Update()
+void Wraith::Update()
 {
-    cEnemy::Update();
+    Enemy::Update();
     if (!m_active || m_dead || !Can_Update_In_Range())
         return;
 
@@ -84,14 +84,14 @@ void cWraith::Update()
     Set_Color(255, 255, 255, alpha);
 }
 
-void cWraith::Draw(cSurface_Request* request)
+void Wraith::Draw(SurfaceRequest* request)
 {
     if (m_ghost_only && !editor_enabled && (!pLevel_Player || pLevel_Player->m_alex_type != ALEX_GHOST))
         return;
-    cEnemy::Draw(request);
+    Enemy::Draw(request);
 }
 
-void cWraith::DownGrade(bool force)
+void Wraith::DownGrade(bool force)
 {
     if (m_dead)
         return;
@@ -102,7 +102,7 @@ void cWraith::DownGrade(bool force)
         Set_Rotation_Z(180.0f);
 }
 
-void cWraith::Handle_Collision_Player(cObjectCollision* collision)
+void Wraith::Handle_Collision_Player(ObjectCollision* collision)
 {
     if (!pLevel_Player || !Can_Interact(*pLevel_Player) || collision->m_direction == DIR_UNDEFINED)
         return;

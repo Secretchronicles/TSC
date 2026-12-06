@@ -20,13 +20,13 @@
 
 namespace TSC {
 
-Text_Speech::~Text_Speech()
+TextSpeech::~TextSpeech()
 {
     if (m_stop)
         m_stop();
 }
 
-bool Text_Speech::Is_Available()
+bool TextSpeech::Is_Available()
 {
 #if defined(TSC_SPEECH_MAC) || defined(TSC_SPEECH_WINDOWS) || defined(TSC_SPEECH_DISPATCHER)
     return true;
@@ -49,7 +49,7 @@ static std::wstring Utf16(const std::string& text)
 }
 #endif
 
-void Text_Speech::Speak(const std::string& text, std::string language)
+void TextSpeech::Speak(const std::string& text, std::string language)
 {
     if (m_stop) {
         m_stop();

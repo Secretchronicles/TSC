@@ -33,18 +33,18 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cSpikeball *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** Spikeball *** *** *** *** *** *** *** *** *** *** *** */
 
-cSpikeball::cSpikeball(cSprite_Manager* sprite_manager)
-    : cEnemy(sprite_manager)
+Spikeball::Spikeball(SpriteManager* sprite_manager)
+    : Enemy(sprite_manager)
 {
-    cSpikeball::Init();
+    Spikeball::Init();
 }
 
-cSpikeball::cSpikeball(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cEnemy(sprite_manager)
+Spikeball::Spikeball(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : Enemy(sprite_manager)
 {
-    cSpikeball::Init();
+    Spikeball::Init();
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
@@ -56,12 +56,12 @@ cSpikeball::cSpikeball(XmlAttributes& attributes, cSprite_Manager* sprite_manage
     Set_Direction(Get_Direction_Id(attributes.fetch("direction", Get_Direction_Name(m_start_direction))));
 }
 
-cSpikeball::~cSpikeball(void)
+Spikeball::~Spikeball(void)
 {
     //
 }
 
-void cSpikeball::Init(void)
+void Spikeball::Init(void)
 {
     m_type = TYPE_SPIKEBALL;
     m_name = "Spikeball";
@@ -80,23 +80,23 @@ void cSpikeball::Init(void)
     Set_Direction(DIR_RIGHT);
 }
 
-cSpikeball* cSpikeball::Create_Copy() const
+Spikeball* Spikeball::Create_Copy() const
 {
-    cSpikeball* spikeball = new cSpikeball(m_sprite_manager);
+    Spikeball* spikeball = new Spikeball(m_sprite_manager);
     spikeball->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     spikeball->Set_Color(m_color_type);
     spikeball->Set_Direction(m_start_direction);
     return spikeball;
 }
 
-std::string cSpikeball::Get_XML_Type_Name()
+std::string Spikeball::Get_XML_Type_Name()
 {
     return "spikeball";
 }
 
-xmlpp::Element* cSpikeball::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* Spikeball::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cEnemy::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = Enemy::Save_To_XML_Node(p_element);
 
     Add_Property(p_node, "color", Get_Color_Name(m_color_type));
     Add_Property(p_node, "direction", Get_Direction_Name(m_start_direction));
@@ -104,26 +104,26 @@ xmlpp::Element* cSpikeball::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
-void cSpikeball::Load_From_Savegame(cSave_Level_Object* save_object)
+void Spikeball::Load_From_Savegame(SaveLevelObject* save_object)
 {
-    cEnemy::Load_From_Savegame(save_object);
+    Enemy::Load_From_Savegame(save_object);
 
     Update_Rotation_Hor();
 }
 
-void cSpikeball::Set_Direction(const ObjectDirection dir, bool initial /* = true */)
+void Spikeball::Set_Direction(const ObjectDirection dir, bool initial /* = true */)
 {
     // already set
     if (m_start_direction == dir) {
         return;
     }
 
-    cEnemy::Set_Direction(dir, initial);
+    Enemy::Set_Direction(dir, initial);
 
     Update_Rotation_Hor(true);
 }
 
-void cSpikeball::Set_Color(const DefaultColor& col)
+void Spikeball::Set_Color(const DefaultColor& col)
 {
     // already set
     if (m_color_type == col) {
@@ -158,9 +158,9 @@ void cSpikeball::Set_Color(const DefaultColor& col)
     Set_Image_Set("walk", true);
 }
 
-void cSpikeball::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
+void Spikeball::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
 {
-    cEnemy::Turn_Around(col_dir);
+    Enemy::Turn_Around(col_dir);
 
     if (col_dir == DIR_LEFT || col_dir == DIR_RIGHT) {
         if (m_state == STA_WALK || m_state == STA_RUN) {
@@ -176,7 +176,7 @@ void cSpikeball::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
     }
 }
 
-void cSpikeball::DownGrade(bool force /* = false */)
+void Spikeball::DownGrade(bool force /* = false */)
 {
     Set_Dead(true);
     m_massive_type = MASS_PASSIVE;
@@ -198,7 +198,7 @@ void cSpikeball::DownGrade(bool force /* = false */)
     }
 }
 
-void cSpikeball::Set_Moving_State(Moving_state new_state)
+void Spikeball::Set_Moving_State(MovingSpriteState new_state)
 {
     if (new_state == m_state) {
         return;
@@ -229,9 +229,9 @@ void cSpikeball::Set_Moving_State(Moving_state new_state)
     Update_Rotation_Hor();
 }
 
-void cSpikeball::Update(void)
+void Spikeball::Update(void)
 {
-    cEnemy::Update();
+    Enemy::Update();
 
     if (!Can_Update_In_Range()) {
         return;
@@ -293,7 +293,7 @@ void cSpikeball::Update(void)
 
         // create particles
         if (m_running_particle_counter > 1.0f) {
-            cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+            ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
             anim->Set_Emitter_Rect(m_col_rect.m_x, m_col_rect.m_y + m_col_rect.m_h - 2.0f, m_col_rect.m_w);
             anim->Set_Quota(static_cast<int>(m_running_particle_counter));
             anim->Set_Pos_Z(m_pos_z - m_pos_z_delta);
@@ -347,7 +347,7 @@ void cSpikeball::Update(void)
     }
 }
 
-void cSpikeball::Update_Velocity_Max(void)
+void Spikeball::Update_Velocity_Max(void)
 {
     if (m_state == STA_WALK) {
         m_velx_max = 1.5f;
@@ -359,7 +359,7 @@ void cSpikeball::Update_Velocity_Max(void)
     }
 }
 
-Col_Valid_Type cSpikeball::Validate_Collision(cSprite* obj)
+Col_Valid_Type Spikeball::Validate_Collision(Sprite* obj)
 {
     // basic validation checking
     Col_Valid_Type basic_valid = Validate_Collision_Ghost(obj);
@@ -419,7 +419,7 @@ Col_Valid_Type cSpikeball::Validate_Collision(cSprite* obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-void cSpikeball::Handle_Collision_Player(cObjectCollision* collision)
+void Spikeball::Handle_Collision_Player(ObjectCollision* collision)
 {
     // invalid
     if (collision->m_direction == DIR_UNDEFINED) {
@@ -437,7 +437,7 @@ void cSpikeball::Handle_Collision_Player(cObjectCollision* collision)
     }
 }
 
-void cSpikeball::Handle_Collision_Enemy(cObjectCollision* collision)
+void Spikeball::Handle_Collision_Enemy(ObjectCollision* collision)
 {
     if (collision->m_direction == DIR_RIGHT || collision->m_direction == DIR_LEFT) {
         Turn_Around(collision->m_direction);
@@ -446,7 +446,7 @@ void cSpikeball::Handle_Collision_Enemy(cObjectCollision* collision)
     Send_Collision(collision);
 }
 
-void cSpikeball::Handle_Collision_Massive(cObjectCollision* collision)
+void Spikeball::Handle_Collision_Massive(ObjectCollision* collision)
 {
     if (m_state == STA_OBJ_LINKED) {
         return;
@@ -455,7 +455,7 @@ void cSpikeball::Handle_Collision_Massive(cObjectCollision* collision)
     Send_Collision(collision);
 
     // get colliding object
-    cSprite* col_object = m_sprite_manager->Get_Pointer(collision->m_number);
+    Sprite* col_object = m_sprite_manager->Get_Pointer(collision->m_number);
 
     if (col_object->m_type == TYPE_BALL) {
         return;
@@ -463,7 +463,7 @@ void cSpikeball::Handle_Collision_Massive(cObjectCollision* collision)
     else if (col_object->m_type == TYPE_CRATE && collision->m_direction == DIR_TOP) {
         // Ouch. Crate from above
         DownGrade(true);
-        static_cast<cMovingSprite*>(col_object)->Reset_On_Ground();
+        static_cast<MovingSprite*>(col_object)->Reset_On_Ground();
     }
 
     if (collision->m_direction == DIR_TOP) {
@@ -481,7 +481,7 @@ void cSpikeball::Handle_Collision_Massive(cObjectCollision* collision)
     }
 }
 
-void cSpikeball::Handle_Collision_Box(ObjectDirection cdirection, GL_rect* r2)
+void Spikeball::Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2)
 {
     if (cdirection == DIR_DOWN) {
         m_vely = -10.0f;
@@ -499,7 +499,7 @@ void cSpikeball::Handle_Collision_Box(ObjectDirection cdirection, GL_rect* r2)
     }
 }
 
-void cSpikeball::Editor_Activate(void)
+void Spikeball::Editor_Activate(void)
 {
     // get window manager
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
@@ -511,14 +511,14 @@ void cSpikeball::Editor_Activate(void)
     combobox->addItem(new CEGUI::ListboxTextItem("right"));
 
     combobox->setText(Get_Direction_Name(m_start_direction));
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cSpikeball::Editor_Direction_Select, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Spikeball::Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Starting direction."), combobox);
 
     // init
     Editor_Init();
 }
 
-bool cSpikeball::Editor_Direction_Select(const CEGUI::EventArgs& event)
+bool Spikeball::Editor_Direction_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();

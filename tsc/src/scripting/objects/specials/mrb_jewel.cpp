@@ -60,7 +60,7 @@ MRUBY_IMPLEMENT_EVENT(activate);
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    cJewel* p_jewel = new cJewel(pActive_Level->m_sprite_manager);
+    Jewel* p_jewel = new Jewel(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_jewel;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -103,7 +103,7 @@ static mrb_value Set_Jewel_Color(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cJewel* p_jewel = Get_Data_Ptr<cJewel>(p_state, self);
+    Jewel* p_jewel = Get_Data_Ptr<Jewel>(p_state, self);
     p_jewel->Set_Jewel_Color(col);
 
     return mrb_symbol_value(colsym);
@@ -119,7 +119,7 @@ static mrb_value Set_Jewel_Color(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Jewel_Color(mrb_state* p_state, mrb_value self)
 {
-    cJewel* p_jewel = Get_Data_Ptr<cJewel>(p_state, self);
+    Jewel* p_jewel = Get_Data_Ptr<Jewel>(p_state, self);
 
     switch (p_jewel->m_color_type) {
     case COL_BLUE:
@@ -140,7 +140,7 @@ static mrb_value Get_Jewel_Color(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Activate(mrb_state* p_state, mrb_value self)
 {
-    cJewel* p_jewel = Get_Data_Ptr<cJewel>(p_state, self);
+    Jewel* p_jewel = Get_Data_Ptr<Jewel>(p_state, self);
     p_jewel->Activate();
     return mrb_nil_value();
 }

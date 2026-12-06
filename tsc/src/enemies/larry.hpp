@@ -20,29 +20,29 @@
 
 namespace TSC {
 
-    class cLarry: public cEnemy {
+    class Larry: public Enemy {
     public:
-        cLarry(cSprite_Manager* p_sprite_manager);
-        cLarry(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager);
-        virtual ~cLarry();
+        Larry(SpriteManager* p_sprite_manager);
+        Larry(XmlAttributes& attributes, SpriteManager* p_sprite_manager);
+        virtual ~Larry();
 
-        cLarry* Create_Copy() const override;
+        Larry* Create_Copy() const override;
         virtual void Update();
-        void Draw(cSurface_Request* request = nullptr) override;
-        virtual Col_Valid_Type Validate_Collision(cSprite* p_obj);
+        void Draw(SurfaceRequest* request = nullptr) override;
+        virtual Col_Valid_Type Validate_Collision(Sprite* p_obj);
         virtual void Update_Normal_Dying();
     protected:
-        virtual void Handle_Collision_Massive(cObjectCollision* p_collision);
-        virtual void Handle_Collision_Player(cObjectCollision* p_collision);
-        virtual void Handle_Collision_Enemy(cObjectCollision* p_collision);
+        virtual void Handle_Collision_Massive(ObjectCollision* p_collision);
+        virtual void Handle_Collision_Player(ObjectCollision* p_collision);
+        virtual void Handle_Collision_Enemy(ObjectCollision* p_collision);
     public:
-        virtual void Handle_Ball_Hit(const cBall&, const cObjectCollision* p_collision);
+        virtual void Handle_Ball_Hit(const Ball&, const ObjectCollision* p_collision);
 
         void Fuse();
         virtual void DownGrade(bool force = false);
         virtual void Set_Direction(const ObjectDirection dir, bool initial = true);
         virtual void Turn_Around(ObjectDirection col_dir = DIR_UNDEFINED);
-        virtual void Set_Moving_State(Moving_state new_state);
+        virtual void Set_Moving_State(MovingSpriteState new_state);
 
         virtual void Editor_Activate();
 

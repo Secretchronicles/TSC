@@ -43,7 +43,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    cLemon* p_lemon = new cLemon(pActive_Level->m_sprite_manager);
+    Lemon* p_lemon = new Lemon(pActive_Level->m_sprite_manager);
 
     DATA_PTR(self) = p_lemon;
     DATA_TYPE(self) = &rtTSC_Scriptable;
@@ -68,7 +68,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Activate(mrb_state* p_state, mrb_value self)
 {
-    cLemon* p_lemon = Get_Data_Ptr<cLemon>(p_state, self);
+    Lemon* p_lemon = Get_Data_Ptr<Lemon>(p_state, self);
     p_lemon->Activate();
     return mrb_nil_value();
 }
@@ -85,7 +85,7 @@ static mrb_value Set_Glim_Mode(mrb_state* p_state, mrb_value self)
     mrb_bool glim;
     mrb_get_args(p_state, "b", &glim);
 
-    cLemon* p_lemon = Get_Data_Ptr<cLemon>(p_state, self);
+    Lemon* p_lemon = Get_Data_Ptr<Lemon>(p_state, self);
     p_lemon->m_glim_mod = glim;
 
     return mrb_bool_value(glim);
@@ -100,7 +100,7 @@ static mrb_value Set_Glim_Mode(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Glim_Mode(mrb_state* p_state, mrb_value self)
 {
-    cLemon* p_lemon = Get_Data_Ptr<cLemon>(p_state, self);
+    Lemon* p_lemon = Get_Data_Ptr<Lemon>(p_state, self);
     return mrb_bool_value(p_lemon->m_glim_mod);
 }
 

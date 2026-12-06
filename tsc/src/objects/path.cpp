@@ -35,7 +35,7 @@ namespace TSC {
 
 /* *** *** *** *** *** *** *** Path state class *** *** *** *** *** *** *** *** *** *** */
 
-cPath_State::cPath_State(cSprite_Manager* sprite_manager)
+PathState::PathState(SpriteManager* sprite_manager)
 {
     m_sprite_manager = sprite_manager;
     m_path = NULL;
@@ -47,7 +47,7 @@ cPath_State::cPath_State(cSprite_Manager* sprite_manager)
     m_current_segment = 0;
 }
 
-cPath_State::~cPath_State(void)
+PathState::~PathState(void)
 {
     // remove link
     if (m_path) {
@@ -55,7 +55,7 @@ cPath_State::~cPath_State(void)
     }
 }
 
-void cPath_State::Load_From_Savegame(cSave_Level_Object* save_object)
+void PathState::Load_From_Savegame(SaveLevelObject* save_object)
 {
     // path position
     if (save_object->exists("new_pos_x")) {
@@ -76,7 +76,7 @@ void cPath_State::Load_From_Savegame(cSave_Level_Object* save_object)
     }
 }
 
-bool cPath_State::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
+bool PathState::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 {
     // path position
     Add_Property(p_element, "new_pos_x", float_to_string(m_pos_x));
@@ -94,12 +94,12 @@ bool cPath_State::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     return true;
 }
 
-void cPath_State::Set_Sprite_Manager(cSprite_Manager* sprite_manager)
+void PathState::Set_Sprite_Manager(SpriteManager* sprite_manager)
 {
     m_sprite_manager = sprite_manager;
 }
 
-void cPath_State::Draw(void)
+void PathState::Draw(void)
 {
     if (!m_path) {
         return;
@@ -108,7 +108,7 @@ void cPath_State::Draw(void)
     pVideo->Draw_Rect(m_path->m_col_rect.m_x + m_pos_x - 4 - pActive_Camera->m_x, m_path->m_col_rect.m_y + m_pos_y - 4 - pActive_Camera->m_y, 8, 8, m_path->m_editor_pos_z + 0.00002f, &orange);
 }
 
-cPath* cPath_State::Get_Path_Object(const std::string& identifier)
+Path* PathState::Get_Path_Object(const std::string& identifier)
 {
     if (identifier.empty()) {
         return NULL;
@@ -116,13 +116,13 @@ cPath* cPath_State::Get_Path_Object(const std::string& identifier)
 
     // Search for path
     for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
-        cSprite* obj = (*itr);
+        Sprite* obj = (*itr);
 
         if (obj->m_type != TYPE_PATH || obj->m_auto_destroy) {
             continue;
         }
 
-        cPath* path = static_cast<cPath*>(obj);
+        Path* path = static_cast<Path*>(obj);
 
         // found
         if (path->m_identifier.compare(identifier) == 0) {
@@ -133,7 +133,7 @@ cPath* cPath_State::Get_Path_Object(const std::string& identifier)
     return NULL;
 }
 
-void cPath_State::Set_Path_Identifier(const std::string& path)
+void PathState::Set_Path_Identifier(const std::string& path)
 {
     // remove old link
     if (m_path) {
@@ -156,12 +156,12 @@ void cPath_State::Set_Path_Identifier(const std::string& path)
     Move_Reset();
 }
 
-void cPath_State::Path_Destroyed_Event(void)
+void PathState::Path_Destroyed_Event(void)
 {
     m_path = NULL;
 }
 
-void cPath_State::Move_Toggle(void)
+void PathState::Move_Toggle(void)
 {
     if (m_forward) {
         Move_Start_Backward();
@@ -171,7 +171,7 @@ void cPath_State::Move_Toggle(void)
     }
 }
 
-void cPath_State::Move_Reset(void)
+void PathState::Move_Reset(void)
 {
     if (m_forward) {
         Move_Start_Forward();
@@ -181,12 +181,12 @@ void cPath_State::Move_Reset(void)
     }
 }
 
-void cPath_State::Move_Reverse(void)
+void PathState::Move_Reverse(void)
 {
     m_forward = !m_forward;
 }
 
-void cPath_State::Move_Start_Forward(void)
+void PathState::Move_Start_Forward(void)
 {
     if (!m_path || m_path->m_segments.empty()) {
         return;
@@ -196,7 +196,7 @@ void cPath_State::Move_Start_Forward(void)
     Move_From_Segment(0);
 }
 
-void cPath_State::Move_Start_Backward(void)
+void PathState::Move_Start_Backward(void)
 {
     if (!m_path || m_path->m_segments.empty()) {
         return;
@@ -206,7 +206,7 @@ void cPath_State::Move_Start_Backward(void)
     Move_From_Segment(m_path->m_segments.size() - 1);
 }
 
-void cPath_State::Move_From_Segment(unsigned int segment)
+void PathState::Move_From_Segment(unsigned int segment)
 {
     if (!m_path) {
         return;
@@ -232,7 +232,7 @@ void cPath_State::Move_From_Segment(unsigned int segment)
     }
 }
 
-bool cPath_State::Path_Move(float distance)
+bool PathState::Path_Move(float distance)
 {
     if (!m_path) {
         return false;
@@ -244,7 +244,7 @@ bool cPath_State::Path_Move(float distance)
     }
 
     // get current segment object
-    cPath_Segment obj = m_path->m_segments[m_current_segment];
+    PathSegment obj = m_path->m_segments[m_current_segment];
 
     // walk forward
     if (m_forward) {
@@ -331,9 +331,9 @@ bool cPath_State::Path_Move(float distance)
     return false;
 }
 
-/* *** *** *** *** *** *** cPath_Segment *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** PathSegment *** *** *** *** *** *** *** *** *** *** *** */
 
-cPath_Segment::cPath_Segment(void)
+PathSegment::PathSegment(void)
 {
     m_x1 = 0;
     m_y1 = 0;
@@ -345,12 +345,12 @@ cPath_Segment::cPath_Segment(void)
     m_distance = 0;
 }
 
-cPath_Segment::~cPath_Segment(void)
+PathSegment::~PathSegment(void)
 {
 
 }
 
-void cPath_Segment::Set_Pos(float x1, float y1, float x2, float y2)
+void PathSegment::Set_Pos(float x1, float y1, float x2, float y2)
 {
     m_x1 = x1;
     m_y1 = y1;
@@ -360,7 +360,7 @@ void cPath_Segment::Set_Pos(float x1, float y1, float x2, float y2)
     Update();
 }
 
-void cPath_Segment::Set_Pos_Start(float x1, float y1)
+void PathSegment::Set_Pos_Start(float x1, float y1)
 {
     m_x1 = x1;
     m_y1 = y1;
@@ -368,7 +368,7 @@ void cPath_Segment::Set_Pos_Start(float x1, float y1)
     Update();
 }
 
-void cPath_Segment::Set_Pos_End(float x2, float y2)
+void PathSegment::Set_Pos_End(float x2, float y2)
 {
     m_x2 = x2;
     m_y2 = y2;
@@ -376,35 +376,35 @@ void cPath_Segment::Set_Pos_End(float x2, float y2)
     Update();
 }
 
-void cPath_Segment::Set_Pos_Start_X(float x1)
+void PathSegment::Set_Pos_Start_X(float x1)
 {
     m_x1 = x1;
 
     Update();
 }
 
-void cPath_Segment::Set_Pos_Start_Y(float y1)
+void PathSegment::Set_Pos_Start_Y(float y1)
 {
     m_y1 = y1;
 
     Update();
 }
 
-void cPath_Segment::Set_Pos_End_X(float x2)
+void PathSegment::Set_Pos_End_X(float x2)
 {
     m_x2 = x2;
 
     Update();
 }
 
-void cPath_Segment::Set_Pos_End_Y(float y2)
+void PathSegment::Set_Pos_End_Y(float y2)
 {
     m_y2 = y2;
 
     Update();
 }
 
-void cPath_Segment::Update(void)
+void PathSegment::Update(void)
 {
     float dx = m_x2 - m_x1;
     float dy = m_y2 - m_y1;
@@ -419,17 +419,17 @@ void cPath_Segment::Update(void)
 
 /* *** *** *** *** *** *** *** Path class *** *** *** *** *** *** *** *** *** *** */
 
-cPath::cPath(cSprite_Manager* sprite_manager)
-    : cSprite(sprite_manager, "path")
+Path::Path(SpriteManager* sprite_manager)
+    : Sprite(sprite_manager, "path")
 {
     // Set defaults
-    cPath::Init();
+    Path::Init();
 }
 
-cPath::cPath(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cSprite(sprite_manager, "path")
+Path::Path(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : Sprite(sprite_manager, "path")
 {
-    cPath::Init();
+    Path::Init();
 
     m_segments.clear();
 
@@ -454,7 +454,7 @@ cPath::cPath(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
         if (!attributes.exists("segment_" + str_pos + "_x1"))
             break;
 
-        cPath_Segment obj;
+        PathSegment obj;
 
         obj.Set_Pos(string_to_float(attributes["segment_" + str_pos + "_x1"]),
                     string_to_float(attributes["segment_" + str_pos + "_y1"]),
@@ -466,12 +466,12 @@ cPath::cPath(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
     }
 }
 
-cPath::~cPath(void)
+Path::~Path(void)
 {
     Remove_Links();
 }
 
-void cPath::Init(void)
+void Path::Init(void)
 {
     m_sprite_array = ARRAY_ACTIVE;
     m_type = TYPE_PATH;
@@ -500,9 +500,9 @@ void cPath::Init(void)
     mp_segment_box = NULL;
 }
 
-cPath* cPath::Create_Copy() const
+Path* Path::Create_Copy() const
 {
-    cPath* path = new cPath(m_sprite_manager);
+    Path* path = new Path(m_sprite_manager);
     path->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     path->m_segments = m_segments;
     path->Set_Identifier(m_identifier);
@@ -510,14 +510,14 @@ cPath* cPath::Create_Copy() const
     return path;
 }
 
-std::string cPath::Get_XML_Type_Name()
+std::string Path::Get_XML_Type_Name()
 {
     return "";
 }
 
-xmlpp::Element* cPath::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* Path::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cSprite::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = Sprite::Save_To_XML_Node(p_element);
 
     // Attributes
     Add_Property(p_node, "identifier", m_identifier);
@@ -539,12 +539,12 @@ xmlpp::Element* cPath::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
-void cPath::Load_From_Savegame(cSave_Level_Object* save_object)
+void Path::Load_From_Savegame(SaveLevelObject* save_object)
 {
 
 }
 
-void cPath::Set_Identifier(const std::string& identifier)
+void Path::Set_Identifier(const std::string& identifier)
 {
     m_identifier = identifier;
 
@@ -559,14 +559,14 @@ void cPath::Set_Identifier(const std::string& identifier)
      * needed to update the links
     */
     for (cSprite_List::iterator itr = pActive_Level->m_sprite_manager->objects.begin(); itr != pActive_Level->m_sprite_manager->objects.end(); ++itr) {
-        cSprite* obj = (*itr);
+        Sprite* obj = (*itr);
 
         if (obj->m_auto_destroy) {
             continue;
         }
 
         if (obj->m_type == TYPE_STATIC_ENEMY) {
-            cStaticEnemy* static_enemy = static_cast<cStaticEnemy*>(obj);
+            StaticEnemy* static_enemy = static_cast<StaticEnemy*>(obj);
 
             // found
             if (static_enemy->m_path_state.m_path_identifier.compare(m_identifier) == 0) {
@@ -576,7 +576,7 @@ void cPath::Set_Identifier(const std::string& identifier)
             }
         }
         else if (obj->m_type == TYPE_MOVING_PLATFORM) {
-            cMoving_Platform* moving_platform = static_cast<cMoving_Platform*>(obj);
+            MovingPlatform* moving_platform = static_cast<MovingPlatform*>(obj);
 
             // found
             if (moving_platform->m_path_state.m_path_identifier.compare(m_identifier) == 0) {
@@ -588,12 +588,12 @@ void cPath::Set_Identifier(const std::string& identifier)
     }
 }
 
-void cPath::Set_Show_Line(bool show)
+void Path::Set_Show_Line(bool show)
 {
     m_show_line = show;
 }
 
-void cPath::Set_Rewind(bool rewind)
+void Path::Set_Rewind(bool rewind)
 {
     // already set
     if (m_rewind == rewind) {
@@ -603,7 +603,7 @@ void cPath::Set_Rewind(bool rewind)
     m_rewind = rewind;
 
     for (PathStateList::iterator itr = m_linked_path_states.begin(); itr != m_linked_path_states.end(); ++itr) {
-        cPath_State* obj = (*itr);
+        PathState* obj = (*itr);
 
         // reset backwards moving
         if (!obj->m_forward) {
@@ -612,7 +612,7 @@ void cPath::Set_Rewind(bool rewind)
     }
 }
 
-void cPath::Create_Link(cPath_State* path_state)
+void Path::Create_Link(PathState* path_state)
 {
     if (!path_state) {
         return;
@@ -621,7 +621,7 @@ void cPath::Create_Link(cPath_State* path_state)
     m_linked_path_states.push_back(path_state);
 }
 
-void cPath::Remove_Link(cPath_State* path_state)
+void Path::Remove_Link(PathState* path_state)
 {
     if (!path_state) {
         return;
@@ -637,23 +637,23 @@ void cPath::Remove_Link(cPath_State* path_state)
     }
 }
 
-void cPath::Remove_Links(void)
+void Path::Remove_Links(void)
 {
     for (PathStateList::iterator itr = m_linked_path_states.begin(); itr != m_linked_path_states.end(); ++itr) {
-        cPath_State* obj = (*itr);
+        PathState* obj = (*itr);
 
         obj->Path_Destroyed_Event();
     }
 }
 
-void cPath::Update(void)
+void Path::Update(void)
 {
     if (!m_valid_update) {
         return;
     }
 }
 
-void cPath::Draw(cSurface_Request* request /* = NULL */)
+void Path::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
@@ -668,7 +668,7 @@ void cPath::Draw(cSurface_Request* request /* = NULL */)
     // draw segments
     int count = 0;
     for (PathList::iterator itr = m_segments.begin(); itr != m_segments.end(); ++itr) {
-        cPath_Segment obj = (*itr);
+        PathSegment obj = (*itr);
 
         Color line_color = m_editor_color;
 
@@ -677,7 +677,7 @@ void cPath::Draw(cSurface_Request* request /* = NULL */)
         }
 
         // create request
-        cLine_Request* line_request = new cLine_Request();
+        LineRequest* line_request = new LineRequest();
         pVideo->Draw_Line(m_col_rect.m_x + obj.m_x1 - pActive_Camera->m_x, m_col_rect.m_y + obj.m_y1 - pActive_Camera->m_y, m_col_rect.m_x + obj.m_x2 - pActive_Camera->m_x, m_col_rect.m_y + obj.m_y2 - pActive_Camera->m_y, m_editor_pos_z + 0.00001f, &line_color, line_request);
         line_request->m_line_width = 2;
         // add request
@@ -687,7 +687,7 @@ void cPath::Draw(cSurface_Request* request /* = NULL */)
     }
 }
 
-bool cPath::Is_Draw_Valid(void)
+bool Path::Is_Draw_Valid(void)
 {
     // if editor not enabled, line drawing hasn’t been requested
     // manually and debug mode is not active
@@ -703,7 +703,7 @@ bool cPath::Is_Draw_Valid(void)
     return true;
 }
 
-void cPath::Editor_Activate(void)
+void Path::Editor_Activate(void)
 {
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
 
@@ -712,7 +712,7 @@ void cPath::Editor_Activate(void)
     pLevel_Editor->Add_Config_Widget(UTF8_("Identifier"), UTF8_("Identifier name of the Path. This is needed for objects that can link to this."), editbox);
 
     editbox->setText(m_identifier.c_str());
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cPath::Editor_Identifier_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&Path::Editor_Identifier_Text_Changed, this));
 
     // show path moving line
     CEGUI::Combobox* combobox_line = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "path_show_line"));
@@ -725,7 +725,7 @@ void cPath::Editor_Activate(void)
     else
         combobox_line->setText("hide");
 
-    combobox_line->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cPath::Editor_Show_Line_Select, this));
+    combobox_line->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Path::Editor_Show_Line_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Show Line"), UTF8_("Wether or not to show the path's moving line ingame."), combobox_line);
 
     // move type
@@ -741,7 +741,7 @@ void cPath::Editor_Activate(void)
         combobox->setText("mirror");
     }
 
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cPath::Editor_Move_Type_Select, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Path::Editor_Move_Type_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Move Type"), UTF8_("Movement type. Mirror moves forth and back and rewind starts from the beginning again."), combobox);
 
     // selected segment
@@ -753,7 +753,7 @@ void cPath::Editor_Activate(void)
 
     mp_segment_box->setText(int_to_string(m_editor_selected_segment));
 
-    mp_segment_box->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cPath::Editor_Selected_Segment_Select, this));
+    mp_segment_box->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Path::Editor_Selected_Segment_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Segment"), UTF8_("Select the Segment to edit."), mp_segment_box);
 
     // button add
@@ -761,14 +761,14 @@ void cPath::Editor_Activate(void)
     pLevel_Editor->Add_Config_Widget("-", UTF8_("Add a Segment after the selected one."), pushbutton);
 
     pushbutton->setText(UTF8_("Add"));
-    pushbutton->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cPath::Editor_Button_Add_Segment_Clicked, this));
+    pushbutton->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&Path::Editor_Button_Add_Segment_Clicked, this));
 
     // button delete
     pushbutton = static_cast<CEGUI::PushButton*>(wmgr.createWindow("TSCLook256/Button", "path_segment_delete"));
     pLevel_Editor->Add_Config_Widget("-", UTF8_("Delete the selected Segment."), pushbutton);
 
     pushbutton->setText(UTF8_("Delete"));
-    pushbutton->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cPath::Editor_Button_Delete_Segment_Clicked, this));
+    pushbutton->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&Path::Editor_Button_Delete_Segment_Clicked, this));
 
     // selected segment x1
     mp_x1_box = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "path_segment_x1"));
@@ -776,7 +776,7 @@ void cPath::Editor_Activate(void)
 
     // mp_x1_box->setValidationString("[-+]?[0-9]*\\.?[0-9]*");
     mp_x1_box->setText(int_to_string(static_cast<int>(m_segments[m_editor_selected_segment].m_x1)));
-    mp_x1_box->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cPath::Editor_Pos_X1_Text_Changed, this));
+    mp_x1_box->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&Path::Editor_Pos_X1_Text_Changed, this));
 
     // selected segment y1
     mp_y1_box = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "path_segment_y1"));
@@ -784,7 +784,7 @@ void cPath::Editor_Activate(void)
 
     // mp_y1_box->setValidationString("[-+]?[0-9]*\\.?[0-9]*");
     mp_y1_box->setText(int_to_string(static_cast<int>(m_segments[m_editor_selected_segment].m_y1)));
-    mp_y1_box->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cPath::Editor_Pos_Y1_Text_Changed, this));
+    mp_y1_box->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&Path::Editor_Pos_Y1_Text_Changed, this));
 
     // selected segment x2
     mp_x2_box = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "path_segment_x2"));
@@ -792,7 +792,7 @@ void cPath::Editor_Activate(void)
 
     // mp_x2_box->setValidationString("[-+]?[0-9]*\\.?[0-9]*");
     mp_x2_box->setText(int_to_string(static_cast<int>(m_segments[m_editor_selected_segment].m_x2)));
-    mp_x2_box->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cPath::Editor_Pos_X2_Text_Changed, this));
+    mp_x2_box->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&Path::Editor_Pos_X2_Text_Changed, this));
 
     // selected segment y2
     mp_y2_box = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "path_segment_y2"));
@@ -800,15 +800,15 @@ void cPath::Editor_Activate(void)
 
     // mp_y2_box->setValidationString("[-+]?[0-9]*\\.?[0-9]*");
     mp_y2_box->setText(int_to_string(static_cast<int>(m_segments[m_editor_selected_segment].m_y2)));
-    mp_y2_box->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cPath::Editor_Pos_Y2_Text_Changed, this));
+    mp_y2_box->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&Path::Editor_Pos_Y2_Text_Changed, this));
 
     // init
     Editor_Init();
 }
 
-void cPath::Editor_Deactivate(void)
+void Path::Editor_Deactivate(void)
 {
-    cSprite::Editor_Deactivate();
+    Sprite::Editor_Deactivate();
 
     // Clear pointers for debugging sanetity
     mp_x1_box      = NULL;
@@ -818,7 +818,7 @@ void cPath::Editor_Deactivate(void)
     mp_segment_box = NULL;
 }
 
-void cPath::Editor_State_Update(void)
+void Path::Editor_State_Update(void)
 {
     // selected segment
     mp_segment_box->resetList();
@@ -850,7 +850,7 @@ void cPath::Editor_State_Update(void)
     }
 }
 
-bool cPath::Editor_Identifier_Text_Changed(const CEGUI::EventArgs& event)
+bool Path::Editor_Identifier_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -860,7 +860,7 @@ bool cPath::Editor_Identifier_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cPath::Editor_Show_Line_Select(const CEGUI::EventArgs& event)
+bool Path::Editor_Show_Line_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -873,7 +873,7 @@ bool cPath::Editor_Show_Line_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cPath::Editor_Move_Type_Select(const CEGUI::EventArgs& event)
+bool Path::Editor_Move_Type_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -889,7 +889,7 @@ bool cPath::Editor_Move_Type_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cPath::Editor_Selected_Segment_Select(const CEGUI::EventArgs& event)
+bool Path::Editor_Selected_Segment_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -905,9 +905,9 @@ bool cPath::Editor_Selected_Segment_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cPath::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
+bool Path::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
 {
-    cPath_Segment new_segment = m_segments[m_editor_selected_segment];
+    PathSegment new_segment = m_segments[m_editor_selected_segment];
     new_segment.Set_Pos(new_segment.m_x2, new_segment.m_y2, new_segment.m_x2 + 20, new_segment.m_y2 - 20);
     m_segments.insert(m_segments.begin() + m_editor_selected_segment + 1, new_segment);
 
@@ -917,7 +917,7 @@ bool cPath::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cPath::Editor_Button_Delete_Segment_Clicked(const CEGUI::EventArgs& event)
+bool Path::Editor_Button_Delete_Segment_Clicked(const CEGUI::EventArgs& event)
 {
     // always keep one
     if (m_segments.size() == 1) {
@@ -927,7 +927,7 @@ bool cPath::Editor_Button_Delete_Segment_Clicked(const CEGUI::EventArgs& event)
     m_segments.erase(m_segments.begin() + m_editor_selected_segment);
 
     for (PathStateList::iterator itr = m_linked_path_states.begin(); itr != m_linked_path_states.end(); ++itr) {
-        cPath_State* obj = (*itr);
+        PathState* obj = (*itr);
 
         if (m_editor_selected_segment == obj->m_current_segment) {
             if (obj->m_current_segment > 0) {
@@ -944,7 +944,7 @@ bool cPath::Editor_Button_Delete_Segment_Clicked(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cPath::Editor_Pos_X1_Text_Changed(const CEGUI::EventArgs& event)
+bool Path::Editor_Pos_X1_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -956,7 +956,7 @@ bool cPath::Editor_Pos_X1_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cPath::Editor_Pos_Y1_Text_Changed(const CEGUI::EventArgs& event)
+bool Path::Editor_Pos_Y1_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -968,7 +968,7 @@ bool cPath::Editor_Pos_Y1_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cPath::Editor_Pos_X2_Text_Changed(const CEGUI::EventArgs& event)
+bool Path::Editor_Pos_X2_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -980,7 +980,7 @@ bool cPath::Editor_Pos_X2_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cPath::Editor_Pos_Y2_Text_Changed(const CEGUI::EventArgs& event)
+bool Path::Editor_Pos_Y2_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -992,10 +992,10 @@ bool cPath::Editor_Pos_Y2_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-void cPath::Editor_Segment_Pos_Changed(void)
+void Path::Editor_Segment_Pos_Changed(void)
 {
     for (PathStateList::iterator itr = m_linked_path_states.begin(); itr != m_linked_path_states.end(); ++itr) {
-        cPath_State* obj = (*itr);
+        PathState* obj = (*itr);
 
         if (m_editor_selected_segment == obj->m_current_segment) {
             obj->Move_From_Segment(m_editor_selected_segment);
@@ -1003,7 +1003,7 @@ void cPath::Editor_Segment_Pos_Changed(void)
     }
 }
 
-void cPath::Add_Segment(cPath_Segment segment)
+void Path::Add_Segment(PathSegment segment)
 {
     m_segments.push_back(segment);
 }

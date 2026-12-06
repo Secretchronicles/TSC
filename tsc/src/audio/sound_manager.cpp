@@ -21,14 +21,14 @@ namespace TSC {
 
 /* *** *** *** *** *** *** *** *** Sound *** *** *** *** *** *** *** *** *** */
 
-cSound::cSound(void) {}
+Sound::Sound(void) {}
 
-cSound::~cSound(void)
+Sound::~Sound(void)
 {
     Free();
 }
 
-bool cSound::Load(const fs::path& filename)
+bool Sound::Load(const fs::path& filename)
 {
     Free();
 
@@ -40,29 +40,29 @@ bool cSound::Load(const fs::path& filename)
     return false;
 }
 
-void cSound::Free(void)
+void Sound::Free(void)
 {
     m_filename.clear();
 }
 
 
-/* *** *** *** *** *** *** cSound_Manager *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** SoundManager *** *** *** *** *** *** *** *** *** *** *** */
 
-cSound_Manager::cSound_Manager(void)
-    : cObject_Manager<cSound>()
+SoundManager::SoundManager(void)
+    : ObjectManager<Sound>()
 {
     m_load_count = 0;
 }
 
-cSound_Manager::~cSound_Manager(void)
+SoundManager::~SoundManager(void)
 {
-    cSound_Manager::Delete_All();
+    SoundManager::Delete_All();
 }
 
-cSound* cSound_Manager::Get_Pointer(const fs::path& path)
+Sound* SoundManager::Get_Pointer(const fs::path& path)
 {
     for (SoundList::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
-        cSound* obj = (*itr);
+        Sound* obj = (*itr);
 
         if (obj->m_filename.compare(path) == 0) {
             // return first found
@@ -74,16 +74,16 @@ cSound* cSound_Manager::Get_Pointer(const fs::path& path)
     return NULL;
 }
 
-void cSound_Manager::Add(cSound* sound)
+void SoundManager::Add(Sound* sound)
 {
     m_load_count++;
-    cObject_Manager<cSound>::Add(sound);
+    ObjectManager<Sound>::Add(sound);
 }
 
-void cSound_Manager::Delete_Sounds(void)
+void SoundManager::Delete_Sounds(void)
 {
     for (SoundList::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
-        cSound* obj = (*itr);
+        Sound* obj = (*itr);
 
         delete obj;
         obj = NULL;
@@ -92,7 +92,7 @@ void cSound_Manager::Delete_Sounds(void)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cSound_Manager* pSound_Manager = NULL;
+SoundManager* pSound_Manager = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

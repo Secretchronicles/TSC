@@ -42,7 +42,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
 {
-    cThromp* p_thromp = new cThromp(pActive_Level->m_sprite_manager);
+    Thromp* p_thromp = new Thromp(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_thromp;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -78,7 +78,7 @@ static mrb_value Set_Image_Dir(mrb_state* p_state, mrb_value self)
     char* cdir = NULL;
     mrb_get_args(p_state, "z", &cdir);
 
-    cThromp* p_thromp = Get_Data_Ptr<cThromp>(p_state, self);
+    Thromp* p_thromp = Get_Data_Ptr<Thromp>(p_state, self);
     p_thromp->Set_Image_Dir(utf8_to_path(cdir));
 
     return mrb_str_new_cstr(p_state, cdir);
@@ -94,7 +94,7 @@ static mrb_value Set_Image_Dir(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Image_Dir(mrb_state* p_state,  mrb_value self)
 {
-    cThromp* p_thromp = Get_Data_Ptr<cThromp>(p_state, self);
+    Thromp* p_thromp = Get_Data_Ptr<Thromp>(p_state, self);
     return mrb_str_new_cstr(p_state, path_to_utf8(p_thromp->m_img_dir).c_str());
 }
 
@@ -123,7 +123,7 @@ static mrb_value Set_Max_Distance(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cThromp* p_thromp = Get_Data_Ptr<cThromp>(p_state, self);
+    Thromp* p_thromp = Get_Data_Ptr<Thromp>(p_state, self);
     p_thromp->Set_Max_Distance(distance);
 
     return mrb_float_value(p_state, distance);
@@ -139,7 +139,7 @@ static mrb_value Set_Max_Distance(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Max_Distance(mrb_state* p_state, mrb_value self)
 {
-    cThromp* p_thromp = Get_Data_Ptr<cThromp>(p_state, self);
+    Thromp* p_thromp = Get_Data_Ptr<Thromp>(p_state, self);
     return mrb_float_value(p_state, p_thromp->m_max_distance);
 }
 
@@ -168,7 +168,7 @@ static mrb_value Set_Speed(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cThromp* p_thromp = Get_Data_Ptr<cThromp>(p_state, self);
+    Thromp* p_thromp = Get_Data_Ptr<Thromp>(p_state, self);
     p_thromp->Set_Speed(speed);
 
     return mrb_float_value(p_state, speed);
@@ -183,7 +183,7 @@ static mrb_value Set_Speed(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Speed(mrb_state* p_state, mrb_value self)
 {
-    cThromp* p_thromp = Get_Data_Ptr<cThromp>(p_state, self);
+    Thromp* p_thromp = Get_Data_Ptr<Thromp>(p_state, self);
     return mrb_float_value(p_state, p_thromp->m_speed);
 }
 
@@ -197,7 +197,7 @@ static mrb_value Get_Speed(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Is_Moving_Backwards(mrb_state* p_state, mrb_value self)
 {
-    cThromp* p_thromp = Get_Data_Ptr<cThromp>(p_state, self);
+    Thromp* p_thromp = Get_Data_Ptr<Thromp>(p_state, self);
     return mrb_bool_value(p_thromp->m_move_back);
 }
 

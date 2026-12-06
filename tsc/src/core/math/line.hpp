@@ -31,35 +31,35 @@ namespace TSC {
         return b;
     }
 
-    /* *** *** *** *** *** *** *** GL_line *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** GLLine *** *** *** *** *** *** *** *** *** *** */
 
 // 2D Line
-    class GL_line {
+    class GLLine {
     public:
-        GL_line(void)
+        GLLine(void)
             : m_x1(0), m_y1(0), m_x2(0), m_y2(0) {}
 
-        GL_line(float x1, float y1, float x2, float y2)
+        GLLine(float x1, float y1, float x2, float y2)
             : m_x1(x1), m_y1(y1), m_x2(x2), m_y2(y2) {}
 
         // returns the intersection point between the lines
         // from ClanLib ( Copyright (C) 2005 Magnus Norddahl ) - BSD License
-        GL_point Get_Intersection(GL_line* line2) const
+        GLPoint Get_Intersection(GLLine* line2) const
         {
             float denominator = ((m_x2 - m_x1) * (line2->m_y2 - line2->m_y1) - (m_y2 - m_y1) * (line2->m_x2 - line2->m_x1));
 
             if (denominator == 0) {
-                return GL_point(m_x1, m_y1);
+                return GLPoint(m_x1, m_y1);
             }
 
             float r = ((m_y1 - line2->m_y1) * (line2->m_x2 - line2->m_x1) - (m_x1 - line2->m_x1) * (line2->m_y2 - line2->m_y1)) / denominator;
 
-            return GL_point(m_x1 + r * (m_x2 - m_x1), m_y1 + r * (m_y2 - m_y1));
+            return GLPoint(m_x1 + r * (m_x2 - m_x1), m_y1 + r * (m_y2 - m_y1));
         }
 
         // returns true if the lines intersect
         // from ClanLib ( Copyright (C) 2005 Magnus Norddahl ) - BSD License
-        bool Intersects(GL_line* line2, bool collinear_intersect = false) const
+        bool Intersects(GLLine* line2, bool collinear_intersect = false) const
         {
             float denominator = ((m_x2 - m_x1) * (line2->m_y2 - line2->m_y1) - (m_y2 - m_y1) * (line2->m_x2 - line2->m_x1));
 
@@ -101,9 +101,9 @@ namespace TSC {
             float r = ((x - m_x1) * (m_x2 - m_x1) + (y - m_y1) * (m_y2 - m_y1)) / pow2(l);
 
             if (r <= 0.0f || r >= 1.0f) {
-                GL_point p(x, y);
-                GL_point A(m_x1, m_y1);
-                GL_point B(m_x2, m_y2);
+                GLPoint p(x, y);
+                GLPoint A(m_x1, m_y1);
+                GLPoint B(m_x2, m_y2);
 
                 return cl_min(p.distance(A), p.distance(B));
             }

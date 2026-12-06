@@ -67,7 +67,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
 {
-    cRokko* p_rokko = new cRokko(pActive_Level->m_sprite_manager);
+    Rokko* p_rokko = new Rokko(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_rokko;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -97,7 +97,7 @@ static mrb_value Set_Speed(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cRokko* p_rokko = Get_Data_Ptr<cRokko>(p_state, self);
+    Rokko* p_rokko = Get_Data_Ptr<Rokko>(p_state, self);
     p_rokko->Set_Speed(speed);
 
     return mrb_float_value(p_state, speed);
@@ -112,7 +112,7 @@ static mrb_value Set_Speed(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Speed(mrb_state* p_state, mrb_value self)
 {
-    cRokko* p_rokko = Get_Data_Ptr<cRokko>(p_state, self);
+    Rokko* p_rokko = Get_Data_Ptr<Rokko>(p_state, self);
     return mrb_float_value(p_state, p_rokko->m_speed);
 }
 
@@ -144,7 +144,7 @@ static mrb_value Set_Max_Distance_Front(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cRokko* p_rokko = Get_Data_Ptr<cRokko>(p_state, self);
+    Rokko* p_rokko = Get_Data_Ptr<Rokko>(p_state, self);
     p_rokko->Set_Max_Distance_Front(distance);
 
     return mrb_float_value(p_state, distance);
@@ -160,7 +160,7 @@ static mrb_value Set_Max_Distance_Front(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Max_Distance_Front(mrb_state* p_state, mrb_value self)
 {
-    cRokko* p_rokko = Get_Data_Ptr<cRokko>(p_state, self);
+    Rokko* p_rokko = Get_Data_Ptr<Rokko>(p_state, self);
     return mrb_float_value(p_state, p_rokko->m_max_distance_front);
 }
 
@@ -192,7 +192,7 @@ static mrb_value Set_Max_Distance_Sides(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cRokko* p_rokko = Get_Data_Ptr<cRokko>(p_state, self);
+    Rokko* p_rokko = Get_Data_Ptr<Rokko>(p_state, self);
     p_rokko->Set_Max_Distance_Sides(distance);
 
     return mrb_float_value(p_state, distance);
@@ -208,7 +208,7 @@ static mrb_value Set_Max_Distance_Sides(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Max_Distance_Sides(mrb_state* p_state, mrb_value self)
 {
-    cRokko* p_rokko = Get_Data_Ptr<cRokko>(p_state, self);
+    Rokko* p_rokko = Get_Data_Ptr<Rokko>(p_state, self);
     return mrb_float_value(p_state, p_rokko->m_max_distance_sides);
 }
 
@@ -225,7 +225,7 @@ static mrb_value Set_Manual(mrb_state* p_state, mrb_value self)
     mrb_bool manual;
     mrb_get_args(p_state, "b", &manual);
 
-    cRokko* p_rokko = Get_Data_Ptr<cRokko>(p_state, self);
+    Rokko* p_rokko = Get_Data_Ptr<Rokko>(p_state, self);
     p_rokko->Set_Manual(manual);
 
     return mrb_bool_value(manual);
@@ -240,7 +240,7 @@ static mrb_value Set_Manual(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Is_Manual(mrb_state* p_state, mrb_value self)
 {
-    cRokko* p_rokko = Get_Data_Ptr<cRokko>(p_state, self);
+    Rokko* p_rokko = Get_Data_Ptr<Rokko>(p_state, self);
     return mrb_bool_value(p_rokko->Get_Manual());
 }
 
@@ -254,7 +254,7 @@ static mrb_value Is_Manual(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Is_Flying(mrb_state* p_state, mrb_value self)
 {
-    cRokko* p_rokko = Get_Data_Ptr<cRokko>(p_state, self);
+    Rokko* p_rokko = Get_Data_Ptr<Rokko>(p_state, self);
     return p_rokko->m_state == STA_FLY ? mrb_true_value() : mrb_false_value();
 }
 
@@ -268,7 +268,7 @@ static mrb_value Is_Flying(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Activate(mrb_state* p_state, mrb_value self)
 {
-    cRokko* p_rokko = Get_Data_Ptr<cRokko>(p_state, self);
+    Rokko* p_rokko = Get_Data_Ptr<Rokko>(p_state, self);
     p_rokko->Activate();
     return mrb_nil_value();
 }
@@ -283,7 +283,7 @@ static mrb_value Activate(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Activate_Bang(mrb_state* p_state, mrb_value self)
 {
-    cRokko* p_rokko = Get_Data_Ptr<cRokko>(p_state, self);
+    Rokko* p_rokko = Get_Data_Ptr<Rokko>(p_state, self);
     p_rokko->Activate(false);
     return mrb_nil_value();
 }

@@ -59,13 +59,13 @@ namespace TSC {
 const int power_jump_delta = 1000;
 static constexpr float scuba_air_multiplier = 3.0f;
 
-const float cLevel_Player::m_default_pos_x = 200.0f;
-const float cLevel_Player::m_default_pos_y = -300.0f;
+const float LevelPlayer::m_default_pos_x = 200.0f;
+const float LevelPlayer::m_default_pos_y = -300.0f;
 
-/* *** *** *** *** *** *** *** *** cLevel_Player *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** *** LevelPlayer *** *** *** *** *** *** *** *** *** */
 
-cLevel_Player::cLevel_Player(cSprite_Manager* sprite_manager)
-    : cMovingSprite(sprite_manager)
+LevelPlayer::LevelPlayer(SpriteManager* sprite_manager)
+    : MovingSprite(sprite_manager)
 {
     m_sprite_array = ARRAY_PLAYER;
     m_type = TYPE_PLAYER;
@@ -77,7 +77,7 @@ cLevel_Player::cLevel_Player(cSprite_Manager* sprite_manager)
     m_alex_type_temp_power = ALEX_DEAD;
     m_name = "Alex";
 
-    m_pos_z = cSprite::m_pos_z_player;
+    m_pos_z = Sprite::m_pos_z_player;
     m_gravity_max = 25.0f;
     m_images.reserve(20);
     m_ducked_counter = 0;
@@ -126,18 +126,18 @@ cLevel_Player::cLevel_Player(cSprite_Manager* sprite_manager)
     Set_Pos(m_default_pos_x, m_default_pos_y, true);
 }
 
-cLevel_Player::~cLevel_Player(void)
+LevelPlayer::~LevelPlayer(void)
 {
     Ball_Clear();
 }
 
-cLevel_Player* cLevel_Player::Create_Copy() const
+LevelPlayer* LevelPlayer::Create_Copy() const
 {
     // not copyable
     return NULL;
 }
 
-void cLevel_Player::Init(void)
+void LevelPlayer::Init(void)
 {
     Load_Images();
     // default direction : right
@@ -146,7 +146,7 @@ void cLevel_Player::Init(void)
     m_uid = 0;
 }
 
-void cLevel_Player::Hold(void)
+void LevelPlayer::Hold(void)
 {
     if (!m_ground_object || (m_state != STA_WALK && m_state != STA_RUN)) {
         return;
@@ -155,23 +155,23 @@ void cLevel_Player::Hold(void)
     Set_Moving_State(STA_STAY);
 }
 
-void cLevel_Player::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = false */)
+void LevelPlayer::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = false */)
 {
     // set start image
     if (new_start_direction) {
-        cMovingSprite::Set_Image(pVideo->Get_Surface("alex/small/stand_" + Get_Direction_Name(dir) + ".png"), true);
+        MovingSprite::Set_Image(pVideo->Get_Surface("alex/small/stand_" + Get_Direction_Name(dir) + ".png"), true);
 
         // set back current image
         m_curr_img = -1;
         Set_Image_Num(Get_Image() + m_direction);
     }
 
-    cMovingSprite::Set_Direction(dir, new_start_direction);
+    MovingSprite::Set_Direction(dir, new_start_direction);
 }
 
-bool cLevel_Player::Set_On_Ground(cSprite* obj, bool set_on_top /* = true */)
+bool LevelPlayer::Set_On_Ground(Sprite* obj, bool set_on_top /* = true */)
 {
-    bool valid = cMovingSprite::Set_On_Ground(obj, set_on_top);
+    bool valid = MovingSprite::Set_On_Ground(obj, set_on_top);
 
     // if valid ground
     if (valid) {
@@ -195,12 +195,12 @@ bool cLevel_Player::Set_On_Ground(cSprite* obj, bool set_on_top /* = true */)
     return valid;
 }
 
-void cLevel_Player::DownGrade(bool force /* = false */)
+void LevelPlayer::DownGrade(bool force /* = false */)
 {
     DownGrade_Player(true, force);
 }
 
-void cLevel_Player::DownGrade_Player(bool delayed /* = true */, bool force /* = false */, bool ignore_invincible /* = false */)
+void LevelPlayer::DownGrade_Player(bool delayed /* = true */, bool force /* = false */, bool ignore_invincible /* = false */)
 {
     if (m_omega_mode)
         return;
@@ -231,7 +231,7 @@ void cLevel_Player::DownGrade_Player(bool delayed /* = true */, bool force /* = 
         m_invincible = speedfactor_fps * 2.5f;
         m_invincible_mod = 0.0f;
         pAudio->Play_Sound("player/powerdown.ogg", RID_ALEX_POWERDOWN);
-        Scripting::cDowngrade_Event evt(1, 2);
+        Scripting::DowngradeEvent evt(1, 2);
         evt.Fire(pActive_Level->m_mruby, this);
         return;
     }
@@ -249,7 +249,7 @@ void cLevel_Player::DownGrade_Player(bool delayed /* = true */, bool force /* = 
         gp_hud->Request_Item();
 
         // Issue the Downgrade event
-        Scripting::cDowngrade_Event evt(1, 2); // downgrades = 1, max. downgrades = 2
+        Scripting::DowngradeEvent evt(1, 2); // downgrades = 1, max. downgrades = 2
         evt.Fire(pActive_Level->m_mruby, this);
 
         return;
@@ -260,7 +260,7 @@ void cLevel_Player::DownGrade_Player(bool delayed /* = true */, bool force /* = 
          * veto flag before and after the event so that it can only be set
          * inside the event handler. */
         m_veto_die = false;
-        Scripting::cDie_Event evt;
+        Scripting::DieEvent evt;
         evt.Fire(pActive_Level->m_mruby, this);
 
         if (m_veto_die) {
@@ -277,8 +277,8 @@ void cLevel_Player::DownGrade_Player(bool delayed /* = true */, bool force /* = 
     // and they carry across lives, as they do in the games this one is shaped
     // like. Resetting them here meant a single death threw away everything
     // scored since the game began. The score does still go back to zero when a
-    // playthrough ends and a new one starts - cHud::Reset(), reached through
-    // cLevel_Player::Reset_Save() on the reset_save game action - which is the
+    // playthrough ends and a new one starts - Hud::Reset(), reached through
+    // LevelPlayer::Reset_Save() on the reset_save game action - which is the
     // place that means "start again".
     Ball_Clear();
     gp_hud->Add_Lives(-1);
@@ -387,8 +387,8 @@ animation_end:
 
     // game over
     if (gp_hud->Get_Lives() < 0) {
-        cGL_Surface* game_over = pVideo->Get_Surface("game/game_over.png");
-        cSprite* sprite = new cSprite(m_sprite_manager);
+        GLSurface* game_over = pVideo->Get_Surface("game/game_over.png");
+        Sprite* sprite = new Sprite(m_sprite_manager);
         sprite->Set_Image(game_over);
         sprite->Set_Pos((game_res_w * 0.5f) - (game_over->m_w * 0.5f), (game_res_h * 0.5f) - (game_over->m_h * 0.5f));
         sprite->m_pos_z = 0.8f;
@@ -396,7 +396,7 @@ animation_end:
         sprite->Set_Ignore_Camera(true);
         m_sprite_manager->Add(sprite);
 
-        cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+        ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
         anim->Set_Emitter_Rect(sprite->m_rect.m_x + pActive_Camera->m_x, sprite->m_rect.m_y + pActive_Camera->m_y, sprite->m_rect.m_w, sprite->m_rect.m_h);
         anim->Set_Emitter_Time_to_Live(24.0f);
         anim->Set_Emitter_Iteration_Interval(0.1f);
@@ -481,7 +481,7 @@ animation_end:
     Game_Action_Data_End.add("screen_fadein", int_to_string(EFFECT_IN_BLACK));
 }
 
-void cLevel_Player::Move_Player(float velocity, float vel_wrongway)
+void LevelPlayer::Move_Player(float velocity, float vel_wrongway)
 {
     if (m_direction == DIR_LEFT) {
         velocity *= -1;
@@ -489,13 +489,13 @@ void cLevel_Player::Move_Player(float velocity, float vel_wrongway)
     }
 
     // get collision list
-    cObjectCollisionType* col_list = Collision_Check_Relative(velocity, 0.0f, 0.0f, 0.0f, COLLIDE_ONLY_BLOCKING);
+    ObjectCollisionType* col_list = Collision_Check_Relative(velocity, 0.0f, 0.0f, 0.0f, COLLIDE_ONLY_BLOCKING);
     // if collision with a blocking object
     bool is_col = false;
 
     // check collisions
     for (cObjectCollision_List::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
-        cObjectCollision* col_obj = (*itr);
+        ObjectCollision* col_obj = (*itr);
 
         // massive object is blocking
         if (col_obj->m_obj->m_massive_type == MASS_MASSIVE) {
@@ -560,7 +560,7 @@ void cLevel_Player::Move_Player(float velocity, float vel_wrongway)
     }
 }
 
-void cLevel_Player::Generate_Feet_Clouds(cParticle_Emitter* anim /* = NULL */)
+void LevelPlayer::Generate_Feet_Clouds(ParticleEmitter* anim /* = NULL */)
 {
     // check if valid
     if (!m_ground_object || !m_ground_object->m_image || m_ground_object->m_image->m_ground_type == GROUND_NORMAL) {
@@ -572,7 +572,7 @@ void cLevel_Player::Generate_Feet_Clouds(cParticle_Emitter* anim /* = NULL */)
     if (!anim) {
         create_anim = true;
         // create animation
-        anim = new cParticle_Emitter(m_sprite_manager);
+        anim = new ParticleEmitter(m_sprite_manager);
     }
 
     anim->Set_Emitter_Rect(m_col_rect.m_x, m_col_rect.m_y + m_col_rect.m_h - 2.0f, m_col_rect.m_w);
@@ -648,7 +648,7 @@ void cLevel_Player::Generate_Feet_Clouds(cParticle_Emitter* anim /* = NULL */)
     }
 }
 
-void cLevel_Player::Update_Walking(void)
+void LevelPlayer::Update_Walking(void)
 {
     if (m_ducked_counter || !m_ground_object || (m_state != STA_STAY && m_state != STA_WALK && m_state != STA_RUN)) {
         return;
@@ -704,7 +704,7 @@ void cLevel_Player::Update_Walking(void)
     }
 }
 
-void cLevel_Player::Update_Running(void)
+void LevelPlayer::Update_Running(void)
 {
     if (m_ducked_counter || !m_ground_object || m_state != STA_RUN) {
         return;
@@ -726,7 +726,7 @@ void cLevel_Player::Update_Running(void)
         // start on high velocity
         if (vel > 17.0f) {
             // light particles
-            cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+            ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
             anim->Set_Emitter_Rect(m_col_rect.m_x + m_col_rect.m_w * 0.25f, m_col_rect.m_y + m_col_rect.m_h * 0.1f, m_col_rect.m_w * 0.5f, m_col_rect.m_h * 0.8f);
             anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
             anim->Set_Pos_Z(m_pos_z + m_pos_z_delta);
@@ -756,7 +756,7 @@ void cLevel_Player::Update_Running(void)
     }
 }
 
-void cLevel_Player::Update_Staying(void)
+void LevelPlayer::Update_Staying(void)
 {
     // only if player is onground
     if (!m_ground_object || m_ducked_counter || m_state == STA_JUMP || m_state == STA_CLIMB) {
@@ -782,7 +782,7 @@ void cLevel_Player::Update_Staying(void)
 
         // walk on spika
         if (m_ground_object->m_type == TYPE_SPIKA) {
-            cMovingSprite* moving_ground_object = static_cast<cMovingSprite*>(m_ground_object);
+            MovingSprite* moving_ground_object = static_cast<MovingSprite*>(m_ground_object);
 
             if (moving_ground_object->m_velx < 0.0f) {
                 m_walk_count -= moving_ground_object->m_velx * pFramerate->m_speed_factor * 0.1f;
@@ -803,7 +803,7 @@ void cLevel_Player::Update_Staying(void)
     }
 }
 
-void cLevel_Player::Update_Flying(void)
+void LevelPlayer::Update_Flying(void)
 {
     /* only if not onground
      * if jumping update jump is already used
@@ -899,7 +899,7 @@ void cLevel_Player::Update_Flying(void)
     }
 }
 
-void cLevel_Player::Stop_Flying(bool parachute /* = true */)
+void LevelPlayer::Stop_Flying(bool parachute /* = true */)
 {
     if (m_state != STA_FLY) {
         return;
@@ -912,7 +912,7 @@ void cLevel_Player::Stop_Flying(bool parachute /* = true */)
     Set_Moving_State(STA_FALL);
 }
 
-void cLevel_Player::Parachute(bool enable)
+void LevelPlayer::Parachute(bool enable)
 {
     if (m_parachute == enable) {
         return;
@@ -928,16 +928,16 @@ void cLevel_Player::Parachute(bool enable)
     }
 }
 
-void cLevel_Player::Start_Falling(void)
+void LevelPlayer::Start_Falling(void)
 {
     const float move_y = 1.9f;
 
     // check if something else is now blocking
-    cObjectCollisionType* col_list = Collision_Check_Relative(0.0f, move_y, 0.0f, 0.0f, COLLIDE_ONLY_BLOCKING);
+    ObjectCollisionType* col_list = Collision_Check_Relative(0.0f, move_y, 0.0f, 0.0f, COLLIDE_ONLY_BLOCKING);
 
     // check possible new ground objects
     for (cObjectCollision_List::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
-        cObjectCollision* col_obj = (*itr);
+        ObjectCollision* col_obj = (*itr);
 
         // blocked by new ground object
         if (col_obj->m_obj != m_ground_object && col_obj->m_obj->m_can_be_ground) {
@@ -957,13 +957,13 @@ void cLevel_Player::Start_Falling(void)
 static constexpr float water_air_time = 12.0f * speedfactor_fps;
 static constexpr float quicksand_air_time = 4.0f * speedfactor_fps;
 
-void cLevel_Player::Refill_Air()
+void LevelPlayer::Refill_Air()
 {
     m_water_submerged = 0.0f;
     m_quicksand_submerged = 0.0f;
 }
 
-bool cLevel_Player::Update_Swimming(float horizontal, float vertical)
+bool LevelPlayer::Update_Swimming(float horizontal, float vertical)
 {
     cSprite_List nearby;
     m_sprite_manager->Get_Colliding_Objects(nearby, m_col_rect, false, this);
@@ -971,7 +971,7 @@ bool cLevel_Player::Update_Swimming(float horizontal, float vertical)
     const auto head_y = m_col_rect.m_y;
     const auto center_y = head_y + m_col_rect.m_h * 0.5f;
     const auto center_x = m_col_rect.m_x + m_col_rect.m_w * 0.5f;
-    const cWater* water = nullptr;
+    const Water* water = nullptr;
     bool head_submerged = false;
     for (const auto* target : nearby) {
         if (target->m_type != TYPE_WATER || !target->m_active)
@@ -980,7 +980,7 @@ bool cLevel_Player::Update_Swimming(float horizontal, float vertical)
         if (center_x < bounds.m_x || center_x >= bounds.m_x + bounds.m_w)
             continue;
         if (!water && center_y >= bounds.m_y && center_y < bounds.m_y + bounds.m_h)
-            water = static_cast<const cWater*>(target);
+            water = static_cast<const Water*>(target);
         if (head_y >= bounds.m_y && head_y < bounds.m_y + bounds.m_h)
             head_submerged = true;
     }
@@ -993,7 +993,7 @@ bool cLevel_Player::Update_Swimming(float horizontal, float vertical)
         m_water_submerged += pFramerate->m_speed_factor;
         if (m_water_submerged >= air_time) {
             if (previous_air < air_time && pActive_Animation_Manager) {
-                auto* bubbles = new cParticle_Emitter(m_sprite_manager);
+                auto* bubbles = new ParticleEmitter(m_sprite_manager);
                 bubbles->Set_Emitter_Rect(center_x - 8, head_y + 7, 16, 5);
                 bubbles->Set_Image(pVideo->Get_Surface("game/water/bubble.png"));
                 bubbles->Set_Quota(8);
@@ -1033,15 +1033,15 @@ bool cLevel_Player::Update_Swimming(float horizontal, float vertical)
     return true;
 }
 
-void cLevel_Player::Update_Quicksand(const cSprite_List& nearby)
+void LevelPlayer::Update_Quicksand(const cSprite_List& nearby)
 {
     m_quicksand_speed = 0.0f;
     bool head_submerged = false;
-    const GL_point head(m_col_rect.m_x + m_col_rect.m_w * 0.5f, m_col_rect.m_y);
+    const GLPoint head(m_col_rect.m_x + m_col_rect.m_w * 0.5f, m_col_rect.m_y);
     for (const auto* target : nearby) {
         if (target->m_type != TYPE_QUICKSAND || !target->m_active)
             continue;
-        const auto* sand = static_cast<const cQuicksand*>(target);
+        const auto* sand = static_cast<const Quicksand*>(target);
         m_quicksand_speed = m_quicksand_speed == 0.0f
             ? sand->Sink_Speed() : std::min(m_quicksand_speed, sand->Sink_Speed());
         const auto& bounds = sand->m_col_rect;
@@ -1059,7 +1059,7 @@ void cLevel_Player::Update_Quicksand(const cSprite_List& nearby)
         DownGrade_Player(true, true, true);
 }
 
-void cLevel_Player::Update_Falling(void)
+void LevelPlayer::Update_Falling(void)
 {
     // only if not on ground
     if (m_ground_object || m_state == STA_CLIMB || m_state == STA_FLY) {
@@ -1087,7 +1087,7 @@ void cLevel_Player::Update_Falling(void)
     }
 }
 
-void cLevel_Player::Start_Ducking(void)
+void LevelPlayer::Start_Ducking(void)
 {
     // only if massive ground
     if ((m_state != STA_STAY && m_state != STA_WALK && m_state != STA_RUN) || m_state == STA_CLIMB || !m_ground_object || m_ground_object->m_massive_type == MASS_HALFMASSIVE || m_ducked_counter) {
@@ -1106,15 +1106,15 @@ void cLevel_Player::Start_Ducking(void)
 
     Release_Item(true, true);
 
-    // set ducking image ( without Check_OutofLevel from cMovingSprite )
-    cSprite::Move(0.0f, m_image->m_col_h - m_images[ALEX_IMG_DUCK].m_image->m_col_h, true);
+    // set ducking image ( without Check_OutofLevel from MovingSprite )
+    Sprite::Move(0.0f, m_image->m_col_h - m_images[ALEX_IMG_DUCK].m_image->m_col_h, true);
     Set_Image_Num(ALEX_IMG_DUCK + m_direction);
 
     m_ducked_counter = 1;
     Set_Moving_State(STA_STAY);
 }
 
-void cLevel_Player::Stop_Ducking(void)
+void LevelPlayer::Stop_Ducking(void)
 {
     if (!m_ducked_counter) {
         return;
@@ -1123,7 +1123,7 @@ void cLevel_Player::Stop_Ducking(void)
     // get space needed to stand up
     const float move_y = -(m_images[ALEX_IMG_STAND].m_image->m_col_h - m_image->m_col_h);
 
-    cObjectCollisionType* col_list = Collision_Check_Relative(0.0f, move_y, 0.0f, 0.0f, COLLIDE_ONLY_BLOCKING);
+    ObjectCollisionType* col_list = Collision_Check_Relative(0.0f, move_y, 0.0f, 0.0f, COLLIDE_ONLY_BLOCKING);
 
     // failed to stand up because something is blocking
     if (col_list->size()) {
@@ -1135,8 +1135,8 @@ void cLevel_Player::Stop_Ducking(void)
 
     delete col_list;
 
-    // unset ducking image ( without Check_out_of_Level from cMovingSprite )
-    cSprite::Move(0.0f, move_y, true);
+    // unset ducking image ( without Check_out_of_Level from MovingSprite )
+    Sprite::Move(0.0f, move_y, true);
     Set_Image_Num(ALEX_IMG_STAND + m_direction);
 
     m_ducked_counter = 0;
@@ -1144,7 +1144,7 @@ void cLevel_Player::Stop_Ducking(void)
     Set_Moving_State(STA_STAY);
 }
 
-void cLevel_Player::Update_Ducking(void)
+void LevelPlayer::Update_Ducking(void)
 {
     if (!m_ducked_counter) {
         return;
@@ -1164,7 +1164,7 @@ void cLevel_Player::Update_Ducking(void)
 
         if (m_ducked_animation_counter > 1.0f) {
             // create particle
-            cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+            ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
             anim->Set_Emitter_Rect(m_col_rect.m_x, m_col_rect.m_y + (m_col_rect.m_h * 0.8f), m_col_rect.m_w * 0.9f, m_col_rect.m_h * 0.1f);
             anim->Set_Quota(static_cast<int>(m_ducked_animation_counter));
             anim->Set_Image(pVideo->Get_Surface("animation/particles/star_2.png"));
@@ -1191,7 +1191,7 @@ void cLevel_Player::Update_Ducking(void)
     }
 }
 
-void cLevel_Player::Start_Climbing(void)
+void LevelPlayer::Start_Climbing(void)
 {
     // invalid state
     if (m_ducked_counter || m_state == STA_CLIMB || m_jump_power > 5.0f) {
@@ -1212,7 +1212,7 @@ void cLevel_Player::Start_Climbing(void)
     Set_Moving_State(STA_CLIMB);
 }
 
-void cLevel_Player::Update_Climbing(void)
+void LevelPlayer::Update_Climbing(void)
 {
     if (m_state != STA_CLIMB) {
         return;
@@ -1252,21 +1252,21 @@ void cLevel_Player::Update_Climbing(void)
     }
 }
 
-bool cLevel_Player::Is_On_Climbable(float move_y /* = 0.0f */)
+bool LevelPlayer::Is_On_Climbable(float move_y /* = 0.0f */)
 {
     // create climb rect
-    GL_rect climb_rect = m_col_rect;
+    GLRect climb_rect = m_col_rect;
     climb_rect.m_x += (climb_rect.m_w * 0.5f) - 2.0f;
     climb_rect.m_y += move_y;
     climb_rect.m_w = 4.0f;
     climb_rect.m_h = 4.0f;
 
     // collision testing
-    cObjectCollisionType* col_list = Collision_Check(&climb_rect, COLLIDE_ONLY_INTERNAL);
+    ObjectCollisionType* col_list = Collision_Check(&climb_rect, COLLIDE_ONLY_INTERNAL);
 
     // check objects
     for (cObjectCollision_List::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
-        cObjectCollision* col_obj = (*itr);
+        ObjectCollision* col_obj = (*itr);
 
         // collision with climbable object
         if (col_obj->m_obj->m_massive_type == MASS_CLIMBABLE) {
@@ -1279,7 +1279,7 @@ bool cLevel_Player::Is_On_Climbable(float move_y /* = 0.0f */)
     return false;
 }
 
-void cLevel_Player::Start_Jump_Keytime(void)
+void LevelPlayer::Start_Jump_Keytime(void)
 {
     if (m_omega_mode || m_state == STA_STAY || m_state == STA_WALK || m_state == STA_RUN
         || m_state == STA_FALL || m_state == STA_FLY || m_state == STA_JUMP || m_state == STA_CLIMB) {
@@ -1287,7 +1287,7 @@ void cLevel_Player::Start_Jump_Keytime(void)
     }
 }
 
-void cLevel_Player::Update_Jump_Keytime(void)
+void LevelPlayer::Update_Jump_Keytime(void)
 {
     // handle jumping start
     if (m_force_jump || (m_up_key_time && (m_ground_object || m_omega_mode || m_state == STA_CLIMB ||
@@ -1296,7 +1296,7 @@ void cLevel_Player::Update_Jump_Keytime(void)
     }
 }
 
-void cLevel_Player::Start_Jump(float deaccel /* = 0.08f */)
+void LevelPlayer::Start_Jump(float deaccel /* = 0.08f */)
 {
     // play sound
     if (m_next_jump_sound) {
@@ -1353,7 +1353,7 @@ void cLevel_Player::Start_Jump(float deaccel /* = 0.08f */)
         }
 
         // Issue jump event
-        Scripting::cJump_Event evt;
+        Scripting::JumpEvent evt;
         evt.Fire(pActive_Level->m_mruby, this);
 
         m_vely = -m_next_jump_power;
@@ -1393,7 +1393,7 @@ void cLevel_Player::Start_Jump(float deaccel /* = 0.08f */)
     m_next_jump_accel = 4.0f;
 }
 
-void cLevel_Player::Update_Jump(void)
+void LevelPlayer::Update_Jump(void)
 {
     // jumping keytime
     if (m_up_key_time) {
@@ -1446,12 +1446,12 @@ void cLevel_Player::Update_Jump(void)
     }
 }
 
-void cLevel_Player::Update_Item(void)
+void LevelPlayer::Update_Item(void)
 {
     // if active object item is available
     if (m_active_object) {
         // collision with something or activated
-        if ((m_active_object->m_type == TYPE_ARMY || m_active_object->m_type == TYPE_SHELL) && static_cast<cArmy*>(m_active_object)->m_dead) { // shell is an armadillo anyways
+        if ((m_active_object->m_type == TYPE_ARMY || m_active_object->m_type == TYPE_SHELL) && static_cast<Army*>(m_active_object)->m_dead) { // shell is an armadillo anyways
             Release_Item(false);
             return;
         }
@@ -1503,16 +1503,16 @@ void cLevel_Player::Update_Item(void)
         }
 
         // check the next player position for objects
-        cObjectCollisionType* col_list = Collision_Check_Relative((m_direction == DIR_LEFT) ? (check_x) : (m_col_rect.m_w), 0, (m_direction == DIR_LEFT) ? (-check_x) : (check_x));
+        ObjectCollisionType* col_list = Collision_Check_Relative((m_direction == DIR_LEFT) ? (check_x) : (m_col_rect.m_w), 0, (m_direction == DIR_LEFT) ? (-check_x) : (check_x));
 
         // possible objects
         for (cObjectCollision_List::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
-            cObjectCollision* col = (*itr);
+            ObjectCollision* col = (*itr);
 
             // enemy item
             if (col->m_array == ARRAY_ENEMY) {
                 if (col->m_obj->m_type == TYPE_ARMY) {
-                    cEnemy* enemy = static_cast<cEnemy*>(col->m_obj);
+                    Enemy* enemy = static_cast<Enemy*>(col->m_obj);
 
                     if (enemy->m_state == STA_STAY) {
                         Get_Item(TYPE_ARMY, false, enemy);
@@ -1520,7 +1520,7 @@ void cLevel_Player::Update_Item(void)
                     }
                 }
                 else if (col->m_obj->m_type == TYPE_SHELL) {
-                    cEnemy* enemy = static_cast<cEnemy*>(col->m_obj);
+                    Enemy* enemy = static_cast<Enemy*>(col->m_obj);
 
                     if (enemy->m_state == STA_STAY) {
                         Get_Item(TYPE_SHELL, false, enemy);
@@ -1535,7 +1535,7 @@ void cLevel_Player::Update_Item(void)
     }
 }
 
-void cLevel_Player::Release_Item(bool set_position /* = true */, bool no_action /* = false */)
+void LevelPlayer::Release_Item(bool set_position /* = true */, bool no_action /* = false */)
 {
     if (!m_active_object) {
         return;
@@ -1559,7 +1559,7 @@ void cLevel_Player::Release_Item(bool set_position /* = true */, bool no_action 
 
     // add back to level
     if (m_active_object->m_type == TYPE_ARMY || m_active_object->m_type == TYPE_SHELL) {
-        cArmy* army = static_cast<cArmy*>(m_active_object);
+        Army* army = static_cast<Army*>(m_active_object);
 
         // play kick sound if not dead
         if (!army->m_dead) {
@@ -1641,7 +1641,7 @@ void cLevel_Player::Release_Item(bool set_position /* = true */, bool no_action 
 
         // set step size
         float step_size = 0.0f;
-        cObjectCollisionType* col_list = NULL;
+        ObjectCollisionType* col_list = NULL;
 
         // check for a valid position to release the object
         while (step_size < 50.0f) {
@@ -1707,7 +1707,7 @@ void cLevel_Player::Release_Item(bool set_position /* = true */, bool no_action 
     Load_Images();
 }
 
-void cLevel_Player::Set_Type(SpriteType item_type, bool animation /* = true */, bool sound /* = true */, bool temp_power /* = false */)
+void LevelPlayer::Set_Type(SpriteType item_type, bool animation /* = true */, bool sound /* = true */, bool temp_power /* = false */)
 {
     if (item_type == TYPE_PLAYER) {
         Set_Type(ALEX_SMALL, animation, sound, temp_power);
@@ -1726,7 +1726,7 @@ void cLevel_Player::Set_Type(SpriteType item_type, bool animation /* = true */, 
     }
 }
 
-void cLevel_Player::Set_Type(Alex_type new_type, bool animation /* = true */, bool sound /* = true */, bool temp_power /* = false */)
+void LevelPlayer::Set_Type(Alex_type new_type, bool animation /* = true */, bool sound /* = true */, bool temp_power /* = false */)
 {
     // already set
     if (m_alex_type == new_type) {
@@ -1803,7 +1803,7 @@ void cLevel_Player::Set_Type(Alex_type new_type, bool animation /* = true */, bo
 
         // check for ghost ground
         if (m_ground_object) {
-            cBaseBox* box = dynamic_cast<cBaseBox*>(m_ground_object);
+            BaseBox* box = dynamic_cast<BaseBox*>(m_ground_object);
 
             if (box) {
                 // ghost box
@@ -1818,7 +1818,7 @@ void cLevel_Player::Set_Type(Alex_type new_type, bool animation /* = true */, bo
     Check_on_Ground();
 }
 
-void cLevel_Player::Set_Moving_State(Moving_state new_state)
+void LevelPlayer::Set_Moving_State(MovingSpriteState new_state)
 {
     if (new_state == m_state) {
         return;
@@ -1889,7 +1889,7 @@ void cLevel_Player::Set_Moving_State(Moving_state new_state)
     }
 }
 
-bool cLevel_Player::Change_Size(float x, float y, bool only_check /* = false */)
+bool LevelPlayer::Change_Size(float x, float y, bool only_check /* = false */)
 {
     bool valid_hor = false;
     float check_pos = x;
@@ -1900,7 +1900,7 @@ bool cLevel_Player::Change_Size(float x, float y, bool only_check /* = false */)
     }
 
     while (!valid_hor) {
-        cObjectCollisionType* col_list = Collision_Check_Relative(check_pos, 0.0f, 0.0f, 0.0f, COLLIDE_ONLY_BLOCKING);
+        ObjectCollisionType* col_list = Collision_Check_Relative(check_pos, 0.0f, 0.0f, 0.0f, COLLIDE_ONLY_BLOCKING);
 
         if (col_list->empty()) {
             if (!only_check) {
@@ -1942,7 +1942,7 @@ bool cLevel_Player::Change_Size(float x, float y, bool only_check /* = false */)
     }
 
     while (!valid_ver) {
-        cObjectCollisionType* col_list = Collision_Check_Relative(0.0f, check_pos, 0.0f, 0.0f, COLLIDE_ONLY_BLOCKING);
+        ObjectCollisionType* col_list = Collision_Check_Relative(0.0f, check_pos, 0.0f, 0.0f, COLLIDE_ONLY_BLOCKING);
 
         if (col_list->empty()) {
             if (!only_check) {
@@ -1984,7 +1984,7 @@ bool cLevel_Player::Change_Size(float x, float y, bool only_check /* = false */)
     return false;
 }
 
-void cLevel_Player::Reset_Save(void)
+void LevelPlayer::Reset_Save(void)
 {
     pLevel_Manager->m_game_values = {};
     m_scuba_gear = false;
@@ -1999,7 +1999,7 @@ void cLevel_Player::Reset_Save(void)
     gp_hud->Reset();
 }
 
-void cLevel_Player::Reset(bool full /* = true */)
+void LevelPlayer::Reset(bool full /* = true */)
 {
     // reset level states
     m_quicksand_speed = 0.0f;
@@ -2040,7 +2040,7 @@ void cLevel_Player::Reset(bool full /* = true */)
     }
 }
 
-void cLevel_Player::Reset_Position(void)
+void LevelPlayer::Reset_Position(void)
 {
     Set_Pos(m_start_pos_x, m_start_pos_y);
 
@@ -2050,7 +2050,7 @@ void cLevel_Player::Reset_Position(void)
     Col_Move(0.0f, m_start_image->m_h - m_rect.m_h, true, false, false);
 }
 
-void cLevel_Player::Update(void)
+void LevelPlayer::Update(void)
 {
     if (editor_enabled) {
         return;
@@ -2155,7 +2155,7 @@ void cLevel_Player::Update(void)
                 particle_color.blue += static_cast<uint8_t>(m_invincible_mod / 1.5f);
 
                 // create particle
-                cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+                ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
                 anim->Set_Emitter_Rect(m_col_rect.m_x + m_col_rect.m_w * 0.1f, m_col_rect.m_y + m_col_rect.m_h * 0.1f, m_col_rect.m_w * 0.8f, m_col_rect.m_h * 0.8f);
                 anim->Set_Quota(static_cast<int>(m_invincibility_particle_counter));
                 anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
@@ -2345,7 +2345,7 @@ void cLevel_Player::Update(void)
     Update_Kill_Multiplier();
 }
 
-void cLevel_Player::Draw(cSurface_Request* request /* = NULL */)
+void LevelPlayer::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
@@ -2390,7 +2390,7 @@ void cLevel_Player::Draw(cSurface_Request* request /* = NULL */)
             m_pos_y -= m_vely * 0.2f + Get_Random_Float(0, 1);
             m_pos_z -= m_pos_z_delta;
 
-            cMovingSprite::Draw(request);
+            MovingSprite::Draw(request);
         }
 
         // set original values
@@ -2400,12 +2400,12 @@ void cLevel_Player::Draw(cSurface_Request* request /* = NULL */)
         m_color.alpha = 48 + static_cast<int>(m_ghost_time_mod);
     }
 
-    cMovingSprite::Draw(request);
+    MovingSprite::Draw(request);
 
     if (m_scuba_gear && m_alex_type != ALEX_DEAD && !editor_enabled && !request) {
         const auto* image = pVideo->Get_Surface("game/items/scuba_helmet.png");
         if (image) {
-            auto* helmet = new cSurface_Request();
+            auto* helmet = new SurfaceRequest();
             image->Blit_Data(helmet);
             helmet->m_pos_x = m_col_rect.m_x + (m_col_rect.m_w - helmet->m_w) * 0.5f;
             helmet->m_pos_y = m_col_rect.m_y - 4.0f;
@@ -2425,7 +2425,7 @@ void cLevel_Player::Draw(cSurface_Request* request /* = NULL */)
             // if on ground
             if (m_ground_object) {
                 // create request
-                cRect_Request* rect_request = new cRect_Request();
+                RectRequest* rect_request = new RectRequest();
                 // draw
                 pVideo->Draw_Rect(&m_ground_object->m_col_rect, m_pos_z + 0.000009f, &grey, rect_request);
                 rect_request->m_no_camera = false;
@@ -2440,7 +2440,7 @@ void cLevel_Player::Draw(cSurface_Request* request /* = NULL */)
     }
 }
 
-void cLevel_Player::Draw_Animation(Alex_type new_mtype)
+void LevelPlayer::Draw_Animation(Alex_type new_mtype)
 {
     // already set or invalid
     if (new_mtype == m_alex_type || m_alex_type == ALEX_DEAD || new_mtype == ALEX_DEAD) {
@@ -2508,7 +2508,7 @@ void cLevel_Player::Draw_Animation(Alex_type new_mtype)
     pFramerate->Reset();
 }
 
-unsigned int cLevel_Player::Get_Image(void) const
+unsigned int LevelPlayer::Get_Image(void) const
 {
     // throwing
     if (m_throwing_counter && (m_alex_type == ALEX_FIRE || m_alex_type == ALEX_ICE) && !m_ducked_counter && (m_state == STA_FALL || m_state == STA_STAY || m_state == STA_WALK || m_state == STA_RUN || m_state == STA_JUMP)) {
@@ -2608,7 +2608,7 @@ unsigned int cLevel_Player::Get_Image(void) const
     return ALEX_IMG_STAND;
 }
 
-void cLevel_Player::Load_Images(void)
+void LevelPlayer::Load_Images(void)
 {
     // not valid
     if (m_alex_type == ALEX_DEAD) {
@@ -2870,7 +2870,7 @@ void cLevel_Player::Load_Images(void)
     Set_Image_Num(Get_Image() + m_direction);
 }
 
-void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = false */, cMovingSprite* base /* = NULL */)
+void LevelPlayer::Get_Item(SpriteType item_type, bool force /* = false */, MovingSprite* base /* = NULL */)
 {
     Alex_type current_alex_type;
     bool use_temp_power;
@@ -3032,7 +3032,7 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = false */, cMo
         m_active_object->m_vely = 0.0f;
 
 
-        cArmy* army = static_cast<cArmy*>(m_active_object);  // shells are armys by inheritance anyway
+        Army* army = static_cast<Army*>(m_active_object);  // shells are armys by inheritance anyway
         // clear the standing counter
         army->m_counter = 0.0f;
         // clear player counter
@@ -3044,7 +3044,7 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = false */, cMo
     }
 }
 
-float cLevel_Player::Get_Vel_Modifier(void) const
+float LevelPlayer::Get_Vel_Modifier(void) const
 {
     float vel_mod = 1.0f;
 
@@ -3064,7 +3064,7 @@ float cLevel_Player::Get_Vel_Modifier(void) const
     return vel_mod;
 }
 
-void cLevel_Player::Action_Jump(bool enemy_jump /* = false */)
+void LevelPlayer::Action_Jump(bool enemy_jump /* = false */)
 {
     if (m_swimming) {
         m_vely = std::min(m_vely, -6.0f);
@@ -3096,14 +3096,14 @@ void cLevel_Player::Action_Jump(bool enemy_jump /* = false */)
     Update_Jump_Keytime();
 }
 
-bool cLevel_Player::Try_Activate_Level_Exit(ObjectDirection direction)
+bool LevelPlayer::Try_Activate_Level_Exit(ObjectDirection direction)
 {
-    for (cSprite* obj : m_sprite_manager->objects) {
+    for (Sprite* obj : m_sprite_manager->objects) {
         if (obj->m_type != TYPE_LEVEL_EXIT || obj->m_auto_destroy || !m_col_rect.Intersects(obj->m_col_rect)) {
             continue;
         }
 
-        auto* level_exit = static_cast<cLevel_Exit*>(obj);
+        auto* level_exit = static_cast<LevelExit*>(obj);
         if (level_exit->m_direction != direction) {
             continue;
         }
@@ -3135,14 +3135,14 @@ bool cLevel_Player::Try_Activate_Level_Exit(ObjectDirection direction)
     return false;
 }
 
-void cLevel_Player::Action_Interact(input_identifier key_type)
+void LevelPlayer::Action_Interact(input_identifier key_type)
 {
     if (key_type == INP_UP) {
         if (Try_Activate_Level_Exit(DIR_UP)) {
             return;
         }
 
-        for (cSprite* obj : m_sprite_manager->objects) {
+        for (Sprite* obj : m_sprite_manager->objects) {
             if (obj->m_massive_type == MASS_CLIMBABLE && !obj->m_auto_destroy && m_col_rect.Intersects(obj->m_col_rect)) {
                 Start_Climbing();
             }
@@ -3203,19 +3203,19 @@ void cLevel_Player::Action_Interact(input_identifier key_type)
     }
     else if (key_type == INP_ACTION && m_active && m_alex_type != ALEX_DEAD && !Get_Warping()) {
         constexpr float reach = 28.0f;
-        const GL_rect nearby(m_col_rect.m_x - reach, m_col_rect.m_y - reach,
+        const GLRect nearby(m_col_rect.m_x - reach, m_col_rect.m_y - reach,
             m_col_rect.m_w + 2.0f * reach, m_col_rect.m_h + 2.0f * reach);
         cSprite_List candidates;
         m_sprite_manager->Get_Colliding_Objects(candidates, nearby, false, this);
 
-        cNPC* nearest = nullptr;
+        NPC* nearest = nullptr;
         float best_distance = 0.0f;
         const float center_x = m_col_rect.m_x + m_col_rect.m_w * 0.5f;
         const float center_y = m_col_rect.m_y + m_col_rect.m_h * 0.5f;
         for (auto* candidate : candidates) {
             if (candidate->m_type != TYPE_NPC || !candidate->m_active)
                 continue;
-            auto* npc = static_cast<cNPC*>(candidate);
+            auto* npc = static_cast<NPC*>(candidate);
             if (!npc->Has_Text())
                 continue;
             const float dx = npc->m_col_rect.m_x + npc->m_col_rect.m_w * 0.5f - center_x;
@@ -3256,7 +3256,7 @@ void cLevel_Player::Action_Interact(input_identifier key_type)
     }
 }
 
-void cLevel_Player::Action_Shoot(void)
+void LevelPlayer::Action_Shoot(void)
 {
     // add fire or ice-ball
     ball_effect ball_type = FIREBALL_DEFAULT;
@@ -3278,19 +3278,19 @@ void cLevel_Player::Action_Shoot(void)
         m_throwing_counter = speedfactor_fps * 0.3f;
 
         // Issue shoot event
-        Scripting::cShoot_Event evt(ball_type == ICEBALL_DEFAULT ? "ice" : "fire");
+        Scripting::ShootEvent evt(ball_type == ICEBALL_DEFAULT ? "ice" : "fire");
         evt.Fire(pActive_Level->m_mruby, this);
     }
 
 }
 
-void cLevel_Player::Action_Stop_Jump(void)
+void LevelPlayer::Action_Stop_Jump(void)
 {
     Stop_Flying();
     m_up_key_time = 0;
 }
 
-void cLevel_Player::Action_Stop_Interact(input_identifier key_type)
+void LevelPlayer::Action_Stop_Interact(input_identifier key_type)
 {
     // Action
     if (key_type == INP_ACTION) {
@@ -3330,12 +3330,12 @@ void cLevel_Player::Action_Stop_Interact(input_identifier key_type)
     }
 }
 
-void cLevel_Player::Action_Stop_Shoot(void)
+void LevelPlayer::Action_Stop_Shoot(void)
 {
     // nothing
 }
 
-bool cLevel_Player::Ball_Add(ball_effect effect_type /* = FIREBALL_DEFAULT */, float ball_start_angle /* = -1 */, unsigned int amount /* = 0 */) const
+bool LevelPlayer::Ball_Add(ball_effect effect_type /* = FIREBALL_DEFAULT */, float ball_start_angle /* = -1 */, unsigned int amount /* = 0 */) const
 {
     if ((m_alex_type != ALEX_FIRE && m_alex_type_temp_power != ALEX_FIRE && m_alex_type != ALEX_ICE && m_alex_type_temp_power != ALEX_ICE) || m_ducked_counter) {
         return false;
@@ -3381,7 +3381,7 @@ bool cLevel_Player::Ball_Add(ball_effect effect_type /* = FIREBALL_DEFAULT */, f
 
         for (unsigned int i = 0; i < amount; i++) {
             // add ball
-            cBall* ball = new cBall(m_sprite_manager);
+            Ball* ball = new Ball(m_sprite_manager);
             ball->Set_Pos(ball_posx, m_rect.m_y + (m_rect.m_h * 0.7f) - 20, true);
             ball->Set_Origin(m_sprite_array, m_type);
             ball->Set_Ball_Type(effect_type);
@@ -3418,7 +3418,7 @@ bool cLevel_Player::Ball_Add(ball_effect effect_type /* = FIREBALL_DEFAULT */, f
             ball_angle += 180.0f / amount;
 
             // add ball
-            cBall* ball = new cBall(m_sprite_manager);
+            Ball* ball = new Ball(m_sprite_manager);
             ball->Set_Pos(m_pos_x + m_col_rect.m_w / 2, m_pos_y + m_col_rect.m_h / 2, true);
             ball->Set_Origin(m_sprite_array, m_type);
             ball->Set_Ball_Type(effect_type);
@@ -3436,7 +3436,7 @@ bool cLevel_Player::Ball_Add(ball_effect effect_type /* = FIREBALL_DEFAULT */, f
 
         // explosion animation and sound
         if (effect_type == FIREBALL_EXPLOSION) {
-            cAnimation_Fireball* anim = new cAnimation_Fireball(m_sprite_manager, m_pos_x + (m_col_rect.m_w / 2), m_pos_y + (m_col_rect.m_h / 3), 10);
+            AnimationFireball* anim = new AnimationFireball(m_sprite_manager, m_pos_x + (m_col_rect.m_w / 2), m_pos_y + (m_col_rect.m_h / 3), 10);
             anim->Set_Fading_Speed(0.3f);
             pActive_Animation_Manager->Add(anim);
 
@@ -3444,7 +3444,7 @@ bool cLevel_Player::Ball_Add(ball_effect effect_type /* = FIREBALL_DEFAULT */, f
         }
         else {
             // create animation
-            cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+            ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
             anim->Set_Pos(m_pos_x + (m_col_rect.m_w * 0.5f), m_pos_y + (m_col_rect.m_h * 0.5f));
             anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
             anim->Set_Quota(10);
@@ -3468,14 +3468,14 @@ bool cLevel_Player::Ball_Add(ball_effect effect_type /* = FIREBALL_DEFAULT */, f
     return true;
 }
 
-void cLevel_Player::Ball_Clear(void) const
+void LevelPlayer::Ball_Clear(void) const
 {
     // destroy all fireballs from the player
     for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
-        cSprite* obj = (*itr);
+        Sprite* obj = (*itr);
 
         if (obj->m_type == TYPE_BALL) {
-            cBall* ball = static_cast<cBall*>(obj);
+            Ball* ball = static_cast<Ball*>(obj);
 
             // if from player
             if (ball->m_origin_type == TYPE_PLAYER) {
@@ -3485,7 +3485,7 @@ void cLevel_Player::Ball_Clear(void) const
     }
 }
 
-void cLevel_Player::Add_Kill_Multiplier(void)
+void LevelPlayer::Add_Kill_Multiplier(void)
 {
     m_kill_multiplier += 0.1f;
 
@@ -3501,7 +3501,7 @@ void cLevel_Player::Add_Kill_Multiplier(void)
     m_last_kill_counter = 0;
 }
 
-void cLevel_Player::Update_Kill_Multiplier(void)
+void LevelPlayer::Update_Kill_Multiplier(void)
 {
     m_last_kill_counter += pFramerate->m_speed_factor;
 
@@ -3513,7 +3513,7 @@ void cLevel_Player::Update_Kill_Multiplier(void)
     }
 }
 
-Col_Valid_Type cLevel_Player::Validate_Collision(cSprite* obj)
+Col_Valid_Type LevelPlayer::Validate_Collision(Sprite* obj)
 {
     // don't collide with anything if dead
     if (m_alex_type == ALEX_DEAD) {
@@ -3521,13 +3521,13 @@ Col_Valid_Type cLevel_Player::Validate_Collision(cSprite* obj)
     }
 
     if (obj->m_type == TYPE_SNAPPY) {
-        const auto* fish = static_cast<const cSnappy*>(obj);
+        const auto* fish = static_cast<const Snappy*>(obj);
         return Is_Swimming() && fish->In_Water() && !fish->m_dead
             ? COL_VTYPE_INTERNAL : COL_VTYPE_NOT_VALID;
     }
 
     if (obj->m_type == TYPE_WRAITH) {
-        const auto* wraith = static_cast<const cWraith*>(obj);
+        const auto* wraith = static_cast<const Wraith*>(obj);
         return wraith->Can_Interact(*this) ? COL_VTYPE_INTERNAL : COL_VTYPE_NOT_VALID;
     }
 
@@ -3598,7 +3598,7 @@ Col_Valid_Type cLevel_Player::Validate_Collision(cSprite* obj)
             }
             // if not on top
             else {
-                cArmy* army = static_cast<cArmy*>(obj);
+                Army* army = static_cast<Army*>(obj);
 
                 // if player counter active
                 if (army->m_player_counter > 0.0f) {
@@ -3614,7 +3614,7 @@ Col_Valid_Type cLevel_Player::Validate_Collision(cSprite* obj)
             return COL_VTYPE_BLOCKING;
         }
         case TYPE_BALL: {
-            cBall* ball = static_cast<cBall*>(obj);
+            Ball* ball = static_cast<Ball*>(obj);
 
             if (ball->m_origin_type != TYPE_PLAYER) {
                 return COL_VTYPE_INTERNAL;
@@ -3624,7 +3624,7 @@ Col_Valid_Type cLevel_Player::Validate_Collision(cSprite* obj)
         }
         case TYPE_BONUS_BOX:
         case TYPE_SPIN_BOX: {
-            cBaseBox* box = static_cast<cBaseBox*>(obj);
+            BaseBox* box = static_cast<BaseBox*>(obj);
 
             // ghost
             if (box->m_box_invisible == BOX_GHOST) {
@@ -3682,7 +3682,7 @@ Col_Valid_Type cLevel_Player::Validate_Collision(cSprite* obj)
         case TYPE_BONUS_BOX:
         case TYPE_SPIN_BOX:
         case TYPE_TEXT_BOX: {
-            cBaseBox* box = static_cast<cBaseBox*>(obj);
+            BaseBox* box = static_cast<BaseBox*>(obj);
 
             // invisible semi massive
             if (box->m_box_invisible == BOX_INVISIBLE_SEMI_MASSIVE) {
@@ -3695,7 +3695,7 @@ Col_Valid_Type cLevel_Player::Validate_Collision(cSprite* obj)
             return COL_VTYPE_NOT_VALID;
         }
         case TYPE_LEVEL_EXIT: {
-            cLevel_Exit* levelexit = static_cast<cLevel_Exit*>(obj);
+            LevelExit* levelexit = static_cast<LevelExit*>(obj);
 
             // Detect held keyboard or controller input as the player reaches the exit.
             switch (levelexit->m_direction) {
@@ -3741,14 +3741,14 @@ Col_Valid_Type cLevel_Player::Validate_Collision(cSprite* obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-void cLevel_Player::Handle_Collision_Enemy(cObjectCollision* collision)
+void LevelPlayer::Handle_Collision_Enemy(ObjectCollision* collision)
 {
     // if invalid
     if (collision->m_direction == DIR_UNDEFINED || m_alex_type == ALEX_DEAD || !m_active) {
         return;
     }
 
-    cEnemy* enemy = static_cast<cEnemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
+    Enemy* enemy = static_cast<Enemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
 
     // if enemy already dead
     if (enemy->m_dead) {
@@ -3807,7 +3807,7 @@ void cLevel_Player::Handle_Collision_Enemy(cObjectCollision* collision)
     // enemy is frozen
     if (enemy->m_freeze_counter) {
         // animation
-        cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+        ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
         anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
         anim->Set_Time_to_Live(0.6f, 0.4f);
         anim->Set_Color(Color(static_cast<uint8_t>(160), 160, 240), Color(static_cast<uint8_t>(rand() % 80), rand() % 80, rand() % 10, 0));
@@ -3864,7 +3864,7 @@ void cLevel_Player::Handle_Collision_Enemy(cObjectCollision* collision)
     Send_Collision(collision);
 }
 
-void cLevel_Player::Handle_Collision_Massive(cObjectCollision* collision)
+void LevelPlayer::Handle_Collision_Massive(ObjectCollision* collision)
 {
     // if invalid
     if (collision->m_direction == DIR_UNDEFINED) {
@@ -3877,7 +3877,7 @@ void cLevel_Player::Handle_Collision_Massive(cObjectCollision* collision)
     */
     //printf( "direction is %s\n", Get_Direction_Name( collision->m_direction ).c_str() );
 
-    cSprite* col_obj = m_sprite_manager->Get_Pointer(collision->m_number);
+    Sprite* col_obj = m_sprite_manager->Get_Pointer(collision->m_number);
 
     // climbable
     if (col_obj->m_massive_type == MASS_CLIMBABLE && m_state != STA_CLIMB && m_state != STA_FLY) {
@@ -3914,7 +3914,7 @@ void cLevel_Player::Handle_Collision_Massive(cObjectCollision* collision)
             if (m_state != STA_CLIMB) {
                 Set_Moving_State(STA_FALL);
 
-                cMovingSprite* moving_object = dynamic_cast<cMovingSprite*>(col_obj);
+                MovingSprite* moving_object = dynamic_cast<MovingSprite*>(col_obj);
 
                 // if valid moving sprite
                 if (moving_object) {
@@ -3928,7 +3928,7 @@ void cLevel_Player::Handle_Collision_Massive(cObjectCollision* collision)
                     pAudio->Play_Sound("wall_hit.wav", RID_ALEX_WALL_HIT);
 
                     // create animation
-                    cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+                    ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
                     anim->Set_Emitter_Rect(m_col_rect.m_x, m_col_rect.m_y + 6, m_col_rect.m_w);
                     anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
                     anim->Set_Quota(4);
@@ -3971,7 +3971,7 @@ void cLevel_Player::Handle_Collision_Massive(cObjectCollision* collision)
             // jumping
             if (m_state == STA_JUMP) {
                 /* hack : only pick up after some time of jumping because moving objects collide move before the player
-                 * also see cMovingSprite::Validate_Collision_Object_On_Top
+                 * also see MovingSprite::Validate_Collision_Object_On_Top
                 */
                 if (m_jump_power < 6.0f) {
                     m_vely = 0.0f;
@@ -3994,7 +3994,7 @@ void cLevel_Player::Handle_Collision_Massive(cObjectCollision* collision)
         else if (m_state == STA_FLY) {
             // box collision
             if (col_obj->m_type == TYPE_BONUS_BOX || col_obj->m_type == TYPE_SPIN_BOX) {
-                cBaseBox* box = static_cast<cBaseBox*>(col_obj);
+                BaseBox* box = static_cast<BaseBox*>(col_obj);
                 box->Activate_Collision(collision->m_direction);
             }
 
@@ -4012,7 +4012,7 @@ void cLevel_Player::Handle_Collision_Massive(cObjectCollision* collision)
         else if (m_state == STA_FLY) {
             // box collision
             if (col_obj->m_type == TYPE_BONUS_BOX || col_obj->m_type == TYPE_SPIN_BOX) {
-                cBaseBox* box = static_cast<cBaseBox*>(col_obj);
+                BaseBox* box = static_cast<BaseBox*>(col_obj);
                 box->Activate_Collision(collision->m_direction);
             }
 
@@ -4026,30 +4026,30 @@ void cLevel_Player::Handle_Collision_Massive(cObjectCollision* collision)
     }
 }
 
-void cLevel_Player::Handle_Collision_Passive(cObjectCollision* collision)
+void LevelPlayer::Handle_Collision_Passive(ObjectCollision* collision)
 {
     // if invalid
     if (collision->m_direction == DIR_UNDEFINED) {
         return;
     }
 
-    //cSprite *col_obj = m_sprite_manager->Get_Pointer( collision->m_number );
+    //Sprite *col_obj = m_sprite_manager->Get_Pointer( collision->m_number );
     //printf( "passive %s\n", col_obj->name.c_str() );
 
     // send it
     Send_Collision(collision);
 }
 
-void cLevel_Player::Handle_Collision_Lava(cObjectCollision* p_collision)
+void LevelPlayer::Handle_Collision_Lava(ObjectCollision* p_collision)
 {
     if (p_collision->m_direction == DIR_UNDEFINED)
         return;
 
-    // Delegate to cLava::Handle_Collision_Player().
+    // Delegate to Lava::Handle_Collision_Player().
     Send_Collision(p_collision);
 }
 
-void cLevel_Player::Handle_out_of_Level(ObjectDirection dir)
+void LevelPlayer::Handle_out_of_Level(ObjectDirection dir)
 {
     if (dir == DIR_LEFT) {
         Set_Pos_X(pLevel_Manager->m_camera->m_limit_rect.m_x - m_col_pos.m_x);
@@ -4089,7 +4089,7 @@ void cLevel_Player::Handle_out_of_Level(ObjectDirection dir)
     }
 }
 
-void cLevel_Player::Editor_Activate(void)
+void LevelPlayer::Editor_Activate(void)
 {
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
 
@@ -4100,14 +4100,14 @@ void cLevel_Player::Editor_Activate(void)
     combobox->addItem(new CEGUI::ListboxTextItem("left"));
     combobox->setText(Get_Direction_Name(m_start_direction));
 
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cLevel_Player::Editor_Direction_Select, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&LevelPlayer::Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Initial direction"), combobox);
 
     // init
     Editor_Init();
 }
 
-bool cLevel_Player::Editor_Direction_Select(const CEGUI::EventArgs& event)
+bool LevelPlayer::Editor_Direction_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -4117,19 +4117,19 @@ bool cLevel_Player::Editor_Direction_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-void cLevel_Player::Push_Return(const std::string& level, const std::string& entry)
+void LevelPlayer::Push_Return(const std::string& level, const std::string& entry)
 {
-    cLevel_Player_Return_Entry e;
+    LevelPlayerReturnEntry e;
     e.level = level;
     e.entry = entry;
 
     m_return_stack.push_back(e);
 }
 
-bool cLevel_Player::Pop_Return(std::string& level, std::string& entry)
+bool LevelPlayer::Pop_Return(std::string& level, std::string& entry)
 {
     if (!m_return_stack.empty()) {
-        cLevel_Player_Return_Entry e = m_return_stack.back();
+        LevelPlayerReturnEntry e = m_return_stack.back();
         m_return_stack.pop_back();
 
         level = e.level;
@@ -4143,14 +4143,14 @@ bool cLevel_Player::Pop_Return(std::string& level, std::string& entry)
     }
 }
 
-void cLevel_Player::Clear_Return(void)
+void LevelPlayer::Clear_Return(void)
 {
     m_return_stack.clear();
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cLevel_Player* pLevel_Player = NULL;
+LevelPlayer* pLevel_Player = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

@@ -21,9 +21,9 @@
 
 namespace TSC {
 
-    class cOverworldDescriptionLoader: public xmlpp::SaxParser {
+    class OverworldDescriptionLoader: public xmlpp::SaxParser {
     public:
-        explicit cOverworldDescriptionLoader(cOverworld_description& description);
+        explicit OverworldDescriptionLoader(Overworlddescription& description);
 
         // Parse the given filename.
         virtual void parse_file(boost::filesystem::path filename);
@@ -37,7 +37,7 @@ namespace TSC {
 
     private:
         // The description we’re building.
-        cOverworld_description& m_description;
+        Overworlddescription& m_description;
         // The file we’re parsing.
         boost::filesystem::path m_descfile;
         // The <property> results we found before the current tag.

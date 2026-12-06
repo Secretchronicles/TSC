@@ -14,19 +14,19 @@
 
 namespace TSC {
 
-    class cFirePlant : public cPowerUp {
+    class FirePlant : public PowerUp {
     public:
         // constructor
-        cFirePlant(cSprite_Manager* sprite_manager);
+        FirePlant(SpriteManager* sprite_manager);
         // create from stream
-        cFirePlant(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        FirePlant(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~cFirePlant(void);
+        virtual ~FirePlant(void);
 
         // init defaults
         void Init(void);
         // copy
-        cFirePlant* Create_Copy() const override;
+        FirePlant* Create_Copy() const override;
 
 
         // Create the MRuby object for this

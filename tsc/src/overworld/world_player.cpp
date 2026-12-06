@@ -31,10 +31,10 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** *** cOverworld_Player *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** *** OverworldPlayer *** *** *** *** *** *** *** *** *** */
 
-cOverworld_Player::cOverworld_Player(cSprite_Manager* sprite_manager, cOverworld* overworld)
-    : cMovingSprite(sprite_manager)
+OverworldPlayer::OverworldPlayer(SpriteManager* sprite_manager, Overworld* overworld)
+    : MovingSprite(sprite_manager)
 {
     m_sprite_array = ARRAY_PLAYER;
     m_type = TYPE_PLAYER;
@@ -50,18 +50,18 @@ cOverworld_Player::cOverworld_Player(cSprite_Manager* sprite_manager, cOverworld
 
     m_fixed_walking = false;
 
-    m_line_hor = cLine_collision();
-    m_line_ver = cLine_collision();
+    m_line_hor = Linecollision();
+    m_line_ver = Linecollision();
 
     m_debug_current_line_last = -100;
     m_debug_lines_last = -100;
     m_debug_current_waypoint_last = -100;
 
-    m_debug_lines = new cHudSprite(m_sprite_manager);
+    m_debug_lines = new HudSprite(m_sprite_manager);
     m_debug_lines->Set_Pos(150, game_res_h * 0.97f, true);
-    m_debug_current_line = new cHudSprite(m_sprite_manager);
+    m_debug_current_line = new HudSprite(m_sprite_manager);
     m_debug_current_line->Set_Pos(300, game_res_h * 0.97f, true);
-    m_debug_current_waypoint = new cHudSprite(m_sprite_manager);
+    m_debug_current_waypoint = new HudSprite(m_sprite_manager);
     m_debug_current_waypoint->Set_Pos(500, game_res_h * 0.97f, true);
 
     Set_Type(ALEX_SMALL);
@@ -69,7 +69,7 @@ cOverworld_Player::cOverworld_Player(cSprite_Manager* sprite_manager, cOverworld
     Set_Direction(DIR_UNDEFINED);
 }
 
-cOverworld_Player::~cOverworld_Player(void)
+OverworldPlayer::~OverworldPlayer(void)
 {
     delete m_debug_lines;
     delete m_debug_current_line;
@@ -78,7 +78,7 @@ cOverworld_Player::~cOverworld_Player(void)
     Unload_Images();
 }
 
-void cOverworld_Player::Load_Images(void)
+void OverworldPlayer::Load_Images(void)
 {
     Unload_Images();
 
@@ -110,18 +110,18 @@ void cOverworld_Player::Load_Images(void)
     Set_Image_Num(0, true);
 }
 
-void cOverworld_Player::Unload_Images(void)
+void OverworldPlayer::Unload_Images(void)
 {
     Clear_Images();
     Reset_Animation();
 }
 
-void cOverworld_Player::Set_Overworld(cOverworld* overworld)
+void OverworldPlayer::Set_Overworld(Overworld* overworld)
 {
     m_overworld = overworld;
 }
 
-void cOverworld_Player::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = false */)
+void OverworldPlayer::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = false */)
 {
     if (dir != m_direction) {
         Reset_Animation();
@@ -151,12 +151,12 @@ void cOverworld_Player::Set_Direction(const ObjectDirection dir, bool new_start_
         Set_Image_Num(m_anim_img_start);
     }
 
-    cMovingSprite::Set_Direction(dir, new_start_direction);
+    MovingSprite::Set_Direction(dir, new_start_direction);
 
     Update_Vel();
 }
 
-void cOverworld_Player::Set_Type(Alex_type new_type)
+void OverworldPlayer::Set_Type(Alex_type new_type)
 {
     // already set
     if (m_alex_state == new_type) {
@@ -167,9 +167,9 @@ void cOverworld_Player::Set_Type(Alex_type new_type)
     Load_Images();
 }
 
-void cOverworld_Player::Update(void)
+void OverworldPlayer::Update(void)
 {
-    cMovingSprite::Update();
+    MovingSprite::Update();
 
     Update_Animation();
 
@@ -190,18 +190,18 @@ void cOverworld_Player::Update(void)
     }
 }
 
-void cOverworld_Player::Draw(cSurface_Request* request /* = NULL */)
+void OverworldPlayer::Draw(SurfaceRequest* request /* = NULL */)
 {
     bool create_request = false;
 
     if (!request) {
         create_request = true;
         // create request
-        request = new cSurface_Request();
+        request = new SurfaceRequest();
     }
 
     // Draw player
-    cMovingSprite::Draw(request);
+    MovingSprite::Draw(request);
     // alpha in debug mode
     if (pOverworld_Manager->m_debug_mode) {
         request->m_color.alpha = 64;
@@ -216,14 +216,14 @@ void cOverworld_Player::Draw(cSurface_Request* request /* = NULL */)
     Draw_Debug_Text();
 }
 
-void cOverworld_Player::Draw_Debug_Text(void)
+void OverworldPlayer::Draw_Debug_Text(void)
 {
     if (!pOverworld_Manager->m_debug_mode) {
         return;
     }
 }
 
-void cOverworld_Player::Reset(void)
+void OverworldPlayer::Reset(void)
 {
     m_current_waypoint = -2;
     m_line_waypoint = 0;
@@ -234,7 +234,7 @@ void cOverworld_Player::Reset(void)
     Set_Direction(DIR_UNDEFINED);
 }
 
-void cOverworld_Player::Action_Interact(input_identifier key_type)
+void OverworldPlayer::Action_Interact(input_identifier key_type)
 {
     // Left
     if (key_type == INP_LEFT) {
@@ -266,12 +266,12 @@ void cOverworld_Player::Action_Interact(input_identifier key_type)
     }
 }
 
-void cOverworld_Player::Action_Stop_Interact(input_identifier key_type)
+void OverworldPlayer::Action_Stop_Interact(input_identifier key_type)
 {
     // nothing yet
 }
 
-void cOverworld_Player::Activate_Waypoint(void)
+void OverworldPlayer::Activate_Waypoint(void)
 {
     // if no waypoint or already walking
     if (m_current_waypoint < 0 || m_direction != DIR_UNDEFINED) {
@@ -279,7 +279,7 @@ void cOverworld_Player::Activate_Waypoint(void)
     }
 
     // get waypoint
-    cWaypoint* waypoint = Get_Waypoint();
+    Waypoint* waypoint = Get_Waypoint();
 
     // normal level waypoint
     if (waypoint->m_waypoint_type == WAYPOINT_NORMAL) {
@@ -293,7 +293,7 @@ void cOverworld_Player::Activate_Waypoint(void)
     // world link waypoint
     else if (waypoint->m_waypoint_type == WAYPOINT_WORLD_LINK) {
         // remember Overworld origin
-        cOverworld* overworld_origin = m_overworld;
+        Overworld* overworld_origin = m_overworld;
 
         // world string
         std::string str_world = waypoint->Get_Destination();
@@ -324,7 +324,7 @@ void cOverworld_Player::Activate_Waypoint(void)
     }
 }
 
-void cOverworld_Player::Update_Vel(void)
+void OverworldPlayer::Update_Vel(void)
 {
     if (m_direction == DIR_UP) {
         m_velx = 0.0f;
@@ -344,7 +344,7 @@ void cOverworld_Player::Update_Vel(void)
     }
 }
 
-bool cOverworld_Player::Start_Walk(ObjectDirection new_direction)
+bool OverworldPlayer::Start_Walk(ObjectDirection new_direction)
 {
     // A direct connection always reaches its declared target.
     if (m_direct_target_uid >= 0 || new_direction == m_direction) {
@@ -367,9 +367,9 @@ bool cOverworld_Player::Start_Walk(ObjectDirection new_direction)
         }
     }
 
-    cLayer_Line_Point_Start* walk_line = NULL;
+    LayerLinePointStart* walk_line = NULL;
     if (m_current_waypoint >= 0 && Get_Waypoint()->m_exits.size() > 0) { // Since 2.1.0
-        waypoint_exit* p_exit = NULL;
+        WaypointExit* p_exit = NULL;
 
         auto* source = Get_Waypoint();
         for (auto& exit : source->m_exits) {
@@ -397,7 +397,7 @@ bool cOverworld_Player::Start_Walk(ObjectDirection new_direction)
         }
 
         // Not only lines, also waypoints have access rights
-        cWaypoint* next_waypoint = (walk_line->Get_Opposite_Waypoint_for_UID(p_exit->line_start_uid));
+        Waypoint* next_waypoint = (walk_line->Get_Opposite_Waypoint_for_UID(p_exit->line_start_uid));
         if (!check_access_to_waypoint(next_waypoint))
             return false;
 
@@ -408,7 +408,7 @@ bool cOverworld_Player::Start_Walk(ObjectDirection new_direction)
         // a start from waypoint
         if (m_current_waypoint >= 0 && m_direction == DIR_UNDEFINED) {
             // Get Layer Line in front
-            cLayer_Line_Point_Start* front_line = Get_Front_Line(new_direction);
+            LayerLinePointStart* front_line = Get_Front_Line(new_direction);
 
             if (!front_line) {
                 if (pOverworld_Manager->m_debug_mode) {
@@ -424,7 +424,7 @@ bool cOverworld_Player::Start_Walk(ObjectDirection new_direction)
 
             // forward
             if (Get_Waypoint()->m_direction_forward == new_direction) {
-                cWaypoint* next_waypoint = front_line->Get_End_Waypoint();
+                Waypoint* next_waypoint = front_line->Get_End_Waypoint();
 
                 if (!check_access_to_waypoint(next_waypoint))
                     return false;
@@ -474,7 +474,7 @@ bool cOverworld_Player::Start_Walk(ObjectDirection new_direction)
     return false;
 }
 
-void cOverworld_Player::Update_Walk(void)
+void OverworldPlayer::Update_Walk(void)
 {
     Move(m_velx, m_vely);
     Update_Path_Diff();
@@ -516,7 +516,7 @@ void cOverworld_Player::Update_Walk(void)
     }
 }
 
-bool cOverworld_Player::Start_Direct_Walk(const cWaypoint& target, ObjectDirection direction)
+bool OverworldPlayer::Start_Direct_Walk(const Waypoint& target, ObjectDirection direction)
 {
     if (m_direction != DIR_UNDEFINED || direction == DIR_UNDEFINED ||
         target.m_uid < 0 || !target.m_access)
@@ -528,10 +528,10 @@ bool cOverworld_Player::Start_Direct_Walk(const cWaypoint& target, ObjectDirecti
     return true;
 }
 
-void cOverworld_Player::Update_Direct_Walk()
+void OverworldPlayer::Update_Direct_Walk()
 {
     auto* source = Get_Waypoint();
-    waypoint_exit route;
+    WaypointExit route;
     route.target_waypoint_uid = m_direct_target_uid;
     auto* target = source ? source->Get_Direct_Target(route) : nullptr;
     if (!target) {
@@ -548,7 +548,7 @@ void cOverworld_Player::Update_Direct_Walk()
     const float distance = std::hypot(dx, dy);
     const float step = 3.0f * pFramerate->m_speed_factor;
     if (distance > step) {
-        cSprite::Move(dx * step / distance, dy * step / distance, true);
+        Sprite::Move(dx * step / distance, dy * step / distance, true);
         return;
     }
 
@@ -565,7 +565,7 @@ void cOverworld_Player::Update_Direct_Walk()
     pAudio->Play_Sound("waypoint_reached.ogg");
 }
 
-void cOverworld_Player::Start_Waypoint_Walk(int new_waypoint)
+void OverworldPlayer::Start_Waypoint_Walk(int new_waypoint)
 {
     m_fixed_walking = true;
     m_current_waypoint = new_waypoint;
@@ -573,9 +573,9 @@ void cOverworld_Player::Start_Waypoint_Walk(int new_waypoint)
 
     // Unlock backwards direction waypoint exit on a non-legacy waypoint
     // (otherwise the player can't go backwards).
-    cWaypoint* waypoint = m_overworld->m_waypoints[m_current_waypoint];
+    Waypoint* waypoint = m_overworld->m_waypoints[m_current_waypoint];
     if (!waypoint->m_exits.empty()) {
-        for(waypoint_exit& ex: waypoint->m_exits) {
+        for(WaypointExit& ex: waypoint->m_exits) {
             if (ex.direction == Get_Opposite_Direction(m_direction)) {
                 ex.locked = false;
                 break;
@@ -586,7 +586,7 @@ void cOverworld_Player::Start_Waypoint_Walk(int new_waypoint)
     m_overworld->Update_Waypoint_text();
 }
 
-void cOverworld_Player::Update_Waypoint_Walk(void)
+void OverworldPlayer::Update_Waypoint_Walk(void)
 {
     // invalid current waypoint
     if (m_current_waypoint < 0) {
@@ -594,7 +594,7 @@ void cOverworld_Player::Update_Waypoint_Walk(void)
     }
 
     unsigned int reached = 0;
-    cWaypoint* waypoint = Get_Waypoint();
+    Waypoint* waypoint = Get_Waypoint();
 
     // horizontal position to waypoint
     const float x = m_col_rect.m_x + (m_col_rect.m_w * 0.5f);
@@ -632,13 +632,13 @@ void cOverworld_Player::Update_Waypoint_Walk(void)
     }
 }
 
-bool cOverworld_Player::Set_Waypoint(int waypoint, bool new_startpos /* = false */)
+bool OverworldPlayer::Set_Waypoint(int waypoint, bool new_startpos /* = false */)
 {
     if (waypoint < 0 || waypoint >= static_cast<int>(m_overworld->m_waypoints.size())) {
         return false;
     }
 
-    cWaypoint* wp = m_overworld->m_waypoints[waypoint];
+    Waypoint* wp = m_overworld->m_waypoints[waypoint];
 
     Set_Pos(wp->m_rect.m_x - m_col_pos.m_x + ((wp->m_rect.m_w - m_col_rect.m_w) * 0.5f), wp->m_rect.m_y - m_col_pos.m_y + ((wp->m_rect.m_h - m_col_rect.m_h) * 0.5f), new_startpos);
     m_current_waypoint = waypoint;
@@ -651,7 +651,7 @@ bool cOverworld_Player::Set_Waypoint(int waypoint, bool new_startpos /* = false 
     return true;
 }
 
-cWaypoint* cOverworld_Player::Get_Waypoint(void)
+Waypoint* OverworldPlayer::Get_Waypoint(void)
 {
     if (m_current_waypoint < 0) {
         return NULL;
@@ -660,17 +660,17 @@ cWaypoint* cOverworld_Player::Get_Waypoint(void)
     return m_overworld->Get_Waypoint(m_current_waypoint);
 }
 
-cLayer_Line_Point_Start* cOverworld_Player::Get_Front_Line(ObjectDirection dir) const
+LayerLinePointStart* OverworldPlayer::Get_Front_Line(ObjectDirection dir) const
 {
     return m_overworld->m_layer->Get_Line_Collision_Direction(m_col_rect.m_x + (m_col_rect.m_w * 0.5f), m_col_rect.m_y + (m_col_rect.m_h * 0.5f), dir).m_line;
 }
 
-cLayer_Line_Point_Start* cOverworld_Player::Get_Line_By_UID(int uid)
+LayerLinePointStart* OverworldPlayer::Get_Line_By_UID(int uid)
 {
     return m_overworld->m_layer->Get_Line_Start_By_UID(uid);
 }
 
-void cOverworld_Player::Update_Path_Diff(unsigned int check_size /* = 25 */)
+void OverworldPlayer::Update_Path_Diff(unsigned int check_size /* = 25 */)
 {
     float x = m_col_rect.m_x + (m_col_rect.m_w * 0.5f) + m_velx;
     float y = m_col_rect.m_y + (m_col_rect.m_h * 0.5f) + m_vely;
@@ -690,10 +690,10 @@ void cOverworld_Player::Update_Path_Diff(unsigned int check_size /* = 25 */)
     m_line_ver = m_overworld->m_layer->Get_Nearest(x, y, DIR_VERTICAL, check_size + ver_advance, m_line_waypoint);
 }
 
-void cOverworld_Player::Change_Direction(void)
+void OverworldPlayer::Change_Direction(void)
 {
-    m_line_hor = cLine_collision();
-    m_line_ver = cLine_collision();
+    m_line_hor = Linecollision();
+    m_line_ver = Linecollision();
 
     float x = m_col_rect.m_x + (m_col_rect.m_w * 0.5f);
     float y = m_col_rect.m_y + (m_col_rect.m_h * 0.5f);
@@ -776,7 +776,7 @@ void cOverworld_Player::Change_Direction(void)
     }
 }
 
-void cOverworld_Player::Auto_Pos_Correction(float size /* = 1.7f */, float min_distance /* = 5.0f */)
+void OverworldPlayer::Auto_Pos_Correction(float size /* = 1.7f */, float min_distance /* = 5.0f */)
 {
     // if colliding with a waypoint
     if (m_overworld->Get_Waypoint_Collision(m_col_rect) != -1) {
@@ -814,7 +814,7 @@ void cOverworld_Player::Auto_Pos_Correction(float size /* = 1.7f */, float min_d
     }
 }
 
-bool cOverworld_Player::check_access_to_waypoint(cWaypoint* p_wp)
+bool OverworldPlayer::check_access_to_waypoint(Waypoint* p_wp)
 {
     if (!p_wp) {
         cout << "Next waypoint not detected" << endl;
@@ -835,7 +835,7 @@ bool cOverworld_Player::check_access_to_waypoint(cWaypoint* p_wp)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cOverworld_Player* pOverworld_Player = NULL;
+OverworldPlayer* pOverworld_Player = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

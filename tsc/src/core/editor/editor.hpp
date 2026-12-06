@@ -20,12 +20,12 @@
 #include <chrono>
 
 namespace TSC {
-    class cEditor_Menu_Entry {
+    class EditorMenuEntry {
     public:
-        cEditor_Menu_Entry(std::string name);
-        ~cEditor_Menu_Entry();
+        EditorMenuEntry(std::string name);
+        ~EditorMenuEntry();
 
-        void Add_Item(cSprite* p_template_sprite, std::string cegui_img_ident, std::string name, CEGUI::Quaternion rotation); // FIXME: Must take std::vector<cSprite*> due to multi-sprite objects
+        void Add_Item(Sprite* p_template_sprite, std::string cegui_img_ident, std::string name, CEGUI::Quaternion rotation); // FIXME: Must take std::vector<Sprite*> due to multi-sprite objects
         void Activate(CEGUI::TabControl* p_tabcontrol);
 
         inline void Set_Color(Color color){ m_color = color; }
@@ -56,16 +56,16 @@ namespace TSC {
         bool on_image_mouse_down(const CEGUI::EventArgs& ev);
     };
 
-    class cEditor {
+    class Editor {
     public:
-        cEditor();
-        virtual ~cEditor(void);
+        Editor();
+        virtual ~Editor(void);
 
         virtual void Init(void);
         virtual void Unload(void);
 
-        void Toggle(cSprite_Manager* p_sprite_manager);
-        virtual void Enable(cSprite_Manager* p_edited_sprite_manager);
+        void Toggle(SpriteManager* p_sprite_manager);
+        virtual void Enable(SpriteManager* p_edited_sprite_manager);
         virtual void Disable(void);
 
         // These methods are for interacting with the object config panel on
@@ -81,9 +81,9 @@ namespace TSC {
         /// Is the config panel shown to the user?
         inline bool Is_Config_Panel_Shown(){ return m_object_config_pane_shown; }
 
-        bool Try_Add_Image_Item(boost::filesystem::path settings_path, const cImage_Settings_Data* p_settings);
-        bool Try_Add_Special_Item(cSprite* p_sprite); // FIXME: Must take std::vector<cSprite*> due to multi-sprite objects
-        void Select_Same_Object_Types(const cSprite* obj);
+        bool Try_Add_Image_Item(boost::filesystem::path settings_path, const ImageSettingsData* p_settings);
+        bool Try_Add_Special_Item(Sprite* p_sprite); // FIXME: Must take std::vector<Sprite*> due to multi-sprite objects
+        void Select_Same_Object_Types(const Sprite* obj);
 
         void Process_Input(void);
 
@@ -107,14 +107,14 @@ namespace TSC {
         boost::filesystem::path m_menu_filename;
         // This sprite manager is a reference to the edited level's/world's
         // sprite manager and used when interacting with the level.
-        cSprite_Manager* mp_edited_sprite_manager;
+        SpriteManager* mp_edited_sprite_manager;
         // This sprite manager holds the template objects from which sprites
         // are created when an object is dragged from the sidebar into the level.
         // I.e. it holds the objects in the sidebar.
-        cSprite_Manager m_sprite_manager;
+        SpriteManager m_sprite_manager;
 
         // Menu functions
-        void Activate_Function_Entry(cEditor_Menu_Entry* p_function_entry);
+        void Activate_Function_Entry(EditorMenuEntry* p_function_entry);
         void Function_Exit(void);
         virtual bool Function_New(void) { return false; };
         virtual void Function_Load(void) {};
@@ -124,11 +124,11 @@ namespace TSC {
         virtual void Function_Settings(void) {};
 
         // Loads the editor/*_items.xml file that corresponds to this
-        // editor. Override in a subclass and employ cEditorItemsLoader
+        // editor. Override in a subclass and employ EditorItemsLoader
         // to parse the file and return its result. Use the sprite
         // manager available in `m_sprite_manager' to store the resulting
-        // template cSprite objects.
-        virtual vector<cSprite*> Parse_Items_File() = 0;
+        // template Sprite objects.
+        virtual vector<Sprite*> Parse_Items_File() = 0;
 
     private:
         CEGUI::Window* mp_editor_root;
@@ -145,7 +145,7 @@ namespace TSC {
         bool m_rested;
         bool m_mouse_inside;
         std::vector<CEGUI::Window*> m_editor_items;
-        std::vector<cEditor_Menu_Entry*> m_menu_entries;
+        std::vector<EditorMenuEntry*> m_menu_entries;
         bool m_help_window_visible;
         const int CAMERA_SPEED = 35;
 
@@ -153,9 +153,9 @@ namespace TSC {
         void populate_menu();
         void load_image_items();
         void load_special_items();
-        std::vector<cEditor_Menu_Entry*> find_target_menu_entries_for(const std::vector<std::string>& available_tags);
+        std::vector<EditorMenuEntry*> find_target_menu_entries_for(const std::vector<std::string>& available_tags);
         cSprite_List copy_direction(const cSprite_List& objects, const ObjectDirection dir) const;
-        cSprite* copy_direction(const cSprite* obj, const ObjectDirection dir, int offset /* = 0 */) const;
+        Sprite* copy_direction(const Sprite* obj, const ObjectDirection dir, int offset /* = 0 */) const;
         void replace_sprites(void);
         std::string load_cegui_image(boost::filesystem::path);
         void update_status_bar();

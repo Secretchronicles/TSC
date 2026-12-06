@@ -73,21 +73,21 @@ using namespace TSC;
 
 using namespace std;
 
-cLevelLoader::cLevelLoader(std::function<void()> progress)
+LevelLoader::LevelLoader(std::function<void()> progress)
     : xmlpp::SaxParser(), m_progress(std::move(progress))
 {
     mp_level    = NULL;
     m_in_script_tag = false;
 }
 
-cLevelLoader::~cLevelLoader()
+LevelLoader::~LevelLoader()
 {
-    // Do not delete the cLevel instance — it is used by the
+    // Do not delete the Level instance — it is used by the
     // caller and deleted by him.
     mp_level = NULL;
 }
 
-cLevel* cLevelLoader::Get_Level()
+Level* LevelLoader::Get_Level()
 {
     return mp_level;
 }
@@ -96,22 +96,22 @@ cLevel* cLevelLoader::Get_Level()
  * SAX parser callbacks
  ***************************************/
 
-void cLevelLoader::parse_file(boost::filesystem::path filename)
+void LevelLoader::parse_file(boost::filesystem::path filename)
 {
     m_levelfile = filename;
     xmlpp::SaxParser::parse_file(path_to_utf8(filename));
 }
 
-void cLevelLoader::on_start_document()
+void LevelLoader::on_start_document()
 {
     if (mp_level)
         throw RestartedXmlParserError();
 
-    mp_level = new cLevel();
+    mp_level = new Level();
     m_in_script_tag = false;
 }
 
-void cLevelLoader::on_end_document()
+void LevelLoader::on_end_document()
 {
     mp_level->m_level_filename = m_levelfile;
 
@@ -120,7 +120,7 @@ void cLevelLoader::on_end_document()
         mp_level->m_engine_version = 0;
 }
 
-void cLevelLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
+void LevelLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
 {
     if (name == "property" || name == "Property") {
         std::string key;
@@ -148,7 +148,7 @@ void cLevelLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxP
     }
 }
 
-void cLevelLoader::on_end_element(const Glib::ustring& name)
+void LevelLoader::on_end_element(const Glib::ustring& name)
 {
     // <property> tags are parsed cumulatively in on_start_element()
     // so all have been collected when the surrounding element
@@ -165,7 +165,7 @@ void cLevelLoader::on_end_element(const Glib::ustring& name)
         Parse_Tag_Background();
     else if (name == "player")
         Parse_Tag_Player();
-    else if (cLevel::Is_Level_Object_Element(std::string(name))) // CEGUI doesn’t like Glib::ustring
+    else if (Level::Is_Level_Object_Element(std::string(name))) // CEGUI doesn’t like Glib::ustring
         Parse_Level_Object_Tag(name);
     else if (name == "level") {
         /* Ignore the root <level> tag */
@@ -184,7 +184,7 @@ void cLevelLoader::on_end_element(const Glib::ustring& name)
     }
 }
 
-void cLevelLoader::on_characters(const Glib::ustring& text)
+void LevelLoader::on_characters(const Glib::ustring& text)
 {
     /* If we’re currently in the <script> tag, read its
      * text (may be called multiple times for each token,
@@ -201,7 +201,7 @@ void cLevelLoader::on_characters(const Glib::ustring& text)
  * Parsers for mayor XML tags
  ***************************************/
 
-void cLevelLoader::Parse_Tag_Information()
+void LevelLoader::Parse_Tag_Information()
 {
     // Support V1.7 and lower which used float
     float engine_version_float = string_to_float(m_current_properties["engine_version"]);
@@ -214,7 +214,7 @@ void cLevelLoader::Parse_Tag_Information()
     mp_level->m_last_saved     = string_to_int64(m_current_properties["save_time"]);
 }
 
-void cLevelLoader::Parse_Tag_Settings()
+void LevelLoader::Parse_Tag_Settings()
 {
     // If V1.9 and lower: Move Y coordinate bottom to 0
     if (mp_level->m_engine_version < 35 && m_current_properties.count("cam_limit_h") > 0) {
@@ -231,7 +231,7 @@ void cLevelLoader::Parse_Tag_Settings()
 
     mp_level->m_fixed_camera_hor_vel = string_to_float(m_current_properties["cam_fixed_hor_vel"]);
 
-    mp_level->m_camera_limits = GL_rect(string_to_float(m_current_properties["cam_limit_x"]),
+    mp_level->m_camera_limits = GLRect(string_to_float(m_current_properties["cam_limit_x"]),
                                         string_to_float(m_current_properties["cam_limit_y"]),
                                         string_to_float(m_current_properties["cam_limit_w"]),
                                         string_to_float(m_current_properties["cam_limit_h"]));
@@ -243,7 +243,7 @@ void cLevelLoader::Parse_Tag_Settings()
     mp_level->m_unload_after_exit = static_cast<bool>(string_to_int(m_current_properties["unload_after_exit"]));
 }
 
-void cLevelLoader::Parse_Tag_Background()
+void LevelLoader::Parse_Tag_Background()
 {
     BackgroundType bg_type = static_cast<BackgroundType>(string_to_int(m_current_properties["type"]));
 
@@ -251,14 +251,14 @@ void cLevelLoader::Parse_Tag_Background()
     if (bg_type == BG_GR_HOR || bg_type == BG_GR_VER)
         mp_level->m_background_manager->Get_Pointer(0)->Load_From_Attributes(m_current_properties);
     else // default background
-        mp_level->m_background_manager->Add(new cBackground(m_current_properties, mp_level->m_sprite_manager));
+        mp_level->m_background_manager->Add(new Background(m_current_properties, mp_level->m_sprite_manager));
 }
 
-void cLevelLoader::Parse_Tag_Player()
+void LevelLoader::Parse_Tag_Player()
 {
     // Defaults
-    mp_level->m_player_start_pos_x = cLevel_Player::m_default_pos_x;
-    mp_level->m_player_start_pos_y = cLevel_Player::m_default_pos_y;
+    mp_level->m_player_start_pos_x = LevelPlayer::m_default_pos_x;
+    mp_level->m_player_start_pos_y = LevelPlayer::m_default_pos_y;
 
     if (m_current_properties.count("posx"))
         mp_level->m_player_start_pos_x = string_to_float(m_current_properties["posx"]);
@@ -281,21 +281,21 @@ void cLevelLoader::Parse_Tag_Player()
         mp_level->m_player_start_direction = DIR_RIGHT;
 }
 
-void cLevelLoader::Parse_Level_Object_Tag(const std::string& name)
+void LevelLoader::Parse_Level_Object_Tag(const std::string& name)
 {
     // create sprite
-    std::vector<cSprite*> sprites = Create_Level_Objects_From_XML_Tag(name, m_current_properties, mp_level->m_engine_version, mp_level->m_sprite_manager);
+    std::vector<Sprite*> sprites = Create_Level_Objects_From_XML_Tag(name, m_current_properties, mp_level->m_engine_version, mp_level->m_sprite_manager);
 
     // valid
     if (sprites.size() > 0) {
         /* If a static UID has been set, assign it to the sprite. -1
-         * (cSprite’s default) means "no UID set" and instructs
-         * cSprite_Manager to assign a new, free one to the
+         * (Sprite’s default) means "no UID set" and instructs
+         * SpriteManager to assign a new, free one to the
          * object. Note that in the unlikely case of intermixed static
          * and dynamic UIDs (i.e.  some sprites have UIDs assigned,
          * others not — this can only be achieved by editing the level
          * XML by hand, the editor does not allow this) it could
-         * happen that cSprite_Manager’s UID generator generates a UID
+         * happen that SpriteManager’s UID generator generates a UID
          * (and assignes it to the object) that is later set as a
          * static UID for another sprite — causing this sprite to have
          * the same UID as the one with the generated UID (this will
@@ -306,7 +306,7 @@ void cLevelLoader::Parse_Level_Object_Tag(const std::string& name)
         if (m_current_properties.count("uid"))
             sprites[0]->m_uid = string_to_int(m_current_properties["uid"]); // The 98% case is that we get only one sprite back, the other 2% are backward compatibility
 
-        for (std::vector<cSprite*>::iterator iter = sprites.begin(); iter != sprites.end(); iter++)
+        for (std::vector<Sprite*>::iterator iter = sprites.begin(); iter != sprites.end(); iter++)
             mp_level->m_sprite_manager->Add_Loaded(*iter);
     }
 }
@@ -315,55 +315,55 @@ void cLevelLoader::Parse_Level_Object_Tag(const std::string& name)
  * Create_Level_Objects_From_XML_Tag()
  ***************************************/
 
-const std::unordered_map<std::string, cLevelLoader::Object_Factory>& cLevelLoader::Object_Factories()
+const std::unordered_map<std::string, LevelLoader::Object_Factory>& LevelLoader::Object_Factories()
 {
     static const std::unordered_map<std::string, Object_Factory> factories = {
-        {"sprite", &cLevelLoader::Create_Sprites_From_XML_Tag},
-        {"enemystopper", &cLevelLoader::Create_Enemy_Stoppers_From_XML_Tag},
-        {"levelexit", &cLevelLoader::Create_Level_Exits_From_XML_Tag},
-        {"level_entry", &cLevelLoader::Create_Level_Entries_From_XML_Tag},
-        {"secretarea", &cLevelLoader::Create_Secret_Areas_From_XML_Tag},
-        {"box", &cLevelLoader::Create_Boxes_From_XML_Tag},
-        {"item", &cLevelLoader::Create_Items_From_XML_Tag},
-        {"powerup", &cLevelLoader::Create_Items_From_XML_Tag},
-        {"moving_platform", &cLevelLoader::Create_Moving_Platforms_From_XML_Tag},
-        {"falling_platform", &cLevelLoader::Create_Falling_Platforms_From_XML_Tag},
-        {"enemy", &cLevelLoader::Create_Enemies_From_XML_Tag},
-        {"sound", &cLevelLoader::Create_Sounds_From_XML_Tag},
-        {"particle_emitter", &cLevelLoader::Create_Particle_Emitters_From_XML_Tag},
-        {"path", &cLevelLoader::Create_Paths_From_XML_Tag},
-        {"global_effect", &cLevelLoader::Create_Global_Effects_From_XML_Tag},
-        {"ball", &cLevelLoader::Create_Balls_From_XML_Tag},
-        {"lava", &cLevelLoader::Create_Lavas_From_XML_Tag},
-        {"crate", &cLevelLoader::Create_Crates_From_XML_Tag},
-        {"water", [](const std::string&, XmlAttributes& attrs, int, cSprite_Manager* manager) {
-            return std::vector<cSprite*>{new cWater(attrs, manager)};
+        {"sprite", &LevelLoader::Create_Sprites_From_XML_Tag},
+        {"enemystopper", &LevelLoader::Create_Enemy_Stoppers_From_XML_Tag},
+        {"levelexit", &LevelLoader::Create_Level_Exits_From_XML_Tag},
+        {"level_entry", &LevelLoader::Create_Level_Entries_From_XML_Tag},
+        {"secretarea", &LevelLoader::Create_Secret_Areas_From_XML_Tag},
+        {"box", &LevelLoader::Create_Boxes_From_XML_Tag},
+        {"item", &LevelLoader::Create_Items_From_XML_Tag},
+        {"powerup", &LevelLoader::Create_Items_From_XML_Tag},
+        {"moving_platform", &LevelLoader::Create_Moving_Platforms_From_XML_Tag},
+        {"falling_platform", &LevelLoader::Create_Falling_Platforms_From_XML_Tag},
+        {"enemy", &LevelLoader::Create_Enemies_From_XML_Tag},
+        {"sound", &LevelLoader::Create_Sounds_From_XML_Tag},
+        {"particle_emitter", &LevelLoader::Create_Particle_Emitters_From_XML_Tag},
+        {"path", &LevelLoader::Create_Paths_From_XML_Tag},
+        {"global_effect", &LevelLoader::Create_Global_Effects_From_XML_Tag},
+        {"ball", &LevelLoader::Create_Balls_From_XML_Tag},
+        {"lava", &LevelLoader::Create_Lavas_From_XML_Tag},
+        {"crate", &LevelLoader::Create_Crates_From_XML_Tag},
+        {"water", [](const std::string&, XmlAttributes& attrs, int, SpriteManager* manager) {
+            return std::vector<Sprite*>{new Water(attrs, manager)};
         }},
-        {"npc", [](const std::string&, XmlAttributes& attrs, int, cSprite_Manager* manager) {
-            return std::vector<cSprite*>{new cNPC(attrs, manager)};
+        {"npc", [](const std::string&, XmlAttributes& attrs, int, SpriteManager* manager) {
+            return std::vector<Sprite*>{new NPC(attrs, manager)};
         }},
-        {"quicksand", [](const std::string&, XmlAttributes& attrs, int, cSprite_Manager* manager) {
-            return std::vector<cSprite*>{new cQuicksand(attrs, manager)};
+        {"quicksand", [](const std::string&, XmlAttributes& attrs, int, SpriteManager* manager) {
+            return std::vector<Sprite*>{new Quicksand(attrs, manager)};
         }},
-        {"temperature_block", [](const std::string&, XmlAttributes& attrs, int, cSprite_Manager* manager) {
-            return std::vector<cSprite*>{new cTemperature_Block(attrs, manager)};
+        {"temperature_block", [](const std::string&, XmlAttributes& attrs, int, SpriteManager* manager) {
+            return std::vector<Sprite*>{new TemperatureBlock(attrs, manager)};
         }},
-        {"compactor", [](const std::string&, XmlAttributes& attrs, int, cSprite_Manager* manager) {
-            return std::vector<cSprite*>{new cCompactor(attrs, manager)};
+        {"compactor", [](const std::string&, XmlAttributes& attrs, int, SpriteManager* manager) {
+            return std::vector<Sprite*>{new Compactor(attrs, manager)};
         }},
-        {"fan", [](const std::string&, XmlAttributes& attrs, int, cSprite_Manager* manager) {
-            return std::vector<cSprite*>{new cFan(attrs, manager)};
+        {"fan", [](const std::string&, XmlAttributes& attrs, int, SpriteManager* manager) {
+            return std::vector<Sprite*>{new Fan(attrs, manager)};
         }},
     };
     return factories;
 }
 
-bool cLevelLoader::Is_Object_Tag(const std::string& name)
+bool LevelLoader::Is_Object_Tag(const std::string& name)
 {
     return Object_Factories().count(name) != 0;
 }
 
-std::vector<cSprite*> cLevelLoader::Create_Level_Objects_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
+std::vector<Sprite*> LevelLoader::Create_Level_Objects_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
 {
     const auto& factories = Object_Factories();
     const auto factory = factories.find(name);
@@ -375,18 +375,18 @@ std::vector<cSprite*> cLevelLoader::Create_Level_Objects_From_XML_Tag(const std:
 }
 
 namespace {
-using Sprite_Factory = cSprite* (*)(XmlAttributes&, cSprite_Manager*);
+using Sprite_Factory = Sprite* (*)(XmlAttributes&, SpriteManager*);
 
-template<class Sprite>
-cSprite* Make_Sprite(XmlAttributes& attributes, cSprite_Manager* manager)
+template<class SpriteType>
+Sprite* Make_Sprite(XmlAttributes& attributes, SpriteManager* manager)
 {
-    return new Sprite(attributes, manager);
+    return new SpriteType(attributes, manager);
 }
 }
 
-std::vector<cSprite*> cLevelLoader::Create_Sprites_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
+std::vector<Sprite*> LevelLoader::Create_Sprites_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
 {
-    std::vector<cSprite*> result;
+    std::vector<Sprite*> result;
 
     // V1.4 and lower: change some image paths
     if (engine_version < 25) {
@@ -534,7 +534,7 @@ std::vector<cSprite*> cLevelLoader::Create_Sprites_From_XML_Tag(const std::strin
         attributes["type"] = "passive"; // So it doesn’t hinder gameplay
     }
 
-    cSprite* p_sprite = new cSprite(attributes, p_sprite_manager);
+    Sprite* p_sprite = new Sprite(attributes, p_sprite_manager);
 
     // If image not available display placeholder
     if (!p_sprite->m_start_image) {
@@ -610,7 +610,7 @@ std::vector<cSprite*> cLevelLoader::Create_Sprites_From_XML_Tag(const std::strin
                 else
                     color = "brown";
 
-                cSprite* p_copy = p_sprite;
+                Sprite* p_copy = p_sprite;
 
                 // add middle tiles
                 for (unsigned int i = 0; i < 4; i++) {
@@ -636,7 +636,7 @@ std::vector<cSprite*> cLevelLoader::Create_Sprites_From_XML_Tag(const std::strin
             if (p_sprite_manager && (p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("ground/green_1/slider/1/brown/left.png")) == 0 ||
                                      p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("ground/green_1/slider/1/brown/right.png")) == 0)) {
                 // add middle tile
-                cSprite* p_copy = p_sprite->Copy();
+                Sprite* p_copy = p_sprite->Copy();
                 p_copy->Set_Image(pVideo->Get_Surface(utf8_to_path("ground/green_1/slider/1/brown/middle.png")), true);
 
                 // if from left tile it must be moved
@@ -658,21 +658,21 @@ std::vector<cSprite*> cLevelLoader::Create_Sprites_From_XML_Tag(const std::strin
     return result;
 }
 
-std::vector<cSprite*> cLevelLoader::Create_Enemy_Stoppers_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
+std::vector<Sprite*> LevelLoader::Create_Enemy_Stoppers_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
 {
-    std::vector<cSprite*> result;
+    std::vector<Sprite*> result;
 
     // If V1.9 and lower: Move Y coordinate bottom to 0
     if (engine_version < 35 && attributes.count("posy") > 0)
         attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
 
-    result.push_back(new cEnemyStopper(attributes, p_sprite_manager));
+    result.push_back(new EnemyStopper(attributes, p_sprite_manager));
     return result;
 }
 
-std::vector<cSprite*> cLevelLoader::Create_Level_Exits_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
+std::vector<Sprite*> LevelLoader::Create_Level_Exits_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
 {
-    std::vector<cSprite*> result;
+    std::vector<Sprite*> result;
 
     // If V1.9 and lower: Move Y coordinate bottom to 0
     if (engine_version < 35 && attributes.count("posy") > 0)
@@ -684,31 +684,31 @@ std::vector<cSprite*> cLevelLoader::Create_Level_Exits_From_XML_Tag(const std::s
         attributes.erase("motion");
     }
 
-    result.push_back(new cLevel_Exit(attributes, p_sprite_manager));
+    result.push_back(new LevelExit(attributes, p_sprite_manager));
     return result;
 }
 
-std::vector<cSprite*> cLevelLoader::Create_Level_Entries_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
+std::vector<Sprite*> LevelLoader::Create_Level_Entries_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
 {
-    std::vector<cSprite*> result;
+    std::vector<Sprite*> result;
 
     // If V1.9 and lower: Move Y coordinate bottom to 0
     if (engine_version < 35 && attributes.count("posy") > 0)
         attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
 
-    result.push_back(new cLevel_Entry(attributes, p_sprite_manager));
+    result.push_back(new LevelEntry(attributes, p_sprite_manager));
     return result;
 }
 
-std::vector<cSprite*> cLevelLoader::Create_Secret_Areas_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
+std::vector<Sprite*> LevelLoader::Create_Secret_Areas_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
 {
-    std::vector<cSprite*> result;
+    std::vector<Sprite*> result;
 
-    result.push_back(new cSecret_Area(attributes, p_sprite_manager));
+    result.push_back(new SecretArea(attributes, p_sprite_manager));
     return result;
 }
 
-std::vector<cSprite*> cLevelLoader::Create_Boxes_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
+std::vector<Sprite*> LevelLoader::Create_Boxes_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
 {
     // If V1.9 and lower: Move Y coordinate bottom to 0
     if (engine_version < 35 && attributes.exists("posy"))
@@ -735,9 +735,9 @@ std::vector<cSprite*> cLevelLoader::Create_Boxes_From_XML_Tag(const std::string&
     }
 
     static const std::unordered_map<std::string, Sprite_Factory> factories = {
-        {"bonus", Make_Sprite<cBonusBox>},
-        {"spin", Make_Sprite<cSpinBox>},
-        {"text", Make_Sprite<cText_Box>},
+        {"bonus", Make_Sprite<BonusBox>},
+        {"spin", Make_Sprite<SpinBox>},
+        {"text", Make_Sprite<TextBox>},
     };
     const auto factory = factories.find(type);
     if (factory == factories.end()) {
@@ -747,24 +747,24 @@ std::vector<cSprite*> cLevelLoader::Create_Boxes_From_XML_Tag(const std::string&
     return {factory->second(attributes, p_sprite_manager)};
 }
 
-std::vector<cSprite*> cLevelLoader::Create_Items_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
+std::vector<Sprite*> LevelLoader::Create_Items_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
 {
     // if V.1.9 and lower : move y coordinate bottom to 0
     if (engine_version < 35 && attributes.exists("posy"))
         attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
 
     static const std::unordered_map<std::string, Sprite_Factory> factories = {
-        {"jewel", Make_Sprite<cJewel>},
-        {"goldpiece", Make_Sprite<cJewel>},
-        {"berry", Make_Sprite<cBerry>},
-        {"mushroom", Make_Sprite<cBerry>},
-        {"fireplant", Make_Sprite<cFirePlant>},
-        {"lemon", Make_Sprite<cLemon>},
-        {"jstar", Make_Sprite<cLemon>},
-        {"cookie", Make_Sprite<cCookie>},
-        {"scuba_gear", Make_Sprite<cScuba_Supply>},
-        {"air_bottle", Make_Sprite<cScuba_Supply>},
-        {"moon", Make_Sprite<cCookie>},
+        {"jewel", Make_Sprite<Jewel>},
+        {"goldpiece", Make_Sprite<Jewel>},
+        {"berry", Make_Sprite<Berry>},
+        {"mushroom", Make_Sprite<Berry>},
+        {"fireplant", Make_Sprite<FirePlant>},
+        {"lemon", Make_Sprite<Lemon>},
+        {"jstar", Make_Sprite<Lemon>},
+        {"cookie", Make_Sprite<Cookie>},
+        {"scuba_gear", Make_Sprite<ScubaSupply>},
+        {"air_bottle", Make_Sprite<ScubaSupply>},
+        {"moon", Make_Sprite<Cookie>},
     };
     const auto& type = attributes["type"];
     const auto factory = factories.find(type);
@@ -775,9 +775,9 @@ std::vector<cSprite*> cLevelLoader::Create_Items_From_XML_Tag(const std::string&
     return {factory->second(attributes, p_sprite_manager)};
 }
 
-std::vector<cSprite*> cLevelLoader::Create_Moving_Platforms_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
+std::vector<Sprite*> LevelLoader::Create_Moving_Platforms_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
 {
-    std::vector<cSprite*> result;
+    std::vector<Sprite*> result;
 
     // if V.1.7 and lower : change slider grey_1 to green_1 brown slider image paths
     if (engine_version < 32) {
@@ -789,7 +789,7 @@ std::vector<cSprite*> cLevelLoader::Create_Moving_Platforms_From_XML_Tag(const s
     if (engine_version < 35 && attributes.exists("posy"))
         attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
 
-    cMoving_Platform* p_moving_platform = new cMoving_Platform(attributes, p_sprite_manager);
+    MovingPlatform* p_moving_platform = new MovingPlatform(attributes, p_sprite_manager);
 
     // if V.1.7 and lower : change new slider middle count because start and end image is now half the width
     if (engine_version < 32) {
@@ -805,9 +805,9 @@ std::vector<cSprite*> cLevelLoader::Create_Moving_Platforms_From_XML_Tag(const s
     return result;
 }
 
-std::vector<cSprite*> cLevelLoader::Create_Falling_Platforms_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
+std::vector<Sprite*> LevelLoader::Create_Falling_Platforms_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
 {
-    std::vector<cSprite*> result;
+    std::vector<Sprite*> result;
 
     // it's not moving
     attributes["speed"] = "0";
@@ -834,7 +834,7 @@ std::vector<cSprite*> cLevelLoader::Create_Falling_Platforms_From_XML_Tag(const 
     if (engine_version < 35 && attributes.exists("posy"))
         attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
 
-    cMoving_Platform* p_moving_platform = new cMoving_Platform(attributes, p_sprite_manager);
+    MovingPlatform* p_moving_platform = new MovingPlatform(attributes, p_sprite_manager);
 
     // if V.1.7 and lower : change new slider middle count because start and end image is now half the width
     if (engine_version < 32) {
@@ -848,19 +848,19 @@ std::vector<cSprite*> cLevelLoader::Create_Falling_Platforms_From_XML_Tag(const 
     return result;
 }
 
-std::vector<cSprite*> cLevelLoader::Create_Paths_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
+std::vector<Sprite*> LevelLoader::Create_Paths_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
 {
-    std::vector<cSprite*> result;
+    std::vector<Sprite*> result;
 
     // if V.1.9 and lower : move y coordinate bottom to 0
     if (engine_version < 35 && attributes.exists("posy"))
         attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
 
-    result.push_back(new cPath(attributes, p_sprite_manager));
+    result.push_back(new Path(attributes, p_sprite_manager));
     return result;
 }
 
-std::vector<cSprite*> cLevelLoader::Create_Enemies_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
+std::vector<Sprite*> LevelLoader::Create_Enemies_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
 {    std::string type = attributes["type"];
 
     // if V.1.5 and lower
@@ -914,29 +914,29 @@ std::vector<cSprite*> cLevelLoader::Create_Enemies_From_XML_Tag(const std::strin
     }
 
     static const std::unordered_map<std::string, Sprite_Factory> factories = {
-        {"eato", Make_Sprite<cEato>},
-        {"furball", Make_Sprite<cFurball>},
-        {"turtle", Make_Sprite<cArmy>},
-        {"army", Make_Sprite<cArmy>},
-        {"shell", Make_Sprite<cShell>},
-        {"turtleboss", Make_Sprite<cTurtleBoss>},
-        {"flyon", Make_Sprite<cFlyon>},
-        {"thromp", Make_Sprite<cThromp>},
-        {"rokko", Make_Sprite<cRokko>},
-        {"krush", Make_Sprite<cKrush>},
-        {"gee", Make_Sprite<cGee>},
-        {"bat", Make_Sprite<cBat>},
-        {"furbot", Make_Sprite<cFurbot>},
-        {"wraith", Make_Sprite<cWraith>},
-        {"snappy", Make_Sprite<cSnappy>},
-        {"spika", Make_Sprite<cSpika>},
-        {"static", Make_Sprite<cStaticEnemy>},
-        {"spikeball", Make_Sprite<cSpikeball>},
-        {"pip", Make_Sprite<cPip>},
-        {"beetle_barrage", Make_Sprite<cBeetleBarrage>},
-        {"beetle", Make_Sprite<cBeetle>},
-        {"larry", Make_Sprite<cLarry>},
-        {"doom_larry", Make_Sprite<cDoomLarry>},
+        {"eato", Make_Sprite<Eato>},
+        {"furball", Make_Sprite<Furball>},
+        {"turtle", Make_Sprite<Army>},
+        {"army", Make_Sprite<Army>},
+        {"shell", Make_Sprite<Shell>},
+        {"turtleboss", Make_Sprite<TurtleBoss>},
+        {"flyon", Make_Sprite<Flyon>},
+        {"thromp", Make_Sprite<Thromp>},
+        {"rokko", Make_Sprite<Rokko>},
+        {"krush", Make_Sprite<Krush>},
+        {"gee", Make_Sprite<Gee>},
+        {"bat", Make_Sprite<Bat>},
+        {"furbot", Make_Sprite<Furbot>},
+        {"wraith", Make_Sprite<Wraith>},
+        {"snappy", Make_Sprite<Snappy>},
+        {"spika", Make_Sprite<Spika>},
+        {"static", Make_Sprite<StaticEnemy>},
+        {"spikeball", Make_Sprite<Spikeball>},
+        {"pip", Make_Sprite<Pip>},
+        {"beetle_barrage", Make_Sprite<BeetleBarrage>},
+        {"beetle", Make_Sprite<Beetle>},
+        {"larry", Make_Sprite<Larry>},
+        {"doom_larry", Make_Sprite<DoomLarry>},
     };
     const auto factory = factories.find(type);
     if (factory == factories.end()) {
@@ -946,28 +946,28 @@ std::vector<cSprite*> cLevelLoader::Create_Enemies_From_XML_Tag(const std::strin
 
     auto* enemy = factory->second(attributes, p_sprite_manager);
     if (type == "thromp" && engine_version < 25) {
-        auto* thromp = static_cast<cThromp*>(enemy);
+        auto* thromp = static_cast<Thromp*>(enemy);
         thromp->Set_Max_Distance(thromp->m_max_distance + 36);
     }
     return {enemy};
 }
 
-std::vector<cSprite*> cLevelLoader::Create_Sounds_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
+std::vector<Sprite*> LevelLoader::Create_Sounds_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
 {
-    std::vector<cSprite*> result;
+    std::vector<Sprite*> result;
 
     // if V.1.9 and lower : move y coordinate bottom to 0
     if (engine_version < 35 && attributes.exists("posy"))
         attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
 
-    result.push_back(new cRandom_Sound(attributes, p_sprite_manager));
+    result.push_back(new RandomSound(attributes, p_sprite_manager));
 
     return result;
 }
 
-std::vector<cSprite*> cLevelLoader::Create_Particle_Emitters_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
+std::vector<Sprite*> LevelLoader::Create_Particle_Emitters_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
 {
-    std::vector<cSprite*> result;
+    std::vector<Sprite*> result;
 
     // Note : If you relocate images don't forget the global effect
 
@@ -1004,7 +1004,7 @@ std::vector<cSprite*> cLevelLoader::Create_Particle_Emitters_From_XML_Tag(const 
         attributes.erase("image");
     }
 
-    cParticle_Emitter* p_emitter = new cParticle_Emitter(attributes, p_sprite_manager);
+    ParticleEmitter* p_emitter = new ParticleEmitter(attributes, p_sprite_manager);
     // set to not spawned
     p_emitter->Set_Spawned(false);
 
@@ -1014,9 +1014,9 @@ std::vector<cSprite*> cLevelLoader::Create_Particle_Emitters_From_XML_Tag(const 
 }
 
 // if V.1.9 and lower : convert global effect to an advanced particle emitter
-std::vector<cSprite*> cLevelLoader::Create_Global_Effects_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
+std::vector<Sprite*> LevelLoader::Create_Global_Effects_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
 {
-    std::vector<cSprite*> result;
+    std::vector<Sprite*> result;
 
     // if V.0.99.4 and lower : change lieftime mod to time to live
     if (engine_version < 21 && !attributes.exists("time_to_live")) {
@@ -1069,34 +1069,34 @@ std::vector<cSprite*> cLevelLoader::Create_Global_Effects_From_XML_Tag(const std
     attributes["const_rot_z"]       = float_to_string(attributes.fetch<float>("const_rotz", -5.0f));
     attributes["const_rot_z_rand"]  = float_to_string(attributes.fetch<float>("const_rotz_rand", 10.0f));
 
-    cParticle_Emitter* p_emitter = new cParticle_Emitter(attributes, p_sprite_manager);
+    ParticleEmitter* p_emitter = new ParticleEmitter(attributes, p_sprite_manager);
     p_emitter->Set_Spawned(false);
 
     // clip to the camera
-    p_emitter->Set_Clip_Rect(GL_rect(0.0f, 0.0f, static_cast<float>(game_res_w), static_cast<float>(game_res_h) + (attributes.fetch<int>("rect_y", 0) * -1)));
+    p_emitter->Set_Clip_Rect(GLRect(0.0f, 0.0f, static_cast<float>(game_res_w), static_cast<float>(game_res_h) + (attributes.fetch<int>("rect_y", 0) * -1)));
     p_emitter->Set_Based_On_Camera_Pos(true);
 
     result.push_back(p_emitter);
     return result;
 }
 
-std::vector<cSprite*> cLevelLoader::Create_Balls_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
+std::vector<Sprite*> LevelLoader::Create_Balls_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
 {
-    std::vector<cSprite*> result;
-    result.push_back(new cBall(attributes, p_sprite_manager));
+    std::vector<Sprite*> result;
+    result.push_back(new Ball(attributes, p_sprite_manager));
     return result;
 }
 
-std::vector<cSprite*> cLevelLoader::Create_Lavas_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
+std::vector<Sprite*> LevelLoader::Create_Lavas_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
 {
-    std::vector<cSprite*> result;
-    result.push_back(new cLava(attributes, p_sprite_manager));
+    std::vector<Sprite*> result;
+    result.push_back(new Lava(attributes, p_sprite_manager));
     return result;
 }
 
-std::vector<cSprite*> cLevelLoader::Create_Crates_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
+std::vector<Sprite*> LevelLoader::Create_Crates_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
 {
-    std::vector<cSprite*> result;
-    result.push_back(new cCrate(attributes, p_sprite_manager));
+    std::vector<Sprite*> result;
+    result.push_back(new Crate(attributes, p_sprite_manager));
     return result;
 }

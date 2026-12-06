@@ -20,10 +20,10 @@
 
 namespace TSC {
 
-    class cPrologueScene: public cScene {
+    class PrologueScene: public Scene {
     public:
-        cPrologueScene();
-        virtual ~cPrologueScene();
+        PrologueScene();
+        virtual ~PrologueScene();
     };
 
 }

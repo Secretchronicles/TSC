@@ -20,9 +20,9 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** GL_Vector *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** GLVector *** *** *** *** *** *** *** *** *** *** */
 
-GL_Vector::GL_Vector(float pos_x /* = 0 */, float pos_y /* = 0 */, float pos_z /* = 0 */, float pos_w /* = 1 */)
+GLVector::GLVector(float pos_x /* = 0 */, float pos_y /* = 0 */, float pos_z /* = 0 */, float pos_w /* = 1 */)
 {
     x = pos_x;
     y = pos_y;
@@ -30,7 +30,7 @@ GL_Vector::GL_Vector(float pos_x /* = 0 */, float pos_y /* = 0 */, float pos_z /
     w = pos_w;
 }
 
-GL_Vector::GL_Vector(const GL_Vector& v)
+GLVector::GLVector(const GLVector& v)
 {
     x = v.x;
     y = v.y;
@@ -38,12 +38,12 @@ GL_Vector::GL_Vector(const GL_Vector& v)
     w = v.w;
 }
 
-float GL_Vector::norm(void) const
+float GLVector::norm(void) const
 {
     return static_cast<float>(sqrt(x * x + y * y + z * z));
 }
 
-void GL_Vector::normalize(void)
+void GLVector::normalize(void)
 {
     float val = norm();
 
@@ -54,26 +54,26 @@ void GL_Vector::normalize(void)
     }
 }
 
-float GL_Vector::dot(const GL_Vector& v) const
+float GLVector::dot(const GLVector& v) const
 {
     return x * v.x + y * v.y + z * v.z;
 }
 
-float GL_Vector::angle(const GL_Vector& v) const
+float GLVector::angle(const GLVector& v) const
 {
     return acos(dot(v) / (norm() * v.norm()));
 }
 
-GL_Vector GL_Vector::cross(const GL_Vector& v) const
+GLVector GLVector::cross(const GLVector& v) const
 {
-    GL_Vector tmp = GL_Vector(y * v.z - z * v.y, z * v.x - x * v.z, x * v.y - y * v.x);
+    GLVector tmp = GLVector(y * v.z - z * v.y, z * v.x - x * v.z, x * v.y - y * v.x);
     return tmp;
 }
 
 // quick hack, same as glRotatef(angle, a);
-GL_Vector GL_Vector::rotate(float angle, const GL_Vector& a) const
+GLVector GLVector::rotate(float angle, const GLVector& a) const
 {
-    GL_Vector tmp = GL_Vector();
+    GLVector tmp = GLVector();
 
     float s = static_cast<float>(sin(angle));
     float c = static_cast<float>(cos(angle));
@@ -85,7 +85,7 @@ GL_Vector GL_Vector::rotate(float angle, const GL_Vector& a) const
     return tmp;
 }
 
-void GL_Vector::round(void)
+void GLVector::round(void)
 {
     x = static_cast<float>(int(x + 0.5f));
     y = static_cast<float>(int(y + 0.5f));

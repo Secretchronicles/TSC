@@ -21,7 +21,7 @@ using namespace TSC;
 
 using namespace std;
 
-cOverworldDescriptionLoader::cOverworldDescriptionLoader(cOverworld_description& description)
+OverworldDescriptionLoader::OverworldDescriptionLoader(Overworlddescription& description)
     // The caller owns the description; the parser fills it in place.
     : m_description(description)
 {
@@ -31,13 +31,13 @@ cOverworldDescriptionLoader::cOverworldDescriptionLoader(cOverworld_description&
  * SAX parser callbacks
  ***************************************/
 
-void cOverworldDescriptionLoader::parse_file(fs::path filename)
+void OverworldDescriptionLoader::parse_file(fs::path filename)
 {
     m_descfile = filename;
     xmlpp::SaxParser::parse_file(path_to_utf8(filename));
 }
 
-void cOverworldDescriptionLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
+void OverworldDescriptionLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
 {
     if (name == "property" || name == "Property") {
         std::string key;
@@ -60,7 +60,7 @@ void cOverworldDescriptionLoader::on_start_element(const Glib::ustring& name, co
     }
 }
 
-void cOverworldDescriptionLoader::on_end_element(const Glib::ustring& name)
+void OverworldDescriptionLoader::on_end_element(const Glib::ustring& name)
 {
     // Already handled
     if (name == "property" || name == "Property")
@@ -77,7 +77,7 @@ void cOverworldDescriptionLoader::on_end_element(const Glib::ustring& name)
     m_current_properties.clear();
 }
 
-void cOverworldDescriptionLoader::handle_world()
+void OverworldDescriptionLoader::handle_world()
 {
     m_description.m_name = m_current_properties.fetch("name", m_description.m_name);
     m_description.m_visible = m_current_properties.fetch<bool>("visible", true);

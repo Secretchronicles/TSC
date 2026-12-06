@@ -1,5 +1,5 @@
 /***************************************************************************
- * save_overworld.hpp - Handler for saving a cOverworld instance to a savegame.
+ * save_overworld.hpp - Handler for saving a Overworld instance to a savegame.
  *
  * Copyright © 2003 - 2011 Florian Richter
  * Copyright © 2012-2020 The TSC Contributors
@@ -21,28 +21,28 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** *** *** cSave_Overworld_Waypoint *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** SaveOverworldWaypoint *** *** *** *** *** *** *** *** *** *** */
     // Overworld Waypoint save data
-    class cSave_Overworld_Waypoint {
+    class SaveOverworldWaypoint {
     public:
-        cSave_Overworld_Waypoint(void);
-        ~cSave_Overworld_Waypoint(void);
+        SaveOverworldWaypoint(void);
+        ~SaveOverworldWaypoint(void);
 
         std::string m_destination;
         int m_waypoint_uid = -1;
         bool m_access;
-        std::vector<waypoint_exit> m_exits;
+        std::vector<WaypointExit> m_exits;
     };
 
-    typedef vector<cSave_Overworld_Waypoint*> Save_Overworld_WaypointList;
+    typedef vector<SaveOverworldWaypoint*> Save_Overworld_WaypointList;
 
 
-    /* *** *** *** *** *** *** *** cSave_Overworld *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** SaveOverworld *** *** *** *** *** *** *** *** *** *** */
     // Overworld save data
-    class cSave_Overworld {
+    class SaveOverworld {
     public:
-        cSave_Overworld(void);
-        ~cSave_Overworld(void);
+        SaveOverworld(void);
+        ~SaveOverworld(void);
 
         std::string m_name;
 
@@ -50,7 +50,7 @@ namespace TSC {
         Save_Overworld_WaypointList m_waypoints;
     };
 
-    typedef vector<cSave_Overworld*> Save_OverworldList;
+    typedef vector<SaveOverworld*> Save_OverworldList;
 
 }
 #endif

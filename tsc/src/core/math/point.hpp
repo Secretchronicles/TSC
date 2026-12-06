@@ -25,29 +25,29 @@ namespace TSC {
 #define M_PI 3.14159265358979323846
 #endif
 
-    /* *** *** *** *** *** *** *** GL_point *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** GLPoint *** *** *** *** *** *** *** *** *** *** */
 
     /* 2D point
      * parts from Clanlib
     */
-    class GL_point {
+    class GLPoint {
     public:
-        GL_point(void)
+        GLPoint(void)
             : m_x(0), m_y(0) {}
 
-        GL_point(float x, float y)
+        GLPoint(float x, float y)
             : m_x(x), m_y(y) {}
 
-        GL_point(const GL_point& p)
+        GLPoint(const GLPoint& p)
             : m_x(p.m_x), m_y(p.m_y) {}
 
         // Return a rotated version of this point.
         // hotspot: The point around which to rotate.
         // angle: The amount of degrees to rotate by, clockwise.
-        GL_point rotate(const GL_point& hotspot, float angle) const
+        GLPoint rotate(const GLPoint& hotspot, float angle) const
         {
             //Move the hotspot to 0,0
-            GL_point r(m_x - hotspot.m_x, m_y - hotspot.m_y);
+            GLPoint r(m_x - hotspot.m_x, m_y - hotspot.m_y);
 
             const float c = static_cast<float>(sqrt(r.m_x*r.m_x + r.m_y*r.m_y));
             const float nw = static_cast<float>(atan2(r.m_y, r.m_x) + ((angle + 180) * M_PI / 180));
@@ -60,9 +60,9 @@ namespace TSC {
         // Return a point rotated around the given axis in 3D.
         // angle : Rotation amount
         // a_: Axis to rotate around.
-        GL_point rotate3d(float angle, const float& a_x, const float& a_y, const float& a_z)const
+        GLPoint rotate3d(float angle, const float& a_x, const float& a_y, const float& a_z)const
         {
-            GL_point tmp;
+            GLPoint tmp;
 
             float s = static_cast<float>(sin(angle));
             float c = static_cast<float>(cos(angle));
@@ -75,13 +75,13 @@ namespace TSC {
         }
 
         // Returns the distance to another point
-        inline float distance(const GL_point& p) const
+        inline float distance(const GLPoint& p) const
         {
             return sqrt((m_x - p.m_x) * (m_x- p.m_x) + (m_y - p.m_y) * (m_y - p.m_y));
         }
 
         // Translate point
-        inline GL_point& operator += (const GL_point& p)
+        inline GLPoint& operator += (const GLPoint& p)
         {
             m_x += p.m_x;
             m_y += p.m_y;
@@ -90,7 +90,7 @@ namespace TSC {
         }
 
         // Translate point negatively
-        inline GL_point& operator -= (const GL_point& p)
+        inline GLPoint& operator -= (const GLPoint& p)
         {
             m_x -= p.m_x;
             m_y -= p.m_y;
@@ -99,25 +99,25 @@ namespace TSC {
         }
 
         // + operator
-        inline GL_point operator + (const GL_point& p) const
+        inline GLPoint operator + (const GLPoint& p) const
         {
-            return GL_point(m_x + p.m_x, m_y + p.m_y);
+            return GLPoint(m_x + p.m_x, m_y + p.m_y);
         }
 
         // - operator
-        inline GL_point operator - (const GL_point& p) const
+        inline GLPoint operator - (const GLPoint& p) const
         {
-            return GL_point(m_x - p.m_x, m_y - p.m_y);
+            return GLPoint(m_x - p.m_x, m_y - p.m_y);
         }
 
         // == operator
-        inline bool operator == (const GL_point& p) const
+        inline bool operator == (const GLPoint& p) const
         {
             return Is_Float_Equal(m_x, p.m_x) && Is_Float_Equal(m_y, p.m_y);
         }
 
         // != operator
-        inline bool operator != (const GL_point& p) const
+        inline bool operator != (const GLPoint& p) const
         {
             return !Is_Float_Equal(m_x, p.m_x) || !Is_Float_Equal(m_y, p.m_y);
         }

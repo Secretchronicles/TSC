@@ -21,18 +21,18 @@
 
 namespace TSC {
 
-    class cOverworldLayerLoader: public xmlpp::SaxParser {
+    class OverworldLayerLoader: public xmlpp::SaxParser {
     public:
         // layers can only be created for a specific overworld.
-        cOverworldLayerLoader(cOverworld* p_overworld);
-        virtual ~cOverworldLayerLoader();
+        OverworldLayerLoader(Overworld* p_overworld);
+        virtual ~OverworldLayerLoader();
 
         // Parse the given filename.
         virtual void parse_file(boost::filesystem::path filename);
 
         // Transfer ownership of the parsed layer to the caller.
-        cLayer* Release_Layer();
-        cOverworld* Get_Overworld();
+        Layer* Release_Layer();
+        Overworld* Get_Overworld();
     protected:
         // SAX parser callbacks
         virtual void on_start_document();
@@ -44,9 +44,9 @@ namespace TSC {
         void handle_line();
 
         // The layer we’re building
-        cLayer* mp_layer;
+        Layer* mp_layer;
         // The overworld we’re building the layer for.
-        cOverworld* mp_overworld;
+        Overworld* mp_overworld;
         // The file we’re parsing
         boost::filesystem::path m_layerfile;
         // The <property> results we found before the current tag.

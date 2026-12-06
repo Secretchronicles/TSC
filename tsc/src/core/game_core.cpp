@@ -118,13 +118,13 @@ bool game_debug_performance = false;
 float global_upscalex = 1.0f;
 float global_upscaley = 1.0f;
 
-// FIXME: Duplicates the information in pLevel_Editor->m_enabled (set in cLevel::Enter())
+// FIXME: Duplicates the information in pLevel_Editor->m_enabled (set in Level::Enter())
 bool editor_enabled = false;
 bool editor_level_enabled = false;
 bool editor_world_enabled = false;
 
-cCamera* pActive_Camera = NULL;
-cSprite* pActive_Player = NULL;
+Camera* pActive_Camera = NULL;
+Sprite* pActive_Player = NULL;
 
 // Exact point in time when we started this program (used in TSC_GetTicks()).
 static const std::chrono::steady_clock::time_point s_initial_time = std::chrono::steady_clock::now();
@@ -170,7 +170,7 @@ void Handle_Game_Events(void)
         // activate level exit
         else if (current_game_action == GA_ACTIVATE_LEVEL_EXIT) {
             Handle_Generic_Game_Events(current_game_action_data_start);
-            cLevel_Exit* level_exit = static_cast<cLevel_Exit*>(current_game_action_ptr);
+            LevelExit* level_exit = static_cast<LevelExit*>(current_game_action_ptr);
             level_exit->Activate();
             Handle_Generic_Game_Events(current_game_action_data_middle);
             Handle_Generic_Game_Events(current_game_action_data_end);
@@ -227,7 +227,7 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
         pMenuCore->Load(menu, static_cast<GameMode>(action_data.getValueAsInteger("menu_exit_back_to")));
 
         if (menu == MENU_START && action_data.exists("menu_start_current_level")) {
-            cMenu_Start* menu_start = static_cast<cMenu_Start*>(pMenuCore->m_menu_data);
+            MenuStart* menu_start = static_cast<MenuStart*>(pMenuCore->m_menu_data);
             menu_start->Highlight_Level(action_data.getValueAsString("menu_start_current_level"));
         }
     }
@@ -255,7 +255,7 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
     if (action_data.exists("new_level")) {
         std::string str_level = action_data.getValueAsString("new_level");
         // new level
-        cLevel* level = pLevel_Manager->New(str_level);
+        Level* level = pLevel_Manager->New(str_level);
 
         if (level) {
             pLevel_Manager->Set_Active(level);
@@ -267,7 +267,7 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
         bool loading_sublevel = action_data.exists("load_level_sublevel");
         std::string str_level = action_data.getValueAsString("load_level");
         // load the level
-        cLevel* level = pLevel_Manager->Load(str_level, loading_sublevel);
+        Level* level = pLevel_Manager->Load(str_level, loading_sublevel);
 
         if (level) {
             pLevel_Manager->Set_Active(level);
@@ -277,7 +277,7 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
 
             if (action_data.exists("load_level_entry")) {
                 std::string str_entry = action_data.getValueAsString("load_level_entry");
-                cLevel_Entry* entry = level->Get_Entry(str_entry);
+                LevelEntry* entry = level->Get_Entry(str_entry);
 
                 // set camera position to show the entry
                 if (entry) {
@@ -305,7 +305,7 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
         pSavegame->Load_Game(action_data.getValueAsInteger("load_savegame"));
     }
     if (action_data.exists("load_scene")) {
-        pActive_Scene = cScene::Load_Scene(action_data.getValueAsString("load_scene"));
+        pActive_Scene = Scene::Load_Scene(action_data.getValueAsString("load_scene"));
     }
     if (action_data.exists("play_music")) {
         pAudio->Play_Music(action_data.getValueAsString("play_music"), action_data.getValueAsBool("music_loops"), action_data.getValueAsBool("music_force", true), action_data.getValueAsInteger("music_fadein"));
@@ -318,7 +318,7 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
     }
     if (action_data.exists("activate_level_entry")) {
         std::string str_entry = action_data.getValueAsString("activate_level_entry");
-        cLevel_Entry* entry = pActive_Level->Get_Entry(str_entry);
+        LevelEntry* entry = pActive_Level->Get_Entry(str_entry);
 
         if (entry) {
             pLevel_Manager->Goto_Sub_Level("", entry->m_entry_name, CAMERA_MOVE_NONE);

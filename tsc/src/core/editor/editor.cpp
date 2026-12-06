@@ -30,7 +30,7 @@
 
 using namespace TSC;
 
-cEditor::cEditor()
+Editor::Editor()
 {
     mp_editor_tabpane = NULL;
     mp_menu_listbox = NULL;
@@ -47,7 +47,7 @@ cEditor::cEditor()
     mp_edited_sprite_manager = NULL;
 }
 
-cEditor::~cEditor()
+Editor::~Editor()
 {
     Unload();
 }
@@ -59,7 +59,7 @@ cEditor::~cEditor()
  * Override in subclasses to fill the editor pane with your custom
  * items. Be sure to call this parent method before doing so, though.
  */
-void cEditor::Init(void)
+void Editor::Init(void)
 {
     mp_editor_root = CEGUI::WindowManager::getSingleton().loadLayoutFromFile("editor.layout");
     mp_editor_tabpane = static_cast<CEGUI::TabControl*>(mp_editor_root->getChild("editor_tabpane"));
@@ -112,12 +112,12 @@ void cEditor::Init(void)
     load_image_items();
     load_special_items();
 
-    mp_editor_tabpane->subscribeEvent(CEGUI::Window::EventMouseEntersArea, CEGUI::Event::Subscriber(&cEditor::on_mouse_enter, this));
-    mp_editor_tabpane->subscribeEvent(CEGUI::Window::EventMouseLeavesArea, CEGUI::Event::Subscriber(&cEditor::on_mouse_leave, this));
+    mp_editor_tabpane->subscribeEvent(CEGUI::Window::EventMouseEntersArea, CEGUI::Event::Subscriber(&Editor::on_mouse_enter, this));
+    mp_editor_tabpane->subscribeEvent(CEGUI::Window::EventMouseLeavesArea, CEGUI::Event::Subscriber(&Editor::on_mouse_leave, this));
 
-    mp_menu_listbox->subscribeEvent(CEGUI::Listbox::EventSelectionChanged, CEGUI::Event::Subscriber(&cEditor::on_menu_selection_changed, this));
-    mp_selector_radio_selection->subscribeEvent(CEGUI::RadioButton::EventSelectStateChanged, CEGUI::Event::Subscriber(&cEditor::on_selector_radio_changed, this));
-    mp_selector_radio_secretarea->subscribeEvent(CEGUI::RadioButton::EventSelectStateChanged, CEGUI::Event::Subscriber(&cEditor::on_selector_radio_changed, this));
+    mp_menu_listbox->subscribeEvent(CEGUI::Listbox::EventSelectionChanged, CEGUI::Event::Subscriber(&Editor::on_menu_selection_changed, this));
+    mp_selector_radio_selection->subscribeEvent(CEGUI::RadioButton::EventSelectStateChanged, CEGUI::Event::Subscriber(&Editor::on_selector_radio_changed, this));
+    mp_selector_radio_secretarea->subscribeEvent(CEGUI::RadioButton::EventSelectStateChanged, CEGUI::Event::Subscriber(&Editor::on_selector_radio_changed, this));
 }
 
 /**
@@ -125,9 +125,9 @@ void cEditor::Init(void)
  * and destroys it. After calling this you need to call Init()
  * again to use the editor.
  */
-void cEditor::Unload(void)
+void Editor::Unload(void)
 {
-    std::vector<cEditor_Menu_Entry*>::iterator iter;
+    std::vector<EditorMenuEntry*>::iterator iter;
     for(iter=m_menu_entries.begin(); iter != m_menu_entries.end(); iter++)
         delete *iter;
 
@@ -142,7 +142,7 @@ void cEditor::Unload(void)
     }
 }
 
-void cEditor::Toggle(cSprite_Manager* p_sprite_manager)
+void Editor::Toggle(SpriteManager* p_sprite_manager)
 {
     if (m_enabled)
         Disable();
@@ -150,7 +150,7 @@ void cEditor::Toggle(cSprite_Manager* p_sprite_manager)
         Enable(p_sprite_manager);
 }
 
-void cEditor::Enable(cSprite_Manager* p_edited_sprite_manager)
+void Editor::Enable(SpriteManager* p_edited_sprite_manager)
 {
     if (m_enabled)
         return;
@@ -176,12 +176,12 @@ void cEditor::Enable(cSprite_Manager* p_edited_sprite_manager)
      * editor-specific update on the initial start position. */
     cSprite_List::iterator iter;
     for(iter=mp_edited_sprite_manager->objects.begin(); iter != mp_edited_sprite_manager->objects.end(); iter++) {
-        cSprite*  p_sprite = *iter;
+        Sprite*  p_sprite = *iter;
         p_sprite->Update_Position_Rect();
     }
 }
 
-void cEditor::Disable(void)
+void Editor::Disable(void)
 {
     if (!m_enabled)
         return;
@@ -227,7 +227,7 @@ void cEditor::Disable(void)
  * specify this unless you have an unusually large widget. For the special
  * case of comboboxes, see the description above.
  */
-void cEditor::Add_Config_Widget(const CEGUI::String& name, const CEGUI::String& tooltip, CEGUI::Window* p_settings_widget, float obj_height /* = 28.0f */)
+void Editor::Add_Config_Widget(const CEGUI::String& name, const CEGUI::String& tooltip, CEGUI::Window* p_settings_widget, float obj_height /* = 28.0f */)
 {
     static const float labelheight = 28.0f;
 
@@ -286,7 +286,7 @@ void cEditor::Add_Config_Widget(const CEGUI::String& name, const CEGUI::String& 
     p_pane->addChild(p_settings_widget);
 }
 
-void cEditor::Show_Config_Panel()
+void Editor::Show_Config_Panel()
 {
     // Already shown
     if (m_object_config_pane_shown)
@@ -297,7 +297,7 @@ void cEditor::Show_Config_Panel()
 
 }
 
-void cEditor::Hide_Config_Panel()
+void Editor::Hide_Config_Panel()
 {
     // Already hidden
     if (!m_object_config_pane_shown)
@@ -316,7 +316,7 @@ void cEditor::Hide_Config_Panel()
     m_object_config_pane_shown = false;
 }
 
-void cEditor::Update(void)
+void Editor::Update(void)
 {
     if (!m_enabled)
         return;
@@ -351,7 +351,7 @@ void cEditor::Update(void)
     update_status_bar();
 }
 
-void cEditor::Draw(void)
+void Editor::Draw(void)
 {
     if (!m_enabled) {
         return;
@@ -411,7 +411,7 @@ void cEditor::Draw(void)
     }
 }
 
-bool cEditor::Key_Down(const sf::Event& evt)
+bool Editor::Key_Down(const sf::Event& evt)
 {
     const sf::Event::KeyPressed* keyPressed = evt.getIf<sf::Event::KeyPressed>();
     assert(keyPressed); // Caller in Handle_Input_Global() ensures this is a KeyPressed event
@@ -446,7 +446,7 @@ bool cEditor::Key_Down(const sf::Event& evt)
             // TRANS: Title of the editor help window
             p_helpframe->setText(UTF8_("Editor Help"));
 
-            p_helpframe->getCloseButton()->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cEditor::on_help_window_exit_clicked, this));
+            p_helpframe->getCloseButton()->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&Editor::on_help_window_exit_clicked, this));
 
             CEGUI::Window* p_helptext = CEGUI::WindowManager::getSingleton().createWindow("TSCLook256/StaticText", "editor_help_text");
             p_helptext->setPosition(CEGUI::UVector2(CEGUI::UDim(0.00f, 0.0f), CEGUI::UDim(0.00f, 0.0f)));
@@ -547,7 +547,7 @@ bool cEditor::Key_Down(const sf::Event& evt)
     // push selected objects into the front
     else if (keyPressed->code == sf::Keyboard::Key::Add) {
         for (SelectedObjectList::iterator itr = pMouseCursor->m_selected_objects.begin(); itr != pMouseCursor->m_selected_objects.end(); ++itr) {
-            cSelectedObject* sel_obj = (*itr);
+            SelectedObject* sel_obj = (*itr);
 
             if (!sel_obj->m_obj->Is_Sprite_Managed()) {
                 continue;
@@ -560,7 +560,7 @@ bool cEditor::Key_Down(const sf::Event& evt)
     // push selected objects into the back
     else if (keyPressed->code == sf::Keyboard::Key::Subtract) {
         for (SelectedObjectList::iterator itr = pMouseCursor->m_selected_objects.begin(); itr != pMouseCursor->m_selected_objects.end(); ++itr) {
-            cSelectedObject* sel_obj = (*itr);
+            SelectedObject* sel_obj = (*itr);
 
             if (!sel_obj->m_obj->Is_Sprite_Managed()) {
                 continue;
@@ -594,14 +594,14 @@ bool cEditor::Key_Down(const sf::Event& evt)
 
         // add new objects
         for (cSprite_List::iterator itr = new_objects.begin(); itr != new_objects.end(); ++itr) {
-            cSprite* obj = (*itr);
+            Sprite* obj = (*itr);
 
             pMouseCursor->Add_Selected_Object(obj, true);
         }
 
         // deselect old objects
         for (cSprite_List::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
-            const cSprite* obj = (*itr);
+            const Sprite* obj = (*itr);
 
             pMouseCursor->Remove_Selected_Object(obj);
         }
@@ -625,8 +625,8 @@ bool cEditor::Key_Down(const sf::Event& evt)
         }
 
         for (SelectedObjectList::iterator itr = pMouseCursor->m_selected_objects.begin(); itr != pMouseCursor->m_selected_objects.end(); ++itr) {
-            cSelectedObject* sel_obj = (*itr);
-            cSprite* obj = sel_obj->m_obj;
+            SelectedObject* sel_obj = (*itr);
+            Sprite* obj = sel_obj->m_obj;
 
             obj->Set_Pos(obj->m_pos_x + x_offset, obj->m_pos_y + y_offset, true);
         }
@@ -643,7 +643,7 @@ bool cEditor::Key_Down(const sf::Event& evt)
         pMouseCursor->Add_Selected_Object(pActive_Player, true);
         // sprite manager
         for (cSprite_List::iterator itr = mp_edited_sprite_manager->objects.begin(); itr != mp_edited_sprite_manager->objects.end(); ++itr) {
-            cSprite* obj = (*itr);
+            Sprite* obj = (*itr);
 
             pMouseCursor->Add_Selected_Object(obj, true);
         }
@@ -657,7 +657,7 @@ bool cEditor::Key_Down(const sf::Event& evt)
         pMouseCursor->Clear_Copy_Objects();
 
         for (SelectedObjectList::iterator itr = pMouseCursor->m_selected_objects.begin(); itr != pMouseCursor->m_selected_objects.end(); ++itr) {
-            cSelectedObject* sel_obj = (*itr);
+            SelectedObject* sel_obj = (*itr);
 
             pMouseCursor->Add_Copy_Object(sel_obj->m_obj);
         }
@@ -669,7 +669,7 @@ bool cEditor::Key_Down(const sf::Event& evt)
         pMouseCursor->Clear_Copy_Objects();
 
         for (SelectedObjectList::iterator itr = pMouseCursor->m_selected_objects.begin(); itr != pMouseCursor->m_selected_objects.end(); ++itr) {
-            cSelectedObject* sel_obj = (*itr);
+            SelectedObject* sel_obj = (*itr);
 
             pMouseCursor->Add_Copy_Object(sel_obj->m_obj);
         }
@@ -713,7 +713,7 @@ bool cEditor::Key_Down(const sf::Event& evt)
 
 }
 
-bool cEditor::Mouse_Down(sf::Mouse::Button button)
+bool Editor::Mouse_Down(sf::Mouse::Button button)
 {
     if (!m_enabled) {
         return false;
@@ -757,7 +757,7 @@ bool cEditor::Mouse_Down(sf::Mouse::Button button)
     return true;
 }
 
-bool cEditor::Mouse_Up(sf::Mouse::Button button)
+bool Editor::Mouse_Up(sf::Mouse::Button button)
 {
     if (!m_enabled) {
         return false;
@@ -774,11 +774,11 @@ bool cEditor::Mouse_Up(sf::Mouse::Button button)
 
         if (pMouseCursor->m_hovering_object->m_obj) {
             for (SelectedObjectList::iterator itr = pMouseCursor->m_selected_objects.begin(); itr != pMouseCursor->m_selected_objects.end(); ++itr) {
-                cSelectedObject* object = (*itr);
+                SelectedObject* object = (*itr);
 
                 // pre-update to keep particles on the correct position
                 if (object->m_obj->m_type == TYPE_PARTICLE_EMITTER) {
-                    cParticle_Emitter* emitter = static_cast<cParticle_Emitter*>(object->m_obj);
+                    ParticleEmitter* emitter = static_cast<ParticleEmitter*>(object->m_obj);
                     emitter->Pre_Update();
                 }
             }
@@ -797,7 +797,7 @@ bool cEditor::Mouse_Up(sf::Mouse::Button button)
     return true;
 }
 
-bool cEditor::Mouse_Move(const sf::Event& evt)
+bool Editor::Mouse_Move(const sf::Event& evt)
 {
     if (!m_enabled)
         return false;
@@ -828,7 +828,7 @@ bool cEditor::Mouse_Move(const sf::Event& evt)
  * \returns false if the item was not added because the master tag
  * was missing, true otherwise.
  */
-bool cEditor::Try_Add_Image_Item(boost::filesystem::path settings_path, const cImage_Settings_Data* p_settings)
+bool Editor::Try_Add_Image_Item(boost::filesystem::path settings_path, const ImageSettingsData* p_settings)
 {
     std::vector<std::string> available_tags = string_split(p_settings->m_editor_tags, ";");
 
@@ -838,14 +838,14 @@ bool cEditor::Try_Add_Image_Item(boost::filesystem::path settings_path, const cI
         return false;
 
     // Find the menu entries that contain the tags this graphic has set.
-    std::vector<cEditor_Menu_Entry*> target_menu_entries = find_target_menu_entries_for(available_tags);
-    std::vector<cEditor_Menu_Entry*>::iterator iter;
+    std::vector<EditorMenuEntry*> target_menu_entries = find_target_menu_entries_for(available_tags);
+    std::vector<EditorMenuEntry*>::iterator iter;
 
     // Use the same resolved PNG for the thumbnail and the placed sprite.
     auto* image = pVideo->Get_Surface(settings_path);
     const auto pixmap_path = image ? image->Get_Real_PNG_Path()
                                  : pResource_Manager->Get_Game_Pixmap("game/image_not_found.png");
-    auto* p_template_sprite = new cSprite(&m_sprite_manager);
+    auto* p_template_sprite = new Sprite(&m_sprite_manager);
     p_template_sprite->Set_Image(image, true);
     p_template_sprite->Set_Massive_Type(p_settings->m_massive_type);
     m_sprite_manager.Add(p_template_sprite); // Memory-manage it
@@ -875,7 +875,7 @@ bool cEditor::Try_Add_Image_Item(boost::filesystem::path settings_path, const cI
  * specified in a .settings file (as they don't have one), but in the
  * editor/level_items.xml or editor/world_items.xml file.
  */
-bool cEditor::Try_Add_Special_Item(cSprite* p_sprite)
+bool Editor::Try_Add_Special_Item(Sprite* p_sprite)
 {
     // Get the list of tags attached to this graphic.
     std::vector<std::string> available_tags = string_split(p_sprite->m_editor_tags, ";");
@@ -886,8 +886,8 @@ bool cEditor::Try_Add_Special_Item(cSprite* p_sprite)
         return false;
 
     // Find the menu entries that contain the tags this graphic has set.
-    std::vector<cEditor_Menu_Entry*> target_menu_entries = find_target_menu_entries_for(available_tags);
-    std::vector<cEditor_Menu_Entry*>::iterator iter;
+    std::vector<EditorMenuEntry*> target_menu_entries = find_target_menu_entries_for(available_tags);
+    std::vector<EditorMenuEntry*>::iterator iter;
 
     // Some objects (like pathes) have no image at all. Others are
     // marked as "special", which means they intentionally have no
@@ -917,7 +917,7 @@ bool cEditor::Try_Add_Special_Item(cSprite* p_sprite)
     return true;
 }
 
-void cEditor::parse_menu_file()
+void Editor::parse_menu_file()
 {
     std::string menu_file = path_to_utf8(m_menu_filename);
 
@@ -961,7 +961,7 @@ void cEditor::parse_menu_file()
         name = gettext(name.c_str());
 
         // Prepare informational menu object
-        cEditor_Menu_Entry* p_entry = new cEditor_Menu_Entry(name);
+        EditorMenuEntry* p_entry = new EditorMenuEntry(name);
         p_entry->Set_Color(Color(colorstr));
         p_entry->Set_Required_Tags(tags);
 
@@ -980,9 +980,9 @@ void cEditor::parse_menu_file()
     }
 }
 
-void cEditor::populate_menu()
+void Editor::populate_menu()
 {
-    std::vector<cEditor_Menu_Entry*>::iterator iter;
+    std::vector<EditorMenuEntry*>::iterator iter;
 
     for(iter = m_menu_entries.begin(); iter != m_menu_entries.end(); iter++) {
         CEGUI::ListboxTextItem* p_item = new CEGUI::ListboxTextItem((*iter)->Get_CEGUI_Name());
@@ -993,40 +993,40 @@ void cEditor::populate_menu()
 }
 
 /// Load the static .settings-file based objects into the editor menu.
-void cEditor::load_image_items()
+void Editor::load_image_items()
 {
     std::vector<fs::path> image_files = Get_Directory_Files(pResource_Manager->Get_Game_Pixmaps_Directory(), ".settings");
-    std::vector<std::pair<fs::path, cImage_Settings_Data*>> items;
+    std::vector<std::pair<fs::path, ImageSettingsData*>> items;
 
     // Parse all the settings files
     for (const fs::path& settings_path: image_files) {
-        cImage_Settings_Parser parser;
-        cImage_Settings_Data* p_settings = parser.Get(settings_path);
+        ImageSettingsParser parser;
+        ImageSettingsData* p_settings = parser.Get(settings_path);
         items.push_back(std::make_pair(settings_path, p_settings));
     }
 
     // Sort them by the name from the settings file's contents
     std::sort(
         items.begin(),
-        items.end(), [](std::pair<fs::path, cImage_Settings_Data*> a,
-                        std::pair<fs::path, cImage_Settings_Data*> b) {
+        items.end(), [](std::pair<fs::path, ImageSettingsData*> a,
+                        std::pair<fs::path, ImageSettingsData*> b) {
                          return std::get<1>(a)->m_name < std::get<1>(b)->m_name;
                      });
 
     // Add them all to the editor's menu
-    for (std::pair<fs::path, cImage_Settings_Data*> pair: items) {
+    for (std::pair<fs::path, ImageSettingsData*> pair: items) {
         fs::path settings_path = std::get<0>(pair);
-        cImage_Settings_Data* p_settings = std::get<1>(pair);
+        ImageSettingsData* p_settings = std::get<1>(pair);
         Try_Add_Image_Item(settings_path, p_settings);
         delete p_settings;
     }
 }
 
 /// Load the special objects into the editor menu (e.g. enemies).
-void cEditor::load_special_items()
+void Editor::load_special_items()
 {
-    std::vector<cSprite*> tagged_sprites = Parse_Items_File();
-    std::vector<cSprite*>::iterator iter;
+    std::vector<Sprite*> tagged_sprites = Parse_Items_File();
+    std::vector<Sprite*>::iterator iter;
 
     for(iter=tagged_sprites.begin(); iter != tagged_sprites.end(); iter++) {
         Try_Add_Special_Item(*iter);
@@ -1045,16 +1045,16 @@ void cEditor::load_special_items()
  * find in a .settings file of a graphic or for special items
  * in the editor/level_items.xml resp. editor/world_items.xml file.
  */
-std::vector<cEditor_Menu_Entry*> cEditor::find_target_menu_entries_for(const std::vector<std::string>& available_tags)
+std::vector<EditorMenuEntry*> Editor::find_target_menu_entries_for(const std::vector<std::string>& available_tags)
 {
-    std::vector<cEditor_Menu_Entry*> results;
+    std::vector<EditorMenuEntry*> results;
 
     /* To show up in the editor, a graphic needs to have all tags set
      * on it that are required by a menu entry (except for the master
      * editor tag, which is checked elsewhere). */
-    std::vector<cEditor_Menu_Entry*>::iterator iter;
+    std::vector<EditorMenuEntry*>::iterator iter;
     for(iter=m_menu_entries.begin(); iter != m_menu_entries.end(); iter++) {
-        cEditor_Menu_Entry* p_menu_entry = *iter;
+        EditorMenuEntry* p_menu_entry = *iter;
         std::vector<std::string>::iterator tag_iterator;
 
         // Check if all of this menu's tags are on the graphic.
@@ -1075,7 +1075,7 @@ std::vector<cEditor_Menu_Entry*> cEditor::find_target_menu_entries_for(const std
     return results;
 }
 
-bool cEditor::on_mouse_enter(const CEGUI::EventArgs& event)
+bool Editor::on_mouse_enter(const CEGUI::EventArgs& event)
 {
     m_mouse_inside = true;
     m_visibility_timer = 0.0f;
@@ -1086,13 +1086,13 @@ bool cEditor::on_mouse_enter(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cEditor::on_mouse_leave(const CEGUI::EventArgs& event)
+bool Editor::on_mouse_leave(const CEGUI::EventArgs& event)
 {
     m_mouse_inside = false;
     return true;
 }
 
-bool cEditor::on_menu_selection_changed(const CEGUI::EventArgs& event)
+bool Editor::on_menu_selection_changed(const CEGUI::EventArgs& event)
 {
     CEGUI::ListboxItem* p_current_item = mp_menu_listbox->getFirstSelectedItem();
 
@@ -1100,7 +1100,7 @@ bool cEditor::on_menu_selection_changed(const CEGUI::EventArgs& event)
     if (!p_current_item)
         return false;
 
-    cEditor_Menu_Entry* p_menu_entry = static_cast<cEditor_Menu_Entry*>(p_current_item->getUserData());
+    EditorMenuEntry* p_menu_entry = static_cast<EditorMenuEntry*>(p_current_item->getUserData());
 
     // Ignore clicks on headings
     if (p_menu_entry->Is_Header())
@@ -1122,7 +1122,7 @@ bool cEditor::on_menu_selection_changed(const CEGUI::EventArgs& event)
  * Takes a function menu entry and executes the Function_*() function it
  * belongs to. These functions are intended to be overridden in subclasses.
  */
-void cEditor::Activate_Function_Entry(cEditor_Menu_Entry* p_function_entry)
+void Editor::Activate_Function_Entry(EditorMenuEntry* p_function_entry)
 {
     std::vector<std::string>& tags = p_function_entry->Get_Required_Tags();
     std::vector<std::string>::const_iterator iter;
@@ -1143,7 +1143,7 @@ void cEditor::Activate_Function_Entry(cEditor_Menu_Entry* p_function_entry)
         throw(std::runtime_error("Invalid function menu item!"));
 }
 
-cEditor_Menu_Entry::cEditor_Menu_Entry(std::string name)
+EditorMenuEntry::EditorMenuEntry(std::string name)
 {
     m_name = name;
     m_element_y = 0;
@@ -1156,7 +1156,7 @@ cEditor_Menu_Entry::cEditor_Menu_Entry(std::string name)
     mp_tab_pane->setContentPaneAutoSized(true);
 }
 
-cEditor_Menu_Entry::~cEditor_Menu_Entry()
+EditorMenuEntry::~EditorMenuEntry()
 {
     // TODO: Detach if still attached and destroy
     // Nonattached windows will not get destroyed, obviously
@@ -1166,7 +1166,7 @@ cEditor_Menu_Entry::~cEditor_Menu_Entry()
 /**
  * Looks up if the given file is available in the CEGUI image manager, and
  * if so, returns the CEGUI image reference string to add (you can pass
- * this into cEditor_Menu_Entry::Add_Item()). If not, loads the file into
+ * this into EditorMenuEntry::Add_Item()). If not, loads the file into
  * the image manager and returns the same; further calls will return the
  * reference to the stored image. I.e., the image gets cached.
  *
@@ -1176,7 +1176,7 @@ cEditor_Menu_Entry::~cEditor_Menu_Entry()
  * \returns CEGUI image identifier that can be used everywhere CEGUI
  * expects an image.
  */
-std::string cEditor::load_cegui_image(boost::filesystem::path path)
+std::string Editor::load_cegui_image(boost::filesystem::path path)
 {
     std::string escaped_path(path_to_utf8(path));
     string_replace_all(escaped_path, "/", "+"); // CEGUI doesn't like / in ImageManager image names
@@ -1207,7 +1207,7 @@ std::string cEditor::load_cegui_image(boost::filesystem::path path)
     return escaped_path;
 }
 
-void cEditor_Menu_Entry::Add_Item(cSprite* p_template_sprite, std::string cegui_img_ident, std::string name, CEGUI::Quaternion rotation)
+void EditorMenuEntry::Add_Item(Sprite* p_template_sprite, std::string cegui_img_ident, std::string name, CEGUI::Quaternion rotation)
 {
     static const int labelheight = 24;
     static const int imageheight = 48; /* Also image width (square) */
@@ -1225,7 +1225,7 @@ void cEditor_Menu_Entry::Add_Item(cSprite* p_template_sprite, std::string cegui_
     p_image->setPosition(CEGUI::UVector2(CEGUI::UDim(0.5, -imageheight/2) /* center on X */, CEGUI::UDim(0, m_element_y + labelheight)));
     p_image->setProperty("FrameEnabled", "False");
     p_image->setUserData(p_template_sprite);
-    p_image->subscribeEvent(CEGUI::Window::EventMouseButtonDown, CEGUI::Event::Subscriber(&cEditor_Menu_Entry::on_image_mouse_down, this));
+    p_image->subscribeEvent(CEGUI::Window::EventMouseButtonDown, CEGUI::Event::Subscriber(&EditorMenuEntry::on_image_mouse_down, this));
 
     // Apply rotation
     p_image->setRotation(rotation);
@@ -1238,7 +1238,7 @@ void cEditor_Menu_Entry::Add_Item(cSprite* p_template_sprite, std::string cegui_
 }
 
 /// Activate this entry's panel in the handed tabbook.
-void cEditor_Menu_Entry::Activate(CEGUI::TabControl* p_tabcontrol)
+void EditorMenuEntry::Activate(CEGUI::TabControl* p_tabcontrol)
 {
     CEGUI::Window* p_container = p_tabcontrol->getTabContents("editor_tab_items");
 
@@ -1253,16 +1253,16 @@ void cEditor_Menu_Entry::Activate(CEGUI::TabControl* p_tabcontrol)
     p_tabcontrol->setSelectedTab("editor_tab_items");
 }
 
-bool cEditor_Menu_Entry::on_image_mouse_down(const CEGUI::EventArgs& ev)
+bool EditorMenuEntry::on_image_mouse_down(const CEGUI::EventArgs& ev)
 {
     // EventMouseButtonDown event handler receives a CEGUI::MouseEventArgs in reality,
     // see http://static.cegui.org.uk/docs/0.8.7/classCEGUI_1_1Window.html#a073c0f8e07cad39c21dce04cc2e49b3c.
     const CEGUI::MouseEventArgs& event = static_cast<const CEGUI::MouseEventArgs&>(ev);
 
-    const cSprite* p_template_sprite = static_cast<const cSprite*>(event.window->getUserData());
+    const Sprite* p_template_sprite = static_cast<const Sprite*>(event.window->getUserData());
 
     // Create the new sprite
-    cSprite* p_new_sprite = p_template_sprite->Copy();
+    Sprite* p_new_sprite = p_template_sprite->Copy();
     p_new_sprite->Set_Pos(pMouseCursor->m_pos_x, pMouseCursor->m_pos_y, true);
 
     // Move the editor tabpane to the left
@@ -1287,7 +1287,7 @@ bool cEditor_Menu_Entry::on_image_mouse_down(const CEGUI::EventArgs& ev)
     return true;
 }
 
-void cEditor::Select_Same_Object_Types(const cSprite* obj)
+void Editor::Select_Same_Object_Types(const Sprite* obj)
 {
     if (!obj) {
         return;
@@ -1305,7 +1305,7 @@ void cEditor::Select_Same_Object_Types(const cSprite* obj)
 
     // sprite manager
     for (cSprite_List::iterator itr = mp_edited_sprite_manager->objects.begin(); itr != mp_edited_sprite_manager->objects.end(); ++itr) {
-        cSprite* game_obj = (*itr);
+        Sprite* game_obj = (*itr);
 
         if (game_obj->m_type != obj->m_type) {
             continue;
@@ -1319,7 +1319,7 @@ void cEditor::Select_Same_Object_Types(const cSprite* obj)
     }
 }
 
-void cEditor::Process_Input(void)
+void Editor::Process_Input(void)
 {
     if (!m_enabled) {
         return;
@@ -1327,7 +1327,7 @@ void cEditor::Process_Input(void)
 
     // Drag Delete
     if (pKeyboard->Is_Ctrl_Down() && pMouseCursor->m_right) {
-        cObjectCollision* col = pMouseCursor->Get_First_Editor_Collsion();
+        ObjectCollision* col = pMouseCursor->Get_First_Editor_Collsion();
 
         if (col) {
             pMouseCursor->Delete(col->m_obj);
@@ -1370,13 +1370,13 @@ void cEditor::Process_Input(void)
     }
 }
 
-void cEditor::Function_Exit(void)
+void Editor::Function_Exit(void)
 {
     sf::Event newevt(sf::Event::KeyPressed{sf::Keyboard::Key::F8, sf::Keyboard::Scancode::F8, false, false, false, false});
     pKeyboard->Key_Down(newevt);
 }
 
-cSprite_List cEditor::copy_direction(const cSprite_List& objects, const ObjectDirection dir) const
+cSprite_List Editor::copy_direction(const cSprite_List& objects, const ObjectDirection dir) const
 {
     // additional direction objects offset
     unsigned int offset = 0;
@@ -1384,7 +1384,7 @@ cSprite_List cEditor::copy_direction(const cSprite_List& objects, const ObjectDi
     // get the objects difference offset
     if (dir == DIR_LEFT || dir == DIR_RIGHT) {
         // first object
-        const cSprite* first = objects[0];
+        const Sprite* first = objects[0];
 
         for (unsigned int i = 1; i < objects.size(); i++) {
             if (objects[i]->m_start_pos_x < first->m_start_pos_x) {
@@ -1393,7 +1393,7 @@ cSprite_List cEditor::copy_direction(const cSprite_List& objects, const ObjectDi
         }
 
         // last object
-        const cSprite* last = objects[0];
+        const Sprite* last = objects[0];
 
         for (unsigned int i = 1; i < objects.size(); i++) {
             if (objects[i]->m_start_pos_x + objects[i]->m_start_rect.m_w > last->m_start_pos_x + last->m_start_rect.m_w) {
@@ -1406,7 +1406,7 @@ cSprite_List cEditor::copy_direction(const cSprite_List& objects, const ObjectDi
     }
     else if (dir == DIR_UP || dir == DIR_DOWN) {
         // first object
-        const cSprite* first = objects[0];
+        const Sprite* first = objects[0];
 
         for (unsigned int i = 1; i < objects.size(); i++) {
             if (objects[i]->m_start_pos_y < first->m_start_pos_y) {
@@ -1415,7 +1415,7 @@ cSprite_List cEditor::copy_direction(const cSprite_List& objects, const ObjectDi
         }
 
         // last object
-        const cSprite* last = objects[0];
+        const Sprite* last = objects[0];
 
         for (unsigned int i = 1; i < objects.size(); i++) {
             if (objects[i]->m_start_pos_y + objects[i]->m_start_rect.m_h > last->m_start_pos_y + last->m_start_rect.m_h) {
@@ -1431,7 +1431,7 @@ cSprite_List cEditor::copy_direction(const cSprite_List& objects, const ObjectDi
     cSprite_List new_objects;
 
     for (cSprite_List::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
-        const cSprite* obj = (*itr);
+        const Sprite* obj = (*itr);
 
         new_objects.push_back(copy_direction(obj, dir, offset));
     }
@@ -1440,7 +1440,7 @@ cSprite_List cEditor::copy_direction(const cSprite_List& objects, const ObjectDi
     return new_objects;
 }
 
-cSprite* cEditor::copy_direction(const cSprite* obj, const ObjectDirection dir, int offset /* = 0 */) const
+Sprite* Editor::copy_direction(const Sprite* obj, const ObjectDirection dir, int offset /* = 0 */) const
 {
     float w = 0.0f;
     float h = 0.0f;
@@ -1486,7 +1486,7 @@ cSprite* cEditor::copy_direction(const cSprite* obj, const ObjectDirection dir, 
     return pMouseCursor->Copy(obj, obj->m_start_pos_x + w, obj->m_start_pos_y + h);
 }
 
-void cEditor::replace_sprites(void)
+void Editor::replace_sprites(void)
 {
     if (pMouseCursor->Get_Selected_Object_Size() == 0) {
         return;
@@ -1508,7 +1508,7 @@ void cEditor::replace_sprites(void)
     }
 
     for (SelectedObjectList::iterator itr = pMouseCursor->m_selected_objects.begin(); itr != pMouseCursor->m_selected_objects.end(); ++itr) {
-        cSelectedObject* sel_obj = (*itr);
+        SelectedObject* sel_obj = (*itr);
 
         // only sprites
         if (!sel_obj->m_obj->Is_Basic_Sprite()) {
@@ -1519,14 +1519,14 @@ void cEditor::replace_sprites(void)
     }
 }
 
-void cEditor::Show_Status_Message(const std::string& message)
+void Editor::Show_Status_Message(const std::string& message)
 {
     mp_status_bar->setTextParsingEnabled(false);
     mp_status_bar->setText(reinterpret_cast<const CEGUI::utf8*>(message.c_str()));
     m_status_message_until = std::chrono::steady_clock::now() + std::chrono::seconds(3);
 }
 
-void cEditor::update_status_bar()
+void Editor::update_status_bar()
 {
     if (std::chrono::steady_clock::now() < m_status_message_until)
         return;
@@ -1565,7 +1565,7 @@ void cEditor::update_status_bar()
 
         // Special info about level exits/entries
         if (pMouseCursor->m_hovering_object->m_obj->m_type == TYPE_LEVEL_EXIT) {
-            cLevel_Exit* p_exit = static_cast<cLevel_Exit*>(pMouseCursor->m_hovering_object->m_obj);
+            LevelExit* p_exit = static_cast<LevelExit*>(pMouseCursor->m_hovering_object->m_obj);
             ltarget_color       = p_exit->m_editor_color;
             ltarget_color.alpha = 255;
 
@@ -1588,7 +1588,7 @@ void cEditor::update_status_bar()
             }
         }
         else if (pMouseCursor->m_hovering_object->m_obj->m_type == TYPE_LEVEL_ENTRY) {
-            cLevel_Entry* p_entry = static_cast<cLevel_Entry*>(pMouseCursor->m_hovering_object->m_obj);
+            LevelEntry* p_entry = static_cast<LevelEntry*>(pMouseCursor->m_hovering_object->m_obj);
             ltarget_color         = p_entry->m_editor_color;
             ltarget_color.alpha   = 255;
             levele                = p_entry->m_entry_name;
@@ -1658,7 +1658,7 @@ void cEditor::update_status_bar()
     mp_status_bar->setText(reinterpret_cast<CEGUI::utf8*>(status_text));
 }
 
-bool cEditor::on_help_window_exit_clicked(const CEGUI::EventArgs& args)
+bool Editor::on_help_window_exit_clicked(const CEGUI::EventArgs& args)
 {
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
     CEGUI::FrameWindow* p_helpframe = static_cast<CEGUI::FrameWindow*>(p_root->getChild("editor_help"));
@@ -1670,7 +1670,7 @@ bool cEditor::on_help_window_exit_clicked(const CEGUI::EventArgs& args)
     return true;
 }
 
-bool cEditor::on_selector_radio_changed(const CEGUI::EventArgs& args)
+bool Editor::on_selector_radio_changed(const CEGUI::EventArgs& args)
 {
     CEGUI::RadioButton* p_selected_radio = mp_selector_radio_selection->getSelectedButtonInGroup();
 

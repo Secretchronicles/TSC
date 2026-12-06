@@ -26,20 +26,20 @@ namespace TSC {
     /* *** *** *** *** *** *** *** Path state class *** *** *** *** *** *** *** *** *** *** */
 
 // forward declaration
-    class cPath;
+    class Path;
 
-    class cPath_State {
+    class PathState {
     public:
         // constructor
-        cPath_State(cSprite_Manager* sprite_manager);
-        ~cPath_State(void);
+        PathState(SpriteManager* sprite_manager);
+        ~PathState(void);
 
         // load from savegame
-        void Load_From_Savegame(cSave_Level_Object* save_object);
+        void Load_From_Savegame(SaveLevelObject* save_object);
         // save to an existing savegame object
         virtual bool Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const;
         // Set the parent sprite manager
-        void Set_Sprite_Manager(cSprite_Manager* sprite_manager);
+        void Set_Sprite_Manager(SpriteManager* sprite_manager);
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
@@ -51,7 +51,7 @@ namespace TSC {
         void Draw(void);
 
         // Get the level path object with the given identifier
-        cPath* Get_Path_Object(const std::string& identifier);
+        Path* Get_Path_Object(const std::string& identifier);
 
         /* Set the parent path identifier
          * sets the position back to the start
@@ -80,12 +80,12 @@ namespace TSC {
         bool Path_Move(float distance);
 
         // the parent sprite manager
-        cSprite_Manager* m_sprite_manager;
+        SpriteManager* m_sprite_manager;
 
         // parent path identifier
         std::string m_path_identifier;
         // parent path pointer ( auto removes the link if destroyed itself )
-        cPath* m_path;
+        Path* m_path;
 
         // current position
         float m_pos_x;
@@ -99,14 +99,14 @@ namespace TSC {
         unsigned int m_current_segment;
     };
 
-    /* *** *** *** *** *** *** *** cPath_Segment *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** PathSegment *** *** *** *** *** *** *** *** *** *** */
 
-    class cPath_Segment {
+    class PathSegment {
     public:
         // constructor
-        cPath_Segment(void);
+        PathSegment(void);
         // destructor
-        ~cPath_Segment(void);
+        ~PathSegment(void);
 
         // Set position
         void Set_Pos(float x1, float y1, float x2, float y2);
@@ -141,22 +141,22 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** Path class *** *** *** *** *** *** *** *** *** *** */
 
-    class cPath : public cSprite {
+    class Path : public Sprite {
     public:
         // constructor
-        cPath(cSprite_Manager* sprite_manager);
+        Path(SpriteManager* sprite_manager);
         // create from stream
-        cPath(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        Path(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~cPath(void);
+        virtual ~Path(void);
 
         // initialize defaults
         void Init(void);
         // copy this sprite
-        cPath* Create_Copy() const override;
+        Path* Create_Copy() const override;
 
         // load from savegame
-        virtual void Load_From_Savegame(cSave_Level_Object* save_object);
+        virtual void Load_From_Savegame(SaveLevelObject* save_object);
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
@@ -172,21 +172,21 @@ namespace TSC {
         void Set_Rewind(bool rewind);
 
         // Add a link to a path state
-        void Create_Link(cPath_State* path_state);
+        void Create_Link(PathState* path_state);
         // Remove a link to a path state
-        void Remove_Link(cPath_State* path_state);
+        void Remove_Link(PathState* path_state);
         // Remove all links
         void Remove_Links(void);
 
         // Add a segment to the path. Note the segment will be copied
-        // and the copy will be used, so cPath doesn't take control of
+        // and the copy will be used, so Path doesn't take control of
         // your memory management.
-        void Add_Segment(cPath_Segment segment);
+        void Add_Segment(PathSegment segment);
 
         // update
         virtual void Update(void);
         // draw
-        virtual void Draw(cSurface_Request* request /* = NULL */);
+        virtual void Draw(SurfaceRequest* request /* = NULL */);
 
         // if draw is valid for the current state and position
         virtual bool Is_Draw_Valid(void);
@@ -234,11 +234,11 @@ namespace TSC {
         bool m_show_line;
 
         // line segments
-        typedef vector<cPath_Segment> PathList;
+        typedef vector<PathSegment> PathList;
         PathList m_segments;
 
         // linked path states
-        typedef vector<cPath_State*> PathStateList;
+        typedef vector<PathState*> PathStateList;
         PathStateList m_linked_path_states;
 
         // Save to XML node

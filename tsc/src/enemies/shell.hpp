@@ -19,12 +19,12 @@
 
 namespace TSC {
 
-    class cShell: public cArmy {
+    class Shell: public Army {
     public:
-        cShell(cSprite_Manager* p_sprite_manager);
-        cShell(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager);
-        virtual ~cShell();
-        cShell* Create_Copy() const override;
+        Shell(SpriteManager* p_sprite_manager);
+        Shell(XmlAttributes& attributes, SpriteManager* p_sprite_manager);
+        virtual ~Shell();
+        Shell* Create_Copy() const override;
 
         virtual void Update();
         virtual void Stand_Up();

@@ -24,8 +24,8 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** *** *** cImageSet *** *** *** *** *** *** *** *** *** *** */
-    class cImageSet {
+    /* *** *** *** *** *** *** *** ImageSet *** *** *** *** *** *** *** *** *** *** */
+    class ImageSet {
     public:
         /* *** *** *** *** *** *** *** FrameInfo *** *** *** *** *** *** *** *** *** *** */
         struct FrameInfo {
@@ -42,7 +42,7 @@ namespace TSC {
         };
 
         /* *** *** *** *** *** *** *** Parser *** *** *** *** *** *** *** *** *** *** */
-        class Parser : public cFile_parser
+        class Parser : public Fileparser
         {
         public:
             typedef std::vector<FrameInfo> List_Type;
@@ -68,7 +68,7 @@ namespace TSC {
             int Leave(void);
 
             // the image
-            cGL_Surface* m_image;
+            GLSurface* m_image;
             // time to display in milliseconds
             uint32_t m_time;
             // information
@@ -76,18 +76,18 @@ namespace TSC {
         };
 
 
-        /* *** *** *** *** *** *** *** cImageSet Contents *** *** *** *** *** *** *** *** *** *** */
+        /* *** *** *** *** *** *** *** ImageSet Contents *** *** *** *** *** *** *** *** *** *** */
 
         // constructor
-        cImageSet();
+        ImageSet();
         // destructor
-        virtual ~cImageSet(void);
+        virtual ~ImageSet(void);
 
         /* Add an image to the animation
          * NULL image is allowed
          * time: if not set uses the default display time
         */
-        void Add_Image(cGL_Surface* image, uint32_t time = 0);
+        void Add_Image(GLSurface* image, uint32_t time = 0);
 
         // Add an image set
         bool Add_Image_Set(const std::string& name, boost::filesystem::path path, uint32_t time = 0, int* start_num = NULL, int* end_num = NULL);
@@ -105,7 +105,7 @@ namespace TSC {
         */
         void Set_Image_Num(const int num, bool new_startimage = false);
         // Get an array image
-        cGL_Surface* Get_Image(const unsigned int num) const;
+        GLSurface* Get_Image(const unsigned int num) const;
         // Clear the image list
         void Clear_Images(bool reset_image=false, bool reset_startimage=false);
 
@@ -147,7 +147,7 @@ namespace TSC {
         };
 
         /* Fetch a single image from another image set. */
-        static cGL_Surface* Fetch_Single_Image(const boost::filesystem::path& path, int idx = 0);
+        static GLSurface* Fetch_Single_Image(const boost::filesystem::path& path, int idx = 0);
 
         // currently set image array number
         int m_curr_img;
@@ -167,7 +167,7 @@ namespace TSC {
     
         // Required overrides
         virtual std::string Get_Identity(void) { return std::string(); }
-        virtual void Set_Image_Set_Image(cGL_Surface* new_image, bool new_startimage = false) = 0;
+        virtual void Set_Image_Set_Image(GLSurface* new_image, bool new_startimage = false) = 0;
 
 
         // Surface list
@@ -180,14 +180,14 @@ namespace TSC {
 
     };
 
-    /* *** *** *** *** *** *** cSimpleImageSet *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** SimpleImageSet *** *** *** *** *** *** *** *** *** */
 
-    class cSimpleImageSet : public cImageSet {
+    class SimpleImageSet : public ImageSet {
     public:
         // ctor
-        cSimpleImageSet();
+        SimpleImageSet();
         // dtor
-        virtual ~cSimpleImageSet();
+        virtual ~SimpleImageSet();
 
         // store identity
         inline void Set_Identity(const std::string& identity) {
@@ -197,12 +197,12 @@ namespace TSC {
         // return identity
         virtual std::string Get_Identity(void);
         // set the current imageset image
-        virtual void Set_Image_Set_Image(cGL_Surface* new_image, bool new_startimage = false);
+        virtual void Set_Image_Set_Image(GLSurface* new_image, bool new_startimage = false);
 
         // identity
         std::string m_identity;
         // image
-        cGL_Surface* m_image;
+        GLSurface* m_image;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

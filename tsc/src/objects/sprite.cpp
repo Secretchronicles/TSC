@@ -42,24 +42,24 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** *** cCollidingSprite *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** *** CollidingSprite *** *** *** *** *** *** *** *** *** */
 
-cCollidingSprite::cCollidingSprite(cSprite_Manager* sprite_manager)
+CollidingSprite::CollidingSprite(SpriteManager* sprite_manager)
 {
     m_sprite_manager = sprite_manager;
 }
 
-cCollidingSprite::~cCollidingSprite(void)
+CollidingSprite::~CollidingSprite(void)
 {
     Clear_Collisions();
 }
 
-void cCollidingSprite::Set_Sprite_Manager(cSprite_Manager* sprite_manager)
+void CollidingSprite::Set_Sprite_Manager(SpriteManager* sprite_manager)
 {
     m_sprite_manager = sprite_manager;
 }
 
-void cCollidingSprite::Handle_Collisions(void)
+void CollidingSprite::Handle_Collisions(void)
 {
     // get collision list
     cObjectCollision_List col_list;
@@ -79,7 +79,7 @@ void cCollidingSprite::Handle_Collisions(void)
     col_list.clear();
 }
 
-cObjectCollision* cCollidingSprite::Create_Collision_Object(const cSprite* base, cSprite* col, Col_Valid_Type valid_type) const
+ObjectCollision* CollidingSprite::Create_Collision_Object(const Sprite* base, Sprite* col, Col_Valid_Type valid_type) const
 {
     // if invalid
     if (!base || valid_type == COL_VTYPE_NOT_VALID) {
@@ -87,7 +87,7 @@ cObjectCollision* cCollidingSprite::Create_Collision_Object(const cSprite* base,
     }
 
     // create
-    cObjectCollision* collision = new cObjectCollision();
+    ObjectCollision* collision = new ObjectCollision();
 
     // if col object is available
     if (col) {
@@ -109,7 +109,7 @@ cObjectCollision* cCollidingSprite::Create_Collision_Object(const cSprite* base,
     return collision;
 }
 
-bool cCollidingSprite::Add_Collision(cObjectCollision* collision, bool add_if_new /* = false */)
+bool CollidingSprite::Add_Collision(ObjectCollision* collision, bool add_if_new /* = false */)
 {
     // invalid collision data
     if (!collision) {
@@ -130,11 +130,11 @@ bool cCollidingSprite::Add_Collision(cObjectCollision* collision, bool add_if_ne
     return true;
 }
 
-void cCollidingSprite::Add_Collisions(cObjectCollisionType* col_list, bool add_if_new /* = false */)
+void CollidingSprite::Add_Collisions(ObjectCollisionType* col_list, bool add_if_new /* = false */)
 {
     // insert all objects
     for (cObjectCollision_List::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
-        cObjectCollision* col = (*itr);
+        ObjectCollision* col = (*itr);
 
         Add_Collision(col, add_if_new);
     }
@@ -142,7 +142,7 @@ void cCollidingSprite::Add_Collisions(cObjectCollisionType* col_list, bool add_i
     col_list->objects.clear();
 }
 
-void cCollidingSprite::Delete_Collision(cObjectCollision* collision)
+void CollidingSprite::Delete_Collision(ObjectCollision* collision)
 {
     if (!collision) {
         return;
@@ -162,7 +162,7 @@ void cCollidingSprite::Delete_Collision(cObjectCollision* collision)
     delete collision;
 }
 
-void cCollidingSprite::Delete_Last_Collision(void)
+void CollidingSprite::Delete_Last_Collision(void)
 {
     if (m_collisions.empty()) {
         return;
@@ -174,12 +174,12 @@ void cCollidingSprite::Delete_Last_Collision(void)
     m_collisions.erase(end_itr);
 }
 
-int cCollidingSprite::Is_Collision_In_Direction(const ObjectDirection dir) const
+int CollidingSprite::Is_Collision_In_Direction(const ObjectDirection dir) const
 {
     int pos = 0;
 
     for (cObjectCollision_List::const_iterator itr = m_collisions.begin(); itr != m_collisions.end(); ++itr) {
-        cObjectCollision* col = (*itr);
+        ObjectCollision* col = (*itr);
 
         if (col->m_direction == dir) {
             return pos;
@@ -191,7 +191,7 @@ int cCollidingSprite::Is_Collision_In_Direction(const ObjectDirection dir) const
     return -1;
 }
 
-cObjectCollision* cCollidingSprite::Get_Last_Collision(bool only_blocking /* = false */) const
+ObjectCollision* CollidingSprite::Get_Last_Collision(bool only_blocking /* = false */) const
 {
     // no collisions available
     if (m_collisions.empty()) {
@@ -201,9 +201,9 @@ cObjectCollision* cCollidingSprite::Get_Last_Collision(bool only_blocking /* = f
     if (only_blocking) {
         for (cObjectCollision_List::const_reverse_iterator itr = m_collisions.rbegin(); itr != m_collisions.rend(); ++itr) {
             // get object pointer
-            cObjectCollision* col = (*itr);
+            ObjectCollision* col = (*itr);
 
-            cSprite* col_obj = m_sprite_manager->Get_Pointer(col->m_number);
+            Sprite* col_obj = m_sprite_manager->Get_Pointer(col->m_number);
 
             // ignore passive
             if (col_obj->m_massive_type == MASS_PASSIVE) {
@@ -228,12 +228,12 @@ cObjectCollision* cCollidingSprite::Get_Last_Collision(bool only_blocking /* = f
     return *(m_collisions.end() - 1);
 }
 
-bool cCollidingSprite::Is_Collision_Included(const cSprite* obj) const
+bool CollidingSprite::Is_Collision_Included(const Sprite* obj) const
 {
     // check if in collisions list
     for (cObjectCollision_List::const_iterator itr = m_collisions.begin(); itr != m_collisions.end(); ++itr) {
         // get object pointer
-        cObjectCollision* col = (*itr);
+        ObjectCollision* col = (*itr);
 
         // is in list
         if (col->m_obj == obj) {
@@ -245,7 +245,7 @@ bool cCollidingSprite::Is_Collision_Included(const cSprite* obj) const
     return false;
 }
 
-void cCollidingSprite::Clear_Collisions(void)
+void CollidingSprite::Clear_Collisions(void)
 {
     for (cObjectCollision_List::iterator itr = m_collisions.begin(); itr != m_collisions.end(); ++itr) {
         delete *itr;
@@ -254,7 +254,7 @@ void cCollidingSprite::Clear_Collisions(void)
     m_collisions.clear();
 }
 
-void cCollidingSprite::Handle_Collision(cObjectCollision* collision)
+void CollidingSprite::Handle_Collision(ObjectCollision* collision)
 {
     /* Issue the touch event, but only if we’re currently in
      * a level (remember: Sprites are not only used in levels...)
@@ -270,11 +270,11 @@ void cCollidingSprite::Handle_Collision(cObjectCollision* collision)
              * sprites are real Sprites (rather than bare CollidingSprites),
              * this doesn’t exclude important sprites from being listened to
              * in MRuby. --Marvin Gülker (aka Quintus) */
-            cSprite* p_sprite = dynamic_cast<cSprite*>(this);
+            Sprite* p_sprite = dynamic_cast<Sprite*>(this);
             if (p_sprite) {
                 // Fire the event for both objects, eases registering
-                Scripting::cTouch_Event evt1(collision->m_obj);
-                Scripting::cTouch_Event evt2(p_sprite);
+                Scripting::TouchEvent evt1(collision->m_obj);
+                Scripting::TouchEvent evt2(p_sprite);
                 evt1.Fire(pActive_Level->m_mruby, p_sprite);
                 evt2.Fire(pActive_Level->m_mruby, collision->m_obj);
             }
@@ -303,25 +303,25 @@ void cCollidingSprite::Handle_Collision(cObjectCollision* collision)
     }
 }
 
-/* *** *** *** *** *** *** *** cSprite *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** Sprite *** *** *** *** *** *** *** *** *** *** */
 
-const float cSprite::m_pos_z_passive_start = 0.01f;
-const float cSprite::m_pos_z_massive_start = 0.08f;
-const float cSprite::m_pos_z_front_passive_start = 0.1f;
-const float cSprite::m_pos_z_halfmassive_start = 0.04f;
-const float cSprite::m_pos_z_player = 0.0999f;
-const float cSprite::m_pos_z_delta = 0.000001f;
+const float Sprite::m_pos_z_passive_start = 0.01f;
+const float Sprite::m_pos_z_massive_start = 0.08f;
+const float Sprite::m_pos_z_front_passive_start = 0.1f;
+const float Sprite::m_pos_z_halfmassive_start = 0.04f;
+const float Sprite::m_pos_z_player = 0.0999f;
+const float Sprite::m_pos_z_delta = 0.000001f;
 
-cSprite::cSprite(cSprite_Manager* sprite_manager, const std::string type_name /* = "sprite" */)
-    : cCollidingSprite(sprite_manager), m_type_name(type_name)
+Sprite::Sprite(SpriteManager* sprite_manager, const std::string type_name /* = "sprite" */)
+    : CollidingSprite(sprite_manager), m_type_name(type_name)
 {
-    cSprite::Init();
+    Sprite::Init();
 }
 
-cSprite::cSprite(XmlAttributes& attributes, cSprite_Manager* sprite_manager, const std::string type_name /* = "sprite" */)
-    : cCollidingSprite(sprite_manager), m_type_name(type_name)
+Sprite::Sprite(XmlAttributes& attributes, SpriteManager* sprite_manager, const std::string type_name /* = "sprite" */)
+    : CollidingSprite(sprite_manager), m_type_name(type_name)
 {
-    cSprite::Init();
+    Sprite::Init();
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
@@ -340,7 +340,7 @@ cSprite::cSprite(XmlAttributes& attributes, cSprite_Manager* sprite_manager, con
     m_editor_group = std::max(0, attributes.fetch<int>("editor_group", 0));
 }
 
-cSprite::~cSprite(void)
+Sprite::~Sprite(void)
 {
     if (m_delete_image && m_image) {
         delete m_image;
@@ -348,7 +348,7 @@ cSprite::~cSprite(void)
     }
 }
 
-void cSprite::Init(void)
+void Sprite::Init(void)
 {
     // undefined
     m_type = TYPE_UNDEFINED;
@@ -434,9 +434,9 @@ void cSprite::Init(void)
     m_uid = -1;
 }
 
-cSprite* cSprite::Copy() const
+Sprite* Sprite::Copy() const
 {
-    cSprite* copy = Create_Copy();
+    Sprite* copy = Create_Copy();
     if (copy) {
         copy->m_uid = -1;
         copy->Set_Active(m_active);
@@ -445,9 +445,9 @@ cSprite* cSprite::Copy() const
     return copy;
 }
 
-cSprite* cSprite::Create_Copy() const
+Sprite* Sprite::Create_Copy() const
 {
-    cSprite* basic_sprite = new cSprite(m_sprite_manager);
+    Sprite* basic_sprite = new Sprite(m_sprite_manager);
  
     // current image
     basic_sprite->m_image_filename = m_image_filename;
@@ -496,7 +496,7 @@ cSprite* cSprite::Create_Copy() const
  * \return Exactly `p_element`.
  *
 */
-xmlpp::Element* cSprite::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* Sprite::Save_To_XML_Node(xmlpp::Element* p_element)
 {
 #ifdef USE_LIBXMLPP3
     xmlpp::Element* p_node = p_element->add_child_element(m_type_name);
@@ -515,7 +515,7 @@ xmlpp::Element* cSprite::Save_To_XML_Node(xmlpp::Element* p_element)
     // image
     auto img_filename = Get_Artwork_Path();
     if (img_filename.empty())
-        cerr << "Warnung: cSprite::Save_To_XML_Node() no image from type '" << m_type << "'" << endl;
+        cerr << "Warnung: Sprite::Save_To_XML_Node() no image from type '" << m_type << "'" << endl;
 
     // Only save the relative part of the filename -- otherwise the
     // generated levels wouldn’t be portable.
@@ -548,13 +548,13 @@ xmlpp::Element* cSprite::Save_To_XML_Node(xmlpp::Element* p_element)
  * It returns false by default, but still adds a "type" attribute
  * to the given XML element, so that in subclasses you can easily
  * override this method, add your own additional savegame attributes,
- * and return true to have the cSave_Level::Save_To_Node() method
+ * and return true to have the SaveLevel::Save_To_Node() method
  * consider the node for storing.
  *
  * "posx" and "posy" attributes for the initial position (m_start_pos*
  * attributes) are also saved.
  */
-bool cSprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
+bool Sprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 {
     Add_Property(p_element, "type", m_type);
     Add_Property(p_element, "posx", int_to_string(static_cast<int>(m_start_pos_x)));
@@ -575,7 +575,7 @@ bool cSprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
  *   in the editor.
  * \param del_img The given image will be deleted.
  */
-void cSprite::Set_Image(cGL_Surface* new_image, bool new_start_image /* = false */, bool del_img /* = false */)
+void Sprite::Set_Image(GLSurface* new_image, bool new_start_image /* = false */, bool del_img /* = false */)
 {
     if (m_delete_image) {
         if (m_image) {
@@ -660,7 +660,7 @@ void cSprite::Set_Image(cGL_Surface* new_image, bool new_start_image /* = false 
     Update_Position_Rect();
 }
 
-void cSprite::Set_Sprite_Type(SpriteType type)
+void Sprite::Set_Sprite_Type(SpriteType type)
 {
     m_type = type;
 }
@@ -671,7 +671,7 @@ void cSprite::Set_Sprite_Type(SpriteType type)
  * the parent method. Returning an empty string causes
  * no `type` property to be written.
  */
-std::string cSprite::Get_XML_Type_Name()
+std::string Sprite::Get_XML_Type_Name()
 {
     if (m_sprite_array == ARRAY_UNDEFINED) {
         return "undefined";
@@ -689,7 +689,7 @@ std::string cSprite::Get_XML_Type_Name()
     return "";
 }
 
-void cSprite::Set_Ignore_Camera(bool enable /* = false */)
+void Sprite::Set_Ignore_Camera(bool enable /* = false */)
 {
     // already set
     if (m_no_camera == enable) {
@@ -701,7 +701,7 @@ void cSprite::Set_Ignore_Camera(bool enable /* = false */)
     Update_Valid_Draw();
 }
 
-void cSprite::Set_Pos(float x, float y, bool new_startpos /* = false */)
+void Sprite::Set_Pos(float x, float y, bool new_startpos /* = false */)
 {
     m_pos_x = x;
     m_pos_y = y;
@@ -714,7 +714,7 @@ void cSprite::Set_Pos(float x, float y, bool new_startpos /* = false */)
     Update_Position_Rect();
 }
 
-void cSprite::Set_Pos_X(float x, bool new_startpos /* = false */)
+void Sprite::Set_Pos_X(float x, bool new_startpos /* = false */)
 {
     m_pos_x = x;
 
@@ -725,7 +725,7 @@ void cSprite::Set_Pos_X(float x, bool new_startpos /* = false */)
     Update_Position_Rect();
 }
 
-void cSprite::Set_Pos_Y(float y, bool new_startpos /* = false */)
+void Sprite::Set_Pos_Y(float y, bool new_startpos /* = false */)
 {
     m_pos_y = y;
 
@@ -736,7 +736,7 @@ void cSprite::Set_Pos_Y(float y, bool new_startpos /* = false */)
     Update_Position_Rect();
 }
 
-void cSprite::Set_Active(bool enabled)
+void Sprite::Set_Active(bool enabled)
 {
     // already set
     if (m_active == enabled) {
@@ -760,7 +760,7 @@ void cSprite::Set_Active(bool enabled)
  * 1.0 is the maximum and the given color has maximum value
  * 0.0 is the minimum and the given color has minimum value
  */
-void cSprite::Set_Color_Combine(const float red, const float green, const float blue, const GLint com_type)
+void Sprite::Set_Color_Combine(const float red, const float green, const float blue, const GLint com_type)
 {
     m_combine_type = com_type;
     m_combine_color[0] = Clamp(red, 0.000001f, 1.0f);
@@ -768,7 +768,7 @@ void cSprite::Set_Color_Combine(const float red, const float green, const float 
     m_combine_color[2] = Clamp(blue, 0.000001f, 1.0f);
 }
 
-void cSprite::Update_Rect_Rotation_Z(void)
+void Sprite::Update_Rect_Rotation_Z(void)
 {
     // rotate 270°
     if (m_rot_z >= 270.0f) {
@@ -809,7 +809,7 @@ void cSprite::Update_Rect_Rotation_Z(void)
     }
 }
 
-void cSprite::Set_Rotation_X(float rot, bool new_start_rot /* = false */)
+void Sprite::Set_Rotation_X(float rot, bool new_start_rot /* = false */)
 {
     m_rot_x = fmod(rot, 360.0f);
 
@@ -822,7 +822,7 @@ void cSprite::Set_Rotation_X(float rot, bool new_start_rot /* = false */)
     }
 }
 
-void cSprite::Set_Rotation_Y(float rot, bool new_start_rot /* = false */)
+void Sprite::Set_Rotation_Y(float rot, bool new_start_rot /* = false */)
 {
     m_rot_y = fmod(rot, 360.0f);
 
@@ -835,7 +835,7 @@ void cSprite::Set_Rotation_Y(float rot, bool new_start_rot /* = false */)
     }
 }
 
-void cSprite::Set_Rotation_Z(float rot, bool new_start_rot /* = false */)
+void Sprite::Set_Rotation_Z(float rot, bool new_start_rot /* = false */)
 {
     m_rot_z = fmod(rot, 360.0f);
 
@@ -847,7 +847,7 @@ void cSprite::Set_Rotation_Z(float rot, bool new_start_rot /* = false */)
         Update_Rect_Rotation_Z();
     }
 }
-void cSprite::Set_Scale_X(const float scale, const bool new_startscale /* = false */)
+void Sprite::Set_Scale_X(const float scale, const bool new_startscale /* = false */)
 {
     // invalid value
     if (Is_Float_Equal(scale, 0.0f)) {
@@ -873,7 +873,7 @@ void cSprite::Set_Scale_X(const float scale, const bool new_startscale /* = fals
     }
 }
 
-void cSprite::Set_Scale_Y(const float scale, const bool new_startscale /* = false */)
+void Sprite::Set_Scale_Y(const float scale, const bool new_startscale /* = false */)
 {
     // invalid value
     if (Is_Float_Equal(scale, 0.0f)) {
@@ -898,7 +898,7 @@ void cSprite::Set_Scale_Y(const float scale, const bool new_startscale /* = fals
         m_start_scale_y = m_scale_y;
     }
 }
-void cSprite::Set_On_Top(const cSprite* sprite, bool optimize_hor_pos /* = true */)
+void Sprite::Set_On_Top(const Sprite* sprite, bool optimize_hor_pos /* = true */)
 {
     // set ground position 0.1f over it
     m_pos_y = sprite->m_col_rect.m_y - m_col_pos.m_y - m_col_rect.m_h - 0.1f;
@@ -911,7 +911,7 @@ void cSprite::Set_On_Top(const cSprite* sprite, bool optimize_hor_pos /* = true 
     Update_Position_Rect();
 }
 
-void cSprite::Move(float move_x, float move_y, const bool real /* = false */)
+void Sprite::Move(float move_x, float move_y, const bool real /* = false */)
 {
     if (Is_Float_Equal(move_x, 0.0f) && Is_Float_Equal(move_y, 0.0f)) {
         return;
@@ -930,7 +930,7 @@ void cSprite::Move(float move_x, float move_y, const bool real /* = false */)
 
 namespace {
 
-GL_rect Rotate_Tile_Rect(const GL_rect& rect, float pivot_x, float pivot_y, int degrees)
+GLRect Rotate_Tile_Rect(const GLRect& rect, float pivot_x, float pivot_y, int degrees)
 {
     const float left = rect.m_x - pivot_x;
     const float top = rect.m_y - pivot_y;
@@ -939,11 +939,11 @@ GL_rect Rotate_Tile_Rect(const GL_rect& rect, float pivot_x, float pivot_y, int 
 
     switch (degrees) {
     case 90:
-        return GL_rect(pivot_x - bottom, pivot_y + left, rect.m_h, rect.m_w);
+        return GLRect(pivot_x - bottom, pivot_y + left, rect.m_h, rect.m_w);
     case 180:
-        return GL_rect(pivot_x - right, pivot_y - bottom, rect.m_w, rect.m_h);
+        return GLRect(pivot_x - right, pivot_y - bottom, rect.m_w, rect.m_h);
     case 270:
-        return GL_rect(pivot_x + top, pivot_y - right, rect.m_h, rect.m_w);
+        return GLRect(pivot_x + top, pivot_y - right, rect.m_h, rect.m_w);
     default:
         return rect;
     }
@@ -951,10 +951,10 @@ GL_rect Rotate_Tile_Rect(const GL_rect& rect, float pivot_x, float pivot_y, int 
 
 }
 
-bool cSprite::Rotate_Tile_Clockwise()
+bool Sprite::Rotate_Tile_Clockwise()
 {
-    // Static tiles are cSprite objects. Other objects manage their own rotation.
-    if (typeid(*this) != typeid(cSprite) || !m_start_image || m_conveyor_speed != 0.0f) {
+    // Static tiles are Sprite objects. Other objects manage their own rotation.
+    if (typeid(*this) != typeid(Sprite) || !m_start_image || m_conveyor_speed != 0.0f) {
         return false;
     }
 
@@ -962,7 +962,7 @@ bool cSprite::Rotate_Tile_Clockwise()
     return true;
 }
 
-void cSprite::Set_Tile_Rotation(int degrees)
+void Sprite::Set_Tile_Rotation(int degrees)
 {
     if (degrees % 90 != 0 || (degrees != 0 && m_conveyor_speed != 0.0f)) {
         return;
@@ -988,35 +988,35 @@ void cSprite::Set_Tile_Rotation(int degrees)
     Update_Position_Rect();
 }
 
-void cSprite::Update_Tile_Bounds()
+void Sprite::Update_Tile_Bounds()
 {
-    cSurface_Request start;
+    SurfaceRequest start;
     Draw_Image_Editor(&start);
     const float start_pivot_x = start.m_pos_x + start.m_w * start.m_scale_x * 0.5f;
     const float start_pivot_y = start.m_pos_y + start.m_h * start.m_scale_y * 0.5f;
     const float start_width = m_start_image->m_w * start.m_scale_x;
     const float start_height = m_start_image->m_h * start.m_scale_y;
-    m_start_rect = Rotate_Tile_Rect(GL_rect(start_pivot_x - start_width * 0.5f, start_pivot_y - start_height * 0.5f,
+    m_start_rect = Rotate_Tile_Rect(GLRect(start_pivot_x - start_width * 0.5f, start_pivot_y - start_height * 0.5f,
                                            start_width, start_height), start_pivot_x, start_pivot_y, m_tile_rotation);
 
-    cSurface_Request current;
+    SurfaceRequest current;
     Draw_Image_Normal(&current);
     const float pivot_x = current.m_pos_x + current.m_w * current.m_scale_x * 0.5f;
     const float pivot_y = current.m_pos_y + current.m_h * current.m_scale_y * 0.5f;
     const float width = m_image->m_w * current.m_scale_x;
     const float height = m_image->m_h * current.m_scale_y;
     m_rect = editor_enabled ? m_start_rect :
-        Rotate_Tile_Rect(GL_rect(pivot_x - width * 0.5f, pivot_y - height * 0.5f, width, height),
+        Rotate_Tile_Rect(GLRect(pivot_x - width * 0.5f, pivot_y - height * 0.5f, width, height),
                          pivot_x, pivot_y, m_tile_rotation);
 
     const float collision_width = m_image->m_col_w * (m_scale_affects_rect ? m_scale_x : 1.0f);
     const float collision_height = m_image->m_col_h * (m_scale_affects_rect ? m_scale_y : 1.0f);
-    m_col_rect = Rotate_Tile_Rect(GL_rect(m_pos_x + m_image->m_col_pos.m_x, m_pos_y + m_image->m_col_pos.m_y,
+    m_col_rect = Rotate_Tile_Rect(GLRect(m_pos_x + m_image->m_col_pos.m_x, m_pos_y + m_image->m_col_pos.m_y,
                                          collision_width, collision_height), pivot_x, pivot_y, m_tile_rotation);
-    m_col_pos = GL_point(m_col_rect.m_x - m_pos_x, m_col_rect.m_y - m_pos_y);
+    m_col_pos = GLPoint(m_col_rect.m_x - m_pos_x, m_col_rect.m_y - m_pos_y);
 }
 
-void cSprite::Update_Position_Rect(void)
+void Sprite::Update_Position_Rect(void)
 {
     // if not editor mode
     if (!editor_enabled) {
@@ -1047,17 +1047,17 @@ void cSprite::Update_Position_Rect(void)
     Update_Valid_Draw();
 }
 
-void cSprite::Update_Valid_Draw(void)
+void Sprite::Update_Valid_Draw(void)
 {
     m_valid_draw = Is_Draw_Valid();
 }
 
-void cSprite::Update_Valid_Update(void)
+void Sprite::Update_Valid_Update(void)
 {
     m_valid_update = Is_Update_Valid();
 }
 
-void cSprite::Draw(cSurface_Request* request /* = NULL */)
+void Sprite::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
@@ -1069,7 +1069,7 @@ void cSprite::Draw(cSurface_Request* request /* = NULL */)
     if (game_debug) {
         // - image rect
         // create request
-        cRect_Request* rect_request = new cRect_Request();
+        RectRequest* rect_request = new RectRequest();
         // draw
         pVideo->Draw_Rect(&m_rect, m_pos_z + 0.000008f, &lightgrey, rect_request);
         rect_request->m_no_camera = m_no_camera;
@@ -1103,7 +1103,7 @@ void cSprite::Draw(cSurface_Request* request /* = NULL */)
 
         // - collision rect
         // create request
-        rect_request = new cRect_Request();
+        rect_request = new RectRequest();
         // draw
         Color sprite_color = Get_Sprite_Color(this);
         pVideo->Draw_Rect(&m_col_rect, m_pos_z + 0.000007f, &sprite_color, rect_request);
@@ -1119,7 +1119,7 @@ void cSprite::Draw(cSurface_Request* request /* = NULL */)
     // show obsolete images in editor
     if (editor_enabled && m_image && m_image->m_obsolete) {
         // create request
-        cRect_Request* rect_request = new cRect_Request();
+        RectRequest* rect_request = new RectRequest();
         // draw
         pVideo->Draw_Rect(&m_col_rect, m_pos_z + 0.000005f, &red, rect_request);
         rect_request->m_no_camera = false;
@@ -1133,7 +1133,7 @@ void cSprite::Draw(cSurface_Request* request /* = NULL */)
     }
 }
 
-void cSprite::Draw_Image(cSurface_Request* request /* = NULL */) const
+void Sprite::Draw_Image(SurfaceRequest* request /* = NULL */) const
 {
     if (!m_valid_draw) {
         return;
@@ -1144,7 +1144,7 @@ void cSprite::Draw_Image(cSurface_Request* request /* = NULL */) const
     if (!request) {
         create_request = true;
         // create request
-        request = new cSurface_Request();
+        request = new SurfaceRequest();
     }
 
     // editor
@@ -1162,7 +1162,7 @@ void cSprite::Draw_Image(cSurface_Request* request /* = NULL */) const
     }
 }
 
-void cSprite::Draw_Image_Normal(cSurface_Request* request /* = NULL */) const
+void Sprite::Draw_Image_Normal(SurfaceRequest* request /* = NULL */) const
 {
     // texture id
     request->m_texture_id = m_image->m_image;
@@ -1255,7 +1255,7 @@ void cSprite::Draw_Image_Normal(cSurface_Request* request /* = NULL */) const
     }
 }
 
-void cSprite::Draw_Image_Editor(cSurface_Request* request /* = NULL */) const
+void Sprite::Draw_Image_Editor(SurfaceRequest* request /* = NULL */) const
 {
     // texture id
     request->m_texture_id = m_start_image->m_image;
@@ -1359,7 +1359,7 @@ void cSprite::Draw_Image_Editor(cSurface_Request* request /* = NULL */) const
  * - Overwrite this if you don’t want your object to me affected by "m"
  *   toggling in the level editor.
  */
-void cSprite::Set_Massive_Type(MassiveType type)
+void Sprite::Set_Massive_Type(MassiveType type)
 {
     m_massive_type = type;
 
@@ -1394,7 +1394,7 @@ void cSprite::Set_Massive_Type(MassiveType type)
     m_sprite_manager->Move_To_Back(this);
 }
 
-bool cSprite::Is_On_Top(const cSprite* obj) const
+bool Sprite::Is_On_Top(const Sprite* obj) const
 {
     // invalid
     if (!obj) {
@@ -1410,7 +1410,7 @@ bool cSprite::Is_On_Top(const cSprite* obj) const
     return false;
 }
 
-bool cSprite::Is_Visible_On_Screen(void) const
+bool Sprite::Is_Visible_On_Screen(void) const
 {
     // camera position
     float cam_x = 0.0f;
@@ -1441,7 +1441,7 @@ bool cSprite::Is_Visible_On_Screen(void) const
     return true;
 }
 
-bool cSprite::Is_In_Range(void) const
+bool Sprite::Is_In_Range(void) const
 {
     // no camera range set
     if (m_camera_range < 300) {
@@ -1460,12 +1460,12 @@ bool cSprite::Is_In_Range(void) const
     return true;
 }
 
-bool cSprite::Can_Update_In_Range() const
+bool Sprite::Can_Update_In_Range() const
 {
     return m_valid_update && Is_In_Range();
 }
 
-bool cSprite::Is_Update_Valid()
+bool Sprite::Is_Update_Valid()
 {
     // if destroyed
     if (m_auto_destroy) {
@@ -1475,7 +1475,7 @@ bool cSprite::Is_Update_Valid()
     return true;
 }
 
-bool cSprite::Is_Draw_Valid(void)
+bool Sprite::Is_Draw_Valid(void)
 {
     // if editor not enabled
     if (!editor_enabled) {
@@ -1505,7 +1505,7 @@ bool cSprite::Is_Draw_Valid(void)
     return true;
 }
 
-void cSprite::Destroy(void)
+void Sprite::Destroy(void)
 {
     // already destroyed
     if (m_auto_destroy) {
@@ -1526,7 +1526,7 @@ void cSprite::Destroy(void)
     Set_Image(NULL, true);
 }
 
-boost::filesystem::path cSprite::Get_Artwork_Path() const
+boost::filesystem::path Sprite::Get_Artwork_Path() const
 {
     if (!m_image_filename.empty())
         return utf8_to_path(m_image_filename);
@@ -1535,7 +1535,7 @@ boost::filesystem::path cSprite::Get_Artwork_Path() const
     return m_image ? m_image->m_path : fs::path();
 }
 
-bool cSprite::Set_Artwork(const fs::path& filename)
+bool Sprite::Set_Artwork(const fs::path& filename)
 {
     if (filename.empty())
         return false;
@@ -1550,7 +1550,7 @@ bool cSprite::Set_Artwork(const fs::path& filename)
         Set_Image(image, true);
     }
     else {
-        cSprite artwork(m_sprite_manager);
+        Sprite artwork(m_sprite_manager);
         if (!artwork.Add_Image_Set("main", filename))
             return false;
         Clear_Images();
@@ -1566,16 +1566,16 @@ bool cSprite::Set_Artwork(const fs::path& filename)
 /**
  * Configure the object configuration panel (the editor panel on the right
  * side) for this object. This method must be overridden in subclasses
- * *without* calling the parent cSprite::Editor_Active(), because in this
+ * *without* calling the parent Sprite::Editor_Active(), because in this
  * class it implements the behaviour for basic sprites and only those.
  * In your override, call Editor_Init() at the end.
  *
- * Use cEditor::Add_Config_Widget() to populate the configuration panel.
+ * Use Editor::Add_Config_Widget() to populate the configuration panel.
  *
  * This hook method is called when the user double-clicks an object
  * in the editor.
  */
-void cSprite::Editor_Activate(void)
+void Sprite::Editor_Activate(void)
 {
     // if this is not a basic sprite
     if (!Is_Basic_Sprite()) {
@@ -1589,7 +1589,7 @@ void cSprite::Editor_Activate(void)
     CEGUI::Editbox* editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_sprite_image"));
 
     // Find active editor
-    cEditor* p_editor = NULL;
+    Editor* p_editor = NULL;
 
     if (pLevel_Editor->m_enabled)
         p_editor = pLevel_Editor;
@@ -1604,7 +1604,7 @@ void cSprite::Editor_Activate(void)
     if (rel.is_absolute())
         rel = fs::relative(rel, pResource_Manager->Get_Game_Pixmaps_Directory());
     editbox->setText(path_to_utf8(rel));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cSprite::Editor_Image_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&Sprite::Editor_Image_Text_Changed, this));
 
     // init
     Editor_Init();
@@ -1612,10 +1612,10 @@ void cSprite::Editor_Activate(void)
 
 /**
  * What to do when the user leaves object editing mode.
- * By default, this method just calls cEditor::Hide_Config_Panel()
+ * By default, this method just calls Editor::Hide_Config_Panel()
  * on the active editor.
  */
-void cSprite::Editor_Deactivate(void)
+void Sprite::Editor_Deactivate(void)
 {
     if (pLevel_Editor->m_enabled)
         pLevel_Editor->Hide_Config_Panel();
@@ -1634,7 +1634,7 @@ void cSprite::Editor_Deactivate(void)
  *
  * Do not override this method.
  */
-void cSprite::Editor_Init()
+void Sprite::Editor_Init()
 {
     // set state
     Editor_State_Update();
@@ -1648,7 +1648,7 @@ void cSprite::Editor_Init()
         throw(std::runtime_error("Unknown editing environment"));
 }
 
-bool cSprite::Editor_Image_Text_Changed(const CEGUI::EventArgs& event)
+bool Sprite::Editor_Image_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -1664,7 +1664,7 @@ bool cSprite::Editor_Image_Text_Changed(const CEGUI::EventArgs& event)
  * This is how the object is presented to the user
  * in the editor. By default it just returns `m_name`.
  */
-std::string cSprite::Create_Name() const
+std::string Sprite::Create_Name() const
 {
     return m_name;
 }

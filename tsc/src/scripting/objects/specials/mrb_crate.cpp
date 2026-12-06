@@ -50,7 +50,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    cCrate* p_crate = new cCrate(pActive_Level->m_sprite_manager);
+    Crate* p_crate = new Crate(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_crate;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -69,7 +69,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Smash(mrb_state* p_state, mrb_value self)
 {
-    cCrate* p_crate = Get_Data_Ptr<cCrate>(p_state, self);
+    Crate* p_crate = Get_Data_Ptr<Crate>(p_state, self);
     p_crate->Smash();
     return mrb_nil_value();
 }

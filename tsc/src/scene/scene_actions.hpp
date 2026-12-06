@@ -22,21 +22,21 @@
 namespace TSC {
 
     // forward-declare
-    class cScene;
+    class Scene;
 
     namespace SceneActions {
 
         /// Parent class of all scene actions.
         class Action {
         public:
-            Action(cScene* p_scene);
+            Action(Scene* p_scene);
             virtual ~Action(void);
 
             /* This method is called once the action is active. If
              * it returns true, the action is treated as terminated.
              * If it returns false, the action is assumed to be still
              * running. If false is returned, Execute() will be called
-             * again once a frame (in cScene::Update()). Prepare for
+             * again once a frame (in Scene::Update()). Prepare for
              * that. Execute() is mostly Update() for actions. */
             virtual bool Execute() = 0;
 
@@ -52,14 +52,14 @@ namespace TSC {
             virtual bool Mouse_Down(sf::Mouse::Button button) {return false;}
             virtual bool Mouse_Up(sf::Mouse::Button button) {return false;}
 
-            cScene* mp_scene;
+            Scene* mp_scene;
         };
 
         /// Change the full-screen background image to the given image.
         /// Path needs to be relative to pixmaps/.
         class ImageChange: public Action {
         public:
-            ImageChange(cScene* p_scene, std::string scene_image);
+            ImageChange(Scene* p_scene, std::string scene_image);
             virtual bool Execute();
             std::string m_scene_image;
         };
@@ -67,7 +67,7 @@ namespace TSC {
         /// Change background music to the specified music.
         class MusicChange: public Action {
         public:
-            MusicChange(cScene* p_scene, std::string music);
+            MusicChange(Scene* p_scene, std::string music);
             virtual bool Execute();
             std::string m_music;
         };
@@ -75,7 +75,7 @@ namespace TSC {
         /// Wait until the user presses Return or Action or Shoot.
         class WaitReturn: public Action {
         public:
-            WaitReturn(cScene* p_scene);
+            WaitReturn(Scene* p_scene);
             virtual bool Execute();
             virtual bool Key_Down(const sf::Event& evt);
             bool Joy_Button_Down(unsigned int button) override;
@@ -86,7 +86,7 @@ namespace TSC {
         /// Wait approximiately the given amount of seconds.
         class WaitTime: public Action {
         public:
-            WaitTime(cScene* p_scene, float seconds);
+            WaitTime(Scene* p_scene, float seconds);
             virtual bool Execute();
         private:
             float m_wait_counter;
@@ -100,7 +100,7 @@ namespace TSC {
          */
         class Narration: public Action {
         public:
-            Narration(cScene* p_scene, std::initializer_list<std::string> messages);
+            Narration(Scene* p_scene, std::initializer_list<std::string> messages);
             virtual bool Execute();
             virtual bool Key_Down(const sf::Event& evt);
             bool Joy_Button_Down(unsigned int button) override;
@@ -111,11 +111,11 @@ namespace TSC {
 
         /**
          * Configure what happens after the scene. The arguments are
-         * forwarded to cScene::Set_Next_Level().
+         * forwarded to Scene::Set_Next_Level().
          */
         class NextUp: public Action {
         public:
-            NextUp(cScene* p_scene, enum GameAction ga, std::string name = "", std::string arg = "");
+            NextUp(Scene* p_scene, enum GameAction ga, std::string name = "", std::string arg = "");
             virtual bool Execute();
         private:
             enum GameAction m_ga;

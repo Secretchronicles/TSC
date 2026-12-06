@@ -28,9 +28,9 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cImage_Settings_Data *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** ImageSettingsData *** *** *** *** *** *** *** *** *** *** *** */
 
-cImage_Settings_Data::cImage_Settings_Data(void)
+ImageSettingsData::ImageSettingsData(void)
 {
     m_base_settings = false;
 
@@ -49,15 +49,15 @@ cImage_Settings_Data::cImage_Settings_Data(void)
     m_obsolete = false;
 }
 
-cImage_Settings_Data::~cImage_Settings_Data(void)
+ImageSettingsData::~ImageSettingsData(void)
 {
 
 }
 
-cSize_Int cImage_Settings_Data::Get_Surface_Size(const sf::Image* p_sf_image) const
+SizeInt ImageSettingsData::Get_Surface_Size(const sf::Image* p_sf_image) const
 {
     if (!p_sf_image) {
-        return cSize_Int();
+        return SizeInt();
     }
 
     // check if texture needs to get downscaled
@@ -84,10 +84,10 @@ cSize_Int cImage_Settings_Data::Get_Surface_Size(const sf::Image* p_sf_image) co
         }
     }
 
-    return cSize_Int(new_w, new_h);
+    return SizeInt(new_w, new_h);
 }
 
-std::string cImage_Settings_Data::Get_Display_Name() const
+std::string ImageSettingsData::Get_Display_Name() const
 {
     if (m_name.empty()) {
         return {};
@@ -98,7 +98,7 @@ std::string cImage_Settings_Data::Get_Display_Name() const
     return pgettext_expr("image name", name.c_str());
 }
 
-void cImage_Settings_Data::Apply(cGL_Surface* image) const
+void ImageSettingsData::Apply(GLSurface* image) const
 {
     // empty image
     if (!image) {
@@ -157,8 +157,8 @@ void cImage_Settings_Data::Apply(cGL_Surface* image) const
 
         if (image->m_base_rot_z == 90.0f) {
             // rotate position
-            GL_point pos(image->m_int_x, image->m_int_y);
-            pos = pos.rotate(GL_point(image->m_w * 0.5f, image->m_h * 0.5f), image->m_base_rot_z);
+            GLPoint pos(image->m_int_x, image->m_int_y);
+            pos = pos.rotate(GLPoint(image->m_w * 0.5f, image->m_h * 0.5f), image->m_base_rot_z);
             image->m_int_x = pos.m_y;
             image->m_int_y = pos.m_x - image->m_h;
             // rotate collision position
@@ -182,8 +182,8 @@ void cImage_Settings_Data::Apply(cGL_Surface* image) const
         }
         else if (image->m_base_rot_z == 270.0f) {
             // rotate position
-            GL_point pos(image->m_int_x, image->m_int_y);
-            pos = pos.rotate(GL_point(image->m_w * 0.5f, image->m_h * 0.5f), image->m_base_rot_z);
+            GLPoint pos(image->m_int_x, image->m_int_y);
+            pos = pos.rotate(GLPoint(image->m_w * 0.5f, image->m_h * 0.5f), image->m_base_rot_z);
             image->m_int_x = pos.m_y - image->m_w;
             image->m_int_y = pos.m_x;
             // rotate collision position
@@ -218,7 +218,7 @@ void cImage_Settings_Data::Apply(cGL_Surface* image) const
     image->m_obsolete = m_obsolete;
 }
 
-void cImage_Settings_Data::Apply_Base(const cImage_Settings_Data* base_settings_data)
+void ImageSettingsData::Apply_Base(const ImageSettingsData* base_settings_data)
 {
     if (!base_settings_data->m_base.empty()) {
         m_base = base_settings_data->m_base;
@@ -246,32 +246,32 @@ void cImage_Settings_Data::Apply_Base(const cImage_Settings_Data* base_settings_
     }
 }
 
-/* *** *** *** *** *** *** cImage_Settings_Parser *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** ImageSettingsParser *** *** *** *** *** *** *** *** *** *** *** */
 
-cImage_Settings_Parser::cImage_Settings_Parser(void)
-    : cFile_parser()
+ImageSettingsParser::ImageSettingsParser(void)
+    : Fileparser()
 {
     m_settings_temp = NULL;
     m_load_base = true;
 }
 
-cImage_Settings_Parser::~cImage_Settings_Parser(void)
+ImageSettingsParser::~ImageSettingsParser(void)
 {
     //
 }
 
-cImage_Settings_Data* cImage_Settings_Parser::Get(const boost::filesystem::path& filename, bool load_base_settings /* = true */)
+ImageSettingsData* ImageSettingsParser::Get(const boost::filesystem::path& filename, bool load_base_settings /* = true */)
 {
     m_load_base = load_base_settings;
-    m_settings_temp = new cImage_Settings_Data();
+    m_settings_temp = new ImageSettingsData();
 
     Parse(filename);
-    cImage_Settings_Data* settings = m_settings_temp;
+    ImageSettingsData* settings = m_settings_temp;
     m_settings_temp = NULL;
     return settings;
 }
 
-bool cImage_Settings_Parser::HandleMessage(const std::string* parts, unsigned int count, unsigned int line)
+bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int count, unsigned int line)
 {
     if (parts[0].compare("base") == 0) {
         if (count < 2 || count > 3) {
@@ -297,7 +297,7 @@ bool cImage_Settings_Parser::HandleMessage(const std::string* parts, unsigned in
                 boost::system::error_code error;
                 const fs::path base_key = fs::canonical(settings_file, error);
                 if (!error) {
-                    cImage_Settings_Parser parser;
+                    ImageSettingsParser parser;
                     parser.m_base_chain = m_base_chain;
                     const fs::path current_key = fs::canonical(data_file, error);
                     if (!error) {
@@ -309,7 +309,7 @@ bool cImage_Settings_Parser::HandleMessage(const std::string* parts, unsigned in
                         return false;
                     }
 
-                    std::unique_ptr<cImage_Settings_Data> base_settings(parser.Get(settings_file));
+                    std::unique_ptr<ImageSettingsData> base_settings(parser.Get(settings_file));
                     m_settings_temp->Apply_Base(base_settings.get());
                 }
             }
@@ -361,7 +361,7 @@ bool cImage_Settings_Parser::HandleMessage(const std::string* parts, unsigned in
         }
 
         // position and dimension
-        m_settings_temp->m_col_rect = GL_rect(static_cast<float>(string_to_int(parts[1])), static_cast<float>(string_to_int(parts[2])), static_cast<float>(string_to_int(parts[3])), static_cast<float>(string_to_int(parts[4])));
+        m_settings_temp->m_col_rect = GLRect(static_cast<float>(string_to_int(parts[1])), static_cast<float>(string_to_int(parts[2])), static_cast<float>(string_to_int(parts[3])), static_cast<float>(string_to_int(parts[4])));
     }
     else if (parts[0].compare("width") == 0) {
         if (count != 2) {
@@ -529,7 +529,7 @@ bool cImage_Settings_Parser::HandleMessage(const std::string* parts, unsigned in
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cImage_Settings_Parser* pSettingsParser = NULL;
+ImageSettingsParser* pSettingsParser = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

@@ -12,8 +12,8 @@
 
 namespace TSC {
 
-cNPC::cNPC(XmlAttributes& attributes, cSprite_Manager* manager)
-    : cSprite(manager, "npc"), m_text(attributes.fetch<std::string>("text", ""))
+NPC::NPC(XmlAttributes& attributes, SpriteManager* manager)
+    : Sprite(manager, "npc"), m_text(attributes.fetch<std::string>("text", ""))
 {
     m_type = TYPE_NPC;
     m_sprite_array = ARRAY_PASSIVE;
@@ -23,29 +23,29 @@ cNPC::cNPC(XmlAttributes& attributes, cSprite_Manager* manager)
     Set_Pos(attributes.fetch<float>("posx", 0), attributes.fetch<float>("posy", 0), true);
 }
 
-cNPC* cNPC::Create_Copy() const
+NPC* NPC::Create_Copy() const
 {
     XmlAttributes attributes;
     attributes["posx"] = float_to_string(m_start_pos_x);
     attributes["posy"] = float_to_string(m_start_pos_y);
     attributes["text"] = m_text;
-    return new cNPC(attributes, m_sprite_manager);
+    return new NPC(attributes, m_sprite_manager);
 }
 
-xmlpp::Element* cNPC::Save_To_XML_Node(xmlpp::Element* parent)
+xmlpp::Element* NPC::Save_To_XML_Node(xmlpp::Element* parent)
 {
-    auto* node = cSprite::Save_To_XML_Node(parent);
+    auto* node = Sprite::Save_To_XML_Node(parent);
     Add_Property(node, "text", m_text);
     return node;
 }
 
-void cNPC::Speak()
+void NPC::Speak()
 {
     if (Has_Text())
-        cText_Box::Show_Dialog(*this, m_text, I18N_Get_Locale(), 0.0);
+        TextBox::Show_Dialog(*this, m_text, I18N_Get_Locale(), 0.0);
 }
 
-void cNPC::Editor_Activate()
+void NPC::Editor_Activate()
 {
     auto& manager = CEGUI::WindowManager::getSingleton();
     auto* text = static_cast<CEGUI::MultiLineEditbox*>(manager.createWindow("TSCLook256/MultiLineEditbox", "npc_text"));

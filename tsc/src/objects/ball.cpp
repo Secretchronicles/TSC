@@ -33,18 +33,18 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cBall *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** Ball *** *** *** *** *** *** *** *** *** *** *** */
 
-cBall::cBall(cSprite_Manager* sprite_manager)
-    : cMovingSprite(sprite_manager, "ball")
+Ball::Ball(SpriteManager* sprite_manager)
+    : MovingSprite(sprite_manager, "ball")
 {
-    cBall::Init();
+    Ball::Init();
 }
 
-cBall::cBall(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cMovingSprite(sprite_manager, "ball")
+Ball::Ball(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : MovingSprite(sprite_manager, "ball")
 {
-    cBall::Init();
+    Ball::Init();
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
@@ -61,15 +61,15 @@ cBall::cBall(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
 }
 
 
-cBall::~cBall(void)
+Ball::~Ball(void)
 {
     // always destroy
     if (!m_auto_destroy) {
-        cBall::Destroy();
+        Ball::Destroy();
     }
 }
 
-void cBall::Init(void)
+void Ball::Init(void)
 {
     m_sprite_array = ARRAY_ACTIVE;
     m_type = TYPE_BALL;
@@ -89,23 +89,23 @@ void cBall::Init(void)
     Set_Ball_Type(FIREBALL_DEFAULT);
 }
 
-cBall* cBall::Create_Copy() const
+Ball* Ball::Create_Copy() const
 {
-    cBall* ball = new cBall(m_sprite_manager);
+    Ball* ball = new Ball(m_sprite_manager);
     ball->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     ball->Set_Origin(m_origin_array, m_origin_type);
     ball->Set_Ball_Type(m_ball_type);
     return ball;
 }
 
-std::string cBall::Get_XML_Type_Name()
+std::string Ball::Get_XML_Type_Name()
 {
     return "";
 }
 
-xmlpp::Element* cBall::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* Ball::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cMovingSprite::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = MovingSprite::Save_To_XML_Node(p_element);
 
     // direction
     Add_Property(p_node, "direction", m_direction);
@@ -118,12 +118,12 @@ xmlpp::Element* cBall::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
-void cBall::Load_From_Savegame(cSave_Level_Object* save_object)
+void Ball::Load_From_Savegame(SaveLevelObject* save_object)
 {
-    cMovingSprite::Load_From_Savegame(save_object);
+    MovingSprite::Load_From_Savegame(save_object);
 }
 
-void cBall::Set_Ball_Type(ball_effect type)
+void Ball::Set_Ball_Type(ball_effect type)
 {
     Clear_Images();
 
@@ -139,17 +139,17 @@ void cBall::Set_Ball_Type(ball_effect type)
     }
     else {
         cerr << "Warning : Ball unknown type " << type << endl;
-        cMovingSprite::Destroy();
+        MovingSprite::Destroy();
     }
 }
 
-void cBall::Set_Origin(ArrayType origin_array, SpriteType origin_type)
+void Ball::Set_Origin(ArrayType origin_array, SpriteType origin_type)
 {
     m_origin_array = origin_array;
     m_origin_type = origin_type;
 }
 
-void cBall::Destroy_Ball(bool with_sound /* = false */)
+void Ball::Destroy_Ball(bool with_sound /* = false */)
 {
     if (with_sound) {
         if (m_ball_type == FIREBALL_DEFAULT) {
@@ -160,28 +160,28 @@ void cBall::Destroy_Ball(bool with_sound /* = false */)
     Destroy();
 }
 
-void cBall::Destroy(void)
+void Ball::Destroy(void)
 {
     if (m_auto_destroy) {
         return;
     }
 
     if (m_ball_type == FIREBALL_DEFAULT) {
-        pActive_Animation_Manager->Add(new cAnimation_Fireball(m_sprite_manager, m_pos_x + m_col_rect.m_w / 2, m_pos_y + m_col_rect.m_h / 2));
+        pActive_Animation_Manager->Add(new AnimationFireball(m_sprite_manager, m_pos_x + m_col_rect.m_w / 2, m_pos_y + m_col_rect.m_h / 2));
     }
     else if (m_ball_type == ICEBALL_DEFAULT) {
         // create animation
-        cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+        ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
         Generate_Particles(anim);
         anim->Set_Quota(15);
         anim->Emit();
         pActive_Animation_Manager->Add(anim);
     }
 
-    cMovingSprite::Destroy();
+    MovingSprite::Destroy();
 }
 
-void cBall::Update(void)
+void Ball::Update(void)
 {
     if (!m_valid_update) {
         return;
@@ -240,7 +240,7 @@ void cBall::Update(void)
     }
 }
 
-void cBall::Draw(cSurface_Request* request /* = NULL */)
+void Ball::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
@@ -258,17 +258,17 @@ void cBall::Draw(cSurface_Request* request /* = NULL */)
         Set_Color_Combine(m_glim_counter / 6.0f, m_glim_counter / 6.0f, m_glim_counter / 6.0f, GL_ADD);
     }
 
-    cMovingSprite::Draw(request);
+    MovingSprite::Draw(request);
 }
 
-void cBall::Generate_Particles(cParticle_Emitter* anim /* = NULL */) const
+void Ball::Generate_Particles(ParticleEmitter* anim /* = NULL */) const
 {
     bool create_anim = false;
 
     if (!anim) {
         create_anim = true;
         // create animation
-        anim = new cParticle_Emitter(m_sprite_manager);
+        anim = new ParticleEmitter(m_sprite_manager);
     }
 
     anim->Set_Emitter_Rect(m_col_rect);
@@ -306,7 +306,7 @@ void cBall::Generate_Particles(cParticle_Emitter* anim /* = NULL */) const
     }
 }
 
-Col_Valid_Type cBall::Validate_Collision(cSprite* obj)
+Col_Valid_Type Ball::Validate_Collision(Sprite* obj)
 {
     // basic validation checking
     Col_Valid_Type basic_valid = Validate_Collision_Ghost(obj);
@@ -349,17 +349,17 @@ Col_Valid_Type cBall::Validate_Collision(cSprite* obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-void cBall::Handle_Collision(cObjectCollision* collision)
+void Ball::Handle_Collision(ObjectCollision* collision)
 {
     // already destroyed
     if (m_auto_destroy) {
         return;
     }
 
-    cMovingSprite::Handle_Collision(collision);
+    MovingSprite::Handle_Collision(collision);
 }
 
-void cBall::Handle_Collision_Player(cObjectCollision* collision)
+void Ball::Handle_Collision_Player(ObjectCollision* collision)
 {
     // velocity hit
     if (collision->m_direction == DIR_LEFT) {
@@ -387,9 +387,9 @@ void cBall::Handle_Collision_Player(cObjectCollision* collision)
     Destroy();
 }
 
-void cBall::Handle_Collision_Enemy(cObjectCollision* collision)
+void Ball::Handle_Collision_Enemy(ObjectCollision* collision)
 {
-    cEnemy* enemy = static_cast<cEnemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
+    Enemy* enemy = static_cast<Enemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
 
     // if enemy is not vulnerable
     if ((m_ball_type == FIREBALL_DEFAULT && enemy->m_fire_resistant) || (m_ball_type == ICEBALL_DEFAULT && enemy->m_ice_resistance >= 1)) {
@@ -403,9 +403,9 @@ void cBall::Handle_Collision_Enemy(cObjectCollision* collision)
     Destroy();
 }
 
-void cBall::Handle_Collision_Massive(cObjectCollision* collision)
+void Ball::Handle_Collision_Massive(ObjectCollision* collision)
 {
-    if (auto* block = dynamic_cast<cTemperature_Block*>(collision->m_obj)) {
+    if (auto* block = dynamic_cast<TemperatureBlock*>(collision->m_obj)) {
         if (block->React_To_Projectile(m_ball_type == FIREBALL_DEFAULT)) {
             Destroy_Ball(true);
             return;
@@ -423,7 +423,7 @@ void cBall::Handle_Collision_Massive(cObjectCollision* collision)
             m_vely = -10.0f;
 
             // create animation
-            cAnimation_Fireball* anim = new cAnimation_Fireball(m_sprite_manager, m_pos_x + m_col_rect.m_w / 2, m_pos_y + m_col_rect.m_h / 2);
+            AnimationFireball* anim = new AnimationFireball(m_sprite_manager, m_pos_x + m_col_rect.m_w / 2, m_pos_y + m_col_rect.m_h / 2);
             anim->Set_Fading_Speed(3.0f);
             pActive_Animation_Manager->Add(anim);
         }
@@ -431,7 +431,7 @@ void cBall::Handle_Collision_Massive(cObjectCollision* collision)
             m_vely = -5.0f;
 
             // create animation
-            cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+            ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
             anim->Set_Pos(m_pos_x + m_col_rect.m_w / 2, m_pos_y + m_col_rect.m_h / 2, true);
             anim->Set_Image(pVideo->Get_Surface("animation/particles/cloud.png"));
             anim->Set_Direction_Range(0, 180);
@@ -452,7 +452,7 @@ void cBall::Handle_Collision_Massive(cObjectCollision* collision)
     }
 }
 
-void cBall::Handle_Collision_Lava(cObjectCollision* collision)
+void Ball::Handle_Collision_Lava(ObjectCollision* collision)
 {
     // Fireballs jump when colliding with lava, ice balls melt.
     if (m_ball_type == FIREBALL_DEFAULT)
@@ -461,7 +461,7 @@ void cBall::Handle_Collision_Lava(cObjectCollision* collision)
         Destroy_Ball(true);
 }
 
-void cBall::Handle_out_of_Level(ObjectDirection dir)
+void Ball::Handle_out_of_Level(ObjectDirection dir)
 {
     // ignore top
     if (dir == DIR_TOP) {

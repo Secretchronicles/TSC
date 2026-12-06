@@ -21,12 +21,12 @@
 #include "larry.hpp"
 
 namespace TSC {
-    class cDoomLarry : public cLarry {
+    class DoomLarry : public Larry {
     public:
-        cDoomLarry(cSprite_Manager* p_sprite_manager);
-        cDoomLarry(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager);
-        ~cDoomLarry();
-        cDoomLarry* Create_Copy() const override;
+        DoomLarry(SpriteManager* p_sprite_manager);
+        DoomLarry(XmlAttributes& attributes, SpriteManager* p_sprite_manager);
+        ~DoomLarry();
+        DoomLarry* Create_Copy() const override;
 
     protected:
         virtual std::string Get_XML_Type_Name();

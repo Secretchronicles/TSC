@@ -31,38 +31,38 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** cMovingSprite *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** MovingSprite *** *** *** *** *** *** *** *** *** *** */
 
-cMovingSprite::cMovingSprite(cSprite_Manager* sprite_manager, std::string type_name /* = "sprite" */)
-    : cSprite(sprite_manager, type_name)
+MovingSprite::MovingSprite(SpriteManager* sprite_manager, std::string type_name /* = "sprite" */)
+    : Sprite(sprite_manager, type_name)
 {
-    cMovingSprite::Init();
+    MovingSprite::Init();
 }
 
-cMovingSprite::cMovingSprite(XmlAttributes& attributes, cSprite_Manager* sprite_manager, std::string type_name /* = "sprite" */)
-    : cSprite(sprite_manager, type_name)
+MovingSprite::MovingSprite(XmlAttributes& attributes, SpriteManager* sprite_manager, std::string type_name /* = "sprite" */)
+    : Sprite(sprite_manager, type_name)
 {
-    cMovingSprite::Init();
+    MovingSprite::Init();
 
-    // TODO: This is the same as in the cSprite constructor!
+    // TODO: This is the same as in the Sprite constructor!
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
     // image
     Set_Image(pVideo->Get_Surface(utf8_to_path(attributes["image"])), true) ;
 }
 
-cMovingSprite::~cMovingSprite(void)
+MovingSprite::~MovingSprite(void)
 {
     //
 }
 
-void cMovingSprite::Load_From_Savegame(cSave_Level_Object* save_object)
+void MovingSprite::Load_From_Savegame(SaveLevelObject* save_object)
 {
-    cSprite::Load_From_Savegame(save_object);
+    Sprite::Load_From_Savegame(save_object);
 
     // state
     if (save_object->exists("state")) {
-        m_state = static_cast<Moving_state>(string_to_int(save_object->Get_Value("state")));
+        m_state = static_cast<MovingSpriteState>(string_to_int(save_object->Get_Value("state")));
     }
 
     // new position x
@@ -98,11 +98,11 @@ void cMovingSprite::Load_From_Savegame(cSave_Level_Object* save_object)
 
 /**
  * Each moving sprite has the potential to change, so this method returns
- * true now (as opposed to the cSprite implementation).
+ * true now (as opposed to the Sprite implementation).
  */
-bool cMovingSprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
+bool MovingSprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 {
-    cSprite::Save_To_Savegame_XML_Node(p_element);
+    Sprite::Save_To_Savegame_XML_Node(p_element);
 
     Add_Property(p_element, "state", int_to_string(m_state));
 
@@ -129,7 +129,7 @@ bool cMovingSprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     return true;
 }
 
-void cMovingSprite::Init(void)
+void MovingSprite::Init(void)
 {
     m_state = STA_STAY;
     m_type = TYPE_UNDEFINED;
@@ -147,9 +147,9 @@ void cMovingSprite::Init(void)
     m_freeze_counter = 0.0f;
 }
 
-cMovingSprite* cMovingSprite::Create_Copy() const
+MovingSprite* MovingSprite::Create_Copy() const
 {
-    cMovingSprite* moving_sprite = new cMovingSprite(m_sprite_manager);
+    MovingSprite* moving_sprite = new MovingSprite(m_sprite_manager);
     moving_sprite->Set_Image(m_start_image, true);
     moving_sprite->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     moving_sprite->m_type = m_type;
@@ -163,16 +163,16 @@ cMovingSprite* cMovingSprite::Create_Copy() const
     return moving_sprite;
 }
 
-void cMovingSprite::Set_Image(cGL_Surface* new_image, bool new_start_image /* = false */, bool del_img /* = false */)
+void MovingSprite::Set_Image(GLSurface* new_image, bool new_start_image /* = false */, bool del_img /* = false */)
 {
     // get a possible collision point change
-    GL_point col_pos_change = GL_point();
+    GLPoint col_pos_change = GLPoint();
 
     if (m_image && new_image) {
         col_pos_change = new_image->m_col_pos - m_image->m_col_pos;
     }
 
-    cSprite::Set_Image(new_image, new_start_image, del_img);
+    Sprite::Set_Image(new_image, new_start_image, del_img);
 
     // handle collision point change
     if (col_pos_change.m_x != 0.0f || col_pos_change.m_y != 0.0f) {
@@ -183,7 +183,7 @@ void cMovingSprite::Set_Image(cGL_Surface* new_image, bool new_start_image /* = 
     Check_on_Ground();
 }
 
-void cMovingSprite::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = false */)
+void MovingSprite::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = false */)
 {
     m_direction = dir;
 
@@ -197,7 +197,7 @@ void cMovingSprite::Set_Direction(const ObjectDirection dir, bool new_start_dire
     }
 }
 
-void cMovingSprite::Auto_Slow_Down(float x_speed, float y_speed /* = 0 */)
+void MovingSprite::Auto_Slow_Down(float x_speed, float y_speed /* = 0 */)
 {
     // horizontal slow down
     if (x_speed > 0.0f) {
@@ -220,23 +220,23 @@ void cMovingSprite::Auto_Slow_Down(float x_speed, float y_speed /* = 0 */)
     }
 }
 
-void cMovingSprite::Move(float move_x, float move_y, bool real /* = false */)
+void MovingSprite::Move(float move_x, float move_y, bool real /* = false */)
 {
-    cSprite::Move(move_x, move_y, real);
+    Sprite::Move(move_x, move_y, real);
 
     // handle if moved out of level rect
     Check_And_Handle_Out_Of_Level(move_x, move_y);
 }
 
-cObjectCollisionType* cMovingSprite::Col_Move_in_Steps(float move_x, float move_y, float step_size_x, float step_size_y, float final_pos_x, float final_pos_y, cSprite_List sprite_list, bool stop_on_internal /* = false */)
+ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y, float step_size_x, float step_size_y, float final_pos_x, float final_pos_y, cSprite_List sprite_list, bool stop_on_internal /* = false */)
 {
     if (sprite_list.empty()) {
-        cSprite::Move(final_pos_x - m_pos_x, final_pos_y - m_pos_y, true);
+        Sprite::Move(final_pos_x - m_pos_x, final_pos_y - m_pos_y, true);
         return NULL;
     }
 
     // collision list
-    cObjectCollisionType* col_list = new cObjectCollisionType();
+    ObjectCollisionType* col_list = new ObjectCollisionType();
 
     bool move_x_valid = true;
     bool move_y_valid = true;
@@ -253,7 +253,7 @@ cObjectCollisionType* cMovingSprite::Col_Move_in_Steps(float move_x, float move_
             }
 
             // collision check
-            cObjectCollisionType* col_list_temp = Collision_Check_Relative(step_size_x, 0.0f, 0.0f, 0.0f, COLLIDE_COMPLETE, &sprite_list);
+            ObjectCollisionType* col_list_temp = Collision_Check_Relative(step_size_x, 0.0f, 0.0f, 0.0f, COLLIDE_COMPLETE, &sprite_list);
 
             bool collision_found = false;
 
@@ -271,7 +271,7 @@ cObjectCollisionType* cMovingSprite::Col_Move_in_Steps(float move_x, float move_
                 // remove internal collision from further checks
                 else if (col_list_temp->objects.size()) {
                     for (cObjectCollision_List::iterator itr = col_list_temp->objects.begin(); itr != col_list_temp->objects.end(); ++itr) {
-                        cObjectCollision* col = (*itr);
+                        ObjectCollision* col = (*itr);
 
                         if (col->m_valid_type != COL_VTYPE_INTERNAL) {
                             continue;
@@ -330,7 +330,7 @@ cObjectCollisionType* cMovingSprite::Col_Move_in_Steps(float move_x, float move_
             }
 
             // collision check
-            cObjectCollisionType* col_list_temp = Collision_Check_Relative(0.0f, step_size_y, 0.0f, 0.0f, COLLIDE_COMPLETE, &sprite_list);
+            ObjectCollisionType* col_list_temp = Collision_Check_Relative(0.0f, step_size_y, 0.0f, 0.0f, COLLIDE_COMPLETE, &sprite_list);
 
             bool collision_found = false;
 
@@ -348,7 +348,7 @@ cObjectCollisionType* cMovingSprite::Col_Move_in_Steps(float move_x, float move_
                 // remove internal collision from further checks
                 else if (col_list_temp->objects.size()) {
                     for (cObjectCollision_List::iterator itr = col_list_temp->objects.begin(); itr != col_list_temp->objects.end(); ++itr) {
-                        cObjectCollision* col = (*itr);
+                        ObjectCollision* col = (*itr);
 
                         if (col->m_valid_type != COL_VTYPE_INTERNAL) {
                             continue;
@@ -403,7 +403,7 @@ cObjectCollisionType* cMovingSprite::Col_Move_in_Steps(float move_x, float move_
     return col_list;
 }
 
-void cMovingSprite::Col_Move(float move_x, float move_y, bool real /* = false */, bool force /* = false */, bool check_on_ground /* = true */)
+void MovingSprite::Col_Move(float move_x, float move_y, bool real /* = false */, bool force /* = false */, bool check_on_ground /* = true */)
 {
     // no need to move
     if (Is_Float_Equal(move_x, 0.0f) && Is_Float_Equal(move_y, 0.0f)) {
@@ -424,7 +424,7 @@ void cMovingSprite::Col_Move(float move_x, float move_y, bool real /* = false */
     // check for collisions
     if (!force) {
         // get all possible colliding items
-        GL_rect complete_rect = m_col_rect;
+        GLRect complete_rect = m_col_rect;
 
         if (move_x > 0.0f) {
             complete_rect.m_w += move_x;
@@ -468,7 +468,7 @@ void cMovingSprite::Col_Move(float move_x, float move_y, bool real /* = false */
         float final_pos_y = m_pos_y + move_y;
 
         // move in big steps
-        cObjectCollisionType* col_list = Col_Move_in_Steps(move_x, move_y, step_size_x, step_size_y, final_pos_x, final_pos_y, sprite_list, true);
+        ObjectCollisionType* col_list = Col_Move_in_Steps(move_x, move_y, step_size_x, step_size_y, final_pos_x, final_pos_y, sprite_list, true);
 
         // if a collision is found enter pixel checking
         if (col_list && col_list->size()) {
@@ -513,7 +513,7 @@ void cMovingSprite::Col_Move(float move_x, float move_y, bool real /* = false */
     Check_And_Handle_Out_Of_Level(move_x, move_y);
 }
 
-void cMovingSprite::Add_Velocity(const float x, const float y, const bool real /* = false */)
+void MovingSprite::Add_Velocity(const float x, const float y, const bool real /* = false */)
 {
     if (real) {
         m_velx += x;
@@ -525,7 +525,7 @@ void cMovingSprite::Add_Velocity(const float x, const float y, const bool real /
     }
 }
 
-void cMovingSprite::Add_Velocity_X(const float x, const bool real /* = false */)
+void MovingSprite::Add_Velocity_X(const float x, const bool real /* = false */)
 {
     if (real) {
         m_velx += x;
@@ -535,7 +535,7 @@ void cMovingSprite::Add_Velocity_X(const float x, const bool real /* = false */)
     }
 }
 
-void cMovingSprite::Add_Velocity_Y(const float y, const bool real /* = false */)
+void MovingSprite::Add_Velocity_Y(const float y, const bool real /* = false */)
 {
     if (real) {
         m_vely += y;
@@ -545,7 +545,7 @@ void cMovingSprite::Add_Velocity_Y(const float y, const bool real /* = false */)
     }
 }
 
-void cMovingSprite::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
+void MovingSprite::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
 {
     // check if the collision direction is not in front
     if (col_dir != DIR_UNDEFINED && m_direction != DIR_UNDEFINED && m_direction != col_dir) {
@@ -567,7 +567,7 @@ void cMovingSprite::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
     m_direction = Get_Opposite_Direction(m_direction);
 }
 
-void cMovingSprite::Update(void)
+void MovingSprite::Update(void)
 {
     if (m_freeze_counter > 0.0f) {
         m_freeze_counter -= pFramerate->m_speed_factor;
@@ -582,7 +582,7 @@ void cMovingSprite::Update(void)
     Update_Gravity();
 }
 
-void cMovingSprite::Update_Gravity(void)
+void MovingSprite::Update_Gravity(void)
 {
     // Shortcut if this object is not subject to gravity at all
     if (Is_Float_Equal(m_gravity_max, 0.0f))
@@ -602,7 +602,7 @@ void cMovingSprite::Update_Gravity(void)
     }
 }
 
-void cMovingSprite::Draw(cSurface_Request* request /* = NULL */)
+void MovingSprite::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
@@ -613,10 +613,10 @@ void cMovingSprite::Draw(cSurface_Request* request /* = NULL */)
     if (!request) {
         create_request = true;
         // create request
-        request = new cSurface_Request();
+        request = new SurfaceRequest();
     }
 
-    cSprite::Draw(request);
+    Sprite::Draw(request);
 
     if (!editor_enabled) {
         // frozen
@@ -641,10 +641,10 @@ void cMovingSprite::Draw(cSurface_Request* request /* = NULL */)
     }
 }
 
-cObjectCollisionType* cMovingSprite::Collision_Check_Absolute(const float x, const float y, const float w /* = 0 */, const float h /* = 0 */, const ColCheckType check_type /* = COLLIDE_COMPLETE */, cSprite_List* objects /* = NULL */)
+ObjectCollisionType* MovingSprite::Collision_Check_Absolute(const float x, const float y, const float w /* = 0 */, const float h /* = 0 */, const ColCheckType check_type /* = COLLIDE_COMPLETE */, cSprite_List* objects /* = NULL */)
 {
     // save original rect
-    GL_rect new_rect;
+    GLRect new_rect;
 
     // if given use x position
     if (!Is_Float_Equal(x, 0.0f)) {
@@ -681,7 +681,7 @@ cObjectCollisionType* cMovingSprite::Collision_Check_Absolute(const float x, con
     // visual debugging
     if (game_debug) {
         // create request
-        cRect_Request* request = new cRect_Request();
+        RectRequest* request = new RectRequest();
 
         pVideo->Draw_Rect(&new_rect, m_pos_z + 0.00001f, &green, request);
         request->m_no_camera = false;
@@ -698,10 +698,10 @@ cObjectCollisionType* cMovingSprite::Collision_Check_Absolute(const float x, con
     return Collision_Check(&new_rect, check_type, objects);
 }
 
-cObjectCollisionType* cMovingSprite::Collision_Check(const GL_rect& new_rect, const ColCheckType check_type /* = COLLIDE_COMPLETE */, cSprite_List* objects /* = NULL */)
+ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const ColCheckType check_type /* = COLLIDE_COMPLETE */, cSprite_List* objects /* = NULL */)
 {
     // blocking collisions list
-    cObjectCollisionType* col_list = new cObjectCollisionType();
+    ObjectCollisionType* col_list = new ObjectCollisionType();
 
     // no width or height is invalid
     if (Is_Float_Equal(new_rect.m_w, 0.0f) || Is_Float_Equal(new_rect.m_h, 0.0f)) {
@@ -741,7 +741,7 @@ cObjectCollisionType* cMovingSprite::Collision_Check(const GL_rect& new_rect, co
     // Check objects
     for (cSprite_List::iterator itr = objects->begin(); itr != objects->end(); ++itr) {
         // get object pointer
-        cSprite* level_object = (*itr);
+        Sprite* level_object = (*itr);
 
         // if the same object or destroyed object
         if (this == level_object || level_object->m_auto_destroy) {
@@ -759,7 +759,7 @@ cObjectCollisionType* cMovingSprite::Collision_Check(const GL_rect& new_rect, co
         }
 
         // if enemy is dead
-        if (level_object->m_sprite_array == ARRAY_ENEMY && static_cast<cEnemy*>(level_object)->m_dead) {
+        if (level_object->m_sprite_array == ARRAY_ENEMY && static_cast<Enemy*>(level_object)->m_dead) {
             continue;
         }
 
@@ -791,7 +791,7 @@ cObjectCollisionType* cMovingSprite::Collision_Check(const GL_rect& new_rect, co
     return col_list;
 }
 
-void cMovingSprite::Check_And_Handle_Out_Of_Level(const float move_x, const float move_y)
+void MovingSprite::Check_And_Handle_Out_Of_Level(const float move_x, const float move_y)
 {
     if (Is_Out_Of_Level_Left(move_x)) {
         Handle_out_of_Level(DIR_LEFT);
@@ -808,7 +808,7 @@ void cMovingSprite::Check_And_Handle_Out_Of_Level(const float move_x, const floa
     }
 }
 
-bool cMovingSprite::Is_Out_Of_Level_Left(const float move_x) const
+bool MovingSprite::Is_Out_Of_Level_Left(const float move_x) const
 {
     if (m_col_rect.m_x < pActive_Camera->m_limit_rect.m_x && m_col_rect.m_x - (move_x - 0.00001f) >= pActive_Camera->m_limit_rect.m_x) {
         return true;
@@ -817,7 +817,7 @@ bool cMovingSprite::Is_Out_Of_Level_Left(const float move_x) const
     return false;
 }
 
-bool cMovingSprite::Is_Out_Of_Level_Right(const float move_x) const
+bool MovingSprite::Is_Out_Of_Level_Right(const float move_x) const
 {
     if (m_col_rect.m_x + m_col_rect.m_w > pActive_Camera->m_limit_rect.m_x + pActive_Camera->m_limit_rect.m_w && m_col_rect.m_x + m_col_rect.m_w - (move_x + 0.00001f) <= pActive_Camera->m_limit_rect.m_x + pActive_Camera->m_limit_rect.m_w) {
         return true;
@@ -826,7 +826,7 @@ bool cMovingSprite::Is_Out_Of_Level_Right(const float move_x) const
     return false;
 }
 
-bool cMovingSprite::Is_Out_Of_Level_Top(const float move_y) const
+bool MovingSprite::Is_Out_Of_Level_Top(const float move_y) const
 {
     if (m_col_rect.m_y < pActive_Camera->m_limit_rect.m_y + pActive_Camera->m_limit_rect.m_h && m_col_rect.m_y - (move_y - 0.00001f) >= pActive_Camera->m_limit_rect.m_h + pActive_Camera->m_limit_rect.m_y) {
         return true;
@@ -835,7 +835,7 @@ bool cMovingSprite::Is_Out_Of_Level_Top(const float move_y) const
     return false;
 }
 
-bool cMovingSprite::Is_Out_Of_Level_Bottom(const float move_y) const
+bool MovingSprite::Is_Out_Of_Level_Bottom(const float move_y) const
 {
     if (m_col_rect.m_y + m_col_rect.m_h > pActive_Camera->m_limit_rect.m_y && m_col_rect.m_y + m_col_rect.m_h - (move_y + 0.00001f) <= pActive_Camera->m_limit_rect.m_y) {
         return true;
@@ -844,7 +844,7 @@ bool cMovingSprite::Is_Out_Of_Level_Bottom(const float move_y) const
     return false;
 }
 
-bool cMovingSprite::Set_On_Ground(cSprite* obj, bool set_on_top /* = true */)
+bool MovingSprite::Set_On_Ground(Sprite* obj, bool set_on_top /* = true */)
 {
     // invalid or can't be on ground
     if (!obj || !m_can_be_on_ground) {
@@ -866,7 +866,7 @@ bool cMovingSprite::Set_On_Ground(cSprite* obj, bool set_on_top /* = true */)
     return true;
 }
 
-void cMovingSprite::Check_on_Ground(void)
+void MovingSprite::Check_on_Ground(void)
 {
     // can't be on ground
     if (!m_can_be_on_ground) {
@@ -879,7 +879,7 @@ void cMovingSprite::Check_on_Ground(void)
 
     // if ground object
     if (m_ground_object) {
-        GL_rect rect2(m_col_rect.m_x, m_col_rect.m_y + m_col_rect.m_h, m_col_rect.m_w, 1.0f);
+        GLRect rect2(m_col_rect.m_x, m_col_rect.m_y + m_col_rect.m_h, m_col_rect.m_w, 1.0f);
 
         // if on ground object
         if (m_ground_object->m_col_rect.Intersects(rect2) && m_ground_object->m_can_be_ground) {
@@ -893,13 +893,13 @@ void cMovingSprite::Check_on_Ground(void)
     }
 
     // new onground check
-    cObjectCollisionType* col_list = Collision_Check_Relative(0.0f, m_col_rect.m_h, 0.0f, 1.0f, COLLIDE_ONLY_BLOCKING);
+    ObjectCollisionType* col_list = Collision_Check_Relative(0.0f, m_col_rect.m_h, 0.0f, 1.0f, COLLIDE_ONLY_BLOCKING);
 
     Reset_On_Ground();
 
     // possible ground objects
     for (cObjectCollision_List::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
-        cObjectCollision* col = (*itr);
+        ObjectCollision* col = (*itr);
 
         // ground collision found
         if (col->m_direction == DIR_BOTTOM) {
@@ -914,15 +914,15 @@ void cMovingSprite::Check_on_Ground(void)
     delete col_list;
 }
 
-void cMovingSprite::Update_Anti_Stuck(void)
+void MovingSprite::Update_Anti_Stuck(void)
 {
     // collision count
-    cObjectCollisionType* col_list = Collision_Check(&m_col_rect, COLLIDE_ONLY_BLOCKING);
+    ObjectCollisionType* col_list = Collision_Check(&m_col_rect, COLLIDE_ONLY_BLOCKING);
 
     // check collisions
     for (cObjectCollision_List::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
-        cObjectCollision* collision = (*itr);
-        cSprite* col_obj = collision->m_obj;
+        ObjectCollision* collision = (*itr);
+        Sprite* col_obj = collision->m_obj;
 
         if (collision->m_array == ARRAY_ENEMY || (collision->m_array == ARRAY_ACTIVE && (col_obj->m_massive_type == MASS_HALFMASSIVE || col_obj->m_massive_type == MASS_CLIMBABLE))) {
             continue;
@@ -948,7 +948,7 @@ void cMovingSprite::Update_Anti_Stuck(void)
     delete col_list;
 }
 
-void cMovingSprite::Collide_Move(void)
+void MovingSprite::Collide_Move(void)
 {
     if (!Can_Update_In_Range()) {
         return;
@@ -960,7 +960,7 @@ void cMovingSprite::Collide_Move(void)
     Move_With_Ground();
 }
 
-void cMovingSprite::Move_With_Ground(void)
+void MovingSprite::Move_With_Ground(void)
 {
     if (m_ground_object && m_ground_object->Get_Conveyor_Speed() != 0.0f) {
         Check_on_Ground();
@@ -978,7 +978,7 @@ void cMovingSprite::Move_With_Ground(void)
         return;
     }
 
-    cMovingSprite* moving_ground_object = dynamic_cast<cMovingSprite*>(m_ground_object);
+    MovingSprite* moving_ground_object = dynamic_cast<MovingSprite*>(m_ground_object);
 
     // invalid moving sprite
     if (!moving_ground_object) {
@@ -1027,7 +1027,7 @@ void cMovingSprite::Move_With_Ground(void)
     }
 }
 
-void cMovingSprite::Freeze(float freeze_time /* = speedfactor_fps * 10 */)
+void MovingSprite::Freeze(float freeze_time /* = speedfactor_fps * 10 */)
 {
     m_freeze_counter = freeze_time;
 
@@ -1039,7 +1039,7 @@ void cMovingSprite::Freeze(float freeze_time /* = speedfactor_fps * 10 */)
     Update_Valid_Update();
 }
 
-void cMovingSprite::Update_Rotation_Hor(bool start_rotation /* = false */)
+void MovingSprite::Update_Rotation_Hor(bool start_rotation /* = false */)
 {
     switch (m_direction) {
     case DIR_LEFT: {
@@ -1091,7 +1091,7 @@ void cMovingSprite::Update_Rotation_Hor(bool start_rotation /* = false */)
     }
 }
 
-void cMovingSprite::Handle_Move_Object_Collision(const cObjectCollision* collision)
+void MovingSprite::Handle_Move_Object_Collision(const ObjectCollision* collision)
 {
     // if not massive
     if (m_massive_type != MASS_MASSIVE) {
@@ -1099,10 +1099,10 @@ void cMovingSprite::Handle_Move_Object_Collision(const cObjectCollision* collisi
     }
 
     // get object
-    cMovingSprite* obj = NULL;
+    MovingSprite* obj = NULL;
 
     if (collision->m_array == ARRAY_ENEMY) {
-        obj = static_cast<cMovingSprite*>(m_sprite_manager->Get_Pointer(collision->m_number));
+        obj = static_cast<MovingSprite*>(m_sprite_manager->Get_Pointer(collision->m_number));
 
         // ignore these enemies
         if (obj->m_type == TYPE_THROMP || obj->m_type == TYPE_EATO || obj->m_type == TYPE_FLYON || obj->m_type == TYPE_STATIC_ENEMY) {
@@ -1110,14 +1110,14 @@ void cMovingSprite::Handle_Move_Object_Collision(const cObjectCollision* collisi
         }
     }
     else if (collision->m_array == ARRAY_PLAYER) {
-        obj = static_cast<cMovingSprite*>(pLevel_Player);
+        obj = static_cast<MovingSprite*>(pLevel_Player);
     }
     // not a valid type
     else {
         return;
     }
 
-    // top collision is handled in cMovingSprite::Collide_Move()
+    // top collision is handled in MovingSprite::Collide_Move()
     if (collision->m_direction == DIR_BOTTOM) {
         if (obj->m_ground_object && obj->m_ground_object->m_massive_type == MASS_MASSIVE) {
             // got crunched
@@ -1142,7 +1142,7 @@ void cMovingSprite::Handle_Move_Object_Collision(const cObjectCollision* collisi
     }
 }
 
-Col_Valid_Type cMovingSprite::Validate_Collision(cSprite* obj)
+Col_Valid_Type MovingSprite::Validate_Collision(Sprite* obj)
 {
     if (obj->m_massive_type == MASS_MASSIVE) {
         return COL_VTYPE_BLOCKING;
@@ -1157,10 +1157,10 @@ Col_Valid_Type cMovingSprite::Validate_Collision(cSprite* obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-Col_Valid_Type cMovingSprite::Validate_Collision_Ghost(cSprite* obj)
+Col_Valid_Type MovingSprite::Validate_Collision_Ghost(Sprite* obj)
 {
     if (obj->m_type == TYPE_BONUS_BOX || obj->m_type == TYPE_SPIN_BOX) {
-        cBaseBox* box = static_cast<cBaseBox*>(obj);
+        BaseBox* box = static_cast<BaseBox*>(obj);
 
         // ghost
         if (box->m_box_invisible == BOX_GHOST) {
@@ -1180,13 +1180,13 @@ Col_Valid_Type cMovingSprite::Validate_Collision_Ghost(cSprite* obj)
     return COL_VTYPE_NOT_POSSIBLE;
 }
 
-Col_Valid_Type cMovingSprite::Validate_Collision_Object_On_Top(cMovingSprite* moving_sprite)
+Col_Valid_Type MovingSprite::Validate_Collision_Object_On_Top(MovingSprite* moving_sprite)
 {
     /* hack : ignore early jumping player because we collide move earlier
     * also see cPlayer::Handle_Collision_Massive
     */
     if (moving_sprite->m_type == TYPE_PLAYER) {
-        cLevel_Player* player = static_cast<cLevel_Player*>(moving_sprite);
+        LevelPlayer* player = static_cast<LevelPlayer*>(moving_sprite);
 
         if (player->m_jump_power > 6.0f) {
             // invalid
@@ -1217,7 +1217,7 @@ Col_Valid_Type cMovingSprite::Validate_Collision_Object_On_Top(cMovingSprite* mo
     return COL_VTYPE_NOT_POSSIBLE;
 }
 
-void cMovingSprite::Send_Collision(const cObjectCollision* collision, bool handle_now /* = false */)
+void MovingSprite::Send_Collision(const ObjectCollision* collision, bool handle_now /* = false */)
 {
     // empty collision
     if (!collision) {
@@ -1253,7 +1253,7 @@ void cMovingSprite::Send_Collision(const cObjectCollision* collision, bool handl
         }
     }
 
-    cSprite* target_obj;
+    Sprite* target_obj;
 
     if (collision->m_array == ARRAY_PLAYER) {
         target_obj = pActive_Player;
@@ -1268,7 +1268,7 @@ void cMovingSprite::Send_Collision(const cObjectCollision* collision, bool handl
     }
 
     // create the new collision
-    cObjectCollision* new_collision = new cObjectCollision();
+    ObjectCollision* new_collision = new ObjectCollision();
     // this is a received collision
     new_collision->m_received = true;
 
@@ -1296,7 +1296,7 @@ void cMovingSprite::Send_Collision(const cObjectCollision* collision, bool handl
     }
 }
 
-void cMovingSprite::Handle_Collision(cObjectCollision* collision)
+void MovingSprite::Handle_Collision(ObjectCollision* collision)
 {
     // ignore player/enemy if frozen
     if (collision->m_array == ARRAY_PLAYER || collision->m_array == ARRAY_ENEMY) {
@@ -1305,7 +1305,7 @@ void cMovingSprite::Handle_Collision(cObjectCollision* collision)
         }
     }
 
-    cSprite::Handle_Collision(collision);
+    Sprite::Handle_Collision(collision);
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

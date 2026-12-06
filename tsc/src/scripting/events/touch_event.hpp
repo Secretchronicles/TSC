@@ -19,15 +19,15 @@
 
 namespace TSC {
     namespace Scripting {
-        class cTouch_Event: public cEvent {
+        class TouchEvent: public Event {
         public:
-            cTouch_Event(cSprite* p_collided);
+            TouchEvent(Sprite* p_collided);
             virtual std::string Event_Name();
-            cSprite* Get_Collided();
+            Sprite* Get_Collided();
         protected:
-            virtual void Run_MRuby_Callback(cMRuby_Interpreter* p_mruby, mrb_value callback);
+            virtual void Run_MRuby_Callback(MRubyInterpreter* p_mruby, mrb_value callback);
         private:
-            cSprite* mp_collided;
+            Sprite* mp_collided;
         };
     }
 }

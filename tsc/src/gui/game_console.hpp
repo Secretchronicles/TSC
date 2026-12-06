@@ -18,11 +18,11 @@
 
 namespace TSC {
 
-    class cGame_Console
+    class GameConsole
     {
     public:
-        cGame_Console();
-        ~cGame_Console();
+        GameConsole();
+        ~GameConsole();
 
         void Show();
         void Hide();
@@ -53,7 +53,7 @@ namespace TSC {
         bool on_key_up(const CEGUI::EventArgs& evt);
     };
 
-    extern cGame_Console* gp_game_console;
+    extern GameConsole* gp_game_console;
 }
 
 #endif /* TSC_GAME_CONSOLE_HPP */

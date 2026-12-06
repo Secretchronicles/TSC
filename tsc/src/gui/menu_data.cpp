@@ -31,9 +31,9 @@ float TSC::listbox_search_buffer_counter = 0.0f;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** *** cMenu_Base *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** *** MenuBase *** *** *** *** *** *** *** *** *** */
 
-cMenu_Base::cMenu_Base(void)
+MenuBase::MenuBase(void)
 {
     m_gui_window = NULL;
     m_action = false;
@@ -44,7 +44,7 @@ cMenu_Base::cMenu_Base(void)
     m_exit_to_gamemode = MODE_NOTHING;
 }
 
-cMenu_Base::~cMenu_Base(void)
+MenuBase::~MenuBase(void)
 {
     if (m_gui_window) {
         CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->removeChild(m_gui_window);
@@ -58,12 +58,12 @@ cMenu_Base::~cMenu_Base(void)
     m_draw_list.clear();
 }
 
-void cMenu_Base::Init(void)
+void MenuBase::Init(void)
 {
     m_layout_file = "";
 }
 
-void cMenu_Base::Init_GUI(void)
+void MenuBase::Init_GUI(void)
 {
     if (m_layout_file.empty()) {
         return;
@@ -73,42 +73,42 @@ void cMenu_Base::Init_GUI(void)
     CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->addChild(m_gui_window);
 }
 
-void cMenu_Base::Enter(const GameMode old_mode /* = MODE_NOTHING */)
+void MenuBase::Enter(const GameMode old_mode /* = MODE_NOTHING */)
 {
     // virtual
 }
 
-void cMenu_Base::Leave(const GameMode next_mode /* = MODE_NOTHING */)
+void MenuBase::Leave(const GameMode next_mode /* = MODE_NOTHING */)
 {
     // virtual
 }
 
-void cMenu_Base::Selected_Item_Changed(int new_active_item)
+void MenuBase::Selected_Item_Changed(int new_active_item)
 {
     // virtual
 }
 
-void cMenu_Base::Item_Activated(int activated_item)
+void MenuBase::Item_Activated(int activated_item)
 {
     m_action = true;
 }
 
-bool cMenu_Base::Navigate_Tab(int direction)
+bool MenuBase::Navigate_Tab(int direction)
 {
     return false;
 }
 
-bool cMenu_Base::Navigate_List(int direction)
+bool MenuBase::Navigate_List(int direction)
 {
     return false;
 }
 
-void cMenu_Base::Exit(void)
+void MenuBase::Exit(void)
 {
     // virtual
 }
 
-void cMenu_Base::Update(void)
+void MenuBase::Update(void)
 {
     if (m_exit_to_gamemode != MODE_LEVEL && m_exit_to_gamemode != MODE_OVERWORLD) {
         // animation
@@ -116,7 +116,7 @@ void cMenu_Base::Update(void)
     }
 }
 
-void cMenu_Base::Draw(void)
+void MenuBase::Draw(void)
 {
     pVideo->Clear_Screen();
 
@@ -153,11 +153,11 @@ void cMenu_Base::Draw(void)
     }
 }
 
-void cMenu_Base::Draw_End(void)
+void MenuBase::Draw_End(void)
 {
 }
 
-void cMenu_Base::Set_Exit_To_Game_Mode(GameMode gamemode)
+void MenuBase::Set_Exit_To_Game_Mode(GameMode gamemode)
 {
     m_exit_to_gamemode = gamemode;
 }

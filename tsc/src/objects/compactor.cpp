@@ -16,8 +16,8 @@
 
 namespace TSC {
 
-cCompactor::cCompactor(XmlAttributes& attributes, cSprite_Manager* manager)
-    : cSprite(manager, "compactor"), m_stroke(attributes.fetch<float>("stroke", 128.0f))
+Compactor::Compactor(XmlAttributes& attributes, SpriteManager* manager)
+    : Sprite(manager, "compactor"), m_stroke(attributes.fetch<float>("stroke", 128.0f))
 {
     m_stroke = std::isfinite(m_stroke) ? std::clamp(m_stroke, 16.0f, 384.0f) : 128.0f;
     m_type = TYPE_ACTIVE_SPRITE;
@@ -28,23 +28,23 @@ cCompactor::cCompactor(XmlAttributes& attributes, cSprite_Manager* manager)
     Set_Pos(attributes.fetch<float>("posx", 0), attributes.fetch<float>("posy", 0), true);
 }
 
-cCompactor* cCompactor::Create_Copy() const
+Compactor* Compactor::Create_Copy() const
 {
     XmlAttributes attributes;
     attributes["posx"] = float_to_string(m_start_pos_x);
     attributes["posy"] = float_to_string(m_start_pos_y);
     attributes["stroke"] = float_to_string(m_stroke);
-    return new cCompactor(attributes, m_sprite_manager);
+    return new Compactor(attributes, m_sprite_manager);
 }
 
-xmlpp::Element* cCompactor::Save_To_XML_Node(xmlpp::Element* parent)
+xmlpp::Element* Compactor::Save_To_XML_Node(xmlpp::Element* parent)
 {
-    auto* node = cSprite::Save_To_XML_Node(parent);
+    auto* node = Sprite::Save_To_XML_Node(parent);
     Add_Property(node, "stroke", m_stroke);
     return node;
 }
 
-void cCompactor::Update()
+void Compactor::Update()
 {
     if (!m_active || !Can_Update_In_Range())
         return;
@@ -61,7 +61,7 @@ void cCompactor::Update()
     if (travel <= 0.0f)
         return;
 
-    GL_rect sweep = m_col_rect;
+    GLRect sweep = m_col_rect;
     sweep.m_h += travel;
     cSprite_List targets;
     const bool include_player = pActive_Level &&
@@ -81,11 +81,11 @@ void cCompactor::Update()
     for (auto* target : targets) {
         if (!target->m_active || !sweep.Intersects(target->m_col_rect))
             continue;
-        if (auto* crate = dynamic_cast<cCrate*>(target))
+        if (auto* crate = dynamic_cast<Crate*>(target))
             crate->Smash();
         else if (target->m_type == TYPE_PLAYER)
-            static_cast<cLevel_Player*>(target)->DownGrade_Player(true, true, true);
-        else if (auto* enemy = dynamic_cast<cEnemy*>(target))
+            static_cast<LevelPlayer*>(target)->DownGrade_Player(true, true, true);
+        else if (auto* enemy = dynamic_cast<Enemy*>(target))
             enemy->DownGrade(true);
     }
 
@@ -94,27 +94,27 @@ void cCompactor::Update()
         m_extending = false;
 }
 
-void cCompactor::Draw(cSurface_Request* request)
+void Compactor::Draw(SurfaceRequest* request)
 {
     if (!m_valid_draw)
         return;
     const float length = m_pos_y - m_start_pos_y;
     if (length > 0) {
         const float center = m_pos_x + m_rect.m_w * 0.5f;
-        const GL_rect rod(center - 6, m_start_pos_y, 12, length + 4);
-        const GL_rect highlight(center - 2, m_start_pos_y, 3, length + 4);
+        const GLRect rod(center - 6, m_start_pos_y, 12, length + 4);
+        const GLRect highlight(center - 2, m_start_pos_y, 3, length + 4);
         const Color steel(static_cast<uint8_t>(76), 91, 103, 255);
         const Color light(static_cast<uint8_t>(163), 183, 197, 255);
-        auto* rod_request = new cRect_Request();
+        auto* rod_request = new RectRequest();
         pVideo->Draw_Rect(&rod, m_pos_z - 0.000002f, &steel, rod_request);
         rod_request->m_no_camera = m_no_camera;
         pRenderer->Add(rod_request);
-        auto* highlight_request = new cRect_Request();
+        auto* highlight_request = new RectRequest();
         pVideo->Draw_Rect(&highlight, m_pos_z - 0.000001f, &light, highlight_request);
         highlight_request->m_no_camera = m_no_camera;
         pRenderer->Add(highlight_request);
     }
-    cSprite::Draw(request);
+    Sprite::Draw(request);
 }
 
 } // namespace TSC

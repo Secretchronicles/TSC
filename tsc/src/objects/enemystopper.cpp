@@ -24,34 +24,34 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** cEnemyStopper *** *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** EnemyStopper *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cEnemyStopper::cEnemyStopper(cSprite_Manager* sprite_manager)
-    : cMovingSprite(sprite_manager, "enemystopper")
+EnemyStopper::EnemyStopper(SpriteManager* sprite_manager)
+    : MovingSprite(sprite_manager, "enemystopper")
 {
-    cEnemyStopper::Init();
+    EnemyStopper::Init();
 }
 
-cEnemyStopper::cEnemyStopper(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cMovingSprite(sprite_manager, "enemystopper")
+EnemyStopper::EnemyStopper(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : MovingSprite(sprite_manager, "enemystopper")
 {
-    cEnemyStopper::Init();
+    EnemyStopper::Init();
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
 }
 
-cEnemyStopper::~cEnemyStopper(void)
+EnemyStopper::~EnemyStopper(void)
 {
     //
 }
 
-cEnemyStopper* cEnemyStopper::Create_Copy() const
+EnemyStopper* EnemyStopper::Create_Copy() const
 {
-    cEnemyStopper* enemystopper = new cEnemyStopper(m_sprite_manager);
+    EnemyStopper* enemystopper = new EnemyStopper(m_sprite_manager);
     enemystopper->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     return enemystopper;
 }
 
-void cEnemyStopper::Init(void)
+void EnemyStopper::Init(void)
 {
     m_sprite_array = ARRAY_ACTIVE;
     m_type = TYPE_ENEMY_STOPPER;
@@ -71,7 +71,7 @@ void cEnemyStopper::Init(void)
     m_editor_color = Color(static_cast<uint8_t>(0), 0, 255, 128);
 }
 
-void cEnemyStopper::Draw(cSurface_Request* request /* = NULL */)
+void EnemyStopper::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
@@ -80,7 +80,7 @@ void cEnemyStopper::Draw(cSurface_Request* request /* = NULL */)
     pVideo->Draw_Rect(m_col_rect.m_x - pActive_Camera->m_x, m_col_rect.m_y - pActive_Camera->m_y, m_col_rect.m_w, m_col_rect.m_h, m_editor_pos_z, &m_editor_color);
 }
 
-bool cEnemyStopper::Is_Draw_Valid(void)
+bool EnemyStopper::Is_Draw_Valid(void)
 {
     // if editor not enabled
     if (!editor_enabled) {

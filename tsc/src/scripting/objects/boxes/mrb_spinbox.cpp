@@ -41,7 +41,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    cSpinBox* p_box = new cSpinBox(pActive_Level->m_sprite_manager);
+    SpinBox* p_box = new SpinBox(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_box;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -63,7 +63,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Stop(mrb_state* p_state, mrb_value self)
 {
-    cSpinBox* p_box = Get_Data_Ptr<cSpinBox>(p_state, self);
+    SpinBox* p_box = Get_Data_Ptr<SpinBox>(p_state, self);
     p_box->Stop();
     return mrb_nil_value();
 }
@@ -78,7 +78,7 @@ static mrb_value Stop(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Is_Spinning(mrb_state* p_state, mrb_value self)
 {
-    cSpinBox* p_box = Get_Data_Ptr<cSpinBox>(p_state, self);
+    SpinBox* p_box = Get_Data_Ptr<SpinBox>(p_state, self);
     return mrb_bool_value(p_box->m_spin);
 }
 

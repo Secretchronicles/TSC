@@ -26,19 +26,19 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** *** *** *** cOverworld_description *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** *** Overworlddescription *** *** *** *** *** *** *** *** *** */
 
-    class cOverworld_description {
+    class Overworlddescription {
     public:
         // Set the world directory and its user-directory flag at construction.
-        cOverworld_description(const fs::path& directory, int user_dir);
-        virtual ~cOverworld_description(void);
+        Overworlddescription(const fs::path& directory, int user_dir);
+        virtual ~Overworlddescription(void);
 
         // World path without the XML extension (also the legacy directory path)
         boost::filesystem::path Get_Path();
 
         // World path without the XML extension (also the legacy directory path)
-        // FIXME: This should really be in cOverworld itself as it has
+        // FIXME: This should really be in Overworld itself as it has
         // exactly NOTHING to do with the description stuff handled by
         // this object.
         boost::filesystem::path m_path;
@@ -56,23 +56,23 @@ namespace TSC {
         std::string m_comment;
     };
 
-    /* *** *** *** *** *** *** *** *** cOverworld *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** *** Overworld *** *** *** *** *** *** *** *** *** */
 
 // forward declare
-    class cAnimation_Manager;
+    class AnimationManager;
 
-    typedef vector<cWaypoint*> WaypointList;
+    typedef vector<Waypoint*> WaypointList;
 
-    class cOverworld {
+    class Overworld {
     public:
         // Create a new world with the given name and initial path.
-        explicit cOverworld(const std::string& name);
+        explicit Overworld(const std::string& name);
 
         /// Read a combined XML file or a legacy world directory.
         /// The returned instance must be freed by the caller.
-        static cOverworld* Load_From_Path(const fs::path& path, int user_dir = 0);
+        static Overworld* Load_From_Path(const fs::path& path, int user_dir = 0);
 
-        virtual ~cOverworld(void);
+        virtual ~Overworld(void);
 
         // Unload
         void Unload(void);
@@ -129,8 +129,8 @@ namespace TSC {
         /* Returns a pointer to the Waypoint
          * if not found returns NULL
         */
-        cWaypoint* Get_Waypoint(const std::string& name);
-        cWaypoint* Get_Waypoint(unsigned int num);
+        Waypoint* Get_Waypoint(const std::string& name);
+        Waypoint* Get_Waypoint(unsigned int num);
         /* Returns the Waypoint array number if the level name matches
          * if not found returns -1
         */
@@ -143,7 +143,7 @@ namespace TSC {
         /* Check if the rect collides with a Waypoint
          * if no collision found returns -1
         */
-        int Get_Waypoint_Collision(const GL_rect& rect_2);
+        int Get_Waypoint_Collision(const GLRect& rect_2);
         // returns the last accessible Waypoint
         int Get_Last_Valid_Waypoint(void);
         // update the Waypoint text
@@ -161,15 +161,15 @@ namespace TSC {
         bool Is_Loaded(void) const;
 
         // map objects
-        cWorld_Sprite_Manager* m_sprite_manager;
+        WorldSpriteManager* m_sprite_manager;
         // animation manager
-        cAnimation_Manager* m_animation_manager;
+        AnimationManager* m_animation_manager;
         // waypoints
         WaypointList m_waypoints;
         // description
-        cOverworld_description* m_description;
+        Overworlddescription* m_description;
         // current Layer for collision checking
-        cLayer* m_layer;
+        Layer* m_layer;
 
         /* *** *** *** Settings *** *** *** *** */
 
@@ -188,7 +188,7 @@ namespace TSC {
 
         // settings
         unsigned int m_player_start_waypoint;
-        Moving_state m_player_moving_state;
+        MovingSpriteState m_player_moving_state;
 
         /* *** *** ***  *** *** *** *** */
 
@@ -199,13 +199,13 @@ namespace TSC {
 
     private:
         // Common initialization for new worlds and worlds loaded from disk.
-        cOverworld(const fs::path& path, int user_dir);
+        Overworld(const fs::path& path, int user_dir);
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 /// Active overworld, if any. NULL otherwise.
-    extern cOverworld* pActive_Overworld;
+    extern Overworld* pActive_Overworld;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

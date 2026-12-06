@@ -58,13 +58,13 @@ namespace TSC {
 // Callback for a sound finished playing
     /* void Finished_Sound(const int channel); */
 
-    class cAudio_Sound {
+    class AudioSound {
     public:
-        cAudio_Sound(void);
-        virtual ~cAudio_Sound(void);
+        AudioSound(void);
+        virtual ~AudioSound(void);
 
         // Load the data
-        void Load(cSound* data);
+        void Load(Sound* data);
         // Free the data
         void Free(void);
         // Finished playing
@@ -79,7 +79,7 @@ namespace TSC {
         void Stop(void);
 
         // sound object
-        cSound* m_data;
+        Sound* m_data;
 
         // the current sound
         std::optional<sf::Sound> mp_sound;
@@ -87,11 +87,11 @@ namespace TSC {
         int m_resource_id;
     };
 
-    typedef vector<cAudio_Sound*> AudioSoundList;
+    typedef vector<AudioSound*> AudioSoundList;
 
     /* *** *** *** *** *** *** *** Audio class *** *** *** *** *** *** *** *** *** *** */
 
-    class cAudio: public Scripting::cScriptable_Object {
+    class Audio: public Scripting::ScriptableObject {
     public:
         // Information to use in the queue of songs to play next.
         struct NextMusicInfo {
@@ -103,8 +103,8 @@ namespace TSC {
             unsigned int fadein_ms;
         };
 
-        cAudio(void);
-        ~cAudio(void);
+        Audio(void);
+        ~Audio(void);
 
         // Initialize Audio Engine
         bool Init(void);
@@ -122,7 +122,7 @@ namespace TSC {
         /* Check if the sound was already loaded and returns a pointer to it else it will be loaded.
          * The returned sound should not be deleted or modified.
          */
-        cSound* Get_Sound_File(boost::filesystem::path filename) const;
+        Sound* Get_Sound_File(boost::filesystem::path filename) const;
 
         // Play the given sound. `filename' should be relative to the sounds/ directory.
         bool Play_Sound(boost::filesystem::path filename, int res_id = -1, int volume = -1, bool loops = false);
@@ -132,11 +132,11 @@ namespace TSC {
         /* Returns a pointer to the sound if it is active.
          * The returned sound should not be deleted or modified.
          */
-        cAudio_Sound* Get_Playing_Sound(boost::filesystem::path filename);
+        AudioSound* Get_Playing_Sound(boost::filesystem::path filename);
 
         /* Returns true if a free channel for the sound is available
         */
-        cAudio_Sound* Create_Sound_Channel(void);
+        AudioSound* Create_Sound_Channel(void);
 
         // Toggle Music on/off
         void Toggle_Music(void);
@@ -218,7 +218,7 @@ namespace TSC {
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 /// Audio Handler
-    extern cAudio* pAudio;
+    extern Audio* pAudio;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

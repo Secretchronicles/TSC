@@ -92,7 +92,7 @@ namespace TSC {
 
 namespace Scripting {
 
-cMRuby_Interpreter::cMRuby_Interpreter(cLevel* p_level)
+MRubyInterpreter::MRubyInterpreter(Level* p_level)
 {
     // Set member variables
     mp_level = p_level;
@@ -111,7 +111,7 @@ cMRuby_Interpreter::cMRuby_Interpreter(cLevel* p_level)
     Load_Scripts();
 }
 
-cMRuby_Interpreter::~cMRuby_Interpreter()
+MRubyInterpreter::~MRubyInterpreter()
 {
     /* When the mruby interpreter gets deleted, all remaining mruby objects
      * (mrb_value instances) are invalidated. Therefore, we wipe all the
@@ -119,7 +119,7 @@ cMRuby_Interpreter::~cMRuby_Interpreter()
     std::string levelname = path_to_utf8(pActive_Level->m_level_filename.stem());
     cSprite_List::iterator iter;
     for (iter = mp_level->m_sprite_manager->objects.begin(); iter != mp_level->m_sprite_manager->objects.end(); iter++) {
-        cSprite* p_sprite = *iter;
+        Sprite* p_sprite = *iter;
         p_sprite->clear_event_handlers(levelname); // Would probably work fine without the level name (→ total clearing) as these sprites do not live longer than the level itself anyway
     }
     // These objects stay alive even though a level ends. Only wipe those
@@ -142,8 +142,8 @@ cMRuby_Interpreter::~cMRuby_Interpreter()
 
         // Free C++ part. The mruby part is out of scope now (shifted from
         // the instance array) and will be GC’ed (would anyway due to termination
-        // further below). Note cTimer’s destructor calls Interrupt() on the timer.
-        cTimer* p_timer = Get_Data_Ptr<cTimer>(mp_mruby, rb_timer);
+        // further below). Note Timer’s destructor calls Interrupt() on the timer.
+        Timer* p_timer = Get_Data_Ptr<Timer>(mp_mruby, rb_timer);
         delete p_timer;
     }
 
@@ -154,22 +154,22 @@ cMRuby_Interpreter::~cMRuby_Interpreter()
     mrb_close(mp_mruby);
 }
 
-mrb_state* cMRuby_Interpreter::Get_MRuby_State()
+mrb_state* MRubyInterpreter::Get_MRuby_State()
 {
     return mp_mruby;
 }
 
-const mrbc_context* cMRuby_Interpreter::Get_Console_Context() const
+const mrbc_context* MRubyInterpreter::Get_Console_Context() const
 {
     return mp_console_ctx;
 }
 
-cLevel* cMRuby_Interpreter::Get_Level()
+Level* MRubyInterpreter::Get_Level()
 {
     return mp_level;
 }
 
-mrb_value cMRuby_Interpreter::Run_Code_In_Context(const std::string& code, mrbc_context* p_context)
+mrb_value MRubyInterpreter::Run_Code_In_Context(const std::string& code, mrbc_context* p_context)
 {
     mrb_value retval = mrb_load_nstring_cxt(mp_mruby, code.c_str(), code.length(), p_context);
     int newlines = std::count(code.begin(), code.end(), '\n');
@@ -177,12 +177,12 @@ mrb_value cMRuby_Interpreter::Run_Code_In_Context(const std::string& code, mrbc_
     return retval;
 }
 
-mrb_value cMRuby_Interpreter::Run_Code_In_Console_Context(const std::string& code)
+mrb_value MRubyInterpreter::Run_Code_In_Console_Context(const std::string& code)
 {
     return Run_Code_In_Context(code, mp_console_ctx);
 }
 
-bool cMRuby_Interpreter::Run_Code(const std::string& code, const std::string& contextname)
+bool MRubyInterpreter::Run_Code(const std::string& code, const std::string& contextname)
 {
     // Create a new context. This is important so we
     // can properly retrieve exceptions, which mrb_load_string()
@@ -210,7 +210,7 @@ bool cMRuby_Interpreter::Run_Code(const std::string& code, const std::string& co
     return result;
 }
 
-bool cMRuby_Interpreter::Run_File(const boost::filesystem::path& filepath)
+bool MRubyInterpreter::Run_File(const boost::filesystem::path& filepath)
 {
     // Note we cannot use mrb_load_file(), because we use boost::filesystem’s
     // filereading capabilities which mruby doesn’t understand. Instead, we
@@ -231,7 +231,7 @@ bool cMRuby_Interpreter::Run_File(const boost::filesystem::path& filepath)
     return Run_Code(code, path_to_utf8(filepath.filename()).c_str());
 }
 
-void cMRuby_Interpreter::Load_Scripts()
+void MRubyInterpreter::Load_Scripts()
 {
     // Load the SSL (Standard Scripting Library)
     std::vector<boost::filesystem::path> scriptfiles;
@@ -289,7 +289,7 @@ void cMRuby_Interpreter::Load_Scripts()
 
 }
 
-void cMRuby_Interpreter::Register_Callback(mrb_value callback)
+void MRubyInterpreter::Register_Callback(mrb_value callback)
 {
     // Note we need to lock the access to the list of callbacks
     // to prevent race conditions.
@@ -297,7 +297,7 @@ void cMRuby_Interpreter::Register_Callback(mrb_value callback)
     m_callbacks.push_back(callback);
 }
 
-void cMRuby_Interpreter::Evaluate_Timer_Callbacks()
+void MRubyInterpreter::Evaluate_Timer_Callbacks()
 {
     // Note we need to lock the access to the list of callbacks
     // to prevent race conditions.
@@ -335,7 +335,7 @@ void cMRuby_Interpreter::Evaluate_Timer_Callbacks()
  *
  * Returns the index at which the object was stored.
  */
-mrb_int cMRuby_Interpreter::Protect_From_GC(mrb_value obj)
+mrb_int MRubyInterpreter::Protect_From_GC(mrb_value obj)
 {
     mrb_value mod_tsc = mrb_const_get(mp_mruby, mrb_obj_value(mp_mruby->object_class), mrb_intern_cstr(mp_mruby, "TSC"));
     mrb_value hsh     = mrb_iv_get(mp_mruby, mod_tsc, mrb_intern_cstr(mp_mruby, "gc_protector"));
@@ -352,7 +352,7 @@ mrb_int cMRuby_Interpreter::Protect_From_GC(mrb_value obj)
  * to release the object so that the Garbage Collector can
  * free the object.
  */
-void cMRuby_Interpreter::Unprotect_From_GC(mrb_int index)
+void MRubyInterpreter::Unprotect_From_GC(mrb_int index)
 {
     mrb_value mod_tsc = mrb_const_get(mp_mruby, mrb_obj_value(mp_mruby->object_class), mrb_intern_cstr(mp_mruby, "TSC"));
     mrb_value hsh     = mrb_iv_get(mp_mruby, mod_tsc, mrb_intern_cstr(mp_mruby, "gc_protector"));
@@ -360,7 +360,7 @@ void cMRuby_Interpreter::Unprotect_From_GC(mrb_int index)
     mrb_hash_delete_key(mp_mruby, hsh, mrb_fixnum_value(index));
 }
 
-void cMRuby_Interpreter::Load_Wrappers()
+void MRubyInterpreter::Load_Wrappers()
 {
     using namespace TSC::Scripting;
 

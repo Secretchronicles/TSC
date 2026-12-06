@@ -22,22 +22,22 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** cThromp *** *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** Thromp *** *** *** *** *** *** *** *** *** *** *** *** */
     /* The Falling Stones
     */
-    class cThromp : public cEnemy {
+    class Thromp : public Enemy {
     public:
         // constructor
-        cThromp(cSprite_Manager* sprite_manager);
+        Thromp(SpriteManager* sprite_manager);
         // create from stream
-        cThromp(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        Thromp(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~cThromp(void);
+        virtual ~Thromp(void);
 
         // init defaults
         void Init(void);
         // copy
-        cThromp* Create_Copy() const override;
+        Thromp* Create_Copy() const override;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
@@ -47,7 +47,7 @@ namespace TSC {
 
 
         // load from savegame
-        virtual void Load_From_Savegame(cSave_Level_Object* save_object);
+        virtual void Load_From_Savegame(SaveLevelObject* save_object);
         // save to savegame
         virtual bool Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const;
 
@@ -75,7 +75,7 @@ namespace TSC {
         // update
         virtual void Update(void);
         // draw
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
 
         // update images
         void Update_Images(void);
@@ -84,7 +84,7 @@ namespace TSC {
         // update the distance rect
         void Update_Distance_Rect(void);
         // Get the final distance rect
-        GL_rect Get_Final_Distance_Rect(void) const;
+        GLRect Get_Final_Distance_Rect(void) const;
 
         // Generates Smoke Particles
         void Generate_Smoke(unsigned int amount = 20) const;
@@ -97,14 +97,14 @@ namespace TSC {
          * returns 1 if an internal collision with this object is valid
          * returns 2 if the given object collides with this object (blocking)
         */
-        virtual Col_Valid_Type Validate_Collision(cSprite* obj);
+        virtual Col_Valid_Type Validate_Collision(Sprite* obj);
     protected:
         // collision from player
-        virtual void Handle_Collision_Player(cObjectCollision* collision);
+        virtual void Handle_Collision_Player(ObjectCollision* collision);
         // collision from an enemy
-        virtual void Handle_Collision_Enemy(cObjectCollision* collision);
+        virtual void Handle_Collision_Enemy(ObjectCollision* collision);
         // collision with massive
-        virtual void Handle_Collision_Massive(cObjectCollision* collision);
+        virtual void Handle_Collision_Massive(ObjectCollision* collision);
     public:
         // handle moved out of Level event
         virtual void Handle_out_of_Level(ObjectDirection dir);
@@ -132,7 +132,7 @@ namespace TSC {
         // moving back to the original position
         bool m_move_back;
         // distance rect to end position
-        GL_rect m_distance_rect;
+        GLRect m_distance_rect;
 
         // Save to XML node
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);

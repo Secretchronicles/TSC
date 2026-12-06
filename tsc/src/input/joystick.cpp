@@ -33,9 +33,9 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cJoystick *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** Joystick *** *** *** *** *** *** *** *** *** *** *** */
 
-cJoystick::cJoystick(void)
+Joystick::Joystick(void)
 {
     m_debug = false;
 
@@ -44,12 +44,12 @@ cJoystick::cJoystick(void)
     Init();
 }
 
-cJoystick::~cJoystick(void)
+Joystick::~Joystick(void)
 {
     Close();
 }
 
-int cJoystick::Init(void)
+int Joystick::Init(void)
 {
     // Ensure all joysticks are found now
     sf::Joystick::update();
@@ -111,12 +111,12 @@ int cJoystick::Init(void)
     return 1;
 }
 
-void cJoystick::Close(void)
+void Joystick::Close(void)
 {
     Stick_Close();
 }
 
-bool cJoystick::Stick_Open(unsigned int index)
+bool Joystick::Stick_Open(unsigned int index)
 {
     m_num_buttons = sf::Joystick::getButtonCount(index);
 
@@ -135,7 +135,7 @@ bool cJoystick::Stick_Open(unsigned int index)
     return true;
 }
 
-void cJoystick::Stick_Close(void)
+void Joystick::Stick_Close(void)
 {
     Reset_keys();
 
@@ -147,7 +147,7 @@ void cJoystick::Stick_Close(void)
     }
 }
 
-void cJoystick::Reset_keys(void)
+void Joystick::Reset_keys(void)
 {
     m_axis_positions.fill(0.0f);
 
@@ -157,7 +157,7 @@ void cJoystick::Reset_keys(void)
     m_down = false;
 }
 
-void cJoystick::Handle_Motion(const sf::Event& evt)
+void Joystick::Handle_Motion(const sf::Event& evt)
 {
     const sf::Event::JoystickMoved* joyMoved = evt.getIf<sf::Event::JoystickMoved>();
     assert(joyMoved); // Caller in Handle_Input_Global() ensures this is a JoystickMoved event
@@ -169,7 +169,7 @@ void cJoystick::Handle_Motion(const sf::Event& evt)
     Refresh_Directions();
 }
 
-void cJoystick::Poll_Directions()
+void Joystick::Poll_Directions()
 {
     if (!pPreferences->m_joy_enabled || m_current_joystick >= sf::Joystick::Count ||
         !sf::Joystick::isConnected(m_current_joystick)) {
@@ -188,7 +188,7 @@ void cJoystick::Poll_Directions()
     Refresh_Directions();
 }
 
-void cJoystick::Refresh_Directions()
+void Joystick::Refresh_Directions()
 {
     auto read_direction = [&](sf::Joystick::Axis axis, [[maybe_unused]] bool vertical) {
         const auto index = static_cast<std::size_t>(axis);
@@ -203,7 +203,7 @@ void cJoystick::Refresh_Directions()
         }
 #endif
         const float dead_zone = (axis == sf::Joystick::Axis::PovX || axis == sf::Joystick::Axis::PovY)
-            ? cPreferences::m_joy_axis_dead_zone_default : pPreferences->m_joy_axis_dead_zone;
+            ? Preferences::m_joy_axis_dead_zone_default : pPreferences->m_joy_axis_dead_zone;
         if (position < -dead_zone) {
             return -1;
         }
@@ -223,7 +223,7 @@ void cJoystick::Refresh_Directions()
 
     /* Go backwards so as to give the axis number listed first the highest priority
      * Currently that means giving the joystick priority over the directional pad. */
-    for (int i = cPreferences::NUM_JOYSTICK_AXIS_TYPES - 1; i >= 0; i--) {
+    for (int i = Preferences::NUM_JOYSTICK_AXIS_TYPES - 1; i >= 0; i--) {
         const int horizontal = read_direction(pPreferences->m_joy_axis_hor[i], false);
         if (horizontal != 0) {
             m_left = horizontal < 0;
@@ -251,7 +251,7 @@ void cJoystick::Refresh_Directions()
     }
 }
 
-void cJoystick::Dispatch_Direction(input_identifier direction, bool pressed, sf::Keyboard::Key binding)
+void Joystick::Dispatch_Direction(input_identifier direction, bool pressed, sf::Keyboard::Key binding)
 {
     switch (Game_Mode) {
     case MODE_LEVEL:
@@ -280,7 +280,7 @@ void cJoystick::Dispatch_Direction(input_identifier direction, bool pressed, sf:
     }
 }
 
-bool cJoystick::Handle_Button_Down_Event(const sf::Event& evt)
+bool Joystick::Handle_Button_Down_Event(const sf::Event& evt)
 {
     const sf::Event::JoystickButtonPressed* joyButtonPressed = evt.getIf<sf::Event::JoystickButtonPressed>();
     assert(joyButtonPressed); // Caller in Handle_Input_Global() ensures this is a JoystickButtonPressed event
@@ -311,7 +311,7 @@ bool cJoystick::Handle_Button_Down_Event(const sf::Event& evt)
     }
 }
 
-bool cJoystick::Handle_Button_Up_Event(const sf::Event& evt)
+bool Joystick::Handle_Button_Up_Event(const sf::Event& evt)
 {
     const sf::Event::JoystickButtonReleased* joyButtonReleased = evt.getIf<sf::Event::JoystickButtonReleased>();
     assert(joyButtonReleased); // Caller in Handle_Input_Global() ensures this is a JoystickButtonReleased event
@@ -336,12 +336,12 @@ bool cJoystick::Handle_Button_Up_Event(const sf::Event& evt)
     }
 }
 
-std::string cJoystick::Get_Name(void) const
+std::string Joystick::Get_Name(void) const
 {
     return sf::Joystick::getIdentification(m_current_joystick).name;
 }
 
-vector<std::string> cJoystick::Get_Names(void) const
+vector<std::string> Joystick::Get_Names(void) const
 {
     vector<std::string> names;
 
@@ -353,7 +353,7 @@ vector<std::string> cJoystick::Get_Names(void) const
     return names;
 }
 
-bool cJoystick::Button(unsigned int num)
+bool Joystick::Button(unsigned int num)
 {
     if (pPreferences->m_joy_enabled && sf::Joystick::isButtonPressed(m_current_joystick, num)) {
         return true;
@@ -364,7 +364,7 @@ bool cJoystick::Button(unsigned int num)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cJoystick* pJoystick = NULL;
+Joystick* pJoystick = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

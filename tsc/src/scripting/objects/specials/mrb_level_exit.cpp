@@ -75,7 +75,7 @@ MRUBY_IMPLEMENT_EVENT(exit);
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    cLevel_Exit* p_exit = new cLevel_Exit(pActive_Level->m_sprite_manager);
+    LevelExit* p_exit = new LevelExit(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_exit;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -127,7 +127,7 @@ static mrb_value Set_Type(mrb_state* p_state, mrb_value self)
         return mrb_nil_value();
     }
 
-    cLevel_Exit* p_exit = Get_Data_Ptr<cLevel_Exit>(p_state, self);
+    LevelExit* p_exit = Get_Data_Ptr<LevelExit>(p_state, self);
     p_exit->Set_Type(let);
 
     return mrb_symbol_value(type);
@@ -143,7 +143,7 @@ static mrb_value Set_Type(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Type(mrb_state* p_state, mrb_value self)
 {
-    cLevel_Exit* p_exit = Get_Data_Ptr<cLevel_Exit>(p_state, self);
+    LevelExit* p_exit = Get_Data_Ptr<LevelExit>(p_state, self);
     switch (p_exit->m_exit_type) {
     case LEVEL_EXIT_BEAM:
         return str2sym(p_state, "beam");
@@ -222,7 +222,7 @@ static mrb_value Set_Camera_Motion(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cLevel_Exit* p_exit = Get_Data_Ptr<cLevel_Exit>(p_state, self);
+    LevelExit* p_exit = Get_Data_Ptr<LevelExit>(p_state, self);
     p_exit->Set_Camera_Motion(mov);
 
     return mrb_symbol_value(mov);
@@ -238,7 +238,7 @@ static mrb_value Set_Camera_Motion(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Camera_Motion(mrb_state* p_state, mrb_value self)
 {
-    cLevel_Exit* p_exit = Get_Data_Ptr<cLevel_Exit>(p_state, self);
+    LevelExit* p_exit = Get_Data_Ptr<LevelExit>(p_state, self);
     switch (p_exit->m_exit_motion) {
     case CAMERA_MOVE_NONE:
         return str2sym(p_state, "none");
@@ -278,7 +278,7 @@ static mrb_value Set_Level(mrb_state* p_state, mrb_value self)
     char* level = NULL;
     mrb_get_args(p_state, "z", &level);
 
-    cLevel_Exit* p_exit = Get_Data_Ptr<cLevel_Exit>(p_state, self);
+    LevelExit* p_exit = Get_Data_Ptr<LevelExit>(p_state, self);
     p_exit->Set_Level(level);
 
     return mrb_str_new_cstr(p_state, level);
@@ -294,7 +294,7 @@ static mrb_value Set_Level(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Level(mrb_state* p_state, mrb_value self)
 {
-    cLevel_Exit* p_exit = Get_Data_Ptr<cLevel_Exit>(p_state, self);
+    LevelExit* p_exit = Get_Data_Ptr<LevelExit>(p_state, self);
     return mrb_str_new_cstr(p_state, p_exit->m_dest_level.c_str());
 }
 
@@ -320,7 +320,7 @@ static mrb_value Set_Entry(mrb_state* p_state, mrb_value self)
     char* entry = NULL;
     mrb_get_args(p_state, "z", &entry);
 
-    cLevel_Exit* p_exit = Get_Data_Ptr<cLevel_Exit>(p_state, self);
+    LevelExit* p_exit = Get_Data_Ptr<LevelExit>(p_state, self);
     p_exit->Set_Entry(entry);
 
     return mrb_str_new_cstr(p_state, entry);
@@ -335,7 +335,7 @@ static mrb_value Set_Entry(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Entry(mrb_state* p_state, mrb_value self)
 {
-    cLevel_Exit* p_exit = Get_Data_Ptr<cLevel_Exit>(p_state, self);
+    LevelExit* p_exit = Get_Data_Ptr<LevelExit>(p_state, self);
     return mrb_str_new_cstr(p_state, p_exit->m_dest_entry.c_str());
 }
 
@@ -356,7 +356,7 @@ static mrb_value Set_Return_Level(mrb_state* p_state, mrb_value self)
     char* level = NULL;
     mrb_get_args(p_state, "z", &level);
 
-    cLevel_Exit* p_exit = Get_Data_Ptr<cLevel_Exit>(p_state, self);
+    LevelExit* p_exit = Get_Data_Ptr<LevelExit>(p_state, self);
     p_exit->Set_Return_Level(level);
 
     return mrb_str_new_cstr(p_state, level);
@@ -376,7 +376,7 @@ static mrb_value Set_Return_Level(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Return_Level(mrb_state* p_state, mrb_value self)
 {
-    cLevel_Exit* p_exit = Get_Data_Ptr<cLevel_Exit>(p_state, self);
+    LevelExit* p_exit = Get_Data_Ptr<LevelExit>(p_state, self);
     return mrb_str_new_cstr(p_state, p_exit->m_return_level.c_str());
 }
 
@@ -391,7 +391,7 @@ static mrb_value Get_Return_Level(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Return_Entry(mrb_state* p_state, mrb_value self)
 {
-    cLevel_Exit* p_exit = Get_Data_Ptr<cLevel_Exit>(p_state, self);
+    LevelExit* p_exit = Get_Data_Ptr<LevelExit>(p_state, self);
     return mrb_str_new_cstr(p_state, p_exit->m_return_entry.c_str());
 }
 
@@ -411,7 +411,7 @@ static mrb_value Set_Return_Entry(mrb_state* p_state, mrb_value self)
     char* entry = NULL;
     mrb_get_args(p_state, "z", &entry);
 
-    cLevel_Exit* p_exit = Get_Data_Ptr<cLevel_Exit>(p_state, self);
+    LevelExit* p_exit = Get_Data_Ptr<LevelExit>(p_state, self);
     p_exit->Set_Return_Entry(entry);
 
     return mrb_str_new_cstr(p_state, entry);
@@ -427,7 +427,7 @@ static mrb_value Set_Return_Entry(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Exit_Name(mrb_state* p_state, mrb_value self)
 {
-    cLevel_Exit* p_exit = Get_Data_Ptr<cLevel_Exit>(p_state, self);
+    LevelExit* p_exit = Get_Data_Ptr<LevelExit>(p_state, self);
     return mrb_str_new_cstr(p_state, p_exit->m_exit_name.c_str());
 }
 
@@ -444,7 +444,7 @@ static mrb_value Set_Exit_Name(mrb_state* p_state, mrb_value self)
     char* name = NULL;
     mrb_get_args(p_state, "z", &name);
 
-    cLevel_Exit* p_exit = Get_Data_Ptr<cLevel_Exit>(p_state, self);
+    LevelExit* p_exit = Get_Data_Ptr<LevelExit>(p_state, self);
     p_exit->Set_Exit_Name(name);
 
     return mrb_str_new_cstr(p_state, name);
@@ -471,7 +471,7 @@ static mrb_value Set_Path(mrb_state* p_state, mrb_value self)
     char* identifier = NULL;
     mrb_get_args(p_state, "z", &identifier);
 
-    cLevel_Exit* p_exit = Get_Data_Ptr<cLevel_Exit>(p_state, self);
+    LevelExit* p_exit = Get_Data_Ptr<LevelExit>(p_state, self);
     p_exit->Set_Path_Identifier(identifier);
 
     return mrb_str_new_cstr(p_state, identifier);
@@ -486,7 +486,7 @@ static mrb_value Set_Path(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Path(mrb_state* p_state, mrb_value self)
 {
-    cLevel_Exit* p_exit = Get_Data_Ptr<cLevel_Exit>(p_state, self);
+    LevelExit* p_exit = Get_Data_Ptr<LevelExit>(p_state, self);
     return mrb_str_new_cstr(p_state, p_exit->m_path_identifier.c_str());
 }
 
@@ -500,7 +500,7 @@ static mrb_value Get_Path(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Activate(mrb_state* p_state, mrb_value self)
 {
-    cLevel_Exit* p_exit = Get_Data_Ptr<cLevel_Exit>(p_state, self);
+    LevelExit* p_exit = Get_Data_Ptr<LevelExit>(p_state, self);
     p_exit->Activate();
 
     return mrb_nil_value();

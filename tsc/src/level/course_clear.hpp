@@ -23,7 +23,7 @@ inline std::string Course_Clear_Threshold_Key(std::size_t rank)
     return std::string("course_clear_points_") + course_clear_ranks[rank];
 }
 
-struct Course_Clear_Run {
+struct CourseClearRun {
     std::optional<long> entry_points;
     Course_Clear_Thresholds thresholds = no_course_clear_thresholds;
 

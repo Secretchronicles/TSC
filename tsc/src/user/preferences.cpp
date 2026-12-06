@@ -31,77 +31,77 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** cPreferences *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** Preferences *** *** *** *** *** *** *** *** *** *** */
 
 // Game
-const bool cPreferences::m_always_run_default = false;
-const std::string cPreferences::m_menu_level_default = "menu_brown_1";
-const float cPreferences::m_camera_hor_speed_default = 0.3f;
-const float cPreferences::m_camera_ver_speed_default = 0.2f;
+const bool Preferences::m_always_run_default = false;
+const std::string Preferences::m_menu_level_default = "menu_brown_1";
+const float Preferences::m_camera_hor_speed_default = 0.3f;
+const float Preferences::m_camera_ver_speed_default = 0.2f;
 // Video
-const bool cPreferences::m_video_fullscreen_default = false;
-const uint16_t cPreferences::m_video_screen_w_default = 1024;
-const uint16_t cPreferences::m_video_screen_h_default = 768;
-const uint8_t cPreferences::m_video_screen_bpp_default = 32;
+const bool Preferences::m_video_fullscreen_default = false;
+const uint16_t Preferences::m_video_screen_w_default = 1024;
+const uint16_t Preferences::m_video_screen_h_default = 768;
+const uint8_t Preferences::m_video_screen_bpp_default = 32;
 /* disable by default because of possible bad drivers
  * which can't handle visual sync
 */
-const bool cPreferences::m_video_vsync_default = false;
-const uint16_t cPreferences::m_video_fps_limit_default = 240;
+const bool Preferences::m_video_vsync_default = false;
+const uint16_t Preferences::m_video_fps_limit_default = 240;
 // default geometry detail is medium
-const float cPreferences::m_geometry_quality_default = 0.5f;
+const float Preferences::m_geometry_quality_default = 0.5f;
 // default texture detail is high
-const float cPreferences::m_texture_quality_default = 0.75f;
+const float Preferences::m_texture_quality_default = 0.75f;
 // Audio
-const bool cPreferences::m_audio_music_default = true;
-const bool cPreferences::m_audio_sound_default = true;
-const unsigned int cPreferences::m_audio_hz_default = 44100;
-const uint8_t cPreferences::m_sound_volume_default = 100;
-const uint8_t cPreferences::m_music_volume_default = 80;
+const bool Preferences::m_audio_music_default = true;
+const bool Preferences::m_audio_sound_default = true;
+const unsigned int Preferences::m_audio_hz_default = 44100;
+const uint8_t Preferences::m_sound_volume_default = 100;
+const uint8_t Preferences::m_music_volume_default = 80;
 // Keyboard
-const sf::Keyboard::Key cPreferences::m_key_up_default = sf::Keyboard::Key::Up;
-const sf::Keyboard::Key cPreferences::m_key_down_default = sf::Keyboard::Key::Down;
-const sf::Keyboard::Key cPreferences::m_key_left_default = sf::Keyboard::Key::Left;
-const sf::Keyboard::Key cPreferences::m_key_right_default = sf::Keyboard::Key::Right;
-const sf::Keyboard::Key cPreferences::m_key_jump_default = sf::Keyboard::Key::S;
-const sf::Keyboard::Key cPreferences::m_key_shoot_default = sf::Keyboard::Key::Space;
-const sf::Keyboard::Key cPreferences::m_key_item_default = sf::Keyboard::Key::Enter;
-const sf::Keyboard::Key cPreferences::m_key_action_default = sf::Keyboard::Key::A;
-const sf::Keyboard::Key cPreferences::m_key_screenshot_default = sf::Keyboard::Key::P;
-const sf::Keyboard::Key cPreferences::m_key_editor_fast_copy_up_default = sf::Keyboard::Key::Numpad8;
-const sf::Keyboard::Key cPreferences::m_key_editor_fast_copy_down_default = sf::Keyboard::Key::Numpad2;
-const sf::Keyboard::Key cPreferences::m_key_editor_fast_copy_left_default = sf::Keyboard::Key::Numpad4;
-const sf::Keyboard::Key cPreferences::m_key_editor_fast_copy_right_default = sf::Keyboard::Key::Numpad6;
-const sf::Keyboard::Key cPreferences::m_key_editor_pixel_move_up_default = sf::Keyboard::Key::Numpad8;
-const sf::Keyboard::Key cPreferences::m_key_editor_pixel_move_down_default = sf::Keyboard::Key::Numpad2;
-const sf::Keyboard::Key cPreferences::m_key_editor_pixel_move_left_default = sf::Keyboard::Key::Numpad4;
-const sf::Keyboard::Key cPreferences::m_key_editor_pixel_move_right_default = sf::Keyboard::Key::Numpad6;
-const float cPreferences::m_scroll_speed_default = 1.0f;
+const sf::Keyboard::Key Preferences::m_key_up_default = sf::Keyboard::Key::Up;
+const sf::Keyboard::Key Preferences::m_key_down_default = sf::Keyboard::Key::Down;
+const sf::Keyboard::Key Preferences::m_key_left_default = sf::Keyboard::Key::Left;
+const sf::Keyboard::Key Preferences::m_key_right_default = sf::Keyboard::Key::Right;
+const sf::Keyboard::Key Preferences::m_key_jump_default = sf::Keyboard::Key::S;
+const sf::Keyboard::Key Preferences::m_key_shoot_default = sf::Keyboard::Key::Space;
+const sf::Keyboard::Key Preferences::m_key_item_default = sf::Keyboard::Key::Enter;
+const sf::Keyboard::Key Preferences::m_key_action_default = sf::Keyboard::Key::A;
+const sf::Keyboard::Key Preferences::m_key_screenshot_default = sf::Keyboard::Key::P;
+const sf::Keyboard::Key Preferences::m_key_editor_fast_copy_up_default = sf::Keyboard::Key::Numpad8;
+const sf::Keyboard::Key Preferences::m_key_editor_fast_copy_down_default = sf::Keyboard::Key::Numpad2;
+const sf::Keyboard::Key Preferences::m_key_editor_fast_copy_left_default = sf::Keyboard::Key::Numpad4;
+const sf::Keyboard::Key Preferences::m_key_editor_fast_copy_right_default = sf::Keyboard::Key::Numpad6;
+const sf::Keyboard::Key Preferences::m_key_editor_pixel_move_up_default = sf::Keyboard::Key::Numpad8;
+const sf::Keyboard::Key Preferences::m_key_editor_pixel_move_down_default = sf::Keyboard::Key::Numpad2;
+const sf::Keyboard::Key Preferences::m_key_editor_pixel_move_left_default = sf::Keyboard::Key::Numpad4;
+const sf::Keyboard::Key Preferences::m_key_editor_pixel_move_right_default = sf::Keyboard::Key::Numpad6;
+const float Preferences::m_scroll_speed_default = 1.0f;
 // Joystick
-const bool cPreferences::m_joy_enabled_default = true;
-const sf::Joystick::Axis cPreferences::m_joy_axis_hor_default[2] = {sf::Joystick::Axis::X, sf::Joystick::Axis::PovX};
-const sf::Joystick::Axis cPreferences::m_joy_axis_ver_default[2] = {sf::Joystick::Axis::Y, sf::Joystick::Axis::PovY};
-const uint8_t cPreferences::m_joy_button_jump_default = 0;
-const uint8_t cPreferences::m_joy_button_shoot_default = 1;
-const uint8_t cPreferences::m_joy_button_item_default = 3;
-const uint8_t cPreferences::m_joy_button_action_default = 2;
-const uint8_t cPreferences::m_joy_button_exit_default = 4;
+const bool Preferences::m_joy_enabled_default = true;
+const sf::Joystick::Axis Preferences::m_joy_axis_hor_default[2] = {sf::Joystick::Axis::X, sf::Joystick::Axis::PovX};
+const sf::Joystick::Axis Preferences::m_joy_axis_ver_default[2] = {sf::Joystick::Axis::Y, sf::Joystick::Axis::PovY};
+const uint8_t Preferences::m_joy_button_jump_default = 0;
+const uint8_t Preferences::m_joy_button_shoot_default = 1;
+const uint8_t Preferences::m_joy_button_item_default = 3;
+const uint8_t Preferences::m_joy_button_action_default = 2;
+const uint8_t Preferences::m_joy_button_exit_default = 4;
 // Editor
-const bool cPreferences::m_editor_mouse_auto_hide_default = false;
-const bool cPreferences::m_editor_show_item_images_default = true;
-const unsigned int cPreferences::m_editor_item_image_size_default = 50;
+const bool Preferences::m_editor_mouse_auto_hide_default = false;
+const bool Preferences::m_editor_show_item_images_default = true;
+const unsigned int Preferences::m_editor_item_image_size_default = 50;
 
-cPreferences::cPreferences(void)
+Preferences::Preferences(void)
 {
     Reset_All();
 }
 
-cPreferences::~cPreferences(void)
+Preferences::~Preferences(void)
 {
     //
 }
 
-cPreferences* cPreferences::Load_From_File(fs::path filename)
+Preferences* Preferences::Load_From_File(fs::path filename)
 {
     // If the preferences file doesn’t exist, use default values.
     if (!File_Exists(filename)) {
@@ -112,18 +112,18 @@ cPreferences* cPreferences::Load_From_File(fs::path filename)
         // same. Nothing is wrong, and the path is still named so the case where
         // an EXISTING file stopped being found is just as visible.
         cout << "No preferences file at '" << path_to_utf8(filename) << "' yet; using default settings." << endl;
-        cPreferences* p_pref = new cPreferences();
+        Preferences* p_pref = new Preferences();
         p_pref->m_config_filename = filename;
         return p_pref;
     }
 
-    cPreferencesLoader loader;
+    PreferencesLoader loader;
     loader.parse_file(filename);
 
     return loader.Get_Preferences();
 }
 
-void cPreferences::Save(void)
+void Preferences::Save(void)
 {
     Update();
 
@@ -199,7 +199,7 @@ void cPreferences::Save(void)
     TSC_DEBUG_LOG("Wrote preferences file '" << path_to_utf8(m_config_filename) << "'.\n");
 }
 
-void cPreferences::Reset_All(void)
+void Preferences::Reset_All(void)
 {
     // Game
     m_game_version = tsc_version;
@@ -216,7 +216,7 @@ void cPreferences::Reset_All(void)
     m_image_cache_enabled = true;
 }
 
-void cPreferences::Reset_Game(void)
+void Preferences::Reset_Game(void)
 {
     m_language = "";
     m_always_run = m_always_run_default;
@@ -226,7 +226,7 @@ void cPreferences::Reset_Game(void)
     m_camera_ver_speed = m_camera_ver_speed_default;
 }
 
-void cPreferences::Reset_Video(void)
+void Preferences::Reset_Video(void)
 {
     // Video
     m_video_screen_w = m_video_screen_w_default;
@@ -239,7 +239,7 @@ void cPreferences::Reset_Video(void)
     m_texture_quality = m_texture_quality_default;
 }
 
-void cPreferences::Reset_Audio(void)
+void Preferences::Reset_Audio(void)
 {
     // Audio
     m_audio_music = m_audio_music_default;
@@ -249,7 +249,7 @@ void cPreferences::Reset_Audio(void)
     m_music_volume = m_music_volume_default;
 }
 
-void cPreferences::Reset_Keyboard(void)
+void Preferences::Reset_Keyboard(void)
 {
     m_key_up = m_key_up_default;
     m_key_down = m_key_down_default;
@@ -271,12 +271,12 @@ void cPreferences::Reset_Keyboard(void)
     m_key_editor_pixel_move_right = m_key_editor_pixel_move_right_default;
 }
 
-void cPreferences::Reset_Joystick(void)
+void Preferences::Reset_Joystick(void)
 {
     m_joy_enabled = m_joy_enabled_default;
     m_joy_name.clear();
     // axes
-    for (int i = 0; i < cPreferences::NUM_JOYSTICK_AXIS_TYPES; i++)
+    for (int i = 0; i < Preferences::NUM_JOYSTICK_AXIS_TYPES; i++)
     {
         m_joy_axis_hor[i] = m_joy_axis_hor_default[i];
         m_joy_axis_ver[i] = m_joy_axis_ver_default[i];
@@ -291,7 +291,7 @@ void cPreferences::Reset_Joystick(void)
     m_joy_button_exit = m_joy_button_exit_default;
 }
 
-void cPreferences::Reset_Editor(void)
+void Preferences::Reset_Editor(void)
 {
     m_editor_mouse_auto_hide = m_editor_mouse_auto_hide_default;
     m_editor_show_item_images = m_editor_show_item_images_default;
@@ -299,7 +299,7 @@ void cPreferences::Reset_Editor(void)
     m_editor_backup_minutes = m_editor_backup_default_minutes;
 }
 
-void cPreferences::Update(void)
+void Preferences::Update(void)
 {
     m_camera_hor_speed = pLevel_Manager->m_camera->m_hor_offset_speed;
     m_camera_ver_speed = pLevel_Manager->m_camera->m_ver_offset_speed;
@@ -317,7 +317,7 @@ void cPreferences::Update(void)
     }
 }
 
-void cPreferences::Apply(void)
+void Preferences::Apply(void)
 {
     pLevel_Manager->m_camera->m_hor_offset_speed = m_camera_hor_speed;
     pLevel_Manager->m_camera->m_ver_offset_speed = m_camera_ver_speed;
@@ -328,7 +328,7 @@ void cPreferences::Apply(void)
     }
 }
 
-void cPreferences::Apply_Video(uint16_t screen_w, uint16_t screen_h, uint8_t screen_bpp, bool fullscreen, bool vsync, float geometry_detail, float texture_detail)
+void Preferences::Apply_Video(uint16_t screen_w, uint16_t screen_h, uint8_t screen_bpp, bool fullscreen, bool vsync, float geometry_detail, float texture_detail)
 {
     m_geometry_quality = geometry_detail;
     m_texture_quality = texture_detail;
@@ -365,7 +365,7 @@ void cPreferences::Apply_Video(uint16_t screen_w, uint16_t screen_h, uint8_t scr
     }
 }
 
-void cPreferences::Apply_Audio(bool sound, bool music)
+void Preferences::Apply_Audio(bool sound, bool music)
 {
     // disable sound and music if the audio initialization failed
     if (pVideo->m_audio_init_failed) {
@@ -384,7 +384,7 @@ void cPreferences::Apply_Audio(bool sound, bool music)
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 /// User preferences, i.e. the content from the TSC configuration file.
-cPreferences* pPreferences = NULL;
+Preferences* pPreferences = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

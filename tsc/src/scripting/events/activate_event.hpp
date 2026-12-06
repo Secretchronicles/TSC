@@ -19,7 +19,7 @@
 
 namespace TSC {
     namespace Scripting {
-        class cActivate_Event: public cEvent {
+        class ActivateEvent: public Event {
         public:
             virtual std::string Event_Name()
             {

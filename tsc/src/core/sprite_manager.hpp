@@ -23,33 +23,33 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** cSprite_Manager *** *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** SpriteManager *** *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cSprite_Manager : public cObject_Manager<cSprite> {
+    class SpriteManager : public ObjectManager<Sprite> {
     public:
-        cSprite_Manager(unsigned int reserve_items = 2000, unsigned int zpos_items = 100);
-        virtual ~cSprite_Manager(void);
+        SpriteManager(unsigned int reserve_items = 2000, unsigned int zpos_items = 100);
+        virtual ~SpriteManager(void);
 
         /* Add a sprite
          * If the sprite has m_uid set to something greater than 0,
          * it will not be touched, otherwise it is assigned a free UID.
          */
-        virtual void Add(cSprite* sprite);
-        void Add_Loaded(cSprite* sprite);
+        virtual void Add(Sprite* sprite);
+        void Add_Loaded(Sprite* sprite);
 
         // Return a sprite copy
-        cSprite* Copy(unsigned int identifier);
+        Sprite* Copy(unsigned int identifier);
 
         /* Move the sprite to the front of the array
          * the sprite is then behind other sprites on the screen
          * this also sets the z position
         */
-        void Move_To_Front(cSprite* sprite);
+        void Move_To_Front(Sprite* sprite);
         /* Move the sprite to the back of the array
          * the sprite is then in front of other sprites on the screen
          * this also sets the z position
         */
-        void Move_To_Back(cSprite* sprite);
+        void Move_To_Back(Sprite* sprite);
 
         /* Delete all objects
          * if delayed is set deletion will only occur if replaced
@@ -57,18 +57,18 @@ namespace TSC {
         virtual void Delete_All(bool delayed = false);
 
         // Return the first z position object from the given type
-        cSprite* Get_First(const SpriteType type) const;
+        Sprite* Get_First(const SpriteType type) const;
         // Return the last z position object from the given type
-        cSprite* Get_Last(const SpriteType type) const;
+        Sprite* Get_Last(const SpriteType type) const;
         /* Return the matching object from the given start position
          * type : if not set to zero only returns the object with the given type
          * check_pos : if set to true the normal position must be equal to the start position as well
         */
-        cSprite* Get_from_Position(int start_pos_x, int start_pos_y, const SpriteType type = TYPE_UNDEFINED, bool check_pos = false) const;
+        Sprite* Get_from_Position(int start_pos_x, int start_pos_y, const SpriteType type = TYPE_UNDEFINED, bool check_pos = false) const;
         /* Return the object assigned the given UID. Returns NULL
          * if no object has this UID.
          */
-        cSprite* Get_by_UID(int uid) const;
+        Sprite* Get_by_UID(int uid) const;
 
         /* Get a sorted Objects Array
          * editor_sort : if set sorts from editor z pos
@@ -79,8 +79,8 @@ namespace TSC {
          * with_player : include player in check
          * exclude_sprite : exclude the given sprite from check
         */
-        void Get_Colliding_Objects(cSprite_List& col_objects, const GL_rect& rect, bool with_player = false, const cSprite* exclude_sprite = NULL) const;
-        void Get_Colliding_Objects(cSprite_List& col_objects, const GL_Circle& circle, bool with_player = false, const cSprite* exclude_sprite = NULL) const;
+        void Get_Colliding_Objects(cSprite_List& col_objects, const GLRect& rect, bool with_player = false, const Sprite* exclude_sprite = NULL) const;
+        void Get_Colliding_Objects(cSprite_List& col_objects, const GLCircle& circle, bool with_player = false, const Sprite* exclude_sprite = NULL) const;
 
         // Update items drawing validation
         inline void Update_Items_Valid_Draw(void)
@@ -121,7 +121,7 @@ namespace TSC {
         unsigned int Get_Size_Array(const ArrayType sprite_array);
 
         // Return object pointer if found
-        cSprite* operator [](unsigned int identifier)
+        Sprite* operator [](unsigned int identifier)
         {
             return Get_Pointer(identifier);
         }
@@ -150,16 +150,16 @@ namespace TSC {
         int m_max_uid_mark;
 
         // Z position sort
-        struct zpos_sort {
-            bool operator()(const cSprite* a, const cSprite* b) const
+        struct ZposSort {
+            bool operator()(const Sprite* a, const Sprite* b) const
             {
                 return a->m_pos_z > b->m_pos_z;
             }
         };
 
         // Editor Z position sort
-        struct editor_zpos_sort {
-            bool operator()(const cSprite* a, const cSprite* b) const
+        struct EditorZposSort {
+            bool operator()(const Sprite* a, const Sprite* b) const
             {
                 // check if the editor zpos is available
                 if (!a->m_editor_pos_z) {
@@ -183,7 +183,7 @@ namespace TSC {
         };
 
     private:
-        void Add(cSprite* sprite, bool replace_destroyed);
+        void Add(Sprite* sprite, bool replace_destroyed);
         /* When multiple sprites of the same massivity are placed
          * on the same place (think two hills before one another,
          * where one may be higher than the other), they would
@@ -194,7 +194,7 @@ namespace TSC {
          * of a given massivity so that sprites that are added later
          * are ensured to be placed in front of older ones.
          */
-        void Ensure_Different_Z(cSprite* sprite);
+        void Ensure_Different_Z(Sprite* sprite);
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

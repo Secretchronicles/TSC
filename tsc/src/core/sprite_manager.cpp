@@ -26,10 +26,10 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cSprite_Manager *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** SpriteManager *** *** *** *** *** *** *** *** *** *** *** */
 
-cSprite_Manager::cSprite_Manager(unsigned int reserve_items /* = 2000 */, unsigned int zpos_items /* = 100 */)
-    : cObject_Manager<cSprite>()
+SpriteManager::SpriteManager(unsigned int reserve_items /* = 2000 */, unsigned int zpos_items /* = 100 */)
+    : ObjectManager<Sprite>()
 {
     objects.reserve(reserve_items);
 
@@ -38,22 +38,22 @@ cSprite_Manager::cSprite_Manager(unsigned int reserve_items /* = 2000 */, unsign
     m_z_pos_data_editor.assign(zpos_items,0.0f);
 }
 
-cSprite_Manager::~cSprite_Manager(void)
+SpriteManager::~SpriteManager(void)
 {
     Delete_All();
 }
 
-void cSprite_Manager::Add(cSprite* sprite)
+void SpriteManager::Add(Sprite* sprite)
 {
     Add(sprite, true);
 }
 
-void cSprite_Manager::Add_Loaded(cSprite* sprite)
+void SpriteManager::Add_Loaded(Sprite* sprite)
 {
     Add(sprite, false);
 }
 
-void cSprite_Manager::Add(cSprite* sprite, bool replace_destroyed)
+void SpriteManager::Add(Sprite* sprite, bool replace_destroyed)
 {
     // empty object
     if (!sprite) {
@@ -92,7 +92,7 @@ void cSprite_Manager::Add(cSprite* sprite, bool replace_destroyed)
     if (replace_destroyed) {
         for (cSprite_List::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
             // get object pointer
-            cSprite* obj = (*itr);
+            Sprite* obj = (*itr);
 
             // if destroy is set
             if (obj->m_auto_destroy) {
@@ -110,10 +110,10 @@ void cSprite_Manager::Add(cSprite* sprite, bool replace_destroyed)
         }
     }
 
-    cObject_Manager<cSprite>::Add(sprite);
+    ObjectManager<Sprite>::Add(sprite);
 }
 
-cSprite* cSprite_Manager::Copy(unsigned int identifier)
+Sprite* SpriteManager::Copy(unsigned int identifier)
 {
     if (identifier >= objects.size()) {
         return NULL;
@@ -122,7 +122,7 @@ cSprite* cSprite_Manager::Copy(unsigned int identifier)
     return objects[identifier]->Copy();
 }
 
-void cSprite_Manager::Ensure_Different_Z(cSprite* sprite)
+void SpriteManager::Ensure_Different_Z(Sprite* sprite)
 {
     /*The following sprites should never be placed over one another,
      * so they are excluded from the Z correction any may well have
@@ -132,7 +132,7 @@ void cSprite_Manager::Ensure_Different_Z(cSprite* sprite)
      * massive tiles, causing for example flyons to appear over their
      * containing pipe (given that the flyon sprite was added after
      * the pipe sprite). */
-    if (dynamic_cast<cEnemy*>(sprite) ||
+    if (dynamic_cast<Enemy*>(sprite) ||
         sprite->m_type == TYPE_ANIMATION ||
         sprite->m_type == TYPE_PARTICLE_EMITTER ||
         sprite->m_type == TYPE_OW_WAYPOINT ||
@@ -144,12 +144,12 @@ void cSprite_Manager::Ensure_Different_Z(cSprite* sprite)
     // set new Z position if not higher than a prior Z of
     // the same massivity.
     if (sprite->m_pos_z <= m_z_pos_data[sprite->m_massive_type]) {
-        sprite->m_pos_z = m_z_pos_data[sprite->m_massive_type] + cSprite::m_pos_z_delta;
+        sprite->m_pos_z = m_z_pos_data[sprite->m_massive_type] + Sprite::m_pos_z_delta;
     }
     // Same for editor
     if (sprite->m_editor_pos_z > 0.0f) {
         if (sprite->m_editor_pos_z <= m_z_pos_data_editor[sprite->m_massive_type]) {
-            sprite->m_editor_pos_z = m_z_pos_data_editor[sprite->m_massive_type] + cSprite::m_pos_z_delta;
+            sprite->m_editor_pos_z = m_z_pos_data_editor[sprite->m_massive_type] + Sprite::m_pos_z_delta;
         }
     }
 
@@ -168,14 +168,14 @@ void cSprite_Manager::Ensure_Different_Z(cSprite* sprite)
     }
 }
 
-void cSprite_Manager::Move_To_Front(cSprite* sprite)
+void SpriteManager::Move_To_Front(Sprite* sprite)
 {
     // not needed
     if (objects.size() <= 1) {
         return;
     }
 
-    cSprite* first = objects.front();
+    Sprite* first = objects.front();
 
     // if already in front
     if (sprite == first) {
@@ -196,17 +196,17 @@ void cSprite_Manager::Move_To_Front(cSprite* sprite)
     objects.insert(objects.begin() + 1, first);
 
     // make it the first z position
-    sprite->m_pos_z = Get_First(sprite->m_type)->m_pos_z - cSprite::m_pos_z_delta;
+    sprite->m_pos_z = Get_First(sprite->m_type)->m_pos_z - Sprite::m_pos_z_delta;
 }
 
-void cSprite_Manager::Move_To_Back(cSprite* sprite)
+void SpriteManager::Move_To_Back(Sprite* sprite)
 {
     // Sprites being configured before Add() have not received a UID yet.
     if (sprite->m_uid <= 0 || objects.size() <= 1) {
         return;
     }
 
-    cSprite* last = objects.back();
+    Sprite* last = objects.back();
 
     // if already in back
     if (sprite == last) {
@@ -230,15 +230,15 @@ void cSprite_Manager::Move_To_Back(cSprite* sprite)
     Ensure_Different_Z(sprite);
 }
 
-void cSprite_Manager::Delete_All(bool delayed /* = false */)
+void SpriteManager::Delete_All(bool delayed /* = false */)
 {
     // delayed
     if (delayed) {
         for (cSprite_List::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
             // get object pointer
-            cSprite* obj = (*itr);
+            Sprite* obj = (*itr);
 
-            obj->Destroy(); // Marks for autodestroy in cSprite_Manager::Add()
+            obj->Destroy(); // Marks for autodestroy in SpriteManager::Add()
         }
     }
     // instant
@@ -246,7 +246,7 @@ void cSprite_Manager::Delete_All(bool delayed /* = false */)
         // remove objects that can not be auto-deleted
         for (cSprite_List::iterator itr = objects.begin(); itr != objects.end();) {
             // get object pointer
-            cSprite* obj = (*itr);
+            Sprite* obj = (*itr);
 
             if (obj->m_disallow_managed_delete) {
                 itr = objects.erase(itr);
@@ -257,7 +257,7 @@ void cSprite_Manager::Delete_All(bool delayed /* = false */)
             }
         }
 
-        cObject_Manager<cSprite>::Delete_All();
+        ObjectManager<Sprite>::Delete_All();
     }
 
     // Empty the UID pool, we have no sprites anymore
@@ -268,13 +268,13 @@ void cSprite_Manager::Delete_All(bool delayed /* = false */)
     std::fill(m_z_pos_data_editor.begin(), m_z_pos_data_editor.end(), 0.0f);
 }
 
-cSprite* cSprite_Manager::Get_First(const SpriteType type) const
+Sprite* SpriteManager::Get_First(const SpriteType type) const
 {
-    cSprite* first = NULL;
+    Sprite* first = NULL;
 
     for (cSprite_List::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         // get object pointer
-        cSprite* obj = (*itr);
+        Sprite* obj = (*itr);
 
         if (obj->m_type == type && (!first || obj->m_pos_z < first->m_pos_z)) {
             first = obj;
@@ -285,13 +285,13 @@ cSprite* cSprite_Manager::Get_First(const SpriteType type) const
     return first;
 }
 
-cSprite* cSprite_Manager::Get_Last(const SpriteType type) const
+Sprite* SpriteManager::Get_Last(const SpriteType type) const
 {
-    cSprite* last = NULL;
+    Sprite* last = NULL;
 
     for (cSprite_List::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         // get object pointer
-        cSprite* obj = (*itr);
+        Sprite* obj = (*itr);
 
         if (obj->m_type == type && (!last || obj->m_pos_z > last->m_pos_z)) {
             last = obj;
@@ -302,11 +302,11 @@ cSprite* cSprite_Manager::Get_Last(const SpriteType type) const
     return last;
 }
 
-cSprite* cSprite_Manager::Get_from_Position(int start_pos_x, int start_pos_y, const SpriteType type /* = TYPE_UNDEFINED */, bool check_pos /* = false */) const
+Sprite* SpriteManager::Get_from_Position(int start_pos_x, int start_pos_y, const SpriteType type /* = TYPE_UNDEFINED */, bool check_pos /* = false */) const
 {
     for (cSprite_List::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         // get object pointer
-        cSprite* obj = (*itr);
+        Sprite* obj = (*itr);
 
         if (static_cast<int>(obj->m_start_pos_x) != start_pos_x || static_cast<int>(obj->m_start_pos_y) != start_pos_y) {
             continue;
@@ -331,7 +331,7 @@ cSprite* cSprite_Manager::Get_from_Position(int start_pos_x, int start_pos_y, co
     return NULL;
 }
 
-cSprite* cSprite_Manager::Get_by_UID(int uid) const
+Sprite* SpriteManager::Get_by_UID(int uid) const
 {
     for (cSprite_List::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         if ((*itr)->m_uid == uid)
@@ -340,7 +340,7 @@ cSprite* cSprite_Manager::Get_by_UID(int uid) const
     return NULL;
 }
 
-void cSprite_Manager::Get_Objects_sorted(cSprite_List& new_objects, bool editor_sort /* = false */, bool with_player /* = false */) const
+void SpriteManager::Get_Objects_sorted(cSprite_List& new_objects, bool editor_sort /* = false */, bool with_player /* = false */) const
 {
     new_objects = objects;
 
@@ -351,20 +351,20 @@ void cSprite_Manager::Get_Objects_sorted(cSprite_List& new_objects, bool editor_
     // z position sort
     if (!editor_sort) {
         // default
-        std::sort(new_objects.begin(), new_objects.end(), zpos_sort());
+        std::sort(new_objects.begin(), new_objects.end(), ZposSort());
     }
     else {
         // editor
-        std::sort(new_objects.begin(), new_objects.end(), editor_zpos_sort());
+        std::sort(new_objects.begin(), new_objects.end(), EditorZposSort());
     }
 }
 
-void cSprite_Manager::Get_Colliding_Objects(cSprite_List& col_objects, const GL_rect& rect, bool with_player /* = false */, const cSprite* exclude_sprite /* = NULL */) const
+void SpriteManager::Get_Colliding_Objects(cSprite_List& col_objects, const GLRect& rect, bool with_player /* = false */, const Sprite* exclude_sprite /* = NULL */) const
 {
     // Check objects
     for (cSprite_List::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         // get object pointer
-        cSprite* obj = (*itr);
+        Sprite* obj = (*itr);
 
         // if destroyed object
         if (obj == exclude_sprite || obj->m_auto_destroy) {
@@ -386,12 +386,12 @@ void cSprite_Manager::Get_Colliding_Objects(cSprite_List& col_objects, const GL_
     }
 }
 
-void cSprite_Manager::Get_Colliding_Objects(cSprite_List& col_objects, const GL_Circle& circle, bool with_player /* = false */, const cSprite* exclude_sprite /* = NULL */) const
+void SpriteManager::Get_Colliding_Objects(cSprite_List& col_objects, const GLCircle& circle, bool with_player /* = false */, const Sprite* exclude_sprite /* = NULL */) const
 {
     // Check objects
     for (cSprite_List::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         // get object pointer
-        cSprite* obj = (*itr);
+        Sprite* obj = (*itr);
 
         // if destroyed object
         if (obj == exclude_sprite || obj->m_auto_destroy) {
@@ -413,10 +413,10 @@ void cSprite_Manager::Get_Colliding_Objects(cSprite_List& col_objects, const GL_
     }
 }
 
-void cSprite_Manager::Handle_Collision_Items(void)
+void SpriteManager::Handle_Collision_Items(void)
 {
     for (cSprite_List::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
-        cSprite* obj = (*itr);
+        Sprite* obj = (*itr);
 
         // invalid
         if (obj->m_auto_destroy) {
@@ -435,7 +435,7 @@ void cSprite_Manager::Handle_Collision_Items(void)
     }
 }
 
-unsigned int cSprite_Manager::Get_Size_Array(const ArrayType sprite_array)
+unsigned int SpriteManager::Get_Size_Array(const ArrayType sprite_array)
 {
     unsigned int count = 0;
 
@@ -464,7 +464,7 @@ unsigned int cSprite_Manager::Get_Size_Array(const ArrayType sprite_array)
  * never need right from the start on, we instead just allocate the
  * next ten UIDs for the pool if it is empty, remembering the new
  * highest possible UID in m_max_uid_mark. */
-int cSprite_Manager::Generate_UID()
+int SpriteManager::Generate_UID()
 {
     // Allocate 10 new UIDs if the pool is empty
     if (m_uid_pool.empty())
@@ -478,7 +478,7 @@ int cSprite_Manager::Generate_UID()
 }
 
 // We need `long', because we must check an `int' overflow (see below)
-void cSprite_Manager::Allocate_UIDs(long new_max_uid_mark)
+void SpriteManager::Allocate_UIDs(long new_max_uid_mark)
 {
     // The pool can’t be shrinked
     if (new_max_uid_mark <= m_max_uid_mark)
@@ -499,7 +499,7 @@ void cSprite_Manager::Allocate_UIDs(long new_max_uid_mark)
     m_max_uid_mark = static_cast<int>(new_max_uid_mark);
 }
 
-bool cSprite_Manager::Is_UID_In_Use(int uid)
+bool SpriteManager::Is_UID_In_Use(int uid)
 {
     // The "invalid UID" always is in use
     if (uid == 0)

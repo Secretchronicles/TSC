@@ -24,10 +24,10 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** Sound object *** *** *** *** *** *** *** *** *** *** */
 
-    class cSound {
+    class Sound {
     public:
-        cSound(void);
-        virtual ~cSound(void);
+        Sound(void);
+        virtual ~Sound(void);
 
         // Load the data
         bool Load(const boost::filesystem::path& filename);
@@ -40,35 +40,35 @@ namespace TSC {
         sf::SoundBuffer m_buffer;
     };
 
-    typedef vector<cSound*> SoundList;
+    typedef vector<Sound*> SoundList;
 
-    /* *** *** *** *** *** *** cSound_Manager *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** SoundManager *** *** *** *** *** *** *** *** *** *** *** */
 
     /*  Keeps track of all sounds in memory
      *
      * Operators:
-     * - cSound_Manager [path]
-     * - cSound_Manager [ID]
+     * - SoundManager [path]
+     * - SoundManager [ID]
     */
-    class cSound_Manager : public cObject_Manager<cSound> {
+    class SoundManager : public ObjectManager<Sound> {
     public:
-        cSound_Manager(void);
-        virtual ~cSound_Manager(void);
+        SoundManager(void);
+        virtual ~SoundManager(void);
 
         // Return the Sound from Path
-        virtual cSound* Get_Pointer(const boost::filesystem::path& path);
+        virtual Sound* Get_Pointer(const boost::filesystem::path& path);
 
         /* Add a Sound
          * Should always have the path set
          */
-        void Add(cSound* item);
+        void Add(Sound* item);
 
-        cSound* operator [](unsigned int identifier)
+        Sound* operator [](unsigned int identifier)
         {
-            return cObject_Manager<cSound>::Get_Pointer(identifier);
+            return ObjectManager<Sound>::Get_Pointer(identifier);
         }
 
-        cSound* operator [](const std::string& path)
+        Sound* operator [](const std::string& path)
         {
             return Get_Pointer(path);
         }
@@ -84,7 +84,7 @@ namespace TSC {
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 // Sound Manager
-    extern cSound_Manager* pSound_Manager;
+    extern SoundManager* pSound_Manager;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

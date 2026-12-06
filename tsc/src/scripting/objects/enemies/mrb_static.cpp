@@ -45,7 +45,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
 {
-    cStaticEnemy* p_static = new cStaticEnemy(pActive_Level->m_sprite_manager);
+    StaticEnemy* p_static = new StaticEnemy(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_static;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -84,7 +84,7 @@ static mrb_value Set_Rotation_Speed(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cStaticEnemy* p_static = Get_Data_Ptr<cStaticEnemy>(p_state, self);
+    StaticEnemy* p_static = Get_Data_Ptr<StaticEnemy>(p_state, self);
     p_static->Set_Rotation_Speed(speed);
 
     return mrb_float_value(p_state, speed);
@@ -99,7 +99,7 @@ static mrb_value Set_Rotation_Speed(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Rotation_Speed(mrb_state* p_state, mrb_value self)
 {
-    cStaticEnemy* p_static = Get_Data_Ptr<cStaticEnemy>(p_state, self);
+    StaticEnemy* p_static = Get_Data_Ptr<StaticEnemy>(p_state, self);
     return mrb_float_value(p_state, p_static->m_rotation_speed);
 }
 
@@ -130,7 +130,7 @@ static mrb_value Set_Speed(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cStaticEnemy* p_static = Get_Data_Ptr<cStaticEnemy>(p_state, self);
+    StaticEnemy* p_static = Get_Data_Ptr<StaticEnemy>(p_state, self);
     p_static->Set_Speed(speed);
 
     return mrb_float_value(p_state, speed);
@@ -145,7 +145,7 @@ static mrb_value Set_Speed(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Speed(mrb_state* p_state, mrb_value self)
 {
-    cStaticEnemy* p_static = Get_Data_Ptr<cStaticEnemy>(p_state, self);
+    StaticEnemy* p_static = Get_Data_Ptr<StaticEnemy>(p_state, self);
     return mrb_float_value(p_state, p_static->m_speed);
 }
 
@@ -175,7 +175,7 @@ static mrb_value Set_Path(mrb_state* p_state, mrb_value self)
     char* ident = NULL;
     mrb_get_args(p_state, "z", &ident);
 
-    cStaticEnemy* p_static = Get_Data_Ptr<cStaticEnemy>(p_state, self);
+    StaticEnemy* p_static = Get_Data_Ptr<StaticEnemy>(p_state, self);
     p_static->Set_Path_Identifier(ident);
 
     return mrb_str_new_cstr(p_state, ident);
@@ -195,7 +195,7 @@ static mrb_value Set_Path(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Path(mrb_state* p_state, mrb_value self)
 {
-    cStaticEnemy* p_static = Get_Data_Ptr<cStaticEnemy>(p_state, self);
+    StaticEnemy* p_static = Get_Data_Ptr<StaticEnemy>(p_state, self);
     std::string ident = p_static->m_path_state.m_path_identifier;
 
     if (ident.empty())

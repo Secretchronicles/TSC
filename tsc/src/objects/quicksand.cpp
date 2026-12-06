@@ -17,8 +17,8 @@
 
 namespace TSC {
 
-cQuicksand::cQuicksand(XmlAttributes& attributes, cSprite_Manager* manager)
-    : cSprite(manager, "quicksand"),
+Quicksand::Quicksand(XmlAttributes& attributes, SpriteManager* manager)
+    : Sprite(manager, "quicksand"),
       m_sink_speed(attributes.fetch<float>("sink_speed", 2.0f)),
       m_deadly(attributes.fetch<bool>("deadly", true))
 {
@@ -32,25 +32,25 @@ cQuicksand::cQuicksand(XmlAttributes& attributes, cSprite_Manager* manager)
     Set_Pos(attributes.fetch<float>("posx", 0), attributes.fetch<float>("posy", 0), true);
 }
 
-cQuicksand* cQuicksand::Create_Copy() const
+Quicksand* Quicksand::Create_Copy() const
 {
     XmlAttributes attributes;
     attributes["posx"] = float_to_string(m_start_pos_x);
     attributes["posy"] = float_to_string(m_start_pos_y);
     attributes["deadly"] = bool_to_string(m_deadly);
     attributes["sink_speed"] = float_to_string(m_sink_speed);
-    return new cQuicksand(attributes, m_sprite_manager);
+    return new Quicksand(attributes, m_sprite_manager);
 }
 
-xmlpp::Element* cQuicksand::Save_To_XML_Node(xmlpp::Element* parent)
+xmlpp::Element* Quicksand::Save_To_XML_Node(xmlpp::Element* parent)
 {
-    auto* node = cSprite::Save_To_XML_Node(parent);
+    auto* node = Sprite::Save_To_XML_Node(parent);
     Add_Property(node, "deadly", m_deadly);
     Add_Property(node, "sink_speed", m_sink_speed);
     return node;
 }
 
-void cQuicksand::Editor_Activate()
+void Quicksand::Editor_Activate()
 {
     auto& manager = CEGUI::WindowManager::getSingleton();
     auto* speed = static_cast<CEGUI::Spinner*>(manager.createWindow("TSCLook256/Spinner", "quicksand_sink_speed"));
@@ -60,18 +60,18 @@ void cQuicksand::Editor_Activate()
     speed->setStepSize(0.5);
     speed->setCurrentValue(m_sink_speed);
     speed->subscribeEvent(CEGUI::Spinner::EventValueChanged,
-        CEGUI::Event::Subscriber(&cQuicksand::Editor_Sink_Speed_Changed, this));
+        CEGUI::Event::Subscriber(&Quicksand::Editor_Sink_Speed_Changed, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Sink speed"), UTF8_("How quickly objects descend through quicksand."), speed);
 }
 
-bool cQuicksand::Editor_Sink_Speed_Changed(const CEGUI::EventArgs& event)
+bool Quicksand::Editor_Sink_Speed_Changed(const CEGUI::EventArgs& event)
 {
     const auto& window_event = static_cast<const CEGUI::WindowEventArgs&>(event);
     m_sink_speed = static_cast<float>(static_cast<const CEGUI::Spinner*>(window_event.window)->getCurrentValue());
     return true;
 }
 
-void cQuicksand::Update()
+void Quicksand::Update()
 {
     if (!m_active || !Can_Update_In_Range())
         return;
@@ -85,11 +85,11 @@ void cQuicksand::Update()
     for (auto* target : targets) {
         if (!target->m_active)
             continue;
-        if (auto* enemy = dynamic_cast<cEnemy*>(target)) {
+        if (auto* enemy = dynamic_cast<Enemy*>(target)) {
             if (m_deadly && !enemy->m_dead)
                 enemy->DownGrade(true);
         }
-        else if (auto* powerup = dynamic_cast<cPowerUp*>(target)) {
+        else if (auto* powerup = dynamic_cast<PowerUp*>(target)) {
             if (!powerup->m_ground_object && powerup->m_vely > m_sink_speed)
                 powerup->m_vely = m_sink_speed;
         }

@@ -40,7 +40,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    cJumpingJewel* p_jj = new cJumpingJewel(pActive_Level->m_sprite_manager);
+    JumpingJewel* p_jj = new JumpingJewel(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_jj;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 

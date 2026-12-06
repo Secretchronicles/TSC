@@ -28,15 +28,15 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** *** *** cCollidingSprite *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** CollidingSprite *** *** *** *** *** *** *** *** *** *** */
 
-    class cCollidingSprite: public Scripting::cScriptable_Object {
+    class CollidingSprite: public Scripting::ScriptableObject {
     public:
-        cCollidingSprite(cSprite_Manager* sprite_manager);
-        virtual ~cCollidingSprite(void);
+        CollidingSprite(SpriteManager* sprite_manager);
+        virtual ~CollidingSprite(void);
 
         /// Set the parent sprite manager.
-        virtual void Set_Sprite_Manager(cSprite_Manager* sprite_manager);
+        virtual void Set_Sprite_Manager(SpriteManager* sprite_manager);
 
         // Handle collision data
         void Handle_Collisions(void);
@@ -45,19 +45,19 @@ namespace TSC {
          * col : colliding object ( needed for the collision direction )
          * valid_type : validation type
         */
-        cObjectCollision* Create_Collision_Object(const cSprite* base, cSprite* col, Col_Valid_Type valid_type) const;
+        ObjectCollision* Create_Collision_Object(const Sprite* base, Sprite* col, Col_Valid_Type valid_type) const;
         /* Add a collision object to the collision list
          * returns true if successful
          * add_if_new : add the collision only if the collision object doesn't already collide with us and is deleted if it does
          */
-        bool Add_Collision(cObjectCollision* collision, bool add_if_new = false);
+        bool Add_Collision(ObjectCollision* collision, bool add_if_new = false);
         /* Add the collision objects to the collision list
          * add_if_new : add each collision only if the collision object doesn't already collide with us and is deleted if it does
          */
-        void Add_Collisions(cObjectCollisionType* col_list, bool add_if_new = false);
+        void Add_Collisions(ObjectCollisionType* col_list, bool add_if_new = false);
 
         // Delete the given collision from the list
-        void Delete_Collision(cObjectCollision* collision);
+        void Delete_Collision(ObjectCollision* collision);
         // Delete the last collision
         void Delete_Last_Collision(void);
         /* Check if a collision is active in the given direction
@@ -65,7 +65,7 @@ namespace TSC {
          */
         int Is_Collision_In_Direction(const ObjectDirection dir) const;
         // Returns the first added collision
-        inline cObjectCollision* Get_First_Collision(void) const
+        inline ObjectCollision* Get_First_Collision(void) const
         {
             // no collision available
             if (m_collisions.empty()) {
@@ -77,25 +77,25 @@ namespace TSC {
         /* Returns the last added collision
          * if only_blocking is set only movement blocking collisions are returned
         */
-        cObjectCollision* Get_Last_Collision(bool only_blocking = false) const;
+        ObjectCollision* Get_Last_Collision(bool only_blocking = false) const;
         // returns true if the given collision obj was found in the list
-        bool Is_Collision_Included(const cSprite* obj) const;
+        bool Is_Collision_Included(const Sprite* obj) const;
         // Clear the Collision list
         void Clear_Collisions(void);
 
         // default collision handler
-        virtual void Handle_Collision(cObjectCollision* collision);
+        virtual void Handle_Collision(ObjectCollision* collision);
     protected:
         // collision from player
-        virtual void Handle_Collision_Player(cObjectCollision* collision) {};
+        virtual void Handle_Collision_Player(ObjectCollision* collision) {};
         // collision from an enemy
-        virtual void Handle_Collision_Enemy(cObjectCollision* collision) {};
+        virtual void Handle_Collision_Enemy(ObjectCollision* collision) {};
         // collision with massive
-        virtual void Handle_Collision_Massive(cObjectCollision* collision) {};
+        virtual void Handle_Collision_Massive(ObjectCollision* collision) {};
         // collision with passive
-        virtual void Handle_Collision_Passive(cObjectCollision* collision) {};
+        virtual void Handle_Collision_Passive(ObjectCollision* collision) {};
         // collision with lava
-        virtual void Handle_Collision_Lava(cObjectCollision* collision) {};
+        virtual void Handle_Collision_Lava(ObjectCollision* collision) {};
         /**
          * \brief collision from a box below.
          *
@@ -105,31 +105,31 @@ namespace TSC {
          * you. Still, it moves around a little bit so you may also get
          * another direction.
          */
-        virtual void Handle_Collision_Box(ObjectDirection cdirection, GL_rect* r2) {};
+        virtual void Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2) {};
 
         // A box dispatches this collision to the sprite it moves against.
-        static void Dispatch_Box_Collision(cCollidingSprite& target, ObjectDirection direction, GL_rect* bounds)
+        static void Dispatch_Box_Collision(CollidingSprite& target, ObjectDirection direction, GLRect* bounds)
         {
             target.Handle_Collision_Box(direction, bounds);
         }
 
     public:
         // the parent sprite manager
-        cSprite_Manager* m_sprite_manager;
+        SpriteManager* m_sprite_manager;
         // object collision list
         cObjectCollision_List m_collisions;
     };
 
-    /* *** *** *** *** *** *** *** cSprite *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** Sprite *** *** *** *** *** *** *** *** *** *** */
 
-    class cSprite : public cCollidingSprite, public cImageSet {
+    class Sprite : public CollidingSprite, public ImageSet {
     public:
         // constructor
-        cSprite(cSprite_Manager* sprite_manager, const std::string type_name = "sprite");
+        Sprite(SpriteManager* sprite_manager, const std::string type_name = "sprite");
         // create from stream
-        cSprite(XmlAttributes& attributes, cSprite_Manager* sprite_manager, const std::string type_name = "sprite");
+        Sprite(XmlAttributes& attributes, SpriteManager* sprite_manager, const std::string type_name = "sprite");
         // destructor
-        virtual ~cSprite(void);
+        virtual ~Sprite(void);
 
         // initialize defaults
         virtual void Init(void);
@@ -138,13 +138,13 @@ namespace TSC {
         */
         virtual void Init_Links(void) {};
         /// Copy this sprite through its class-specific factory and preserve common state.
-        cSprite* Copy() const;
+        Sprite* Copy() const;
 
         /// Save the level below the given XML node.
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);
 
         // load from savegame
-        virtual void Load_From_Savegame(cSave_Level_Object* save_object) {};
+        virtual void Load_From_Savegame(SaveLevelObject* save_object) {};
         // save to savegame
         virtual bool Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const;
 
@@ -154,8 +154,8 @@ namespace TSC {
         float Get_Conveyor_Speed() const { return m_conveyor_speed; }
 
         /// Sets the image for drawing
-        virtual void Set_Image(cGL_Surface* new_image, bool new_start_image = false, bool del_img = false);
-        virtual void Set_Image_Set_Image(cGL_Surface* new_image, bool new_startimage /* = false */)
+        virtual void Set_Image(GLSurface* new_image, bool new_start_image = false, bool del_img = false);
+        virtual void Set_Image_Set_Image(GLSurface* new_image, bool new_startimage /* = false */)
         {
             Set_Image(new_image, new_startimage, false);
         }
@@ -358,7 +358,7 @@ namespace TSC {
         };
 
         // Set this sprite on top of the given one
-        void Set_On_Top(const cSprite* sprite, bool optimize_hor_pos = true);
+        void Set_On_Top(const Sprite* sprite, bool optimize_hor_pos = true);
 
         /**
          * Return the object that will be placed in the UIDS hash
@@ -394,27 +394,27 @@ namespace TSC {
         /* Draw
         * if request is NULL automatically creates the request
         */
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
         /* draws the image only.
          * using start/editor data if editor is enabled.
         */
-        void Draw_Image(cSurface_Request* request = NULL) const;
+        void Draw_Image(SurfaceRequest* request = NULL) const;
         /* draws the image only.
          * doesn't check if draw is valid and requires a set drawing request
          * does not use start/editor data even if editor is enabled.
         */
-        void Draw_Image_Normal(cSurface_Request* request = NULL) const;
+        void Draw_Image_Normal(SurfaceRequest* request = NULL) const;
         /* draws the image only.
          * doesn't check if draw is valid and requires a set drawing request
          * uses start/editor data even if editor is disabled.
         */
-        void Draw_Image_Editor(cSurface_Request* request = NULL) const;
+        void Draw_Image_Editor(SurfaceRequest* request = NULL) const;
 
         /// Set the massive type.
         virtual void Set_Massive_Type(MassiveType type);
 
         // Check if this sprite is on top of the given object
-        bool Is_On_Top(const cSprite* obj) const;
+        bool Is_On_Top(const Sprite* obj) const;
 
         // if the sprite is visible on the screen
         bool Is_Visible_On_Screen(void) const;
@@ -429,7 +429,7 @@ namespace TSC {
         inline bool Is_Basic_Sprite(void) const
         {
             // TODO: There are no basic sprites anymore due to code cleanup.
-            // Instead, we need a new cSprite subclass cStaticSprite that
+            // Instead, we need a new Sprite subclass cStaticSprite that
             // is specifically intended for just displaying images.
             /*
             if( m_type == TYPE_PASSIVE || m_type == TYPE_FRONT_PASSIVE || m_type == TYPE_MASSIVE || m_type == TYPE_CLIMBABLE || m_type == TYPE_HALFMASSIVE )
@@ -468,20 +468,20 @@ namespace TSC {
         bool Editor_Image_Text_Changed(const CEGUI::EventArgs& event);
 
         /// current image used for drawing
-        cGL_Surface* m_image;
+        GLSurface* m_image;
         /// editor and first image
-        cGL_Surface* m_start_image;
+        GLSurface* m_start_image;
         /// image filename
         std::string m_image_filename;
 
         /// complete image rect
-        GL_rect m_rect;
+        GLRect m_rect;
         /// editor and first image rect
-        GL_rect m_start_rect;
+        GLRect m_start_rect;
         /// collision rect
-        GL_rect m_col_rect;
+        GLRect m_col_rect;
         /// collision start point
-        GL_point m_col_pos;
+        GLPoint m_col_pos;
 
         /// current position
         float m_pos_x;
@@ -546,7 +546,7 @@ namespace TSC {
 
         /// sprite editor tags. Only populated and used in relation
         /// with the editor's object menu. See
-        /// cEditor::load_special_items() function. In normal
+        /// Editor::load_special_items() function. In normal
         /// gameplay, this is empty.
         std::string m_editor_tags;
 
@@ -600,7 +600,7 @@ namespace TSC {
 
     protected:
         /// Construct the class-specific copy, or return null if it cannot be copied.
-        virtual cSprite* Create_Copy() const;
+        virtual Sprite* Create_Copy() const;
 
         bool Can_Update_In_Range() const;
 
@@ -619,7 +619,7 @@ namespace TSC {
         float m_conveyor_speed = 0.0f;
     };
 
-    typedef vector<cSprite*> cSprite_List;
+    typedef vector<Sprite*> cSprite_List;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

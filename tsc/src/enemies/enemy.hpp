@@ -27,15 +27,15 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cEnemy : public cMovingSprite {
+    class Enemy : public MovingSprite {
     public:
         // constructor
-        cEnemy(cSprite_Manager* sprite_manager);
+        Enemy(SpriteManager* sprite_manager);
         // destructor
-        virtual ~cEnemy(void);
+        virtual ~Enemy(void);
 
         // load from savegame
-        virtual void Load_From_Savegame(cSave_Level_Object* save_object);
+        virtual void Load_From_Savegame(SaveLevelObject* save_object);
         // save to savegame
         virtual bool Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const;
 
@@ -70,20 +70,20 @@ namespace TSC {
         void Update_Velocity(void);
 
         // Generates the default Hit Animation Particles
-        void Generate_Hit_Animation(cParticle_Emitter* anim = NULL) const;
+        void Generate_Hit_Animation(ParticleEmitter* anim = NULL) const;
 
         // default collision handler
-        virtual void Handle_Collision(cObjectCollision* collision);
+        virtual void Handle_Collision(ObjectCollision* collision);
     protected:
         // collision with massive
-        virtual void Handle_Collision_Massive(cObjectCollision* collision);
+        virtual void Handle_Collision_Massive(ObjectCollision* collision);
         // collision with lava
-        virtual void Handle_Collision_Lava(cObjectCollision* collision);
+        virtual void Handle_Collision_Lava(ObjectCollision* collision);
     public:
         // handle moved out of Level event
         virtual void Handle_out_of_Level(ObjectDirection dir);
         // Handle hit by ball
-        virtual void Handle_Ball_Hit(const cBall& ball, const cObjectCollision* p_collision);
+        virtual void Handle_Ball_Hit(const Ball& ball, const ObjectCollision* p_collision);
 
         // Save to XML node
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);
@@ -123,8 +123,8 @@ namespace TSC {
         // this checks for m_dead and m_freeze_counter.
         virtual bool Is_Update_Valid();
 
-        void Ball_Destroy_Animation(const cBall& ball);
-        void Ball_Generate_Jewel(const cObjectCollision* p_collision);
+        void Ball_Destroy_Animation(const Ball& ball);
+        void Ball_Generate_Jewel(const ObjectCollision* p_collision);
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

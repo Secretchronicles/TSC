@@ -1,5 +1,5 @@
 /***************************************************************************
- * scene_actions.cpp  -  Individual possible actions in a cScene
+ * scene_actions.cpp  -  Individual possible actions in a Scene
  *
  * Copyright © 2003 - 2011 Florian Richter
  * Copyright © 2012-2020 The TSC Contributors
@@ -25,7 +25,7 @@ using namespace std;
 using namespace TSC;
 using namespace TSC::SceneActions;
 
-Action::Action(cScene* p_scene)
+Action::Action(Scene* p_scene)
     : mp_scene(p_scene)
 {
 }
@@ -34,7 +34,7 @@ Action::~Action()
 {
 }
 
-ImageChange::ImageChange(cScene* p_scene, std::string scene_image)
+ImageChange::ImageChange(Scene* p_scene, std::string scene_image)
     : Action(p_scene),
       m_scene_image(scene_image)
 {
@@ -46,7 +46,7 @@ bool ImageChange::Execute()
     return true;
 }
 
-MusicChange::MusicChange(cScene* p_scene, std::string music)
+MusicChange::MusicChange(Scene* p_scene, std::string music)
     : Action(p_scene),
       m_music(music)
 {
@@ -58,7 +58,7 @@ bool MusicChange::Execute()
     return true;
 }
 
-WaitReturn::WaitReturn(cScene* p_scene)
+WaitReturn::WaitReturn(Scene* p_scene)
     : Action(p_scene),
       m_return_pressed(false)
 {
@@ -104,7 +104,7 @@ bool WaitReturn::Joy_Button_Down(unsigned int button)
     return true;
 }
 
-WaitTime::WaitTime(cScene* p_scene, float seconds)
+WaitTime::WaitTime(Scene* p_scene, float seconds)
     : Action(p_scene),
       m_wait_counter(speedfactor_fps * seconds)
 {
@@ -116,7 +116,7 @@ bool WaitTime::Execute()
     return m_wait_counter <= 0.0f;
 }
 
-Narration::Narration(cScene* p_scene, std::initializer_list<std::string> messages)
+Narration::Narration(Scene* p_scene, std::initializer_list<std::string> messages)
     : Action(p_scene),
       m_messages(messages),
       m_read(true)
@@ -176,7 +176,7 @@ bool Narration::Joy_Button_Down(unsigned int button)
     return true;
 }
 
-NextUp::NextUp(cScene* p_scene, enum GameAction ga, std::string name, std::string arg)
+NextUp::NextUp(Scene* p_scene, enum GameAction ga, std::string name, std::string arg)
     : Action(p_scene),
       m_ga(ga),
       m_name(name),

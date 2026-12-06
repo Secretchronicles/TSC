@@ -36,12 +36,12 @@ namespace TSC {
         REND_CIRCLE = 7
     };
 
-    /* *** *** *** *** *** *** cRender_Request *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** RenderRequest *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cRender_Request {
+    class RenderRequest {
     public:
-        cRender_Request(void);
-        virtual ~cRender_Request(void);
+        RenderRequest(void);
+        virtual ~RenderRequest(void);
 
         // draw
         virtual void Draw(void);
@@ -54,25 +54,25 @@ namespace TSC {
         int m_render_count;
     };
 
-    typedef vector<cRender_Request*> RenderList;
+    typedef vector<RenderRequest*> RenderList;
 
-    /* *** *** *** *** *** *** cClear_Request *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** ClearRequest *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cClear_Request : public cRender_Request {
+    class ClearRequest : public RenderRequest {
     public:
-        cClear_Request(void);
-        virtual ~cClear_Request(void);
+        ClearRequest(void);
+        virtual ~ClearRequest(void);
 
         // draw
         virtual void Draw(void);
     };
 
-    /* *** *** *** *** *** *** cRender_Request_Advanced *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** RenderRequestAdvanced *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cRender_Request_Advanced : public cRender_Request {
+    class RenderRequestAdvanced : public RenderRequest {
     public:
-        cRender_Request_Advanced(void);
-        virtual ~cRender_Request_Advanced(void);
+        RenderRequestAdvanced(void);
+        virtual ~RenderRequestAdvanced(void);
 
         // render basic state
         void Render_Basic(void);
@@ -107,12 +107,12 @@ namespace TSC {
         float m_combine_color[3];
     };
 
-    /* *** *** *** *** *** *** cLine_Request *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** LineRequest *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cLine_Request : public cRender_Request_Advanced {
+    class LineRequest : public RenderRequestAdvanced {
     public:
-        cLine_Request(void);
-        virtual ~cLine_Request(void);
+        LineRequest(void);
+        virtual ~LineRequest(void);
 
         // draw
         virtual void Draw(void);
@@ -120,26 +120,26 @@ namespace TSC {
         // color
         Color m_color;
         // position
-        GL_line m_line;
+        GLLine m_line;
         // width
         float m_line_width;
         // stipple pattern
         GLushort m_stipple_pattern;
     };
 
-    /* *** *** *** *** *** *** cRect_Request *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** RectRequest *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cRect_Request : public cRender_Request_Advanced {
+    class RectRequest : public RenderRequestAdvanced {
     public:
-        cRect_Request(void);
-        virtual ~cRect_Request(void);
+        RectRequest(void);
+        virtual ~RectRequest(void);
 
         // draw
         virtual void Draw(void);
         // color
         Color m_color;
         // rect
-        GL_rect m_rect;
+        GLRect m_rect;
         // rect is filled
         bool m_filled;
         // scale
@@ -152,18 +152,18 @@ namespace TSC {
         GLushort m_stipple_pattern;
     };
 
-    /* *** *** *** *** *** *** cGradient_Request *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** GradientRequest *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cGradient_Request : public cRender_Request_Advanced {
+    class GradientRequest : public RenderRequestAdvanced {
     public:
-        cGradient_Request(void);
-        virtual ~cGradient_Request(void);
+        GradientRequest(void);
+        virtual ~GradientRequest(void);
 
         // draw
         virtual void Draw(void);
 
         // rect
-        GL_rect m_rect;
+        GLRect m_rect;
         // direction
         ObjectDirection m_dir;
         // colors
@@ -171,31 +171,31 @@ namespace TSC {
         Color m_color_2;
     };
 
-    /* *** *** *** *** *** *** cCircle_Request *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** CircleRequest *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cCircle_Request : public cRender_Request_Advanced {
+    class CircleRequest : public RenderRequestAdvanced {
     public:
-        cCircle_Request(void);
-        virtual ~cCircle_Request(void);
+        CircleRequest(void);
+        virtual ~CircleRequest(void);
 
         // draw
         virtual void Draw(void);
         // color
         Color m_color;
         // position
-        GL_point m_pos;
+        GLPoint m_pos;
         // radius
         float m_radius;
         // if set circle is not filled
         float m_line_width;
     };
 
-    /* *** *** *** *** *** *** cSurface_Request *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** SurfaceRequest *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cSurface_Request : public cRender_Request_Advanced {
+    class SurfaceRequest : public RenderRequestAdvanced {
     public:
-        cSurface_Request(void);
-        virtual ~cSurface_Request(void);
+        SurfaceRequest(void);
+        virtual ~SurfaceRequest(void);
 
         // Draw
         virtual void Draw(void);
@@ -227,16 +227,16 @@ namespace TSC {
         bool m_delete_texture;
     };
 
-    /* *** *** *** *** *** *** cRenderQueue *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** RenderQueue *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cRenderQueue {
+    class RenderQueue {
     public:
-        cRenderQueue(unsigned int reserve_items);
-        ~cRenderQueue(void);
+        RenderQueue(unsigned int reserve_items);
+        ~RenderQueue(void);
 
         /* Add a Render Request
         */
-        void Add(cRender_Request* obj);
+        void Add(RenderRequest* obj);
 
         /* Render current data
          * clear: if set clear the finished data after rendering
@@ -258,8 +258,8 @@ namespace TSC {
         RenderList m_render_data;
 
         // Z position sort
-        struct zpos_sort {
-            bool operator()(const cRender_Request* a, const cRender_Request* b) const
+        struct ZposSort {
+            bool operator()(const RenderRequest* a, const RenderRequest* b) const
             {
                 return a->m_pos_z < b->m_pos_z;
             }
@@ -269,8 +269,8 @@ namespace TSC {
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 // Renderer class
-    extern cRenderQueue* pRenderer;
-    extern cRenderQueue* pRenderer_current;
+    extern RenderQueue* pRenderer;
+    extern RenderQueue* pRenderer_current;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

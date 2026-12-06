@@ -5,13 +5,13 @@
 
 namespace TSC {
 
-class cScuba_Supply : public cPowerUp {
+class ScubaSupply : public PowerUp {
 public:
-    cScuba_Supply(XmlAttributes& attributes, cSprite_Manager* manager);
+    ScubaSupply(XmlAttributes& attributes, SpriteManager* manager);
     void Activate() override;
 
 protected:
-    cScuba_Supply* Create_Copy() const override;
+    ScubaSupply* Create_Copy() const override;
     std::string Get_XML_Type_Name() override;
 
 private:

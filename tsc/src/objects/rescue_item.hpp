@@ -18,21 +18,21 @@
 
 namespace TSC {
 
-    class cRescueItem: public cMovingSprite {
+    class RescueItem: public MovingSprite {
     public:
-        cRescueItem(cSprite_Manager* sprite_manager);
-        virtual ~cRescueItem();
+        RescueItem(SpriteManager* sprite_manager);
+        virtual ~RescueItem();
 
         void Set_Item_Type(SpriteType type);
 
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
         virtual void Activate(void);
 
         virtual bool Is_Update_Valid(void);
-        virtual Col_Valid_Type Validate_Collision(cSprite* obj);
+        virtual Col_Valid_Type Validate_Collision(Sprite* obj);
         virtual void Handle_out_of_Level(ObjectDirection dir);
     protected:
-        virtual void Handle_Collision_Player(cObjectCollision* collision);
+        virtual void Handle_Collision_Player(ObjectCollision* collision);
     };
 
 }

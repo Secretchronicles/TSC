@@ -25,44 +25,44 @@ namespace TSC {
 
     /**
      * This class is used to construct a level from a given XML file.
-     * While technically all its code could be included in cLevel directly,
-     * having it as a separate class is much cleaner and doesn’t clutter cLevel
+     * While technically all its code could be included in Level directly,
+     * having it as a separate class is much cleaner and doesn’t clutter Level
      * with all the parsing stuff which is for the actual work as a Level
      * represenative quite unimportant.
      *
-     * Note a cLevelLoader can only be used to parse a given file once.
-     * As it internally allocates a cLevel object and exposes it after
+     * Note a LevelLoader can only be used to parse a given file once.
+     * As it internally allocates a Level object and exposes it after
      * parsing, we cannot be sure if we can securely delete it before
      * a second run, which is therefore simply forbidden and will result
      * in a RestartedXmlParserError to be thrown.
      *
-     * Note that the cLevel instance returned by Get_Level() is NOT destroyed
-     * when the cLevelLoader gets destroyed. It is handed to you for further
+     * Note that the Level instance returned by Get_Level() is NOT destroyed
+     * when the LevelLoader gets destroyed. It is handed to you for further
      * processing instead.
      */
-    class cLevelLoader: public xmlpp::SaxParser {
+    class LevelLoader: public xmlpp::SaxParser {
     public:
         // Takes the sprite’s main XML tag name, a list of parsed <property> elements
-        // and the level’s engine version and creates a cSprite instance from that.
-        // That is, the return value usually is a std::vector with a single cSprite
+        // and the level’s engine version and creates a Sprite instance from that.
+        // That is, the return value usually is a std::vector with a single Sprite
         // in it, but sometimes (notably on backward compatibility), a single XML
         // element breaks up into multiple sprites you then get back all in that vector.
         // This method is static, because it must be accessible from the savegame loader
         // as well.
-        static std::vector<cSprite*> Create_Level_Objects_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
+        static std::vector<Sprite*> Create_Level_Objects_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
 
         static bool Is_Object_Tag(const std::string& name);
 
-        explicit cLevelLoader(std::function<void()> progress = {});
-        virtual ~cLevelLoader();
+        explicit LevelLoader(std::function<void()> progress = {});
+        virtual ~LevelLoader();
 
         // Parse the given filename. Use this function instead of bare xmlpp’s
         // parse_file() that accepts a Glib::ustring — this function sets
         // some internal members.
         virtual void parse_file(boost::filesystem::path filename);
-        // After finishing parsing, contains a pointer to a cLevel instance.
+        // After finishing parsing, contains a pointer to a Level instance.
         // This pointer must be freed by you. Returns NULL before parsing.
-        cLevel* Get_Level();
+        Level* Get_Level();
 
     protected: // SAX parser callbacks
         virtual void on_start_document();
@@ -72,26 +72,26 @@ namespace TSC {
         virtual void on_characters(const Glib::ustring& text);
 
     private:
-        using Object_Factory = std::vector<cSprite*> (*)(const std::string&, XmlAttributes&, int, cSprite_Manager*);
+        using Object_Factory = std::vector<Sprite*> (*)(const std::string&, XmlAttributes&, int, SpriteManager*);
         static const std::unordered_map<std::string, Object_Factory>& Object_Factories();
 
-        static std::vector<cSprite*> Create_Sprites_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
-        static std::vector<cSprite*> Create_Enemy_Stoppers_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
-        static std::vector<cSprite*> Create_Level_Exits_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
-        static std::vector<cSprite*> Create_Level_Entries_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
-        static std::vector<cSprite*> Create_Secret_Areas_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
-        static std::vector<cSprite*> Create_Boxes_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
-        static std::vector<cSprite*> Create_Items_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
-        static std::vector<cSprite*> Create_Moving_Platforms_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
-        static std::vector<cSprite*> Create_Falling_Platforms_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
-        static std::vector<cSprite*> Create_Enemies_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
-        static std::vector<cSprite*> Create_Sounds_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
-        static std::vector<cSprite*> Create_Particle_Emitters_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
-        static std::vector<cSprite*> Create_Paths_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
-        static std::vector<cSprite*> Create_Global_Effects_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
-        static std::vector<cSprite*> Create_Balls_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
-        static std::vector<cSprite*> Create_Lavas_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
-        static std::vector<cSprite*> Create_Crates_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
+        static std::vector<Sprite*> Create_Sprites_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
+        static std::vector<Sprite*> Create_Enemy_Stoppers_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
+        static std::vector<Sprite*> Create_Level_Exits_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
+        static std::vector<Sprite*> Create_Level_Entries_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
+        static std::vector<Sprite*> Create_Secret_Areas_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
+        static std::vector<Sprite*> Create_Boxes_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
+        static std::vector<Sprite*> Create_Items_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
+        static std::vector<Sprite*> Create_Moving_Platforms_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
+        static std::vector<Sprite*> Create_Falling_Platforms_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
+        static std::vector<Sprite*> Create_Enemies_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
+        static std::vector<Sprite*> Create_Sounds_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
+        static std::vector<Sprite*> Create_Particle_Emitters_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
+        static std::vector<Sprite*> Create_Paths_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
+        static std::vector<Sprite*> Create_Global_Effects_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
+        static std::vector<Sprite*> Create_Balls_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
+        static std::vector<Sprite*> Create_Lavas_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
+        static std::vector<Sprite*> Create_Crates_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
 
         void Parse_Tag_Information();
         void Parse_Tag_Settings();
@@ -100,8 +100,8 @@ namespace TSC {
         void Parse_Level_Object_Tag(const std::string& name);
 
         std::function<void()> m_progress;
-        // The cLevel instance we’re building
-        cLevel* mp_level;
+        // The Level instance we’re building
+        Level* mp_level;
         // The file we’re parsing
         boost::filesystem::path m_levelfile;
         // The <property> results we found before the current tag. The

@@ -56,7 +56,7 @@ MRUBY_IMPLEMENT_EVENT(downgrade);
  */
 static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
 {
-    cKrush* p_krush = new cKrush(pActive_Level->m_sprite_manager);
+    Krush* p_krush = new Krush(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_krush;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 

@@ -30,20 +30,20 @@
 using namespace std;
 using namespace TSC;
 
-cSavegameLoader::cSavegameLoader()
+SavegameLoader::SavegameLoader()
     : xmlpp::SaxParser()
 {
     mp_save = NULL;
 }
 
-cSavegameLoader::~cSavegameLoader()
+SavegameLoader::~SavegameLoader()
 {
-    // Do not delete the cSave instance — it is
+    // Do not delete the Save instance — it is
     // used by the caller and deleted by him.
     mp_save = NULL;
 }
 
-cSave* cSavegameLoader::Get_Save()
+Save* SavegameLoader::Get_Save()
 {
     return mp_save;
 }
@@ -52,7 +52,7 @@ cSave* cSavegameLoader::Get_Save()
  * SAX parser callbacks
  ***************************************/
 
-void cSavegameLoader::parse_file(fs::path filename)
+void SavegameLoader::parse_file(fs::path filename)
 {
     m_savefile = filename;
 
@@ -62,22 +62,22 @@ void cSavegameLoader::parse_file(fs::path filename)
     xmlpp::SaxParser::parse_file(path_to_utf8(filename));
 }
 
-void cSavegameLoader::on_start_document()
+void SavegameLoader::on_start_document()
 {
     if (mp_save)
         throw RestartedXmlParserError();
 
-    mp_save = new cSave();
+    mp_save = new Save();
 }
 
-void cSavegameLoader::on_end_document()
+void SavegameLoader::on_end_document()
 {
     // if no description is set
     if (mp_save->m_description.empty())
         mp_save->m_description = _("No description");
 }
 
-void cSavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
+void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
 {
     if (name == "scoped_value") {
         std::string scope, key, level, value;
@@ -146,7 +146,7 @@ void cSavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::S
     }
 }
 
-void cSavegameLoader::on_end_element(const Glib::ustring& name)
+void SavegameLoader::on_end_element(const Glib::ustring& name)
 {
     // Already handled
     if (name == "property" || name == "Property" || name == "scoped_value")
@@ -176,7 +176,7 @@ void cSavegameLoader::on_end_element(const Glib::ustring& name)
     }
     else if (name == "script_data_entry")
         return; // don't clear attributes for <level>
-    else if (name != "player" && cLevel::Is_Level_Object_Element(std::string(name))) { // Glib::ustring is not autoconverted to CEGUI::String
+    else if (name != "player" && Level::Is_Level_Object_Element(std::string(name))) { // Glib::ustring is not autoconverted to CEGUI::String
         handle_level_spawned_object(name);
         return; // don't clear attributes
     }
@@ -198,7 +198,7 @@ void cSavegameLoader::on_end_element(const Glib::ustring& name)
     m_current_properties.clear();
 }
 
-void cSavegameLoader::handle_information()
+void SavegameLoader::handle_information()
 {
     mp_save->m_version              = m_current_properties.retrieve<int>("version");
     mp_save->m_level_engine_version = m_current_properties.fetch<int>("level_engine_version", mp_save->m_level_engine_version);
@@ -206,9 +206,9 @@ void cSavegameLoader::handle_information()
     mp_save->m_description          = m_current_properties["description"];
 }
 
-void cSavegameLoader::handle_level()
+void SavegameLoader::handle_level()
 {
-    cSave_Level* p_savelevel = new cSave_Level();
+    SaveLevel* p_savelevel = new SaveLevel();
 
     // Restore the general attributes.
     p_savelevel->m_name         = m_current_properties["level_name"];
@@ -232,7 +232,7 @@ void cSavegameLoader::handle_level()
     mp_save->m_levels.push_back(p_savelevel);
 }
 
-void cSavegameLoader::handle_script_data()
+void SavegameLoader::handle_script_data()
 {
     // Place a copy of all the deserialised storage into the script
     // data list, then clear the working list for the next storage
@@ -241,7 +241,7 @@ void cSavegameLoader::handle_script_data()
     m_current_script_data.clear();
 }
 
-void cSavegameLoader::handle_level_object()
+void SavegameLoader::handle_level_object()
 {
     int type = m_current_properties.retrieve<int>("type");
     if (type <= 0) {
@@ -249,7 +249,7 @@ void cSavegameLoader::handle_level_object()
         return;
     }
 
-    cSave_Level_Object* p_object = new cSave_Level_Object();
+    SaveLevelObject* p_object = new SaveLevelObject();
 
     // type
     p_object->m_type = static_cast<SpriteType>(type);
@@ -262,7 +262,7 @@ void cSavegameLoader::handle_level_object()
         if (iter->first == "level_name" || iter->first == "player_posx" || iter->first == "player_posy" || iter->first == "mruby_data")
             continue;
 
-        p_object->m_properties.push_back(cSave_Level_Object_Property(iter->first, iter->second));
+        p_object->m_properties.push_back(SaveLevelObjectProperty(iter->first, iter->second));
     }
 
     /* We are in a nested tag situation (<object> in <objects_data>).
@@ -273,7 +273,7 @@ void cSavegameLoader::handle_level_object()
     // remove used properties
     Save_Level_Object_ProprtyList::const_iterator iter2;
     for (iter2 = p_object->m_properties.begin(); iter2 != p_object->m_properties.end(); iter2++) {
-        cSave_Level_Object_Property prop = (*iter2);
+        SaveLevelObjectProperty prop = (*iter2);
         m_current_properties.erase(prop.m_name);
     }
 
@@ -281,17 +281,17 @@ void cSavegameLoader::handle_level_object()
     m_level_objects.push_back(p_object);
 }
 
-void cSavegameLoader::handle_level_spawned_object(const Glib::ustring& name)
+void SavegameLoader::handle_level_spawned_object(const Glib::ustring& name)
 {
-    std::vector<cSprite*> sprites = cLevelLoader::Create_Level_Objects_From_XML_Tag(name, m_current_properties, mp_save->m_level_engine_version, pActive_Level->m_sprite_manager);
+    std::vector<Sprite*> sprites = LevelLoader::Create_Level_Objects_From_XML_Tag(name, m_current_properties, mp_save->m_level_engine_version, pActive_Level->m_sprite_manager);
 
     // add objects for later handling in handle_level()
-    std::vector<cSprite*>::iterator iter;
+    std::vector<Sprite*>::iterator iter;
     for (iter=sprites.begin(); iter != sprites.end(); iter++)
         m_level_spawned_objects.push_back(*iter);
 }
 
-void cSavegameLoader::handle_player()
+void SavegameLoader::handle_player()
 {
     //Note: fetch defaults to a value if an xml element is not found rather than throw an exception as retrieve does
     //This allows reverse compatibility with old save formats
@@ -328,22 +328,22 @@ void cSavegameLoader::handle_player()
     }
 }
 
-void cSavegameLoader::handle_return()
+void SavegameLoader::handle_return()
 {
-    cSave_Player_Return_Entry e(m_current_properties["level"], m_current_properties["entry"]);
+    SavePlayerReturnEntry e(m_current_properties["level"], m_current_properties["entry"]);
 
     mp_save->m_return_entries.push_back(e);
 }
 
 // Handles savegame format V.10 and lower. See also format check
 // in handle_player().
-void cSavegameLoader::handle_old_format_overworld_data()
+void SavegameLoader::handle_old_format_overworld_data()
 {
     mp_save->m_overworld_active = m_current_properties["active"];
     mp_save->m_overworld_current_waypoint = m_current_properties.retrieve<int>("current_waypoint");
 }
 
-void cSavegameLoader::handle_overworld()
+void SavegameLoader::handle_overworld()
 {
     std::string name = m_current_properties["name"];
 
@@ -352,16 +352,16 @@ void cSavegameLoader::handle_overworld()
         cerr << "Warning: Overworld '" << name << "' in savegame '" << mp_save->m_description << "' could not be found. Trying to continue anyway..." << endl;
 
     // Create savegame overworld
-    cSave_Overworld* p_saveoverworld = new cSave_Overworld();
+    SaveOverworld* p_saveoverworld = new SaveOverworld();
     p_saveoverworld->m_name = name;
     p_saveoverworld->m_waypoints.swap(m_waypoints); // Clears m_waypoints for the next overworld
     // save
     mp_save->m_overworlds.push_back(p_saveoverworld);
 }
 
-void cSavegameLoader::handle_overworld_waypoint()
+void SavegameLoader::handle_overworld_waypoint()
 {
-    cSave_Overworld_Waypoint* p_waypoint = new cSave_Overworld_Waypoint();
+    SaveOverworldWaypoint* p_waypoint = new SaveOverworldWaypoint();
 
     // destination ( level_name and world_name is pre V.0.99.6 )
     if (m_current_properties.exists("world_name"))
@@ -378,7 +378,7 @@ void cSavegameLoader::handle_overworld_waypoint()
     for(int i=0; i < MAX_WAYPOINT_EXITS; i++) {
         std::string locked_attr = "waypoint_exit_" + int_to_string(i) + "_locked";
         if (m_current_properties.exists(locked_attr)) {
-            waypoint_exit ex;
+            WaypointExit ex;
             ex.locked = m_current_properties.fetch<bool>(locked_attr, true);
             p_waypoint->m_exits.push_back(ex);
 

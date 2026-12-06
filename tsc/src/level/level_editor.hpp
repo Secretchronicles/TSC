@@ -5,15 +5,15 @@
 #include <optional>
 
 namespace TSC {
-    class cEditor_Level: public cEditor
+    class EditorLevel: public Editor
     {
     public:
-        cEditor_Level();
-        virtual ~cEditor_Level();
+        EditorLevel();
+        virtual ~EditorLevel();
 
-        virtual void Enable(cSprite_Manager* p_sprite_manager);
+        virtual void Enable(SpriteManager* p_sprite_manager);
         virtual void Disable(void);
-        void Set_Level(cLevel* p_level);
+        void Set_Level(Level* p_level);
         void Update() override;
 
         virtual std::string Status_Bar_Ident() const;
@@ -28,20 +28,20 @@ namespace TSC {
         virtual void Function_Delete(void);
         virtual void Function_Settings(void);
 
-        virtual vector<cSprite*> Parse_Items_File();
+        virtual vector<Sprite*> Parse_Items_File();
 
-        cLevel_Settings m_settings_screen;
+        LevelSettings m_settings_screen;
 
     private:
-        static std::vector<cSprite*> items_loader_callback(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager, void* p_data);
+        static std::vector<Sprite*> items_loader_callback(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager, void* p_data);
         void load_background_images_into_cegui();
-        bool cycle_object_massive_type(cSprite* obj) const;
+        bool cycle_object_massive_type(Sprite* obj) const;
         boost::filesystem::path Get_Backup_Path(const boost::filesystem::path& filename) const;
         void Remove_Backup(const boost::filesystem::path& filename);
         bool Offer_Backup_Recovery();
         void Update_Backup();
 
-        cLevel* mp_level;
+        Level* mp_level;
         std::optional<std::string> m_backup_checkpoint;
         std::chrono::steady_clock::time_point m_last_backup;
         bool m_offer_backup = true;
@@ -49,7 +49,7 @@ namespace TSC {
         size_t m_focused_exit;
     };
 
-    extern cEditor_Level* pLevel_Editor;
+    extern EditorLevel* pLevel_Editor;
 }
 
 #endif

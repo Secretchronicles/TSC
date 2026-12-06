@@ -23,17 +23,17 @@ namespace TSC {
 
     /**
      * XML parser for the preferences file. You should not use
-     * this class directly, use cPreferences::Load_From_File() instead.
+     * this class directly, use Preferences::Load_From_File() instead.
      */
-    class cPreferencesLoader: public xmlpp::SaxParser {
+    class PreferencesLoader: public xmlpp::SaxParser {
     public:
-        cPreferencesLoader();
-        virtual ~cPreferencesLoader();
+        PreferencesLoader();
+        virtual ~PreferencesLoader();
 
         // Parse the file given by path.
         virtual void parse_file(boost::filesystem::path filename);
 
-        cPreferences* Get_Preferences();
+        Preferences* Get_Preferences();
 
     protected:
         // SAX parser callbacks
@@ -45,7 +45,7 @@ namespace TSC {
         void handle_property(const std::string& name, const std::string& value);
 
         // The preferences we’re building
-        cPreferences* mp_preferences;
+        Preferences* mp_preferences;
         // The file we’re parsing
         boost::filesystem::path m_preferences_file;
         // The <property> results we found before the current tag

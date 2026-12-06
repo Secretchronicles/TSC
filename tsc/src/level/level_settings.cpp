@@ -33,9 +33,9 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** cLevel_Settings *** *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** LevelSettings *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cLevel_Settings::cLevel_Settings()
+LevelSettings::LevelSettings()
 {
     m_active = false;
 
@@ -45,7 +45,7 @@ cLevel_Settings::cLevel_Settings()
     m_tabcontrol = NULL;
 }
 
-cLevel_Settings::~cLevel_Settings(void)
+LevelSettings::~LevelSettings(void)
 {
     Unload();
 
@@ -53,7 +53,7 @@ cLevel_Settings::~cLevel_Settings(void)
         delete m_camera;
 }
 
-void cLevel_Settings::Init(void)
+void LevelSettings::Init(void)
 {
     if (m_gui_window) {
         Unload();
@@ -104,7 +104,7 @@ void cLevel_Settings::Init(void)
 
     // apply button
     CEGUI::PushButton* button_apply = static_cast<CEGUI::PushButton*>(m_gui_window->getChild("button_apply"));
-    button_apply->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cLevel_Settings::Button_Apply, this));
+    button_apply->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&LevelSettings::Button_Apply, this));
 
     //////////////////// Main ////////////////////
     // level filename
@@ -119,11 +119,11 @@ void cLevel_Settings::Init(void)
     // difficulty
     m_spinner_difficulty = static_cast<CEGUI::Spinner*>(m_tabcontrol->getChild("level_settings_tab_main/spinner_difficulty"));
     m_spinner_difficulty->setCurrentValue(static_cast<float>(m_level->m_difficulty));
-    m_spinner_difficulty->subscribeEvent(CEGUI::Spinner::EventValueChanged, CEGUI::Event::Subscriber(&cLevel_Settings::Spinner_Difficulty_Changed, this));
+    m_spinner_difficulty->subscribeEvent(CEGUI::Spinner::EventValueChanged, CEGUI::Event::Subscriber(&LevelSettings::Spinner_Difficulty_Changed, this));
 
     m_slider_difficulty = static_cast<CEGUI::Slider*>(m_tabcontrol->getChild("level_settings_tab_main/slider_difficulty"));
     m_slider_difficulty->setCurrentValue(static_cast<float>(m_level->m_difficulty));
-    m_slider_difficulty->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&cLevel_Settings::Slider_Difficulty_Changed, this));
+    m_slider_difficulty->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&LevelSettings::Slider_Difficulty_Changed, this));
 
     m_text_difficulty_name = m_tabcontrol->getChild("level_settings_tab_main/text_difficulty_name");
     m_text_difficulty_name->setText(Get_Difficulty_Name(m_level->m_difficulty));
@@ -172,39 +172,39 @@ void cLevel_Settings::Init(void)
 
     // add background image button
     CEGUI::PushButton* button_add_background_image = static_cast<CEGUI::PushButton*>(m_tabcontrol->getChild("level_settings_tab_background/button_add_background_image"));
-    button_add_background_image->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cLevel_Settings::Add_Background_Image, this));
+    button_add_background_image->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&LevelSettings::Add_Background_Image, this));
     // delete background image button
     CEGUI::PushButton* button_delete_background_image = static_cast<CEGUI::PushButton*>(m_tabcontrol->getChild("level_settings_tab_background/button_delete_background_image"));
-    button_delete_background_image->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cLevel_Settings::Delete_Background_Image, this));
+    button_delete_background_image->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&LevelSettings::Delete_Background_Image, this));
 
     // listbox
     CEGUI::Listbox* listbox = static_cast<CEGUI::Listbox*>(m_tabcontrol->getChild("level_settings_tab_background/listbox_backgrounds"));
     listbox->setSortingEnabled(true);
-    listbox->subscribeEvent(CEGUI::Listbox::EventSelectionChanged, CEGUI::Event::Subscriber(&cLevel_Settings::Set_Background_Image, this));
+    listbox->subscribeEvent(CEGUI::Listbox::EventSelectionChanged, CEGUI::Event::Subscriber(&LevelSettings::Set_Background_Image, this));
     // type
     CEGUI::Combobox* combobox = static_cast<CEGUI::Combobox*>(m_tabcontrol->getChild("level_settings_tab_background/combo_bg_image_type"));
-    combobox->addItem(new CEGUI::ListboxTextItem(cBackground::Get_Type_Name(BG_NONE)));
-    combobox->addItem(new CEGUI::ListboxTextItem(cBackground::Get_Type_Name(BG_IMG_TOP)));
-    combobox->addItem(new CEGUI::ListboxTextItem(cBackground::Get_Type_Name(BG_IMG_BOTTOM)));
-    combobox->addItem(new CEGUI::ListboxTextItem(cBackground::Get_Type_Name(BG_IMG_ALL)));
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cLevel_Settings::Update_BG_Image, this));
+    combobox->addItem(new CEGUI::ListboxTextItem(Background::Get_Type_Name(BG_NONE)));
+    combobox->addItem(new CEGUI::ListboxTextItem(Background::Get_Type_Name(BG_IMG_TOP)));
+    combobox->addItem(new CEGUI::ListboxTextItem(Background::Get_Type_Name(BG_IMG_BOTTOM)));
+    combobox->addItem(new CEGUI::ListboxTextItem(Background::Get_Type_Name(BG_IMG_ALL)));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&LevelSettings::Update_BG_Image, this));
     // speed
     spinner = static_cast<CEGUI::Spinner*>(m_tabcontrol->getChild("level_settings_tab_background/spinner_bg_image_speed_x"));
-    spinner->subscribeEvent(CEGUI::Spinner::EventKeyUp, CEGUI::Event::Subscriber(&cLevel_Settings::Update_BG_Image, this));
+    spinner->subscribeEvent(CEGUI::Spinner::EventKeyUp, CEGUI::Event::Subscriber(&LevelSettings::Update_BG_Image, this));
     spinner = static_cast<CEGUI::Spinner*>(m_tabcontrol->getChild("level_settings_tab_background/spinner_bg_image_speed_y"));
-    spinner->subscribeEvent(CEGUI::Spinner::EventKeyUp, CEGUI::Event::Subscriber(&cLevel_Settings::Update_BG_Image, this));
+    spinner->subscribeEvent(CEGUI::Spinner::EventKeyUp, CEGUI::Event::Subscriber(&LevelSettings::Update_BG_Image, this));
     // position
     CEGUI::Editbox* editbox = static_cast<CEGUI::Editbox*>(m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_image_posx"));
-    editbox->subscribeEvent(CEGUI::Editbox::EventKeyUp, CEGUI::Event::Subscriber(&cLevel_Settings::Update_BG_Image, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventKeyUp, CEGUI::Event::Subscriber(&LevelSettings::Update_BG_Image, this));
     editbox = static_cast<CEGUI::Editbox*>(m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_image_posy"));
-    editbox->subscribeEvent(CEGUI::Editbox::EventKeyUp, CEGUI::Event::Subscriber(&cLevel_Settings::Update_BG_Image, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventKeyUp, CEGUI::Event::Subscriber(&LevelSettings::Update_BG_Image, this));
     editbox = static_cast<CEGUI::Editbox*>(m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_image_posz"));
-    editbox->subscribeEvent(CEGUI::Editbox::EventKeyUp, CEGUI::Event::Subscriber(&cLevel_Settings::Update_BG_Image, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventKeyUp, CEGUI::Event::Subscriber(&LevelSettings::Update_BG_Image, this));
     // constant velocity
     spinner = static_cast<CEGUI::Spinner*>(m_tabcontrol->getChild("level_settings_tab_background/spinner_bg_image_const_vel_x"));
-    spinner->subscribeEvent(CEGUI::Spinner::EventKeyUp, CEGUI::Event::Subscriber(&cLevel_Settings::Update_BG_Image, this));
+    spinner->subscribeEvent(CEGUI::Spinner::EventKeyUp, CEGUI::Event::Subscriber(&LevelSettings::Update_BG_Image, this));
     spinner = static_cast<CEGUI::Spinner*>(m_tabcontrol->getChild("level_settings_tab_background/spinner_bg_image_const_vel_y"));
-    spinner->subscribeEvent(CEGUI::Spinner::EventKeyUp, CEGUI::Event::Subscriber(&cLevel_Settings::Update_BG_Image, this));
+    spinner->subscribeEvent(CEGUI::Spinner::EventKeyUp, CEGUI::Event::Subscriber(&LevelSettings::Update_BG_Image, this));
     // Gradient colors
     m_bg_color_1 = Color(m_level->m_background_manager->Get_Pointer(0)->m_color_1.red, m_level->m_background_manager->Get_Pointer(0)->m_color_1.green, m_level->m_background_manager->Get_Pointer(0)->m_color_1.blue, 255);
     m_bg_color_2 = Color(m_level->m_background_manager->Get_Pointer(0)->m_color_2.red, m_level->m_background_manager->Get_Pointer(0)->m_color_2.green, m_level->m_background_manager->Get_Pointer(0)->m_color_2.blue, 255);
@@ -221,27 +221,27 @@ void cLevel_Settings::Init(void)
     combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("(None)"))); // Item for no background image
     combobox->setText(UTF8_("None"));
     combobox->setReadOnly(true);
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cLevel_Settings::Update_BG_Image, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&LevelSettings::Update_BG_Image, this));
 
     // color 1
     editbox = static_cast<CEGUI::Editbox*>(m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_color_start_red"));
-    editbox->subscribeEvent(CEGUI::Editbox::EventKeyUp, CEGUI::Event::Subscriber(&cLevel_Settings::Update_BG_Colors, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventKeyUp, CEGUI::Event::Subscriber(&LevelSettings::Update_BG_Colors, this));
     editbox->setText(int_to_string(m_bg_color_1.red).c_str());
     editbox = static_cast<CEGUI::Editbox*>(m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_color_start_green"));
-    editbox->subscribeEvent(CEGUI::Editbox::EventKeyUp, CEGUI::Event::Subscriber(&cLevel_Settings::Update_BG_Colors, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventKeyUp, CEGUI::Event::Subscriber(&LevelSettings::Update_BG_Colors, this));
     editbox->setText(int_to_string(m_bg_color_1.green).c_str());
     editbox = static_cast<CEGUI::Editbox*>(m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_color_start_blue"));
-    editbox->subscribeEvent(CEGUI::Editbox::EventKeyUp, CEGUI::Event::Subscriber(&cLevel_Settings::Update_BG_Colors, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventKeyUp, CEGUI::Event::Subscriber(&LevelSettings::Update_BG_Colors, this));
     editbox->setText(int_to_string(m_bg_color_1.blue).c_str());
     // color 2
     editbox = static_cast<CEGUI::Editbox*>(m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_color_end_red"));
-    editbox->subscribeEvent(CEGUI::Editbox::EventKeyUp, CEGUI::Event::Subscriber(&cLevel_Settings::Update_BG_Colors, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventKeyUp, CEGUI::Event::Subscriber(&LevelSettings::Update_BG_Colors, this));
     editbox->setText(int_to_string(m_bg_color_2.red).c_str());
     editbox = static_cast<CEGUI::Editbox*>(m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_color_end_green"));
-    editbox->subscribeEvent(CEGUI::Editbox::EventKeyUp, CEGUI::Event::Subscriber(&cLevel_Settings::Update_BG_Colors, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventKeyUp, CEGUI::Event::Subscriber(&LevelSettings::Update_BG_Colors, this));
     editbox->setText(int_to_string(m_bg_color_2.green).c_str());
     editbox = static_cast<CEGUI::Editbox*>(m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_color_end_blue"));
-    editbox->subscribeEvent(CEGUI::Editbox::EventKeyUp, CEGUI::Event::Subscriber(&cLevel_Settings::Update_BG_Colors, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventKeyUp, CEGUI::Event::Subscriber(&LevelSettings::Update_BG_Colors, this));
     editbox->setText(int_to_string(m_bg_color_2.blue).c_str());
 
     //////////////////// Script ////////////////////
@@ -292,7 +292,7 @@ void cLevel_Settings::Init(void)
     Load_BG_Image_List();
 }
 
-void cLevel_Settings::Update_Script_Line_Numbers()
+void LevelSettings::Update_Script_Line_Numbers()
 {
     CEGUI::Window* script_tab = m_tabcontrol->getChild("level_settings_tab_script");
     auto* editor = static_cast<CEGUI::MultiLineEditbox*>(script_tab->getChild("multieditbox_script"));
@@ -337,7 +337,7 @@ void cLevel_Settings::Update_Script_Line_Numbers()
     }
 }
 
-void cLevel_Settings::Exit(void)
+void LevelSettings::Exit(void)
 {
     // back to level
     Game_Action = GA_ENTER_LEVEL;
@@ -350,10 +350,10 @@ void cLevel_Settings::Exit(void)
     pMouseCursor->Set_Active(false);
 }
 
-void cLevel_Settings::Enter(void)
+void LevelSettings::Enter(void)
 {
     if (!m_level)
-        throw(std::runtime_error("No level set with cLevel_Settings::Set_Level()!"));
+        throw(std::runtime_error("No level set with LevelSettings::Set_Level()!"));
 
     // set active camera
     pActive_Camera = m_camera;
@@ -375,7 +375,7 @@ void cLevel_Settings::Enter(void)
     pMouseCursor->Set_Active(true);
 }
 
-void cLevel_Settings::Leave(void)
+void LevelSettings::Leave(void)
 {
     const auto* course_clear_tab = m_tabcontrol->getChild("level_settings_tab_course_clear");
     for (std::size_t i = 0; i < course_clear_ranks.size(); ++i) {
@@ -452,7 +452,7 @@ void cLevel_Settings::Leave(void)
     Unload();
 }
 
-void cLevel_Settings::Unload(void)
+void LevelSettings::Unload(void)
 {
     if (!m_gui_window) {
         return;
@@ -467,7 +467,7 @@ void cLevel_Settings::Unload(void)
     m_active = false;
 }
 
-void cLevel_Settings::Update(void)
+void LevelSettings::Update(void)
 {
     // CEGUI fires TextChanged before it recalculates the formatted lines.
     if (m_script_line_numbers_dirty && m_tabcontrol) {
@@ -479,7 +479,7 @@ void cLevel_Settings::Update(void)
     pFramerate->m_perf_timer[PERF_UPDATE_LEVEL_SETTINGS]->Update();
 }
 
-void cLevel_Settings::Draw(void)
+void LevelSettings::Draw(void)
 {
     pVideo->Clear_Screen();
     pVideo->Draw_Rect(NULL, 0.00001f, &black);
@@ -488,7 +488,7 @@ void cLevel_Settings::Draw(void)
     pFramerate->m_perf_timer[PERF_DRAW_LEVEL_SETTINGS]->Update();
 }
 
-bool cLevel_Settings::Key_Down(const sf::Event& evt)
+bool LevelSettings::Key_Down(const sf::Event& evt)
 {
     const sf::Event::KeyPressed* keyPressed = evt.getIf<sf::Event::KeyPressed>();
     assert(keyPressed); // Caller in Handle_Input_Global() ensures this is a KeyPressed event
@@ -509,19 +509,19 @@ bool cLevel_Settings::Key_Down(const sf::Event& evt)
     return true;
 }
 
-void cLevel_Settings::Set_Level(cLevel* level)
+void LevelSettings::Set_Level(Level* level)
 {
     m_level = level;
 
     if (m_camera)
         delete m_camera;
 
-    m_camera = new cCamera(level->m_sprite_manager);
+    m_camera = new Camera(level->m_sprite_manager);
 }
 
-bool cLevel_Settings::Add_Background_Image(const CEGUI::EventArgs& event)
+bool LevelSettings::Add_Background_Image(const CEGUI::EventArgs& event)
 {
-    cBackground* background = new cBackground(m_level->m_sprite_manager);
+    Background* background = new Background(m_level->m_sprite_manager);
     background->Set_Type(BG_IMG_BOTTOM);
     background->Set_Image(LEVEL_DEFAULT_BACKGROUND);
 
@@ -532,7 +532,7 @@ bool cLevel_Settings::Add_Background_Image(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cLevel_Settings::Delete_Background_Image(const CEGUI::EventArgs& event)
+bool LevelSettings::Delete_Background_Image(const CEGUI::EventArgs& event)
 {
     CEGUI::Listbox* listbox = static_cast<CEGUI::Listbox*>(m_tabcontrol->getChild("level_settings_tab_background/listbox_backgrounds"));
     CEGUI::ListboxItem* item = listbox->getFirstSelectedItem();
@@ -542,7 +542,7 @@ bool cLevel_Settings::Delete_Background_Image(const CEGUI::EventArgs& event)
     }
 
     // get background
-    cBackground* background = static_cast<cBackground*>(item->getUserData());
+    Background* background = static_cast<Background*>(item->getUserData());
     // delete it
     m_level->m_background_manager->Delete(background);
 
@@ -555,7 +555,7 @@ bool cLevel_Settings::Delete_Background_Image(const CEGUI::EventArgs& event)
 
 // This event handler method updates the GUI controls to reflect the
 // background the user has selected in the list box.
-bool cLevel_Settings::Set_Background_Image(const CEGUI::EventArgs& event)
+bool LevelSettings::Set_Background_Image(const CEGUI::EventArgs& event)
 {
     CEGUI::Listbox* listbox = static_cast<CEGUI::Listbox*>(m_tabcontrol->getChild("level_settings_tab_background/listbox_backgrounds"));
     CEGUI::ListboxItem* item = listbox->getFirstSelectedItem();
@@ -564,7 +564,7 @@ bool cLevel_Settings::Set_Background_Image(const CEGUI::EventArgs& event)
     if (item) {
         Set_Layer_Controls_Enabled(true);
         // get background
-        cBackground* background = static_cast<cBackground*>(item->getUserData());
+        Background* background = static_cast<Background*>(item->getUserData());
         fs::path background_filename = background->m_image_1_filename;
 
         // type
@@ -602,13 +602,13 @@ bool cLevel_Settings::Set_Background_Image(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cLevel_Settings::Button_Apply(const CEGUI::EventArgs& event)
+bool LevelSettings::Button_Apply(const CEGUI::EventArgs& event)
 {
     Exit();
     return true;
 }
 
-bool cLevel_Settings::Update_BG_Colors(const CEGUI::EventArgs& event)
+bool LevelSettings::Update_BG_Colors(const CEGUI::EventArgs& event)
 {
     CEGUI::Editbox* color_start_red = static_cast<CEGUI::Editbox*>(m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_color_start_red"));
     CEGUI::Editbox* color_start_green = static_cast<CEGUI::Editbox*>(m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_color_start_green"));
@@ -649,7 +649,7 @@ bool cLevel_Settings::Update_BG_Colors(const CEGUI::EventArgs& event)
     return true;
 }
 
-void cLevel_Settings::Load_BG_Image_List(cBackground* selected)
+void LevelSettings::Load_BG_Image_List(Background* selected)
 {
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
 
@@ -665,8 +665,8 @@ void cLevel_Settings::Load_BG_Image_List(cBackground* selected)
     std::vector<std::pair<std::string, float>> backgrounds;
     CEGUI::ListboxItem* selected_item = nullptr;
 
-    for (vector<cBackground*>::iterator itr = m_level->m_background_manager->objects.begin(); itr != m_level->m_background_manager->objects.end(); ++itr) {
-        cBackground* background = (*itr);
+    for (vector<Background*>::iterator itr = m_level->m_background_manager->objects.begin(); itr != m_level->m_background_manager->objects.end(); ++itr) {
+        Background* background = (*itr);
 
         // skip gradients
         if (background->m_type == BG_GR_HOR || background->m_type == BG_GR_VER) {
@@ -683,7 +683,7 @@ void cLevel_Settings::Load_BG_Image_List(cBackground* selected)
 
         // Add bgname-Z pair for this background
         if (!background->m_image_1_filename.empty()) {
-            // Replicate CEGUI background name as set in cEditor_Level::load_background_images_into_cegui().
+            // Replicate CEGUI background name as set in EditorLevel::load_background_images_into_cegui().
             std::string cegui_bg_image = path_to_utf8(background->m_image_1_filename.filename());
             size_t pos = cegui_bg_image.find(".png");
             cegui_bg_image.replace(pos, 4, "");
@@ -725,7 +725,7 @@ void cLevel_Settings::Load_BG_Image_List(cBackground* selected)
     }
 }
 
-bool cLevel_Settings::Update_BG_Image(const CEGUI::EventArgs& event)
+bool LevelSettings::Update_BG_Image(const CEGUI::EventArgs& event)
 {
     CEGUI::Listbox* listbox = static_cast<CEGUI::Listbox*>(m_tabcontrol->getChild("level_settings_tab_background/listbox_backgrounds"));
     CEGUI::ListboxItem* item = listbox->getFirstSelectedItem();
@@ -747,7 +747,7 @@ bool cLevel_Settings::Update_BG_Image(const CEGUI::EventArgs& event)
     float const_vel_y = (static_cast<CEGUI::Spinner*>(m_tabcontrol->getChild("level_settings_tab_background/spinner_bg_image_const_vel_y")))->getCurrentValue();
 
     // get background
-    cBackground* background = static_cast<cBackground*>(item->getUserData());
+    Background* background = static_cast<Background*>(item->getUserData());
     // set type
     background->Set_Type(bg_type);
     // set position
@@ -779,7 +779,7 @@ bool cLevel_Settings::Update_BG_Image(const CEGUI::EventArgs& event)
     return true;
 }
 
-void cLevel_Settings::Set_Layer_Controls_Enabled(bool enabled)
+void LevelSettings::Set_Layer_Controls_Enabled(bool enabled)
 {
     CEGUI::Window* tab = m_tabcontrol->getChild("level_settings_tab_background");
     for (const char* name : {"button_delete_background_image", "combo_bg_image_type",
@@ -791,7 +791,7 @@ void cLevel_Settings::Set_Layer_Controls_Enabled(bool enabled)
     }
 }
 
-void cLevel_Settings::Clear_Layer_Field(void)
+void LevelSettings::Clear_Layer_Field(void)
 {
     Set_Layer_Controls_Enabled(false);
     m_tabcontrol->getChild("level_settings_tab_background/combo_bg_image_type")->setText("Disabled");
@@ -805,7 +805,7 @@ void cLevel_Settings::Clear_Layer_Field(void)
     m_tabcontrol->getChild("level_settings_tab_background/spinner_bg_image_const_vel_y")->setText("");
 }
 
-bool cLevel_Settings::Spinner_Difficulty_Changed(const CEGUI::EventArgs& event)
+bool LevelSettings::Spinner_Difficulty_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::Spinner* spinner = static_cast<CEGUI::Spinner*>(windowEventArgs.window);
@@ -817,7 +817,7 @@ bool cLevel_Settings::Spinner_Difficulty_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cLevel_Settings::Slider_Difficulty_Changed(const CEGUI::EventArgs& event)
+bool LevelSettings::Slider_Difficulty_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     float val = static_cast<CEGUI::Slider*>(windowEventArgs.window)->getCurrentValue();

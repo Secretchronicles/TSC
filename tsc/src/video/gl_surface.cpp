@@ -26,9 +26,9 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** *** cGL_Surface *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** *** GLSurface *** *** *** *** *** *** *** *** *** */
 
-cGL_Surface::cGL_Surface(void)
+GLSurface::GLSurface(void)
 {
     m_image = 0;
 
@@ -64,9 +64,9 @@ cGL_Surface::cGL_Surface(void)
     destruction_function = NULL;
 }
 
-cGL_Surface::~cGL_Surface(void)
+GLSurface::~GLSurface(void)
 {
-    // don't delete a managed OpenGL image if still in use by another managed cGL_Surface
+    // don't delete a managed OpenGL image if still in use by another managed GLSurface
     if (m_auto_del_img && glIsTexture(m_image) && (!m_managed || !Is_Texture_Use_Multiple())) {
         glDeleteTextures(1, &m_image);
     }
@@ -76,17 +76,17 @@ cGL_Surface::~cGL_Surface(void)
     }
 }
 
-cGL_Surface* cGL_Surface::Copy(void) const
+GLSurface* GLSurface::Copy(void) const
 {
     // create copy image
-    cGL_Surface* new_surface = new cGL_Surface();
+    GLSurface* new_surface = new GLSurface();
 
     new_surface->Copy_Image_Data(*this);
 
     return new_surface;
 }
 
-void cGL_Surface::Copy_Image_Data(const cGL_Surface& source)
+void GLSurface::Copy_Image_Data(const GLSurface& source)
 {
     // data
     m_image = source.m_image;
@@ -115,14 +115,14 @@ void cGL_Surface::Copy_Image_Data(const cGL_Surface& source)
     Set_Ground_Type(source.m_ground_type);
 }
 
-void cGL_Surface::Blit(float x, float y, float z, cSurface_Request* request /* = NULL */) const
+void GLSurface::Blit(float x, float y, float z, SurfaceRequest* request /* = NULL */) const
 {
     bool create_request = false;
 
     if (!request) {
         create_request = true;
         // create request
-        request = new cSurface_Request();
+        request = new SurfaceRequest();
     }
 
     Blit_Data(request);
@@ -138,7 +138,7 @@ void cGL_Surface::Blit(float x, float y, float z, cSurface_Request* request /* =
     }
 }
 
-void cGL_Surface::Blit_Data(cSurface_Request* request) const
+void GLSurface::Blit_Data(SurfaceRequest* request) const
 {
     // texture id
     request->m_texture_id = m_image;
@@ -157,10 +157,10 @@ void cGL_Surface::Blit_Data(cSurface_Request* request) const
     request->m_rot_z += m_base_rot_z;
 }
 
-void cGL_Surface::Save(const std::string& filename)
+void GLSurface::Save(const std::string& filename)
 {
     if (!m_image) {
-        cerr << "Couldn't save cGL_Surface : No Image Texture ID set" << endl;
+        cerr << "Couldn't save GLSurface : No Image Texture ID set" << endl;
         return;
     }
 
@@ -177,15 +177,15 @@ void cGL_Surface::Save(const std::string& filename)
     delete[] data;
 }
 
-void cGL_Surface::Set_Ground_Type(GroundType gtype)
+void GLSurface::Set_Ground_Type(GroundType gtype)
 {
     m_ground_type = gtype;
 }
 
-bool cGL_Surface::Is_Texture_Use_Multiple(void) const
+bool GLSurface::Is_Texture_Use_Multiple(void) const
 {
     for (GL_Surface_List::iterator itr = pImage_Manager->objects.begin(); itr != pImage_Manager->objects.end(); ++itr) {
-        cGL_Surface* obj = (*itr);
+        GLSurface* obj = (*itr);
 
         if (obj == this) {
             continue;
@@ -199,9 +199,9 @@ bool cGL_Surface::Is_Texture_Use_Multiple(void) const
     return false;
 }
 
-cSaved_Texture* cGL_Surface::Get_Software_Texture(bool only_filename /* = false */)
+SavedTexture* GLSurface::Get_Software_Texture(bool only_filename /* = false */)
 {
-    cSaved_Texture* soft_tex = new cSaved_Texture();
+    SavedTexture* soft_tex = new SavedTexture();
 
     // hardware texture to software texture
     if (!only_filename) {
@@ -228,7 +228,7 @@ cSaved_Texture* cGL_Surface::Get_Software_Texture(bool only_filename /* = false 
         }
         else {
             bpp = 4;
-            cerr << "Warning: cGL_Surface :: Get_Software_Texture : Unknown format" << endl;
+            cerr << "Warning: GLSurface :: Get_Software_Texture : Unknown format" << endl;
         }
 
         // texture data
@@ -243,7 +243,7 @@ cSaved_Texture* cGL_Surface::Get_Software_Texture(bool only_filename /* = false 
     return soft_tex;
 }
 
-void cGL_Surface::Load_Software_Texture(cSaved_Texture* soft_tex)
+void GLSurface::Load_Software_Texture(SavedTexture* soft_tex)
 {
     if (!soft_tex) {
         return;
@@ -276,10 +276,10 @@ void cGL_Surface::Load_Software_Texture(cSaved_Texture* soft_tex)
     }
     // load from file
     else {
-        cGL_Surface* surface_copy = pVideo->Load_GL_Surface(m_path);
+        GLSurface* surface_copy = pVideo->Load_GL_Surface(m_path);
 
         if (!surface_copy) {
-            cerr << "Warning: cGL_Surface :: Load_Software_Texture " << m_path.c_str() << " loading failed" << endl;
+            cerr << "Warning: GLSurface :: Load_Software_Texture " << m_path.c_str() << " loading failed" << endl;
             return;
         }
 
@@ -294,17 +294,17 @@ void cGL_Surface::Load_Software_Texture(cSaved_Texture* soft_tex)
     }
 }
 
-fs::path cGL_Surface::Get_Path()
+fs::path GLSurface::Get_Path()
 {
     return m_path;
 }
 
-fs::path cGL_Surface::Get_Real_PNG_Path()
+fs::path GLSurface::Get_Real_PNG_Path()
 {
     return m_real_png_path;
 }
 
-void cGL_Surface::Set_Destruction_Function(void (*nfunction)(cGL_Surface*))
+void GLSurface::Set_Destruction_Function(void (*nfunction)(GLSurface*))
 {
     destruction_function = nfunction;
 }

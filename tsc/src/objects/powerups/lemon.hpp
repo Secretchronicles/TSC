@@ -25,19 +25,19 @@ namespace TSC {
 
     /* *** *** *** *** *** Star *** *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cLemon : public cPowerUp {
+    class Lemon : public PowerUp {
     public:
         // constructor
-        cLemon(cSprite_Manager* sprite_manager);
+        Lemon(SpriteManager* sprite_manager);
         // create from stream
-        cLemon(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        Lemon(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~cLemon(void);
+        virtual ~Lemon(void);
 
         // init defaults
         void Init(void);
         // copy
-        cLemon* Create_Copy() const override;
+        Lemon* Create_Copy() const override;
 
 
         // Create the MRuby object for this
@@ -52,14 +52,14 @@ namespace TSC {
         // update the Star
         virtual void Update(void);
         // draw the Star
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
 
         // Adds Star Particles
         void Generate_Particles(float x = 0.0f, float y = 0.0f, bool random = true, unsigned int quota = 2) const;
 
     protected:
         // collision with massive
-        virtual void Handle_Collision_Massive(cObjectCollision* collision);
+        virtual void Handle_Collision_Massive(ObjectCollision* collision);
 
     public:
         // small stars animation counter

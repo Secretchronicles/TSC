@@ -39,18 +39,18 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cThromp *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** Thromp *** *** *** *** *** *** *** *** *** *** *** */
 
-cThromp::cThromp(cSprite_Manager* sprite_manager)
-    : cEnemy(sprite_manager)
+Thromp::Thromp(SpriteManager* sprite_manager)
+    : Enemy(sprite_manager)
 {
-    cThromp::Init();
+    Thromp::Init();
 }
 
-cThromp::cThromp(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cEnemy(sprite_manager)
+Thromp::Thromp(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : Enemy(sprite_manager)
 {
-    cThromp::Init();
+    Thromp::Init();
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
@@ -69,12 +69,12 @@ cThromp::cThromp(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
 }
 
 
-cThromp::~cThromp(void)
+Thromp::~Thromp(void)
 {
     //
 }
 
-void cThromp::Init(void)
+void Thromp::Init(void)
 {
     m_type = TYPE_THROMP;
     m_name = "Thromp";
@@ -96,9 +96,9 @@ void cThromp::Init(void)
     m_kill_points = 200;
 }
 
-cThromp* cThromp::Create_Copy() const
+Thromp* Thromp::Create_Copy() const
 {
-    cThromp* thromp = new cThromp(m_sprite_manager);
+    Thromp* thromp = new Thromp(m_sprite_manager);
     thromp->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     thromp->Set_Image_Dir(m_img_dir);
     thromp->Set_Direction(m_start_direction);
@@ -107,14 +107,14 @@ cThromp* cThromp::Create_Copy() const
     return thromp;
 }
 
-std::string cThromp::Get_XML_Type_Name()
+std::string Thromp::Get_XML_Type_Name()
 {
     return "thromp";
 }
 
-xmlpp::Element* cThromp::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* Thromp::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cEnemy::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = Enemy::Save_To_XML_Node(p_element);
 
     Add_Property(p_node, "image_dir", path_to_utf8(m_img_dir));
     Add_Property(p_node, "direction", Get_Direction_Name(m_start_direction));
@@ -124,9 +124,9 @@ xmlpp::Element* cThromp::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
-void cThromp::Load_From_Savegame(cSave_Level_Object* save_object)
+void Thromp::Load_From_Savegame(SaveLevelObject* save_object)
 {
-    cEnemy::Load_From_Savegame(save_object);
+    Enemy::Load_From_Savegame(save_object);
 
     // Don't activate if dead
     if (m_dead) {
@@ -139,9 +139,9 @@ void cThromp::Load_From_Savegame(cSave_Level_Object* save_object)
     }
 }
 
-bool cThromp::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
+bool Thromp::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 {
-    cEnemy::Save_To_Savegame_XML_Node(p_element);
+    Enemy::Save_To_Savegame_XML_Node(p_element);
 
     // move_back ( only save if needed )
     if (m_move_back) {
@@ -151,7 +151,7 @@ bool cThromp::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     return true;
 }
 
-void cThromp::Set_Image_Dir(fs::path dir)
+void Thromp::Set_Image_Dir(fs::path dir)
 {
     if (dir.empty()) {
         return;
@@ -169,21 +169,21 @@ void cThromp::Set_Image_Dir(fs::path dir)
     Update_Images();
 }
 
-void cThromp::Set_Direction(const ObjectDirection dir, bool initial /* = true */)
+void Thromp::Set_Direction(const ObjectDirection dir, bool initial /* = true */)
 {
     // already set
     if (m_start_direction == dir) {
         return;
     }
 
-    cEnemy::Set_Direction(dir, initial);
+    Enemy::Set_Direction(dir, initial);
 
     Update_Distance_Rect();
     Update_Dest_Vel();
     Update_Images();
 }
 
-void cThromp::Set_Max_Distance(float nmax_distance)
+void Thromp::Set_Max_Distance(float nmax_distance)
 {
     m_max_distance = nmax_distance;
 
@@ -194,7 +194,7 @@ void cThromp::Set_Max_Distance(float nmax_distance)
     Update_Distance_Rect();
 }
 
-void cThromp::Set_Speed(float val)
+void Thromp::Set_Speed(float val)
 {
     if (val < 0.1f) {
         val = 0.1f;
@@ -205,7 +205,7 @@ void cThromp::Set_Speed(float val)
     Update_Dest_Vel();
 }
 
-void cThromp::Activate(void)
+void Thromp::Activate(void)
 {
     if (m_state == STA_FLY) {
         return;
@@ -221,7 +221,7 @@ void cThromp::Activate(void)
     Set_Image_Set("active");
 }
 
-bool cThromp::Move_Back(void)
+bool Thromp::Move_Back(void)
 {
     if (m_state == STA_STAY || m_move_back) {
         return false;
@@ -238,7 +238,7 @@ bool cThromp::Move_Back(void)
     return true;
 }
 
-void cThromp::DownGrade(bool force /* = false */)
+void Thromp::DownGrade(bool force /* = false */)
 {
     Set_Dead(true);
     m_massive_type = MASS_PASSIVE;
@@ -248,7 +248,7 @@ void cThromp::DownGrade(bool force /* = false */)
 
     if (!force) {
         // animation
-        cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+        ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
         Generate_Hit_Animation(anim);
 
         anim->Set_Scale(0.8f);
@@ -261,14 +261,14 @@ void cThromp::DownGrade(bool force /* = false */)
     }
 }
 
-void cThromp::Update_Normal_Dying()
+void Thromp::Update_Normal_Dying()
 {
     Set_Active(false);
 }
 
-void cThromp::Update(void)
+void Thromp::Update(void)
 {
-    cEnemy::Update();
+    Enemy::Update();
 
 
     if (!Can_Update_In_Range()) {
@@ -279,7 +279,7 @@ void cThromp::Update(void)
 
     // standing ( waiting )
     if (m_state == STA_STAY) {
-        GL_rect final_distance = Get_Final_Distance_Rect();
+        GLRect final_distance = Get_Final_Distance_Rect();
 
         // if player is in front then activate
         if (pLevel_Player->m_alex_type != ALEX_GHOST && pLevel_Player->m_col_rect.Intersects(final_distance)) {
@@ -359,7 +359,7 @@ void cThromp::Update(void)
     }
 }
 
-void cThromp::Draw(cSurface_Request* request /* = NULL */)
+void Thromp::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
@@ -367,17 +367,17 @@ void cThromp::Draw(cSurface_Request* request /* = NULL */)
 
     // draw distance rect
     if (editor_level_enabled) {
-        GL_rect final_distance = Get_Final_Distance_Rect();
+        GLRect final_distance = Get_Final_Distance_Rect();
         final_distance.m_x -= pActive_Camera->m_x;
         final_distance.m_y -= pActive_Camera->m_y;
 
         pVideo->Draw_Rect(&final_distance, m_pos_z - m_pos_z_delta, &whitealpha128);
     }
 
-    cEnemy::Draw(request);
+    Enemy::Draw(request);
 }
 
-void cThromp::Update_Images(void)
+void Thromp::Update_Images(void)
 {
     // clear images
     Clear_Images();
@@ -393,7 +393,7 @@ void cThromp::Update_Images(void)
     }
 }
 
-void cThromp::Update_Dest_Vel(void)
+void Thromp::Update_Dest_Vel(void)
 {
     if (m_start_direction == DIR_UP) {
         m_dest_velx = 0;
@@ -417,7 +417,7 @@ void cThromp::Update_Dest_Vel(void)
     }
 }
 
-void cThromp::Update_Distance_Rect(void)
+void Thromp::Update_Distance_Rect(void)
 {
     if (m_start_direction == DIR_UP) {
         m_distance_rect.m_x = m_col_pos.m_x;
@@ -445,9 +445,9 @@ void cThromp::Update_Distance_Rect(void)
     }
 }
 
-GL_rect cThromp::Get_Final_Distance_Rect(void) const
+GLRect Thromp::Get_Final_Distance_Rect(void) const
 {
-    GL_rect final_distance = m_distance_rect;
+    GLRect final_distance = m_distance_rect;
 
     final_distance.m_x += m_rect.m_x;
     final_distance.m_y += m_rect.m_y;
@@ -464,9 +464,9 @@ GL_rect cThromp::Get_Final_Distance_Rect(void) const
     return final_distance;
 }
 
-bool cThromp::Is_Draw_Valid(void)
+bool Thromp::Is_Draw_Valid(void)
 {
-    bool valid = cEnemy::Is_Draw_Valid();
+    bool valid = Enemy::Is_Draw_Valid();
 
     // if editor enabled
     if (editor_enabled) {
@@ -479,7 +479,7 @@ bool cThromp::Is_Draw_Valid(void)
     return valid;
 }
 
-void cThromp::Generate_Smoke(unsigned int amount /* = 20 */) const
+void Thromp::Generate_Smoke(unsigned int amount /* = 20 */) const
 {
     // smoke on the destination direction
     float smoke_x;
@@ -516,7 +516,7 @@ void cThromp::Generate_Smoke(unsigned int amount /* = 20 */) const
     }
 
     // animation
-    cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+    ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
     anim->Set_Emitter_Rect(smoke_x, smoke_y, smoke_width, smoke_height);
     anim->Set_Image(pVideo->Get_Surface("animation/particles/smoke.png"));
     anim->Set_Quota(amount);
@@ -530,7 +530,7 @@ void cThromp::Generate_Smoke(unsigned int amount /* = 20 */) const
     pActive_Animation_Manager->Add(anim);
 }
 
-Col_Valid_Type cThromp::Validate_Collision(cSprite* obj)
+Col_Valid_Type Thromp::Validate_Collision(Sprite* obj)
 {
     // basic validation checking
     Col_Valid_Type basic_valid = Validate_Collision_Ghost(obj);
@@ -541,7 +541,7 @@ Col_Valid_Type cThromp::Validate_Collision(cSprite* obj)
     }
 
     if (obj->m_type == TYPE_PLAYER || obj->m_sprite_array == ARRAY_ENEMY) {
-        cMovingSprite* moving_sprite = static_cast<cMovingSprite*>(obj);
+        MovingSprite* moving_sprite = static_cast<MovingSprite*>(obj);
 
         Col_Valid_Type validation = Validate_Collision_Object_On_Top(moving_sprite);
 
@@ -583,7 +583,7 @@ Col_Valid_Type cThromp::Validate_Collision(cSprite* obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-void cThromp::Handle_Collision_Player(cObjectCollision* collision)
+void Thromp::Handle_Collision_Player(ObjectCollision* collision)
 {
     if (pLevel_Player->m_invincible) {
         DownGrade(true);
@@ -605,13 +605,13 @@ void cThromp::Handle_Collision_Player(cObjectCollision* collision)
     // left/right of front direction doesn't harm
 }
 
-void cThromp::Handle_Collision_Enemy(cObjectCollision* collision)
+void Thromp::Handle_Collision_Enemy(ObjectCollision* collision)
 {
     // destination direction collision
     if (collision->m_direction == m_direction) {
         // if active
         if (m_state == STA_FLY) {
-            cEnemy* enemy = static_cast<cEnemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
+            Enemy* enemy = static_cast<Enemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
 
             // enemies that only hit us
             if (enemy->m_type == TYPE_SPIKEBALL) {
@@ -636,11 +636,11 @@ void cThromp::Handle_Collision_Enemy(cObjectCollision* collision)
     }
 }
 
-void cThromp::Handle_Collision_Massive(cObjectCollision* collision)
+void Thromp::Handle_Collision_Massive(ObjectCollision* collision)
 {
     Send_Collision(collision);
 
-    cSprite* col_obj = m_sprite_manager->Get_Pointer(collision->m_number);
+    Sprite* col_obj = m_sprite_manager->Get_Pointer(collision->m_number);
 
     // ignore ball
     if (col_obj->m_type == TYPE_BALL) {
@@ -649,7 +649,7 @@ void cThromp::Handle_Collision_Massive(cObjectCollision* collision)
     else if (col_obj->m_type == TYPE_CRATE && collision->m_direction == DIR_TOP) {
         // Ouch. Crate from above
         DownGrade(true);
-        static_cast<cMovingSprite*>(col_obj)->Reset_On_Ground();
+        static_cast<MovingSprite*>(col_obj)->Reset_On_Ground();
     }
 
     if (Move_Back()) {
@@ -658,7 +658,7 @@ void cThromp::Handle_Collision_Massive(cObjectCollision* collision)
     }
 }
 
-void cThromp::Handle_out_of_Level(ObjectDirection dir)
+void Thromp::Handle_out_of_Level(ObjectDirection dir)
 {
     if (Move_Back()) {
         pAudio->Play_Sound("enemy/thromp/hit.ogg");
@@ -666,7 +666,7 @@ void cThromp::Handle_out_of_Level(ObjectDirection dir)
     }
 }
 
-void cThromp::Editor_Activate(void)
+void Thromp::Editor_Activate(void)
 {
     // get window manager
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
@@ -680,7 +680,7 @@ void cThromp::Editor_Activate(void)
     combobox->addItem(new CEGUI::ListboxTextItem("right"));
 
     combobox->setText(Get_Direction_Name(m_start_direction));
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cThromp::Editor_Direction_Select, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Thromp::Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Direction it moves into."), combobox);
 
     // image dir
@@ -688,7 +688,7 @@ void cThromp::Editor_Activate(void)
     pLevel_Editor->Add_Config_Widget(UTF8_("Image directory"), UTF8_("Directory containing the images"), editbox);
 
     editbox->setText(path_to_utf8(m_img_dir).c_str());
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cThromp::Editor_Image_Dir_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&Thromp::Editor_Image_Dir_Text_Changed, this));
 
     // max distance
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_thromp_max_distance"));
@@ -696,7 +696,7 @@ void cThromp::Editor_Activate(void)
 
     // editbox->setValidationString("^[+]?\\d*$");
     editbox->setText(int_to_string(static_cast<int>(m_max_distance)));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cThromp::Editor_Max_Distance_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&Thromp::Editor_Max_Distance_Text_Changed, this));
 
     // speed
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_thromp_speed"));
@@ -704,13 +704,13 @@ void cThromp::Editor_Activate(void)
 
     // editbox->setValidationString("[+]?[0-9]*\\.?[0-9]*");
     editbox->setText(float_to_string(m_speed, 6, false));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cThromp::Editor_Speed_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&Thromp::Editor_Speed_Text_Changed, this));
 
     // init
     Editor_Init();
 }
 
-bool cThromp::Editor_Direction_Select(const CEGUI::EventArgs& event)
+bool Thromp::Editor_Direction_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -720,7 +720,7 @@ bool cThromp::Editor_Direction_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cThromp::Editor_Image_Dir_Text_Changed(const CEGUI::EventArgs& event)
+bool Thromp::Editor_Image_Dir_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -730,7 +730,7 @@ bool cThromp::Editor_Image_Dir_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cThromp::Editor_Max_Distance_Text_Changed(const CEGUI::EventArgs& event)
+bool Thromp::Editor_Max_Distance_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -740,7 +740,7 @@ bool cThromp::Editor_Max_Distance_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cThromp::Editor_Speed_Text_Changed(const CEGUI::EventArgs& event)
+bool Thromp::Editor_Speed_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -750,7 +750,7 @@ bool cThromp::Editor_Speed_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-std::string cThromp::Create_Name(void) const
+std::string Thromp::Create_Name(void) const
 {
     std::string name = m_name; // dup
     name += " ";

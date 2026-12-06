@@ -23,7 +23,7 @@
 #include "game_console.hpp"
 
 // extern
-TSC::cGame_Console* TSC::gp_game_console = NULL;
+TSC::GameConsole* TSC::gp_game_console = NULL;
 
 using namespace TSC;
 static std::string timestamp()
@@ -44,7 +44,7 @@ static std::string timestamp()
                          timeinfo->tm_sec);
 }
 
-cGame_Console::cGame_Console()
+GameConsole::GameConsole()
     : mp_console_root(NULL),
       mp_input_edit(NULL),
       mp_output_edit(NULL),
@@ -65,9 +65,9 @@ cGame_Console::cGame_Console()
     mp_output_edit->setShowVertScrollbar(false);
 
     mp_input_edit->subscribeEvent(CEGUI::Editbox::EventTextAccepted,
-                                  CEGUI::Event::Subscriber(&cGame_Console::on_input_accepted, this));
+                                  CEGUI::Event::Subscriber(&GameConsole::on_input_accepted, this));
     mp_input_edit->subscribeEvent(CEGUI::Editbox::EventKeyUp,
-                                  CEGUI::Event::Subscriber(&cGame_Console::on_key_up, this));
+                                  CEGUI::Event::Subscriber(&GameConsole::on_key_up, this));
 
     // Open logfile
     m_logfile.open(pResource_Manager->Get_User_GameConsole_Logfile(),
@@ -78,7 +78,7 @@ cGame_Console::cGame_Console()
     Reset();
 }
 
-cGame_Console::~cGame_Console()
+GameConsole::~GameConsole()
 {
     if (mp_console_root) {
         CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->removeChild(mp_console_root);
@@ -90,18 +90,18 @@ cGame_Console::~cGame_Console()
     m_logfile.close();
 }
 
-void cGame_Console::Show()
+void GameConsole::Show()
 {
     mp_console_root->show();
     mp_input_edit->activate();
 }
 
-void cGame_Console::Hide()
+void GameConsole::Hide()
 {
     mp_console_root->hide();
 }
 
-void cGame_Console::Toggle()
+void GameConsole::Toggle()
 {
     if (mp_console_root->isVisible())
         Hide();
@@ -109,12 +109,12 @@ void cGame_Console::Toggle()
         Show();
 }
 
-bool cGame_Console::IsVisible() const
+bool GameConsole::IsVisible() const
 {
     return mp_console_root->isVisible();
 }
 
-void cGame_Console::Update()
+void GameConsole::Update()
 {
 
 }
@@ -123,7 +123,7 @@ void cGame_Console::Update()
  * Clear screen, output preamble and reset line number display.
  * Also clears command history.
  */
-void cGame_Console::Reset()
+void GameConsole::Reset()
 {
     mp_output_edit->setText("");
     m_logfile << std::endl << "--- Console Reset ---" << std::endl;
@@ -144,7 +144,7 @@ void cGame_Console::Reset()
  * Append the given text to the output widget. The argument has to
  * be valid UTF-8.
  */
-void cGame_Console::Append_Text(std::string text)
+void GameConsole::Append_Text(std::string text)
 {
     CEGUI::String ceguitext(reinterpret_cast<const CEGUI::utf8*>(text.c_str()));
     CEGUI::String curtext(mp_output_edit->getText());
@@ -157,7 +157,7 @@ void cGame_Console::Append_Text(std::string text)
     m_logfile << text;
 }
 
-void cGame_Console::print_preamble()
+void GameConsole::print_preamble()
 {
     // TRANS: The text is copied from the end of the GPLv3. If there is an
     // TRANS: accepted translation of the GPLv3 available in your language,
@@ -185,7 +185,7 @@ void cGame_Console::print_preamble()
 #endif
 }
 
-bool cGame_Console::on_input_accepted(const CEGUI::EventArgs& evt)
+bool GameConsole::on_input_accepted(const CEGUI::EventArgs& evt)
 {
     CEGUI::String cegui_code(mp_input_edit->getText());
     std::string code = std::string(cegui_code.c_str()) + "\n";
@@ -207,7 +207,7 @@ bool cGame_Console::on_input_accepted(const CEGUI::EventArgs& evt)
     Append_Text(string_format("%02d>> ", p_console_ctx->lineno) + code);
 
     // TODO: Given that the console should be the regular output in the future,
-    // the following code should be merged into cMRuby_Interpreter::Run_Code().
+    // the following code should be merged into MRubyInterpreter::Run_Code().
     mrb_state* p_mrb_state = pActive_Level->m_mruby->Get_MRuby_State();
     mrb_value result = pActive_Level->m_mruby->Run_Code_In_Console_Context(code);
 
@@ -235,7 +235,7 @@ bool cGame_Console::on_input_accepted(const CEGUI::EventArgs& evt)
     return true;
 }
 
-bool cGame_Console::on_key_up(const CEGUI::EventArgs& evt)
+bool GameConsole::on_key_up(const CEGUI::EventArgs& evt)
 {
     const CEGUI::KeyEventArgs& kevt = static_cast<const CEGUI::KeyEventArgs&>(evt);
 
@@ -266,7 +266,7 @@ bool cGame_Console::on_key_up(const CEGUI::EventArgs& evt)
  * This method does not clear the `exc` member of `p_mrb_state`; if this is
  * desired, you need to do it manually.
  */
-void cGame_Console::Display_Exception(mrb_state* p_mrb_state)
+void GameConsole::Display_Exception(mrb_state* p_mrb_state)
 {
     mrb_value exception   = mrb_obj_value(p_mrb_state->exc);
     mrb_value bt          = mrb_exc_backtrace(p_mrb_state, exception);
@@ -292,7 +292,7 @@ void cGame_Console::Display_Exception(mrb_state* p_mrb_state)
  * Show the command that was before the current command in the history,
  * if any. Otherwise do nothing.
  */
-void cGame_Console::History_Back()
+void GameConsole::History_Back()
 {
     if (m_history_idx > 0) {
         mp_input_edit->setText(m_history[--m_history_idx]);
@@ -304,7 +304,7 @@ void cGame_Console::History_Back()
  * Show the command that was after the current command in the history,
  * if any. Otherwise clear the commandline.
  */
-void cGame_Console::History_Forward()
+void GameConsole::History_Forward()
 {
     if (m_history_idx < m_history.size()) {
         if (++m_history_idx >= m_history.size()) {

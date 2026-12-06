@@ -24,12 +24,12 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** *** *** *** cKeyboard *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** *** Keyboard *** *** *** *** *** *** *** *** *** */
 
-    class cKeyboard: public Scripting::cScriptable_Object {
+    class Keyboard: public Scripting::ScriptableObject {
     public:
-        cKeyboard(void);
-        ~cKeyboard(void);
+        Keyboard(void);
+        ~Keyboard(void);
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
@@ -80,7 +80,7 @@ namespace TSC {
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 // global Keyboard pointer
-    extern cKeyboard* pKeyboard;
+    extern Keyboard* pKeyboard;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

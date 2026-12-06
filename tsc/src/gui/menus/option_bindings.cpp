@@ -27,7 +27,7 @@ using namespace std;
 
 namespace TSC {
 
-void cMenu_Options::Build_Shortcut_List(bool joystick /* = false */)
+void MenuOptions::Build_Shortcut_List(bool joystick /* = false */)
 {
     // Get Listbox
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
@@ -45,41 +45,41 @@ void cMenu_Options::Build_Shortcut_List(bool joystick /* = false */)
     listbox->resetList();
 
     // build shortcut list
-    vector<cShortcut_item> shortcuts;
+    vector<Shortcutitem> shortcuts;
 
     // Keyboard
     if (!joystick) {
-        shortcuts.push_back(cShortcut_item(UTF8_("Up"), &pPreferences->m_key_up, &pPreferences->m_key_up_default));
-        shortcuts.push_back(cShortcut_item(UTF8_("Down"), &pPreferences->m_key_down, &pPreferences->m_key_down_default));
-        shortcuts.push_back(cShortcut_item(UTF8_("Left"), &pPreferences->m_key_left, &pPreferences->m_key_left_default));
-        shortcuts.push_back(cShortcut_item(UTF8_("Right"), &pPreferences->m_key_right, &pPreferences->m_key_right_default));
-        shortcuts.push_back(cShortcut_item(UTF8_("Jump"), &pPreferences->m_key_jump, &pPreferences->m_key_jump_default));
-        shortcuts.push_back(cShortcut_item(UTF8_("Shoot"), &pPreferences->m_key_shoot, &pPreferences->m_key_shoot_default));
-        shortcuts.push_back(cShortcut_item(UTF8_("Item"), &pPreferences->m_key_item, &pPreferences->m_key_item_default));
-        shortcuts.push_back(cShortcut_item(UTF8_("Action"), &pPreferences->m_key_action, &pPreferences->m_key_action_default));
-        shortcuts.push_back(cShortcut_item(UTF8_("Screenshot"), &pPreferences->m_key_screenshot, &pPreferences->m_key_screenshot_default));
-        shortcuts.push_back(cShortcut_item(UTF8_("Editor fast copy up"), &pPreferences->m_key_editor_fast_copy_up, &pPreferences->m_key_editor_fast_copy_up_default));
-        shortcuts.push_back(cShortcut_item(UTF8_("Editor fast copy down"), &pPreferences->m_key_editor_fast_copy_down, &pPreferences->m_key_editor_fast_copy_down_default));
-        shortcuts.push_back(cShortcut_item(UTF8_("Editor fast copy left"), &pPreferences->m_key_editor_fast_copy_left, &pPreferences->m_key_editor_fast_copy_left_default));
-        shortcuts.push_back(cShortcut_item(UTF8_("Editor fast copy right"), &pPreferences->m_key_editor_fast_copy_right, &pPreferences->m_key_editor_fast_copy_right_default));
-        shortcuts.push_back(cShortcut_item(UTF8_("Editor pixel move up"), &pPreferences->m_key_editor_pixel_move_up, &pPreferences->m_key_editor_pixel_move_up_default));
-        shortcuts.push_back(cShortcut_item(UTF8_("Editor pixel move down"), &pPreferences->m_key_editor_pixel_move_down, &pPreferences->m_key_editor_pixel_move_down_default));
-        shortcuts.push_back(cShortcut_item(UTF8_("Editor pixel move left"), &pPreferences->m_key_editor_pixel_move_left, &pPreferences->m_key_editor_pixel_move_left_default));
-        shortcuts.push_back(cShortcut_item(UTF8_("Editor pixel move right"), &pPreferences->m_key_editor_pixel_move_right, &pPreferences->m_key_editor_pixel_move_right_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Up"), &pPreferences->m_key_up, &pPreferences->m_key_up_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Down"), &pPreferences->m_key_down, &pPreferences->m_key_down_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Left"), &pPreferences->m_key_left, &pPreferences->m_key_left_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Right"), &pPreferences->m_key_right, &pPreferences->m_key_right_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Jump"), &pPreferences->m_key_jump, &pPreferences->m_key_jump_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Shoot"), &pPreferences->m_key_shoot, &pPreferences->m_key_shoot_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Item"), &pPreferences->m_key_item, &pPreferences->m_key_item_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Action"), &pPreferences->m_key_action, &pPreferences->m_key_action_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Screenshot"), &pPreferences->m_key_screenshot, &pPreferences->m_key_screenshot_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Editor fast copy up"), &pPreferences->m_key_editor_fast_copy_up, &pPreferences->m_key_editor_fast_copy_up_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Editor fast copy down"), &pPreferences->m_key_editor_fast_copy_down, &pPreferences->m_key_editor_fast_copy_down_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Editor fast copy left"), &pPreferences->m_key_editor_fast_copy_left, &pPreferences->m_key_editor_fast_copy_left_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Editor fast copy right"), &pPreferences->m_key_editor_fast_copy_right, &pPreferences->m_key_editor_fast_copy_right_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Editor pixel move up"), &pPreferences->m_key_editor_pixel_move_up, &pPreferences->m_key_editor_pixel_move_up_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Editor pixel move down"), &pPreferences->m_key_editor_pixel_move_down, &pPreferences->m_key_editor_pixel_move_down_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Editor pixel move left"), &pPreferences->m_key_editor_pixel_move_left, &pPreferences->m_key_editor_pixel_move_left_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Editor pixel move right"), &pPreferences->m_key_editor_pixel_move_right, &pPreferences->m_key_editor_pixel_move_right_default));
     }
     // Joystick
     else {
-        shortcuts.push_back(cShortcut_item(UTF8_("Jump"), &pPreferences->m_joy_button_jump, &pPreferences->m_joy_button_jump_default));
-        shortcuts.push_back(cShortcut_item(UTF8_("Shoot"), &pPreferences->m_joy_button_shoot, &pPreferences->m_joy_button_shoot_default));
-        shortcuts.push_back(cShortcut_item(UTF8_("Action"), &pPreferences->m_joy_button_action, &pPreferences->m_joy_button_action_default));
-        shortcuts.push_back(cShortcut_item(UTF8_("Item"), &pPreferences->m_joy_button_item, &pPreferences->m_joy_button_item_default));
-        shortcuts.push_back(cShortcut_item(UTF8_("Exit"), &pPreferences->m_joy_button_exit, &pPreferences->m_joy_button_exit_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Jump"), &pPreferences->m_joy_button_jump, &pPreferences->m_joy_button_jump_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Shoot"), &pPreferences->m_joy_button_shoot, &pPreferences->m_joy_button_shoot_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Action"), &pPreferences->m_joy_button_action, &pPreferences->m_joy_button_action_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Item"), &pPreferences->m_joy_button_item, &pPreferences->m_joy_button_item_default));
+        shortcuts.push_back(Shortcutitem(UTF8_("Exit"), &pPreferences->m_joy_button_exit, &pPreferences->m_joy_button_exit_default));
     }
 
 
     // add all available shortcuts
-    for (vector<cShortcut_item>::iterator itr = shortcuts.begin(); itr != shortcuts.end(); ++itr) {
-        cShortcut_item shortcut_item = (*itr);
+    for (vector<Shortcutitem>::iterator itr = shortcuts.begin(); itr != shortcuts.end(); ++itr) {
+        Shortcutitem shortcut_item = (*itr);
 
         CEGUI::ListboxTextItem* item = new CEGUI::ListboxTextItem(shortcut_item.m_name, 0, shortcut_item.m_key);
         item->setSelectionColours(CEGUI::Colour(0.33f, 0.33f, 0.33f));
@@ -127,7 +127,7 @@ void cMenu_Options::Build_Shortcut_List(bool joystick /* = false */)
     }
 }
 
-void cMenu_Options::Set_Shortcut(std::string name, void* data, bool joystick /* = false */)
+void MenuOptions::Set_Shortcut(std::string name, void* data, bool joystick /* = false */)
 {
     std::string info_text;
 
@@ -180,7 +180,7 @@ void cMenu_Options::Set_Shortcut(std::string name, void* data, bool joystick /* 
     Build_Shortcut_List(joystick);
 }
 
-void cMenu_Options::Joy_Default(unsigned int index)
+void MenuOptions::Joy_Default(unsigned int index)
 {
     pPreferences->m_joy_enabled = true;
     pPreferences->m_joy_name = pJoystick->Get_Names()[index];
@@ -188,7 +188,7 @@ void cMenu_Options::Joy_Default(unsigned int index)
     pJoystick->Init();
 }
 
-void cMenu_Options::Joy_Disable(void)
+void MenuOptions::Joy_Disable(void)
 {
     pPreferences->m_joy_enabled = false;
     pPreferences->m_joy_name.clear();
@@ -197,7 +197,7 @@ void cMenu_Options::Joy_Disable(void)
     pJoystick->Stick_Close();
 }
 
-bool cMenu_Options::Keyboard_List_Double_Click(const CEGUI::EventArgs& event)
+bool MenuOptions::Keyboard_List_Double_Click(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::MultiColumnList*>(windowEventArgs.window)->getFirstSelectedItem();
@@ -210,7 +210,7 @@ bool cMenu_Options::Keyboard_List_Double_Click(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Keyboard_Slider_Scroll_Speed_Changed(const CEGUI::EventArgs& event)
+bool MenuOptions::Keyboard_Slider_Scroll_Speed_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     // set new value
@@ -219,7 +219,7 @@ bool cMenu_Options::Keyboard_Slider_Scroll_Speed_Changed(const CEGUI::EventArgs&
     return true;
 }
 
-bool cMenu_Options::Keyboard_Button_Reset_Clicked(const CEGUI::EventArgs& event)
+bool MenuOptions::Keyboard_Button_Reset_Clicked(const CEGUI::EventArgs& event)
 {
     pPreferences->Reset_Keyboard();
 
@@ -233,7 +233,7 @@ bool cMenu_Options::Keyboard_Button_Reset_Clicked(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Joystick_Name_Click(const CEGUI::EventArgs& event)
+bool MenuOptions::Joystick_Name_Click(const CEGUI::EventArgs& event)
 {
     // Get Joystick Combo
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
@@ -284,7 +284,7 @@ bool cMenu_Options::Joystick_Name_Click(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Joystick_Name_Select(const CEGUI::EventArgs& event)
+bool MenuOptions::Joystick_Name_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::Combobox* combo = static_cast<CEGUI::Combobox*>(windowEventArgs.window);
@@ -300,7 +300,7 @@ bool cMenu_Options::Joystick_Name_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Joystick_Dead_Zone_Changed(const CEGUI::EventArgs& event)
+bool MenuOptions::Joystick_Dead_Zone_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     // set new value
@@ -309,7 +309,7 @@ bool cMenu_Options::Joystick_Dead_Zone_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Joystick_Spinner_Axis_Hor_Changed(const CEGUI::EventArgs& event)
+bool MenuOptions::Joystick_Spinner_Axis_Hor_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     // set new value
@@ -318,7 +318,7 @@ bool cMenu_Options::Joystick_Spinner_Axis_Hor_Changed(const CEGUI::EventArgs& ev
     return true;
 }
 
-bool cMenu_Options::Joystick_Spinner_Axis_Ver_Changed(const CEGUI::EventArgs& event)
+bool MenuOptions::Joystick_Spinner_Axis_Ver_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     // set new value
@@ -327,7 +327,7 @@ bool cMenu_Options::Joystick_Spinner_Axis_Ver_Changed(const CEGUI::EventArgs& ev
     return true;
 }
 
-bool cMenu_Options::Joystick_Spinner_Axis_Hor2_Changed(const CEGUI::EventArgs& event)
+bool MenuOptions::Joystick_Spinner_Axis_Hor2_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     // set new value
@@ -336,7 +336,7 @@ bool cMenu_Options::Joystick_Spinner_Axis_Hor2_Changed(const CEGUI::EventArgs& e
     return true;
 }
 
-bool cMenu_Options::Joystick_Spinner_Axis_Ver2_Changed(const CEGUI::EventArgs& event)
+bool MenuOptions::Joystick_Spinner_Axis_Ver2_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     // set new value
@@ -345,7 +345,7 @@ bool cMenu_Options::Joystick_Spinner_Axis_Ver2_Changed(const CEGUI::EventArgs& e
     return true;
 }
 
-bool cMenu_Options::Joystick_List_Double_Click(const CEGUI::EventArgs& event)
+bool MenuOptions::Joystick_List_Double_Click(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::MultiColumnList*>(windowEventArgs.window)->getFirstSelectedItem();
@@ -358,7 +358,7 @@ bool cMenu_Options::Joystick_List_Double_Click(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cMenu_Options::Joystick_Button_Reset_Clicked(const CEGUI::EventArgs& event)
+bool MenuOptions::Joystick_Button_Reset_Clicked(const CEGUI::EventArgs& event)
 {
     pPreferences->Reset_Joystick();
     pJoystick->Init();

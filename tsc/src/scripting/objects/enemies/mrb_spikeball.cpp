@@ -48,7 +48,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
 {
-    cSpikeball* p_spikeball = new cSpikeball(pActive_Level->m_sprite_manager);
+    Spikeball* p_spikeball = new Spikeball(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_spikeball;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -62,7 +62,7 @@ static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
 }
 
 // TODO: Currently there is only the grey spikeball. Hence exposing
-// cSpikeball::Set_Color() to the mruby scripting interface is not
+// Spikeball::Set_Color() to the mruby scripting interface is not
 // useful yet.
 
 void TSC::Scripting::Init_Spikeball(mrb_state* p_state)

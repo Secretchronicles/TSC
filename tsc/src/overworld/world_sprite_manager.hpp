@@ -23,18 +23,18 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** cWorld_Sprite_Manager *** *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** WorldSpriteManager *** *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cWorld_Sprite_Manager : public cSprite_Manager {
+    class WorldSpriteManager : public SpriteManager {
     public:
-        cWorld_Sprite_Manager(cOverworld* overworld);
-        virtual ~cWorld_Sprite_Manager(void);
+        WorldSpriteManager(Overworld* overworld);
+        virtual ~WorldSpriteManager(void);
 
         // Add a sprite
-        virtual void Add(cSprite* sprite);
+        virtual void Add(Sprite* sprite);
 
         // parent overworld
-        cOverworld* m_overworld;
+        Overworld* m_overworld;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

@@ -31,19 +31,19 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** cRandom_Sound *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** RandomSound *** *** *** *** *** *** *** *** *** *** *** */
 
-cRandom_Sound::cRandom_Sound(cSprite_Manager* sprite_manager)
-    : cSprite(sprite_manager, "sound")
+RandomSound::RandomSound(SpriteManager* sprite_manager)
+    : Sprite(sprite_manager, "sound")
 {
     // Set defaults
-    cRandom_Sound::Init();
+    RandomSound::Init();
 }
 
-cRandom_Sound::cRandom_Sound(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cSprite(sprite_manager, "sound")
+RandomSound::RandomSound(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : Sprite(sprite_manager, "sound")
 {
-    cRandom_Sound::Init();
+    RandomSound::Init();
 
     // filename
     Set_Filename(attributes["file"]);
@@ -67,12 +67,12 @@ cRandom_Sound::cRandom_Sound(XmlAttributes& attributes, cSprite_Manager* sprite_
     Set_Volume_Reduction_End(attributes.fetch<float>("volume_reduction_end", m_volume_reduction_end));
 }
 
-cRandom_Sound::~cRandom_Sound(void)
+RandomSound::~RandomSound(void)
 {
 
 }
 
-void cRandom_Sound::Init(void)
+void RandomSound::Init(void)
 {
     m_sprite_array = ARRAY_ACTIVE;
     m_type = TYPE_SOUND;
@@ -105,9 +105,9 @@ void cRandom_Sound::Init(void)
     m_editor_color_volume_reduction_end = Color(0.2f, 0.4f, 0.1f, 0.2f);
 }
 
-cRandom_Sound* cRandom_Sound::Create_Copy() const
+RandomSound* RandomSound::Create_Copy() const
 {
-    cRandom_Sound* random_sound = new cRandom_Sound(m_sprite_manager);
+    RandomSound* random_sound = new RandomSound(m_sprite_manager);
     random_sound->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     random_sound->Set_Filename(m_filename.c_str());
     random_sound->Set_Continuous(m_continuous);
@@ -120,14 +120,14 @@ cRandom_Sound* cRandom_Sound::Create_Copy() const
     return random_sound;
 }
 
-std::string cRandom_Sound::Get_XML_Type_Name()
+std::string RandomSound::Get_XML_Type_Name()
 {
     return "";
 }
 
-xmlpp::Element* cRandom_Sound::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* RandomSound::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cSprite::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = Sprite::Save_To_XML_Node(p_element);
 
 
     // filename
@@ -147,11 +147,11 @@ xmlpp::Element* cRandom_Sound::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
-void cRandom_Sound::Set_Filename(const std::string& str)
+void RandomSound::Set_Filename(const std::string& str)
 {
     // stop playing sounds
     for (unsigned int i = 0; i < 100; i++) {
-        cAudio_Sound* sound = pAudio->Get_Playing_Sound(m_filename);
+        AudioSound* sound = pAudio->Get_Playing_Sound(m_filename);
 
         if (!sound) {
             break;
@@ -163,17 +163,17 @@ void cRandom_Sound::Set_Filename(const std::string& str)
     m_filename = str;
 }
 
-std::string cRandom_Sound::Get_Filename(void) const
+std::string RandomSound::Get_Filename(void) const
 {
     return m_filename;
 }
 
-void cRandom_Sound::Set_Continuous(bool continuous)
+void RandomSound::Set_Continuous(bool continuous)
 {
     m_continuous = continuous;
 }
 
-void cRandom_Sound::Set_Delay_Min(unsigned int delay)
+void RandomSound::Set_Delay_Min(unsigned int delay)
 {
     if (delay < 20) {
         delay = 20;
@@ -182,12 +182,12 @@ void cRandom_Sound::Set_Delay_Min(unsigned int delay)
     m_delay_min = delay;
 }
 
-unsigned int cRandom_Sound::Get_Delay_Min(void) const
+unsigned int RandomSound::Get_Delay_Min(void) const
 {
     return m_delay_min;
 }
 
-void cRandom_Sound::Set_Delay_Max(unsigned int delay)
+void RandomSound::Set_Delay_Max(unsigned int delay)
 {
     if (delay < 20) {
         delay = 20;
@@ -199,12 +199,12 @@ void cRandom_Sound::Set_Delay_Max(unsigned int delay)
     m_delay_max = delay;
 }
 
-unsigned int cRandom_Sound::Get_Delay_Max(void) const
+unsigned int RandomSound::Get_Delay_Max(void) const
 {
     return m_delay_max;
 }
 
-void cRandom_Sound::Set_Volume_Min(float volume)
+void RandomSound::Set_Volume_Min(float volume)
 {
     if (volume < 0.1f) {
         volume = 0.1f;
@@ -219,12 +219,12 @@ void cRandom_Sound::Set_Volume_Min(float volume)
     m_volume_min = volume;
 }
 
-float cRandom_Sound::Get_Volume_Min(void) const
+float RandomSound::Get_Volume_Min(void) const
 {
     return m_volume_min;
 }
 
-void cRandom_Sound::Set_Volume_Max(float volume)
+void RandomSound::Set_Volume_Max(float volume)
 {
     if (volume < 0.1f) {
         volume = 0.1f;
@@ -239,12 +239,12 @@ void cRandom_Sound::Set_Volume_Max(float volume)
     m_volume_max = volume;
 }
 
-float cRandom_Sound::Get_Volume_Max(void) const
+float RandomSound::Get_Volume_Max(void) const
 {
     return m_volume_max;
 }
 
-void cRandom_Sound::Set_Volume_Reduction_Begin(float distance)
+void RandomSound::Set_Volume_Reduction_Begin(float distance)
 {
     if (distance < 1.0f) {
         distance = 1.0f;
@@ -256,12 +256,12 @@ void cRandom_Sound::Set_Volume_Reduction_Begin(float distance)
     m_volume_reduction_begin = distance;
 }
 
-float cRandom_Sound::Get_Volume_Reduction_Begin(void) const
+float RandomSound::Get_Volume_Reduction_Begin(void) const
 {
     return m_volume_reduction_begin;
 }
 
-void cRandom_Sound::Set_Volume_Reduction_End(float distance)
+void RandomSound::Set_Volume_Reduction_End(float distance)
 {
     if (distance < 1.0f) {
         distance = 1.0f;
@@ -273,12 +273,12 @@ void cRandom_Sound::Set_Volume_Reduction_End(float distance)
     m_volume_reduction_end = distance;
 }
 
-float cRandom_Sound::Get_Volume_Reduction_End(void) const
+float RandomSound::Get_Volume_Reduction_End(void) const
 {
     return m_volume_reduction_end;
 }
 
-float cRandom_Sound::Get_Distance_Volume_Mod(void) const
+float RandomSound::Get_Distance_Volume_Mod(void) const
 {
     // if in volume reduction range
     if (m_distance_to_camera > m_volume_reduction_begin) {
@@ -290,7 +290,7 @@ float cRandom_Sound::Get_Distance_Volume_Mod(void) const
     return 1.0f;
 }
 
-void cRandom_Sound::Update(void)
+void RandomSound::Update(void)
 {
     Update_Valid_Update();
 
@@ -304,7 +304,7 @@ void cRandom_Sound::Update(void)
         m_volume_update_counter -= pFramerate->m_elapsed_ticks;
 
         // get the sound
-        cAudio_Sound* sound = pAudio->Get_Playing_Sound(m_filename);
+        AudioSound* sound = pAudio->Get_Playing_Sound(m_filename);
 
         // if not playing
         if (!sound) {
@@ -375,7 +375,7 @@ void cRandom_Sound::Update(void)
     }
 }
 
-void cRandom_Sound::Draw(cSurface_Request* request /* = NULL */)
+void RandomSound::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
@@ -384,20 +384,20 @@ void cRandom_Sound::Draw(cSurface_Request* request /* = NULL */)
     // draw color rect
     pVideo->Draw_Rect(m_col_rect.m_x - pActive_Camera->m_x, m_col_rect.m_y - pActive_Camera->m_y, m_col_rect.m_w, m_col_rect.m_h, m_editor_pos_z, &greenyellow);
     // volume reduction begin
-    cCircle_Request* circle_request = new cCircle_Request();
+    CircleRequest* circle_request = new CircleRequest();
     pVideo->Draw_Circle(m_col_rect.m_x - pActive_Camera->m_x, m_col_rect.m_y - pActive_Camera->m_y, m_volume_reduction_begin, m_editor_pos_z - 0.0001f, &m_editor_color_volume_reduction_begin, circle_request);
     circle_request->m_line_width = 3;
     // add request
     pRenderer->Add(circle_request);
     // volume reduction end
-    circle_request = new cCircle_Request();
+    circle_request = new CircleRequest();
     pVideo->Draw_Circle(m_col_rect.m_x - pActive_Camera->m_x, m_col_rect.m_y - pActive_Camera->m_y, m_volume_reduction_end, m_editor_pos_z - 0.0002f, &m_editor_color_volume_reduction_end, circle_request);
     circle_request->m_line_width = 3;
     // add request
     pRenderer->Add(circle_request);
 }
 
-bool cRandom_Sound::Is_Update_Valid()
+bool RandomSound::Is_Update_Valid()
 {
     // if destroyed
     if (m_auto_destroy) {
@@ -418,7 +418,7 @@ bool cRandom_Sound::Is_Update_Valid()
     return true;
 }
 
-bool cRandom_Sound::Is_Draw_Valid(void)
+bool RandomSound::Is_Draw_Valid(void)
 {
     // if editor not enabled
     if (!editor_enabled) {
@@ -433,12 +433,12 @@ bool cRandom_Sound::Is_Draw_Valid(void)
     return true;
 }
 
-void cRandom_Sound::Editor_Activate(void)
+void RandomSound::Editor_Activate(void)
 {
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
 
     // Find active editor
-    cEditor* p_editor = NULL;
+    Editor* p_editor = NULL;
 
     if (pLevel_Editor->m_enabled)
         p_editor = pLevel_Editor;
@@ -452,14 +452,14 @@ void cRandom_Sound::Editor_Activate(void)
     p_editor->Add_Config_Widget(UTF8_("Filename"), UTF8_("Sound filename"), editbox);
 
     editbox->setText(m_filename.c_str());
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cRandom_Sound::Editor_Filename_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&RandomSound::Editor_Filename_Text_Changed, this));
 
     // continuous
     CEGUI::ToggleButton* checkbox = static_cast<CEGUI::ToggleButton*>(wmgr.createWindow("TSCLook256/Checkbox", "editor_sound_continuous"));
     p_editor->Add_Config_Widget(UTF8_("Continuous"), UTF8_("Check if the sound should be played continuously instead of randomly"), checkbox);
 
     checkbox->setSelected(m_continuous);
-    checkbox->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged, CEGUI::Event::Subscriber(&cRandom_Sound::Editor_Continuous_Changed, this));
+    checkbox->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged, CEGUI::Event::Subscriber(&RandomSound::Editor_Continuous_Changed, this));
 
     // delay min
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_sound_delay_min"));
@@ -467,7 +467,7 @@ void cRandom_Sound::Editor_Activate(void)
 
     // editbox->setValidationString("^[+]?\\d*$");
     editbox->setText(int_to_string(m_delay_min));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cRandom_Sound::Editor_Delay_Min_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&RandomSound::Editor_Delay_Min_Text_Changed, this));
 
     // delay max
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_sound_delay_max"));
@@ -475,7 +475,7 @@ void cRandom_Sound::Editor_Activate(void)
 
     // editbox->setValidationString("^[+]?\\d*$");
     editbox->setText(int_to_string(m_delay_max));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cRandom_Sound::Editor_Delay_Max_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&RandomSound::Editor_Delay_Max_Text_Changed, this));
 
     // volume min
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_sound_volume_min"));
@@ -483,7 +483,7 @@ void cRandom_Sound::Editor_Activate(void)
 
     // editbox->setValidationString("^[+]?\\d*$");
     editbox->setText(int_to_string(static_cast<int>(m_volume_min)));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cRandom_Sound::Editor_Volume_Min_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&RandomSound::Editor_Volume_Min_Text_Changed, this));
 
     // volume max
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_sound_volume_max"));
@@ -491,7 +491,7 @@ void cRandom_Sound::Editor_Activate(void)
 
     // editbox->setValidationString("^[+]?\\d*$");
     editbox->setText(int_to_string(static_cast<int>(m_volume_max)));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cRandom_Sound::Editor_Volume_Max_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&RandomSound::Editor_Volume_Max_Text_Changed, this));
 
     // volume reduction begin
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_sound_volume_reduction_begin"));
@@ -499,7 +499,7 @@ void cRandom_Sound::Editor_Activate(void)
 
     // editbox->setValidationString("^[+]?\\d*$");
     editbox->setText(int_to_string(static_cast<int>(m_volume_reduction_begin)));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cRandom_Sound::Editor_Volume_Reduction_Begin_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&RandomSound::Editor_Volume_Reduction_Begin_Text_Changed, this));
 
     // volume reduction end
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_sound_volume_reduction_end"));
@@ -507,13 +507,13 @@ void cRandom_Sound::Editor_Activate(void)
 
     // editbox->setValidationString("^[+]?\\d*$");
     editbox->setText(int_to_string(static_cast<int>(m_volume_reduction_end)));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cRandom_Sound::Editor_Volume_Reduction_End_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&RandomSound::Editor_Volume_Reduction_End_Text_Changed, this));
 
     // init
     Editor_Init();
 }
 
-bool cRandom_Sound::Editor_Filename_Text_Changed(const CEGUI::EventArgs& event)
+bool RandomSound::Editor_Filename_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     Set_Filename(static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str());
@@ -521,7 +521,7 @@ bool cRandom_Sound::Editor_Filename_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cRandom_Sound::Editor_Continuous_Changed(const CEGUI::EventArgs& event)
+bool RandomSound::Editor_Continuous_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     bool enabled = static_cast<CEGUI::ToggleButton*>(windowEventArgs.window)->isSelected();
@@ -531,7 +531,7 @@ bool cRandom_Sound::Editor_Continuous_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cRandom_Sound::Editor_Delay_Min_Text_Changed(const CEGUI::EventArgs& event)
+bool RandomSound::Editor_Delay_Min_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -541,7 +541,7 @@ bool cRandom_Sound::Editor_Delay_Min_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cRandom_Sound::Editor_Delay_Max_Text_Changed(const CEGUI::EventArgs& event)
+bool RandomSound::Editor_Delay_Max_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -551,7 +551,7 @@ bool cRandom_Sound::Editor_Delay_Max_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cRandom_Sound::Editor_Volume_Min_Text_Changed(const CEGUI::EventArgs& event)
+bool RandomSound::Editor_Volume_Min_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -561,7 +561,7 @@ bool cRandom_Sound::Editor_Volume_Min_Text_Changed(const CEGUI::EventArgs& event
     return true;
 }
 
-bool cRandom_Sound::Editor_Volume_Max_Text_Changed(const CEGUI::EventArgs& event)
+bool RandomSound::Editor_Volume_Max_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -571,7 +571,7 @@ bool cRandom_Sound::Editor_Volume_Max_Text_Changed(const CEGUI::EventArgs& event
     return true;
 }
 
-bool cRandom_Sound::Editor_Volume_Reduction_Begin_Text_Changed(const CEGUI::EventArgs& event)
+bool RandomSound::Editor_Volume_Reduction_Begin_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -581,7 +581,7 @@ bool cRandom_Sound::Editor_Volume_Reduction_Begin_Text_Changed(const CEGUI::Even
     return true;
 }
 
-bool cRandom_Sound::Editor_Volume_Reduction_End_Text_Changed(const CEGUI::EventArgs& event)
+bool RandomSound::Editor_Volume_Reduction_End_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();

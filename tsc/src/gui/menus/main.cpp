@@ -24,16 +24,16 @@
 
 namespace TSC {
 
-void cMenu_Main::Init()
+void MenuMain::Init()
 {
-    cMenu_Base::Init();
+    MenuBase::Init();
     m_layout_file = "menu/main.layout";
     Init_GUI();
 }
 
-void cMenu_Main::Init_GUI()
+void MenuMain::Init_GUI()
 {
-    cMenu_Base::Init_GUI();
+    MenuBase::Init_GUI();
 
     auto* version = m_gui_window->getChild("text_version");
     std::string version_text = int_to_string(TSC_VERSION_MAJOR) + "." +
@@ -88,7 +88,7 @@ void cMenu_Main::Init_GUI()
         CEGUI::UDim(0.048f + static_cast<float>(m_entries.size()) * 0.083f, 0));
 }
 
-void cMenu_Main::Exit()
+void MenuMain::Exit()
 {
     if (m_exit_to_gamemode == MODE_LEVEL)
         Game_Action = GA_ENTER_LEVEL;
@@ -100,7 +100,7 @@ void cMenu_Main::Exit()
     Game_Action_Data_Middle.add("unload_menu", "1");
 }
 
-void cMenu_Main::Selected_Item_Changed(int selected)
+void MenuMain::Selected_Item_Changed(int selected)
 {
     for (unsigned int row = 0; row < m_entries.size(); ++row) {
         auto* button = m_entries[row].button;
@@ -110,9 +110,9 @@ void cMenu_Main::Selected_Item_Changed(int selected)
     }
 }
 
-void cMenu_Main::Update()
+void MenuMain::Update()
 {
-    cMenu_Base::Update();
+    MenuBase::Update();
     if (!m_action)
         return;
 

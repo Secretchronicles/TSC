@@ -20,15 +20,15 @@ namespace TSC {
     namespace Scripting {
 
         // C++ side of the MRuby Timer class.
-        class cTimer {
+        class Timer {
         public:
             /* Constructor. Pass the MRuby interpreter state to register
              * the timer for, the time you want the timer
              * to fire (in milliseconds) and the callback to register for firing.
              * If `is_periodic' is true, the timer loops instead of
              * just waiting a single time. */
-            cTimer(cMRuby_Interpreter* p_mruby, unsigned int interval, mrb_value callback, bool is_periodic = false);
-            ~cTimer();
+            Timer(MRubyInterpreter* p_mruby, unsigned int interval, mrb_value callback, bool is_periodic = false);
+            ~Timer();
 
             // Start ticking, the timer does nothing until
             // you call this. You can start a timer again
@@ -71,14 +71,14 @@ namespace TSC {
             unsigned int        Get_Interval();
             boost::thread*      Get_Thread();
             mrb_value           Get_Callback();
-            cMRuby_Interpreter* Get_MRuby_Interpreter();
+            MRubyInterpreter* Get_MRuby_Interpreter();
         private:
             // This is the body of the thread used by the
             // timer. Contains an endless loop for waiting
             // and registering. Note one cannot use non-static
             // members as the thread body, hence this static-with-`this'-pointer
             // construct.
-            static void Threading_Function(cTimer* timer);
+            static void Threading_Function(Timer* timer);
 
             // True if this is a repeating timer.
             bool            m_is_periodic;
@@ -89,7 +89,7 @@ namespace TSC {
             // The thread. Only set after calling start().
             boost::thread*  mp_thread;
             // The MRuby instance we’re attaching the callbacks to.
-            cMRuby_Interpreter* mp_mruby;
+            MRubyInterpreter* mp_mruby;
             // If set, stops the timer as soon as possible.
             bool m_halt;
             // If set, the auxiliary thread is not running.

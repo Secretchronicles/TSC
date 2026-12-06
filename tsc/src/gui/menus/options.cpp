@@ -33,22 +33,22 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** *** cMenu_Options *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** *** MenuOptions *** *** *** *** *** *** *** *** *** */
 
-cMenu_Options::cMenu_Options(void)
-    : cMenu_Base()
+MenuOptions::MenuOptions(void)
+    : MenuBase()
 {
 
 }
 
-cMenu_Options::~cMenu_Options(void)
+MenuOptions::~MenuOptions(void)
 {
 
 }
 
-void cMenu_Options::Init(void)
+void MenuOptions::Init(void)
 {
-    cMenu_Base::Init();
+    MenuBase::Init();
     m_layout_file = "menu/options_main.layout";
 
     // video settings
@@ -61,7 +61,7 @@ void cMenu_Options::Init(void)
     m_vid_texture_detail = pPreferences->m_texture_quality;
 
     // options image
-    cHudSprite* hud_sprite = new cHudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
+    HudSprite* hud_sprite = new HudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
     hud_sprite->Set_Image(pVideo->Get_Surface("menu/options.png"));
     hud_sprite->Set_Pos(game_res_w * 0.01f, 100);
     m_draw_list.push_back(hud_sprite);
@@ -69,16 +69,16 @@ void cMenu_Options::Init(void)
     Init_GUI();
 }
 
-void cMenu_Options::Init_GUI(void)
+void MenuOptions::Init_GUI(void)
 {
-    cMenu_Base::Init_GUI();
+    MenuBase::Init_GUI();
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
 
     // back button
     CEGUI::PushButton* button_back = static_cast<CEGUI::PushButton*>(p_root->getChild("options/window_options/button_back"));
     button_back->setText(UTF8_("Back"));
-    button_back->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cMenu_Options::Button_Back_Click, this));
+    button_back->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&MenuOptions::Button_Back_Click, this));
 
     // Tab Control
     m_tabcontrol = static_cast<CEGUI::TabControl*>(p_root->getChild("options/window_options/tabcontrol_main"));
@@ -109,7 +109,7 @@ void cMenu_Options::Init_GUI(void)
     Init_GUI_Editor();
 }
 
-bool cMenu_Options::Navigate_Tab(int direction)
+bool MenuOptions::Navigate_Tab(int direction)
 {
     const int count = static_cast<int>(m_tabcontrol->getTabCount());
     const int current = static_cast<int>(m_tabcontrol->getSelectedTabIndex());
@@ -117,7 +117,7 @@ bool cMenu_Options::Navigate_Tab(int direction)
     return true;
 }
 
-void cMenu_Options::Init_GUI_Game(void)
+void MenuOptions::Init_GUI_Game(void)
 {
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
 
@@ -141,14 +141,14 @@ void cMenu_Options::Init_GUI_Game(void)
         m_game_combo_always_run->setText(UTF8_("Off"));
     }
 
-    m_game_combo_always_run->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cMenu_Options::Game_Always_Run_Select, this));
+    m_game_combo_always_run->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MenuOptions::Game_Always_Run_Select, this));
 
     auto* speech = static_cast<CEGUI::ToggleButton*>(p_root->getChild(
         "options/window_options/tabcontrol_main/tab_game/game_read_text_boxes"));
     speech->setText(UTF8_("Read text boxes aloud"));
     speech->setSelected(pPreferences->m_read_text_boxes);
-    speech->setEnabled(Text_Speech::Is_Available());
-    if (!Text_Speech::Is_Available())
+    speech->setEnabled(TextSpeech::Is_Available());
+    if (!TextSpeech::Is_Available())
         speech->setTooltipText(UTF8_("Speech synthesis is unavailable in this build."));
     speech->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged,
         [speech](const CEGUI::EventArgs&) {
@@ -163,7 +163,7 @@ void cMenu_Options::Init_GUI_Game(void)
     m_game_spinner_camera_hor_speed = static_cast<CEGUI::Spinner*>(p_root->getChild("options/window_options/tabcontrol_main/tab_game/game_spinner_camera_hor_speed"));
     m_game_spinner_camera_hor_speed->setCurrentValue(pLevel_Manager->m_camera->m_hor_offset_speed);
 
-    m_game_spinner_camera_hor_speed->subscribeEvent(CEGUI::Spinner::EventValueChanged, CEGUI::Event::Subscriber(&cMenu_Options::Game_Camera_Hor_Select, this));
+    m_game_spinner_camera_hor_speed->subscribeEvent(CEGUI::Spinner::EventValueChanged, CEGUI::Event::Subscriber(&MenuOptions::Game_Camera_Hor_Select, this));
 
     // Camera Vertical Speed
     CEGUI::Window* text_camera_ver_speed = static_cast<CEGUI::Window*>(p_root->getChild("options/window_options/tabcontrol_main/tab_game/game_text_camera_ver_speed"));
@@ -172,7 +172,7 @@ void cMenu_Options::Init_GUI_Game(void)
     m_game_spinner_camera_ver_speed = static_cast<CEGUI::Spinner*>(p_root->getChild("options/window_options/tabcontrol_main/tab_game/game_spinner_camera_ver_speed"));
     m_game_spinner_camera_ver_speed->setCurrentValue(pLevel_Manager->m_camera->m_ver_offset_speed);
 
-    m_game_spinner_camera_ver_speed->subscribeEvent(CEGUI::Spinner::EventValueChanged, CEGUI::Event::Subscriber(&cMenu_Options::Game_Camera_Ver_Select, this));
+    m_game_spinner_camera_ver_speed->subscribeEvent(CEGUI::Spinner::EventValueChanged, CEGUI::Event::Subscriber(&MenuOptions::Game_Camera_Ver_Select, this));
 
     // language
     CEGUI::Window* text_language = static_cast<CEGUI::Window*>(p_root->getChild("options/window_options/tabcontrol_main/tab_game/game_text_language"));
@@ -207,7 +207,7 @@ void cMenu_Options::Init_GUI_Game(void)
         m_game_combo_language->setText(pPreferences->m_language);
     }
 
-    m_game_combo_language->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cMenu_Options::Game_Language_Select, this));
+    m_game_combo_language->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MenuOptions::Game_Language_Select, this));
 
     // menu level
     CEGUI::Window* text_menu_level = static_cast<CEGUI::Window*>(p_root->getChild("options/window_options/tabcontrol_main/tab_game/game_text_menu_level"));
@@ -222,16 +222,16 @@ void cMenu_Options::Init_GUI_Game(void)
 
     m_game_combo_menu_level->setText(pPreferences->m_menu_level);
 
-    m_game_combo_menu_level->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cMenu_Options::Game_Menu_Level_Select, this));
-    m_game_combo_menu_level->getEditbox()->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cMenu_Options::Game_Menu_Level_Text_Changed, this));
+    m_game_combo_menu_level->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MenuOptions::Game_Menu_Level_Select, this));
+    m_game_combo_menu_level->getEditbox()->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&MenuOptions::Game_Menu_Level_Text_Changed, this));
 
     // Reset Game
     CEGUI::PushButton* button_reset_game = static_cast<CEGUI::PushButton*>(p_root->getChild("options/window_options/tabcontrol_main/tab_game/game_button_reset"));
-    button_reset_game->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cMenu_Options::Game_Button_Reset_Game_Clicked, this));
+    button_reset_game->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&MenuOptions::Game_Button_Reset_Game_Clicked, this));
     button_reset_game->setText(UTF8_("Reset"));
 }
 
-void cMenu_Options::Init_GUI_Video(void)
+void MenuOptions::Init_GUI_Video(void)
 {
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
 
@@ -241,13 +241,13 @@ void cMenu_Options::Init_GUI_Video(void)
 
     m_video_combo_resolution = static_cast<CEGUI::Combobox*>(p_root->getChild("options/window_options/tabcontrol_main/tab_video/video_combo_resolution"));
 
-    vector<cSize_Int> valid_resolutions = pVideo->Get_Supported_Resolutions();
+    vector<SizeInt> valid_resolutions = pVideo->Get_Supported_Resolutions();
     CEGUI::ListboxTextItem* item;
 
     // add to listbox
-    for (vector<cSize_Int>::iterator itr = valid_resolutions.begin(); itr != valid_resolutions.end(); ++itr) {
+    for (vector<SizeInt>::iterator itr = valid_resolutions.begin(); itr != valid_resolutions.end(); ++itr) {
         // get resolution
-        cSize_Int res = (*itr);
+        SizeInt res = (*itr);
 
         if (res.m_width <= 0 || res.m_height <= 0) {
             continue;
@@ -285,7 +285,7 @@ void cMenu_Options::Init_GUI_Video(void)
     std::string temp = int_to_string(pPreferences->m_video_screen_w) + "x" + int_to_string(pPreferences->m_video_screen_h);
     m_video_combo_resolution->setText(temp.c_str());
 
-    m_video_combo_resolution->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cMenu_Options::Video_Resolution_Select, this));
+    m_video_combo_resolution->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MenuOptions::Video_Resolution_Select, this));
 
     // Bpp
     CEGUI::Window* text_bpp = static_cast<CEGUI::Window*>(p_root->getChild("options/window_options/tabcontrol_main/tab_video/video_text_bpp"));
@@ -302,7 +302,7 @@ void cMenu_Options::Init_GUI_Video(void)
 
     m_video_combo_bpp->setText(int_to_string(pPreferences->m_video_screen_bpp));
 
-    m_video_combo_bpp->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cMenu_Options::Video_Bpp_Select, this));
+    m_video_combo_bpp->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MenuOptions::Video_Bpp_Select, this));
 
     // Fullscreen
     CEGUI::Window* text_fullscreen = static_cast<CEGUI::Window*>(p_root->getChild("options/window_options/tabcontrol_main/tab_video/video_text_fullscreen"));
@@ -324,7 +324,7 @@ void cMenu_Options::Init_GUI_Video(void)
         m_video_combo_fullscreen->setText(UTF8_("Off"));
     }
 
-    m_video_combo_fullscreen->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cMenu_Options::Video_Fullscreen_Select, this));
+    m_video_combo_fullscreen->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MenuOptions::Video_Fullscreen_Select, this));
 
     // VSync
     CEGUI::Window* text_vsync = static_cast<CEGUI::Window*>(p_root->getChild("options/window_options/tabcontrol_main/tab_video/video_text_vsync"));
@@ -346,7 +346,7 @@ void cMenu_Options::Init_GUI_Video(void)
         m_video_combo_vsync->setText(UTF8_("Off"));
     }
 
-    m_video_combo_vsync->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cMenu_Options::Video_Vsync_Select, this));
+    m_video_combo_vsync->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MenuOptions::Video_Vsync_Select, this));
 
     // FPS Limit
     CEGUI::Window* text_fps_limit = static_cast<CEGUI::Window*>(p_root->getChild("options/window_options/tabcontrol_main/tab_video/video_text_fps_limit"));
@@ -355,7 +355,7 @@ void cMenu_Options::Init_GUI_Video(void)
     m_video_spinner_fps_limit = static_cast<CEGUI::Spinner*>(p_root->getChild("options/window_options/tabcontrol_main/tab_video/video_spinner_fps_limit"));
     m_video_spinner_fps_limit->setCurrentValue(pPreferences->m_video_fps_limit);
 
-    m_video_spinner_fps_limit->subscribeEvent(CEGUI::Spinner::EventValueChanged, CEGUI::Event::Subscriber(&cMenu_Options::Video_FPS_Limit_Select, this));
+    m_video_spinner_fps_limit->subscribeEvent(CEGUI::Spinner::EventValueChanged, CEGUI::Event::Subscriber(&MenuOptions::Video_FPS_Limit_Select, this));
 
     // Geometry quality
     CEGUI::Window* text_geometry_quality = static_cast<CEGUI::Window*>(p_root->getChild("options/window_options/tabcontrol_main/tab_video/video_text_geometry_quality"));
@@ -363,7 +363,7 @@ void cMenu_Options::Init_GUI_Video(void)
 
     m_video_slider_geometry_quality = static_cast<CEGUI::Slider*>(p_root->getChild("options/window_options/tabcontrol_main/tab_video/video_slider_geometry_quality"));
     m_video_slider_geometry_quality->setCurrentValue(pPreferences->m_geometry_quality);
-    m_video_slider_geometry_quality->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&cMenu_Options::Video_Slider_Geometry_Quality_Changed, this));
+    m_video_slider_geometry_quality->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&MenuOptions::Video_Slider_Geometry_Quality_Changed, this));
 
     // Texture quality
     CEGUI::Window* text_texture_quality = static_cast<CEGUI::Window*>(p_root->getChild("options/window_options/tabcontrol_main/tab_video/video_text_texture_quality"));
@@ -371,25 +371,25 @@ void cMenu_Options::Init_GUI_Video(void)
 
     m_video_slider_texture_quality = static_cast<CEGUI::Slider*>(p_root->getChild("options/window_options/tabcontrol_main/tab_video/video_slider_texture_quality"));
     m_video_slider_texture_quality->setCurrentValue(pPreferences->m_texture_quality);
-    m_video_slider_texture_quality->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&cMenu_Options::Video_Slider_Texture_Quality_Changed, this));
+    m_video_slider_texture_quality->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&MenuOptions::Video_Slider_Texture_Quality_Changed, this));
 
     // Reset
     CEGUI::PushButton* button_reset = static_cast<CEGUI::PushButton*>(p_root->getChild("options/window_options/tabcontrol_main/tab_video/video_button_reset"));
-    button_reset->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cMenu_Options::Video_Button_Reset_Clicked, this));
+    button_reset->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&MenuOptions::Video_Button_Reset_Clicked, this));
     button_reset->setText(UTF8_("Reset"));
 
     // Apply
     CEGUI::PushButton* button_apply = static_cast<CEGUI::PushButton*>(p_root->getChild("options/window_options/tabcontrol_main/tab_video/video_button_apply"));
-    button_apply->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cMenu_Options::Video_Button_Apply_Clicked, this));
+    button_apply->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&MenuOptions::Video_Button_Apply_Clicked, this));
     button_apply->setText(UTF8_("Apply"));
 
     // Recreate Cache
     CEGUI::PushButton* button_recreate_cache = static_cast<CEGUI::PushButton*>(p_root->getChild("options/window_options/tabcontrol_main/tab_video/video_button_recreate_cache"));
-    button_recreate_cache->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cMenu_Options::Video_Button_Recreate_Cache_Clicked, this));
+    button_recreate_cache->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&MenuOptions::Video_Button_Recreate_Cache_Clicked, this));
     button_recreate_cache->setText(UTF8_("Recreate Cache"));
 }
 
-void cMenu_Options::Init_GUI_Audio(void)
+void MenuOptions::Init_GUI_Audio(void)
 {
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
 
@@ -413,7 +413,7 @@ void cMenu_Options::Init_GUI_Audio(void)
     // Set current value
     m_audio_combo_hz->setText(int_to_string(pPreferences->m_audio_hz));
 
-    m_audio_combo_hz->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cMenu_Options::Audio_Hz_Select, this));
+    m_audio_combo_hz->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MenuOptions::Audio_Hz_Select, this));
 
 
     // Music
@@ -437,14 +437,14 @@ void cMenu_Options::Init_GUI_Audio(void)
         m_audio_combo_music->setText(UTF8_("Off"));
     }
 
-    m_audio_combo_music->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cMenu_Options::Audio_Music_Select, this));
+    m_audio_combo_music->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MenuOptions::Audio_Music_Select, this));
 
     // music volume slider
     m_audio_slider_music = static_cast<CEGUI::Slider*>(p_root->getChild("options/window_options/tabcontrol_main/tab_audio/audio_slider_music_volume"));
     m_audio_slider_music->setTooltipText(UTF8_("Set the Music Volume."));
 
     m_audio_slider_music->setCurrentValue(static_cast<float>(pPreferences->m_music_volume));
-    m_audio_slider_music->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&cMenu_Options::Audio_Music_Volume_Changed, this));
+    m_audio_slider_music->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&MenuOptions::Audio_Music_Volume_Changed, this));
 
 
     // Sounds
@@ -468,22 +468,22 @@ void cMenu_Options::Init_GUI_Audio(void)
         m_audio_combo_sounds->setText(UTF8_("Off"));
     }
 
-    m_audio_combo_sounds->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cMenu_Options::Audio_Sound_Select, this));
+    m_audio_combo_sounds->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MenuOptions::Audio_Sound_Select, this));
 
     // sound volume slider
     m_audio_slider_sound = static_cast<CEGUI::Slider*>(p_root->getChild("options/window_options/tabcontrol_main/tab_audio/audio_slider_sound_volume"));
     m_audio_slider_sound->setTooltipText(UTF8_("Set the Sound Volume."));
 
     m_audio_slider_sound->setCurrentValue(static_cast<float>(pPreferences->m_sound_volume));
-    m_audio_slider_sound->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&cMenu_Options::Audio_Sound_Volume_Changed, this));
+    m_audio_slider_sound->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&MenuOptions::Audio_Sound_Volume_Changed, this));
 
     // Reset
     CEGUI::PushButton* button_reset = static_cast<CEGUI::PushButton*>(p_root->getChild("options/window_options/tabcontrol_main/tab_audio/audio_button_reset"));
-    button_reset->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cMenu_Options::Audio_Button_Reset_Clicked, this));
+    button_reset->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&MenuOptions::Audio_Button_Reset_Clicked, this));
     button_reset->setText(UTF8_("Reset"));
 }
 
-void cMenu_Options::Init_GUI_Keyboard(void)
+void MenuOptions::Init_GUI_Keyboard(void)
 {
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
 
@@ -497,7 +497,7 @@ void cMenu_Options::Init_GUI_Keyboard(void)
     listbox_keyboard->addColumn(UTF8_("Key"), 1, CEGUI::UDim(0.47f, 0));
     Build_Shortcut_List();
 
-    listbox_keyboard->subscribeEvent(CEGUI::MultiColumnList::EventMouseDoubleClick, CEGUI::Event::Subscriber(&cMenu_Options::Keyboard_List_Double_Click, this));
+    listbox_keyboard->subscribeEvent(CEGUI::MultiColumnList::EventMouseDoubleClick, CEGUI::Event::Subscriber(&MenuOptions::Keyboard_List_Double_Click, this));
 
     // Keyboard scroll speed
     CEGUI::Window* text_keyboard_scroll_speed = p_root->getChild("options/window_options/tabcontrol_main/tab_keyboard/keyboard_text_scroll_speed");
@@ -505,15 +505,15 @@ void cMenu_Options::Init_GUI_Keyboard(void)
 
     CEGUI::Slider* slider_scoll_speed = static_cast<CEGUI::Slider*>(p_root->getChild("options/window_options/tabcontrol_main/tab_keyboard/keyboard_slider_scroll_speed"));
     slider_scoll_speed->setCurrentValue(pPreferences->m_scroll_speed);
-    slider_scoll_speed->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&cMenu_Options::Keyboard_Slider_Scroll_Speed_Changed, this));
+    slider_scoll_speed->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&MenuOptions::Keyboard_Slider_Scroll_Speed_Changed, this));
 
     // Reset Keyboard
     CEGUI::PushButton* button_reset_keyboard = static_cast<CEGUI::PushButton*>(p_root->getChild("options/window_options/tabcontrol_main/tab_keyboard/keyboard_button_reset"));
-    button_reset_keyboard->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cMenu_Options::Keyboard_Button_Reset_Clicked, this));
+    button_reset_keyboard->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&MenuOptions::Keyboard_Button_Reset_Clicked, this));
     button_reset_keyboard->setText(UTF8_("Reset"));
 }
 
-void cMenu_Options::Init_GUI_Joystick(void)
+void MenuOptions::Init_GUI_Joystick(void)
 {
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
 
@@ -525,7 +525,7 @@ void cMenu_Options::Init_GUI_Joystick(void)
     CEGUI::Window* text_joystick_name = p_root->getChild("options/window_options/tabcontrol_main/tab_joystick/joystick_text_name");
     text_joystick_name->setText(UTF8_("Joystick"));
 
-    text_joystick_name->subscribeEvent(CEGUI::Window::EventMouseClick, CEGUI::Event::Subscriber(&cMenu_Options::Joystick_Name_Click, this));
+    text_joystick_name->subscribeEvent(CEGUI::Window::EventMouseClick, CEGUI::Event::Subscriber(&MenuOptions::Joystick_Name_Click, this));
 
     CEGUI::Combobox* combo_joy = static_cast<CEGUI::Combobox*>(p_root->getChild("options/window_options/tabcontrol_main/tab_joystick/joystick_combo"));
 
@@ -557,14 +557,14 @@ void cMenu_Options::Init_GUI_Joystick(void)
     // set Item
     combo_joy->setText(selected_item->getText());
 
-    combo_joy->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cMenu_Options::Joystick_Name_Select, this));
+    combo_joy->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MenuOptions::Joystick_Name_Select, this));
 
     // Joystick dead zone
     CEGUI::Slider* slider_joy_sensitivity = static_cast<CEGUI::Slider*>(p_root->getChild("options/window_options/tabcontrol_main/tab_joystick/joystick_slider_sensitivity"));
     slider_joy_sensitivity->setTooltipText(UTF8_("Increase the dead zone if the stick moves the player on its own."));
-    slider_joy_sensitivity->setMaxValue(cPreferences::m_joy_axis_dead_zone_max);
+    slider_joy_sensitivity->setMaxValue(Preferences::m_joy_axis_dead_zone_max);
     slider_joy_sensitivity->setCurrentValue(pPreferences->m_joy_axis_dead_zone);
-    slider_joy_sensitivity->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&cMenu_Options::Joystick_Dead_Zone_Changed, this));
+    slider_joy_sensitivity->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&MenuOptions::Joystick_Dead_Zone_Changed, this));
 
     // First horizontal joystick axis
     CEGUI::Window* text_joystick_axis_hor = p_root->getChild("options/window_options/tabcontrol_main/tab_joystick/joystick_text_axis_hor");
@@ -572,7 +572,7 @@ void cMenu_Options::Init_GUI_Joystick(void)
 
     CEGUI::Spinner* spinner_joystick_axis_hor = static_cast<CEGUI::Spinner*>(p_root->getChild("options/window_options/tabcontrol_main/tab_joystick/joystick_spinner_axis_hor"));
     spinner_joystick_axis_hor->setCurrentValue(static_cast<float>(pPreferences->m_joy_axis_hor[0]));
-    spinner_joystick_axis_hor->subscribeEvent(CEGUI::Spinner::EventValueChanged, CEGUI::Event::Subscriber(&cMenu_Options::Joystick_Spinner_Axis_Hor_Changed, this));
+    spinner_joystick_axis_hor->subscribeEvent(CEGUI::Spinner::EventValueChanged, CEGUI::Event::Subscriber(&MenuOptions::Joystick_Spinner_Axis_Hor_Changed, this));
 
     // First vertical joystick axis
     CEGUI::Window* text_joystick_axis_ver = p_root->getChild("options/window_options/tabcontrol_main/tab_joystick/joystick_text_axis_ver");
@@ -580,7 +580,7 @@ void cMenu_Options::Init_GUI_Joystick(void)
 
     CEGUI::Spinner* spinner_joystick_axis_ver = static_cast<CEGUI::Spinner*>(p_root->getChild("options/window_options/tabcontrol_main/tab_joystick/joystick_spinner_axis_ver"));
     spinner_joystick_axis_ver->setCurrentValue(static_cast<float>(pPreferences->m_joy_axis_ver[0]));
-    spinner_joystick_axis_ver->subscribeEvent(CEGUI::Spinner::EventValueChanged, CEGUI::Event::Subscriber(&cMenu_Options::Joystick_Spinner_Axis_Ver_Changed, this));
+    spinner_joystick_axis_ver->subscribeEvent(CEGUI::Spinner::EventValueChanged, CEGUI::Event::Subscriber(&MenuOptions::Joystick_Spinner_Axis_Ver_Changed, this));
 
     // Second horizontal joystick axis
     CEGUI::Window* text_joystick_axis_hor2 = p_root->getChild("options/window_options/tabcontrol_main/tab_joystick/joystick_text_axis_hor2");
@@ -588,7 +588,7 @@ void cMenu_Options::Init_GUI_Joystick(void)
 
     CEGUI::Spinner* spinner_joystick_axis_hor2 = static_cast<CEGUI::Spinner*>(p_root->getChild("options/window_options/tabcontrol_main/tab_joystick/joystick_spinner_axis_hor2"));
     spinner_joystick_axis_hor2->setCurrentValue(static_cast<float>(pPreferences->m_joy_axis_hor[1]));
-    spinner_joystick_axis_hor2->subscribeEvent(CEGUI::Spinner::EventValueChanged, CEGUI::Event::Subscriber(&cMenu_Options::Joystick_Spinner_Axis_Hor2_Changed, this));
+    spinner_joystick_axis_hor2->subscribeEvent(CEGUI::Spinner::EventValueChanged, CEGUI::Event::Subscriber(&MenuOptions::Joystick_Spinner_Axis_Hor2_Changed, this));
 
     // Second vertical joystick axis
     CEGUI::Window* text_joystick_axis_ver2 = p_root->getChild("options/window_options/tabcontrol_main/tab_joystick/joystick_text_axis_ver2");
@@ -596,7 +596,7 @@ void cMenu_Options::Init_GUI_Joystick(void)
 
     CEGUI::Spinner* spinner_joystick_axis_ver2 = static_cast<CEGUI::Spinner*>(p_root->getChild("options/window_options/tabcontrol_main/tab_joystick/joystick_spinner_axis_ver2"));
     spinner_joystick_axis_ver2->setCurrentValue(static_cast<float>(pPreferences->m_joy_axis_ver[1]));
-    spinner_joystick_axis_ver2->subscribeEvent(CEGUI::Spinner::EventValueChanged, CEGUI::Event::Subscriber(&cMenu_Options::Joystick_Spinner_Axis_Ver2_Changed, this));
+    spinner_joystick_axis_ver2->subscribeEvent(CEGUI::Spinner::EventValueChanged, CEGUI::Event::Subscriber(&MenuOptions::Joystick_Spinner_Axis_Ver2_Changed, this));
 
     // Joystick shortcut listbox
     CEGUI::Window* text_joystick_shortcuts = p_root->getChild("options/window_options/tabcontrol_main/tab_joystick/joystick_text_shortcuts");
@@ -608,15 +608,15 @@ void cMenu_Options::Init_GUI_Joystick(void)
     listbox_joystick->addColumn(UTF8_("Button"), 1, CEGUI::UDim(0.47f, 0));
     Build_Shortcut_List(true);
 
-    listbox_joystick->subscribeEvent(CEGUI::MultiColumnList::EventMouseDoubleClick, CEGUI::Event::Subscriber(&cMenu_Options::Joystick_List_Double_Click, this));
+    listbox_joystick->subscribeEvent(CEGUI::MultiColumnList::EventMouseDoubleClick, CEGUI::Event::Subscriber(&MenuOptions::Joystick_List_Double_Click, this));
 
     // Reset Joystick
     CEGUI::PushButton* button_reset_joystick = static_cast<CEGUI::PushButton*>(p_root->getChild("options/window_options/tabcontrol_main/tab_joystick/joystick_button_reset"));
-    button_reset_joystick->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cMenu_Options::Joystick_Button_Reset_Clicked, this));
+    button_reset_joystick->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&MenuOptions::Joystick_Button_Reset_Clicked, this));
     button_reset_joystick->setText(UTF8_("Reset"));
 }
 
-void cMenu_Options::Init_GUI_Editor(void)
+void MenuOptions::Init_GUI_Editor(void)
 {
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
 
@@ -640,7 +640,7 @@ void cMenu_Options::Init_GUI_Editor(void)
         m_game_combo_editor_show_item_images->setText(UTF8_("Off"));
     }
 
-    m_game_combo_editor_show_item_images->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cMenu_Options::Game_Editor_Show_Item_Images_Select, this));
+    m_game_combo_editor_show_item_images->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MenuOptions::Game_Editor_Show_Item_Images_Select, this));
 
     // item image size
     CEGUI::Window* text_editor_item_image_size = static_cast<CEGUI::Window*>(p_root->getChild("options/window_options/tabcontrol_main/tab_editor/editor_text_item_image_size"));
@@ -649,16 +649,16 @@ void cMenu_Options::Init_GUI_Editor(void)
     m_game_spinner_editor_item_image_size = static_cast<CEGUI::Spinner*>(p_root->getChild("options/window_options/tabcontrol_main/tab_editor/editor_spinner_item_image_size"));
     m_game_spinner_editor_item_image_size->setCurrentValue(static_cast<float>(pPreferences->m_editor_item_image_size));
 
-    m_game_spinner_editor_item_image_size->subscribeEvent(CEGUI::Spinner::EventValueChanged, CEGUI::Event::Subscriber(&cMenu_Options::Game_Editor_Item_Image_Size_Select, this));
+    m_game_spinner_editor_item_image_size->subscribeEvent(CEGUI::Spinner::EventValueChanged, CEGUI::Event::Subscriber(&MenuOptions::Game_Editor_Item_Image_Size_Select, this));
 
     auto* editor_tab = p_root->getChild("options/window_options/tabcontrol_main/tab_editor");
     editor_tab->getChild("editor_text_backup_interval")->setText(UTF8_("Level backup interval (minutes)"));
     auto* interval = static_cast<CEGUI::Spinner*>(editor_tab->getChild("editor_spinner_backup_interval"));
     interval->setTooltipText(UTF8_("Set to 0 to turn off automatic level backups."));
-    interval->setMaximumValue(cPreferences::m_editor_backup_max_minutes);
+    interval->setMaximumValue(Preferences::m_editor_backup_max_minutes);
     interval->setCurrentValue(static_cast<float>(pPreferences->m_editor_backup_minutes));
     interval->subscribeEvent(CEGUI::Spinner::EventValueChanged,
-        CEGUI::Event::Subscriber(&cMenu_Options::Game_Editor_Backup_Interval_Changed, this));
+        CEGUI::Event::Subscriber(&MenuOptions::Game_Editor_Backup_Interval_Changed, this));
 
     // editor mouse auto hide
     CEGUI::Window* text_editor_mouse_auto_hide = static_cast<CEGUI::Window*>(p_root->getChild("options/window_options/tabcontrol_main/tab_editor/editor_text_mouse_auto_hide"));
@@ -680,15 +680,15 @@ void cMenu_Options::Init_GUI_Editor(void)
         m_game_combo_editor_mouse_auto_hide->setText(UTF8_("Off"));
     }
 
-    m_game_combo_editor_mouse_auto_hide->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cMenu_Options::Game_Editor_Auto_Hide_Mouse_Select, this));
+    m_game_combo_editor_mouse_auto_hide->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MenuOptions::Game_Editor_Auto_Hide_Mouse_Select, this));
 
     // Reset Editor
     CEGUI::PushButton* button_reset_editor = static_cast<CEGUI::PushButton*>(p_root->getChild("options/window_options/tabcontrol_main/tab_editor/editor_button_reset"));
-    button_reset_editor->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cMenu_Options::Game_Button_Reset_Editor_Clicked, this));
+    button_reset_editor->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&MenuOptions::Game_Button_Reset_Editor_Clicked, this));
     button_reset_editor->setText(UTF8_("Reset"));
 }
 
-void cMenu_Options::Exit(void)
+void MenuOptions::Exit(void)
 {
     pPreferences->Save();
     Game_Action = GA_ENTER_MENU;
@@ -698,9 +698,9 @@ void cMenu_Options::Exit(void)
     }
 }
 
-void cMenu_Options::Update(void)
+void MenuOptions::Update(void)
 {
-    cMenu_Base::Update();
+    MenuBase::Update();
 
     if (!m_action) {
         return;
@@ -722,7 +722,7 @@ void cMenu_Options::Update(void)
     Change_Editor_Setting(pMenuCore->m_handler->m_active);
 }
 
-void cMenu_Options::Change_Game_Setting(int setting)
+void MenuOptions::Change_Game_Setting(int setting)
 {
     // always run
     if (pMenuCore->m_handler->m_active == 5) {
@@ -783,7 +783,7 @@ void cMenu_Options::Change_Game_Setting(int setting)
     }
 }
 
-void cMenu_Options::Change_Video_Setting(int setting)
+void MenuOptions::Change_Video_Setting(int setting)
 {
     // Resolution
     if (pMenuCore->m_handler->m_active == 5) {
@@ -844,7 +844,7 @@ void cMenu_Options::Change_Video_Setting(int setting)
     }
 }
 
-void cMenu_Options::Change_Audio_Setting(int setting)
+void MenuOptions::Change_Audio_Setting(int setting)
 {
     // Hz
     if (pMenuCore->m_handler->m_active == 5) {
@@ -889,17 +889,17 @@ void cMenu_Options::Change_Audio_Setting(int setting)
     }
 }
 
-void cMenu_Options::Change_Keyboard_Setting(int setting)
+void MenuOptions::Change_Keyboard_Setting(int setting)
 {
     // todo
 }
 
-void cMenu_Options::Change_Joystick_Setting(int setting)
+void MenuOptions::Change_Joystick_Setting(int setting)
 {
     // todo
 }
 
-void cMenu_Options::Change_Editor_Setting(int setting)
+void MenuOptions::Change_Editor_Setting(int setting)
 {
     // editor show item images
     if (pMenuCore->m_handler->m_active == 10) {
@@ -929,9 +929,9 @@ void cMenu_Options::Change_Editor_Setting(int setting)
     }
 }
 
-void cMenu_Options::Draw(void)
+void MenuOptions::Draw(void)
 {
-    cMenu_Base::Draw();
+    MenuBase::Draw();
     Draw_End();
 }
 

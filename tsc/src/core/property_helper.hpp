@@ -178,7 +178,7 @@ namespace TSC {
     /* Return the Color of the given Sprite
      * based mostly on sprite array
     */
-    Color Get_Sprite_Color(const cSprite* sprite);
+    Color Get_Sprite_Color(const Sprite* sprite);
 
 // Return the massive type Name
     std::string Get_Massive_Type_Name(const MassiveType mtype);

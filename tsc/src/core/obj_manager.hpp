@@ -21,12 +21,12 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** cObject_Manager *** *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** ObjectManager *** *** *** *** *** *** *** *** *** *** *** *** */
 
-    template<class T> class cObject_Manager {
+    template<class T> class ObjectManager {
     public:
-        cObject_Manager(void) {};
-        virtual ~cObject_Manager(void) {};
+        ObjectManager(void) {};
+        virtual ~ObjectManager(void) {};
 
         //  Add the given object
         virtual void Add(T* obj)

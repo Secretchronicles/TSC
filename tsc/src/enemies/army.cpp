@@ -37,18 +37,18 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cArmy *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** Army *** *** *** *** *** *** *** *** *** *** *** */
 
-    cArmy::cArmy(cSprite_Manager* sprite_manager)
-        : cEnemy(sprite_manager)
+    Army::Army(SpriteManager* sprite_manager)
+        : Enemy(sprite_manager)
     {
-        cArmy::Init();
+        Army::Init();
     }
 
-    cArmy::cArmy(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-        : cEnemy(sprite_manager)
+    Army::Army(XmlAttributes& attributes, SpriteManager* sprite_manager)
+        : Enemy(sprite_manager)
     {
-        cArmy::Init();
+        Army::Init();
 
         // position
         Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
@@ -61,12 +61,12 @@ namespace TSC {
     }
 
 
-    cArmy::~cArmy(void)
+    Army::~Army(void)
     {
         //
     }
 
-    void cArmy::Init(void)
+    void Army::Init(void)
     {
         m_type = TYPE_ARMY;
         m_name = "Armadillo";
@@ -85,23 +85,23 @@ namespace TSC {
         m_kill_sound = "stomp_4.ogg";
     }
 
-    cArmy* cArmy::Create_Copy() const
+    Army* Army::Create_Copy() const
     {
-        cArmy* army = new cArmy(m_sprite_manager);
+        Army* army = new Army(m_sprite_manager);
         army->Set_Pos(m_start_pos_x, m_start_pos_y, true);
         army->Set_Direction(m_start_direction, true);
         army->Set_Color(m_color_type);
         return army;
     }
 
-    std::string cArmy::Get_XML_Type_Name()
+    std::string Army::Get_XML_Type_Name()
     {
         return "army";
     }
 
-    xmlpp::Element* cArmy::Save_To_XML_Node(xmlpp::Element* p_element)
+    xmlpp::Element* Army::Save_To_XML_Node(xmlpp::Element* p_element)
     {
-        xmlpp::Element* p_node = cEnemy::Save_To_XML_Node(p_element);
+        xmlpp::Element* p_node = Enemy::Save_To_XML_Node(p_element);
 
         Add_Property(p_node, "posx", static_cast<int>(m_start_pos_x));
         Add_Property(p_node, "posy", static_cast<int>(m_start_pos_y));
@@ -111,9 +111,9 @@ namespace TSC {
         return p_node;
     }
 
-    void cArmy::Load_From_Savegame(cSave_Level_Object* save_object)
+    void Army::Load_From_Savegame(SaveLevelObject* save_object)
     {
-        cEnemy::Load_From_Savegame(save_object);
+        Enemy::Load_From_Savegame(save_object);
 
         // army_state
         if (save_object->exists("army_state")) {
@@ -125,7 +125,7 @@ namespace TSC {
                 Set_Army_Moving_State(mov_state);
                 // set shell image without position changes
                 if(m_shell_start >= 0)
-                    cSprite::Set_Image(m_images[m_shell_start].m_image);
+                    Sprite::Set_Image(m_images[m_shell_start].m_image);
             }
         }
 
@@ -134,9 +134,9 @@ namespace TSC {
         }
     }
 
-    bool cArmy::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
+    bool Army::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     {
-        cEnemy::Save_To_Savegame_XML_Node(p_element);
+        Enemy::Save_To_Savegame_XML_Node(p_element);
 
         // army_state ( only save if needed )
         if (m_army_state != ARMY_WALK) {
@@ -146,21 +146,21 @@ namespace TSC {
         return true;
     }
 
-    void cArmy::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = false */)
+    void Army::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = false */)
     {
         if (dir != DIR_RIGHT && dir != DIR_LEFT) {
             cerr << "Warning : Unknown Army direction set " << Get_Direction_Name(dir) << endl;
             return;
         }
 
-        cEnemy::Set_Direction(dir, new_start_direction);
+        Enemy::Set_Direction(dir, new_start_direction);
 
         if (m_army_state != ARMY_SHELL_RUN) {
             Update_Rotation_Hor(new_start_direction);
         }
     }
 
-    void cArmy::Set_Color(DefaultColor col)
+    void Army::Set_Color(DefaultColor col)
     {
         // already set
         if (m_color_type == col) {
@@ -200,9 +200,9 @@ namespace TSC {
         Set_Image_Set("walk", true);
     }
 
-    void cArmy::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
+    void Army::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
     {
-        cEnemy::Turn_Around(col_dir);
+        Enemy::Turn_Around(col_dir);
 
         if (m_army_state == ARMY_WALK) {
             m_velx *= 0.5f;
@@ -215,10 +215,10 @@ namespace TSC {
         }
     }
 
-    void cArmy::DownGrade(bool force /* = false */)
+    void Army::DownGrade(bool force /* = false */)
     {
         if (!force) {
-            Scripting::cDowngrade_Event evt(1, 2);
+            Scripting::DowngradeEvent evt(1, 2);
             evt.Fire(pActive_Level->m_mruby, this);
 
             // normal walking
@@ -255,7 +255,7 @@ namespace TSC {
         }
     }
 
-    void cArmy::Update_Normal_Dying()
+    void Army::Update_Normal_Dying()
     {
         // if not below the ground : fall
         if (m_col_rect.m_y < pActive_Camera->m_limit_rect.m_y) {
@@ -288,12 +288,12 @@ namespace TSC {
         }
     }
 
-    void cArmy::Update_Instant_Dying()
+    void Army::Update_Instant_Dying()
     {
         Update_Normal_Dying();
     }
 
-    void cArmy::Set_Army_Moving_State(Army_state new_state)
+    void Army::Set_Army_Moving_State(Army_state new_state)
     {
         if (new_state == m_army_state) {
             return;
@@ -327,9 +327,9 @@ namespace TSC {
         Update_Rotation_Hor();
     }
 
-    void cArmy::Update(void)
+    void Army::Update(void)
     {
-        cEnemy::Update();
+        Enemy::Update();
 
         if (!Can_Update_In_Range()) {
             return;
@@ -416,7 +416,7 @@ namespace TSC {
         }
     }
 
-    void cArmy::Stand_Up(void)
+    void Army::Stand_Up(void)
     {
         if (m_army_state != ARMY_SHELL_STAND && m_army_state != ARMY_SHELL_RUN) {
             return;
@@ -425,7 +425,7 @@ namespace TSC {
         // get space needed to stand up
         float move_y = m_image->m_col_h - (m_walk_start >= 0 ? m_images[m_walk_start].m_image->m_col_h : 0);
 
-        cObjectCollisionType* col_list = Collision_Check_Relative(0.0f, move_y, 0.0f, 0.0f, COLLIDE_ONLY_BLOCKING);
+        ObjectCollisionType* col_list = Collision_Check_Relative(0.0f, move_y, 0.0f, 0.0f, COLLIDE_ONLY_BLOCKING);
 
         // failed to stand up because something is blocking
         if (!col_list->empty()) {
@@ -440,7 +440,7 @@ namespace TSC {
         Set_Army_Moving_State(ARMY_WALK);
     }
 
-    bool cArmy::Hit_Enemy(cEnemy* enemy)
+    bool Army::Hit_Enemy(Enemy* enemy)
     {
         // invalid
         if (!enemy) {
@@ -479,7 +479,7 @@ namespace TSC {
 
         // if red shell check if colliding army is green and also running
         if (m_color_type == COL_RED && enemy->m_type == TYPE_ARMY) {
-            cArmy* army = static_cast<cArmy*>(enemy);
+            Army* army = static_cast<Army*>(enemy);
 
             // red shell can't kill the green shell
             if (army->m_color_type == COL_GREEN && army->m_state == STA_RUN) {
@@ -501,7 +501,7 @@ namespace TSC {
         return true;
     }
 
-    void cArmy::Update_Velocity_Max(void)
+    void Army::Update_Velocity_Max(void)
     {
         if (m_army_state == ARMY_WALK) {
             if (m_color_type == COL_RED) {
@@ -529,7 +529,7 @@ namespace TSC {
         }
     }
 
-    bool cArmy::Is_Update_Valid()
+    bool Army::Is_Update_Valid()
     {
         if (m_dead || m_freeze_counter || m_state == STA_OBJ_LINKED) {
             return false;
@@ -538,7 +538,7 @@ namespace TSC {
         return true;
     }
 
-    Col_Valid_Type cArmy::Validate_Collision(cSprite* obj)
+    Col_Valid_Type Army::Validate_Collision(Sprite* obj)
     {
         // basic validation checking
         Col_Valid_Type basic_valid = Validate_Collision_Ghost(obj);
@@ -622,7 +622,7 @@ namespace TSC {
             case TYPE_TEXT_BOX: {
                 // if shell
                 if (m_army_state == ARMY_SHELL_STAND || m_army_state == ARMY_SHELL_RUN) {
-                    cBaseBox* box = static_cast<cBaseBox*>(obj);
+                    BaseBox* box = static_cast<BaseBox*>(obj);
 
                     // invisible semi massive
                     if (box->m_box_invisible == BOX_INVISIBLE_SEMI_MASSIVE) {
@@ -644,7 +644,7 @@ namespace TSC {
         return COL_VTYPE_NOT_VALID;
     }
 
-    void cArmy::Handle_Collision_Player(cObjectCollision* collision)
+    void Army::Handle_Collision_Player(ObjectCollision* collision)
     {
         if (collision->m_direction == DIR_UNDEFINED || (m_army_state == ARMY_SHELL_RUN && m_player_counter > 0.0f)) {
             return;
@@ -675,7 +675,7 @@ namespace TSC {
             }
 
             // animation
-            cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+            ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
             Generate_Hit_Animation(anim);
             anim->Set_Speed(4.0f, 0.8f);
             anim->Set_Scale(0.6f);
@@ -712,7 +712,7 @@ namespace TSC {
                 pAudio->Play_Sound("enemy/army/shell/hit.ogg");
                 DownGrade();
 
-                cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+                ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
                 anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
             anim->Set_Quota(4);
             anim->Set_Pos_Z(m_pos_z + 0.0001f);
@@ -777,10 +777,10 @@ namespace TSC {
     }
 }
 
-void cArmy::Handle_Collision_Enemy(cObjectCollision* collision)
+void Army::Handle_Collision_Enemy(ObjectCollision* collision)
 {
     if (m_army_state == ARMY_SHELL_STAND) {
-        cEnemy* enemy = static_cast<cEnemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
+        Enemy* enemy = static_cast<Enemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
 
         // if able to collide
         if (m_state == STA_OBJ_LINKED || m_vely < -5.0f) {
@@ -790,7 +790,7 @@ void cArmy::Handle_Collision_Enemy(cObjectCollision* collision)
         }
     }
     else if (m_army_state == ARMY_SHELL_RUN) {
-        cEnemy* enemy = static_cast<cEnemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
+        Enemy* enemy = static_cast<Enemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
 
         const bool hit = Hit_Enemy(enemy);
         if (enemy && enemy->m_type == TYPE_FURBALL_BOSS && !enemy->m_dead) {
@@ -806,7 +806,7 @@ void cArmy::Handle_Collision_Enemy(cObjectCollision* collision)
 
         if (hit) {
             // create animation
-            cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+            ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
             anim->Set_Emitter_Rect(m_col_rect.m_x + (m_col_rect.m_w * 0.2f), m_col_rect.m_y + (m_col_rect.m_h * 0.2f), m_col_rect.m_w * 0.6f, m_col_rect.m_h * 0.8f);
             anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
             anim->Set_Quota(5);
@@ -837,10 +837,10 @@ void cArmy::Handle_Collision_Enemy(cObjectCollision* collision)
     }
 }
 
-void cArmy::Handle_Collision_Massive(cObjectCollision* collision)
+void Army::Handle_Collision_Massive(ObjectCollision* collision)
 {
     // get colliding object
-    cSprite* col_object = m_sprite_manager->Get_Pointer(collision->m_number);
+    Sprite* col_object = m_sprite_manager->Get_Pointer(collision->m_number);
 
     if (m_army_state == ARMY_WALK) {
         Send_Collision(collision);
@@ -848,14 +848,14 @@ void cArmy::Handle_Collision_Massive(cObjectCollision* collision)
     else if (m_army_state == ARMY_SHELL_RUN) {
         if (collision->m_direction == DIR_RIGHT || collision->m_direction == DIR_LEFT) {
             // animation
-            cParticle_Emitter* anim = NULL;
+            ParticleEmitter* anim = NULL;
             if (collision->m_direction == DIR_RIGHT) {
-                anim = new cParticle_Emitter(m_sprite_manager);
+                anim = new ParticleEmitter(m_sprite_manager);
                 anim->Set_Pos(col_object->m_pos_x + col_object->m_col_pos.m_x + 4.0f, m_pos_y + (m_col_rect.m_h / 1.35f), true);
                 anim->Set_Direction_Range(140.0f, 100.0f);
             }
             else {
-                anim = new cParticle_Emitter(m_sprite_manager);
+                anim = new ParticleEmitter(m_sprite_manager);
                 anim->Set_Pos(col_object->m_pos_x + col_object->m_col_pos.m_x + col_object->m_col_rect.m_w - 4.0f, m_pos_y + (m_col_rect.m_h / 1.35f), true);
                 anim->Set_Direction_Range(320.0f, 100.0f);
             }
@@ -882,7 +882,7 @@ void cArmy::Handle_Collision_Massive(cObjectCollision* collision)
             if (collision->m_array == ARRAY_ACTIVE) {
                 if (col_object->m_type == TYPE_BONUS_BOX || col_object->m_type == TYPE_SPIN_BOX) {
                     // get basebox
-                    cBaseBox* box = static_cast<cBaseBox*>(col_object);
+                    BaseBox* box = static_cast<BaseBox*>(col_object);
 
                     // if useable
                     if (box->m_useable_count != 0) {
@@ -910,7 +910,7 @@ void cArmy::Handle_Collision_Massive(cObjectCollision* collision)
     else if (col_object->m_type == TYPE_CRATE && collision->m_direction == DIR_TOP) {
         // Ouch. Crate from above
         DownGrade(true);
-        static_cast<cMovingSprite*>(col_object)->Reset_On_Ground();
+        static_cast<MovingSprite*>(col_object)->Reset_On_Ground();
     }
 
     if (collision->m_direction == DIR_TOP) {
@@ -933,7 +933,7 @@ void cArmy::Handle_Collision_Massive(cObjectCollision* collision)
     }
 }
 
-void cArmy::Handle_Collision_Box(ObjectDirection cdirection, GL_rect* r2)
+void Army::Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2)
 {
     pAudio->Play_Sound(m_kill_sound);
     gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
@@ -941,7 +941,7 @@ void cArmy::Handle_Collision_Box(ObjectDirection cdirection, GL_rect* r2)
     DownGrade(true);
 }
 
-void cArmy::Editor_Activate(void)
+void Army::Editor_Activate(void)
 {
     // get window manager
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
@@ -953,13 +953,13 @@ void cArmy::Editor_Activate(void)
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Starting direction."), combobox);
 
     combobox->setText(Get_Direction_Name(m_start_direction));
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cArmy::Editor_Direction_Select, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Army::Editor_Direction_Select, this));
 
     // init
     Editor_Init();
 }
 
-bool cArmy::Editor_Direction_Select(const CEGUI::EventArgs& event)
+bool Army::Editor_Direction_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();

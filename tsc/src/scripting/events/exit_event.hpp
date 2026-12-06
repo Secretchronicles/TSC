@@ -18,7 +18,7 @@
 #include "event.hpp"
 namespace TSC {
     namespace Scripting {
-        class cExit_Event: public cEvent {
+        class ExitEvent: public Event {
         public:
             virtual std::string Event_Name()
             {

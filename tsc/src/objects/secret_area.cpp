@@ -31,19 +31,19 @@
 
 using namespace TSC;
 
-cSecret_Area::cSecret_Area(cSprite_Manager* sprite_manager)
-    : cMovingSprite(sprite_manager, "secretarea")
+SecretArea::SecretArea(SpriteManager* sprite_manager)
+    : MovingSprite(sprite_manager, "secretarea")
 {
-    cSecret_Area::Init();
+    SecretArea::Init();
 }
 
-cSecret_Area::cSecret_Area(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cMovingSprite(sprite_manager, "secretarea")
+SecretArea::SecretArea(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : MovingSprite(sprite_manager, "secretarea")
 {
-    cSecret_Area::Init();
+    SecretArea::Init();
 
     // position and sizing
-    GL_rect r;
+    GLRect r;
     r.m_x = string_to_float(attributes["posx"]);
     r.m_y = string_to_float(attributes["posy"]);
     r.m_w = string_to_float(attributes["width"]);
@@ -51,7 +51,7 @@ cSecret_Area::cSecret_Area(XmlAttributes& attributes, cSprite_Manager* sprite_ma
     Set_Rect(r, true);
 }
 
-cSecret_Area::~cSecret_Area(void)
+SecretArea::~SecretArea(void)
 {
     if (mp_msg_window) {
         CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->removeChild(mp_msg_window);
@@ -60,7 +60,7 @@ cSecret_Area::~cSecret_Area(void)
     }
 }
 
-void cSecret_Area::Init()
+void SecretArea::Init()
 {
     m_sprite_array = ARRAY_ACTIVE;
     m_type = TYPE_SECRET_AREA;
@@ -70,7 +70,7 @@ void cSecret_Area::Init()
     m_camera_range = 1000;
 
     // size
-    Set_Rect(GL_rect(m_rect.m_x, m_rect.m_y, 100, 100), true);
+    Set_Rect(GLRect(m_rect.m_x, m_rect.m_y, 100, 100), true);
 
     m_transparency_counter = 0.0f;
     m_move_counter = 0.0f;
@@ -78,9 +78,9 @@ void cSecret_Area::Init()
     m_activated = false;
 }
 
-cSecret_Area* cSecret_Area::Create_Copy() const
+SecretArea* SecretArea::Create_Copy() const
 {
-    cSecret_Area* secarea = new cSecret_Area(m_sprite_manager);
+    SecretArea* secarea = new SecretArea(m_sprite_manager);
     secarea->Set_Rect(m_rect, true);
     secarea->m_activated = m_activated;
     return secarea;
@@ -91,7 +91,7 @@ cSecret_Area* cSecret_Area::Create_Copy() const
  * having to cater for all possible X/Y positions and rectangles
  * involved.
  */
-void cSecret_Area::Set_Rect(GL_rect rect, bool new_start_pos /* = false */)
+void SecretArea::Set_Rect(GLRect rect, bool new_start_pos /* = false */)
 {
     Set_Pos(rect.m_x, rect.m_y, new_start_pos);
     m_rect.m_w       = rect.m_w;
@@ -102,7 +102,7 @@ void cSecret_Area::Set_Rect(GL_rect rect, bool new_start_pos /* = false */)
     m_start_rect.m_h = m_rect.m_h;
 }
 
-void cSecret_Area::Update(void)
+void SecretArea::Update(void)
 {
     if (mp_msg_window) {
         const static float alpha_max = 1.0f /* max alpha*/ / 100.0f /* max time */;
@@ -133,20 +133,20 @@ void cSecret_Area::Update(void)
     }
 }
 
-void cSecret_Area::Draw(cSurface_Request* request /* = NULL */)
+void SecretArea::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (!m_valid_draw)
         return;
 
     // draw rect
-    cRect_Request* req = new cRect_Request();
+    RectRequest* req = new RectRequest();
     pVideo->Draw_Rect(m_col_rect.m_x - pActive_Camera->m_x, m_col_rect.m_y - pActive_Camera->m_y, m_col_rect.m_w, m_col_rect.m_h, m_editor_pos_z, &orange, req);
     req->m_filled = false;
     req->m_line_width = 6.0f;
     pRenderer->Add(req);
 }
 
-bool cSecret_Area::Is_Draw_Valid(void)
+bool SecretArea::Is_Draw_Valid(void)
 {
     // if editor not enabled
     if (!editor_enabled) {
@@ -161,7 +161,7 @@ bool cSecret_Area::Is_Draw_Valid(void)
     return true;
 }
 
-void cSecret_Area::Activate(void)
+void SecretArea::Activate(void)
 {
     if (m_activated)
         return;
@@ -180,35 +180,35 @@ void cSecret_Area::Activate(void)
     m_move_counter = 0.0f;
     m_activated = true;
 
-    Scripting::cActivate_Event evt;
+    Scripting::ActivateEvent evt;
     evt.Fire(pActive_Level->m_mruby, this);
 }
 
-void cSecret_Area::Editor_Activate(void)
+void SecretArea::Editor_Activate(void)
 {
 }
 
-void cSecret_Area::Editor_Deactivate(void)
+void SecretArea::Editor_Deactivate(void)
 {
-    cMovingSprite::Editor_Deactivate();
+    MovingSprite::Editor_Deactivate();
 }
 
-void cSecret_Area::Editor_State_Update(void)
+void SecretArea::Editor_State_Update(void)
 {
 }
 
-xmlpp::Element* cSecret_Area::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* SecretArea::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cMovingSprite::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = MovingSprite::Save_To_XML_Node(p_element);
     Add_Property(p_node, "width", m_rect.m_w);
     Add_Property(p_node, "height", m_rect.m_h);
 
     return p_node;
 }
 
-bool cSecret_Area::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
+bool SecretArea::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 {
-    cMovingSprite::Save_To_Savegame_XML_Node(p_element);
+    MovingSprite::Save_To_Savegame_XML_Node(p_element);
 
     if (m_activated)
         Add_Property(p_element, "activated", m_activated);
@@ -216,20 +216,20 @@ bool cSecret_Area::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     return true;
 }
 
-void cSecret_Area::Load_From_Savegame(cSave_Level_Object* save_object)
+void SecretArea::Load_From_Savegame(SaveLevelObject* save_object)
 {
-    cMovingSprite::Load_From_Savegame(save_object);
+    MovingSprite::Load_From_Savegame(save_object);
 
     if (save_object->exists("activated"))
         m_activated = string_to_bool(save_object->Get_Value("activated"));
 }
 
-std::string cSecret_Area::Get_XML_Type_Name()
+std::string SecretArea::Get_XML_Type_Name()
 {
     return "secretarea";
 }
 
-void cSecret_Area::Set_Massive_Type(MassiveType type)
+void SecretArea::Set_Massive_Type(MassiveType type)
 {
     // Ignore to prevent "m" toggling in level editor
 }

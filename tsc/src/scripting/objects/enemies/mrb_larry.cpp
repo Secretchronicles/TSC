@@ -57,7 +57,7 @@ MRUBY_IMPLEMENT_EVENT(downgrade);
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    cLarry* p_larry = new cLarry(pActive_Level->m_sprite_manager);
+    Larry* p_larry = new Larry(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_larry;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 

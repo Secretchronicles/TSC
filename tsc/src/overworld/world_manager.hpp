@@ -23,14 +23,14 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** *** *** *** cOverworld_Manager *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** *** OverworldManager *** *** *** *** *** *** *** *** *** */
 
-    class cOverworld;
+    class Overworld;
 
-    class cOverworld_Manager : public cObject_Manager<cOverworld> {
+    class OverworldManager : public ObjectManager<Overworld> {
     public:
-        cOverworld_Manager(cSprite_Manager* sprite_manager);
-        virtual ~cOverworld_Manager(void);
+        OverworldManager(SpriteManager* sprite_manager);
+        virtual ~OverworldManager(void);
 
         /* Create a new overworld
          * returns true if successful
@@ -48,7 +48,7 @@ namespace TSC {
         // Set active Overworld from name or path
         bool Set_Active(const std::string& str);
         // Set active Overworld
-        bool Set_Active(cOverworld* world);
+        bool Set_Active(Overworld* world);
 
         // Reset to default world first Waypoint
         void Reset(void);
@@ -56,12 +56,12 @@ namespace TSC {
         // Get overworld pointer. First tries to use Get_From_Name(), and
         // if that doesn’t succeed, converts `str' to a boost::filesystem::path
         // and tries Get_From_Path.
-        cOverworld* Get(const std::string& str);
+        Overworld* Get(const std::string& str);
         // Get overworld from path (may either be a full path or just
         // a directory name)
-        cOverworld* Get_from_Path(const boost::filesystem::path& path);
+        Overworld* Get_from_Path(const boost::filesystem::path& path);
         // Get overworld from name
-        cOverworld* Get_from_Name(const std::string& name);
+        Overworld* Get_from_Name(const std::string& name);
 
         // Return overworld array number
         int Get_Array_Num(const std::string& path) const;
@@ -74,13 +74,13 @@ namespace TSC {
         bool m_camera_mode;
 
         // world camera
-        cCamera* m_camera;
+        Camera* m_camera;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 // Overworld Manager
-    extern cOverworld_Manager* pOverworld_Manager;
+    extern OverworldManager* pOverworld_Manager;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

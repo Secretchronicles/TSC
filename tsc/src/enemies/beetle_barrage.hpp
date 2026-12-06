@@ -21,14 +21,14 @@
 
 namespace TSC {
 
-    class cBeetleBarrage: public cEnemy {
+    class BeetleBarrage: public Enemy {
     public:
-        cBeetleBarrage(cSprite_Manager* p_sprite_manager);
-        cBeetleBarrage(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager);
-        virtual ~cBeetleBarrage();
+        BeetleBarrage(SpriteManager* p_sprite_manager);
+        BeetleBarrage(XmlAttributes& attributes, SpriteManager* p_sprite_manager);
+        virtual ~BeetleBarrage();
 
         virtual void DownGrade(bool force = false);
-        void Set_Moving_State(Moving_state new_state);
+        void Set_Moving_State(MovingSpriteState new_state);
         void Set_Active_Range(float range);
         float Get_Active_Range();
         void Set_Beetle_Interval(float time);
@@ -38,15 +38,15 @@ namespace TSC {
         void Set_Beetle_Fly_Distance(float distance);
         float Get_Beetle_Fly_Distance();
 
-        virtual Col_Valid_Type Validate_Collision(cSprite* p_obj);
+        virtual Col_Valid_Type Validate_Collision(Sprite* p_obj);
     protected:
-        virtual void Handle_Collision_Player(cObjectCollision* p_collision);
-        virtual void Handle_Collision_Enemy(cObjectCollision* p_collision);
-        virtual void Handle_Collision_Massive(cObjectCollision* p_collision);
+        virtual void Handle_Collision_Player(ObjectCollision* p_collision);
+        virtual void Handle_Collision_Enemy(ObjectCollision* p_collision);
+        virtual void Handle_Collision_Massive(ObjectCollision* p_collision);
 
     public:
-        cBeetleBarrage* Create_Copy() const override;
-        virtual void Draw(cSurface_Request* p_request = NULL);
+        BeetleBarrage* Create_Copy() const override;
+        virtual void Draw(SurfaceRequest* p_request = NULL);
         virtual void Update();
 
         virtual void Editor_Activate();
@@ -76,7 +76,7 @@ namespace TSC {
          */
         void Calculate_Active_Area(const float& x, const float& y);
         // The point beetles start flying upwards from (in the plant)
-        void Calculate_Fly_Start(const cBeetle* p_beetle, float& x, float& y);
+        void Calculate_Fly_Start(const Beetle* p_beetle, float& x, float& y);
 
         void Generate_Beetles();
 
@@ -87,7 +87,7 @@ namespace TSC {
 
         // The area we react on Alex.
         float m_active_range;
-        GL_Circle m_active_area;
+        GLCircle m_active_area;
         float m_beetle_interval;
         float m_beetle_interval_counter;
         float m_spitting_beetles_counter;

@@ -42,10 +42,10 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** *** cBaseBox *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** *** BaseBox *** *** *** *** *** *** *** *** *** */
 
-cBaseBox::cBaseBox(cSprite_Manager* sprite_manager)
-    : cMovingSprite(sprite_manager, "box")
+BaseBox::BaseBox(SpriteManager* sprite_manager)
+    : MovingSprite(sprite_manager, "box")
 {
     m_type = TYPE_ACTIVE_SPRITE;
     m_sprite_array = ARRAY_ACTIVE;
@@ -70,12 +70,12 @@ cBaseBox::cBaseBox(cSprite_Manager* sprite_manager)
     m_particle_counter_active = 0.0f;
 }
 
-cBaseBox::~cBaseBox(void)
+BaseBox::~BaseBox(void)
 {
     //
 }
 
-void cBaseBox::Load_From_XML(XmlAttributes& attributes)
+void BaseBox::Load_From_XML(XmlAttributes& attributes)
 {
     // Position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
@@ -92,7 +92,7 @@ void cBaseBox::Load_From_XML(XmlAttributes& attributes)
     Set_Useable_Count(attributes.fetch<int>("useable_count", m_start_useable_count), true);
 }
 
-std::string cBaseBox::Get_XML_Type_Name()
+std::string BaseBox::Get_XML_Type_Name()
 {
     // return is just as good as break here
     switch (box_type) {
@@ -105,9 +105,9 @@ std::string cBaseBox::Get_XML_Type_Name()
     }
 }
 
-xmlpp::Element* cBaseBox::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* BaseBox::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cMovingSprite::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = MovingSprite::Save_To_XML_Node(p_element);
 
     if (box_type != TYPE_SPIN_BOX && box_type != TYPE_TEXT_BOX) {
         // animation type
@@ -124,23 +124,23 @@ xmlpp::Element* cBaseBox::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
-void cBaseBox::Load_From_Savegame(cSave_Level_Object* save_object)
+void BaseBox::Load_From_Savegame(SaveLevelObject* save_object)
 {
     // useable count
     int save_useable_count = string_to_int(save_object->Get_Value("useable_count"));
     Set_Useable_Count(save_useable_count);
 }
 
-bool cBaseBox::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
+bool BaseBox::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 {
-    cMovingSprite::Save_To_Savegame_XML_Node(p_element);
+    MovingSprite::Save_To_Savegame_XML_Node(p_element);
 
     Add_Property(p_element, "useable_count", int_to_string(m_useable_count));
 
     return true;
 }
 
-void cBaseBox::Set_Animation_Type(const std::string& new_anim_type)
+void BaseBox::Set_Animation_Type(const std::string& new_anim_type)
 {
     // already set
     if (m_anim_type.compare(new_anim_type) == 0) {
@@ -194,7 +194,7 @@ void cBaseBox::Set_Animation_Type(const std::string& new_anim_type)
     }
 }
 
-void cBaseBox::Set_Useable_Count(int count, bool new_startcount /* = false */)
+void BaseBox::Set_Useable_Count(int count, bool new_startcount /* = false */)
 {
     m_useable_count = count;
 
@@ -208,7 +208,7 @@ void cBaseBox::Set_Useable_Count(int count, bool new_startcount /* = false */)
     }
 }
 
-void cBaseBox::Set_Invisible(Box_Invisible_Type type)
+void BaseBox::Set_Invisible(Box_Invisible_Type type)
 {
     // already set
     if (m_box_invisible == type) {
@@ -247,7 +247,7 @@ void cBaseBox::Set_Invisible(Box_Invisible_Type type)
     }
 }
 
-void cBaseBox::Activate_Collision(ObjectDirection col_direction)
+void BaseBox::Activate_Collision(ObjectDirection col_direction)
 {
     // if already active ignore event
     if (m_move_col_dir != DIR_UNDEFINED) {
@@ -289,7 +289,7 @@ void cBaseBox::Activate_Collision(ObjectDirection col_direction)
     Activate();
 }
 
-void cBaseBox::Update_Collision(void)
+void BaseBox::Update_Collision(void)
 {
     // not moving
     if (m_move_col_dir == DIR_UNDEFINED) {
@@ -346,7 +346,7 @@ void cBaseBox::Update_Collision(void)
     }
 }
 
-void cBaseBox::Check_Collision(ObjectDirection col_direction)
+void BaseBox::Check_Collision(ObjectDirection col_direction)
 {
     // additional direction based check position
     float check_x = 0.0f;
@@ -367,11 +367,11 @@ void cBaseBox::Check_Collision(ObjectDirection col_direction)
     }
 
     // collision count
-    cObjectCollisionType* col_list = Collision_Check_Relative(check_x, check_y, m_col_rect.m_w - (check_x * 0.5f), m_col_rect.m_h - (check_y * 0.5f));
+    ObjectCollisionType* col_list = Collision_Check_Relative(check_x, check_y, m_col_rect.m_w - (check_x * 0.5f), m_col_rect.m_h - (check_y * 0.5f));
 
     // handle collisions
     for (cObjectCollision_List::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
-        cObjectCollision* col_obj = (*itr);
+        ObjectCollision* col_obj = (*itr);
 
         // send box collision
         Dispatch_Box_Collision(*col_obj->m_obj, Get_Opposite_Direction(col_obj->m_direction), &m_col_rect);
@@ -381,10 +381,10 @@ void cBaseBox::Check_Collision(ObjectDirection col_direction)
     delete col_list;
 }
 
-void cBaseBox::Activate(void)
+void BaseBox::Activate(void)
 {
     if (m_useable_count > 0 || m_useable_count == -1) {
-        Scripting::cActivate_Event evt;
+        Scripting::ActivateEvent evt;
         evt.Fire(pActive_Level->m_mruby, this);
     }
 
@@ -394,12 +394,12 @@ void cBaseBox::Activate(void)
     }
 }
 
-void cBaseBox::Update(void)
+void BaseBox::Update(void)
 {
     // animate only a visible box or an activated invisible box
     if (m_box_invisible == BOX_VISIBLE || (m_box_invisible == BOX_GHOST && pLevel_Player->m_alex_type == ALEX_GHOST) || m_useable_count != m_start_useable_count) {
         // Set_Image in Update_Animation overwrites col_pos
-        GL_point col_pos_temp = m_col_pos;
+        GLPoint col_pos_temp = m_col_pos;
 
         Update_Animation();
 
@@ -410,7 +410,7 @@ void cBaseBox::Update(void)
     Update_Collision();
 }
 
-void cBaseBox::Draw(cSurface_Request* request /* = NULL */)
+void BaseBox::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
@@ -420,7 +420,7 @@ void cBaseBox::Draw(cSurface_Request* request /* = NULL */)
     if (!editor_level_enabled) {
         // visible box or activated invisible box
         if (m_box_invisible == BOX_VISIBLE || (m_box_invisible == BOX_GHOST && pLevel_Player->m_alex_type == ALEX_GHOST) || m_useable_count != m_start_useable_count) {
-            cMovingSprite::Draw(request);
+            MovingSprite::Draw(request);
         }
     }
     // editor enabled
@@ -446,7 +446,7 @@ void cBaseBox::Draw(cSurface_Request* request /* = NULL */)
         }
         // visible box
         else {
-            cMovingSprite::Draw(request);
+            MovingSprite::Draw(request);
         }
 
         // draw item image
@@ -457,7 +457,7 @@ void cBaseBox::Draw(cSurface_Request* request /* = NULL */)
     }
 }
 
-void cBaseBox::Generate_Activation_Particles(void)
+void BaseBox::Generate_Activation_Particles(void)
 {
     // no default/unimportant boxes
     if (m_type == TYPE_SPIN_BOX || m_type == TYPE_TEXT_BOX || box_type == TYPE_JEWEL) {
@@ -467,7 +467,7 @@ void cBaseBox::Generate_Activation_Particles(void)
     m_particle_counter_active += pFramerate->m_speed_factor;
 
     if (m_particle_counter_active > 0.0f) {
-        cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+        ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
         if (box_type == TYPE_BERRY_POISON) {
             anim->Set_Image(pVideo->Get_Surface("animation/particles/green_ghost_light.png"));
             anim->Set_Speed(1.0f, 0.1f);
@@ -540,7 +540,7 @@ void cBaseBox::Generate_Activation_Particles(void)
     }
 }
 
-bool cBaseBox::Is_Update_Valid()
+bool BaseBox::Is_Update_Valid()
 {
     // if not activateable and not animating
     if (!m_useable_count && m_move_col_dir == DIR_UNDEFINED) {
@@ -555,7 +555,7 @@ bool cBaseBox::Is_Update_Valid()
     return true;
 }
 
-bool cBaseBox::Is_Draw_Valid(void)
+bool BaseBox::Is_Draw_Valid(void)
 {
     // if editor not enabled
     if (!editor_enabled) {
@@ -593,7 +593,7 @@ bool cBaseBox::Is_Draw_Valid(void)
     return true;
 }
 
-Col_Valid_Type cBaseBox::Validate_Collision(cSprite* obj)
+Col_Valid_Type BaseBox::Validate_Collision(Sprite* obj)
 {
     switch (obj->m_type) {
     case TYPE_BERRY_LIFE:
@@ -622,7 +622,7 @@ Col_Valid_Type cBaseBox::Validate_Collision(cSprite* obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-void cBaseBox::Handle_Collision_Player(cObjectCollision* collision)
+void BaseBox::Handle_Collision_Player(ObjectCollision* collision)
 {
     // if player jumps from below or flies against it
     if (collision->m_direction == DIR_BOTTOM && pLevel_Player->m_state != STA_FLY) {
@@ -637,13 +637,13 @@ void cBaseBox::Handle_Collision_Player(cObjectCollision* collision)
     }
 }
 
-void cBaseBox::Handle_Collision_Enemy(cObjectCollision* collision)
+void BaseBox::Handle_Collision_Enemy(ObjectCollision* collision)
 {
-    cEnemy* enemy = static_cast<cEnemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
+    Enemy* enemy = static_cast<Enemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
 
     // if army
     if (enemy->m_type == TYPE_ARMY || enemy->m_type == TYPE_SHELL) {
-        cArmy* army = static_cast<cArmy*>(enemy);  // Shell is a army anyway
+        Army* army = static_cast<Army*>(enemy);  // Shell is a army anyway
 
         // if not shell
         if (army->m_army_state != ARMY_SHELL_RUN && army->m_army_state != ARMY_SHELL_STAND) {
@@ -652,7 +652,7 @@ void cBaseBox::Handle_Collision_Enemy(cObjectCollision* collision)
     }
     // if turtle boss
     else if (enemy->m_type == TYPE_TURTLE_BOSS) {
-        cTurtleBoss* turtleboss = static_cast<cTurtleBoss*>(enemy);
+        TurtleBoss* turtleboss = static_cast<TurtleBoss*>(enemy);
 
         // if not shell
         if (turtleboss->m_turtle_state != TURTLEBOSS_SHELL_RUN && turtleboss->m_turtle_state != TURTLEBOSS_SHELL_STAND) {
@@ -676,7 +676,7 @@ void cBaseBox::Handle_Collision_Enemy(cObjectCollision* collision)
     }
 }
 
-void cBaseBox::Editor_Activate(void)
+void BaseBox::Editor_Activate(void)
 {
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
 
@@ -686,7 +686,7 @@ void cBaseBox::Editor_Activate(void)
         pLevel_Editor->Add_Config_Widget(UTF8_("Useable Count"), UTF8_("Useable Count"), editbox);
 
         editbox->setText(int_to_string(m_start_useable_count));
-        editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cBaseBox::Editor_Useable_Count_Text_Changed, this));
+        editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&BaseBox::Editor_Useable_Count_Text_Changed, this));
     }
 
     // Invisible
@@ -710,7 +710,7 @@ void cBaseBox::Editor_Activate(void)
         combobox->setText(UTF8_("Disabled"));
     }
 
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cBaseBox::Editor_Invisible_Select, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&BaseBox::Editor_Invisible_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Invisible"), UTF8_("Massive is invisible until activated.\nGhost is only visible and activateable if in ghost mode.\nSemi Massive is like Massive but only touchable in the activation direction."), combobox);
 
     if (m_type == TYPE_SPIN_BOX) {
@@ -719,7 +719,7 @@ void cBaseBox::Editor_Activate(void)
     }
 }
 
-bool cBaseBox::Editor_Useable_Count_Text_Changed(const CEGUI::EventArgs& event)
+bool BaseBox::Editor_Useable_Count_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -729,7 +729,7 @@ bool cBaseBox::Editor_Useable_Count_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cBaseBox::Editor_Invisible_Select(const CEGUI::EventArgs& event)
+bool BaseBox::Editor_Invisible_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -750,7 +750,7 @@ bool cBaseBox::Editor_Invisible_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-std::string cBaseBox::Create_Name(void) const
+std::string BaseBox::Create_Name(void) const
 {
     std::string name = m_name; // dup
 
@@ -767,7 +767,7 @@ std::string cBaseBox::Create_Name(void) const
     return name;
 }
 
-void cBaseBox::Set_Massive_Type(MassiveType type)
+void BaseBox::Set_Massive_Type(MassiveType type)
 {
     // Ignore to prevent "m" toggling in level editor
 }

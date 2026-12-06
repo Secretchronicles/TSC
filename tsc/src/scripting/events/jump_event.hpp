@@ -20,7 +20,7 @@
 namespace TSC {
     namespace Scripting {
 
-        class cJump_Event: public cEvent {
+        class JumpEvent: public Event {
         public:
             virtual std::string Event_Name()
             {

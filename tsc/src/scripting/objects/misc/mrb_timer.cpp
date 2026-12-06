@@ -101,11 +101,11 @@
 
 /**** How the timers and their callbacks work ****
  * Creating an active timer is a two-step process. The first
- * step is to instanciate the cTimer class, which remembers
+ * step is to instanciate the Timer class, which remembers
  * the values needed for adjusting the timer -- most
  * importantly the waiting time and the callback. The
  * callback is an MRuby proc which must have been stored
- * somewhere permanently by the caller of cTimer’s constructor,
+ * somewhere permanently by the caller of Timer’s constructor,
  * because it mustn’t go out of scope in MRuby land while the
  * timer is ticking.
  *
@@ -118,7 +118,7 @@
  * MRuby_Interpreter::Register_Callback_Index(), which adds
  * (protected by a mutex) the callback to a list of pending
  * callbacks (m_callbacks).
- * This list is iterated once a frame in cLevel::Update()
+ * This list is iterated once a frame in Level::Update()
  * and executes the callbacks, of course protected by the same mutex
  * around the m_callbacks variable access. After all pending
  * callbacks have been executed, the list is cleared and normal
@@ -130,7 +130,7 @@
  * mutex preventing race conditions around the list of
  * pending callbacks), the actual *execution* is
  * a bit delayed, as it will only happen when the normal
- * mainloop comes over cLevel::Update(), which is usually
+ * mainloop comes over Level::Update(), which is usually
  * once a frame for normal gameplay (i.e. not for
  * an active editor or the menu).
  *
@@ -166,7 +166,7 @@ using namespace TSC::Scripting;
 // Note this method is ever and only called from Timer.new on the
 // Mruby side, hence we don’t need to secure `callback' for the GC
 // here. This is already done in Timer.new.
-cTimer::cTimer(cMRuby_Interpreter* p_mruby, unsigned int interval, mrb_value callback, bool is_periodic /* = false */)
+Timer::Timer(MRubyInterpreter* p_mruby, unsigned int interval, mrb_value callback, bool is_periodic /* = false */)
 {
     mp_mruby            = p_mruby;
     m_interval          = interval;
@@ -177,7 +177,7 @@ cTimer::cTimer(cMRuby_Interpreter* p_mruby, unsigned int interval, mrb_value cal
     mp_thread           = NULL;
 }
 
-cTimer::~cTimer()
+Timer::~Timer()
 {
     // If the timer is ticking currently, stop it.
     // This automatically deletes the thread.
@@ -185,7 +185,7 @@ cTimer::~cTimer()
         Stop();
 }
 
-void cTimer::Start()
+void Timer::Start()
 {
     if (mp_thread)
         return;
@@ -196,7 +196,7 @@ void cTimer::Start()
     mp_thread = new boost::thread(Threading_Function, this);
 }
 
-void cTimer::Stop()
+void Timer::Stop()
 {
     if (!mp_thread)
         return;
@@ -211,62 +211,62 @@ void cTimer::Stop()
     mp_thread = NULL;
 }
 
-bool cTimer::Shall_Halt()
+bool Timer::Shall_Halt()
 {
     return m_halt;
 }
 
-bool cTimer::Is_Active()
+bool Timer::Is_Active()
 {
     return !m_stopped;
 }
 
-bool cTimer::Is_Periodic()
+bool Timer::Is_Periodic()
 {
     return m_is_periodic;
 }
 
-void cTimer::Set_Stopped() // Private API
+void Timer::Set_Stopped() // Private API
 {
     m_stopped = true;
 }
 
-unsigned int cTimer::Get_Interval()
+unsigned int Timer::Get_Interval()
 {
     return m_interval;
 }
 
-boost::thread* cTimer::Get_Thread()
+boost::thread* Timer::Get_Thread()
 {
     return mp_thread;
 }
 
-mrb_value cTimer::Get_Callback()
+mrb_value Timer::Get_Callback()
 {
     return m_callback;
 }
 
-cMRuby_Interpreter* cTimer::Get_MRuby_Interpreter()
+MRubyInterpreter* Timer::Get_MRuby_Interpreter()
 {
     return mp_mruby;
 }
 
-void cTimer::Pause()
+void Timer::Pause()
 {
     m_paused = true;
 }
 
-void cTimer::Continue()
+void Timer::Continue()
 {
     m_paused = false;
 }
 
-bool cTimer::Is_Paused()
+bool Timer::Is_Paused()
 {
     return m_paused;
 }
 
-void cTimer::Threading_Function(cTimer* timer)
+void Timer::Threading_Function(Timer* timer)
 {
     do {
         unsigned int ticks = 0;
@@ -328,17 +328,17 @@ static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
     mrb_value block;
     mrb_get_args(p_state, "i|o&", &interval, &is_periodic, &block);
 
-    // The cTimer constructor needs the currently active cMRuby_Interpreter
+    // The Timer constructor needs the currently active MRubyInterpreter
     // instance which is not reachable via the mrb_state*, hence we retrieve
     // it from the currently active level which at this point is always the
     // same MRuby instance as `p_state'.
-    cTimer* p_timer = new cTimer(pActive_Level->m_mruby, interval, block, mrb_test(is_periodic));
+    Timer* p_timer = new Timer(pActive_Level->m_mruby, interval, block, mrb_test(is_periodic));
     DATA_PTR(self) = p_timer;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
     // Prevent the GC from collecting the objects by a) adding ourselves
     // to the class-instance variable instances and b) adding the callback
-    // to ourselves (the GC doesn’t see the reference in the C++ cTimer
+    // to ourselves (the GC doesn’t see the reference in the C++ Timer
     // instance).
     mrb_value klass = mrb_obj_value(mrb_obj_class(p_state, self));
     mrb_ary_push(p_state, mrb_iv_get(p_state, klass, mrb_intern_cstr(p_state, "instances")), self);
@@ -375,7 +375,7 @@ static mrb_value Every(mrb_state* p_state,  mrb_value self)
     mrb_value block;
     mrb_get_args(p_state, "i&", &interval, &block);
 
-    cTimer* p_timer = new cTimer(pActive_Level->m_mruby, interval, block, true);
+    Timer* p_timer = new Timer(pActive_Level->m_mruby, interval, block, true);
 
     mrb_value instance = mrb_obj_value(Data_Wrap_Struct(p_state, mrb_class_get(p_state, "Timer"), &rtTSC_Scriptable, p_timer));
 
@@ -416,7 +416,7 @@ static mrb_value After(mrb_state* p_state,  mrb_value self)
     mrb_value block;
     mrb_get_args(p_state, "i&", &millisecs, &block);
 
-    cTimer* p_timer = new cTimer(pActive_Level->m_mruby, millisecs, block);
+    Timer* p_timer = new Timer(pActive_Level->m_mruby, millisecs, block);
     mrb_value instance = mrb_obj_value(Data_Wrap_Struct(p_state, mrb_class_get(p_state, "Timer"), &rtTSC_Scriptable, p_timer));
 
     // Prevent mruby timer from getting out of scope
@@ -436,7 +436,7 @@ static mrb_value After(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Start(mrb_state* p_state,  mrb_value self)
 {
-    cTimer* p_timer = Get_Data_Ptr<cTimer>(p_state, self);
+    Timer* p_timer = Get_Data_Ptr<Timer>(p_state, self);
 
     p_timer->Start();
     return mrb_nil_value();
@@ -460,7 +460,7 @@ static mrb_value Start(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Stop(mrb_state* p_state,  mrb_value self)
 {
-    cTimer* p_timer = Get_Data_Ptr<cTimer>(p_state, self);
+    Timer* p_timer = Get_Data_Ptr<Timer>(p_state, self);
 
     p_timer->Stop();
     return mrb_nil_value();
@@ -475,7 +475,7 @@ static mrb_value Stop(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Inspect(mrb_state* p_state,  mrb_value self)
 {
-    cTimer* p_timer = Get_Data_Ptr<cTimer>(p_state, self);
+    Timer* p_timer = Get_Data_Ptr<Timer>(p_state, self);
     const auto text = string_format("#<%s interval=%ums (%s, %s, %s)>",
                                     mrb_obj_classname(p_state, self),
                                     p_timer->Get_Interval(),
@@ -506,7 +506,7 @@ static mrb_value Inspect(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Is_Active(mrb_state* p_state,  mrb_value self)
 {
-    cTimer* p_timer = Get_Data_Ptr<cTimer>(p_state, self);
+    Timer* p_timer = Get_Data_Ptr<Timer>(p_state, self);
 
     if (p_timer->Is_Active())
         return mrb_true_value();
@@ -524,7 +524,7 @@ static mrb_value Is_Active(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Get_Interval(mrb_state* p_state,  mrb_value self)
 {
-    cTimer* p_timer = Get_Data_Ptr<cTimer>(p_state, self);
+    Timer* p_timer = Get_Data_Ptr<Timer>(p_state, self);
     return mrb_fixnum_value(p_timer->Get_Interval());
 }
 

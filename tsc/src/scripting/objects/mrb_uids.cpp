@@ -218,7 +218,7 @@ static mrb_value Cached_UIDs(mrb_state* p_state, mrb_value self)
 }
 
 // FIXME: Call Scripting::Delete_UID_From_Cache for sprites
-// being removed from a level’s cSprite_Manager!
+// being removed from a level’s SpriteManager!
 void TSC::Scripting::Delete_UID_From_Cache(mrb_state* p_state, int uid)
 {
     mrb_value cache = mrb_iv_get(p_state, mrb_obj_value(mrb_class_get(p_state, "UIDS")), mrb_intern_cstr(p_state, "cache"));

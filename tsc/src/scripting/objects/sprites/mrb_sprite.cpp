@@ -129,7 +129,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
     mrb_get_args(p_state, "|zi", &path, &uid);
 
     // Insert a new sprite instance into the MRuby object
-    cSprite* p_sprite = new cSprite(pActive_Level->m_sprite_manager);
+    Sprite* p_sprite = new Sprite(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_sprite;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -168,7 +168,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
  */
 mrb_value Show(mrb_state* p_state, mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
     p_sprite->Set_Active(true);
     return mrb_nil_value();
 }
@@ -182,7 +182,7 @@ mrb_value Show(mrb_state* p_state, mrb_value self)
  */
 mrb_value Hide(mrb_state* p_state, mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
     p_sprite->Set_Active(false);
     return mrb_nil_value();
 }
@@ -196,7 +196,7 @@ mrb_value Hide(mrb_state* p_state, mrb_value self)
  */
 mrb_value Get_UID(mrb_state* p_state, mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
 
     return mrb_fixnum_value(p_sprite->m_uid);
 }
@@ -237,7 +237,7 @@ mrb_value Get_UID(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Set_Massive_Type(mrb_state* p_state,  mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
     mrb_sym typesym;
     std::string type;
     mrb_get_args(p_state, "n", &typesym);
@@ -271,7 +271,7 @@ static mrb_value Set_Massive_Type(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Get_Massive_Type(mrb_state* p_state, mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
     switch (p_sprite->m_massive_type) {
     case MASS_PASSIVE:
         return str2sym(p_state, "passive");
@@ -295,7 +295,7 @@ static mrb_value Get_Massive_Type(mrb_state* p_state, mrb_value self)
  */
 mrb_value Get_X(mrb_state* p_state, mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
 
     return mrb_fixnum_value(p_sprite->m_pos_x);
 }
@@ -309,7 +309,7 @@ mrb_value Get_X(mrb_state* p_state, mrb_value self)
  */
 mrb_value Get_Y(mrb_state* p_state, mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
 
     return mrb_fixnum_value(p_sprite->m_pos_y);
 }
@@ -323,7 +323,7 @@ mrb_value Get_Y(mrb_state* p_state, mrb_value self)
  */
 mrb_value Set_X(mrb_state* p_state, mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
     mrb_int x;
     mrb_get_args(p_state, "i", &x);
 
@@ -341,7 +341,7 @@ mrb_value Set_X(mrb_state* p_state, mrb_value self)
  */
 mrb_value Set_Y(mrb_state* p_state, mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
     mrb_int y;
     mrb_get_args(p_state, "i", &y);
 
@@ -359,7 +359,7 @@ mrb_value Set_Y(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Start_X(mrb_state* p_state,  mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
 
     return mrb_fixnum_value(p_sprite->m_start_pos_x);
 }
@@ -373,7 +373,7 @@ static mrb_value Get_Start_X(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Get_Start_Y(mrb_state* p_state,  mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
 
     return mrb_fixnum_value(p_sprite->m_start_pos_y);
 }
@@ -387,7 +387,7 @@ static mrb_value Get_Start_Y(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Set_Start_X(mrb_state* p_state, mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
     mrb_int start_x;
     mrb_get_args(p_state, "i", &start_x);
 
@@ -405,7 +405,7 @@ static mrb_value Set_Start_X(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Set_Start_Y(mrb_state* p_state, mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
     mrb_int start_y;
     mrb_get_args(p_state, "i", &start_y);
 
@@ -424,7 +424,7 @@ static mrb_value Set_Start_Y(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Z(mrb_state* p_state, mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
 
     return mrb_fixnum_value(p_sprite->m_pos_z);
 }
@@ -442,7 +442,7 @@ static mrb_value Get_Z(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Pos(mrb_state* p_state, mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
 
     mrb_value result = mrb_ary_new(p_state);
     mrb_ary_push(p_state, result, mrb_fixnum_value(p_sprite->m_pos_x));
@@ -464,7 +464,7 @@ static mrb_value Pos(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Start_Pos(mrb_state* p_state, mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
 
     mrb_value result = mrb_ary_new(p_state);
     mrb_ary_push(p_state, result, mrb_fixnum_value(p_sprite->m_start_pos_x));
@@ -482,7 +482,7 @@ static mrb_value Start_Pos(mrb_state* p_state, mrb_value self)
  */
 static mrb_value mRect(mrb_state* p_state, mrb_value self) // Note: Calling this function Rect() causes a compilation error on MacOS due to a symbol conflict, thus name it mRect()
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
 
     mrb_value result = mrb_ary_new(p_state);
     mrb_ary_push(p_state, result, mrb_fixnum_value(p_sprite->m_rect.m_x));
@@ -502,7 +502,7 @@ static mrb_value mRect(mrb_state* p_state, mrb_value self) // Note: Calling this
  */
 static mrb_value Collision_Rect(mrb_state* p_state, mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
 
     mrb_value result = mrb_ary_new(p_state);
     mrb_ary_push(p_state, result, mrb_fixnum_value(p_sprite->m_col_rect.m_x));
@@ -538,7 +538,7 @@ static mrb_value Collision_Rect(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Warp(mrb_state* p_state, mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
     mrb_int x;
     mrb_int y;
     mrb_get_args(p_state, "ii", &x, &y);
@@ -567,7 +567,7 @@ static mrb_value Warp(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Start_At(mrb_state* p_state, mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
     mrb_int start_x;
     mrb_int start_y;
     mrb_get_args(p_state, "ii", &start_x, &start_y);
@@ -588,7 +588,7 @@ static mrb_value Set_Blowable(mrb_state* state, mrb_value self)
 {
     mrb_bool enabled;
     mrb_get_args(state, "b", &enabled);
-    Get_Data_Ptr<cSprite>(state, self)->m_blowable = enabled;
+    Get_Data_Ptr<Sprite>(state, self)->m_blowable = enabled;
     return mrb_bool_value(enabled);
 }
 
@@ -609,7 +609,7 @@ static mrb_value Set_Blowable(mrb_state* state, mrb_value self)
  */
 static mrb_value Set_Suppress_Save(mrb_state* p_state, mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
     mrb_bool suppress;
     mrb_get_args(p_state, "b", &suppress);
 
@@ -631,7 +631,7 @@ static mrb_value Set_Suppress_Save(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Suppress_Save(mrb_state* p_state, mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
 
     if (p_sprite->m_suppress_save)
         return mrb_true_value();
@@ -653,7 +653,7 @@ static mrb_value Get_Suppress_Save(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Is_Player(mrb_state* p_state,  mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
 
     if (p_sprite == pLevel_Player)
         return mrb_true_value();
@@ -675,7 +675,7 @@ static mrb_value Preload_Image_Set(mrb_state* p_state, mrb_value self)
     char* path = nullptr;
     mrb_get_args(p_state, "z", &path);
 
-    cSprite images(pActive_Level->m_sprite_manager);
+    Sprite images(pActive_Level->m_sprite_manager);
     return mrb_bool_value(images.Add_Image_Set("preload", utf8_to_path(path)));
 }
 
@@ -701,7 +701,7 @@ static mrb_value Set_Image(mrb_state* p_state, mrb_value self)
     char* path = NULL;
     mrb_get_args(p_state, "z", &path);
 
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
     p_sprite->Set_Image(pVideo->Get_Surface(utf8_to_path(path), true));
 
     return mrb_str_new_cstr(p_state, path);
@@ -717,7 +717,7 @@ static mrb_value Set_Image(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Image(mrb_state* p_state, mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
     boost::filesystem::path imgpath = p_sprite->m_start_image->Get_Path();
 
     if (imgpath.empty())
@@ -737,7 +737,7 @@ static mrb_value Set_Active(mrb_state* p_state, mrb_value self)
 {
     mrb_bool status;
     mrb_get_args(p_state, "b", &status);
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
     p_sprite->Set_Active(status);
 
     return mrb_bool_value(status);
@@ -752,7 +752,7 @@ static mrb_value Set_Active(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Is_Active(mrb_state* p_state, mrb_value self)
 {
-    cSprite* p_sprite = Get_Data_Ptr<cSprite>(p_state, self);
+    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
     return mrb_bool_value(p_sprite->m_active);
 }
 
@@ -762,10 +762,10 @@ void TSC::Scripting::Init_Sprite(mrb_state* p_state)
     mrb_include_module(p_state, p_rcSprite, mrb_module_get(p_state, "Eventable"));
     MRB_SET_INSTANCE_TT(p_rcSprite, MRB_TT_DATA);
 
-    mrb_define_const(p_state, p_rcSprite, "PASSIVE_Z_START", mrb_float_value(p_state, cSprite::m_pos_z_passive_start));
-    mrb_define_const(p_state, p_rcSprite, "MASSIVE_Z_START", mrb_float_value(p_state, cSprite::m_pos_z_massive_start));
-    mrb_define_const(p_state, p_rcSprite, "FRONTPASSIVE_Z_START", mrb_float_value(p_state, cSprite::m_pos_z_front_passive_start));
-    mrb_define_const(p_state, p_rcSprite, "HALFMASSIVE_Z_START", mrb_float_value(p_state, cSprite::m_pos_z_halfmassive_start));
+    mrb_define_const(p_state, p_rcSprite, "PASSIVE_Z_START", mrb_float_value(p_state, Sprite::m_pos_z_passive_start));
+    mrb_define_const(p_state, p_rcSprite, "MASSIVE_Z_START", mrb_float_value(p_state, Sprite::m_pos_z_massive_start));
+    mrb_define_const(p_state, p_rcSprite, "FRONTPASSIVE_Z_START", mrb_float_value(p_state, Sprite::m_pos_z_front_passive_start));
+    mrb_define_const(p_state, p_rcSprite, "HALFMASSIVE_Z_START", mrb_float_value(p_state, Sprite::m_pos_z_halfmassive_start));
 
     mrb_define_class_method(p_state, p_rcSprite, "preload_image_set", Preload_Image_Set, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcSprite, "initialize", Initialize, MRB_ARGS_OPT(2));

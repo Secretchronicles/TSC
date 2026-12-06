@@ -22,27 +22,27 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** cKrush *** *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** Krush *** *** *** *** *** *** *** *** *** *** *** *** */
     /* Walking all Day and doesn't stop even if you hit him the first time :O
      * but the second time he's out.
      * Colors : Red
      */
-    class cKrush : public cEnemy {
+    class Krush : public Enemy {
     public:
         // constructor
-        cKrush(cSprite_Manager* sprite_manager);
+        Krush(SpriteManager* sprite_manager);
         // create from stream
-        cKrush(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        Krush(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~cKrush(void);
+        virtual ~Krush(void);
 
         // init defaults
         void Init(void);
         // copy
-        cKrush* Create_Copy() const override;
+        Krush* Create_Copy() const override;
 
         // load from savegame
-        virtual void Load_From_Savegame(cSave_Level_Object* save_object);
+        virtual void Load_From_Savegame(SaveLevelObject* save_object);
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
@@ -64,7 +64,7 @@ namespace TSC {
         virtual void DownGrade(bool force = false);
 
         // set the moving state
-        void Set_Moving_State(Moving_state new_state, bool new_start_image = false);
+        void Set_Moving_State(MovingSpriteState new_state, bool new_start_image = false);
 
         // update
         virtual void Update(void);
@@ -77,15 +77,15 @@ namespace TSC {
          * returns 1 if an internal collision with this object is valid
          * returns 2 if the given object collides with this object (blocking)
         */
-        virtual Col_Valid_Type Validate_Collision(cSprite* obj);
+        virtual Col_Valid_Type Validate_Collision(Sprite* obj);
     protected:
         // collision from player
-        virtual void Handle_Collision_Player(cObjectCollision* collision);
+        virtual void Handle_Collision_Player(ObjectCollision* collision);
         // collision from an enemy
-        virtual void Handle_Collision_Enemy(cObjectCollision* collision);
+        virtual void Handle_Collision_Enemy(ObjectCollision* collision);
         // collision with massive
-        virtual void Handle_Collision_Massive(cObjectCollision* collision);
-        virtual void Handle_Collision_Box( ObjectDirection cdirection, GL_rect *r2 );
+        virtual void Handle_Collision_Massive(ObjectCollision* collision);
+        virtual void Handle_Collision_Box( ObjectDirection cdirection, GLRect *r2 );
 
     public:
         // editor activation

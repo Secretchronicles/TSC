@@ -23,17 +23,17 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** *** *** GL_rect *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** GLRect *** *** *** *** *** *** *** *** *** *** */
 
-    class GL_rect {
+    class GLRect {
     public:
-        GL_rect(void)
+        GLRect(void)
             : m_x(0), m_y(0), m_w(0), m_h(0) {}
 
-        GL_rect(const GL_rect* rect)
+        GLRect(const GLRect* rect)
             : m_x(rect->m_x), m_y(rect->m_y), m_w(rect->m_w), m_h(rect->m_h) {}
 
-        GL_rect(float x, float y, float w, float h)
+        GLRect(float x, float y, float w, float h)
             : m_x(x), m_y(y), m_w(w), m_h(h) {}
 
         // returns an sf::Rect
@@ -49,9 +49,9 @@ namespace TSC {
         }
 
         // returns the point in the middle of the rect
-        inline GL_point Get_pos_middle(void) const
+        inline GLPoint Get_pos_middle(void) const
         {
-            return GL_point(m_x + (m_w / 2), m_y + (m_h / 2));
+            return GLPoint(m_x + (m_w / 2), m_y + (m_h / 2));
         }
 
         // clears the data
@@ -84,7 +84,7 @@ namespace TSC {
         }
 
         // returns true if we intersect with the rect
-        bool Intersects(const GL_rect& b) const
+        bool Intersects(const GLRect& b) const
         {
             if (b.m_x + b.m_w < m_x) {
                 return false;
@@ -105,7 +105,7 @@ namespace TSC {
         }
 
         // += operator
-        inline void operator += (const GL_rect& r)
+        inline void operator += (const GLRect& r)
         {
             m_x += r.m_x;
             m_y += r.m_y;
@@ -114,7 +114,7 @@ namespace TSC {
         }
 
         // -= operator
-        inline void operator -= (const GL_rect& r)
+        inline void operator -= (const GLRect& r)
         {
             m_x -= r.m_x;
             m_y -= r.m_y;
@@ -123,25 +123,25 @@ namespace TSC {
         }
 
         // + operator
-        inline GL_rect operator + (const GL_rect& r) const
+        inline GLRect operator + (const GLRect& r) const
         {
-            return GL_rect(m_x + r.m_x, m_y + r.m_y, m_w + r.m_w, m_h + r.m_h);
+            return GLRect(m_x + r.m_x, m_y + r.m_y, m_w + r.m_w, m_h + r.m_h);
         }
 
         // - operator
-        inline GL_rect operator - (const GL_rect& r) const
+        inline GLRect operator - (const GLRect& r) const
         {
-            return GL_rect(m_x - r.m_x, m_y - r.m_y, m_w - r.m_w, m_h - r.m_h);
+            return GLRect(m_x - r.m_x, m_y - r.m_y, m_w - r.m_w, m_h - r.m_h);
         }
 
         // unary - operator
-        inline GL_rect operator - () const
+        inline GLRect operator - () const
         {
-            return GL_rect(-m_x, -m_y, -m_w, -m_h);
+            return GLRect(-m_x, -m_y, -m_w, -m_h);
         }
 
         // assignment operator
-        inline GL_rect& operator = (const GL_rect& r)
+        inline GLRect& operator = (const GLRect& r)
         {
             m_x = r.m_x;
             m_y = r.m_y;
@@ -152,12 +152,12 @@ namespace TSC {
         }
 
         // compare
-        inline bool operator == (const GL_rect& r) const
+        inline bool operator == (const GLRect& r) const
         {
             return (Is_Float_Equal(m_x, r.m_x) && Is_Float_Equal(m_y, r.m_y) && Is_Float_Equal(m_w, r.m_w) && Is_Float_Equal(m_h, r.m_h));
         }
 
-        inline bool operator != (const GL_rect& r) const
+        inline bool operator != (const GLRect& r) const
         {
             return !(operator == (r));
         }

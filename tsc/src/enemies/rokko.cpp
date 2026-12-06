@@ -35,20 +35,20 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cRokko *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** Rokko *** *** *** *** *** *** *** *** *** *** *** */
 
-const float cRokko::m_corrected_pos_z_delta = 10 * cSprite::m_pos_z_delta;
+const float Rokko::m_corrected_pos_z_delta = 10 * Sprite::m_pos_z_delta;
 
-cRokko::cRokko(cSprite_Manager* sprite_manager)
-    : cEnemy(sprite_manager)
+Rokko::Rokko(SpriteManager* sprite_manager)
+    : Enemy(sprite_manager)
 {
-    cRokko::Init();
+    Rokko::Init();
 }
 
-cRokko::cRokko(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cEnemy(sprite_manager)
+Rokko::Rokko(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : Enemy(sprite_manager)
 {
-    cRokko::Init();
+    Rokko::Init();
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
@@ -61,12 +61,12 @@ cRokko::cRokko(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
 }
 
 
-cRokko::~cRokko(void)
+Rokko::~Rokko(void)
 {
     //
 }
 
-void cRokko::Init(void)
+void Rokko::Init(void)
 {
     m_type = TYPE_ROKKO;
     m_name = "Rokko";
@@ -101,23 +101,23 @@ void cRokko::Init(void)
     Set_Image_Set("fly", true);
 }
 
-cRokko* cRokko::Create_Copy() const
+Rokko* Rokko::Create_Copy() const
 {
-    cRokko* rokko = new cRokko(m_sprite_manager);
+    Rokko* rokko = new Rokko(m_sprite_manager);
     rokko->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     rokko->Set_Direction(m_start_direction);
     rokko->Set_Speed(m_speed);
     return rokko;
 }
 
-std::string cRokko::Get_XML_Type_Name()
+std::string Rokko::Get_XML_Type_Name()
 {
     return "rokko";
 }
 
-xmlpp::Element* cRokko::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* Rokko::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cEnemy::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = Enemy::Save_To_XML_Node(p_element);
 
     Add_Property(p_node, "direction", Get_Direction_Name(m_start_direction));
     Add_Property(p_node, "speed", m_speed);
@@ -126,9 +126,9 @@ xmlpp::Element* cRokko::Save_To_XML_Node(xmlpp::Element* p_element)
 }
 
 
-void cRokko::Load_From_Savegame(cSave_Level_Object* save_object)
+void Rokko::Load_From_Savegame(SaveLevelObject* save_object)
 {
-    cEnemy::Load_From_Savegame(save_object);
+    Enemy::Load_From_Savegame(save_object);
 
     // Don't activate if dead
     if (m_dead) {
@@ -141,7 +141,7 @@ void cRokko::Load_From_Savegame(cSave_Level_Object* save_object)
     }
 }
 
-void cRokko::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = true */)
+void Rokko::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = true */)
 {
     // already set
     if (m_direction == dir && (!new_start_direction || m_start_direction == dir)) {
@@ -151,7 +151,7 @@ void cRokko::Set_Direction(const ObjectDirection dir, bool new_start_direction /
     // clear old images
     //Clear_Images();
 
-    cEnemy::Set_Direction(dir, new_start_direction);
+    Enemy::Set_Direction(dir, new_start_direction);
 
     if (m_direction == DIR_LEFT) {
         Set_Rotation(0.0f, 0.0f, 0.0f, new_start_direction);
@@ -172,7 +172,7 @@ void cRokko::Set_Direction(const ObjectDirection dir, bool new_start_direction /
     Update_Position_Rect();
 }
 
-void cRokko::Set_Speed(float nspeed)
+void Rokko::Set_Speed(float nspeed)
 {
     if (nspeed < 2.0f) {
         nspeed = 2.0f;
@@ -181,7 +181,7 @@ void cRokko::Set_Speed(float nspeed)
     m_speed = nspeed;
 }
 
-void cRokko::Set_Max_Distance_Front(float distance)
+void Rokko::Set_Max_Distance_Front(float distance)
 {
     if (distance < m_min_distance_front) {
         distance = m_min_distance_front;
@@ -190,7 +190,7 @@ void cRokko::Set_Max_Distance_Front(float distance)
     m_max_distance_front = distance;
 }
 
-void cRokko::Set_Max_Distance_Sides(float distance)
+void Rokko::Set_Max_Distance_Sides(float distance)
 {
     if (distance < 50.0f) {
         distance = 50.0f;
@@ -199,7 +199,7 @@ void cRokko::Set_Max_Distance_Sides(float distance)
     m_max_distance_sides = distance;
 }
 
-void cRokko::Activate(bool with_sound /* = true */)
+void Rokko::Activate(bool with_sound /* = true */)
 {
     if (with_sound) {
         pAudio->Play_Sound("enemy/rokko/activate.wav");
@@ -223,7 +223,7 @@ void cRokko::Activate(bool with_sound /* = true */)
     }
 }
 
-void cRokko::DownGrade(bool force /* = false */)
+void Rokko::DownGrade(bool force /* = false */)
 {
     Set_Dead(true);
     Set_Image_Set("break");
@@ -233,7 +233,7 @@ void cRokko::DownGrade(bool force /* = false */)
 
     if (!force) {
         // animation
-        cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+        ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
         Generate_Hit_Animation(anim);
 
         anim->Set_Quota(8);
@@ -244,7 +244,7 @@ void cRokko::DownGrade(bool force /* = false */)
     }
 }
 
-void cRokko::Update_Normal_Dying(void)
+void Rokko::Update_Normal_Dying(void)
 {
     if (m_vely < m_gravity_max) {
         Add_Velocity_Y_Max(1.5f, m_gravity_max);
@@ -276,18 +276,18 @@ void cRokko::Update_Normal_Dying(void)
     }
 }
 
-void cRokko::Update_Instant_Dying()
+void Rokko::Update_Instant_Dying()
 {
     Update_Normal_Dying();
 }
 
-void cRokko::Update(void)
+void Rokko::Update(void)
 {
-    cEnemy::Update();
+    Enemy::Update();
 
     if (!Can_Update_In_Range())
     {
-        // cEnemy::Is_Update_Valid returns false when dead, but we want
+        // Enemy::Is_Update_Valid returns false when dead, but we want
         // to continue to show the breaking animation
         Update_Animation();
         return;
@@ -319,7 +319,7 @@ void cRokko::Update(void)
     }
 }
 
-void cRokko::Draw(cSurface_Request* request /* = NULL */)
+void Rokko::Draw(SurfaceRequest* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
@@ -327,7 +327,7 @@ void cRokko::Draw(cSurface_Request* request /* = NULL */)
 
     // draw distance rect
     if (editor_level_enabled) {
-        GL_rect final_distance = Get_Final_Distance_Rect();
+        GLRect final_distance = Get_Final_Distance_Rect();
         final_distance.m_x -= pActive_Camera->m_x;
         final_distance.m_y -= pActive_Camera->m_y;
 
@@ -339,11 +339,11 @@ void cRokko::Draw(cSurface_Request* request /* = NULL */)
     if (!request) {
         create_request = true;
         // create request
-        request = new cSurface_Request();
+        request = new SurfaceRequest();
     }
 
     // Draw
-    cEnemy::Draw(request);
+    Enemy::Draw(request);
 
     // alpha in debug mode
     if (editor_level_enabled) {
@@ -358,7 +358,7 @@ void cRokko::Draw(cSurface_Request* request /* = NULL */)
 
 namespace {
 
-GL_rect Rokko_Bounds(const cSurface_Request& image, const GL_rect& rect)
+GLRect Rokko_Bounds(const SurfaceRequest& image, const GLRect& rect)
 {
     // Match the renderer: rotate around the center of the unrotated image,
     // apply the horizontal mirror, then scale and translate.
@@ -381,43 +381,43 @@ GL_rect Rokko_Bounds(const cSurface_Request& image, const GL_rect& rect)
 
     width *= image.m_scale_x;
     height *= image.m_scale_y;
-    return GL_rect(image.m_pos_x + (half_w + x) * image.m_scale_x - width * 0.5f,
+    return GLRect(image.m_pos_x + (half_w + x) * image.m_scale_x - width * 0.5f,
                    image.m_pos_y + (half_h + y) * image.m_scale_y - height * 0.5f,
                    width, height);
 }
 
 }
 
-void cRokko::Update_Position_Rect(void)
+void Rokko::Update_Position_Rect(void)
 {
     if (!m_image || !m_start_image) {
-        cSprite::Update_Position_Rect();
+        Sprite::Update_Position_Rect();
         return;
     }
 
-    cSurface_Request start_image;
+    SurfaceRequest start_image;
     Draw_Image_Editor(&start_image);
-    m_start_rect = Rokko_Bounds(start_image, GL_rect(0, 0, start_image.m_w, start_image.m_h));
+    m_start_rect = Rokko_Bounds(start_image, GLRect(0, 0, start_image.m_w, start_image.m_h));
 
-    cSurface_Request current_image;
+    SurfaceRequest current_image;
     if (editor_enabled) {
         current_image = start_image;
         m_rect = m_start_rect;
     }
     else {
         Draw_Image_Normal(&current_image);
-        m_rect = Rokko_Bounds(current_image, GL_rect(0, 0, current_image.m_w, current_image.m_h));
+        m_rect = Rokko_Bounds(current_image, GLRect(0, 0, current_image.m_w, current_image.m_h));
     }
 
-    const cGL_Surface* surface = editor_enabled ? m_start_image : m_image;
+    const GLSurface* surface = editor_enabled ? m_start_image : m_image;
     m_col_rect = Rokko_Bounds(current_image,
-        GL_rect(surface->m_col_pos.m_x, surface->m_col_pos.m_y, surface->m_col_w, surface->m_col_h));
-    m_col_pos = GL_point(m_col_rect.m_x - m_pos_x, m_col_rect.m_y - m_pos_y);
+        GLRect(surface->m_col_pos.m_x, surface->m_col_pos.m_y, surface->m_col_w, surface->m_col_h));
+    m_col_pos = GLPoint(m_col_rect.m_x - m_pos_x, m_col_rect.m_y - m_pos_y);
 
     Update_Valid_Draw();
 }
 
-GL_rect cRokko::Get_Final_Distance_Rect(void) const
+GLRect Rokko::Get_Final_Distance_Rect(void) const
 {
     const float width = m_max_distance_front - m_min_distance_front;
     const float side = m_max_distance_sides;
@@ -425,24 +425,24 @@ GL_rect cRokko::Get_Final_Distance_Rect(void) const
     const float y = m_col_rect.m_y + (m_col_rect.m_h - side) * 0.5f;
     switch (m_start_direction) {
     case DIR_LEFT:
-        return GL_rect(m_rect.m_x - m_max_distance_front, y, width, side);
+        return GLRect(m_rect.m_x - m_max_distance_front, y, width, side);
     case DIR_RIGHT:
-        return GL_rect(m_rect.m_x + m_rect.m_w + m_min_distance_front, y, width, side);
+        return GLRect(m_rect.m_x + m_rect.m_w + m_min_distance_front, y, width, side);
     case DIR_UP:
-        return GL_rect(x, m_rect.m_y - m_max_distance_front, side, width);
+        return GLRect(x, m_rect.m_y - m_max_distance_front, side, width);
     case DIR_DOWN:
-        return GL_rect(x, m_rect.m_y + m_rect.m_h + m_min_distance_front, side, width);
+        return GLRect(x, m_rect.m_y + m_rect.m_h + m_min_distance_front, side, width);
     default:
-        return GL_rect();
+        return GLRect();
     }
 }
 
-void cRokko::Generate_Smoke(unsigned int amount /* = 10 */) const
+void Rokko::Generate_Smoke(unsigned int amount /* = 10 */) const
 {
-    cParticle_Emitter* anim = NULL;
+    ParticleEmitter* anim = NULL;
 
     // moving smoke particle animation
-    anim = new cParticle_Emitter(m_sprite_manager);
+    anim = new ParticleEmitter(m_sprite_manager);
 
     // not dead
     if (!m_dead) {
@@ -487,10 +487,10 @@ void cRokko::Generate_Smoke(unsigned int amount /* = 10 */) const
     pActive_Animation_Manager->Add(anim);
 }
 
-void cRokko::Generate_Sparks(unsigned int amount /* = 5 */) const
+void Rokko::Generate_Sparks(unsigned int amount /* = 5 */) const
 {
     // animation
-    cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
+    ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
     anim->Set_Emitter_Rect(m_pos_x + m_col_rect.m_w * 0.2f, m_pos_y + m_rect.m_h * 0.2f, m_col_rect.m_w * 0.6f, m_rect.m_h * 0.6f);
     anim->Set_Pos_Z(m_pos_z + m_corrected_pos_z_delta);
     anim->Set_Quota(amount);
@@ -505,9 +505,9 @@ void cRokko::Generate_Sparks(unsigned int amount /* = 5 */) const
     pActive_Animation_Manager->Add(anim);
 }
 
-bool cRokko::Is_Draw_Valid(void)
+bool Rokko::Is_Draw_Valid(void)
 {
-    bool valid = cEnemy::Is_Draw_Valid();
+    bool valid = Enemy::Is_Draw_Valid();
 
     // if editor enabled
     if (editor_enabled) {
@@ -520,7 +520,7 @@ bool cRokko::Is_Draw_Valid(void)
     return valid;
 }
 
-Col_Valid_Type cRokko::Validate_Collision(cSprite* obj)
+Col_Valid_Type Rokko::Validate_Collision(Sprite* obj)
 {
     if (obj->m_massive_type == MASS_MASSIVE) {
         switch (obj->m_type) {
@@ -541,7 +541,7 @@ Col_Valid_Type cRokko::Validate_Collision(cSprite* obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-void cRokko::Handle_Collision_Player(cObjectCollision* collision)
+void Rokko::Handle_Collision_Player(ObjectCollision* collision)
 {
     // if invalid
     if (collision->m_direction == DIR_UNDEFINED) {
@@ -580,13 +580,13 @@ void cRokko::Handle_Collision_Player(cObjectCollision* collision)
     }
 }
 
-void cRokko::Handle_out_of_Level(ObjectDirection dir)
+void Rokko::Handle_out_of_Level(ObjectDirection dir)
 {
     // fixme : needs a Handle_out_of_Level_Complete function
     //Set_Active( 0 );
 }
 
-void cRokko::Editor_Activate(void)
+void Rokko::Editor_Activate(void)
 {
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
 
@@ -599,7 +599,7 @@ void cRokko::Editor_Activate(void)
     combobox->addItem(new CEGUI::ListboxTextItem("down"));
 
     combobox->setText(Get_Direction_Name(m_start_direction));
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cRokko::Editor_Direction_Select, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Rokko::Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Direction it moves into."), combobox);
 
     // speed
@@ -608,13 +608,13 @@ void cRokko::Editor_Activate(void)
 
     // editbox->setValidationString("[+]?[0-9]*\\.?[0-9]*");
     editbox->setText(float_to_string(m_speed, 6, false));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cRokko::Editor_Speed_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&Rokko::Editor_Speed_Text_Changed, this));
 
     // init
     Editor_Init();
 }
 
-bool cRokko::Editor_Direction_Select(const CEGUI::EventArgs& event)
+bool Rokko::Editor_Direction_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -624,7 +624,7 @@ bool cRokko::Editor_Direction_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool cRokko::Editor_Speed_Text_Changed(const CEGUI::EventArgs& event)
+bool Rokko::Editor_Speed_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -634,12 +634,12 @@ bool cRokko::Editor_Speed_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-void cRokko::Set_Manual(bool manual)
+void Rokko::Set_Manual(bool manual)
 {
     m_manual = manual;
 }
 
-bool cRokko::Get_Manual()
+bool Rokko::Get_Manual()
 {
     return m_manual;
 }

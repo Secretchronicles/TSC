@@ -31,15 +31,15 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** *** cMenu_Credits *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** *** MenuCredits *** *** *** *** *** *** *** *** *** */
 
-cMenu_Credits::cMenu_Credits(cHudSprite* p_tsc_logo)
-    : cMenu_Base()
+MenuCredits::MenuCredits(HudSprite* p_tsc_logo)
+    : MenuBase()
 {
     mp_tsc_logo = p_tsc_logo;
 }
 
-cMenu_Credits::~cMenu_Credits(void)
+MenuCredits::~MenuCredits(void)
 {
     mp_tsc_logo = NULL;
 
@@ -52,9 +52,9 @@ cMenu_Credits::~cMenu_Credits(void)
     }
 }
 
-void cMenu_Credits::Init(void)
+void MenuCredits::Init(void)
 {
-    cMenu_Base::Init();
+    MenuBase::Init();
 
     // clear credits
     m_draw_list.clear();
@@ -100,12 +100,12 @@ void cMenu_Credits::Init(void)
     Init_GUI();
 }
 
-void cMenu_Credits::Init_GUI(void)
+void MenuCredits::Init_GUI(void)
 {
-    cMenu_Base::Init_GUI();
+    MenuBase::Init_GUI();
 }
 
-void cMenu_Credits::Enter(const GameMode old_mode /* = MODE_NOTHING */)
+void MenuCredits::Enter(const GameMode old_mode /* = MODE_NOTHING */)
 {
     // black background because of fade alpha
     glClearColor(0, 0, 0, 1);
@@ -116,7 +116,7 @@ void cMenu_Credits::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     }
 }
 
-void cMenu_Credits::Leave(const GameMode next_mode /* = MODE_NOTHING */)
+void MenuCredits::Leave(const GameMode next_mode /* = MODE_NOTHING */)
 {
     if (m_exit_to_gamemode == MODE_NOTHING || m_exit_to_gamemode == MODE_MENU) {
         // fade out
@@ -131,7 +131,7 @@ void cMenu_Credits::Leave(const GameMode next_mode /* = MODE_NOTHING */)
     pMenuCore->m_handler->m_level->m_background_manager->Get_Pointer(0)->m_color_2.alpha = 255;
 }
 
-void cMenu_Credits::Exit(void)
+void MenuCredits::Exit(void)
 {
     Game_Action = GA_ENTER_MENU;
     Game_Action_Data_Start.add("music_fadeout", "500");
@@ -141,9 +141,9 @@ void cMenu_Credits::Exit(void)
     }
 }
 
-void cMenu_Credits::Update(void)
+void MenuCredits::Update(void)
 {
-    cMenu_Base::Update();
+    MenuBase::Update();
 
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
@@ -197,7 +197,7 @@ void cMenu_Credits::Update(void)
 
     if (rand() % 100 > 95) {
         // add particles
-        cParticle_Emitter* anim = new cParticle_Emitter(pMenuCore->m_handler->m_level->m_sprite_manager);
+        ParticleEmitter* anim = new ParticleEmitter(pMenuCore->m_handler->m_level->m_sprite_manager);
         anim->Set_Emitter_Rect(Get_Random_Float(game_res_w * 0.1f, game_res_w * 0.8f), -Get_Random_Float(game_res_h * 0.8f, game_res_h * 0.9f), Get_Random_Float(0.0f, 5.0f), Get_Random_Float(0.0f, 5.0f));
         unsigned int quota = 4;
 
@@ -249,17 +249,17 @@ void cMenu_Credits::Update(void)
     }
 }
 
-void cMenu_Credits::Draw(void)
+void MenuCredits::Draw(void)
 {
     // do not draw if exiting
     if (Game_Action != GA_NONE) {
         return;
     }
 
-    cMenu_Base::Draw();
+    MenuBase::Draw();
 
     // darken background
-    cRect_Request* request = new cRect_Request();
+    RectRequest* request = new RectRequest();
     pVideo->Draw_Rect(NULL, 0.095f, &pMenuCore->m_handler->m_level->m_background_manager->Get_Pointer(0)->m_color_2, request);
     request->m_color.red = static_cast<uint8_t>(request->m_color.red * 0.1f);
     request->m_color.green = static_cast<uint8_t>(request->m_color.green * 0.1f);
@@ -270,7 +270,7 @@ void cMenu_Credits::Draw(void)
     Draw_End();
 }
 
-void cMenu_Credits::Add_Credits_Line(const std::string& text, float posy, const Color& color /* = black */)
+void MenuCredits::Add_Credits_Line(const std::string& text, float posy, const Color& color /* = black */)
 {
     CEGUI::ColourRect colrect(color.Get_cegui_Color());
     CEGUI::String strcolrect = CEGUI::PropertyHelper<CEGUI::ColourRect>::toString(colrect);
@@ -288,7 +288,7 @@ void cMenu_Credits::Add_Credits_Line(const std::string& text, float posy, const 
     CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->addChild(p_line);
 }
 
-void cMenu_Credits::Menu_Fade(bool fade_in /* = true */)
+void MenuCredits::Menu_Fade(bool fade_in /* = true */)
 {
     // logo position y
     int logo_pos_y = 0;
@@ -361,7 +361,7 @@ void cMenu_Credits::Menu_Fade(bool fade_in /* = true */)
         pMenuCore->m_animation_manager->Draw();
 
         // create request
-        cRect_Request* request = new cRect_Request();
+        RectRequest* request = new RectRequest();
         pVideo->Draw_Rect(NULL, 0.095f, &pMenuCore->m_handler->m_level->m_background_manager->Get_Pointer(0)->m_color_2, request);
         request->m_color.red = static_cast<uint8_t>(request->m_color.red * 0.1f);
         request->m_color.green = static_cast<uint8_t>(request->m_color.green * 0.1f);

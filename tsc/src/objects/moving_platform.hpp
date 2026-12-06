@@ -26,7 +26,7 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** *** Moving Platform type *** *** *** *** *** *** *** *** *** */
 
-    enum Moving_Platform_Type {
+    enum MovingPlatformType {
         MOVING_PLATFORM_TYPE_LINE = 0,
         MOVING_PLATFORM_TYPE_CIRCLE = 1,
         MOVING_PLATFORM_TYPE_PATH = 2,
@@ -35,27 +35,27 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** *** Moving Platform state *** *** *** *** *** *** *** *** *** */
 
-    enum Moving_Platform_State {
+    enum MovingPlatformState {
         MOVING_PLATFORM_STAY = 0,
         MOVING_PLATFORM_TOUCHED = 1,
         MOVING_PLATFORM_SHAKE = 2,
         MOVING_PLATFORM_FALL = 3
     };
 
-    /* *** *** *** *** *** *** cMoving_Platform *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** MovingPlatform *** *** *** *** *** *** *** *** *** *** *** */
 
     /* Moving Platform
      * Move along a line, circle or path
      * todo : circle start angle and circle radius for height and width ?
     */
-    class cMoving_Platform : public cMovingSprite {
+    class MovingPlatform : public MovingSprite {
     public:
         // constructor
-        cMoving_Platform(cSprite_Manager* sprite_manager);
+        MovingPlatform(SpriteManager* sprite_manager);
         // create from stream
-        cMoving_Platform(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        MovingPlatform(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        ~cMoving_Platform(void);
+        ~MovingPlatform(void);
 
         // init defaults
         void Init(void);
@@ -64,7 +64,7 @@ namespace TSC {
         */
         virtual void Init_Links(void);
         // copy
-        cMoving_Platform* Create_Copy() const override;
+        MovingPlatform* Create_Copy() const override;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
@@ -73,15 +73,15 @@ namespace TSC {
         }
 
         // Set the parent sprite manager
-        virtual void Set_Sprite_Manager(cSprite_Manager* sprite_manager);
+        virtual void Set_Sprite_Manager(SpriteManager* sprite_manager);
 
         // load from savegame
-        virtual void Load_From_Savegame(cSave_Level_Object* save_object);
+        virtual void Load_From_Savegame(SaveLevelObject* save_object);
         // save to savegame
         virtual bool Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const;
 
         // Set move type
-        void Set_Move_Type(Moving_Platform_Type move_type);
+        void Set_Move_Type(MovingPlatformType move_type);
         /* Set the path identifier
          * only used if move type is path
         */
@@ -116,7 +116,7 @@ namespace TSC {
         // update
         virtual void Update(void);
         // draw
-        virtual void Draw(cSurface_Request* request /* = NULL */);
+        virtual void Draw(SurfaceRequest* request /* = NULL */);
 
         // Update rect
         void Update_Rect(void);
@@ -133,12 +133,12 @@ namespace TSC {
          * returns 1 if an internal collision with this object is valid
          * returns 2 if the given object collides with this object (blocking)
         */
-        virtual Col_Valid_Type Validate_Collision(cSprite* obj);
+        virtual Col_Valid_Type Validate_Collision(Sprite* obj);
     protected:
         // collision from player
-        virtual void Handle_Collision_Player(cObjectCollision* collision);
+        virtual void Handle_Collision_Player(ObjectCollision* collision);
         // collision from an enemy
-        virtual void Handle_Collision_Enemy(cObjectCollision* collision);
+        virtual void Handle_Collision_Enemy(ObjectCollision* collision);
 
     public:
         // editor activation
@@ -166,9 +166,9 @@ namespace TSC {
         CEGUI::Combobox* mp_direction_box;
 
         // platform moving type
-        Moving_Platform_Type m_move_type;
+        MovingPlatformType m_move_type;
         // internal platform state
-        Moving_Platform_State m_platform_state;
+        MovingPlatformState m_platform_state;
 
         // current angle if move type is circle
         float m_moving_angle;
@@ -195,12 +195,12 @@ namespace TSC {
         float m_touch_move_time;
 
         // path state if linked to a path
-        cPath_State m_path_state;
+        PathState m_path_state;
 
         // images
-        cSimpleImageSet m_left_image;
-        cSimpleImageSet m_middle_image;
-        cSimpleImageSet m_right_image;
+        SimpleImageSet m_left_image;
+        SimpleImageSet m_middle_image;
+        SimpleImageSet m_right_image;
 
         // image filenames
         boost::filesystem::path m_left_filename;

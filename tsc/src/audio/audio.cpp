@@ -30,25 +30,25 @@ using namespace std;
 namespace TSC {
 /* *** *** *** *** *** *** *** *** Audio Sound *** *** *** *** *** *** *** *** *** */
 
-cAudio_Sound::cAudio_Sound(void)
+AudioSound::AudioSound(void)
 {
     m_data = NULL;
     m_resource_id = -1;
 }
 
-cAudio_Sound::~cAudio_Sound(void)
+AudioSound::~AudioSound(void)
 {
     Free();
 }
 
-void cAudio_Sound::Load(cSound* data)
+void AudioSound::Load(Sound* data)
 {
     Free();
 
     m_data = data;
 }
 
-void cAudio_Sound::Free(void)
+void AudioSound::Free(void)
 {
     Stop();
 
@@ -61,7 +61,7 @@ void cAudio_Sound::Free(void)
     m_resource_id = -1;
 }
 
-bool cAudio_Sound::Play(int use_res_id /* = -1 */, bool loops /* = false */)
+bool AudioSound::Play(int use_res_id /* = -1 */, bool loops /* = false */)
 {
     if (!m_data) {
         return false;
@@ -70,7 +70,7 @@ bool cAudio_Sound::Play(int use_res_id /* = -1 */, bool loops /* = false */)
     if (use_res_id >= 0) {
         for (AudioSoundList::iterator itr = pAudio->m_active_sounds.begin(); itr != pAudio->m_active_sounds.end(); ++itr) {
             // get object pointer
-            cAudio_Sound* obj = (*itr);
+            AudioSound* obj = (*itr);
 
             // skip self
             if (obj == this) {
@@ -92,7 +92,7 @@ bool cAudio_Sound::Play(int use_res_id /* = -1 */, bool loops /* = false */)
     return true;
 }
 
-void cAudio_Sound::Stop(void)
+void AudioSound::Stop(void)
 {
     // if not loaded
     if (!m_data || !mp_sound) {
@@ -104,7 +104,7 @@ void cAudio_Sound::Stop(void)
 
 /* *** *** *** *** *** *** *** *** Audio *** *** *** *** *** *** *** *** *** */
 
-cAudio::cAudio(void)
+Audio::Audio(void)
 {
     m_initialised = false;
     m_sound_enabled = false;
@@ -112,16 +112,16 @@ cAudio::cAudio(void)
 
     m_debug = false;
 
-    m_sound_volume = cPreferences::m_sound_volume_default;
-    m_music_volume = cPreferences::m_music_volume_default;
+    m_sound_volume = Preferences::m_sound_volume_default;
+    m_music_volume = Preferences::m_music_volume_default;
 }
 
-cAudio::~cAudio(void)
+Audio::~Audio(void)
 {
     Close();
 }
 
-bool cAudio::Init(void)
+bool Audio::Init(void)
 {
     bool sound = pPreferences->m_audio_sound;
     bool music = pPreferences->m_audio_music;
@@ -169,7 +169,7 @@ bool cAudio::Init(void)
     return true;
 }
 
-void cAudio::Close(bool close_sound/*=true*/, bool close_music/*=true*/)
+void Audio::Close(bool close_sound/*=true*/, bool close_music/*=true*/)
 {
     if (m_initialised) {
         if (m_debug) {
@@ -202,7 +202,7 @@ void cAudio::Close(bool close_sound/*=true*/, bool close_music/*=true*/)
     m_fade_direction = FadeDirection::NONE;
 }
 
-cSound* cAudio::Get_Sound_File(fs::path filename) const
+Sound* Audio::Get_Sound_File(fs::path filename) const
 {
     if (!m_initialised || !m_sound_enabled) {
         return NULL;
@@ -215,11 +215,11 @@ cSound* cAudio::Get_Sound_File(fs::path filename) const
             filename = pResource_Manager->Get_Game_Sounds_Directory() / filename;
     }
 
-    cSound* sound = pSound_Manager->Get_Pointer(filename);
+    Sound* sound = pSound_Manager->Get_Pointer(filename);
 
     // if not already cached
     if (!sound) {
-        sound = new cSound();
+        sound = new Sound();
 
         // loaded sound
         if (sound->Load(filename)) {
@@ -239,7 +239,7 @@ cSound* cAudio::Get_Sound_File(fs::path filename) const
     return sound;
 }
 
-void cAudio::Report_Audio_File_Error(const fs::path& filename, const char* message, bool show_warning)
+void Audio::Report_Audio_File_Error(const fs::path& filename, const char* message, bool show_warning)
 {
     cerr << message << " " << path_to_utf8(filename) << endl;
 
@@ -248,7 +248,7 @@ void cAudio::Report_Audio_File_Error(const fs::path& filename, const char* messa
     }
 }
 
-bool cAudio::Play_Sound(fs::path filename, int res_id /* = -1 */, int volume /* = -1 */, bool loops /* = false */)
+bool Audio::Play_Sound(fs::path filename, int res_id /* = -1 */, int volume /* = -1 */, bool loops /* = false */)
 {
     if (!m_initialised || !m_sound_enabled) {
         return false;
@@ -267,7 +267,7 @@ bool cAudio::Play_Sound(fs::path filename, int res_id /* = -1 */, int volume /* 
         }
     }
 
-    cSound* sound_data = Get_Sound_File(filename);
+    Sound* sound_data = Get_Sound_File(filename);
 
     // failed loading
     if (!sound_data) {
@@ -276,7 +276,7 @@ bool cAudio::Play_Sound(fs::path filename, int res_id /* = -1 */, int volume /* 
     }
 
     // create channel
-    cAudio_Sound* sound = Create_Sound_Channel();
+    AudioSound* sound = Create_Sound_Channel();
 
     if (!sound) {
         // no free channel available
@@ -311,7 +311,7 @@ bool cAudio::Play_Sound(fs::path filename, int res_id /* = -1 */, int volume /* 
     return true;
 }
 
-void cAudio::Apply_Music_Cue_Points(const fs::path& filename, bool loops)
+void Audio::Apply_Music_Cue_Points(const fs::path& filename, bool loops)
 {
     m_music_end_offset = sf::Time::Zero;
 
@@ -344,7 +344,7 @@ void cAudio::Apply_Music_Cue_Points(const fs::path& filename, bool loops)
     m_music.setPlayingOffset(start);
 }
 
-bool cAudio::Play_Music(fs::path filename, bool loops /* = false */, bool force /* = true */, unsigned int fadein_ms /* = 0 */)
+bool Audio::Play_Music(fs::path filename, bool loops /* = false */, bool force /* = true */, unsigned int fadein_ms /* = 0 */)
 {
     if (!filename.is_absolute())
         filename = pResource_Manager->Get_Game_Music_Directory() / filename;
@@ -398,7 +398,7 @@ bool cAudio::Play_Music(fs::path filename, bool loops /* = false */, bool force 
     return true;
 }
 
-cAudio_Sound* cAudio::Get_Playing_Sound(fs::path filename)
+AudioSound* Audio::Get_Playing_Sound(fs::path filename)
 {
     if (!m_sound_enabled || !m_initialised) {
         return NULL;
@@ -411,7 +411,7 @@ cAudio_Sound* cAudio::Get_Playing_Sound(fs::path filename)
     // get all sounds
     for (AudioSoundList::const_iterator itr = m_active_sounds.begin(); itr != m_active_sounds.end(); ++itr) {
         // get object pointer
-        cAudio_Sound* obj = (*itr);
+        AudioSound* obj = (*itr);
 
         // if not playing
         if (!obj->mp_sound || obj->mp_sound->getStatus() != sf::SoundSource::Status::Playing) {
@@ -429,14 +429,14 @@ cAudio_Sound* cAudio::Get_Playing_Sound(fs::path filename)
     return NULL;
 }
 
-cAudio_Sound* cAudio::Create_Sound_Channel(void)
+AudioSound* Audio::Create_Sound_Channel(void)
 {
     assert(m_max_sounds > 0);
 
     // get all sounds
     for (AudioSoundList::iterator itr = m_active_sounds.begin(); itr != m_active_sounds.end(); ++itr) {
         // get object pointer
-        cAudio_Sound* obj = (*itr);
+        AudioSound* obj = (*itr);
 
         // if not playing
         if (!obj->mp_sound || obj->mp_sound->getStatus() != sf::SoundSource::Status::Playing) {
@@ -448,7 +448,7 @@ cAudio_Sound* cAudio::Create_Sound_Channel(void)
 
     // if not maximum sounds
     if (m_active_sounds.size() < m_max_sounds) {
-        cAudio_Sound* sound = new cAudio_Sound();
+        AudioSound* sound = new AudioSound();
         m_active_sounds.push_back(sound);
         return sound;
     }
@@ -457,7 +457,7 @@ cAudio_Sound* cAudio::Create_Sound_Channel(void)
     return NULL;
 }
 
-void cAudio::Toggle_Music(void)
+void Audio::Toggle_Music(void)
 {
     pPreferences->m_audio_music = !pPreferences->m_audio_music;
     Init();
@@ -468,7 +468,7 @@ void cAudio::Toggle_Music(void)
     }
 }
 
-void cAudio::Toggle_Sounds(void)
+void Audio::Toggle_Sounds(void)
 {
     pPreferences->m_audio_sound = !pPreferences->m_audio_sound;
     Init();
@@ -479,7 +479,7 @@ void cAudio::Toggle_Sounds(void)
     }
 }
 
-void cAudio::Pause_Music(void)
+void Audio::Pause_Music(void)
 {
     if (!m_music_enabled || !m_initialised) {
         return;
@@ -489,7 +489,7 @@ void cAudio::Pause_Music(void)
     m_music.pause();
 }
 
-void cAudio::Resume_Music(void)
+void Audio::Resume_Music(void)
 {
     if (!m_music_enabled || !m_initialised) {
         return;
@@ -500,7 +500,7 @@ void cAudio::Resume_Music(void)
     }
 }
 
-void cAudio::Fadeout_Music(unsigned int ms /* = 500 */)
+void Audio::Fadeout_Music(unsigned int ms /* = 500 */)
 {
     if (!m_music_enabled || !m_initialised) {
         return;
@@ -516,7 +516,7 @@ void cAudio::Fadeout_Music(unsigned int ms /* = 500 */)
     m_fade_time_total = ms;
 }
 
-void cAudio::Set_Music_Position(float position)
+void Audio::Set_Music_Position(float position)
 {
     if (!m_music_enabled || !m_initialised) {
         return;
@@ -525,7 +525,7 @@ void cAudio::Set_Music_Position(float position)
     m_music.setPlayingOffset(sf::seconds(position));
 }
 
-bool cAudio::Is_Music_Paused(void) const
+bool Audio::Is_Music_Paused(void) const
 {
     if (!m_music_enabled || !m_initialised) {
         return false;
@@ -534,7 +534,7 @@ bool cAudio::Is_Music_Paused(void) const
     return m_music.getStatus() == sf::SoundSource::Status::Paused;
 }
 
-bool cAudio::Is_Music_Playing(void) const
+bool Audio::Is_Music_Playing(void) const
 {
     if (!m_music_enabled || !m_initialised) {
         return false;
@@ -543,7 +543,7 @@ bool cAudio::Is_Music_Playing(void) const
     return m_music.getStatus() == sf::SoundSource::Status::Playing;
 }
 
-void cAudio::Halt_Music(void)
+void Audio::Halt_Music(void)
 {
     if (!m_initialised) {
         return;
@@ -553,7 +553,7 @@ void cAudio::Halt_Music(void)
     m_fade_direction = FadeDirection::NONE;
 }
 
-void cAudio::Stop_Sounds(void) const
+void Audio::Stop_Sounds(void) const
 {
     if (!m_initialised) {
         return;
@@ -561,14 +561,14 @@ void cAudio::Stop_Sounds(void) const
 
     for (AudioSoundList::iterator itr = pAudio->m_active_sounds.begin(); itr != pAudio->m_active_sounds.end(); ++itr) {
         // get object pointer
-        cAudio_Sound* obj = (*itr);
+        AudioSound* obj = (*itr);
 
         // stop sound
         obj->Stop();
     }
 }
 
-void cAudio::Set_Sound_Volume(uint8_t volume)
+void Audio::Set_Sound_Volume(uint8_t volume)
 {
     // not active
     if (!m_initialised) {
@@ -582,7 +582,7 @@ void cAudio::Set_Sound_Volume(uint8_t volume)
 
     for (AudioSoundList::iterator itr = pAudio->m_active_sounds.begin(); itr != pAudio->m_active_sounds.end(); ++itr) {
         // get object pointer
-        cAudio_Sound* obj = (*itr);
+        AudioSound* obj = (*itr);
 
         // set volume
         if (obj->mp_sound)
@@ -590,7 +590,7 @@ void cAudio::Set_Sound_Volume(uint8_t volume)
     }
 }
 
-void cAudio::Set_Music_Volume(uint8_t volume)
+void Audio::Set_Music_Volume(uint8_t volume)
 {
     // not active
     if (!m_initialised || !m_music_enabled) {
@@ -605,7 +605,7 @@ void cAudio::Set_Music_Volume(uint8_t volume)
     m_music_volume = volume;
 }
 
-void cAudio::Update(void)
+void Audio::Update(void)
 {
     if (!m_initialised || !m_music_enabled) {
         return;
@@ -650,7 +650,7 @@ void cAudio::Update(void)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-cAudio* pAudio = NULL;
+Audio* pAudio = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

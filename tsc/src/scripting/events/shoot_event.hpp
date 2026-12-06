@@ -19,13 +19,13 @@
 
 namespace TSC {
     namespace Scripting {
-        class cShoot_Event: public cEvent {
+        class ShootEvent: public Event {
         public:
-            cShoot_Event(std::string ball_type);
+            ShootEvent(std::string ball_type);
             virtual std::string Event_Name();
             std::string Get_Ball_Type();
         protected:
-            virtual void Run_MRuby_Callback(cMRuby_Interpreter* p_mruby, mrb_value callback);
+            virtual void Run_MRuby_Callback(MRubyInterpreter* p_mruby, mrb_value callback);
         private:
             std::string m_ball_type;
         };

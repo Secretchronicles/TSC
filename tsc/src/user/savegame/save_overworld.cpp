@@ -1,5 +1,5 @@
 /***************************************************************************
- * save_overworld.cpp - Handler for saving a cOverworld instance to a savegame.
+ * save_overworld.cpp - Handler for saving a Overworld instance to a savegame.
  *
  * Copyright © 2003 - 2011 Florian Richter
  * Copyright © 2012-2020 The TSC Contributors
@@ -18,26 +18,26 @@
 
 using namespace TSC;
 
-/* *** *** *** *** *** *** *** cSave_Overworld_Waypoint *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** SaveOverworldWaypoint *** *** *** *** *** *** *** *** *** *** */
 
-cSave_Overworld_Waypoint::cSave_Overworld_Waypoint(void)
+SaveOverworldWaypoint::SaveOverworldWaypoint(void)
 {
     m_access = false;
 }
 
-cSave_Overworld_Waypoint::~cSave_Overworld_Waypoint(void)
+SaveOverworldWaypoint::~SaveOverworldWaypoint(void)
 {
     //
 }
 
-/* *** *** *** *** *** *** *** cSave_Overworld *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** SaveOverworld *** *** *** *** *** *** *** *** *** *** */
 
-cSave_Overworld::cSave_Overworld(void)
+SaveOverworld::SaveOverworld(void)
 {
     //
 }
 
-cSave_Overworld::~cSave_Overworld(void)
+SaveOverworld::~SaveOverworld(void)
 {
     for (unsigned int i = 0; i < m_waypoints.size(); i++) {
         delete m_waypoints[i];

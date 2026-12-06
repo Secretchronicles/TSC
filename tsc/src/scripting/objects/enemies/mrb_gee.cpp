@@ -41,7 +41,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
 {
-    cGee* p_gee = new cGee(pActive_Level->m_sprite_manager);
+    Gee* p_gee = new Gee(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_gee;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -93,7 +93,7 @@ static mrb_value Set_Color(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cGee* p_gee = Get_Data_Ptr<cGee>(p_state, self);
+    Gee* p_gee = Get_Data_Ptr<Gee>(p_state, self);
     p_gee->Set_Color(col);
 
     return mrb_symbol_value(color);
@@ -113,7 +113,7 @@ static mrb_value Set_Color(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Color(mrb_state* p_state, mrb_value self)
 {
-    cGee* p_gee = Get_Data_Ptr<cGee>(p_state, self);
+    Gee* p_gee = Get_Data_Ptr<Gee>(p_state, self);
 
     switch (p_gee->m_color_type) {
     case COL_YELLOW:
@@ -152,7 +152,7 @@ static mrb_value Set_Max_Distance(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cGee* p_gee = Get_Data_Ptr<cGee>(p_state, self);
+    Gee* p_gee = Get_Data_Ptr<Gee>(p_state, self);
     p_gee->Set_Max_Distance(maxdistance);
 
     return mrb_fixnum_value(maxdistance);
@@ -167,7 +167,7 @@ static mrb_value Set_Max_Distance(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Max_Distance(mrb_state* p_state, mrb_value self)
 {
-    cGee* p_gee = Get_Data_Ptr<cGee>(p_state, self);
+    Gee* p_gee = Get_Data_Ptr<Gee>(p_state, self);
     return mrb_fixnum_value(p_gee->m_max_distance);
 }
 
@@ -196,7 +196,7 @@ static mrb_value Set_Fly_Speed(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cGee* p_gee = Get_Data_Ptr<cGee>(p_state, self);
+    Gee* p_gee = Get_Data_Ptr<Gee>(p_state, self);
     p_gee->m_speed_fly = speed;
 
     return mrb_float_value(p_state, speed);
@@ -211,7 +211,7 @@ static mrb_value Set_Fly_Speed(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Fly_Speed(mrb_state* p_state, mrb_value self)
 {
-    cGee* p_gee = Get_Data_Ptr<cGee>(p_state, self);
+    Gee* p_gee = Get_Data_Ptr<Gee>(p_state, self);
     return mrb_float_value(p_state, p_gee->m_speed_fly);
 }
 
@@ -227,7 +227,7 @@ static mrb_value Set_Always_Fly(mrb_state* p_state, mrb_value self)
     mrb_bool fly;
     mrb_get_args(p_state, "b", &fly);
 
-    cGee* p_gee = Get_Data_Ptr<cGee>(p_state, self);
+    Gee* p_gee = Get_Data_Ptr<Gee>(p_state, self);
     p_gee->m_always_fly = fly;
 
     return mrb_bool_value(fly);
@@ -242,7 +242,7 @@ static mrb_value Set_Always_Fly(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Does_Always_Fly(mrb_state* p_state, mrb_value self)
 {
-    cGee* p_gee = Get_Data_Ptr<cGee>(p_state, self);
+    Gee* p_gee = Get_Data_Ptr<Gee>(p_state, self);
     return p_gee->m_always_fly ? mrb_true_value() : mrb_false_value();
 }
 
@@ -274,7 +274,7 @@ static mrb_value Set_Wait_Time(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cGee* p_gee = Get_Data_Ptr<cGee>(p_state, self);
+    Gee* p_gee = Get_Data_Ptr<Gee>(p_state, self);
     p_gee->m_wait_time = time;
 
     return mrb_float_value(p_state, time);
@@ -291,7 +291,7 @@ static mrb_value Set_Wait_Time(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Wait_Time(mrb_state* p_state, mrb_value self)
 {
-    cGee* p_gee = Get_Data_Ptr<cGee>(p_state, self);
+    Gee* p_gee = Get_Data_Ptr<Gee>(p_state, self);
     return mrb_float_value(p_state, p_gee->m_wait_time);
 }
 

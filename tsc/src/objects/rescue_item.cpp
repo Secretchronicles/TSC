@@ -33,8 +33,8 @@
 
 using namespace TSC;
 
-cRescueItem::cRescueItem(cSprite_Manager* p_sprite_manager)
-    : cMovingSprite(p_sprite_manager)
+RescueItem::RescueItem(SpriteManager* p_sprite_manager)
+    : MovingSprite(p_sprite_manager)
 {
     m_sprite_array = ARRAY_ACTIVE;
     m_massive_type = MASS_PASSIVE;
@@ -47,12 +47,12 @@ cRescueItem::cRescueItem(cSprite_Manager* p_sprite_manager)
     Set_Spawned(true); // These are always spawned
 }
 
-cRescueItem::~cRescueItem()
+RescueItem::~RescueItem()
 {
     //
 }
 
-void cRescueItem::Draw(cSurface_Request* request)
+void RescueItem::Draw(SurfaceRequest* request)
 {
     if (!m_valid_draw)
         return;
@@ -60,10 +60,10 @@ void cRescueItem::Draw(cSurface_Request* request)
     if (editor_level_enabled)
         return;
 
-    cMovingSprite::Draw(request);
+    MovingSprite::Draw(request);
 }
 
-bool cRescueItem::Is_Update_Valid(void)
+bool RescueItem::Is_Update_Valid(void)
 {
     // if not visible
     if (!m_active) {
@@ -73,7 +73,7 @@ bool cRescueItem::Is_Update_Valid(void)
     return true;
 }
 
-void cRescueItem::Activate()
+void RescueItem::Activate()
 {
     pLevel_Player->Get_Item(m_type);
     Destroy();
@@ -82,7 +82,7 @@ void cRescueItem::Activate()
 /**
  * A RescueItem can only collide with the player, nothing else.
  */
-Col_Valid_Type cRescueItem::Validate_Collision(cSprite* obj)
+Col_Valid_Type RescueItem::Validate_Collision(Sprite* obj)
 {
     // basic validation checking
     Col_Valid_Type basic_valid = Validate_Collision_Ghost(obj);
@@ -100,17 +100,17 @@ Col_Valid_Type cRescueItem::Validate_Collision(cSprite* obj)
 
 }
 
-void cRescueItem::Handle_out_of_Level(ObjectDirection dir)
+void RescueItem::Handle_out_of_Level(ObjectDirection dir)
 {
     Destroy();
 }
 
-void cRescueItem::Handle_Collision_Player(cObjectCollision* collision)
+void RescueItem::Handle_Collision_Player(ObjectCollision* collision)
 {
     Activate();
 }
 
-void cRescueItem::Set_Item_Type(SpriteType type)
+void RescueItem::Set_Item_Type(SpriteType type)
 {
     Set_Color_Combine(0, 0, 0, 0);
     Clear_Images();

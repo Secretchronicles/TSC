@@ -58,7 +58,7 @@ MRUBY_IMPLEMENT_EVENT(enter);
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    cLevel_Entry* p_entry = new cLevel_Entry(pActive_Level->m_sprite_manager);
+    LevelEntry* p_entry = new LevelEntry(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_entry;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -80,7 +80,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Name(mrb_state* p_state, mrb_value self)
 {
-    cLevel_Entry* p_entry = Get_Data_Ptr<cLevel_Entry>(p_state, self);
+    LevelEntry* p_entry = Get_Data_Ptr<LevelEntry>(p_state, self);
 
     return mrb_str_new_cstr(p_state, p_entry->m_entry_name.c_str());
 }
@@ -105,7 +105,7 @@ static mrb_value Set_Name(mrb_state* p_state, mrb_value self)
     char* name = NULL;
     mrb_get_args(p_state, "z", &name);
 
-    cLevel_Entry* p_entry = Get_Data_Ptr<cLevel_Entry>(p_state, self);
+    LevelEntry* p_entry = Get_Data_Ptr<LevelEntry>(p_state, self);
     p_entry->Set_Name(name);
 
     return mrb_str_new_cstr(p_state, name);
@@ -120,7 +120,7 @@ static mrb_value Set_Name(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Type(mrb_state* p_state, mrb_value self)
 {
-    cLevel_Entry* p_entry = Get_Data_Ptr<cLevel_Entry>(p_state, self);
+    LevelEntry* p_entry = Get_Data_Ptr<LevelEntry>(p_state, self);
 
     switch (p_entry->m_entry_type) {
     case LEVEL_ENTRY_BEAM:
@@ -178,7 +178,7 @@ static mrb_value Set_Type(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cLevel_Entry* p_entry = Get_Data_Ptr<cLevel_Entry>(p_state, self);
+    LevelEntry* p_entry = Get_Data_Ptr<LevelEntry>(p_state, self);
     p_entry->Set_Type(typid);
 
     return mrb_symbol_value(type);

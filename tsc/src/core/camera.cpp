@@ -30,11 +30,11 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** cCamera *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** Camera *** *** *** *** *** *** *** *** *** *** */
 
-const GL_rect cCamera::m_default_limits = GL_rect(0, 0, 20000, -4000);
+const GLRect Camera::m_default_limits = GLRect(0, 0, 20000, -4000);
 
-cCamera::cCamera(cSprite_Manager* sprite_manager)
+Camera::Camera(SpriteManager* sprite_manager)
 {
     m_sprite_manager = sprite_manager;
     m_x = 0.0f;
@@ -50,17 +50,17 @@ cCamera::cCamera(cSprite_Manager* sprite_manager)
     Reset_Limits();
 }
 
-cCamera::~cCamera(void)
+Camera::~Camera(void)
 {
 
 }
 
-void cCamera::Set_Sprite_Manager(cSprite_Manager* sprite_manager)
+void Camera::Set_Sprite_Manager(SpriteManager* sprite_manager)
 {
     m_sprite_manager = sprite_manager;
 }
 
-void cCamera::Set_Pos(float x, float y)
+void Camera::Set_Pos(float x, float y)
 {
     // level mode
     if (Game_Mode == MODE_LEVEL || Game_Mode == MODE_OVERWORLD) {
@@ -79,7 +79,7 @@ void cCamera::Set_Pos(float x, float y)
     Update_Position();
 }
 
-void cCamera::Set_Pos_X(float x)
+void Camera::Set_Pos_X(float x)
 {
     // level mode
     if (Game_Mode == MODE_LEVEL || Game_Mode == MODE_OVERWORLD) {
@@ -97,7 +97,7 @@ void cCamera::Set_Pos_X(float x)
     Update_Position();
 }
 
-void cCamera::Set_Pos_Y(float y)
+void Camera::Set_Pos_Y(float y)
 {
     // level mode
     if (Game_Mode == MODE_LEVEL || Game_Mode == MODE_OVERWORLD) {
@@ -112,7 +112,7 @@ void cCamera::Set_Pos_Y(float y)
     Update_Position();
 }
 
-void cCamera::Reset_Pos(void)
+void Camera::Reset_Pos(void)
 {
     m_x = m_limit_rect.m_x;
     m_y = m_limit_rect.m_y - static_cast<float>(game_res_h);
@@ -122,7 +122,7 @@ void cCamera::Reset_Pos(void)
     Update_Position();
 }
 
-void cCamera::Move(const float move_x, const float move_y)
+void Camera::Move(const float move_x, const float move_y)
 {
     if ((Game_Mode == MODE_LEVEL || Game_Mode == MODE_OVERWORLD) && !editor_enabled) {
         Set_Pos(m_x + move_x - m_x_offset, m_y + move_y);
@@ -132,7 +132,7 @@ void cCamera::Move(const float move_x, const float move_y)
     }
 }
 
-bool cCamera::Move_to_Position_Gradually(const float pos_x, const float pos_y, const unsigned int frames /* = 200 */)
+bool Camera::Move_to_Position_Gradually(const float pos_x, const float pos_y, const unsigned int frames /* = 200 */)
 {
     for (float i = 0.0f; i < frames; i += pFramerate->m_speed_factor) {
         if (Step_to_Position_Gradually(pos_x, pos_y) == 0) {
@@ -141,10 +141,10 @@ bool cCamera::Move_to_Position_Gradually(const float pos_x, const float pos_y, c
 
         // keep particles on screen
         for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
-            cSprite* obj = (*itr);
+            Sprite* obj = (*itr);
 
             if (obj->m_type == TYPE_PARTICLE_EMITTER) {
-                cParticle_Emitter* emitter = static_cast<cParticle_Emitter*>(obj);
+                ParticleEmitter* emitter = static_cast<ParticleEmitter*>(obj);
                 emitter->Update_Position();
             }
         }
@@ -161,7 +161,7 @@ bool cCamera::Move_to_Position_Gradually(const float pos_x, const float pos_y, c
     return true;
 }
 
-bool cCamera::Step_to_Position_Gradually(const float pos_x, const float pos_y)
+bool Camera::Step_to_Position_Gradually(const float pos_x, const float pos_y)
 {
     // limit to nearest possible position
     float pos_x_final = pos_x + m_x_offset;
@@ -221,7 +221,7 @@ bool cCamera::Step_to_Position_Gradually(const float pos_x, const float pos_y)
     return true;
 }
 
-void cCamera::Center(const ObjectDirection direction /* = DIR_ALL */)
+void Camera::Center(const ObjectDirection direction /* = DIR_ALL */)
 {
     // Center camera on a not changing player position
     if (direction == DIR_VERTICAL) {
@@ -235,23 +235,23 @@ void cCamera::Center(const ObjectDirection direction /* = DIR_ALL */)
     }
 }
 
-float cCamera::Get_Center_Pos_X(void) const
+float Camera::Get_Center_Pos_X(void) const
 {
     return pActive_Player->m_col_rect.m_x + 5.0f - (game_res_w * 0.5f);
 }
 
-float cCamera::Get_Center_Pos_Y(void) const
+float Camera::Get_Center_Pos_Y(void) const
 {
     const float ground_fraction = Game_Mode == MODE_LEVEL ? 0.70f : 0.50f;
     return pActive_Player->m_col_rect.m_y + pActive_Player->m_col_rect.m_h - 5.0f - game_res_h * ground_fraction;
 }
 
-GL_rect cCamera::Get_Rect(void) const
+GLRect Camera::Get_Rect(void) const
 {
-    return GL_rect(m_x, m_y, static_cast<float>(game_res_w), static_cast<float>(game_res_h));
+    return GLRect(m_x, m_y, static_cast<float>(game_res_w), static_cast<float>(game_res_h));
 }
 
-void cCamera::Set_Limits(const GL_rect& rect)
+void Camera::Set_Limits(const GLRect& rect)
 {
     m_limit_rect = rect;
 
@@ -264,7 +264,7 @@ void cCamera::Set_Limits(const GL_rect& rect)
     }
 }
 
-void cCamera::Update_Limit_X(float& x) const
+void Camera::Update_Limit_X(float& x) const
 {
     // left
     if (x < m_limit_rect.m_x) {
@@ -276,7 +276,7 @@ void cCamera::Update_Limit_X(float& x) const
     }
 }
 
-void cCamera::Update_Limit_Y(float& y) const
+void Camera::Update_Limit_Y(float& y) const
 {
     // down
     if (y > m_limit_rect.m_y - game_res_h) {
@@ -288,7 +288,7 @@ void cCamera::Update_Limit_Y(float& y) const
     }
 }
 
-void cCamera::Update(void)
+void Camera::Update(void)
 {
     // level
     if (Game_Mode == MODE_LEVEL) {
@@ -375,7 +375,7 @@ void cCamera::Update(void)
     }
 }
 
-void cCamera::Update_Position(void) const
+void Camera::Update_Position(void) const
 {
     // mouse
     pMouseCursor->Update_Position();

@@ -23,17 +23,17 @@ namespace TSC {
 
     /**
      * XML parser for the savegame files. You should not use this class
-     * directly, use cSave::Load_From_File() instead.
+     * directly, use Save::Load_From_File() instead.
      */
-    class cSavegameLoader: public xmlpp::SaxParser {
+    class SavegameLoader: public xmlpp::SaxParser {
     public:
-        cSavegameLoader();
-        virtual ~cSavegameLoader();
+        SavegameLoader();
+        virtual ~SavegameLoader();
 
         // Parse the given filename.
         virtual void parse_file(boost::filesystem::path filename);
 
-        cSave* Get_Save();
+        Save* Get_Save();
 
     protected:
         // SAX parser callbacks
@@ -55,7 +55,7 @@ namespace TSC {
 
     private:
         // The save we’re building.
-        cSave* mp_save;
+        Save* mp_save;
         // level objects for parsing
         Save_Level_ObjectList m_level_objects;
         // level spawned objects for parsing

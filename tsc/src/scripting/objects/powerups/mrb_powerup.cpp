@@ -63,7 +63,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Activate(mrb_state* p_state, mrb_value self)
 {
-    cPowerUp* p_powerup = Get_Data_Ptr<cPowerUp>(p_state, self);
+    PowerUp* p_powerup = Get_Data_Ptr<PowerUp>(p_state, self);
     p_powerup->Activate();
     return mrb_nil_value();
 }

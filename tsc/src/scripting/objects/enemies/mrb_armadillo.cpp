@@ -57,7 +57,7 @@ MRUBY_IMPLEMENT_EVENT(downgrade);
  */
 static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
 {
-    cArmy* p_armadillo = new cArmy(pActive_Level->m_sprite_manager);
+    Army* p_armadillo = new Army(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_armadillo;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -103,7 +103,7 @@ static mrb_value Set_Color(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not rached
     }
 
-    cArmy* p_armadillo = Get_Data_Ptr<cArmy>(p_state, self);
+    Army* p_armadillo = Get_Data_Ptr<Army>(p_state, self);
     p_armadillo->Set_Color(col);
 
     return mrb_symbol_value(color);
@@ -119,7 +119,7 @@ static mrb_value Set_Color(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Color(mrb_state* p_state, mrb_value self)
 {
-    cArmy* p_armadillo = Get_Data_Ptr<cArmy>(p_state, self);
+    Army* p_armadillo = Get_Data_Ptr<Army>(p_state, self);
     switch (p_armadillo->m_color_type) {
     case COL_RED:
         return str2sym(p_state, "red");
@@ -139,7 +139,7 @@ static mrb_value Get_Color(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Is_Walking(mrb_state* p_state, mrb_value self)
 {
-    cArmy* p_armadillo = Get_Data_Ptr<cArmy>(p_state, self);
+    Army* p_armadillo = Get_Data_Ptr<Army>(p_state, self);
     return p_armadillo->m_army_state == ARMY_WALK ? mrb_true_value() : mrb_false_value();
 }
 
@@ -152,7 +152,7 @@ static mrb_value Is_Walking(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Is_Shell_Standing(mrb_state* p_state, mrb_value self)
 {
-    cArmy* p_armadillo = Get_Data_Ptr<cArmy>(p_state, self);
+    Army* p_armadillo = Get_Data_Ptr<Army>(p_state, self);
     return p_armadillo->m_army_state == ARMY_SHELL_STAND ? mrb_true_value() : mrb_false_value();
 }
 
@@ -165,7 +165,7 @@ static mrb_value Is_Shell_Standing(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Is_Shell_Moving(mrb_state* p_state, mrb_value self)
 {
-    cArmy* p_armadillo = Get_Data_Ptr<cArmy>(p_state, self);
+    Army* p_armadillo = Get_Data_Ptr<Army>(p_state, self);
     return p_armadillo->m_army_state == ARMY_SHELL_RUN ? mrb_true_value() : mrb_false_value();
 }
 
@@ -179,7 +179,7 @@ static mrb_value Is_Shell_Moving(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Is_Shelled(mrb_state* p_state, mrb_value self)
 {
-    cArmy* p_armadillo = Get_Data_Ptr<cArmy>(p_state, self);
+    Army* p_armadillo = Get_Data_Ptr<Army>(p_state, self);
     return p_armadillo->m_army_state == ARMY_SHELL_RUN || p_armadillo->m_army_state == ARMY_SHELL_STAND ? mrb_true_value() : mrb_false_value();
 }
 
@@ -193,7 +193,7 @@ static mrb_value Is_Shelled(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Stand_Up(mrb_state* p_state, mrb_value self)
 {
-    cArmy* p_armadillo = Get_Data_Ptr<cArmy>(p_state, self);
+    Army* p_armadillo = Get_Data_Ptr<Army>(p_state, self);
     p_armadillo->Stand_Up();
 
     return mrb_nil_value();

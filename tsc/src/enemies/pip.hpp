@@ -19,18 +19,18 @@
 
 namespace TSC {
 
-    class cPip: public cEnemy {
+    class Pip: public Enemy {
     public:
 
-        cPip(cSprite_Manager* p_sprite_manager);
-        cPip(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager);
-        virtual ~cPip();
+        Pip(SpriteManager* p_sprite_manager);
+        Pip(XmlAttributes& attributes, SpriteManager* p_sprite_manager);
+        virtual ~Pip();
 
         // Init defaults
         void Init();
 
-        cPip* Create_Copy() const override;
-        virtual void Load_From_Savegame(cSave_Level_Object* p_save_object);
+        Pip* Create_Copy() const override;
+        virtual void Load_From_Savegame(SaveLevelObject* p_save_object);
 
         virtual void Set_Direction(const ObjectDirection dir);
         /* Move into the opposite Direction
@@ -42,7 +42,7 @@ namespace TSC {
         // force forces death.
         virtual void DownGrade(bool force = false);
 
-        void Set_Moving_State(Moving_state new_state);
+        void Set_Moving_State(MovingSpriteState new_state);
 
         // update
         virtual void Update();
@@ -54,14 +54,14 @@ namespace TSC {
          * returns 1 if an internal collision with this object is valid
          * returns 2 if the given object collides with this object (blocking)
          */
-        virtual Col_Valid_Type Validate_Collision(cSprite* p_obj);
+        virtual Col_Valid_Type Validate_Collision(Sprite* p_obj);
     protected:
         // collision from player
-        virtual void Handle_Collision_Player(cObjectCollision* p_collision);
+        virtual void Handle_Collision_Player(ObjectCollision* p_collision);
         // collision from an enemy
-        virtual void Handle_Collision_Enemy(cObjectCollision* p_collision);
+        virtual void Handle_Collision_Enemy(ObjectCollision* p_collision);
         // collision with massive
-        virtual void Handle_Collision_Massive(cObjectCollision* p_collision);
+        virtual void Handle_Collision_Massive(ObjectCollision* p_collision);
 
     public:
         // editor activation

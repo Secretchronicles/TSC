@@ -9,7 +9,7 @@ namespace TSC {
 
 using Level_Values = std::map<std::string, std::int64_t>;
 
-struct Game_Values {
+struct GameValues {
     Level_Values level;
     Level_Values global;
     std::map<std::string, Level_Values> persistent;

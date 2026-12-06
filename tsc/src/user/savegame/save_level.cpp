@@ -1,5 +1,5 @@
 /***************************************************************************
- * save_level.cpp - Handler for saving a cLevel instance to a savegame.
+ * save_level.cpp - Handler for saving a Level instance to a savegame.
  *
  * Copyright © 2003 - 2011 Florian Richter
  * Copyright © 2012-2020 The TSC Contributors
@@ -19,28 +19,28 @@
 
 using namespace TSC;
 
-/* *** *** *** *** *** *** *** cSave_Level_Object *** *** *** *** *** *** *** *** *** *** */
-cSave_Level_Object_Property::cSave_Level_Object_Property(const std::string& new_name /* = "" */, const std::string& new_value /* = "" */)
+/* *** *** *** *** *** *** *** SaveLevelObject *** *** *** *** *** *** *** *** *** *** */
+SaveLevelObjectProperty::SaveLevelObjectProperty(const std::string& new_name /* = "" */, const std::string& new_value /* = "" */)
 {
     m_name = new_name;
     m_value = new_value;
 }
 
-/* *** *** *** *** *** *** *** cSave_Level_Object *** *** *** *** *** *** *** *** *** *** */
-cSave_Level_Object::cSave_Level_Object(void)
+/* *** *** *** *** *** *** *** SaveLevelObject *** *** *** *** *** *** *** *** *** *** */
+SaveLevelObject::SaveLevelObject(void)
 {
     m_type = TYPE_UNDEFINED;
 }
 
-cSave_Level_Object::~cSave_Level_Object(void)
+SaveLevelObject::~SaveLevelObject(void)
 {
     m_properties.clear();
 }
 
-bool cSave_Level_Object::exists(const std::string& val_name)
+bool SaveLevelObject::exists(const std::string& val_name)
 {
     for (Save_Level_Object_ProprtyList::iterator itr = m_properties.begin(); itr != m_properties.end(); ++itr) {
-        cSave_Level_Object_Property obj = (*itr);
+        SaveLevelObjectProperty obj = (*itr);
         if (obj.m_name.compare(val_name) == 0) {
             // found
             return true;
@@ -50,10 +50,10 @@ bool cSave_Level_Object::exists(const std::string& val_name)
     return false;
 }
 
-std::string cSave_Level_Object::Get_Value(const std::string& val_name)
+std::string SaveLevelObject::Get_Value(const std::string& val_name)
 {
     for (Save_Level_Object_ProprtyList::iterator itr = m_properties.begin(); itr != m_properties.end(); ++itr) {
-        cSave_Level_Object_Property obj = (*itr);
+        SaveLevelObjectProperty obj = (*itr);
         if (obj.m_name.compare(val_name) == 0) {
             // found
             return obj.m_value;
@@ -63,22 +63,22 @@ std::string cSave_Level_Object::Get_Value(const std::string& val_name)
     return "";
 }
 
-/* *** *** *** *** *** *** *** cSave_Level *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** SaveLevel *** *** *** *** *** *** *** *** *** *** */
 
-cSave_Level::cSave_Level(void)
+SaveLevel::SaveLevel(void)
 {
     // level
     m_level_pos_x = 0.0f;
     m_level_pos_y = 0.0f;
 }
 
-cSave_Level::~cSave_Level(void)
+SaveLevel::~SaveLevel(void)
 {
     m_regular_objects.clear();
     m_spawned_objects.clear();
 }
 
-void cSave_Level::Save_To_Node(xmlpp::Element* p_parent_node)
+void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
 {
     // <level>
 #ifdef USE_LIBXMLPP3
@@ -135,11 +135,11 @@ void cSave_Level::Save_To_Node(xmlpp::Element* p_parent_node)
 #else
     xmlpp::Element* p_objects_data_node = p_node->add_child("objects_data");
 #endif
-    std::vector<const cSprite*>::const_iterator iter;
+    std::vector<const Sprite*>::const_iterator iter;
     for(iter=m_regular_objects.begin(); iter != m_regular_objects.end(); iter++) {
         xmlpp::Document subdoc;
         xmlpp::Element* p_object_node = subdoc.create_root_node("object");
-        const cSprite* p_sprite = (*iter);
+        const Sprite* p_sprite = (*iter);
 
         /* Let the sprite itself decide whether it wants to be saved.
          * If the virtual method Save_To_Savegame_XML_Node() returns false,
@@ -160,7 +160,7 @@ void cSave_Level::Save_To_Node(xmlpp::Element* p_parent_node)
 #endif
     cSprite_List::iterator iter2; // TODO: Should be const_iterator
     for(iter2=m_spawned_objects.begin(); iter2 != m_spawned_objects.end(); iter2++) {
-        cSprite* p_sprite = (*iter2);
+        Sprite* p_sprite = (*iter2);
         p_sprite->Save_To_XML_Node(p_spawned_node);
     }
     // </spawned_objects>

@@ -28,19 +28,19 @@
 
 using namespace TSC;
 
-cShell::cShell(cSprite_Manager* p_sprite_manager)
-    : cArmy(p_sprite_manager)
+Shell::Shell(SpriteManager* p_sprite_manager)
+    : Army(p_sprite_manager)
 {
-    cShell::Init();
+    Shell::Init();
 }
 
-cShell::cShell(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager)
-    : cArmy(attributes, p_sprite_manager)
+Shell::Shell(XmlAttributes& attributes, SpriteManager* p_sprite_manager)
+    : Army(attributes, p_sprite_manager)
 {
-    // Actually this init should be before the cArmy constructor call,
-    // (and behind cArmy::Init() there), but C++ limitations make this
+    // Actually this init should be before the Army constructor call,
+    // (and behind Army::Init() there), but C++ limitations make this
     // impossible. Seems to work fine this way, though.
-    cShell::Init();
+    Shell::Init();
 
     // Redo army init due to c++ limitations outlined above
     // position
@@ -53,14 +53,14 @@ cShell::cShell(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager)
     Set_Color(static_cast<DefaultColor>(Get_Color_Id(attributes.fetch("color", Get_Color_Name(m_color_type)))));
 }
 
-cShell::~cShell()
+Shell::~Shell()
 {
     //
 }
 
-void cShell::Init()
+void Shell::Init()
 {
-    cArmy::Init();
+    Army::Init();
 
     m_type = TYPE_SHELL;
     m_name = "Shell";
@@ -69,26 +69,26 @@ void cShell::Init()
     Set_Army_Moving_State(ARMY_SHELL_STAND);
 }
 
-cShell* cShell::Create_Copy() const
+Shell* Shell::Create_Copy() const
 {
-    cShell* p_shell = new cShell(m_sprite_manager);
+    Shell* p_shell = new Shell(m_sprite_manager);
     p_shell->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     p_shell->Set_Direction(m_start_direction, true);
     p_shell->Set_Color(m_color_type);
     return p_shell;
 }
 
-std::string cShell::Get_XML_Type_Name()
+std::string Shell::Get_XML_Type_Name()
 {
     return "shell";
 }
 
-void cShell::Update()
+void Shell::Update()
 {
     // The loose shell can't stand up as the ordinary
-    // army. We ignore how cArmy handles this and
+    // army. We ignore how Army handles this and
     // implement updating ourselves.
-    cEnemy::Update();
+    Enemy::Update();
     if (!Can_Update_In_Range())
         return;
 
@@ -127,25 +127,25 @@ void cShell::Update()
     }
 }
 
-void cShell::Stand_Up()
+void Shell::Stand_Up()
 {
     throw (NotImplementedError("Loose shells can't stand up!"));
 }
 
-void cShell::Set_Color(DefaultColor col)
+void Shell::Set_Color(DefaultColor col)
 {
     if (m_color_type == col)
         return;
 
-    cArmy::Set_Color(col);
+    Army::Set_Color(col);
 
-    // Fix wrong image set set by cArmy::Set_Color()
+    // Fix wrong image set set by Army::Set_Color()
     Set_Image_Set("shell", true);
     // Make it show up in the editor properly
     Set_Image_Num(10, true);
 }
 
-std::string cShell::Create_Name() const
+std::string Shell::Create_Name() const
 {
     return m_name + " " + _(Get_Color_Name(m_color_type).c_str()) + " " + _(Get_Direction_Name(m_start_direction).c_str());
 }

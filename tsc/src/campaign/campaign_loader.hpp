@@ -21,19 +21,19 @@
 
 namespace TSC {
 
-    class cCampaignLoader: public xmlpp::SaxParser {
+    class CampaignLoader: public xmlpp::SaxParser {
     public:
-        cCampaignLoader();
-        virtual ~cCampaignLoader();
+        CampaignLoader();
+        virtual ~CampaignLoader();
 
         // Parse the given filename. Use this function instead of
         // bare xmlpp’s parse_file() that accepts a Glib::ustring —
         // this function sets some internal members.
         virtual void parse_file(boost::filesystem::path filename);
-        // After finishing parsing, contains a pointer to a cCampaign
+        // After finishing parsing, contains a pointer to a Campaign
         // instance. This pointer must be freed by you. Returns NULL
         // before parsing.
-        cCampaign* Get_Campaign();
+        Campaign* Get_Campaign();
 
     protected: // SAX parser callbacks
         virtual void on_start_document();
@@ -44,7 +44,7 @@ namespace TSC {
         void Handle_Information();
         void Handle_Target();
 
-        cCampaign* mp_campaign;
+        Campaign* mp_campaign;
         boost::filesystem::path m_campaignfile;
         XmlAttributes m_current_properties;
     };

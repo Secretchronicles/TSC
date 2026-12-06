@@ -21,10 +21,10 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** *** DialogBox *** *** *** *** *** *** *** *** *** */
 
-    class cDialogBox {
+    class DialogBox {
     public:
-        cDialogBox(void);
-        virtual ~cDialogBox(void);
+        DialogBox(void);
+        virtual ~DialogBox(void);
 
         // initialize
         void Init(void);
@@ -48,10 +48,10 @@ namespace TSC {
     };
 
 // CEGUI EditBox with header
-    class cDialogBox_Text : public cDialogBox {
+    class DialogBoxText : public DialogBox {
     public:
-        cDialogBox_Text(void);
-        virtual ~cDialogBox_Text(void);
+        DialogBoxText(void);
+        virtual ~DialogBoxText(void);
 
         // initialize
         void Init(std::string title_text);
@@ -68,10 +68,10 @@ namespace TSC {
     };
 
 // Button Question Box
-    class cDialogBox_Question : public cDialogBox {
+    class DialogBoxQuestion : public DialogBox {
     public:
-        cDialogBox_Question(void);
-        virtual ~cDialogBox_Question(void);
+        DialogBoxQuestion(void);
+        virtual ~DialogBoxQuestion(void);
 
         // initialize
         void Init(bool with_cancel);

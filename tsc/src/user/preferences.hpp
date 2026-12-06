@@ -21,12 +21,12 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** cPreferences *** *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** Preferences *** *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cPreferences {
+    class Preferences {
     public:
-        cPreferences(void);
-        virtual ~cPreferences(void);
+        Preferences(void);
+        virtual ~Preferences(void);
 
         // Load the preferences from a file
         bool Load(const boost::filesystem::path& filename = boost::filesystem::path());
@@ -34,9 +34,9 @@ namespace TSC {
         void Save(void);
 
         // Load the preferences from a file, probably the one returned
-        // by cResource_Manager::Get_Preferences_File().
+        // by ResourceManager::Get_Preferences_File().
         // The returned instance must be freed by you.
-        static cPreferences* Load_From_File(boost::filesystem::path filename);
+        static Preferences* Load_From_File(boost::filesystem::path filename);
 
         // Reset the settings
         void Reset_All(void);
@@ -214,7 +214,7 @@ namespace TSC {
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 // The Preferences
-    extern cPreferences* pPreferences;
+    extern Preferences* pPreferences;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

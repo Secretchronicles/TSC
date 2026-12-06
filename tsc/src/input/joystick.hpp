@@ -24,9 +24,9 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** *** cJoystick *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** Joystick *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cJoystick {
+    class Joystick {
     private:
         std::array<float, sf::Joystick::AxisCount> m_axis_positions{};
         void Refresh_Directions();
@@ -40,8 +40,8 @@ namespace TSC {
         bool m_down;
 
     public:
-        cJoystick(void);
-        ~cJoystick(void);
+        Joystick(void);
+        ~Joystick(void);
 
         // Initializes the Joystick system
         int Init(void);
@@ -112,7 +112,7 @@ namespace TSC {
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 // global Joystick pointer
-    extern cJoystick* pJoystick;
+    extern Joystick* pJoystick;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

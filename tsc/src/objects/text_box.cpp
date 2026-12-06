@@ -38,30 +38,30 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** *** cText_Box *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** *** TextBox *** *** *** *** *** *** *** *** *** */
 
 static unsigned int text_box_window_width = 300;
 static unsigned int text_box_window_height = 200;
 
-cText_Box::cText_Box(cSprite_Manager* sprite_manager)
-    : cBaseBox(sprite_manager)
+TextBox::TextBox(SpriteManager* sprite_manager)
+    : BaseBox(sprite_manager)
 {
-    cText_Box::Init();
+    TextBox::Init();
 }
 
-cText_Box::cText_Box(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
-    : cBaseBox(sprite_manager)
+TextBox::TextBox(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : BaseBox(sprite_manager)
 {
-    cText_Box::Init();
-    cText_Box::Load_From_XML(attributes);
+    TextBox::Init();
+    TextBox::Load_From_XML(attributes);
 }
 
-cText_Box::~cText_Box(void)
+TextBox::~TextBox(void)
 {
 
 }
 
-void cText_Box::Init(void)
+void TextBox::Init(void)
 {
     m_type = TYPE_TEXT_BOX;
     box_type = m_type;
@@ -73,9 +73,9 @@ void cText_Box::Init(void)
     Set_Animation_Type("Text");
 }
 
-cText_Box* cText_Box::Create_Copy() const
+TextBox* TextBox::Create_Copy() const
 {
-    cText_Box* text_box = new cText_Box(m_sprite_manager);
+    TextBox* text_box = new TextBox(m_sprite_manager);
     text_box->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     text_box->Set_Animation_Type(m_anim_type);
     text_box->Set_Text(m_text);
@@ -85,9 +85,9 @@ cText_Box* cText_Box::Create_Copy() const
     return text_box;
 }
 
-void cText_Box::Load_From_XML(XmlAttributes& attributes)
+void TextBox::Load_From_XML(XmlAttributes& attributes)
 {
-    cBaseBox::Load_From_XML(attributes);
+    BaseBox::Load_From_XML(attributes);
     Set_Animation_Type(attributes.fetch("animation", m_anim_type));
 
     // text
@@ -103,9 +103,9 @@ void cText_Box::Load_From_XML(XmlAttributes& attributes)
     }
 }
 
-xmlpp::Element* cText_Box::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* TextBox::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    xmlpp::Element* p_node = cBaseBox::Save_To_XML_Node(p_element);
+    xmlpp::Element* p_node = BaseBox::Save_To_XML_Node(p_element);
 
     Add_Property(p_node, "animation", m_anim_type);
     Add_Property(p_node, "text", m_text);
@@ -116,20 +116,20 @@ xmlpp::Element* cText_Box::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
-void cText_Box::Activate(void)
+void TextBox::Activate(void)
 {
     Activate_For(0.0);
 }
 
-void cText_Box::Activate_For(double seconds)
+void TextBox::Activate_For(double seconds)
 {
-    cBaseBox::Activate();
+    BaseBox::Activate();
     std::string language;
     const auto& text = Get_Text(&language);
     Show_Dialog(*this, text, language, seconds);
 }
 
-void cText_Box::Show_Dialog(cSprite& speaker, const std::string& text, const std::string& language, double seconds)
+void TextBox::Show_Dialog(Sprite& speaker, const std::string& text, const std::string& language, double seconds)
 {
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
     CEGUI::MultiLineEditbox* editbox = static_cast<CEGUI::MultiLineEditbox*>(wmgr.createWindow("TSCLook256/MultiLineEditbox", "text_box_text"));
@@ -156,7 +156,7 @@ void cText_Box::Show_Dialog(cSprite& speaker, const std::string& text, const std
     editbox->setHeight(CEGUI::UDim(0, text_box_window_height * global_upscaley));
 
     editbox->setText(reinterpret_cast<const CEGUI::utf8*>(text.c_str()));
-    Text_Speech speech;
+    TextSpeech speech;
     if (pPreferences->m_read_text_boxes)
         speech.Speak(text, language);
     // always hide horizontal scrollbar
@@ -224,21 +224,21 @@ void cText_Box::Show_Dialog(cSprite& speaker, const std::string& text, const std
     wmgr.destroyWindow(editbox);
 }
 
-void cText_Box::Update(void)
+void TextBox::Update(void)
 {
     if (!Can_Update_In_Range()) {
         return;
     }
 
-    cBaseBox::Update();
+    BaseBox::Update();
 }
 
-void cText_Box::Set_Text(const std::string& str_text)
+void TextBox::Set_Text(const std::string& str_text)
 {
     m_text = str_text;
 }
 
-void cText_Box::Set_Script_Text(const std::string& text)
+void TextBox::Set_Script_Text(const std::string& text)
 {
     if (m_translated_text.empty()) {
         Set_Text(text);
@@ -248,7 +248,7 @@ void cText_Box::Set_Script_Text(const std::string& text)
     }
 }
 
-const std::string& cText_Box::Get_Text(std::string* language) const
+const std::string& TextBox::Get_Text(std::string* language) const
 {
     if (language)
         language->clear();
@@ -277,10 +277,10 @@ const std::string& cText_Box::Get_Text(std::string* language) const
     return m_text;
 }
 
-void cText_Box::Editor_Activate(void)
+void TextBox::Editor_Activate(void)
 {
     // BaseBox Settings first
-    cBaseBox::Editor_Activate();
+    BaseBox::Editor_Activate();
 
     // get window manager
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
@@ -333,7 +333,7 @@ void cText_Box::Editor_Activate(void)
 
     editbox->setWordWrapping(false);
     editbox->setText(reinterpret_cast<const CEGUI::utf8*>(m_text.c_str()));
-    editbox->subscribeEvent(CEGUI::MultiLineEditbox::EventTextChanged, CEGUI::Event::Subscriber(&cText_Box::Editor_Text_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::MultiLineEditbox::EventTextChanged, CEGUI::Event::Subscriber(&TextBox::Editor_Text_Text_Changed, this));
     languages->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted,
         [this, languages, editbox](const CEGUI::EventArgs&) {
             const CEGUI::ListboxItem* item = languages->getSelectedItem();
@@ -359,7 +359,7 @@ void cText_Box::Editor_Activate(void)
     Editor_Init();
 }
 
-bool cText_Box::Editor_Text_Text_Changed(const CEGUI::EventArgs& event)
+bool TextBox::Editor_Text_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::MultiLineEditbox*>(windowEventArgs.window)->getText().c_str();

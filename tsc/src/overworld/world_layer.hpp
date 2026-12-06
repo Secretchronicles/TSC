@@ -28,17 +28,17 @@ namespace TSC {
 
 // Layer line point class
 // TODO : create a real basic/virtual sprite ?
-    class cLayer_Line_Point : public cSprite {
+    class LayerLinePoint : public Sprite {
     public:
         // constructor
-        cLayer_Line_Point(cSprite_Manager* sprite_manager, cOverworld* overworld, SpriteType new_type);
+        LayerLinePoint(SpriteManager* sprite_manager, Overworld* overworld, SpriteType new_type);
         // destructor
-        virtual ~cLayer_Line_Point(void);
+        virtual ~LayerLinePoint(void);
 
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);
 
         // draw
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
 
         /* set this sprite to destroyed and completely disable it
          * sprite is still in the sprite manager but only to get possibly replaced
@@ -51,48 +51,48 @@ namespace TSC {
         float Get_Line_Pos_Y(void) const;
 
         // parent overworld
-        cOverworld* m_overworld;
+        Overworld* m_overworld;
         // the linked start/end point
-        cLayer_Line_Point* m_linked_point;
+        LayerLinePoint* m_linked_point;
     };
 
 // Layer line start point class
-    class cLayer_Line_Point_Start : public cLayer_Line_Point {
+    class LayerLinePointStart : public LayerLinePoint {
     public:
         // constructor
-        cLayer_Line_Point_Start(cSprite_Manager* sprite_manager, cOverworld* overworld);
+        LayerLinePointStart(SpriteManager* sprite_manager, Overworld* overworld);
         // destructor
-        virtual ~cLayer_Line_Point_Start(void);
+        virtual ~LayerLinePointStart(void);
         // create from stream
-        cLayer_Line_Point_Start(XmlAttributes& attributes, cSprite_Manager* sprite_manager, cOverworld* overworld);
+        LayerLinePointStart(XmlAttributes& attributes, SpriteManager* sprite_manager, Overworld* overworld);
 
         // init defaults
         void Init(void);
 
         // copy (end point can not be copied)
-        cLayer_Line_Point_Start* Create_Copy() const override;
+        LayerLinePointStart* Create_Copy() const override;
 
         // Set the parent sprite manager
-        virtual void Set_Sprite_Manager(cSprite_Manager* sprite_manager);
+        virtual void Set_Sprite_Manager(SpriteManager* sprite_manager);
 
         // Draw
-        virtual void Draw(cSurface_Request* request = NULL);
+        virtual void Draw(SurfaceRequest* request = NULL);
 
         // return a normal line
-        GL_line Get_Line(void) const;
+        GLLine Get_Line(void) const;
 
         /* Returns the Waypoint on the end of the line(s)
          * if the line continues on another line it is followed to the end
         */
-        cWaypoint* Get_End_Waypoint(void) const;
-        cWaypoint* Get_Start_Waypoint(void) const;
+        Waypoint* Get_End_Waypoint(void) const;
+        Waypoint* Get_Start_Waypoint(void) const;
         /* Returns the waypoint for the line point with/without the
          * given UID. Also follows concatenated lines.
          * Do not use these functions with UIDS of conncetion points between
          * multi-element lines.
         */
-        cWaypoint* Get_Waypoint_for_UID(int uid) const;
-        cWaypoint* Get_Opposite_Waypoint_for_UID(int uid) const;
+        Waypoint* Get_Waypoint_for_UID(int uid) const;
+        Waypoint* Get_Opposite_Waypoint_for_UID(int uid) const;
 
         // editor activation
         virtual void Editor_Activate(void);
@@ -110,29 +110,29 @@ namespace TSC {
     /* *** *** *** *** *** *** *** Layer *** *** *** *** *** *** *** *** *** *** */
 
 // Layer Line Collision data
-    class cLine_collision {
+    class Linecollision {
     public:
-        cLine_collision(void);
+        Linecollision(void);
 
         // nearest line pointer
-        cLayer_Line_Point_Start* m_line;
+        LayerLinePointStart* m_line;
         // nearest line number
         int m_line_number;
         // position difference
         float m_difference;
     };
 
-    typedef vector<cLayer_Line_Point_Start*> LayerLineList;
+    typedef vector<LayerLinePointStart*> LayerLineList;
 
 // Layer class
 // handles the line collision detection
-    class cLayer : public cObject_Manager<cLayer_Line_Point_Start> {
+    class Layer : public ObjectManager<LayerLinePointStart> {
     public:
-        cLayer(cOverworld* origin);
-        virtual ~cLayer(void);
+        Layer(Overworld* origin);
+        virtual ~Layer(void);
 
         // Add a layer line
-        virtual void Add(cLayer_Line_Point_Start* line_point);
+        virtual void Add(LayerLinePointStart* line_point);
 
         // Append the collision layer to the world XML.
         void Save_To_XML_Node(xmlpp::Element* world);
@@ -143,26 +143,26 @@ namespace TSC {
         /* Returns the colliding Line start point
          * if not found returns NULL
         */
-        cLayer_Line_Point_Start* Get_Line_Collision_Start(const GL_rect& line_rect);
+        LayerLinePointStart* Get_Line_Collision_Start(const GLRect& line_rect);
         /* Returns the colliding Line from the given position and the added direction size
          * if not found returns a NULL line in the class
         */
-        cLine_collision Get_Line_Collision_Direction(float x, float y, ObjectDirection dir, float dir_size = 15, unsigned int check_size = 10) const;
+        Linecollision Get_Line_Collision_Direction(float x, float y, ObjectDirection dir, float dir_size = 15, unsigned int check_size = 10) const;
         /* Returns the start point of a line with a point matching
          * the given uid
         */
-        cLayer_Line_Point_Start* Get_Line_Start_By_UID(int uid);
+        LayerLinePointStart* Get_Line_Start_By_UID(int uid);
 
         /* Return the collision data between the nearest line and the given position
          * check_size is maximum size for both direction checking lines
          * if only_origin_id is set only checks lines with the given id
         */
-        cLine_collision Get_Nearest(float x, float y, ObjectDirection dir = DIR_HORIZONTAL, unsigned int check_size = 15, int only_origin_id = -1) const;
+        Linecollision Get_Nearest(float x, float y, ObjectDirection dir = DIR_HORIZONTAL, unsigned int check_size = 15, int only_origin_id = -1) const;
         // Return the collision data between the given line and position
-        cLine_collision Get_Nearest_Line(cLayer_Line_Point_Start* map_layer_line, float x, float y, ObjectDirection dir = DIR_HORIZONTAL, unsigned int check_size = 15) const;
+        Linecollision Get_Nearest_Line(LayerLinePointStart* map_layer_line, float x, float y, ObjectDirection dir = DIR_HORIZONTAL, unsigned int check_size = 15) const;
 
         // parent overworld
-        cOverworld* m_overworld;
+        Overworld* m_overworld;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

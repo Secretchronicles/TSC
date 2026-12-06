@@ -20,7 +20,7 @@
 namespace TSC {
     namespace Scripting {
 
-        class cDie_Event: public cEvent {
+        class DieEvent: public Event {
         public:
             virtual std::string Event_Name()
             {
