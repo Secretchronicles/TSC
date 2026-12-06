@@ -1,26 +1,51 @@
 #!/bin/bash
 
 # Build and install TSC on macOS, then package the release in tsc/build.
+# Apple Silicon builds both architectures by default; TSC_MAC_ARCH selects one.
 # TSC_MAC_SIGN_IDENTITY selects a codesign identity from the macOS keychain.
 set -euo pipefail
 
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source_dir="$repo_dir/tsc"
-arch_target="${TSC_MAC_ARCH:-$(uname -m)}"
-case "$arch_target" in
-    amd64) arch_target=x86_64 ;;
-    x86_64|arm64) ;;
-    *) echo "Unsupported macOS architecture: $arch_target (use arm64 or amd64)." >&2; exit 1 ;;
-esac
 if [[ "$(uname -s)" != Darwin ]]; then
     echo "This script requires macOS." >&2
     exit 1
 fi
-if [[ "$(uname -m)" != "$arch_target" ]]; then
-    if ! /usr/bin/arch "-$arch_target" /usr/bin/true 2>/dev/null; then
-        echo "This Mac cannot run $arch_target tools. An Apple Silicon Mac needs Rosetta to build for Intel." >&2
+
+host_arch="$(uname -m)"
+apple_silicon="$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null || true)"
+arch_target="${TSC_MAC_ARCH:-$host_arch}"
+if [[ -z "${TSC_MAC_ARCH:-}" && "$apple_silicon" == 1 ]]; then
+    arch_target=both
+fi
+case "$arch_target" in
+    amd64) arch_target=x86_64 ;;
+    x86_64|arm64|both) ;;
+    *) echo "Unsupported macOS architecture: $arch_target (use arm64, amd64 or both)." >&2; exit 1 ;;
+esac
+if [[ "$apple_silicon" == 1 && ( "$arch_target" == both || "$arch_target" == x86_64 ) ]]; then
+    if ! /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null; then
+        echo "Installing Rosetta 2 for the Intel build."
+        /usr/sbin/softwareupdate --install-rosetta
+    fi
+    if ! /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null; then
+        echo "Rosetta 2 did not enable x86_64 programs." >&2
         exit 1
     fi
+fi
+if [[ "$arch_target" == both ]]; then
+    if [[ "$apple_silicon" != 1 ]]; then
+        echo "Building both macOS architectures on one host requires Apple Silicon." >&2
+        exit 1
+    fi
+    for target in arm64 x86_64; do
+        TSC_MAC_ARCH="$target" \
+            TSC_MAC_RELEASE_NAME="${TSC_MAC_RELEASE_NAME:+$TSC_MAC_RELEASE_NAME-$target}" \
+            /usr/bin/arch "-$target" /bin/bash "$repo_dir/build-mac.sh" "$@"
+    done
+    exit 0
+fi
+if [[ "$host_arch" != "$arch_target" ]]; then
     exec /usr/bin/arch "-$arch_target" /bin/bash "$repo_dir/build-mac.sh" "$@"
 fi
 # Keep build tools and packaging scratch files on the workspace filesystem.
@@ -33,7 +58,7 @@ TMPDIR="$(cd "$TMPDIR" && pwd)"
 release_dir="$source_dir/build"
 build_dir="$release_dir"
 install_dir="$source_dir/tsc"
-if [[ "$arch_target" == x86_64 && "$(sysctl -n hw.optional.arm64 2>/dev/null || true)" == 1 ]]; then
+if [[ "$arch_target" == x86_64 && "$apple_silicon" == 1 ]]; then
     build_dir="$release_dir/x86_64"
     install_dir="$build_dir/install"
 fi
@@ -43,8 +68,15 @@ mkdir "$log_dir"
 
 (
     echo "Build log: $log_dir/build.log"
+    # On Apple Silicon the standalone tools can be ARM-only. Use full Xcode
+    # for the translated build when its xcrun is the one that supports Intel.
+    if [[ "$arch_target" == x86_64 && "$apple_silicon" == 1 && -z "${DEVELOPER_DIR:-}" ]] &&
+       ! xcrun --find clang++ >/dev/null 2>&1 &&
+       [[ -d /Applications/Xcode.app/Contents/Developer ]]; then
+        export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+    fi
     if ! xcrun --find clang++ >/dev/null; then
-        echo "Install the Xcode Command Line Tools with xcode-select --install." >&2
+        echo "Install Xcode or Command Line Tools that support $arch_target, and set DEVELOPER_DIR if needed." >&2
         exit 1
     fi
 
@@ -54,8 +86,19 @@ mkdir "$log_dir"
         brew_bin=/opt/homebrew/bin/brew
     fi
     if [[ ! -x "$brew_bin" ]]; then
-        echo "Install Homebrew for $arch_target at $brew_bin (https://brew.sh/)." >&2
-        exit 1
+        echo "Installing Homebrew for $arch_target at $brew_bin."
+        (
+            installer="$(mktemp "$TMPDIR/tsc-homebrew.XXXXXX")"
+            trap 'rm -f "$installer"' EXIT
+            installer_ref=HEAD
+            if [[ "$arch_target" == x86_64 ]]; then
+                # Last revision before Homebrew/install removed Intel macOS.
+                installer_ref=df3c2556141c012eaba0453ede7a1bd4f05b824c
+            fi
+            curl -fsSL "https://raw.githubusercontent.com/Homebrew/install/$installer_ref/install.sh" -o "$installer"
+            /bin/bash "$installer"
+        )
+        test -x "$brew_bin"
     fi
 
     # CEGUI and mruby are built from the submodules. libxml++@2 supplies

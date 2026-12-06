@@ -154,6 +154,7 @@ jobs:
           TSC_MAC_RELEASE_NAME: TSC-${{ needs.version.outputs.version }}-macos${{ matrix.macos }}-${{ matrix.arch }}
           MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment_target }}
           EXPECTED_ARCH: ${{ matrix.arch }}
+          TSC_MAC_ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
           test "$(uname -m)" = "$EXPECTED_ARCH"
