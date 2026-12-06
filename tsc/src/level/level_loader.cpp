@@ -26,6 +26,7 @@
 #include "../objects/spinbox.hpp"
 #include "../objects/text_box.hpp"
 #include "../objects/jewel.hpp"
+#include "../objects/powerups/scuba_supply.hpp"
 #include "../objects/powerups/berry.hpp"
 #include "../objects/powerups/fireplant.hpp"
 #include "../objects/powerups/cookie.hpp"
@@ -761,6 +762,8 @@ std::vector<cSprite*> cLevelLoader::Create_Items_From_XML_Tag(const std::string&
         {"lemon", Make_Sprite<cLemon>},
         {"jstar", Make_Sprite<cLemon>},
         {"cookie", Make_Sprite<cCookie>},
+        {"scuba_gear", Make_Sprite<cScuba_Supply>},
+        {"air_bottle", Make_Sprite<cScuba_Supply>},
         {"moon", Make_Sprite<cCookie>},
     };
     const auto& type = attributes["type"];

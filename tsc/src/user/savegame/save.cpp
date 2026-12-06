@@ -62,6 +62,7 @@ void cSave::Init(void)
     m_invincible_lemon = 0;
     m_ghost_time = 0;
     m_ghost_time_mod = 0;
+    m_scuba_gear = false;
 
     //Player state (ie power ups)
     m_player_type = 0;
@@ -148,6 +149,8 @@ void cSave::Write_To_File(fs::path filepath)
     Add_Property(p_node, "invincible", m_invincible);
     Add_Property(p_node, "ghost_time", m_ghost_time);
     Add_Property(p_node, "ghost_time_mod", m_ghost_time_mod);
+    if (m_scuba_gear)
+        Add_Property(p_node, "scuba_gear", true);
 
     Add_Property(p_node, "state", m_player_state);
     Add_Property(p_node, "itembox_item", m_itembox_item);

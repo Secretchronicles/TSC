@@ -248,6 +248,8 @@ namespace TSC {
         TYPE_WRAITH = 80,
         TYPE_WATER = 81,
         TYPE_SNAPPY = 82,
+        TYPE_SCUBA_GEAR = 83,
+        TYPE_AIR_BOTTLE = 84,
         // items
         TYPE_POWERUP = 23,
         TYPE_BERRY_GROWTH = 25,

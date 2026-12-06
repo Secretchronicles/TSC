@@ -57,6 +57,7 @@ namespace TSC {
 
 // Milliseconds to enable power jump when ducking
 const int power_jump_delta = 1000;
+static constexpr float scuba_air_multiplier = 3.0f;
 
 const float cLevel_Player::m_default_pos_x = 200.0f;
 const float cLevel_Player::m_default_pos_y = -300.0f;
@@ -223,6 +224,18 @@ void cLevel_Player::DownGrade_Player(bool delayed /* = true */, bool force /* = 
         return;
     }
 
+    if (!force && m_scuba_gear) {
+        m_scuba_gear = false;
+        m_water_submerged /= scuba_air_multiplier;
+        m_quicksand_submerged /= scuba_air_multiplier;
+        m_invincible = speedfactor_fps * 2.5f;
+        m_invincible_mod = 0.0f;
+        pAudio->Play_Sound("player/powerdown.ogg", RID_ALEX_POWERDOWN);
+        Scripting::cDowngrade_Event evt(1, 2);
+        evt.Fire(pActive_Level->m_mruby, this);
+        return;
+    }
+
     // if not weakest state or not forced
     if (m_alex_type != ALEX_SMALL && !force) {
         pAudio->Play_Sound("player/powerdown.ogg", RID_ALEX_POWERDOWN);
@@ -256,6 +269,7 @@ void cLevel_Player::DownGrade_Player(bool delayed /* = true */, bool force /* = 
         }
     }
 
+    m_scuba_gear = false;
     Set_Type(ALEX_DEAD, false, false);
     gp_hud->Reset_Elapsed_Time();
     // The score is NOT reset here. Losing a life costs the life and the level's
@@ -941,11 +955,19 @@ void cLevel_Player::Start_Falling(void)
 }
 
 static constexpr float water_air_time = 12.0f * speedfactor_fps;
+static constexpr float quicksand_air_time = 4.0f * speedfactor_fps;
+
+void cLevel_Player::Refill_Air()
+{
+    m_water_submerged = 0.0f;
+    m_quicksand_submerged = 0.0f;
+}
 
 bool cLevel_Player::Update_Swimming(float horizontal, float vertical)
 {
     cSprite_List nearby;
     m_sprite_manager->Get_Colliding_Objects(nearby, m_col_rect, false, this);
+    const float air_time = water_air_time * (m_scuba_gear ? scuba_air_multiplier : 1.0f);
     const auto head_y = m_col_rect.m_y;
     const auto center_y = head_y + m_col_rect.m_h * 0.5f;
     const auto center_x = m_col_rect.m_x + m_col_rect.m_w * 0.5f;
@@ -969,8 +991,8 @@ bool cLevel_Player::Update_Swimming(float horizontal, float vertical)
     else {
         const float previous_air = m_water_submerged;
         m_water_submerged += pFramerate->m_speed_factor;
-        if (m_water_submerged >= water_air_time) {
-            if (previous_air < water_air_time && pActive_Animation_Manager) {
+        if (m_water_submerged >= air_time) {
+            if (previous_air < air_time && pActive_Animation_Manager) {
                 auto* bubbles = new cParticle_Emitter(m_sprite_manager);
                 bubbles->Set_Emitter_Rect(center_x - 8, head_y + 7, 16, 5);
                 bubbles->Set_Image(pVideo->Get_Surface("game/water/bubble.png"));
@@ -1003,8 +1025,9 @@ bool cLevel_Player::Update_Swimming(float horizontal, float vertical)
         vertical /= direction_length;
     }
     const float drag = std::min(pFramerate->m_speed_factor * 0.22f, 1.0f);
-    m_velx += drag * (horizontal * 4.2f + water->Current_X() - m_velx);
-    m_vely += drag * (vertical * 4.2f + water->Current_Y() - m_vely);
+    const float speed = m_scuba_gear ? 6.0f : 4.2f;
+    m_velx += drag * (horizontal * speed + water->Current_X() - m_velx);
+    m_vely += drag * (vertical * speed + water->Current_Y() - m_vely);
     if (horizontal != 0.0f)
         m_direction = horizontal < 0.0f ? DIR_LEFT : DIR_RIGHT;
     return true;
@@ -1032,7 +1055,7 @@ void cLevel_Player::Update_Quicksand(const cSprite_List& nearby)
         return;
     }
     m_quicksand_submerged += pFramerate->m_speed_factor;
-    if (m_quicksand_submerged >= 4.0f * speedfactor_fps)
+    if (m_quicksand_submerged >= quicksand_air_time * (m_scuba_gear ? scuba_air_multiplier : 1.0f))
         DownGrade_Player(true, true, true);
 }
 
@@ -1963,6 +1986,7 @@ bool cLevel_Player::Change_Size(float x, float y, bool only_check /* = false */)
 
 void cLevel_Player::Reset_Save(void)
 {
+    m_scuba_gear = false;
     // reset worlds
     pOverworld_Manager->Reset();
     // unload levels
@@ -2326,14 +2350,16 @@ void cLevel_Player::Draw(cSurface_Request* request /* = NULL */)
         return;
     }
 
-    if (!editor_enabled && !request && m_water_submerged > water_air_time * 0.5f) {
-        const float warning = std::min((m_water_submerged / water_air_time - 0.5f) * 2.0f, 1.0f);
+    const float air_multiplier = m_scuba_gear ? scuba_air_multiplier : 1.0f;
+    const float water_capacity = water_air_time * air_multiplier;
+    if (!editor_enabled && !request && m_water_submerged > water_capacity * 0.5f) {
+        const float warning = std::min((m_water_submerged / water_capacity - 0.5f) * 2.0f, 1.0f);
         const Color shade(static_cast<uint8_t>(17), 8, 24, static_cast<uint8_t>(warning * 160.0f));
         pVideo->Draw_Rect(nullptr, 0.75f, &shade);
     }
 
     if (!editor_enabled && !request && m_quicksand_submerged > 0.0f) {
-        const float fraction = std::min(m_quicksand_submerged / (4.0f * speedfactor_fps), 1.0f);
+        const float fraction = std::min(m_quicksand_submerged / (quicksand_air_time * air_multiplier), 1.0f);
         const Color warning(static_cast<uint8_t>(50), 12, 4, static_cast<uint8_t>(fraction * 145.0f));
         pVideo->Draw_Rect(nullptr, 0.75f, &warning);
     }
@@ -2374,6 +2400,19 @@ void cLevel_Player::Draw(cSurface_Request* request /* = NULL */)
     }
 
     cMovingSprite::Draw(request);
+
+    if (m_scuba_gear && m_alex_type != ALEX_DEAD && !editor_enabled && !request) {
+        const auto* image = pVideo->Get_Surface("game/items/scuba_helmet.png");
+        if (image) {
+            auto* helmet = new cSurface_Request();
+            image->Blit_Data(helmet);
+            helmet->m_pos_x = m_col_rect.m_x + (m_col_rect.m_w - helmet->m_w) * 0.5f;
+            helmet->m_pos_y = m_col_rect.m_y - 4.0f;
+            helmet->m_pos_z = m_pos_z + 0.000002f;
+            helmet->m_no_camera = m_no_camera;
+            pRenderer->Add(helmet);
+        }
+    }
 
     if (m_invincible > 0.0f || m_ghost_time > 0.0f) {
         Set_Color(white);

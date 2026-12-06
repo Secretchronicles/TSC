@@ -706,6 +706,16 @@ by selecting it from the editor's menu.
 		<property name="direction" value="down" />
 	</item>
 	<item>
+		<property name="object_name" value="item" />
+		<property name="object_tags" value="level;special" />
+		<property name="type" value="scuba_gear" />
+	</item>
+	<item>
+		<property name="object_name" value="item" />
+		<property name="object_tags" value="level;special" />
+		<property name="type" value="air_bottle" />
+	</item>
+	<item>
 		<property name="object_name" value="water" />
 		<property name="object_tags" value="level;special" />
 	</item>

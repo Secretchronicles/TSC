@@ -262,6 +262,8 @@ int cSavegame::Load_Game(unsigned int save_slot)
 
     pLevel_Player -> m_ghost_time = savegame->m_ghost_time;
     pLevel_Player -> m_ghost_time_mod = savegame->m_ghost_time_mod;
+    pLevel_Player->Set_Scuba_Gear(savegame->m_scuba_gear);
+    pLevel_Player->Refill_Air();
 
     //Play the appropriate music
     if (!Is_Float_Equal(pLevel_Player -> m_invincible_lemon, 0.0f)) { //Player Invincible - Invincibility music
@@ -323,6 +325,7 @@ bool cSavegame::Save_Game(unsigned int save_slot, std::string description)
     savegame->m_invincible_lemon = pLevel_Player->m_invincible_lemon;
     savegame->m_ghost_time = pLevel_Player -> m_ghost_time;
     savegame->m_ghost_time_mod = pLevel_Player -> m_ghost_time_mod;
+    savegame->m_scuba_gear = pLevel_Player->Has_Scuba_Gear();
 
     savegame->m_player_state = pLevel_Player->m_state;
     savegame->m_itembox_item = gp_hud->Get_Item();

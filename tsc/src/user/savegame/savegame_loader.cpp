@@ -283,6 +283,7 @@ void cSavegameLoader::handle_player()
     //Properly setting this prevents a weird display color for Alex for old save files that saved with ghost Alex
     mp_save->m_ghost_time               = m_current_properties.fetch<float>("ghost_time", (mp_save ->m_player_type == ALEX_GHOST ? speedfactor_fps * 10 : 0));
     mp_save->m_ghost_time_mod           = m_current_properties.fetch<float>("ghost_time_mod", 0);
+    mp_save->m_scuba_gear               = m_current_properties.fetch<bool>("scuba_gear", false);
     mp_save->m_player_state             = m_current_properties.retrieve<int>("state");
     mp_save->m_itembox_item             = m_current_properties.retrieve<int>("itembox_item");
 

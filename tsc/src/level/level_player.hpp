@@ -134,6 +134,9 @@ namespace TSC {
         void Update_Quicksand(const cSprite_List& nearby);
         bool Update_Swimming(float horizontal, float vertical);
         bool Is_Swimming() const { return m_swimming; }
+        bool Has_Scuba_Gear() const { return m_scuba_gear; }
+        void Set_Scuba_Gear(bool equipped) { m_scuba_gear = equipped; }
+        void Refill_Air();
         // Start ducking
         void Start_Ducking(void);
         // Stop ducking
@@ -298,6 +301,7 @@ namespace TSC {
         float m_quicksand_speed = 0.0f;
         float m_quicksand_submerged = 0.0f;
         bool m_swimming = false;
+        bool m_scuba_gear = false;
         float m_water_submerged = 0.0f;
         // ghost mode drawing modifier
         float m_ghost_time_mod;

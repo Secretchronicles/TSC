@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="32" viewBox="0 0 104 32">
+  <title>Scuba gear, air bottle, and worn helmet sprites</title>
+  <desc>Lauri Ojansivu, CC BY 4.0. Export the three frames at x=0, 40, and 72.</desc>
+  <!-- Collected gear -->
+  <path fill="#293b48" d="M7 25V12L12 4h15l8 7v14l-6 4H12z"/>
+  <path fill="#ac903e" d="M9 24V12l4-6h13l7 6v12l-5 3H13z"/>
+  <path fill="#31556c" d="M13 11h15l4 4v7H12v-8z"/>
+  <path fill="#87c4cc" d="M15 13h12l3 3v4H14v-5z"/>
+  <path fill="#dcefec" d="M16 14h7l-4 3h-5z"/>
+  <path fill="#334c58" d="M7 22h7v4H9zm24 0h5v3h-5z"/>
+  <!-- Air bottle -->
+  <path fill="#283a47" d="M51 4h10v5l3 4v13l-3 4H51l-3-4V13l3-4z"/>
+  <path fill="#438083" d="M53 8h6v4l3 3v10l-2 3h-8l-2-3V15l3-3z"/>
+  <path fill="#c6d9ce" d="M52 17h8v6h-8z"/>
+  <path fill="#647982" d="M51 4h10v4H51z"/>
+  <path fill="#d7a24b" d="M53 4h6v2h-6z"/>
+  <!-- Translucent worn helmet, leaving the face visible -->
+  <path fill="#39556c" fill-opacity=".26" stroke="#90d5db" stroke-width="2"
+        d="M76 14a12 12 0 0 1 24 0v8l-3 5H79l-3-5z"/>
+  <path fill="none" stroke="#e6f4f4" stroke-width="1.5" stroke-linecap="round" d="M79 13a8 8 0 0 1 6-7"/>
+  <path fill="#bba259" d="M78 24h20v4H78z"/>
+</svg>
