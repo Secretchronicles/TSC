@@ -66,18 +66,15 @@ void cText_Box::Init(void)
     m_name = _("Text Box");
 
     // default is infinite times activate-able
-    Set_Useable_Count(-1, 1);
-    // Spinbox Animation
-    Set_Animation_Type("Default");
-
-    // todo : editor image needed
-    //item_image = NULL;
+    Set_Useable_Count(-1, true);
+    Set_Animation_Type("Text");
 }
 
 cText_Box* cText_Box::Copy(void) const
 {
     cText_Box* text_box = new cText_Box(m_sprite_manager);
     text_box->Set_Pos(m_start_pos_x, m_start_pos_y);
+    text_box->Set_Animation_Type(m_anim_type);
     text_box->Set_Text(m_text);
     text_box->m_translated_text = m_translated_text;
     text_box->m_script_text = m_script_text;
@@ -88,6 +85,7 @@ cText_Box* cText_Box::Copy(void) const
 void cText_Box::Load_From_XML(XmlAttributes& attributes)
 {
     cBaseBox::Load_From_XML(attributes);
+    Set_Animation_Type(attributes.fetch("animation", m_anim_type));
 
     // text
     Set_Text(xml_string_to_string(attributes["text"]));
@@ -106,7 +104,7 @@ xmlpp::Element* cText_Box::Save_To_XML_Node(xmlpp::Element* p_element)
 {
     xmlpp::Element* p_node = cBaseBox::Save_To_XML_Node(p_element);
 
-    // text
+    Add_Property(p_node, "animation", m_anim_type);
     Add_Property(p_node, "text", m_text);
     for (const auto& entry : m_translated_text) {
         Add_Property(p_node, "text-" + entry.first, entry.second);
@@ -288,6 +286,27 @@ void cText_Box::Editor_Activate(void)
 
     // get window manager
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
+
+    auto* appearance = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "text_box_appearance"));
+    appearance->setReadOnly(true);
+    for (const char* style : {"Text", "Default", "Bonus", "Power"}) {
+        auto* item = new CEGUI::ListboxTextItem(style);
+        appearance->addItem(item);
+        if (m_anim_type == style) {
+            appearance->setItemSelectState(item, true);
+            appearance->setText(item->getText());
+        }
+    }
+    appearance->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted,
+        [this, appearance](const CEGUI::EventArgs&) {
+            const auto* item = appearance->getSelectedItem();
+            if (!item) {
+                return false;
+            }
+            Set_Animation_Type(item->getText().c_str());
+            return true;
+        });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Animation"), UTF8_("Box appearance"), appearance);
 
     m_editor_text_locale.clear();
 

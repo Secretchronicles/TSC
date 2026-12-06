@@ -166,6 +166,11 @@ void cBaseBox::Set_Animation_Type(const std::string& new_anim_type)
 
         Set_Image_Set("main");
     }
+    else if (m_anim_type == "Text") {
+        Add_Image_Set("disabled", "game/box/disabled.imgset");
+        Add_Image_Set("main", "game/box/text.imgset");
+        Set_Image_Set("main");
+    }
     else if (m_anim_type.compare("Power") == 0) {
         // disabled image
         Add_Image_Set("disabled", "game/box/disabled.imgset");
