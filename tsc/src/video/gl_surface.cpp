@@ -83,32 +83,38 @@ cGL_Surface* cGL_Surface::Copy(void) const
     // create copy image
     cGL_Surface* new_surface = new cGL_Surface();
 
-    // data
-    new_surface->m_image = m_image;
-    new_surface->m_int_x = m_int_x;
-    new_surface->m_int_y = m_int_y;
-    new_surface->m_start_w = m_start_w;
-    new_surface->m_start_h = m_start_h;
-    new_surface->m_w = m_w;
-    new_surface->m_h = m_h;
-    new_surface->m_tex_h = m_tex_h;
-    new_surface->m_tex_w = m_tex_w;
-    new_surface->m_base_rot_x = m_base_rot_x;
-    new_surface->m_base_rot_y = m_base_rot_y;
-    new_surface->m_base_rot_z = m_base_rot_z;
-    new_surface->m_col_pos = m_col_pos;
-    new_surface->m_col_w = m_col_w;
-    new_surface->m_col_h = m_col_h;
-    new_surface->m_path = m_path;
-
-    // settings
-    new_surface->m_obsolete = m_obsolete;
-    new_surface->m_editor_tags = m_editor_tags;
-    new_surface->m_name = m_name;
-    new_surface->m_massive_type = m_massive_type;
-    new_surface->Set_Ground_Type(m_ground_type);
+    new_surface->Copy_Image_Data(*this);
 
     return new_surface;
+}
+
+void cGL_Surface::Copy_Image_Data(const cGL_Surface& source)
+{
+    // data
+    m_image = source.m_image;
+    m_int_x = source.m_int_x;
+    m_int_y = source.m_int_y;
+    m_start_w = source.m_start_w;
+    m_start_h = source.m_start_h;
+    m_w = source.m_w;
+    m_h = source.m_h;
+    m_tex_h = source.m_tex_h;
+    m_tex_w = source.m_tex_w;
+    m_base_rot_x = source.m_base_rot_x;
+    m_base_rot_y = source.m_base_rot_y;
+    m_base_rot_z = source.m_base_rot_z;
+    m_col_pos = source.m_col_pos;
+    m_col_w = source.m_col_w;
+    m_col_h = source.m_col_h;
+    m_path = source.m_path;
+    m_real_png_path = source.m_real_png_path;
+
+    // settings
+    m_obsolete = source.m_obsolete;
+    m_editor_tags = source.m_editor_tags;
+    m_name = source.m_name;
+    m_massive_type = source.m_massive_type;
+    Set_Ground_Type(source.m_ground_type);
 }
 
 void cGL_Surface::Blit(float x, float y, float z, cSurface_Request* request /* = NULL */) const
@@ -279,10 +285,10 @@ void cGL_Surface::Load_Software_Texture(cSaved_Texture* soft_tex)
             return;
         }
 
-        // get image
-        m_image = surface_copy->m_image;
-        m_tex_w = surface_copy->m_tex_w;
-        m_tex_h = surface_copy->m_tex_h;
+        // Update the shared surface in place, including the dimensions and
+        // offsets calculated from the settings file. Keep its ownership flags
+        // and destruction callback, since sprites still point to this surface.
+        Copy_Image_Data(*surface_copy);
         // keep hardware texture
         surface_copy->m_auto_del_img = 0;
         // delete copy

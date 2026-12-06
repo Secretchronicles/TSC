@@ -112,6 +112,7 @@ namespace TSC {
         // ground type
         GroundType m_ground_type;
     private:
+        void Copy_Image_Data(const cGL_Surface& source);
         // function called on destruction
         void (*destruction_function)(cGL_Surface*);
     };
