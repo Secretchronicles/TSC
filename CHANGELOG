@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Feature: Add a New button to the overworld selector that
+		creates a world and opens it in the world editor.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Code: Give the base power-up and each concrete power-up its
 		own header and source file under objects/powerups.
 		(by Lauri Ojansivu)

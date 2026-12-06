@@ -52,6 +52,11 @@
           <Property name="MaxSize" value="{{1,0},{1,0}}"/>
           <Property name="Area" value="{{0.015,0},{0.105,0},{0.5,0},{0.9,0}}"/>
         </Window>
+        <Window type="TSCLook256/Button" name="button_world_new">
+          <Property name="Text" value="New"/>
+          <Property name="MaxSize" value="{{1,0},{1,0}}"/>
+          <Property name="Area" value="{{0.02,0},{0.92,0},{0.17,0},{0.99,0}}"/>
+        </Window>
         <Window type="TSCLook256/MultiLineEditbox" name="editbox_world_description">
           <Property name="Text"></Property>
           <Property name="ReadOnly" value="True"/>

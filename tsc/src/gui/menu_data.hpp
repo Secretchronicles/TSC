@@ -186,6 +186,7 @@ namespace TSC {
         bool Level_Select_Final_List(const CEGUI::EventArgs& event);
 
         // level new button event
+        bool Button_World_New_Clicked(const CEGUI::EventArgs& event);
         bool Button_Level_New_Clicked(const CEGUI::EventArgs& event);
         // level edit button event
         bool Button_Level_Edit_Clicked(const CEGUI::EventArgs& event);

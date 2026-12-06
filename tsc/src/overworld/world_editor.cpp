@@ -65,6 +65,7 @@ void cEditor_World::Set_World(cOverworld* p_world)
 bool cEditor_World::Function_New(void)
 {
     std::string world_name = Box_Text_Input(_("Create a new World"), C_("world", "Name"));
+    string_trim(world_name, ' ');
 
     // aborted/invalid
     if (world_name.empty()) {

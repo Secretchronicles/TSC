@@ -59,7 +59,7 @@ bool cOverworld_Manager::New(std::string name)
     }
 
     // name already exists
-    if (Get_from_Path(name)) {
+    if (Get(name)) {
         return 0;
     }
 

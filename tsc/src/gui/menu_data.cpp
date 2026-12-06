@@ -20,6 +20,7 @@
 #include "../core/game_core.hpp"
 #include "../gui/generic.hpp"
 #include "../overworld/overworld.hpp"
+#include "../overworld/world_editor.hpp"
 #include "../campaign/campaign_manager.hpp"
 #include "../user/preferences.hpp"
 #include "../input/joystick.hpp"
@@ -593,6 +594,10 @@ void cMenu_Start::Init_GUI(void)
     listbox_worlds->subscribeEvent(CEGUI::Window::EventCharacterKey, CEGUI::Event::Subscriber(&Listbox_Character_Key));
     listbox_worlds->subscribeEvent(CEGUI::Listbox::EventSelectionChanged, CEGUI::Event::Subscriber(&cMenu_Start::World_Select, this));
     listbox_worlds->subscribeEvent(CEGUI::Listbox::EventMouseDoubleClick, CEGUI::Event::Subscriber(&cMenu_Start::World_Select_final_list, this));
+
+    auto* button_world_new = static_cast<CEGUI::PushButton*>(p_root->getChild("menu_overworld/tabcontrol_main/tab_world/button_world_new"));
+    button_world_new->setText(UTF8_("New"));
+    button_world_new->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cMenu_Start::Button_World_New_Clicked, this));
 
     // ### Level ###
     CEGUI::Listbox* listbox_levels = static_cast<CEGUI::Listbox*>(p_root->getChild("menu_overworld/tabcontrol_main/tab_level/listbox_levels"));
@@ -1298,6 +1303,22 @@ bool cMenu_Start::Level_Select_Final_List(const CEGUI::EventArgs& event)
     return 1;
 }
 
+
+bool cMenu_Start::Button_World_New_Clicked(const CEGUI::EventArgs& event)
+{
+    if (gp_hud->Get_Points() > 0 && !Box_Question(_("This will reset your current progress.\nContinue ?"))) {
+        return true;
+    }
+
+    if (pWorld_Editor->Function_New()) {
+        Game_Mode_Type = MODE_TYPE_DEFAULT;
+        Game_Action_Data_Middle.add("unload_menu", "1");
+        Game_Action_Data_Middle.add("reset_save", "1");
+        Game_Action_Data_End.add("activate_editor", "1");
+    }
+
+    return true;
+}
 
 bool cMenu_Start::Button_Level_New_Clicked(const CEGUI::EventArgs& event)
 {
