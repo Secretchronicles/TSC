@@ -1,5 +1,12 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: A rolling Army shell bounces off a living Furball boss.
+		Vulnerable bosses lose one hit, and the shell only awards
+		kill points when the boss is defeated.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: On Windows, open the CEGUI log using a native path so
 		Unicode user directories work. Log to stderr if the file
 		cannot be opened and keep the fallback user directories

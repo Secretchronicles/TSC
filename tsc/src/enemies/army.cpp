@@ -451,6 +451,22 @@ namespace TSC {
         if (enemy->m_dead) {
             return 0;
         }
+        if (enemy->m_type == TYPE_FURBALL_BOSS && m_army_state == ARMY_SHELL_RUN) {
+            if (enemy->m_state == STA_STAY || enemy->m_state == STA_RUN) {
+                pAudio->Play_Sound("enemy/boss/furball/hit_failed.wav");
+                return false;
+            }
+
+            pAudio->Play_Sound("enemy/boss/furball/hit.wav");
+            enemy->DownGrade();
+            if (enemy->m_dead) {
+                gp_hud->Add_Points(enemy->m_kill_points, m_pos_x + m_image->m_w / 3,
+                                   m_pos_y - 5.0f, "", static_cast<uint8_t>(255), 1);
+                pLevel_Player->Add_Kill_Multiplier();
+            }
+            return true;
+        }
+
         // shell can not hit it
         if (!enemy->m_can_be_hit_from_shell) {
             // enemies that only hit us
@@ -568,7 +584,8 @@ namespace TSC {
 
                 return COL_VTYPE_NOT_VALID;
             }
-            case TYPE_BALL: {
+            case TYPE_BALL:
+            case TYPE_FURBALL_BOSS: {
                 return COL_VTYPE_BLOCKING;
             }
             default: {
@@ -778,7 +795,19 @@ void cArmy::Handle_Collision_Enemy(cObjectCollision* collision)
     else if (m_army_state == ARMY_SHELL_RUN) {
         cEnemy* enemy = static_cast<cEnemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
 
-        if (Hit_Enemy(enemy)) {
+        const bool hit = Hit_Enemy(enemy);
+        if (enemy && enemy->m_type == TYPE_FURBALL_BOSS && !enemy->m_dead) {
+            if (collision->m_direction == DIR_RIGHT) {
+                Set_Direction(DIR_LEFT);
+                m_velx = -m_velx_max;
+            }
+            else if (collision->m_direction == DIR_LEFT) {
+                Set_Direction(DIR_RIGHT);
+                m_velx = m_velx_max;
+            }
+        }
+
+        if (hit) {
             // create animation
             cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
             anim->Set_Emitter_Rect(m_col_rect.m_x + (m_col_rect.m_w * 0.2f), m_col_rect.m_y + (m_col_rect.m_h * 0.2f), m_col_rect.m_w * 0.6f, m_col_rect.m_h * 0.8f);
