@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Add a larger oasis to the world editor.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Optimization: Look up each fireball animation frame once per burst.
 		(by Lauri Ojansivu)
 
