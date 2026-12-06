@@ -14,6 +14,7 @@
 
 #include "mrb_tsc.hpp"
 #include "../../core/game_core.hpp"
+#include "../../core/i18n.hpp"
 #include "../../core/property_helper.hpp"
 #include "../../core/filesystem/resource_manager.hpp"
 #include "../../core/framerate.hpp"
@@ -53,6 +54,21 @@ static mrb_value Platform(mrb_state* p_state, mrb_value self)
 #else
     return TSC::Scripting::str2sym(p_state, "other");
 #endif
+}
+
+/**
+ * Method: TSC::locale
+ *
+ *   locale() → a_string
+ *
+ * The game language applied at startup or the system locale if the
+ * player uses the default language. Regional tags use underscores,
+ * such as C<pt_BR>. English is returned for the C and POSIX locales.
+ */
+static mrb_value Locale(mrb_state* p_state, mrb_value self)
+{
+    const std::string locale = I18N_Get_Locale();
+    return mrb_str_new(p_state, locale.data(), locale.size());
 }
 
 /**
@@ -190,6 +206,7 @@ void TSC::Scripting::Init_TSC(mrb_state* p_state)
     struct RClass* p_rmTSC = mrb_define_module(p_state, "TSC");
 
     mrb_define_module_function(p_state, p_rmTSC, "platform", Platform, MRB_ARGS_NONE());
+    mrb_define_module_function(p_state, p_rmTSC, "locale", Locale, MRB_ARGS_NONE());
     mrb_define_module_function(p_state, p_rmTSC, "quit", Quit, MRB_ARGS_NONE());
     mrb_define_module_function(p_state, p_rmTSC, "exit", Exit, MRB_ARGS_REQ(1));
     mrb_define_module_function(p_state, p_rmTSC, "current_framerate", Current_Framerate, MRB_ARGS_NONE());

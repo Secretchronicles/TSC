@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Feature: Let level scripts translate their messages using
+		the locale applied when the game starts.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Code: Split menu implementations into separate source
 		files and keep shared list navigation in menu_data.cpp.
 		(by Lauri Ojansivu)

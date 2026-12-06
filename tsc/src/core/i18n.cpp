@@ -23,6 +23,10 @@ using namespace std;
 
 namespace TSC {
 
+namespace {
+std::string selected_language;
+}
+
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 void I18N_Init(void)
@@ -115,6 +119,7 @@ int Get_Windows_Sub_Language(const std::string& language)
 
 void I18N_Set_Language(const std::string& language)
 {
+    selected_language = language;
 #ifdef _WIN32
     int primary_language = Get_Windows_Primary_Language(language);
     int sub_language = Get_Windows_Sub_Language(language);
@@ -132,6 +137,34 @@ void I18N_Set_Language(const std::string& language)
 #else
     setenv("LANGUAGE", language.c_str(), 1);
 #endif
+}
+
+std::string I18N_Get_Locale()
+{
+    std::string locale = selected_language;
+    if (locale.empty()) {
+#ifdef _WIN32
+        wchar_t name[LOCALE_NAME_MAX_LENGTH];
+        const int length = GetUserDefaultLocaleName(name, LOCALE_NAME_MAX_LENGTH);
+        if (length > 1) {
+            locale.assign(name, name + length - 1);
+        }
+#else
+        if (const char* name = setlocale(LC_MESSAGES, nullptr)) {
+            locale = name;
+        }
+#endif
+    }
+
+    const size_t suffix = locale.find_first_of(".@");
+    if (suffix != std::string::npos) {
+        locale.erase(suffix);
+    }
+    std::replace(locale.begin(), locale.end(), '-', '_');
+    if (locale.empty() || locale == "C" || locale == "POSIX") {
+        return "en";
+    }
+    return locale;
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

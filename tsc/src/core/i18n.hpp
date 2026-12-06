@@ -39,6 +39,7 @@ namespace TSC {
     void I18N_Init(void);
 // set language
     void I18N_Set_Language(const std::string& default_language);
+    std::string I18N_Get_Locale();
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

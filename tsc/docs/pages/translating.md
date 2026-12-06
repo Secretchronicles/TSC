@@ -497,3 +497,25 @@ was not yet translated. What you would do is the following:
     overwrites the label with its return value.
 14. Update the POT file, update a language file, translate, recompile
     TSC. The label should now show the translated content.
+
+
+# Translating level scripts
+
+Use `Std::I18n.translate` to look up messages in a level script. The standard
+scripting library loads this module automatically. Keep the translations in
+the level script, keyed by locale and then by message ID.
+
+```ruby
+messages = {
+  "en" => { entrance: "Welcome. The door is to the right." },
+  "fi" => { entrance: "Tervetuloa. Ovi on oikealla." }
+}
+
+UIDS[45].text = Std::I18n.translate(messages, :entrance)
+```
+
+The same method works with `Level.display_info_message`. The lookup uses
+`TSC.locale` and tries the exact locale (such as `fi_FI`), its language
+(`fi`), and then English. If all three lack the message, it returns the
+optional third argument or `nil`. Give every message an English entry
+unless you pass a fallback explicitly.

@@ -4136,12 +4136,17 @@
     <property name="useable_count" value="1"/>
     <property name="force_best_item" value="0"/>
   </box>
-  <script># the first jewel on the left
+  <script>messages = {
+  "en" => { climb: "Want the red jewel as well?\nClimb the chains by pressing up (%s)." },
+  "fi" => { climb: "Haluatko myös punaisen jalokiven?\nKiipeä ketjua painamalla ylös (%s)." }
+}
+
+# the first jewel on the left
 
 UIDS[147].on_activate do
   if UIDS[144].active?() == true
     tb1 = TextBox.new
-    tb1.text = "Want the red jewel as well?\nClimb the chains by pressing up (#{Input.control_hint(:up)})."
+    tb1.text = Std::I18n.translate(messages, :climb) % Input.control_hint(:up)
     tb1.start_at(509, -378)
     tb1.animation_type = :bonus
     tb1.show
