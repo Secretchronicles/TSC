@@ -17,6 +17,8 @@
 #ifndef TSC_HUD_HPP
 #define TSC_HUD_HPP
 
+#include <optional>
+
 namespace TSC {
 
     class cMiniPoints
@@ -53,6 +55,7 @@ namespace TSC {
 
         void Show();
         void Hide();
+        void Set_Boss_Health(std::optional<float> fraction);
 
         void Set_Points(long points);
         void Add_Points(long points, float x = 0.0f, float y = 0.0f, std::string strtext = "", const Color& color = static_cast<uint8_t>(255), bool allow_multiplier = false);

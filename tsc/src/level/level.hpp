@@ -25,6 +25,7 @@
 #include "../audio/random_sound.hpp"
 #include "../video/animation.hpp"
 #include "../scripting/scripting.hpp"
+#include <optional>
 
 namespace TSC {
 
@@ -208,6 +209,7 @@ namespace TSC {
         boost::filesystem::path m_musicfile;
         // valid music to play
         bool m_valid_music;
+        std::optional<float> m_boss_health;
         // description
         std::string m_description;
         // difficulty ( 0 = undefined, 1 = dead easy and 100 = ultimate challenge )

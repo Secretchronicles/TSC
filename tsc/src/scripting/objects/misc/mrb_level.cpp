@@ -12,11 +12,15 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
+#include <cmath>
+
 #include "../../../level/level.hpp"
 #include "../../../level/level_player.hpp"
 #include "../../../user/savegame/savegame.hpp"
 #include "../../../gui/hud.hpp"
 #include "../../../core/property_helper.hpp"
+#include "../../../core/game_core.hpp"
 #include "../../events/event.hpp"
 #include "../mrb_eventable.hpp"
 #include "mrb_level.hpp"
@@ -778,6 +782,43 @@ static mrb_value SL_Inspect(mrb_state* p_state, mrb_value self)
     return mrb_str_new_cstr(p_state, ss.str().c_str());
 }
 
+/**
+ * Method: LevelClass#set_boss_health
+ *
+ *   set_boss_health(current, total)
+ *
+ * Show the level's boss meter. Pass the current and maximum health
+ * from the boss's script, and call L<#hide_boss_health> when finished.
+ */
+static mrb_value Set_Boss_Health(mrb_state* p_state, mrb_value self)
+{
+    mrb_float current, total;
+    mrb_get_args(p_state, "ff", &current, &total);
+    if (!std::isfinite(current) || !std::isfinite(total) || total <= 0) {
+        mrb_raise(p_state, MRB_ARGUMENT_ERROR(p_state), "boss health must be finite and total must be positive");
+    }
+
+    pActive_Level->m_boss_health = static_cast<float>(std::clamp(current, static_cast<mrb_float>(0), total) / total);
+    if (Game_Mode == MODE_LEVEL)
+        gp_hud->Set_Boss_Health(pActive_Level->m_boss_health);
+    return mrb_nil_value();
+}
+
+/**
+ * Method: LevelClass#hide_boss_health
+ *
+ *   hide_boss_health()
+ *
+ * Hide the level's boss meter.
+ */
+static mrb_value Hide_Boss_Health(mrb_state* p_state, mrb_value self)
+{
+    pActive_Level->m_boss_health.reset();
+    if (Game_Mode == MODE_LEVEL)
+        gp_hud->Set_Boss_Health(std::nullopt);
+    return mrb_nil_value();
+}
+
 void TSC::Scripting::Init_Level(mrb_state* p_state)
 {
     struct RClass* p_rcLevel = mrb_define_class(p_state, "LevelClass", p_state->object_class);
@@ -807,6 +848,9 @@ void TSC::Scripting::Init_Level(mrb_state* p_state)
     mrb_define_method(p_state, p_rcLevel, "boundaries", Get_Boundaries, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcLevel, "start_position", Get_Start_Position, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcLevel, "fixed_horizontal_velocity", Get_Fixed_Hor_Vel, MRB_ARGS_NONE());
+
+    mrb_define_method(p_state, p_rcLevel, "set_boss_health", Set_Boss_Health, MRB_ARGS_REQ(2));
+    mrb_define_method(p_state, p_rcLevel, "hide_boss_health", Hide_Boss_Health, MRB_ARGS_NONE());
 
     mrb_define_method(p_state, p_rcLevel, "on_save_load", MRUBY_EVENT_HANDLER(save_load), MRB_ARGS_NONE());
 

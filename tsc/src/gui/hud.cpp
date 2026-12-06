@@ -116,6 +116,8 @@ cHud::~cHud()
 void cHud::Show()
 {
     mp_hud_root->show();
+    Set_Boss_Health(Game_Mode == MODE_LEVEL && pActive_Level
+                    ? pActive_Level->m_boss_health : std::nullopt);
 
     // Show/Hide the mode-specific widgets.
     if (Game_Mode == MODE_LEVEL) {
@@ -130,6 +132,14 @@ void cHud::Show()
         mp_waypoint_label->show();
         mp_world_label->show();
     }
+}
+
+void cHud::Set_Boss_Health(std::optional<float> fraction)
+{
+    auto* meter = static_cast<CEGUI::ProgressBar*>(mp_hud_root->getChild("boss_health"));
+    if (fraction)
+        meter->setProgress(*fraction);
+    meter->setVisible(fraction.has_value());
 }
 
 void cHud::Hide()

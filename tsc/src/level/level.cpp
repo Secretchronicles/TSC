@@ -525,6 +525,7 @@ void cLevel::Reset_Settings(void)
 
     // MRuby script code
     m_script = std::string();
+    m_boss_health.reset();
 }
 
 void cLevel::Init(void)
@@ -1285,6 +1286,10 @@ void cLevel::Reinitialize_MRuby_Interpreter()
     // stack and completely annihilate it.
     if (m_mruby)
         delete m_mruby;
+
+    m_boss_health.reset();
+    if (Game_Mode == MODE_LEVEL && pActive_Level == this && gp_hud)
+        gp_hud->Set_Boss_Health(std::nullopt);
 
     // Initialize an mruby interpreter for this level. Each level has its own mruby
     // interpreter to prevent unintended object exchange between levels.

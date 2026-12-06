@@ -80,6 +80,12 @@
       <Property name="FrameEnabled" value="False"/>
     </Window>
 
+    <Window type="TSCLook256/ProgressBar" name="boss_health">
+      <Property name="Area" value="{{0.30,0},{0.56,0},{0.70,0},{0.67,0}}"/>
+      <Property name="Visible" value="False"/>
+      <Property name="MousePassThroughEnabled" value="True"/>
+    </Window>
+
     <Window type="TSCLook256/StaticText" name="message">
       <Property name="Area" value="{{0.1,0},{0.3,0},{0.9,0},{0.5,0}}"/>
       <Property name="Text" value="Testtext"/>
