@@ -58,10 +58,10 @@ cFurball::cFurball(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
 
     if (m_type == TYPE_FURBALL_BOSS) {
         // max downgrade count
-        Set_Max_Downgrade_Count(string_to_int(attributes.fetch("max_downgrade_count", int_to_string(m_max_downgrade_count))));
+        Set_Max_Downgrade_Count(attributes.fetch<int>("max_downgrade_count", m_max_downgrade_count));
 
         // level ends if killed
-        Set_Level_Ends_If_Killed(string_to_bool(attributes.fetch("level_ends_if_killed", bool_to_string(m_level_ends_if_killed))));
+        Set_Level_Ends_If_Killed(attributes.fetch<bool>("level_ends_if_killed", m_level_ends_if_killed));
     }
 }
 

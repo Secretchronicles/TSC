@@ -53,7 +53,7 @@ cStaticEnemy::cStaticEnemy(XmlAttributes& attributes, cSprite_Manager* sprite_ma
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
 
     // rotation speed
-    Set_Rotation_Speed(string_to_float(attributes.fetch("rotation_speed", "-7.5")));
+    Set_Rotation_Speed(attributes.fetch<float>("rotation_speed", -7.5f));
 
     // image
     m_image_filename = attributes.fetch("image", m_image_filename); // Init sets m_image_filename default
@@ -65,13 +65,13 @@ cStaticEnemy::cStaticEnemy(XmlAttributes& attributes, cSprite_Manager* sprite_ma
     Set_Path_Identifier(attributes["path"]);
 
     // movement speed
-    Set_Speed(string_to_float(attributes.fetch("speed", float_to_string(m_speed))));
+    Set_Speed(attributes.fetch<float>("speed", m_speed));
 
     // fire resistant
-    m_fire_resistant = string_to_bool(attributes.fetch("fire_resistant", bool_to_string(m_fire_resistant)));
+    m_fire_resistant = attributes.fetch<bool>("fire_resistant", m_fire_resistant);
 
     // ice resistance
-    m_ice_resistance = string_to_float(attributes.fetch("ice_resistance", float_to_string(m_ice_resistance)));
+    m_ice_resistance = attributes.fetch<float>("ice_resistance", m_ice_resistance);
 }
 
 cStaticEnemy::~cStaticEnemy(void)

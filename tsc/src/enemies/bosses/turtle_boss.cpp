@@ -60,16 +60,16 @@ cTurtleBoss::cTurtleBoss(XmlAttributes& attributes, cSprite_Manager* sprite_mana
     Set_Color(static_cast<DefaultColor>(Get_Color_Id(attributes.fetch("color", Get_Color_Name(m_color_type)))));
 
     // max hits
-    Set_Max_Hits(string_to_int(attributes.fetch("max_hit_count", int_to_string(m_max_hits))));
+    Set_Max_Hits(attributes.fetch<int>("max_hit_count", m_max_hits));
 
     // max downgrade count
-    Set_Max_Downgrade_Counts(string_to_int(attributes.fetch("max_downgrade_count", int_to_string(m_max_downgrade_count))));
+    Set_Max_Downgrade_Counts(attributes.fetch<int>("max_downgrade_count", m_max_downgrade_count));
 
     // shell time
-    Set_Shell_Time(string_to_int(attributes.fetch("shell_time", int_to_string(m_shell_time))));
+    Set_Shell_Time(attributes.fetch<int>("shell_time", static_cast<int>(m_shell_time)));
 
     // level ends if killed
-    Set_Level_Ends_If_Killed(string_to_bool(attributes.fetch("level_ends_if_killed", bool_to_string(m_level_ends_if_killed))));
+    Set_Level_Ends_If_Killed(attributes.fetch<bool>("level_ends_if_killed", m_level_ends_if_killed));
 }
 
 

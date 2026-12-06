@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Code: Use typed XML attribute reads in enemy constructors
+		without converting defaults to strings and back.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Store video quality and sound and music volumes in
 		preferences. Apply them when the game starts and retain
 		the defaults when an older config omits them.

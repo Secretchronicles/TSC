@@ -57,7 +57,7 @@ cRokko::cRokko(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
     Set_Direction(Get_Direction_Id(attributes.fetch("direction", Get_Direction_Name(m_start_direction))));
 
     // speed
-    Set_Speed(string_to_float(attributes.fetch("speed", float_to_string(m_speed))));
+    Set_Speed(attributes.fetch<float>("speed", m_speed));
 }
 
 
