@@ -2463,7 +2463,7 @@ void LevelPlayer::Draw_Animation(Alex_type new_mtype)
         Change_Size(-5.0f, -12.0f);
     }
     // correct position for small alex
-    else if ((alex_type_old == ALEX_BIG || alex_type_old == ALEX_FIRE || alex_type_old == ALEX_ICE || new_mtype == ALEX_CAPE || alex_type_old == ALEX_GHOST) && new_mtype == ALEX_SMALL) {
+    else if ((alex_type_old == ALEX_BIG || alex_type_old == ALEX_FIRE || alex_type_old == ALEX_ICE || alex_type_old == ALEX_CAPE || alex_type_old == ALEX_GHOST) && new_mtype == ALEX_SMALL) {
         Change_Size(5.0f, 12.0f);
     }
 
