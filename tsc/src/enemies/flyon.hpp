@@ -37,7 +37,7 @@ namespace TSC {
         // initialize defaults
         void Init(void);
         // copy
-        virtual cFlyon* Copy(void) const;
+        cFlyon* Create_Copy() const override;
 
         // load from savegame
         virtual void Load_From_Savegame(cSave_Level_Object* save_object);

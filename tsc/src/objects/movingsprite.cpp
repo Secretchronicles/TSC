@@ -147,7 +147,7 @@ void cMovingSprite::Init(void)
     m_freeze_counter = 0.0f;
 }
 
-cMovingSprite* cMovingSprite::Copy(void) const
+cMovingSprite* cMovingSprite::Create_Copy() const
 {
     cMovingSprite* moving_sprite = new cMovingSprite(m_sprite_manager);
     moving_sprite->Set_Image(m_start_image, true);

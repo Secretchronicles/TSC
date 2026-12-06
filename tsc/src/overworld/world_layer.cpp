@@ -164,7 +164,7 @@ void cLayer_Line_Point_Start::Init(void)
     m_linked_point->m_linked_point = this;
 }
 
-cLayer_Line_Point_Start* cLayer_Line_Point_Start::Copy(void) const
+cLayer_Line_Point_Start* cLayer_Line_Point_Start::Create_Copy() const
 {
     // create layer line
     // hack : assume it's copied with the editor

@@ -26,7 +26,7 @@ namespace TSC {
         // init defaults
         void Init(void);
         // copy
-        virtual cCookie* Copy(void) const;
+        cCookie* Create_Copy() const override;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)

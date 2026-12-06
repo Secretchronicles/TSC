@@ -32,7 +32,7 @@ namespace TSC {
         // init defaults
         void Init();
         // copy this sprite
-        virtual cSecret_Area* Copy(void) const;
+        cSecret_Area* Create_Copy() const override;
 
         virtual void Update(void);
         virtual void Draw(cSurface_Request* request = NULL);

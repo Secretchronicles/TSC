@@ -25,7 +25,7 @@ namespace TSC {
         cLava(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager);
         virtual ~cLava();
 
-        virtual cLava* Copy() const;
+        cLava* Create_Copy() const override;
         virtual void Update();
         void Set_Image(cGL_Surface* image, bool new_start_image = false, bool delete_image = false) override;
         virtual void Draw(cSurface_Request* p_request = NULL);

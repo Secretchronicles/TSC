@@ -77,10 +77,10 @@ void cDoomLarry::Init()
     Set_Direction(DIR_RIGHT);
 }
 
-cDoomLarry* cDoomLarry::Copy() const
+cDoomLarry* cDoomLarry::Create_Copy() const
 {
     cDoomLarry* p_dl = new cDoomLarry(m_sprite_manager);
-    p_dl->Set_Pos(m_start_pos_x, m_start_pos_y);
+    p_dl->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     p_dl->Set_Direction(m_start_direction);
     return p_dl;
 }

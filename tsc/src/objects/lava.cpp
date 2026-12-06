@@ -36,10 +36,10 @@ cLava::cLava(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager)
     Set_Pos(attributes.fetch<float>("posx", 0), attributes.fetch<float>("posy", 0), true);
 }
 
-cLava* cLava::Copy() const
+cLava* cLava::Create_Copy() const
 {
     cLava* p_lava = new cLava(m_sprite_manager, m_full_tile);
-    p_lava->Set_Pos(m_start_pos_x, m_start_pos_y);
+    p_lava->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     return p_lava;
 }
 

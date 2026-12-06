@@ -29,7 +29,7 @@ namespace TSC {
         // Init defaults
         void Init();
 
-        virtual cPip* Copy() const;
+        cPip* Create_Copy() const override;
         virtual void Load_From_Savegame(cSave_Level_Object* p_save_object);
 
         virtual void Set_Direction(const ObjectDirection dir);

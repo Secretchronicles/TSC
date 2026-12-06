@@ -86,7 +86,7 @@ void cLevel_Entry::Init(void)
     m_editor_color.alpha = 128;
 }
 
-cLevel_Entry* cLevel_Entry::Copy(void) const
+cLevel_Entry* cLevel_Entry::Create_Copy() const
 {
     cLevel_Entry* level_entry = new cLevel_Entry(m_sprite_manager);
     level_entry->Set_Pos(m_start_pos_x, m_start_pos_y, true);

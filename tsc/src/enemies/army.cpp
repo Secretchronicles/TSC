@@ -85,10 +85,10 @@ namespace TSC {
         m_kill_sound = "stomp_4.ogg";
     }
 
-    cArmy* cArmy::Copy(void) const
+    cArmy* cArmy::Create_Copy() const
     {
         cArmy* army = new cArmy(m_sprite_manager);
-        army->Set_Pos(m_start_pos_x, m_start_pos_y);
+        army->Set_Pos(m_start_pos_x, m_start_pos_y, true);
         army->Set_Direction(m_start_direction, true);
         army->Set_Color(m_color_type);
         return army;

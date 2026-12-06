@@ -26,7 +26,7 @@ namespace TSC {
         cDoomLarry(cSprite_Manager* p_sprite_manager);
         cDoomLarry(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager);
         ~cDoomLarry();
-        virtual cDoomLarry* Copy() const;
+        cDoomLarry* Create_Copy() const override;
         virtual void Update();
 
     protected:

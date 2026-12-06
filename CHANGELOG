@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve active state and starting positions when copying sprites.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Use true and false for boolean literals in the game engine.
 		(by Lauri Ojansivu)
 

@@ -101,10 +101,10 @@ void cRokko::Init(void)
     Set_Image_Set("fly", true);
 }
 
-cRokko* cRokko::Copy(void) const
+cRokko* cRokko::Create_Copy() const
 {
     cRokko* rokko = new cRokko(m_sprite_manager);
-    rokko->Set_Pos(m_start_pos_x, m_start_pos_y);
+    rokko->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     rokko->Set_Direction(m_start_direction);
     rokko->Set_Speed(m_speed);
     return rokko;

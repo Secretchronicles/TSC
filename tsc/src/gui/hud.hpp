@@ -137,7 +137,7 @@ namespace TSC {
         virtual ~cHudSprite(void);
 
         // copy this sprite
-        virtual cHudSprite* Copy(void) const;
+        cHudSprite* Create_Copy() const override;
     };
 
     typedef vector<cHudSprite*> HudSpriteList;

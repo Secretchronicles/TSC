@@ -64,7 +64,7 @@ namespace TSC {
         void Init(void);
 
         // copy this object
-        virtual cWaypoint* Copy(void) const;
+        cWaypoint* Create_Copy() const override;
 
         // Update
         virtual void Update(void);

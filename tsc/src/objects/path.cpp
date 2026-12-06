@@ -500,7 +500,7 @@ void cPath::Init(void)
     mp_segment_box = NULL;
 }
 
-cPath* cPath::Copy(void) const
+cPath* cPath::Create_Copy() const
 {
     cPath* path = new cPath(m_sprite_manager);
     path->Set_Pos(m_start_pos_x, m_start_pos_y, true);

@@ -44,7 +44,7 @@ namespace TSC {
         virtual void Handle_Collision_Massive(cObjectCollision* p_collision);
 
     public:
-        virtual cBeetle* Copy() const;
+        cBeetle* Create_Copy() const override;
         virtual void Draw(cSurface_Request* p_request = NULL);
         virtual void Update();
 

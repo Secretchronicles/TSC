@@ -96,10 +96,10 @@ void cThromp::Init(void)
     m_kill_points = 200;
 }
 
-cThromp* cThromp::Copy(void) const
+cThromp* cThromp::Create_Copy() const
 {
     cThromp* thromp = new cThromp(m_sprite_manager);
-    thromp->Set_Pos(m_start_pos_x, m_start_pos_y);
+    thromp->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     thromp->Set_Image_Dir(m_img_dir);
     thromp->Set_Direction(m_start_direction);
     thromp->Set_Max_Distance(m_max_distance);

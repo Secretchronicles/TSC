@@ -76,7 +76,7 @@ void cSpika::Init(void)
     Set_Color(COL_ORANGE);
 }
 
-cSpika* cSpika::Copy(void) const
+cSpika* cSpika::Create_Copy() const
 {
     cSpika* spika = new cSpika(m_sprite_manager);
     spika->Set_Pos(m_start_pos_x, m_start_pos_y, true);

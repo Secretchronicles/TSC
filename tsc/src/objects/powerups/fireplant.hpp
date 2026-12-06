@@ -26,7 +26,7 @@ namespace TSC {
         // init defaults
         void Init(void);
         // copy
-        virtual cFirePlant* Copy(void) const;
+        cFirePlant* Create_Copy() const override;
 
 
         // Create the MRuby object for this

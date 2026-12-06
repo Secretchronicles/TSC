@@ -88,7 +88,7 @@ void cBall::Init(void)
     Set_Ball_Type(FIREBALL_DEFAULT);
 }
 
-cBall* cBall::Copy(void) const
+cBall* cBall::Create_Copy() const
 {
     cBall* ball = new cBall(m_sprite_manager);
     ball->Set_Pos(m_start_pos_x, m_start_pos_y, true);

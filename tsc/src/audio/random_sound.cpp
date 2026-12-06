@@ -105,7 +105,7 @@ void cRandom_Sound::Init(void)
     m_editor_color_volume_reduction_end = Color(0.2f, 0.4f, 0.1f, 0.2f);
 }
 
-cRandom_Sound* cRandom_Sound::Copy(void) const
+cRandom_Sound* cRandom_Sound::Create_Copy() const
 {
     cRandom_Sound* random_sound = new cRandom_Sound(m_sprite_manager);
     random_sound->Set_Pos(m_start_pos_x, m_start_pos_y, true);

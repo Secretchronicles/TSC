@@ -26,7 +26,7 @@ namespace TSC {
         cLarry(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager);
         virtual ~cLarry();
 
-        virtual cLarry* Copy() const;
+        cLarry* Create_Copy() const override;
         virtual void Update();
         virtual Col_Valid_Type Validate_Collision(cSprite* p_obj);
         virtual void Update_Normal_Dying();

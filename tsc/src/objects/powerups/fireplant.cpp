@@ -52,7 +52,7 @@ void cFirePlant::Init(void)
     m_particle_counter = 0.0f;
 }
 
-cFirePlant* cFirePlant::Copy(void) const
+cFirePlant* cFirePlant::Create_Copy() const
 {
     cFirePlant* fireplant = new cFirePlant(m_sprite_manager);
     fireplant->Set_Pos(m_start_pos_x, m_start_pos_y, true);

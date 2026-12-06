@@ -37,7 +37,7 @@ namespace TSC {
         // init defaults
         void Init(void);
         // copy
-        virtual cLemon* Copy(void) const;
+        cLemon* Create_Copy() const override;
 
 
         // Create the MRuby object for this

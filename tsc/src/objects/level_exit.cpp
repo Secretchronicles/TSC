@@ -120,7 +120,7 @@ void cLevel_Exit::Init(void)
     mp_destination_level_box = NULL;
 }
 
-cLevel_Exit* cLevel_Exit::Copy(void) const
+cLevel_Exit* cLevel_Exit::Create_Copy() const
 {
     cLevel_Exit* level_exit = new cLevel_Exit(m_sprite_manager);
     level_exit->Set_Pos(m_start_pos_x, m_start_pos_y, true);

@@ -95,10 +95,10 @@ void cFlyon::Init(void)
     m_move_back = false;
 }
 
-cFlyon* cFlyon::Copy(void) const
+cFlyon* cFlyon::Create_Copy() const
 {
     cFlyon* flyon = new cFlyon(m_sprite_manager);
-    flyon->Set_Pos(m_start_pos_x, m_start_pos_y);
+    flyon->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     flyon->Set_Direction(m_start_direction);
     flyon->Set_Image_Dir(m_img_dir);
     flyon->Set_Max_Distance(m_max_distance);

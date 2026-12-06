@@ -81,10 +81,10 @@ void cBeetle::Init()
     m_kill_points = 100;
 }
 
-cBeetle* cBeetle::Copy() const
+cBeetle* cBeetle::Create_Copy() const
 {
     cBeetle* p_beetle = new cBeetle(m_sprite_manager);
-    p_beetle->Set_Pos(m_start_pos_x, m_start_pos_y);
+    p_beetle->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     p_beetle->Set_Direction(m_start_direction);
     p_beetle->Set_Color(m_color);
     return p_beetle;

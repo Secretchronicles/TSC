@@ -36,7 +36,7 @@ namespace TSC {
         // init defaults
         void Init(void);
         // copy
-        virtual cText_Box* Copy(void) const;
+        cText_Box* Create_Copy() const override;
 
         // load from stream
         virtual void Load_From_XML(XmlAttributes& attributes);

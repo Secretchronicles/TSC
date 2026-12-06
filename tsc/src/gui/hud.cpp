@@ -474,7 +474,7 @@ cHudSprite::~cHudSprite(void)
 
 }
 
-cHudSprite* cHudSprite::Copy(void) const
+cHudSprite* cHudSprite::Create_Copy() const
 {
     cHudSprite* hud_sprite = new cHudSprite(m_sprite_manager);
     hud_sprite->Set_Image(m_start_image);

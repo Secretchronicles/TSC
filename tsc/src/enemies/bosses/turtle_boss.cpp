@@ -110,10 +110,10 @@ void cTurtleBoss::Init(void)
     Set_Direction(DIR_RIGHT, true);
 }
 
-cTurtleBoss* cTurtleBoss::Copy(void) const
+cTurtleBoss* cTurtleBoss::Create_Copy() const
 {
     cTurtleBoss* turtle = new cTurtleBoss(m_sprite_manager);
-    turtle->Set_Pos(m_start_pos_x, m_start_pos_y);
+    turtle->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     turtle->Set_Direction(m_start_direction, true);
     turtle->Set_Color(m_color_type);
     turtle->Set_Max_Hits(m_max_hits);

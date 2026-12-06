@@ -637,7 +637,7 @@ void cParticle_Emitter::Init(void)
     m_emitter_living_time = 0.0f;
 }
 
-cParticle_Emitter* cParticle_Emitter::Copy(void) const
+cParticle_Emitter* cParticle_Emitter::Create_Copy() const
 {
     cParticle_Emitter* particle_animation = new cParticle_Emitter(m_sprite_manager);
     particle_animation->Set_Based_On_Camera_Pos(m_emitter_based_on_camera_pos);

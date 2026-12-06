@@ -39,7 +39,7 @@ namespace TSC {
         // init defaults
         void Init(void);
         // copy
-        virtual cSpika* Copy(void) const;
+        cSpika* Create_Copy() const override;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)

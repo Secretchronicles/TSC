@@ -73,7 +73,7 @@ namespace TSC {
         // Init defaults
         void Init(void);
         // copy this object
-        virtual cMovingSprite* Copy(void) const;
+        cMovingSprite* Create_Copy() const override;
 
         // Create the MRuby instance for this object.
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)

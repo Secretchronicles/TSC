@@ -40,7 +40,7 @@ namespace TSC {
         void Init(void);
 
         // copy
-        virtual cBonusBox* Copy(void) const;
+        cBonusBox* Create_Copy() const override;
 
         // load from stream
         virtual void Load_From_XML(XmlAttributes& attributes);

@@ -69,10 +69,10 @@ void cShell::Init()
     Set_Army_Moving_State(ARMY_SHELL_STAND);
 }
 
-cShell* cShell::Copy() const
+cShell* cShell::Create_Copy() const
 {
     cShell* p_shell = new cShell(m_sprite_manager);
-    p_shell->Set_Pos(m_start_pos_x, m_start_pos_y);
+    p_shell->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     p_shell->Set_Direction(m_start_direction, true);
     p_shell->Set_Color(m_color_type);
     return p_shell;

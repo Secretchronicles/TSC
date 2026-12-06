@@ -24,7 +24,7 @@ namespace TSC {
         cShell(cSprite_Manager* p_sprite_manager);
         cShell(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager);
         virtual ~cShell();
-        virtual cShell* Copy() const;
+        cShell* Create_Copy() const override;
 
         virtual void Update();
         virtual void Stand_Up();

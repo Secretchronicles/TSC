@@ -145,7 +145,7 @@ void cWaypoint::Init(void)
     Set_Image(pVideo->Get_Surface("world/waypoint/default_1.png"));
 }
 
-cWaypoint* cWaypoint::Copy(void) const
+cWaypoint* cWaypoint::Create_Copy() const
 {
     cWaypoint* waypoint = new cWaypoint(m_sprite_manager);
     waypoint->Set_Pos(m_start_pos_x, m_start_pos_y, true);

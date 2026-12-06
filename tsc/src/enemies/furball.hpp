@@ -39,7 +39,7 @@ namespace TSC {
         // init defaults
         void Init(void);
         // copy
-        virtual cFurball* Copy(void) const;
+        cFurball* Create_Copy() const override;
 
         // load from savegame
         virtual void Load_From_Savegame(cSave_Level_Object* save_object);

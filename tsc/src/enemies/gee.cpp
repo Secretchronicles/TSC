@@ -97,10 +97,10 @@ void cGee::Init(void)
     m_clouds_counter = 0.0f;
 }
 
-cGee* cGee::Copy(void) const
+cGee* cGee::Create_Copy() const
 {
     cGee* gee = new cGee(m_sprite_manager);
-    gee->Set_Pos(m_start_pos_x, m_start_pos_y);
+    gee->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     gee->Set_Direction(m_start_direction);
     gee->Set_Max_Distance(m_max_distance);
     gee->m_always_fly = m_always_fly;

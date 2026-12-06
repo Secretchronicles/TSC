@@ -77,10 +77,10 @@ void cPip::Init()
     m_kill_sound = "enemy/krush/die.ogg";
 }
 
-cPip* cPip::Copy() const
+cPip* cPip::Create_Copy() const
 {
     cPip* p_pip = new cPip(m_sprite_manager);
-    p_pip->Set_Pos(m_start_pos_x, m_start_pos_y);
+    p_pip->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     p_pip->Set_Direction(m_start_direction);
     return p_pip;
 }
@@ -154,7 +154,7 @@ void cPip::DownGrade(bool force /* = false */)
                 big_pip_width = m_images[m_big_start].m_image->m_col_w; //Image width of a big pip
 
             // Spawn a second pip so it looks as if cut in two
-            cPip* p_newpip = Copy();
+            auto* p_newpip = static_cast<cPip*>(Copy());
             p_newpip->Set_Spawned(true); // Do not save into level file when editor is activated + saved!
             p_newpip->Set_Moving_State(STA_RUN);
             p_newpip->m_pos_x = m_pos_x + big_pip_width / 2; //Stay within bounds of original big pip

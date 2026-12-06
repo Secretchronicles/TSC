@@ -78,10 +78,10 @@ void cSecret_Area::Init()
     m_activated = false;
 }
 
-cSecret_Area* cSecret_Area::Copy(void) const
+cSecret_Area* cSecret_Area::Create_Copy() const
 {
     cSecret_Area* secarea = new cSecret_Area(m_sprite_manager);
-    secarea->Set_Rect(m_rect);
+    secarea->Set_Rect(m_rect, true);
     secarea->m_activated = m_activated;
     return secarea;
 }

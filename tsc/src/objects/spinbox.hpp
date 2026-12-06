@@ -38,7 +38,7 @@ namespace TSC {
         void Init(void);
 
         // copy
-        virtual cSpinBox* Copy(void) const;
+        cSpinBox* Create_Copy() const override;
 
         // load from stream
         virtual void Load_From_XML(XmlAttributes& attributes);

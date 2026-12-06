@@ -47,7 +47,7 @@ namespace TSC {
         // init defaults
         void Init(void);
         // copy this sprite
-        virtual cLevel_Entry* Copy(void) const;
+        cLevel_Entry* Create_Copy() const override;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)

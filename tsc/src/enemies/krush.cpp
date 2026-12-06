@@ -78,11 +78,11 @@ void cKrush::Init(void)
     m_kill_sound = "enemy/krush/die.ogg";
 }
 
-cKrush* cKrush::Copy(void) const
+cKrush* cKrush::Create_Copy() const
 {
     cKrush* krush = new cKrush(m_sprite_manager);
     krush->Set_Start_Small(m_start_small);
-    krush->Set_Pos(m_start_pos_x, m_start_pos_y);
+    krush->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     krush->Set_Direction(m_start_direction);
     return krush;
 }

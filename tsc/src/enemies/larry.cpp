@@ -77,10 +77,10 @@ void cLarry::Init()
     Set_Direction(DIR_RIGHT);
 }
 
-cLarry* cLarry::Copy() const
+cLarry* cLarry::Create_Copy() const
 {
     cLarry* p_larry = new cLarry(m_sprite_manager);
-    p_larry->Set_Pos(m_start_pos_x, m_start_pos_y);
+    p_larry->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     p_larry->Set_Direction(m_start_direction);
     return p_larry;
 }

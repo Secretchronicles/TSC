@@ -49,7 +49,7 @@ namespace TSC {
         // init defaults
         void Init(void);
         // copy this sprite
-        virtual cLevel_Exit* Copy(void) const;
+        cLevel_Exit* Create_Copy() const override;
 
         // Set direction
         virtual void Set_Direction(const ObjectDirection dir, bool initial = true);

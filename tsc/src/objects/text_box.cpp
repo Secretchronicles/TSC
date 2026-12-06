@@ -72,10 +72,10 @@ void cText_Box::Init(void)
     Set_Animation_Type("Text");
 }
 
-cText_Box* cText_Box::Copy(void) const
+cText_Box* cText_Box::Create_Copy() const
 {
     cText_Box* text_box = new cText_Box(m_sprite_manager);
-    text_box->Set_Pos(m_start_pos_x, m_start_pos_y);
+    text_box->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     text_box->Set_Animation_Type(m_anim_type);
     text_box->Set_Text(m_text);
     text_box->m_translated_text = m_translated_text;

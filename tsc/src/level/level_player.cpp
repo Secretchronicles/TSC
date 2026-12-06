@@ -124,7 +124,7 @@ cLevel_Player::~cLevel_Player(void)
     Ball_Clear();
 }
 
-cLevel_Player* cLevel_Player::Copy(void) const
+cLevel_Player* cLevel_Player::Create_Copy() const
 {
     // not copyable
     return NULL;

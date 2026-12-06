@@ -36,7 +36,7 @@ namespace TSC {
         // initialize defaults
         void Init(void);
         // copy
-        virtual cRandom_Sound* Copy(void) const;
+        cRandom_Sound* Create_Copy() const override;
 
         // Set filename
         void Set_Filename(const std::string& str);

@@ -65,7 +65,7 @@ void cLemon::Init(void)
     m_name = _("Lemon");
 }
 
-cLemon* cLemon::Copy(void) const
+cLemon* cLemon::Create_Copy() const
 {
     cLemon* lemon = new cLemon(m_sprite_manager);
     lemon->Set_Pos(m_start_pos_x, m_start_pos_y, true);

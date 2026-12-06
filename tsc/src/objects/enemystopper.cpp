@@ -44,7 +44,7 @@ cEnemyStopper::~cEnemyStopper(void)
     //
 }
 
-cEnemyStopper* cEnemyStopper::Copy(void) const
+cEnemyStopper* cEnemyStopper::Create_Copy() const
 {
     cEnemyStopper* enemystopper = new cEnemyStopper(m_sprite_manager);
     enemystopper->Set_Pos(m_start_pos_x, m_start_pos_y, true);

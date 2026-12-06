@@ -157,7 +157,7 @@ void cMoving_Platform::Init_Links(void)
     m_path_state.Set_Path_Identifier(m_path_state.m_path_identifier);
 }
 
-cMoving_Platform* cMoving_Platform::Copy(void) const
+cMoving_Platform* cMoving_Platform::Create_Copy() const
 {
     cMoving_Platform* moving_platform = new cMoving_Platform(m_sprite_manager);
     moving_platform->Set_Pos(m_start_pos_x, m_start_pos_y, true);

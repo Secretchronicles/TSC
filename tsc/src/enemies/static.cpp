@@ -102,7 +102,7 @@ void cStaticEnemy::Init_Links(void)
     m_path_state.Set_Path_Identifier(m_path_state.m_path_identifier);
 }
 
-cStaticEnemy* cStaticEnemy::Copy(void) const
+cStaticEnemy* cStaticEnemy::Create_Copy() const
 {
     cStaticEnemy* static_enemy = new cStaticEnemy(m_sprite_manager);
     static_enemy->Set_Pos(m_start_pos_x, m_start_pos_y, true);

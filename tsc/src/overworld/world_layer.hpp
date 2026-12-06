@@ -70,7 +70,7 @@ namespace TSC {
         void Init(void);
 
         // copy (end point can not be copied)
-        virtual cLayer_Line_Point_Start* Copy(void) const;
+        cLayer_Line_Point_Start* Create_Copy() const override;
 
         // Set the parent sprite manager
         virtual void Set_Sprite_Manager(cSprite_Manager* sprite_manager);

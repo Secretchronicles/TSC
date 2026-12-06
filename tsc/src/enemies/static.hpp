@@ -42,7 +42,7 @@ namespace TSC {
         */
         virtual void Init_Links(void);
         // copy
-        virtual cStaticEnemy* Copy(void) const;
+        cStaticEnemy* Create_Copy() const override;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)

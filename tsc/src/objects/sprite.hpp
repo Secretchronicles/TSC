@@ -137,8 +137,8 @@ namespace TSC {
          * this needs linked objects to be already loaded
         */
         virtual void Init_Links(void) {};
-        // copy this sprite
-        virtual cSprite* Copy(void) const;
+        /// Copy this sprite through its class-specific factory and preserve common state.
+        cSprite* Copy() const;
 
         /// Save the level below the given XML node.
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);
@@ -597,6 +597,9 @@ namespace TSC {
         virtual std::string Create_Name() const;
 
     protected:
+        /// Construct the class-specific copy, or return null if it cannot be copied.
+        virtual cSprite* Create_Copy() const;
+
         bool Can_Update_In_Range() const;
 
         /// visible main name component for the user.

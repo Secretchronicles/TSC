@@ -91,10 +91,10 @@ void cFurball::Init(void)
     Set_Direction(DIR_RIGHT);
 }
 
-cFurball* cFurball::Copy(void) const
+cFurball* cFurball::Create_Copy() const
 {
     cFurball* furball = new cFurball(m_sprite_manager);
-    furball->Set_Pos(m_start_pos_x, m_start_pos_y);
+    furball->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     furball->Set_Color(m_color_type);
     furball->Set_Direction(m_start_direction);
     if (m_type == TYPE_FURBALL_BOSS) {

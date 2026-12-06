@@ -173,7 +173,7 @@ namespace TSC {
         // Init
         virtual void Init(void);
         // copy
-        virtual cParticle_Emitter* Copy(void) const;
+        cParticle_Emitter* Create_Copy() const override;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)

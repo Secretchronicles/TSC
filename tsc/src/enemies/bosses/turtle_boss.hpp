@@ -49,7 +49,7 @@ namespace TSC {
         void Init(void);
 
         // copy
-        virtual cTurtleBoss* Copy(void) const;
+        cTurtleBoss* Create_Copy() const override;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)

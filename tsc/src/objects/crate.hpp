@@ -47,7 +47,7 @@ namespace TSC {
         }
 
         virtual void Update();
-        virtual cCrate* Copy() const;
+        cCrate* Create_Copy() const override;
         /*virtual void Draw(cSurface_Request* p_request = NULL);*/
 
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);

@@ -64,7 +64,7 @@ void cJewel::Init(DefaultColor color /* = COL_BLUE */)
     Set_Jewel_Color(color);
 }
 
-cJewel* cJewel::Copy(void) const
+cJewel* cJewel::Create_Copy() const
 {
     cJewel* jewel = new cJewel(m_sprite_manager);
     jewel->Set_Pos(m_start_pos_x, m_start_pos_y, true);

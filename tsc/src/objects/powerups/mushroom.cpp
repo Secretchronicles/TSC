@@ -51,7 +51,7 @@ void cMushroom::Init(void)
     m_glim_mod = true;
 }
 
-cMushroom* cMushroom::Copy(void) const
+cMushroom* cMushroom::Create_Copy() const
 {
     cMushroom* mushroom = new cMushroom(m_sprite_manager);
     mushroom->Set_Pos(m_start_pos_x, m_start_pos_y, true);

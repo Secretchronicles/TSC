@@ -51,10 +51,10 @@ void cCookie::Init(void)
     m_particle_counter = 0.0f;
 }
 
-cCookie* cCookie::Copy(void) const
+cCookie* cCookie::Create_Copy() const
 {
     cCookie* cookie = new cCookie(m_sprite_manager);
-    cookie->Set_Pos(m_start_pos_x, m_start_pos_y);
+    cookie->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     return cookie;
 }
 

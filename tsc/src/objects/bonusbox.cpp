@@ -82,10 +82,10 @@ void cBonusBox::Init(void)
     mp_jewel_color_box      = NULL;
 }
 
-cBonusBox* cBonusBox::Copy(void) const
+cBonusBox* cBonusBox::Create_Copy() const
 {
     cBonusBox* bonusbox = new cBonusBox(m_sprite_manager);
-    bonusbox->Set_Pos(m_start_pos_x, m_start_pos_y);
+    bonusbox->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     bonusbox->Set_Animation_Type(m_anim_type);
     bonusbox->Set_Bonus_Type(box_type);
     bonusbox->Set_Invisible(m_box_invisible);

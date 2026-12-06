@@ -83,10 +83,10 @@ void cBeetleBarrage::Init()
     m_kill_points = 100;
 }
 
-cBeetleBarrage* cBeetleBarrage::Copy() const
+cBeetleBarrage* cBeetleBarrage::Create_Copy() const
 {
     cBeetleBarrage* p_bb = new cBeetleBarrage(m_sprite_manager);
-    p_bb->Set_Pos(m_start_pos_x, m_start_pos_y);
+    p_bb->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     p_bb->Set_Direction(m_start_direction);
     return p_bb;
 }

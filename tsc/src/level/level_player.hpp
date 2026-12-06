@@ -71,7 +71,7 @@ namespace TSC {
         virtual ~cLevel_Player(void);
 
         // copy
-        virtual cLevel_Player* Copy(void) const;
+        cLevel_Player* Create_Copy() const override;
 
         // Init
         virtual void Init(void);

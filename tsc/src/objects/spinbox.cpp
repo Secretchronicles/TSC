@@ -64,7 +64,7 @@ void cSpinBox::Init(void)
     m_item_image = pVideo->Get_Surface("game/arrow/small/white/up.png");
 }
 
-cSpinBox* cSpinBox::Copy(void) const
+cSpinBox* cSpinBox::Create_Copy() const
 {
     cSpinBox* spinbox = new cSpinBox(m_sprite_manager);
     spinbox->Set_Pos(m_start_pos_x, m_start_pos_y, true);

@@ -433,7 +433,17 @@ void cSprite::Init(void)
     m_uid = -1;
 }
 
-cSprite* cSprite::Copy(void) const
+cSprite* cSprite::Copy() const
+{
+    cSprite* copy = Create_Copy();
+    if (copy) {
+        copy->m_uid = -1;
+        copy->Set_Active(m_active);
+    }
+    return copy;
+}
+
+cSprite* cSprite::Create_Copy() const
 {
     cSprite* basic_sprite = new cSprite(m_sprite_manager);
  
@@ -470,7 +480,6 @@ cSprite* cSprite::Copy(void) const
 
     basic_sprite->m_conveyor_speed = m_conveyor_speed;
     basic_sprite->Set_Tile_Rotation(m_tile_rotation);
-    basic_sprite->m_uid = -1;
 
     return basic_sprite;
 }

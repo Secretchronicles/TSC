@@ -80,10 +80,10 @@ void cSpikeball::Init(void)
     Set_Direction(DIR_RIGHT);
 }
 
-cSpikeball* cSpikeball::Copy(void) const
+cSpikeball* cSpikeball::Create_Copy() const
 {
     cSpikeball* spikeball = new cSpikeball(m_sprite_manager);
-    spikeball->Set_Pos(m_start_pos_x, m_start_pos_y);
+    spikeball->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     spikeball->Set_Color(m_color_type);
     spikeball->Set_Direction(m_start_direction);
     return spikeball;

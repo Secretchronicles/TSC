@@ -39,10 +39,10 @@ cCrate::cCrate(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager)
     Set_Pos(attributes.fetch<float>("posx", 0), attributes.fetch<float>("posy", 0), true);
 }
 
-cCrate* cCrate::Copy() const
+cCrate* cCrate::Create_Copy() const
 {
     cCrate* p_crate = new cCrate(m_sprite_manager);
-    p_crate->Set_Pos(m_start_pos_x, m_start_pos_y);
+    p_crate->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     return p_crate;
 }
 
