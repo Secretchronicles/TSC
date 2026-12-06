@@ -83,6 +83,7 @@ namespace TSC {
 
         /// Displays a short message to the user.
         void Set_Text(std::string message);
+        void Show_Warning(const std::string& message);
 
         void Set_Waypoint_Name(std::string name, Color color);
         void Set_World_Name(std::string name);
@@ -99,6 +100,7 @@ namespace TSC {
         uint32_t m_elapsed_time;
         std::chrono::system_clock::time_point m_last_time;
         float m_text_counter;
+        std::chrono::steady_clock::time_point m_warning_until;
 
         CEGUI::FrameWindow* mp_hud_root;
         CEGUI::Window* mp_points_label;
@@ -108,6 +110,7 @@ namespace TSC {
         CEGUI::Window* mp_waypoint_label;
         CEGUI::Window* mp_world_label;
         CEGUI::Window* mp_message_text;
+        CEGUI::Window* mp_warning_text;
         CEGUI::Window* mp_item_image;
 
         // Names the berries are available under in CEGUI

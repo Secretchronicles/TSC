@@ -19,6 +19,7 @@
 #include "../level/level.hpp"
 #include "../overworld/overworld.hpp"
 #include "../user/preferences.hpp"
+#include "../gui/hud.hpp"
 #include "../core/i18n.hpp"
 #include "../core/filesystem/filesystem.hpp"
 #include "../core/filesystem/resource_manager.hpp"
@@ -238,6 +239,15 @@ cSound* cAudio::Get_Sound_File(fs::path filename) const
     return sound;
 }
 
+void cAudio::Report_Audio_File_Error(const fs::path& filename, const char* message, bool show_warning)
+{
+    cerr << message << " " << path_to_utf8(filename) << endl;
+
+    if (show_warning && gp_hud && m_reported_audio_failures.insert(filename).second) {
+        gp_hud->Show_Warning(std::string(message) + "\n" + path_to_utf8(filename.filename()));
+    }
+}
+
 bool cAudio::Play_Sound(fs::path filename, int res_id /* = -1 */, int volume /* = -1 */, bool loops /* = false */)
 {
     if (!m_initialised || !m_sound_enabled) {
@@ -252,7 +262,7 @@ bool cAudio::Play_Sound(fs::path filename, int res_id /* = -1 */, int volume /* 
 
         // not found
         if (!File_Exists(filename)) {
-            cerr << "Warning: Could not find sound file '" << path_to_utf8(filename) << "'" << endl;
+            Report_Audio_File_Error(filename, _("Sound file could not be found."));
             return false;
         }
     }
@@ -261,7 +271,7 @@ bool cAudio::Play_Sound(fs::path filename, int res_id /* = -1 */, int volume /* 
 
     // failed loading
     if (!sound_data) {
-        cerr << "Warning: Could not load sound file '" << path_to_utf8(filename) << "'" << endl;
+        Report_Audio_File_Error(filename, _("Sound file could not be loaded."));
         return false;
     }
 
@@ -278,7 +288,7 @@ bool cAudio::Play_Sound(fs::path filename, int res_id /* = -1 */, int volume /* 
 
     // failed to play
     if (!sound->Play(res_id, loops)) {
-        TSC_DEBUG_LOG("Could not play sound file : " << path_to_utf8(filename) << "\n");
+        Report_Audio_File_Error(filename, _("Sound file could not be played."));
         return 0;
     }
     // playing successfully
@@ -308,7 +318,7 @@ bool cAudio::Play_Music(fs::path filename, bool loops /* = false */, bool force 
 
     // no valid file
     if (!File_Exists(filename)) {
-        cerr << "Warning: Couldn't find music file '" << path_to_utf8(filename) << "'" << endl;
+        Report_Audio_File_Error(filename, _("Music file could not be found."), m_music_enabled && m_initialised);
         return 0;
     }
 
@@ -329,7 +339,7 @@ bool cAudio::Play_Music(fs::path filename, bool loops /* = false */, bool force 
 
         // load the given music
         if (!m_music.openFromFile(path_to_utf8(filename).c_str())) {
-            TSC_DEBUG_LOG("Couldn't load music file : " << path_to_utf8(filename) << "\n");
+            Report_Audio_File_Error(filename, _("Music file could not be loaded."));
 
             // failed to play
             return false;

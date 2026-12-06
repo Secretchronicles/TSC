@@ -207,6 +207,10 @@ namespace TSC {
 
         // maximum sounds allowed at once
         unsigned int m_max_sounds;
+
+    private:
+        void Report_Audio_File_Error(const fs::path& filename, const char* message, bool show_warning = true);
+        std::set<fs::path> m_reported_audio_failures;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

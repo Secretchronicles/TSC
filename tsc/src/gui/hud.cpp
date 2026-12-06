@@ -77,6 +77,9 @@ cHud::cHud()
         .getRootWindow()
         ->addChild(mp_hud_root);
 
+    mp_warning_text = CEGUI::WindowManager::getSingleton().loadLayoutFromFile("warning.layout");
+    CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->addChild(mp_warning_text);
+
     // Hide by default
     mp_message_text->hide();
     mp_item_image->hide();
@@ -106,6 +109,7 @@ cHud::~cHud()
         ->removeChild(mp_hud_root);
 
     CEGUI::WindowManager::getSingleton().destroyWindow(mp_hud_root);
+    CEGUI::WindowManager::getSingleton().destroyWindow(mp_warning_text);
 }
 
 void cHud::Show()
@@ -170,6 +174,10 @@ void cHud::Update()
         else {
             iter++;
         }
+    }
+
+    if (mp_warning_text->isVisible() && std::chrono::steady_clock::now() >= m_warning_until) {
+        mp_warning_text->hide();
     }
 
     // Update text counter if a message is displayed
@@ -400,6 +408,13 @@ void cHud::Set_Text(std::string message)
     mp_message_text->setText(reinterpret_cast<const CEGUI::utf8*>(message.c_str())); // Caller has to translate it
     mp_message_text->show();
     m_text_counter = TEXT_DISPLAY_TIME;
+}
+
+void cHud::Show_Warning(const std::string& message)
+{
+    mp_warning_text->setText(reinterpret_cast<const CEGUI::utf8*>(message.c_str()));
+    m_warning_until = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+    mp_warning_text->show();
 }
 
 void cHud::load_hud_images_into_cegui()

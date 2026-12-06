@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<GUILayout version="4">
+  <Window type="TSCLook256/StaticText" name="warning_banner">
+    <Property name="Area" value="{{0.2,0},{0.015,0},{0.8,0},{0.11,0}}"/>
+    <Property name="Font" value="DejaVuSans-Small"/>
+    <Property name="HorzFormatting" value="WordWrapCentreAligned"/>
+    <Property name="AlwaysOnTop" value="True"/>
+    <Property name="MousePassThroughEnabled" value="True"/>
+    <Property name="TextParsingEnabled" value="False"/>
+    <Property name="Visible" value="False"/>
+  </Window>
+</GUILayout>
