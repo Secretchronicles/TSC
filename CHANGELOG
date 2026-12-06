@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Draw lava and crates above the default gradient
+		even when they are the first objects in the level.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Switch Options tabs with Page Up and Page Down or
 		the controller, and confirm save and load slots with
 		the controller action button.

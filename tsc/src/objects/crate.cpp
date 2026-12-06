@@ -56,6 +56,7 @@ void cCrate::Init()
     m_type = TYPE_CRATE;
     m_sprite_array = ARRAY_ACTIVE;
     m_massive_type = MASS_MASSIVE;
+    m_pos_z = m_pos_z_massive_start;
     m_name = _("Crate");
     m_gravity_max = 22.0f;
     m_crate_state = CRATE_STAND;

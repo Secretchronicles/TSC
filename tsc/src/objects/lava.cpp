@@ -52,6 +52,7 @@ void cLava::Init()
     m_type = TYPE_ACTIVE_SPRITE;
     m_sprite_array = ARRAY_LAVA;
     m_massive_type = MASS_MASSIVE;
+    m_pos_z = m_pos_z_massive_start;
     m_name = _("Lava");
 
     m_can_be_ground = true;
