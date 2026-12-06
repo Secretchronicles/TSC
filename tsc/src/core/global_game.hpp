@@ -245,6 +245,7 @@ namespace TSC {
         TYPE_QUICKSAND = 77,
         TYPE_FURBOT = 78,
         TYPE_NPC = 79,
+        TYPE_WRAITH = 80,
         // items
         TYPE_POWERUP = 23,
         TYPE_BERRY_GROWTH = 25,

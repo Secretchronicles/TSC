@@ -1,0 +1,121 @@
+#include "wraith.hpp"
+
+#include "../core/collision.hpp"
+#include "../core/framerate.hpp"
+#include "../core/game_core.hpp"
+#include "../core/i18n.hpp"
+#include "../core/xml_attributes.hpp"
+#include "../gui/hud.hpp"
+#include "../level/level_player.hpp"
+
+#include <cmath>
+
+namespace TSC {
+
+cWraith::cWraith(XmlAttributes& attributes, cSprite_Manager* manager)
+    : cEnemy(manager), m_ghost_only(attributes.fetch<bool>("ghost_only", false))
+{
+    m_type = TYPE_WRAITH;
+    m_name = m_ghost_only ? _("Hidden wraith") : _("Wraith");
+    m_massive_type = MASS_PASSIVE;
+    m_can_be_ground = false;
+    m_can_be_on_ground = false;
+    m_can_be_hit_from_shell = false;
+    m_blowable = false;
+    m_fire_resistant = true;
+    m_ice_resistance = 1.0f;
+    m_pos_z = 0.089f;
+    m_kill_points = 85;
+    Add_Image_Set("float", "enemy/wraith/float.imgset");
+    Set_Image_Set("float", true);
+    Set_Pos(attributes.fetch<float>("posx", 0), attributes.fetch<float>("posy", 0), true);
+    Set_Color(255, 255, 255, 205);
+}
+
+cWraith* cWraith::Create_Copy() const
+{
+    XmlAttributes attributes;
+    attributes["posx"] = float_to_string(m_start_pos_x);
+    attributes["posy"] = float_to_string(m_start_pos_y);
+    attributes["ghost_only"] = bool_to_string(m_ghost_only);
+    return new cWraith(attributes, m_sprite_manager);
+}
+
+xmlpp::Element* cWraith::Save_To_XML_Node(xmlpp::Element* parent)
+{
+    auto* node = cEnemy::Save_To_XML_Node(parent);
+    Add_Property(node, "ghost_only", m_ghost_only);
+    return node;
+}
+
+bool cWraith::Can_Interact(const cLevel_Player& player) const
+{
+    return m_active && !m_dead && player.m_active && player.m_alex_type != ALEX_DEAD &&
+        (!m_ghost_only || player.m_alex_type == ALEX_GHOST);
+}
+
+Col_Valid_Type cWraith::Validate_Collision(cSprite* target)
+{
+    if (target == pLevel_Player && pLevel_Player && Can_Interact(*pLevel_Player))
+        return COL_VTYPE_INTERNAL;
+    return COL_VTYPE_NOT_VALID;
+}
+
+void cWraith::Update()
+{
+    cEnemy::Update();
+    if (!m_active || m_dead || !Can_Update_In_Range())
+        return;
+
+    constexpr float cycle = 2.0f * static_cast<float>(M_PI);
+    const float step = pFramerate->m_speed_factor;
+    if (step <= 0.0f)
+        return;
+
+    const float phase = std::fmod(m_phase + step * 0.028f, cycle);
+    m_velx = (m_start_pos_x + 110.0f * std::sin(phase) - m_pos_x) / step;
+    m_vely = (m_start_pos_y + 24.0f * std::sin(phase * 2.0f) - m_pos_y) / step;
+    m_phase = phase;
+    m_direction = m_velx < 0.0f ? DIR_LEFT : DIR_RIGHT;
+    Update_Rotation_Hor();
+    Update_Animation();
+
+    const auto alpha = static_cast<uint8_t>(190.0f + 32.0f * std::sin(phase * 3.0f));
+    Set_Color(255, 255, 255, alpha);
+}
+
+void cWraith::Draw(cSurface_Request* request)
+{
+    if (m_ghost_only && !editor_enabled && (!pLevel_Player || pLevel_Player->m_alex_type != ALEX_GHOST))
+        return;
+    cEnemy::Draw(request);
+}
+
+void cWraith::DownGrade(bool force)
+{
+    if (m_dead)
+        return;
+    Set_Dead(true);
+    m_velx = 0.0f;
+    m_vely = 0.0f;
+    if (force)
+        Set_Rotation_Z(180.0f);
+}
+
+void cWraith::Handle_Collision_Player(cObjectCollision* collision)
+{
+    if (!pLevel_Player || !Can_Interact(*pLevel_Player) || collision->m_direction == DIR_UNDEFINED)
+        return;
+    if (collision->m_direction == DIR_TOP && pLevel_Player->m_state != STA_FLY) {
+        DownGrade();
+        pAudio->Play_Sound(m_kill_sound);
+        pLevel_Player->Action_Jump(true);
+        gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y, "", white, true);
+        pLevel_Player->Add_Kill_Multiplier();
+    }
+    else if (!pLevel_Player->m_invincible) {
+        pLevel_Player->DownGrade_Player();
+    }
+}
+
+} // namespace TSC

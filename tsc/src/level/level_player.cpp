@@ -25,6 +25,7 @@
 #include "../core/framerate.hpp"
 #include "../audio/audio.hpp"
 #include "../enemies/army.hpp"
+#include "../enemies/wraith.hpp"
 #include "../overworld/overworld.hpp"
 #include "../level/level.hpp"
 #include "../gui/menu.hpp"
@@ -3391,6 +3392,11 @@ Col_Valid_Type cLevel_Player::Validate_Collision(cSprite* obj)
     // don't collide with anything if dead
     if (m_alex_type == ALEX_DEAD) {
         return COL_VTYPE_NOT_VALID;
+    }
+
+    if (obj->m_type == TYPE_WRAITH) {
+        const auto* wraith = static_cast<const cWraith*>(obj);
+        return wraith->Can_Interact(*this) ? COL_VTYPE_INTERNAL : COL_VTYPE_NOT_VALID;
     }
 
     if (obj->m_massive_type == MASS_MASSIVE) {
