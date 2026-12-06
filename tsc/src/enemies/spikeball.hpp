@@ -82,6 +82,7 @@ namespace TSC {
          * returns 2 if the given object collides with this object (blocking)
         */
         virtual Col_Valid_Type Validate_Collision(cSprite* obj);
+    protected:
         // collision from player
         virtual void Handle_Collision_Player(cObjectCollision* collision);
         // collision from an enemy
@@ -91,6 +92,7 @@ namespace TSC {
         // collision from a box
         virtual void Handle_Collision_Box(ObjectDirection cdirection, GL_rect* r2);
 
+    public:
         // editor activation
         virtual void Editor_Activate(void);
         // editor direction option selected event

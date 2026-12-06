@@ -52,7 +52,9 @@ namespace TSC {
 
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);
 
+    protected:
         virtual void Handle_Collision_Player(cObjectCollision* p_collision);
+    public:
         virtual void Handle_out_of_Level(ObjectDirection dir);
 
         // Destroys the crate with a nice animation.

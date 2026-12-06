@@ -43,11 +43,13 @@ namespace TSC {
         // update
         virtual void Update(void);
 
+    protected:
         // collision with massive
         virtual void Handle_Collision_Massive(cObjectCollision* collision);
         // collision from a box
         virtual void Handle_Collision_Box(ObjectDirection cdirection, GL_rect* r2);
 
+    public:
         // glim animation modifier
         bool m_glim_mod;
 

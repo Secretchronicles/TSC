@@ -66,11 +66,13 @@ namespace TSC {
         // if update is valid for the current state
         virtual bool Is_Update_Valid();
 
+    protected:
         // collision from player
         virtual void Handle_Collision_Player(cObjectCollision* collision);
         // collision with lava
         virtual void Handle_Collision_Lava(cObjectCollision* collision);
 
+    public:
         // jewel color
         DefaultColor m_color_type;
 
@@ -133,6 +135,7 @@ namespace TSC {
          * returns 2 if the given object collides with this object (blocking)
         */
         virtual Col_Valid_Type Validate_Collision(cSprite* obj);
+    protected:
         // collision with massive
         virtual void Handle_Collision_Massive(cObjectCollision* collision);
         // collision from a box

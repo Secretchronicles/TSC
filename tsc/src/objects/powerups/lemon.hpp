@@ -57,9 +57,11 @@ namespace TSC {
         // Adds Star Particles
         void Generate_Particles(float x = 0.0f, float y = 0.0f, bool random = 1, unsigned int quota = 2) const;
 
+    protected:
         // collision with massive
         virtual void Handle_Collision_Massive(cObjectCollision* collision);
 
+    public:
         // small stars animation counter
         float m_anim_counter;
 

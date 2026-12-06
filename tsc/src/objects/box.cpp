@@ -369,7 +369,7 @@ void cBaseBox::Check_Collision(ObjectDirection col_direction)
         cObjectCollision* col_obj = (*itr);
 
         // send box collision
-        col_obj->m_obj->Handle_Collision_Box(Get_Opposite_Direction(col_obj->m_direction), &m_col_rect);
+        Dispatch_Box_Collision(*col_obj->m_obj, Get_Opposite_Direction(col_obj->m_direction), &m_col_rect);
 
     }
 

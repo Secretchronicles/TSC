@@ -98,12 +98,14 @@ namespace TSC {
          * returns 2 if the given object collides with this object (blocking)
         */
         virtual Col_Valid_Type Validate_Collision(cSprite* obj);
+    protected:
         // collision from player
         virtual void Handle_Collision_Player(cObjectCollision* collision);
         // collision from an enemy
         virtual void Handle_Collision_Enemy(cObjectCollision* collision);
         // collision with massive
         virtual void Handle_Collision_Massive(cObjectCollision* collision);
+    public:
         // handle moved out of Level event
         virtual void Handle_out_of_Level(ObjectDirection dir);
 

@@ -75,6 +75,7 @@ namespace TSC {
         virtual Col_Valid_Type Validate_Collision(cSprite* obj);
         // default collision handler
         virtual void Handle_Collision(cObjectCollision* collision);
+    protected:
         // collision from player
         virtual void Handle_Collision_Player(cObjectCollision* collision);
         // collision from an enemy
@@ -83,6 +84,7 @@ namespace TSC {
         virtual void Handle_Collision_Massive(cObjectCollision* collision);
         // collision with lava
         virtual void Handle_Collision_Lava(cObjectCollision* collision);
+    public:
         // handle moved out of Level event
         virtual void Handle_out_of_Level(ObjectDirection dir);
 

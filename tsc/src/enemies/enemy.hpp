@@ -74,10 +74,12 @@ namespace TSC {
 
         // default collision handler
         virtual void Handle_Collision(cObjectCollision* collision);
+    protected:
         // collision with massive
         virtual void Handle_Collision_Massive(cObjectCollision* collision);
         // collision with lava
         virtual void Handle_Collision_Lava(cObjectCollision* collision);
+    public:
         // handle moved out of Level event
         virtual void Handle_out_of_Level(ObjectDirection dir);
         // Handle hit by ball

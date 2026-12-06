@@ -39,9 +39,11 @@ namespace TSC {
         void Do_Beetle_Barrage_Generation(float distance);
 
         virtual Col_Valid_Type Validate_Collision(cSprite* p_obj);
+    protected:
         virtual void Handle_Collision_Player(cObjectCollision* p_collision);
         virtual void Handle_Collision_Massive(cObjectCollision* p_collision);
 
+    public:
         virtual cBeetle* Copy() const;
         virtual void Draw(cSurface_Request* p_request = NULL);
         virtual void Update();

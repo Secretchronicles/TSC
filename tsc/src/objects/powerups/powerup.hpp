@@ -48,9 +48,11 @@ namespace TSC {
         virtual Col_Valid_Type Validate_Collision(cSprite* obj);
         // handle moved out of Level event
         virtual void Handle_out_of_Level(ObjectDirection dir);
+    protected:
         // collision from player
         virtual void Handle_Collision_Player(cObjectCollision* collision);
 
+    public:
         float m_counter;
 
         // node saving inherited

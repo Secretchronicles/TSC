@@ -30,9 +30,11 @@ namespace TSC {
         virtual void Update();
         virtual Col_Valid_Type Validate_Collision(cSprite* p_obj);
         virtual void Update_Normal_Dying();
+    protected:
         virtual void Handle_Collision_Massive(cObjectCollision* p_collision);
         virtual void Handle_Collision_Player(cObjectCollision* p_collision);
         virtual void Handle_Collision_Enemy(cObjectCollision* p_collision);
+    public:
         virtual void Handle_Ball_Hit(const cBall&, const cObjectCollision* p_collision);
 
         void Fuse();

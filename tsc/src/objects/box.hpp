@@ -101,11 +101,13 @@ namespace TSC {
          * returns 2 if the given object collides with this object (blocking)
         */
         virtual Col_Valid_Type Validate_Collision(cSprite* obj);
+    protected:
         // handle the basic box player collision
         virtual void Handle_Collision_Player(cObjectCollision* collision);
         // handle the basic box enemy collision
         virtual void Handle_Collision_Enemy(cObjectCollision* collision);
 
+    public:
         // editor activation
         virtual void Editor_Activate(void);
         // editor useable count text changed event

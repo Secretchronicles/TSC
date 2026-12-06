@@ -95,10 +95,12 @@ namespace TSC {
          * returns 2 if the given object collides with this object (blocking)
         */
         virtual Col_Valid_Type Validate_Collision(cSprite* obj);
+    protected:
         // collision from player
         virtual void Handle_Collision_Player(cObjectCollision* collision);
         // collision with massive
         virtual void Handle_Collision_Massive(cObjectCollision* collision);
+    public:
         // gee does not die in abyss
         virtual void Handle_out_of_Level(ObjectDirection dir);
 

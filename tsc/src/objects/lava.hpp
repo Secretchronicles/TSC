@@ -33,6 +33,7 @@ namespace TSC {
 
         void Set_Massive_Type(MassiveType type);
 
+    protected:
         virtual void Handle_Collision_Player(cObjectCollision* p_collision);
         virtual void Handle_Collision_Enemy(cObjectCollision* p_collision);
 

@@ -85,6 +85,7 @@ namespace TSC {
 
         // default collision handler
         virtual void Handle_Collision(cObjectCollision* collision);
+    protected:
         // collision from player
         virtual void Handle_Collision_Player(cObjectCollision* collision) {};
         // collision from an enemy
@@ -106,6 +107,13 @@ namespace TSC {
          */
         virtual void Handle_Collision_Box(ObjectDirection cdirection, GL_rect* r2) {};
 
+        // A box dispatches this collision to the sprite it moves against.
+        static void Dispatch_Box_Collision(cCollidingSprite& target, ObjectDirection direction, GL_rect* bounds)
+        {
+            target.Handle_Collision_Box(direction, bounds);
+        }
+
+    public:
         // the parent sprite manager
         cSprite_Manager* m_sprite_manager;
         // object collision list

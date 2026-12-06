@@ -31,6 +31,7 @@ namespace TSC {
         virtual bool Is_Update_Valid(void);
         virtual Col_Valid_Type Validate_Collision(cSprite* obj);
         virtual void Handle_out_of_Level(ObjectDirection dir);
+    protected:
         virtual void Handle_Collision_Player(cObjectCollision* collision);
     };
 
