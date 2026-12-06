@@ -73,8 +73,11 @@ namespace TSC {
         // Save below given XML node
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);
 
-    protected:
-        // typename inherited
+    private:
+        void Set_Breakable(bool enabled);
+        void Set_Broken();
+        bool m_breakable = false;
+        bool m_broken = false;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

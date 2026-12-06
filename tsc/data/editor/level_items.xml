@@ -89,6 +89,12 @@ by selecting it from the editor's menu.
 	<item>
 		<property name="object_name" value="box" />
 		<property name="object_tags" value="level;box" />
+		<property name="type" value="spin" />
+		<property name="breakable" value="1" />
+	</item>
+	<item>
+		<property name="object_name" value="box" />
+		<property name="object_tags" value="level;box" />
 		<property name="type" value="text" />
 	</item>
 	<item>

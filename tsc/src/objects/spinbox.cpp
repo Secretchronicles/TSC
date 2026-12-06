@@ -18,6 +18,8 @@
 #include "../core/framerate.hpp"
 #include "../core/game_core.hpp"
 #include "../core/i18n.hpp"
+#include "../audio/audio.hpp"
+#include "../video/animation.hpp"
 #include "../user/savegame/savegame.hpp"
 
 namespace TSC {
@@ -68,21 +70,32 @@ cSpinBox* cSpinBox::Copy(void) const
     spinbox->Set_Pos(m_start_pos_x, m_start_pos_y, 1);
     spinbox->Set_Invisible(m_box_invisible);
     spinbox->Set_Useable_Count(m_start_useable_count, 1);
+    spinbox->Set_Breakable(m_breakable);
     return spinbox;
 }
 
 void cSpinBox::Load_From_XML(XmlAttributes& attributes)
 {
     cBaseBox::Load_From_XML(attributes);
+    Set_Breakable(attributes.fetch<bool>("breakable", false));
 }
 
 xmlpp::Element* cSpinBox::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    return cBaseBox::Save_To_XML_Node(p_element);
+    auto* box = cBaseBox::Save_To_XML_Node(p_element);
+    if (m_breakable)
+        Add_Property(box, "breakable", 1);
+    return box;
 }
 
 void cSpinBox::Load_From_Savegame(cSave_Level_Object* save_object)
 {
+    if (m_breakable) {
+        cBaseBox::Load_From_Savegame(save_object);
+        if (save_object->exists("broken") && string_to_int(save_object->Get_Value("broken")))
+            Set_Broken();
+        return;
+    }
     if(save_object->exists("spin_counter")) {
     // Let Activate do the work, then just set the counter
         Activate();
@@ -94,6 +107,9 @@ bool cSpinBox::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 {
     cBaseBox::Save_To_Savegame_XML_Node(p_element);
 
+    if (m_broken)
+        Add_Property(p_element, "broken", 1);
+
     // spin counter
     if (m_spin) {
         Add_Property(p_element, "spin_counter", float_to_string(m_spin_counter));
@@ -102,8 +118,46 @@ bool cSpinBox::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     return true;
 }
 
+void cSpinBox::Set_Breakable(bool enabled)
+{
+    m_breakable = enabled;
+    if (m_breakable) {
+        m_name = _("Breakable Box");
+        Set_Animation_Type("Default");
+    }
+}
+
+void cSpinBox::Set_Broken()
+{
+    m_broken = true;
+    m_massive_type = MASS_PASSIVE;
+    Set_Active(false);
+}
+
 void cSpinBox::Activate(void)
 {
+    if (m_breakable) {
+        if (m_broken)
+            return;
+        Set_Broken();
+        cBaseBox::Activate();
+
+        pAudio->Play_Sound("stomp_1.ogg");
+        auto* debris = new cParticle_Emitter(m_sprite_manager);
+        debris->Set_Image(pVideo->Get_Surface("animation/particles/axis.png"));
+        debris->Set_Emitter_Rect(m_col_rect);
+        debris->Set_Quota(12);
+        debris->Set_Pos_Z(m_pos_z);
+        debris->Set_Color(orange);
+        debris->Set_Scale(0.35f, 0.1f);
+        debris->Set_Speed(3.0f, 2.0f);
+        debris->Set_Vertical_Gravity(1.0f, 0.5f);
+        debris->Set_Time_to_Live(0.5f, 0.3f);
+        debris->Emit();
+        pActive_Animation_Manager->Add(debris);
+        return;
+    }
+
     // already spinning
     if (m_spin) {
         return;
