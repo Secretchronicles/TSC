@@ -377,35 +377,23 @@ void cLarry::Kill_Objects_in_Explosion_Range()
 
 void cLarry::Explosion_Animation()
 {
-    cParticle_Emitter* p_em = new cParticle_Emitter(m_sprite_manager);
-    p_em->Set_Emitter_Rect(m_col_rect);
-    p_em->Set_Quota(10);
-    p_em->Set_Pos_Z(cSprite::m_pos_z_front_passive_start + 0.01f);
-    p_em->Set_Image(pVideo->Get_Surface("animation/particles/smoke.png"));
-    p_em->Set_Time_to_Live(3.5f);
-    p_em->Set_Scale(1.5f);
-    p_em->Set_Emitter_Time_to_Live(2.0f);
-    pActive_Animation_Manager->Add(p_em);
+    auto emit_smoke = [&](const char* image, unsigned int quota, float z_offset,
+                          float speed, float lifetime, float scale) {
+        auto* emitter = new cParticle_Emitter(m_sprite_manager);
+        emitter->Set_Emitter_Rect(m_col_rect);
+        emitter->Set_Quota(quota);
+        emitter->Set_Pos_Z(cSprite::m_pos_z_front_passive_start + z_offset);
+        emitter->Set_Image(pVideo->Get_Surface(image));
+        emitter->Set_Time_to_Live(lifetime, 0.3f);
+        emitter->Set_Scale(scale);
+        emitter->Set_Speed(speed, 2.0f);
+        emitter->Emit();
+        pActive_Animation_Manager->Add(emitter);
+    };
 
-    p_em = new cParticle_Emitter(m_sprite_manager);
-    p_em->Set_Emitter_Rect(m_col_rect);
-    p_em->Set_Quota(5);
-    p_em->Set_Pos_Z(cSprite::m_pos_z_front_passive_start + 0.01f);
-    p_em->Set_Image(pVideo->Get_Surface("animation/particles/smoke_grey_big.png"));
-    p_em->Set_Time_to_Live(5.0f);
-    p_em->Set_Scale(1.5f);
-    p_em->Set_Emitter_Time_to_Live(2.0f);
-    pActive_Animation_Manager->Add(p_em);
-
-    p_em = new cParticle_Emitter(m_sprite_manager);
-    p_em->Set_Emitter_Rect(m_col_rect);
-    p_em->Set_Quota(5);
-    p_em->Set_Pos_Z(cSprite::m_pos_z_front_passive_start + 0.02f);
-    p_em->Set_Image(pVideo->Get_Surface("animation/particles/cloud.png"));
-    p_em->Set_Time_to_Live(7.0f);
-    p_em->Set_Scale(1.0f);
-    p_em->Set_Emitter_Time_to_Live(2.0f);
-    pActive_Animation_Manager->Add(p_em);
+    emit_smoke("animation/particles/smoke.png", 20, 0.01f, 9.0f, 0.9f, 1.5f);
+    emit_smoke("animation/particles/smoke_grey_big.png", 10, 0.01f, 6.0f, 1.3f, 1.5f);
+    emit_smoke("animation/particles/cloud.png", 8, 0.02f, 3.0f, 1.7f, 1.0f);
 }
 
 void cLarry::Editor_Activate()

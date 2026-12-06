@@ -2303,8 +2303,8 @@ void cLevel_Player::Draw_Animation(Alex_type new_mtype)
     float posx_new = m_pos_x;
     float posy_new = m_pos_y;
 
-    // draw animation
-    for (unsigned int i = 0; i < 7; i++) {
+    constexpr unsigned int frame_count = 5;
+    for (unsigned int i = 0; i < frame_count; i++) {
         // set to current type
         if (i % 2) {
             m_alex_type = alex_type_old;
@@ -2322,7 +2322,7 @@ void cLevel_Player::Draw_Animation(Alex_type new_mtype)
             Load_Images();
 
             // always set the ghost type to draw the ghost rect until it ends
-            if (i < 6 && alex_type_old == ALEX_GHOST) {
+            if (i + 1 < frame_count && alex_type_old == ALEX_GHOST) {
                 m_alex_type = alex_type_old;
             }
 
@@ -2333,8 +2333,9 @@ void cLevel_Player::Draw_Animation(Alex_type new_mtype)
         Draw_Game();
         pVideo->Render();
 
-        // frame delay
-        sf::sleep(sf::milliseconds(120));
+        if (i + 1 < frame_count) {
+            sf::sleep(sf::milliseconds(50));
+        }
     }
 
     pFramerate->Reset();
