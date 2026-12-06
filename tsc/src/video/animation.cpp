@@ -33,7 +33,9 @@
 #include "../level/level_editor.hpp"
 #include "../overworld/world_editor.hpp"
 
+#include <algorithm>
 #include <cmath>
+#include <new>
 
 using namespace std;
 
@@ -569,10 +571,7 @@ cParticle_Emitter::cParticle_Emitter(XmlAttributes& attributes, cSprite_Manager*
     Set_Clip_Mode(static_cast<ParticleClipMode>(attributes.fetch<int>("clip_mode", m_clip_mode)));
 }
 
-cParticle_Emitter::~cParticle_Emitter(void)
-{
-    cParticle_Emitter::Clear();
-}
+cParticle_Emitter::~cParticle_Emitter() = default;
 
 void cParticle_Emitter::Init(void)
 {
@@ -768,6 +767,27 @@ void cParticle_Emitter::Pre_Update(void)
     pFramerate->m_speed_factor = old_speedfactor;
 }
 
+void cParticle_Emitter::Return_Particle::operator()(cParticle* particle) const noexcept
+{
+    auto& pool = particle->m_parent->m_particle_pool;
+    particle->~cParticle();
+    pool.free(particle);
+}
+
+cParticle_Emitter::Particle_Ptr cParticle_Emitter::Create_Particle()
+{
+    void* memory = m_particle_pool.malloc();
+    if (!memory)
+        throw std::bad_alloc();
+    try {
+        return Particle_Ptr(new (memory) cParticle(this));
+    }
+    catch (...) {
+        m_particle_pool.free(memory);
+        throw;
+    }
+}
+
 void cParticle_Emitter::Emit(void)
 {
     if (!m_image) {
@@ -775,7 +795,7 @@ void cParticle_Emitter::Emit(void)
     }
 
     for (unsigned int i = 0; i < m_emitter_quota; i++) {
-        cParticle* particle = new cParticle(this);
+        auto particle = Create_Particle();
 
         // X Position
         float x = m_pos_x - (m_image->m_w * 0.5f);
@@ -878,17 +898,12 @@ void cParticle_Emitter::Emit(void)
             particle->m_time_to_live += Get_Random_Float(0.0f, m_time_to_live_rand);
         }
 
-        m_objects.push_back(particle);
+        m_objects.push_back(std::move(particle));
     }
 }
 
 void cParticle_Emitter::Clear(bool reset /* = true */)
 {
-    // clear particles
-    for (ParticleList::iterator itr = m_objects.begin(); itr != m_objects.end(); ++itr) {
-        delete *itr;
-    }
-
     m_objects.clear();
 
     // clear animation data
@@ -916,24 +931,11 @@ void cParticle_Emitter::Update(void)
 
 void cParticle_Emitter::Update_Particles(void)
 {
-    // update objects
-    for (ParticleList::iterator itr = m_objects.begin(); itr != m_objects.end();) {
-        // get object pointer
-        cParticle* obj = (*itr);
-
-        // update
-        obj->Update();
-
-        // if finished
-        if (!obj->m_active) {
-            itr = m_objects.erase(itr);
-            delete obj;
-        }
-        // increment
-        else {
-            ++itr;
-        }
-    }
+    const auto expired = std::remove_if(m_objects.begin(), m_objects.end(), [](const Particle_Ptr& particle) {
+        particle->Update();
+        return !particle->m_active;
+    });
+    m_objects.erase(expired, m_objects.end());
 
     // if able to emit or endless emitter
     if (m_emitter_living_time < m_emitter_time_to_live || Is_Float_Equal(m_emitter_time_to_live, -1.0f)) {
@@ -989,8 +991,8 @@ void cParticle_Emitter::Draw(cSurface_Request* request /* = NULL */)
         return;
     }
 
-    for (ParticleList::iterator itr = m_objects.begin(); itr != m_objects.end(); ++itr) {
-        (*itr)->Draw();
+    for (const auto& particle : m_objects) {
+        particle->Draw();
     }
 
     if (!editor_enabled || m_spawned) {
@@ -1030,10 +1032,7 @@ void cParticle_Emitter::Keep_Particles_In_Rect(const GL_rect& clip_rect, Particl
     GL_rect obj_rect;
 
     // find particles that are not visible and move them to the opposite screen side
-    for (ParticleList::iterator itr = m_objects.begin(); itr != m_objects.end(); ++itr) {
-        // get animation particle pointer
-        cParticle* obj = static_cast<cParticle*>(*itr);
-
+    for (const auto& obj : m_objects) {
         // set rectangle
         if (obj->m_scale_x != 1.0f) {
             obj_rect.m_x = obj->m_pos_x - ((obj->m_image->m_w * 0.5f) * (obj->m_scale_x - 1.0f));

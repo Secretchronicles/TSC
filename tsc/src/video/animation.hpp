@@ -19,6 +19,8 @@
 
 #include "../objects/movingsprite.hpp"
 #include "../core/obj_manager.hpp"
+#include <boost/pool/pool.hpp>
+#include <memory>
 
 namespace TSC {
 
@@ -310,10 +312,6 @@ namespace TSC {
         bool Editor_Clip_Rect_H_Text_Changed(const CEGUI::EventArgs& event);
         bool Editor_Clip_Mode_Select(const CEGUI::EventArgs& event);
 
-        // Particle items
-        typedef vector<cParticle*> ParticleList;
-        ParticleList m_objects;
-
         // filename of the particle image
         boost::filesystem::path m_image_filename;
         // if emitter position is based on the camera position
@@ -372,6 +370,16 @@ namespace TSC {
         virtual std::string Get_XML_Type_Name();
 
     private:
+        struct Return_Particle {
+            void operator()(cParticle* particle) const noexcept;
+        };
+        using Particle_Ptr = std::unique_ptr<cParticle, Return_Particle>;
+        Particle_Ptr Create_Particle();
+
+        // The pool must outlive the active particles that own its slots.
+        boost::pool<> m_particle_pool{sizeof(cParticle), 8};
+        std::vector<Particle_Ptr> m_objects;
+
         // time alive
         float m_emitter_living_time;
         // emit counter
