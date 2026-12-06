@@ -240,6 +240,7 @@ namespace TSC {
         TYPE_SHELL = 70,
         TYPE_LARRY = 72,
         TYPE_DOOM_LARRY = 73,
+        TYPE_BAT = 75,
         // items
         TYPE_POWERUP = 23,
         TYPE_BERRY_GROWTH = 25,

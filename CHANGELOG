@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Add a cave bat that wakes, swoops at the player, and patrols.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Add an editable SVG source for the parchment game logo.
 		(by Lauri Ojansivu)
 
