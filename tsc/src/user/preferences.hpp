@@ -132,6 +132,9 @@ namespace TSC {
         bool m_editor_show_item_images;
         // size of the item images
         unsigned int m_editor_item_image_size;
+        unsigned int m_editor_backup_minutes;
+        static constexpr unsigned int m_editor_backup_default_minutes = 5;
+        static constexpr unsigned int m_editor_backup_max_minutes = 120;
 
         // Special
         // level background images enabled

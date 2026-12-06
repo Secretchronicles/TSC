@@ -456,6 +456,14 @@ bool cMenu_Options::Game_Editor_Item_Image_Size_Select(const CEGUI::EventArgs& e
     return 1;
 }
 
+bool cMenu_Options::Game_Editor_Backup_Interval_Changed(const CEGUI::EventArgs& event)
+{
+    const auto& args = static_cast<const CEGUI::WindowEventArgs&>(event);
+    auto* spinner = static_cast<CEGUI::Spinner*>(args.window);
+    pPreferences->m_editor_backup_minutes = static_cast<unsigned int>(spinner->getCurrentValue());
+    return true;
+}
+
 bool cMenu_Options::Game_Editor_Auto_Hide_Mouse_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);

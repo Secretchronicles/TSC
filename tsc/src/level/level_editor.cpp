@@ -16,6 +16,7 @@
 #include "../core/sprite_manager.hpp"
 #include "../overworld/overworld.hpp"
 #include <cassert>
+#include <boost/filesystem/fstream.hpp>
 #include "../core/i18n.hpp"
 #include "../core/filesystem/filesystem.hpp"
 #include "../core/filesystem/resource_manager.hpp"
@@ -84,6 +85,7 @@ void cEditor_Level::Enable(cSprite_Manager* p_sprite_manager)
     mp_level->Pause_All_Timers();
     m_focused_exit = 0;
     editor_level_enabled = true;
+    m_last_backup = std::chrono::steady_clock::now();
 }
 
 void cEditor_Level::Disable(void)
@@ -185,8 +187,127 @@ bool cEditor_Level::Key_Down(const sf::Event& evt)
 
 void cEditor_Level::Set_Level(cLevel* p_level)
 {
+    if (mp_level != p_level) {
+        m_backup_checkpoint.reset();
+        m_offer_backup = true;
+        m_defer_backup = false;
+        m_last_backup = std::chrono::steady_clock::now();
+    }
     mp_level = p_level;
     m_settings_screen.Set_Level(p_level);
+}
+
+fs::path cEditor_Level::Get_Backup_Path(const fs::path& filename) const
+{
+    const bool user_level = filename.parent_path() == pResource_Manager->Get_User_Level_Directory();
+    return pResource_Manager->Get_User_Data_Directory() / "level-backups"
+        / (user_level ? "user" : "shipped") / filename.filename();
+}
+
+void cEditor_Level::Remove_Backup(const fs::path& filename)
+{
+    boost::system::error_code error;
+    fs::remove(Get_Backup_Path(filename), error);
+    if (error) {
+        std::cerr << "Could not remove level backup: " << error.message() << std::endl;
+    }
+}
+
+bool cEditor_Level::Offer_Backup_Recovery()
+{
+    const auto source = Get_Backup_Path(mp_level->m_level_filename);
+    if (!File_Exists(source)) {
+        return false;
+    }
+
+    const int choice = Box_Question(_("Open the automatic backup as a new level?"), true);
+    if (choice < 0) {
+        m_defer_backup = true;
+        return false;
+    }
+    if (choice == 0) {
+        Remove_Backup(mp_level->m_level_filename);
+        return false;
+    }
+
+    fs::path pending;
+    try {
+        const auto directory = pResource_Manager->Get_User_Level_Directory();
+        const auto copy = directory
+            / utf8_to_path(mp_level->Get_Level_Name() + "-recovered-" + fs::unique_path("%%%%-%%%%-%%%%").string() + ".tsclvl");
+
+        pending = directory / fs::unique_path("%%%%-%%%%-%%%%.tmp");
+        fs::copy_file(source, pending);
+        fs::rename(pending, copy);
+        Remove_Backup(mp_level->m_level_filename);
+
+        Game_Action = GA_ENTER_LEVEL;
+        Game_Mode_Type = MODE_TYPE_LEVEL_CUSTOM;
+        Game_Action_Data_Middle.add("load_level", path_to_utf8(copy).c_str());
+        Game_Action_Data_End.add("activate_editor", "1");
+        return true;
+    }
+    catch (const fs::filesystem_error& error) {
+        if (!pending.empty()) {
+            boost::system::error_code ignored;
+            fs::remove(pending, ignored);
+        }
+        m_defer_backup = true;
+        std::cerr << "Could not recover level backup: " << error.what() << std::endl;
+        Show_Status_Message(_("Couldn't recover the level backup."));
+        return false;
+    }
+}
+
+void cEditor_Level::Update_Backup()
+{
+    const auto path = Get_Backup_Path(mp_level->m_level_filename);
+    fs::path pending;
+    try {
+        auto checkpoint = mp_level->Serialize_For_Backup();
+        if (m_backup_checkpoint && checkpoint != *m_backup_checkpoint) {
+            fs::create_directories(path.parent_path());
+            pending = path.parent_path() / fs::unique_path("%%%%-%%%%-%%%%.tmp");
+            {
+                fs::ofstream out(pending, std::ios::binary);
+                out.exceptions(std::ios::badbit | std::ios::failbit);
+                out << checkpoint;
+                out.close();
+            }
+            fs::rename(pending, path);
+        }
+        m_backup_checkpoint = std::move(checkpoint);
+    }
+    catch (const std::exception& error) {
+        if (!pending.empty()) {
+            boost::system::error_code ignored;
+            fs::remove(pending, ignored);
+        }
+        std::cerr << "Could not back up level: " << error.what() << std::endl;
+        Show_Status_Message(_("Couldn't back up the level."));
+    }
+}
+
+void cEditor_Level::Update()
+{
+    if (m_enabled && mp_level && mp_level->Is_Loaded() && Game_Action == GA_NONE) {
+        if (m_offer_backup) {
+            m_offer_backup = false;
+            if (Offer_Backup_Recovery()) {
+                return;
+            }
+        }
+
+        const auto interval = std::chrono::minutes(pPreferences->m_editor_backup_minutes);
+        const auto now = std::chrono::steady_clock::now();
+        if (!m_defer_backup && interval.count() > 0 &&
+            (!m_backup_checkpoint || now - m_last_backup >= interval)) {
+            m_last_backup = now;
+            Update_Backup();
+        }
+    }
+
+    cEditor::Update();
 }
 
 bool cEditor_Level::Function_New(void)
@@ -264,7 +385,12 @@ void cEditor_Level::Function_Save(bool with_dialog /* = 0 */)
         return;
     }
 
-    pActive_Level->Save();
+    const auto original = pActive_Level->m_level_filename;
+    if (pActive_Level->Save()) {
+        Remove_Backup(original);
+        m_backup_checkpoint.reset();
+        m_defer_backup = false;
+    }
 }
 
 void cEditor_Level::Function_Save_as(void)
@@ -276,14 +402,22 @@ void cEditor_Level::Function_Save_as(void)
         return;
     }
 
-    pActive_Level->Set_Filename(levelname, 0);
-    pActive_Level->Save();
+    const auto original = pActive_Level->m_level_filename;
+    pActive_Level->Set_Filename(levelname, false);
+    if (pActive_Level->Save()) {
+        Remove_Backup(original);
+        m_backup_checkpoint.reset();
+        m_defer_backup = false;
+    }
+    else {
+        pActive_Level->m_level_filename = original;
+    }
 }
 
 void cEditor_Level::Function_Delete(void)
 {
     std::string levelname = pActive_Level->Get_Level_Name();
-    const fs::path& filename = pActive_Level->m_level_filename;
+    const fs::path filename = pActive_Level->m_level_filename;
     if (filename.parent_path() != pResource_Manager->Get_User_Level_Directory()) {
         gp_hud->Show_Warning(_("Shipped levels cannot be deleted from the editor."));
         return;
@@ -299,6 +433,7 @@ void cEditor_Level::Function_Delete(void)
     }
 
     pActive_Level->Delete();
+    Remove_Backup(filename);
     Disable();
 
     Game_Action = GA_ENTER_MENU;

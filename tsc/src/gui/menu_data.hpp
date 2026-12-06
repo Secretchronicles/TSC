@@ -287,6 +287,7 @@ namespace TSC {
         // editor
         bool Game_Editor_Show_Item_Images_Select(const CEGUI::EventArgs& event);
         bool Game_Editor_Item_Image_Size_Select(const CEGUI::EventArgs& event);
+        bool Game_Editor_Backup_Interval_Changed(const CEGUI::EventArgs& event);
         bool Game_Editor_Auto_Hide_Mouse_Select(const CEGUI::EventArgs& event);
         bool Game_Button_Reset_Editor_Clicked(const CEGUI::EventArgs& event);
 

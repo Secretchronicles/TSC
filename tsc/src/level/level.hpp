@@ -50,12 +50,16 @@ namespace TSC {
         */
         void Unload(bool delayed = 0);
 
+    private:
+        void Build_Save_Document(xmlpp::Document& doc, time_t saved_at);
+    public:
         // Save the level to a file as XML.
         // Raises xmlpp::exception on failure to write the XML file.
         boost::filesystem::path Save_To_File(boost::filesystem::path filename = boost::filesystem::path());
 
         // Save the Level
-        void Save(void);
+        bool Save(void);
+        std::string Serialize_For_Backup();
         // Delete and unload
         void Delete(void);
         // Reset settings data

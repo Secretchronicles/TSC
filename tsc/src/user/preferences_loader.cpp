@@ -314,6 +314,8 @@ void cPreferencesLoader::handle_property(const std::string& name, const std::str
         mp_preferences->m_editor_show_item_images = string_to_bool(value);
     else if (name == "editor_item_image_size")
         mp_preferences->m_editor_item_image_size = string_to_int(value);
+    else if (name == "editor_backup_minutes")
+        mp_preferences->m_editor_backup_minutes = std::clamp(string_to_int(value), 0, static_cast<int>(cPreferences::m_editor_backup_max_minutes));
     else {
         cerr << "Warning: Unknown config option '" << name << "'. Ignoring." << endl;
     }

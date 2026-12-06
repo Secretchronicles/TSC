@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Feature: Back up level editor changes on a configurable
+		interval and offer to recover them as a separate level.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Code: Format game and scripting text without fixed-size
 		sprintf buffers, preserving gettext placeholders.
 		(by Lauri Ojansivu)

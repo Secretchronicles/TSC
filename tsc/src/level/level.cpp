@@ -281,9 +281,8 @@ void cLevel::Unload(bool delayed /* = 0 */)
     m_sprite_manager->Delete_All();
 }
 
-fs::path cLevel::Save_To_File(fs::path filename /* = fs::path() */)
+void cLevel::Build_Save_Document(xmlpp::Document& doc, time_t saved_at)
 {
-    xmlpp::Document doc;
     xmlpp::Element* p_root = doc.create_root_node("level");
     xmlpp::Element* p_node = NULL;
 
@@ -295,7 +294,7 @@ fs::path cLevel::Save_To_File(fs::path filename /* = fs::path() */)
 #endif
     Add_Property(p_node, "game_version", int_to_string(TSC_VERSION_MAJOR) + "." + int_to_string(TSC_VERSION_MINOR) + "." + int_to_string(TSC_VERSION_PATCH));
     Add_Property(p_node, "engine_version", level_engine_version);
-    Add_Property(p_node, "save_time", static_cast<uint64_t>(time(NULL)));
+    Add_Property(p_node, "save_time", static_cast<uint64_t>(saved_at));
     // </information>
 
     // <settings>
@@ -356,7 +355,20 @@ fs::path cLevel::Save_To_File(fs::path filename /* = fs::path() */)
     p_node->add_child_text(m_script);
 #endif
     // </script>
+}
 
+std::string cLevel::Serialize_For_Backup()
+{
+    xmlpp::Document doc;
+    // Keep comparisons stable across repeated snapshots of the same edits.
+    Build_Save_Document(doc, m_last_saved);
+    return doc.write_to_string_formatted();
+}
+
+fs::path cLevel::Save_To_File(fs::path filename /* = fs::path() */)
+{
+    xmlpp::Document doc;
+    Build_Save_Document(doc, time(NULL));
     // Write to file (raises xmlpp::exception on write error)
     doc.write_to_file_formatted(Glib::filename_from_utf8(path_to_utf8(filename)));
     TSC_DEBUG_LOG("Wrote level file '" << path_to_utf8(filename) << "'.\n");
@@ -366,7 +378,7 @@ fs::path cLevel::Save_To_File(fs::path filename /* = fs::path() */)
 
 // TODO: Merge Save() with Save_To_File() after ENABLE_NEW_LOADER
 // is the only variant?
-void cLevel::Save(void)
+bool cLevel::Save(void)
 {
     const auto show_result = [](const std::string& text) {
         if (pLevel_Editor && pLevel_Editor->m_enabled)
@@ -382,7 +394,7 @@ void cLevel::Save(void)
 
     if (!user_level && File_Exists(tsc_level_filename)
         && !Box_Question(_("Replace your existing copy of this level?"))) {
-        return;
+        return false;
     }
 
     try {
@@ -394,7 +406,7 @@ void cLevel::Save(void)
         show_result(_("Couldn't save level ") + path_to_utf8(m_level_filename));
 
         // Abort
-        return;
+        return false;
     }
 
     if (user_level && m_level_filename.extension() == ".smclvl" && fs::exists(m_level_filename)) {
@@ -404,6 +416,7 @@ void cLevel::Save(void)
 
     pAudio->Play_Sound("editor/save.ogg");
     show_result(_("Level ") + path_to_utf8(Trim_Filename(m_level_filename, false, false)) + _(" saved"));
+    return true;
 }
 
 void cLevel::Delete(void)

@@ -192,6 +192,7 @@ void cPreferences::Save(void)
     Add_Property(p_root, "editor_mouse_auto_hide", m_editor_mouse_auto_hide);
     Add_Property(p_root, "editor_show_item_images", m_editor_show_item_images);
     Add_Property(p_root, "editor_item_image_size", m_editor_item_image_size);
+    Add_Property(p_root, "editor_backup_minutes", m_editor_backup_minutes);
 
     doc.write_to_file_formatted(Glib::filename_from_utf8(path_to_utf8(m_config_filename)));
     TSC_DEBUG_LOG("Wrote preferences file '" << path_to_utf8(m_config_filename) << "'.\n");
@@ -293,6 +294,7 @@ void cPreferences::Reset_Editor(void)
     m_editor_mouse_auto_hide = m_editor_mouse_auto_hide_default;
     m_editor_show_item_images = m_editor_show_item_images_default;
     m_editor_item_image_size = m_editor_item_image_size_default;
+    m_editor_backup_minutes = m_editor_backup_default_minutes;
 }
 
 void cPreferences::Update(void)

@@ -634,6 +634,15 @@ void cMenu_Options::Init_GUI_Editor(void)
 
     m_game_spinner_editor_item_image_size->subscribeEvent(CEGUI::Spinner::EventValueChanged, CEGUI::Event::Subscriber(&cMenu_Options::Game_Editor_Item_Image_Size_Select, this));
 
+    auto* editor_tab = p_root->getChild("options/window_options/tabcontrol_main/tab_editor");
+    editor_tab->getChild("editor_text_backup_interval")->setText(UTF8_("Level backup interval (minutes)"));
+    auto* interval = static_cast<CEGUI::Spinner*>(editor_tab->getChild("editor_spinner_backup_interval"));
+    interval->setTooltipText(UTF8_("Set to 0 to turn off automatic level backups."));
+    interval->setMaximumValue(cPreferences::m_editor_backup_max_minutes);
+    interval->setCurrentValue(static_cast<float>(pPreferences->m_editor_backup_minutes));
+    interval->subscribeEvent(CEGUI::Spinner::EventValueChanged,
+        CEGUI::Event::Subscriber(&cMenu_Options::Game_Editor_Backup_Interval_Changed, this));
+
     // editor mouse auto hide
     CEGUI::Window* text_editor_mouse_auto_hide = static_cast<CEGUI::Window*>(p_root->getChild("options/window_options/tabcontrol_main/tab_editor/editor_text_mouse_auto_hide"));
     text_editor_mouse_auto_hide->setText(UTF8_("Auto-Hide Mouse"));
