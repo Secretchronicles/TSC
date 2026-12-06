@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <title>Quicksand tile</title>
+  <desc>Lauri Ojansivu, CC BY 4.0</desc>
+  <path fill="#9c6534" d="M0 0h48v48H0z"/>
+  <path fill="#b8793e" d="M0 4c9 0 15-3 24-3S39 4 48 4v7c-9 0-15-3-24-3s-15 3-24 3zm0 18c9 0 15-3 24-3s15 3 24 3v8c-9 0-15-3-24-3s-15 3-24 3zm0 17c9 0 15-3 24-3s15 3 24 3v5c-9 0-15-3-24-3s-15 3-24 3z"/>
+  <path fill="#dca25d" d="M0 4c9 0 15-3 24-3S39 4 48 4v2c-9 0-15-3-24-3S9 6 0 6zm0 18c9 0 15-3 24-3s15 3 24 3v2c-9 0-15-3-24-3s-15 3-24 3zm0 17c9 0 15-3 24-3s15 3 24 3v2c-9 0-15-3-24-3s-15 3-24 3z"/>
+  <path fill="#8a572e" d="M4 13h3v2H4zm13 19h2v2h-2zm17-18h4v2h-4zm7 19h3v2h-3z"/>
+</svg>

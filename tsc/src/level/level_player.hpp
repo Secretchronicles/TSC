@@ -131,6 +131,7 @@ namespace TSC {
         void Start_Falling(void);
         // Update falling
         void Update_Falling();
+        void Update_Quicksand();
         // Start ducking
         void Start_Ducking(void);
         // Stop ducking
@@ -292,6 +293,8 @@ namespace TSC {
         float m_running_particle_counter;
         // time alex is in ghost mode
         float m_ghost_time;
+        float m_quicksand_speed = 0.0f;
+        float m_quicksand_submerged = 0.0f;
         // ghost mode drawing modifier
         float m_ghost_time_mod;
         // Amount of time left for invincibility (from damage, lemon, or file load). 0 means not invincible.

@@ -684,6 +684,16 @@ by selecting it from the editor's menu.
 		<property name="direction" value="down" />
 	</item>
 	<item>
+		<property name="object_name" value="quicksand" />
+		<property name="object_tags" value="level;sand;special" />
+		<property name="deadly" value="1" />
+	</item>
+	<item>
+		<property name="object_name" value="quicksand" />
+		<property name="object_tags" value="level;sand;special" />
+		<property name="deadly" value="0" />
+	</item>
+	<item>
 		<property name="object_name" value="temperature_block" />
 		<property name="object_tags" value="level;block;special" />
 		<property name="kind" value="ice" />

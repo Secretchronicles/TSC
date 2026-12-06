@@ -30,6 +30,7 @@
 #include "../gui/menu.hpp"
 #include "../objects/level_exit.hpp"
 #include "../objects/box.hpp"
+#include "../objects/quicksand.hpp"
 #include "../input/keyboard.hpp"
 #include "../core/math/utilities.hpp"
 #include "../core/i18n.hpp"
@@ -935,6 +936,34 @@ void cLevel_Player::Start_Falling(void)
     Set_Moving_State(STA_FALL);
 }
 
+void cLevel_Player::Update_Quicksand()
+{
+    m_quicksand_speed = 0.0f;
+    bool head_submerged = false;
+    cSprite_List nearby;
+    m_sprite_manager->Get_Colliding_Objects(nearby, m_col_rect, false, this);
+    const GL_point head(m_col_rect.m_x + m_col_rect.m_w * 0.5f, m_col_rect.m_y);
+    for (const auto* target : nearby) {
+        if (target->m_type != TYPE_QUICKSAND || !target->m_active)
+            continue;
+        const auto* sand = static_cast<const cQuicksand*>(target);
+        m_quicksand_speed = m_quicksand_speed == 0.0f
+            ? sand->Sink_Speed() : std::min(m_quicksand_speed, sand->Sink_Speed());
+        const auto& bounds = sand->m_col_rect;
+        if (sand->Is_Deadly() && head.m_x >= bounds.m_x && head.m_x < bounds.m_x + bounds.m_w &&
+            head.m_y >= bounds.m_y && head.m_y < bounds.m_y + bounds.m_h)
+            head_submerged = true;
+    }
+
+    if (!head_submerged || m_alex_type == ALEX_GHOST || m_alex_type == ALEX_DEAD || m_omega_mode) {
+        m_quicksand_submerged = 0.0f;
+        return;
+    }
+    m_quicksand_submerged += pFramerate->m_speed_factor;
+    if (m_quicksand_submerged >= 4.0f * speedfactor_fps)
+        DownGrade_Player(true, true, true);
+}
+
 void cLevel_Player::Update_Falling(void)
 {
     // only if not on ground
@@ -942,8 +971,11 @@ void cLevel_Player::Update_Falling(void)
         return;
     }
 
+    if (m_quicksand_speed > 0.0f && m_vely >= 0.0f) {
+        m_vely = m_quicksand_speed;
+    }
     // Add Gravitation
-    if (!m_parachute) {
+    else if (!m_parachute) {
         if (m_vely < m_gravity_max) {
             Add_Velocity_Y_Max(2.8f, m_gravity_max);
         }
@@ -1163,7 +1195,8 @@ void cLevel_Player::Start_Jump_Keytime(void)
 void cLevel_Player::Update_Jump_Keytime(void)
 {
     // handle jumping start
-    if (m_force_jump || (m_up_key_time && (m_ground_object || m_omega_mode || m_state == STA_CLIMB))) {
+    if (m_force_jump || (m_up_key_time && (m_ground_object || m_omega_mode || m_state == STA_CLIMB ||
+        (m_quicksand_speed > 0.0f && m_vely >= 0.0f)))) {
         Start_Jump();
     }
 }
@@ -1872,6 +1905,8 @@ void cLevel_Player::Reset_Save(void)
 void cLevel_Player::Reset(bool full /* = true */)
 {
     // reset level states
+    m_quicksand_speed = 0.0f;
+    m_quicksand_submerged = 0.0f;
     Set_Active(true);
     Reset_Position();
     Set_Direction(m_start_direction);
@@ -1926,6 +1961,8 @@ void cLevel_Player::Update(void)
     if (!m_ducked_counter) {
         Update_Anti_Stuck();
     }
+
+    Update_Quicksand();
 
     // check if starting a jump is possible
     Update_Jump_Keytime();
@@ -2208,6 +2245,12 @@ void cLevel_Player::Draw(cSurface_Request* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
+    }
+
+    if (!editor_enabled && !request && m_quicksand_submerged > 0.0f) {
+        const float fraction = std::min(m_quicksand_submerged / (4.0f * speedfactor_fps), 1.0f);
+        const Color warning(static_cast<uint8_t>(50), 12, 4, static_cast<uint8_t>(fraction * 145.0f));
+        pVideo->Draw_Rect(nullptr, 0.75f, &warning);
     }
 
     // invincible
@@ -2919,6 +2962,8 @@ void cLevel_Player::Action_Jump(bool enemy_jump /* = false */)
 
     // start keytime
     Start_Jump_Keytime();
+    Update_Quicksand();
+
     // check if starting a jump is possible
     Update_Jump_Keytime();
 }

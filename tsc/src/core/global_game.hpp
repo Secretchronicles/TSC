@@ -242,6 +242,7 @@ namespace TSC {
         TYPE_DOOM_LARRY = 73,
         TYPE_BAT = 75,
         TYPE_TEMPERATURE_BLOCK = 76,
+        TYPE_QUICKSAND = 77,
         // items
         TYPE_POWERUP = 23,
         TYPE_BERRY_GROWTH = 25,
