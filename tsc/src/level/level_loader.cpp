@@ -304,49 +304,55 @@ void cLevelLoader::Parse_Level_Object_Tag(const std::string& name)
  * Create_Level_Objects_From_XML_Tag()
  ***************************************/
 
+const std::unordered_map<std::string, cLevelLoader::Object_Factory>& cLevelLoader::Object_Factories()
+{
+    static const std::unordered_map<std::string, Object_Factory> factories = {
+        {"sprite", &cLevelLoader::Create_Sprites_From_XML_Tag},
+        {"enemystopper", &cLevelLoader::Create_Enemy_Stoppers_From_XML_Tag},
+        {"levelexit", &cLevelLoader::Create_Level_Exits_From_XML_Tag},
+        {"level_entry", &cLevelLoader::Create_Level_Entries_From_XML_Tag},
+        {"secretarea", &cLevelLoader::Create_Secret_Areas_From_XML_Tag},
+        {"box", &cLevelLoader::Create_Boxes_From_XML_Tag},
+        {"item", &cLevelLoader::Create_Items_From_XML_Tag},
+        {"powerup", &cLevelLoader::Create_Items_From_XML_Tag},
+        {"moving_platform", &cLevelLoader::Create_Moving_Platforms_From_XML_Tag},
+        {"falling_platform", &cLevelLoader::Create_Falling_Platforms_From_XML_Tag},
+        {"enemy", &cLevelLoader::Create_Enemies_From_XML_Tag},
+        {"sound", &cLevelLoader::Create_Sounds_From_XML_Tag},
+        {"particle_emitter", &cLevelLoader::Create_Particle_Emitters_From_XML_Tag},
+        {"path", &cLevelLoader::Create_Paths_From_XML_Tag},
+        {"global_effect", &cLevelLoader::Create_Global_Effects_From_XML_Tag},
+        {"ball", &cLevelLoader::Create_Balls_From_XML_Tag},
+        {"lava", &cLevelLoader::Create_Lavas_From_XML_Tag},
+        {"crate", &cLevelLoader::Create_Crates_From_XML_Tag},
+    };
+    return factories;
+}
+
+bool cLevelLoader::Is_Object_Tag(const std::string& name)
+{
+    return Object_Factories().count(name) != 0;
+}
+
 std::vector<cSprite*> cLevelLoader::Create_Level_Objects_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
 {
-    if (name == "sprite")
-        return Create_Sprites_From_XML_Tag(name, attributes, engine_version, p_sprite_manager);
-    else if (name == "enemystopper")
-        return Create_Enemy_Stoppers_From_XML_Tag(name, attributes, engine_version, p_sprite_manager);
-    else if (name == "levelexit")
-        return Create_Level_Exits_From_XML_Tag(name, attributes, engine_version, p_sprite_manager);
-    else if (name == "level_entry")
-        return Create_Level_Entries_From_XML_Tag(name, attributes, engine_version, p_sprite_manager);
-    else if (name == "secretarea")
-        return Create_Secret_Areas_From_XML_Tag(name, attributes, engine_version, p_sprite_manager);
-    else if (name == "box")
-        return Create_Boxes_From_XML_Tag(name, attributes, engine_version, p_sprite_manager);
-    else if (name == "item" || name == "powerup") // powerup is pre V.0.99.5
-        return Create_Items_From_XML_Tag(name, attributes, engine_version, p_sprite_manager);
-    else if (name == "moving_platform")
-        return Create_Moving_Platforms_From_XML_Tag(name, attributes, engine_version, p_sprite_manager);
-    else if (name == "falling_platform") // falling platform is pre V.1.5
-        return Create_Falling_Platforms_From_XML_Tag(name, attributes, engine_version, p_sprite_manager);
-    else if (name == "enemy")
-        return Create_Enemies_From_XML_Tag(name, attributes, engine_version, p_sprite_manager);
-    else if (name == "sound")
-        return Create_Sounds_From_XML_Tag(name, attributes, engine_version, p_sprite_manager);
-    else if (name == "particle_emitter")
-        return Create_Particle_Emitters_From_XML_Tag(name, attributes, engine_version, p_sprite_manager);
-    else if (name == "path")
-        return Create_Paths_From_XML_Tag(name, attributes, engine_version, p_sprite_manager);
-    else if (name == "global_effect") // global_effect is V.1.9 and lower
-        return Create_Global_Effects_From_XML_Tag(name, attributes, engine_version, p_sprite_manager);
-    else if (name == "ball")
-        return Create_Balls_From_XML_Tag(name, attributes, engine_version, p_sprite_manager);
-    else if (name == "lava")
-        return Create_Lavas_From_XML_Tag(name, attributes, engine_version, p_sprite_manager);
-    else if (name == "crate")
-        return Create_Crates_From_XML_Tag(name, attributes, engine_version, p_sprite_manager);
-    else
-        cerr << "Warning: Unknown level object element '" << name << "'. Is cLevelLoader::Create_Level_Objects_From_XML_Tag() in sync with cLevel::Is_Level_Object_Element()?" << endl;
+    const auto& factories = Object_Factories();
+    const auto factory = factories.find(name);
+    if (factory == factories.end()) {
+        cerr << "Warning: Unknown level object element '" << name << "'." << endl;
+        return {};
+    }
+    return factory->second(name, attributes, engine_version, p_sprite_manager);
+}
 
-    // keep above list sync with cLevel::Is_Level_Object_Element()
+namespace {
+using Sprite_Factory = cSprite* (*)(XmlAttributes&, cSprite_Manager*);
 
-    // This is not a level object tag, return empty list
-    return std::vector<cSprite*>();
+template<class Sprite>
+cSprite* Make_Sprite(XmlAttributes& attributes, cSprite_Manager* manager)
+{
+    return new Sprite(attributes, manager);
+}
 }
 
 std::vector<cSprite*> cLevelLoader::Create_Sprites_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
@@ -675,15 +681,12 @@ std::vector<cSprite*> cLevelLoader::Create_Secret_Areas_From_XML_Tag(const std::
 
 std::vector<cSprite*> cLevelLoader::Create_Boxes_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
 {
-    std::vector<cSprite*> result;
-
     // If V1.9 and lower: Move Y coordinate bottom to 0
     if (engine_version < 35 && attributes.exists("posy"))
         attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
 
-    if (attributes["type"] == "bonus")
-        result.push_back(new cBonusBox(attributes, p_sprite_manager));
-    else if (attributes["type"] == "gold") { // `gold' is somewhere pre V0.99.5
+    auto& type = attributes["type"];
+    if (type == "gold") {
         // Update old values
         attributes["type"]      = "bonus";
         attributes["animation"] = "Default";
@@ -694,57 +697,50 @@ std::vector<cSprite*> cLevelLoader::Create_Boxes_From_XML_Tag(const std::string&
             attributes["gold_color"] = attributes["color"];
             attributes.erase("color");
         }
-
-        result.push_back(new cBonusBox(attributes, p_sprite_manager));
     }
-    else if (attributes["type"] == "spin")
-        result.push_back(new cSpinBox(attributes, p_sprite_manager));
-    else if (attributes["type"] == "text")
-        result.push_back(new cText_Box(attributes, p_sprite_manager));
-    else if (attributes["type"] == "empty") { // pre V0.99.4
-        // Update old values
-        attributes["type"] = "bonus";
+    else if (type == "empty" || type == "invisible") {
+        if (type == "invisible")
+            attributes["invisible"] = "1";
+        type = "bonus";
         attributes["item"] = "0";
-
-        result.push_back(new cBonusBox(attributes, p_sprite_manager));
     }
-    else if (attributes["type"] == "invisible") { // pre V0.99.4
-        // Update old values
-        attributes["type"] = "bonus";
-        attributes["item"] = "0";
-        attributes["invisible"] = "1";
 
-        result.push_back(new cBonusBox(attributes, p_sprite_manager));
+    static const std::unordered_map<std::string, Sprite_Factory> factories = {
+        {"bonus", Make_Sprite<cBonusBox>},
+        {"spin", Make_Sprite<cSpinBox>},
+        {"text", Make_Sprite<cText_Box>},
+    };
+    const auto factory = factories.find(type);
+    if (factory == factories.end()) {
+        cerr << "Warning: Unknown level box type: " << type << endl;
+        return {};
     }
-    else // if attributes["type"] == X
-        cerr << "Warning: Unknown level box type: " << attributes["type"] << endl;
-
-    return result;
+    return {factory->second(attributes, p_sprite_manager)};
 }
 
 std::vector<cSprite*> cLevelLoader::Create_Items_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
 {
-    std::vector<cSprite*> result;
-
     // if V.1.9 and lower : move y coordinate bottom to 0
     if (engine_version < 35 && attributes.exists("posy"))
         attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
 
-    std::string type = attributes["type"];
-    if (type == "jewel" || type == "goldpiece")
-        result.push_back(new cJewel(attributes, p_sprite_manager));
-    else if (type == "mushroom")
-        result.push_back(new cMushroom(attributes, p_sprite_manager));
-    else if (type == "fireplant")
-        result.push_back(new cFirePlant(attributes, p_sprite_manager));
-    else if (type == "lemon" || type == "jstar")
-        result.push_back(new cLemon(attributes, p_sprite_manager));
-    else if (type == "cookie" || type == "moon")
-        result.push_back(new cCookie(attributes, p_sprite_manager));
-    else // type == "X"
+    static const std::unordered_map<std::string, Sprite_Factory> factories = {
+        {"jewel", Make_Sprite<cJewel>},
+        {"goldpiece", Make_Sprite<cJewel>},
+        {"mushroom", Make_Sprite<cMushroom>},
+        {"fireplant", Make_Sprite<cFirePlant>},
+        {"lemon", Make_Sprite<cLemon>},
+        {"jstar", Make_Sprite<cLemon>},
+        {"cookie", Make_Sprite<cCookie>},
+        {"moon", Make_Sprite<cCookie>},
+    };
+    const auto& type = attributes["type"];
+    const auto factory = factories.find(type);
+    if (factory == factories.end()) {
         cerr << "Warning: Unknown level item type '" << type << "'" << endl;
-
-    return result;
+        return {};
+    }
+    return {factory->second(attributes, p_sprite_manager)};
 }
 
 std::vector<cSprite*> cLevelLoader::Create_Moving_Platforms_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
@@ -833,9 +829,7 @@ std::vector<cSprite*> cLevelLoader::Create_Paths_From_XML_Tag(const std::string&
 }
 
 std::vector<cSprite*> cLevelLoader::Create_Enemies_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)
-{
-    std::vector<cSprite*> result;
-    std::string type = attributes["type"];
+{    std::string type = attributes["type"];
 
     // if V.1.5 and lower
     if (engine_version < 26) {
@@ -882,60 +876,44 @@ std::vector<cSprite*> cLevelLoader::Create_Enemies_From_XML_Tag(const std::strin
     if (engine_version < 35 && attributes.exists("posy"))
         attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
 
-    // Now for the real enemy loading after all the backward compatibility stuff
-    if (type == "eato")
-        result.push_back(new cEato(attributes, p_sprite_manager));
-    else if (type == "furball")
-        result.push_back(new cFurball(attributes, p_sprite_manager));
-    else if (type == "turtle" || type == "army" )
-        result.push_back(new cArmy(attributes, p_sprite_manager));
-    else if (type == "shell")
-        result.push_back(new cShell(attributes, p_sprite_manager));
-    else if (type == "turtleboss") {
-        // if V.1.5 and lower : max_downgrade_time changed to shell_time
-        if (engine_version < 27 && attributes.exists("max_downgrade_time")) {
-            attributes["shell_time"] = attributes["max_downgrade_time"];
-            attributes.erase("max_downgrade_time");
-        }
-        result.push_back(new cTurtleBoss(attributes, p_sprite_manager));
+    if (type == "turtleboss" && engine_version < 27 && attributes.exists("max_downgrade_time")) {
+        attributes["shell_time"] = attributes["max_downgrade_time"];
+        attributes.erase("max_downgrade_time");
     }
-    else if (type == "flyon")
-        result.push_back(new cFlyon(attributes, p_sprite_manager));
-    else if (type == "thromp") {
-        cThromp* p_thromp = new cThromp(attributes, p_sprite_manager);
 
-        // if V.1.4 and lower : fix thromp distance was smaller
-        if (engine_version < 25)
-            p_thromp->Set_Max_Distance(p_thromp->m_max_distance + 36);
-
-        result.push_back(p_thromp);
-    }
-    else if (type == "rokko")
-        result.push_back(new cRokko(attributes, p_sprite_manager));
-    else if (type == "krush")
-        result.push_back(new cKrush(attributes, p_sprite_manager));
-    else if (type == "gee")
-        result.push_back(new cGee(attributes, p_sprite_manager));
-    else if (type == "spika")
-        result.push_back(new cSpika(attributes, p_sprite_manager));
-    else if (type == "static")
-        result.push_back(new cStaticEnemy(attributes, p_sprite_manager));
-    else if (type == "spikeball")
-        result.push_back(new cSpikeball(attributes, p_sprite_manager));
-    else if (type == "pip")
-        result.push_back(new cPip(attributes, p_sprite_manager));
-    else if (type == "beetle_barrage")
-        result.push_back(new cBeetleBarrage(attributes, p_sprite_manager));
-    else if (type == "beetle")
-        result.push_back(new cBeetle(attributes, p_sprite_manager));
-    else if (type == "larry")
-        result.push_back(new cLarry(attributes, p_sprite_manager));
-    else if (type == "doom_larry")
-        result.push_back(new cDoomLarry(attributes, p_sprite_manager));
-    else // type == "X"
+    static const std::unordered_map<std::string, Sprite_Factory> factories = {
+        {"eato", Make_Sprite<cEato>},
+        {"furball", Make_Sprite<cFurball>},
+        {"turtle", Make_Sprite<cArmy>},
+        {"army", Make_Sprite<cArmy>},
+        {"shell", Make_Sprite<cShell>},
+        {"turtleboss", Make_Sprite<cTurtleBoss>},
+        {"flyon", Make_Sprite<cFlyon>},
+        {"thromp", Make_Sprite<cThromp>},
+        {"rokko", Make_Sprite<cRokko>},
+        {"krush", Make_Sprite<cKrush>},
+        {"gee", Make_Sprite<cGee>},
+        {"spika", Make_Sprite<cSpika>},
+        {"static", Make_Sprite<cStaticEnemy>},
+        {"spikeball", Make_Sprite<cSpikeball>},
+        {"pip", Make_Sprite<cPip>},
+        {"beetle_barrage", Make_Sprite<cBeetleBarrage>},
+        {"beetle", Make_Sprite<cBeetle>},
+        {"larry", Make_Sprite<cLarry>},
+        {"doom_larry", Make_Sprite<cDoomLarry>},
+    };
+    const auto factory = factories.find(type);
+    if (factory == factories.end()) {
         cerr << "Warning: Unknown level enemy type: " << type << endl;
+        return {};
+    }
 
-    return result;
+    auto* enemy = factory->second(attributes, p_sprite_manager);
+    if (type == "thromp" && engine_version < 25) {
+        auto* thromp = static_cast<cThromp*>(enemy);
+        thromp->Set_Max_Distance(thromp->m_max_distance + 36);
+    }
+    return {enemy};
 }
 
 std::vector<cSprite*> cLevelLoader::Create_Sounds_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager)

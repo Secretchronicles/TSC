@@ -259,6 +259,12 @@ private:
 
 }
 
+bool cLevel::Is_Level_Object_Element(const CEGUI::String& element)
+{
+    return element == "information" || element == "settings" || element == "background" ||
+        element == "music" || element == "player" || cLevelLoader::Is_Object_Tag(element.c_str());
+}
+
 cLevel* cLevel::Load_From_File(fs::path filename)
 {
     if (filename.empty())

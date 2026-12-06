@@ -165,19 +165,7 @@ namespace TSC {
         /// Convenience method for calling Pause_All_Timers(false).
         void Continue_All_Timers();
 
-        static bool Is_Level_Object_Element(const CEGUI::String& element)
-        {
-            if (element == "information" || element == "settings" || element == "background" || element == "music" ||
-                    element == "global_effect" || element == "player" || element == "sound" || element == "particle_emitter" ||
-                    element == "path" || element == "sprite" || element == "powerup" || element == "item" || element == "enemy" ||
-                    element == "levelexit" || element == "level_entry" || element == "enemystopper" || element == "box" ||
-                    element == "moving_platform" || element == "falling_platform" || element == "ball" || element == "lava" ||
-                    element == "crate" || element == "secretarea") {
-                return true;
-            }
-
-            return false;
-        };
+        static bool Is_Level_Object_Element(const CEGUI::String& element);
 
         // level filename
         boost::filesystem::path m_level_filename;

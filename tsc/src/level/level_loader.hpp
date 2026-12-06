@@ -15,6 +15,7 @@
 
 #ifndef TSC_LEVEL_LOADER_HPP
 #define TSC_LEVEL_LOADER_HPP
+#include <unordered_map>
 #include <functional>
 #include "../core/global_game.hpp"
 #include "../core/xml_attributes.hpp"
@@ -50,6 +51,8 @@ namespace TSC {
         // as well.
         static std::vector<cSprite*> Create_Level_Objects_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
 
+        static bool Is_Object_Tag(const std::string& name);
+
         explicit cLevelLoader(std::function<void()> progress = {});
         virtual ~cLevelLoader();
 
@@ -69,6 +72,9 @@ namespace TSC {
         virtual void on_characters(const Glib::ustring& text);
 
     private:
+        using Object_Factory = std::vector<cSprite*> (*)(const std::string&, XmlAttributes&, int, cSprite_Manager*);
+        static const std::unordered_map<std::string, Object_Factory>& Object_Factories();
+
         static std::vector<cSprite*> Create_Sprites_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
         static std::vector<cSprite*> Create_Enemy_Stoppers_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
         static std::vector<cSprite*> Create_Level_Exits_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, cSprite_Manager* p_sprite_manager);
