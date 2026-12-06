@@ -1,0 +1,3 @@
+Bonus Grove
+Original TSC music. The 16-bar score and synthesis source are in
+tsc/extras/audio/generate-bonus-grove.py.
