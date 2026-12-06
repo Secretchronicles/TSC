@@ -1353,6 +1353,11 @@ bool cSprite::Is_In_Range(void) const
     return 1;
 }
 
+bool cSprite::Can_Update_In_Range() const
+{
+    return m_valid_update && Is_In_Range();
+}
+
 bool cSprite::Is_Update_Valid()
 {
     // if destroyed

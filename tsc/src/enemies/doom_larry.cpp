@@ -93,7 +93,7 @@ std::string cDoomLarry::Get_XML_Type_Name()
 void cDoomLarry::Update()
 {
     cEnemy::Update();
-    if (!m_valid_update || !Is_In_Range())
+    if (!Can_Update_In_Range())
         return;
 
     Update_Animation();

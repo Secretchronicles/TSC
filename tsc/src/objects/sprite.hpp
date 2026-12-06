@@ -590,6 +590,8 @@ namespace TSC {
         virtual std::string Create_Name() const;
 
     protected:
+        bool Can_Update_In_Range() const;
+
         /// visible main name component for the user.
         /// Additions such as direction are added behind this.
         std::string m_name;

@@ -411,7 +411,7 @@ void cMoving_Platform::Set_Image_Top_Right(const fs::path& path)
 
 void cMoving_Platform::Update(void)
 {
-    if (!m_valid_update || !Is_In_Range()) {
+    if (!Can_Update_In_Range()) {
         return;
     }
 

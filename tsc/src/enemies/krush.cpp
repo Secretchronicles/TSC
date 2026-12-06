@@ -214,7 +214,7 @@ void cKrush::Update(void)
 {
     cEnemy::Update();
 
-    if (!m_valid_update || !Is_In_Range()) {
+    if (!Can_Update_In_Range()) {
         return;
     }
 

@@ -125,7 +125,7 @@ void cLarry::DownGrade(bool force /* = false */)
 void cLarry::Update()
 {
     cEnemy::Update();
-    if (!m_valid_update || !Is_In_Range())
+    if (!Can_Update_In_Range())
         return;
 
     Update_Animation();

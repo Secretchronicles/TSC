@@ -120,7 +120,7 @@ void cBeetle::Update()
 {
     cEnemy::Update();
 
-    if (!m_valid_update || !Is_In_Range())
+    if (!Can_Update_In_Range())
         return;
 
     // This will be true if the beetle is generated from a beetle barrage

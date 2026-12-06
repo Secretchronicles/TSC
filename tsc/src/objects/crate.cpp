@@ -99,7 +99,7 @@ void cCrate::Load_From_Savegame(cSave_Level_Object* p_saveobj)
 
 void cCrate::Update()
 {
-    if (!m_valid_update || !Is_In_Range())
+    if (!Can_Update_In_Range())
         return;
     if (m_crate_state == CRATE_DEAD)
         return;

@@ -89,7 +89,7 @@ void cShell::Update()
     // army. We ignore how cArmy handles this and
     // implement updating ourselves.
     cEnemy::Update();
-    if (!m_valid_update || !Is_In_Range())
+    if (!Can_Update_In_Range())
         return;
 
     Update_Animation();

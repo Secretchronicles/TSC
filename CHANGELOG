@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Code: Share the update and camera range check between
+		enemies and other moving sprites.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Show the player's configured controls in the tutorial
 		instructions for climbing, running, ducking and jumping.
 		(by Lauri Ojansivu)

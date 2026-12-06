@@ -292,7 +292,7 @@ void cRokko::Update(void)
 {
     cEnemy::Update();
 
-    if (!m_valid_update || !Is_In_Range())
+    if (!Can_Update_In_Range())
     {
         // cEnemy::Is_Update_Valid returns false when dead, but we want
         // to continue to show the breaking animation
