@@ -121,16 +121,6 @@ cPreferences* cPreferences::Load_From_File(fs::path filename)
     cPreferencesLoader loader;
     loader.parse_file(filename);
 
-    // FIXME: Merge these settings with the other ordinary settings
-    // in a cPreferences instance! The following lines set global
-    // variables, which from the outside is totally unexpected.
-    // This must be done in main.cpp instead, where the preferences
-    // are loaded!
-    pVideo->m_geometry_quality = loader.Get_Video_Geometry_Detail();
-    pVideo->m_texture_quality  = loader.Get_Video_Texture_Detail();
-    pAudio->m_music_volume     = loader.Get_Audio_Music_Volume();
-    pAudio->m_sound_volume     = loader.Get_Audio_Sound_Volume();
-
     return loader.Get_Preferences();
 }
 
@@ -155,13 +145,13 @@ void cPreferences::Save(void)
     Add_Property(p_root, "video_screen_bpp", static_cast<int>(m_video_screen_bpp));
     Add_Property(p_root, "video_vsync", m_video_vsync);
     Add_Property(p_root, "video_fps_limit", m_video_fps_limit);
-    Add_Property(p_root, "video_geometry_quality", pVideo->m_geometry_quality);
-    Add_Property(p_root, "video_texture_quality", pVideo->m_texture_quality);
+    Add_Property(p_root, "video_geometry_quality", m_geometry_quality);
+    Add_Property(p_root, "video_texture_quality", m_texture_quality);
     // Audio
     Add_Property(p_root, "audio_music", m_audio_music);
     Add_Property(p_root, "audio_sound", m_audio_sound);
-    Add_Property(p_root, "audio_sound_volume", static_cast<int>(pAudio->m_sound_volume));
-    Add_Property(p_root, "audio_music_volume", static_cast<int>(pAudio->m_music_volume));
+    Add_Property(p_root, "audio_sound_volume", static_cast<int>(m_sound_volume));
+    Add_Property(p_root, "audio_music_volume", static_cast<int>(m_music_volume));
     Add_Property(p_root, "audio_hz", m_audio_hz);
     // Keyboard
     Add_Property(p_root, "keyboard_key_up", m_key_up);
@@ -242,8 +232,8 @@ void cPreferences::Reset_Video(void)
     m_video_vsync = m_video_vsync_default;
     m_video_fps_limit = m_video_fps_limit_default;
     m_video_fullscreen = m_video_fullscreen_default;
-    pVideo->m_geometry_quality = m_geometry_quality_default;
-    pVideo->m_texture_quality = m_texture_quality_default;
+    m_geometry_quality = m_geometry_quality_default;
+    m_texture_quality = m_texture_quality_default;
 }
 
 void cPreferences::Reset_Audio(void)
@@ -252,8 +242,8 @@ void cPreferences::Reset_Audio(void)
     m_audio_music = m_audio_music_default;
     m_audio_sound = m_audio_sound_default;
     m_audio_hz = m_audio_hz_default;
-    pAudio->m_sound_volume = m_sound_volume_default;
-    pAudio->m_music_volume = m_music_volume_default;
+    m_sound_volume = m_sound_volume_default;
+    m_music_volume = m_music_volume_default;
 }
 
 void cPreferences::Reset_Keyboard(void)
@@ -336,6 +326,9 @@ void cPreferences::Apply(void)
 
 void cPreferences::Apply_Video(uint16_t screen_w, uint16_t screen_h, uint8_t screen_bpp, bool fullscreen, bool vsync, float geometry_detail, float texture_detail)
 {
+    m_geometry_quality = geometry_detail;
+    m_texture_quality = texture_detail;
+
     /* if resolution, bpp, vsync or texture detail changed
      * a texture reload is necessary
     */

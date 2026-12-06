@@ -24,10 +24,6 @@ cPreferencesLoader::cPreferencesLoader()
     : xmlpp::SaxParser()
 {
     mp_preferences = NULL;
-    m_video_geometry_detail = -1.0;
-    m_video_texture_detail = -1.0;
-    m_audio_music_volume = -1;
-    m_audio_sound_volume = -1;
 }
 
 cPreferencesLoader::~cPreferencesLoader()
@@ -40,26 +36,6 @@ cPreferencesLoader::~cPreferencesLoader()
 TSC::cPreferences* cPreferencesLoader::Get_Preferences()
 {
     return mp_preferences;
-}
-
-float cPreferencesLoader::Get_Video_Geometry_Detail()
-{
-    return m_video_geometry_detail;
-}
-
-float cPreferencesLoader::Get_Video_Texture_Detail()
-{
-    return m_video_texture_detail;
-}
-
-int cPreferencesLoader::Get_Audio_Music_Volume()
-{
-    return m_audio_music_volume;
-}
-
-int cPreferencesLoader::Get_Audio_Sound_Volume()
-{
-    return m_audio_sound_volume;
 }
 
 /***************************************
@@ -160,9 +136,9 @@ void cPreferencesLoader::handle_property(const std::string& name, const std::str
     else if (name == "video_fullscreen")
         mp_preferences->m_video_fullscreen = string_to_bool(value);
     else if (name == "video_geometry_detail" || name == "video_geometry_quality")
-        m_video_geometry_detail = string_to_float(value);
+        mp_preferences->m_geometry_quality = string_to_float(value);
     else if (name == "video_texture_detail" || name == "video_texture_quality")
-        m_video_texture_detail = string_to_float(value);
+        mp_preferences->m_texture_quality = string_to_float(value);
     //////////////////// Audio ////////////////////
     else if (name == "audio_music")
         mp_preferences->m_audio_music = string_to_bool(value);
@@ -171,12 +147,12 @@ void cPreferencesLoader::handle_property(const std::string& name, const std::str
     else if (name == "audio_music_volume") {
         val = string_to_int(value);
         if (val >= 0 && val <= MAX_VOLUME)
-            m_audio_music_volume = val;
+            mp_preferences->m_music_volume = val;
     }
     else if (name == "audio_sound_volume") {
         val = string_to_int(value);
         if (val >= 0 && val <= MAX_VOLUME)
-            m_audio_sound_volume = val;
+            mp_preferences->m_sound_volume = val;
     }
     else if (name == "audio_hz") {
         val = string_to_int(value);

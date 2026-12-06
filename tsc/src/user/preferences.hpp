@@ -74,6 +74,8 @@ namespace TSC {
         bool m_audio_music;
         bool m_audio_sound;
         unsigned int m_audio_hz;
+        uint8_t m_music_volume;
+        uint8_t m_sound_volume;
 
         // Video
         bool m_video_fullscreen;
@@ -82,6 +84,8 @@ namespace TSC {
         uint8_t m_video_screen_bpp;
         bool m_video_vsync;
         uint16_t m_video_fps_limit;
+        float m_geometry_quality;
+        float m_texture_quality;
 
         // Keyboard
         // key definitions

@@ -257,6 +257,10 @@ void Init_Game(void)
 
     // load user data
     pPreferences = cPreferences::Load_From_File(pResource_Manager->Get_Preferences_File());
+    pVideo->m_geometry_quality = pPreferences->m_geometry_quality;
+    pVideo->m_texture_quality = pPreferences->m_texture_quality;
+    pAudio->m_music_volume = pPreferences->m_music_volume;
+    pAudio->m_sound_volume = pPreferences->m_sound_volume;
     debug_print("Configuration file is '%s'.\n", path_to_utf8(pPreferences->m_config_filename).c_str());
 
     // set game language

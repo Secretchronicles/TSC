@@ -34,10 +34,6 @@ namespace TSC {
         virtual void parse_file(boost::filesystem::path filename);
 
         cPreferences* Get_Preferences();
-        float Get_Video_Geometry_Detail();
-        float Get_Video_Texture_Detail();
-        int Get_Audio_Music_Volume();
-        int Get_Audio_Sound_Volume();
 
     protected:
         // SAX parser callbacks
@@ -54,12 +50,6 @@ namespace TSC {
         boost::filesystem::path m_preferences_file;
         // The <property> results we found before the current tag
         XmlAttributes m_current_properties;
-
-        // Special preferences
-        float m_video_geometry_detail;
-        float m_video_texture_detail;
-        int m_audio_music_volume;
-        int m_audio_sound_volume;
     };
 
 }

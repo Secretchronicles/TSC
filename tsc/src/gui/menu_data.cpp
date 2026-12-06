@@ -1397,8 +1397,8 @@ void cMenu_Options::Init(void)
     m_vid_bpp = pPreferences->m_video_screen_bpp;
     m_vid_fullscreen = pPreferences->m_video_fullscreen;
     m_vid_vsync = pPreferences->m_video_vsync;
-    m_vid_geometry_detail = pVideo->m_geometry_quality;
-    m_vid_texture_detail = pVideo->m_texture_quality;
+    m_vid_geometry_detail = pPreferences->m_geometry_quality;
+    m_vid_texture_detail = pPreferences->m_texture_quality;
 
     // options image
     cHudSprite* hud_sprite = new cHudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
@@ -1678,7 +1678,7 @@ void cMenu_Options::Init_GUI_Video(void)
     text_geometry_quality->setText(UTF8_("Geometry Quality"));
 
     m_video_slider_geometry_quality = static_cast<CEGUI::Slider*>(p_root->getChild("options/window_options/tabcontrol_main/tab_video/video_slider_geometry_quality"));
-    m_video_slider_geometry_quality->setCurrentValue(pVideo->m_geometry_quality);
+    m_video_slider_geometry_quality->setCurrentValue(pPreferences->m_geometry_quality);
     m_video_slider_geometry_quality->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&cMenu_Options::Video_Slider_Geometry_Quality_Changed, this));
 
     // Texture quality
@@ -1686,7 +1686,7 @@ void cMenu_Options::Init_GUI_Video(void)
     text_texture_quality->setText(UTF8_("Texture Quality"));
 
     m_video_slider_texture_quality = static_cast<CEGUI::Slider*>(p_root->getChild("options/window_options/tabcontrol_main/tab_video/video_slider_texture_quality"));
-    m_video_slider_texture_quality->setCurrentValue(pVideo->m_texture_quality);
+    m_video_slider_texture_quality->setCurrentValue(pPreferences->m_texture_quality);
     m_video_slider_texture_quality->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&cMenu_Options::Video_Slider_Texture_Quality_Changed, this));
 
     // Reset
@@ -1759,7 +1759,7 @@ void cMenu_Options::Init_GUI_Audio(void)
     m_audio_slider_music = static_cast<CEGUI::Slider*>(p_root->getChild("options/window_options/tabcontrol_main/tab_audio/audio_slider_music_volume"));
     m_audio_slider_music->setTooltipText(UTF8_("Set the Music Volume."));
 
-    m_audio_slider_music->setCurrentValue(static_cast<float>(pAudio->m_music_volume));
+    m_audio_slider_music->setCurrentValue(static_cast<float>(pPreferences->m_music_volume));
     m_audio_slider_music->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&cMenu_Options::Audio_Music_Volume_Changed, this));
 
 
@@ -1790,7 +1790,7 @@ void cMenu_Options::Init_GUI_Audio(void)
     m_audio_slider_sound = static_cast<CEGUI::Slider*>(p_root->getChild("options/window_options/tabcontrol_main/tab_audio/audio_slider_sound_volume"));
     m_audio_slider_sound->setTooltipText(UTF8_("Set the Sound Volume."));
 
-    m_audio_slider_sound->setCurrentValue(static_cast<float>(pAudio->m_sound_volume));
+    m_audio_slider_sound->setCurrentValue(static_cast<float>(pPreferences->m_sound_volume));
     m_audio_slider_sound->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&cMenu_Options::Audio_Sound_Volume_Changed, this));
 
     // Reset
@@ -2751,9 +2751,9 @@ bool cMenu_Options::Audio_Music_Volume_Changed(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     uint8_t val = static_cast<uint8_t>(static_cast<CEGUI::Slider*>(windowEventArgs.window)->getCurrentValue());
 
-    pAudio->Set_Music_Volume(val);
-    // save volume
+    pPreferences->m_music_volume = val;
     pAudio->m_music_volume = val;
+    pAudio->Set_Music_Volume(val);
 
     return 1;
 }
@@ -2781,9 +2781,9 @@ bool cMenu_Options::Audio_Sound_Volume_Changed(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     uint8_t val = static_cast<uint8_t>(static_cast<CEGUI::Slider*>(windowEventArgs.window)->getCurrentValue());
 
-    pAudio->Set_Sound_Volume(val);
-    // save volume
+    pPreferences->m_sound_volume = val;
     pAudio->m_sound_volume = val;
+    pAudio->Set_Sound_Volume(val);
 
     return 1;
 }
@@ -2791,6 +2791,10 @@ bool cMenu_Options::Audio_Sound_Volume_Changed(const CEGUI::EventArgs& event)
 bool cMenu_Options::Audio_Button_Reset_Clicked(const CEGUI::EventArgs& event)
 {
     pPreferences->Reset_Audio();
+    pAudio->m_music_volume = pPreferences->m_music_volume;
+    pAudio->m_sound_volume = pPreferences->m_sound_volume;
+    pAudio->Set_Music_Volume(pPreferences->m_music_volume);
+    pAudio->Set_Sound_Volume(pPreferences->m_sound_volume);
 
     // clear
     Game_Action = GA_ENTER_MENU;
