@@ -33,7 +33,7 @@ namespace TSC {
      * As it internally allocates a cLevel object and exposes it after
      * parsing, we cannot be sure if we can securely delete it before
      * a second run, which is therefore simply forbidden and will result
-     * in an XML_Double_Parsing exception to be thrown.
+     * in a RestartedXmlParserError to be thrown.
      *
      * Note that the cLevel instance returned by Get_Level() is NOT destroyed
      * when the cLevelLoader gets destroyed. It is handed to you for further

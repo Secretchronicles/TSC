@@ -13,6 +13,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../core/errors.hpp"
 #include "preferences_loader.hpp"
 #include "../core/global_basic.hpp"
 #include "../audio/audio.hpp"
@@ -52,7 +53,7 @@ void cPreferencesLoader::parse_file(fs::path filename)
 void cPreferencesLoader::on_start_document()
 {
     if (mp_preferences)
-        throw("Restarted XML parser after already starting it."); // FIXME: Proper exception
+        throw RestartedXmlParserError();
 
     mp_preferences = new cPreferences();
     mp_preferences->m_config_filename = m_preferences_file;

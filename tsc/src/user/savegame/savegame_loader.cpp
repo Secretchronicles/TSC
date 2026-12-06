@@ -13,6 +13,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../../core/errors.hpp"
 #include "../../core/i18n.hpp"
 #include "../../level/level_loader.hpp"
 #include "../../overworld/world_manager.hpp"
@@ -62,7 +63,7 @@ void cSavegameLoader::parse_file(fs::path filename)
 void cSavegameLoader::on_start_document()
 {
     if (mp_save)
-        throw("Restarted XML parser after already starting it."); // FIXME: Proper exception
+        throw RestartedXmlParserError();
 
     mp_save = new cSave();
 }

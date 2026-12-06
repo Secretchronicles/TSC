@@ -13,6 +13,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../core/errors.hpp"
 #include "overworld_layer_loader.hpp"
 #include "world_layer.hpp"
 #include "overworld.hpp"
@@ -58,7 +59,7 @@ void cOverworldLayerLoader::parse_file(fs::path filename)
 void cOverworldLayerLoader::on_start_document()
 {
     if (mp_layer)
-        throw("Restarted XML parser after already starting it."); // FIXME: proper exception
+        throw RestartedXmlParserError();
 
     mp_layer = new cLayer(mp_overworld);
 }

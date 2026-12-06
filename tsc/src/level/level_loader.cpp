@@ -13,6 +13,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../core/errors.hpp"
 #include "level_loader.hpp"
 #include "level_player.hpp"
 #include "../core/sprite_manager.hpp"
@@ -93,7 +94,7 @@ void cLevelLoader::parse_file(boost::filesystem::path filename)
 void cLevelLoader::on_start_document()
 {
     if (mp_level)
-        throw("Restarted XML parser after already starting it."); // FIXME: proper exception
+        throw RestartedXmlParserError();
 
     mp_level = new cLevel();
     m_in_script_tag = false;

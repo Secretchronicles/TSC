@@ -17,96 +17,72 @@
 #define TSC_ERRORS_HPP
 #include "global_game.hpp"
 #include "../objects/movingsprite.hpp"
+#include <stdexcept>
 
 namespace TSC {
 
-    /**
-     * Base class of all TSC-related exceptions.
-     */
-    class TSCError: public std::exception {
+    /** Base class of all TSC-related exceptions. */
+    class TSCError : public std::runtime_error {
     public:
         TSCError();
-        TSCError(std::string message);
-        virtual ~TSCError() throw();
-
-        virtual const char* what() const throw();
-    protected:
-        std::string m_tsc_errmsg;
+        using std::runtime_error::runtime_error;
     };
 
-    class ConfigurationError: public TSCError {
+    class ConfigurationError : public TSCError {
     public:
-        ConfigurationError(std::string message);
-        virtual ~ConfigurationError() throw();
+        using TSCError::TSCError;
     };
 
-    /**
-     * This exception is thrown when an expected XML
-     * key is not found.
-     */
-    class XmlKeyDoesNotExist: public TSCError {
+    /** An expected XML key is missing. */
+    class XmlKeyDoesNotExist : public TSCError {
     public:
-        XmlKeyDoesNotExist(std::string key);
-        virtual ~XmlKeyDoesNotExist() throw();
-
-        virtual const char* what() const throw();
+        explicit XmlKeyDoesNotExist(std::string key);
         std::string Get_Key();
-    protected:
+
+    private:
         std::string m_key;
     };
 
-    // Thrown if specific things are not implemented for
-    // some reason.
-    class NotImplementedError: public TSCError {
+    class NotImplementedError : public TSCError {
     public:
-        NotImplementedError(std::string message);
-        virtual ~NotImplementedError() throw();
+        using TSCError::TSCError;
     };
 
-    class InvalidLevelError: public TSCError {
+    class InvalidLevelError : public TSCError {
     public:
-        InvalidLevelError(std::string message);
-        virtual ~InvalidLevelError() throw();
-        virtual const char* what() const throw();
+        using TSCError::TSCError;
     };
 
-    class InvalidSavegameError: public TSCError {
+    class InvalidSavegameError : public TSCError {
     public:
         InvalidSavegameError(unsigned int slot, std::string message);
-        virtual ~InvalidSavegameError() throw();
-        inline unsigned int Get_Slot(){return m_slot;}
+        unsigned int Get_Slot() const { return m_slot; }
+
     private:
         unsigned int m_slot;
     };
 
-    class RestartedXmlParserError: public TSCError {
+    class RestartedXmlParserError : public TSCError {
     public:
         RestartedXmlParserError();
-        virtual ~RestartedXmlParserError() throw();
-        virtual const char* what() const throw();
     };
 
-    class InvalidMovingStateError: public TSCError {
+    class InvalidMovingStateError : public TSCError {
     public:
-        InvalidMovingStateError(Moving_state state);
-        virtual ~InvalidMovingStateError() throw();
-        virtual const char* what() const throw();
-    protected:
-        Moving_state m_state;
+        explicit InvalidMovingStateError(Moving_state state);
     };
 
-    class EditorError: public TSCError {
+    class EditorError : public TSCError {
     public:
-        EditorError(std::string msg);
-        virtual ~EditorError() throw();
+        using TSCError::TSCError;
     };
 
-    class EditorSpriteCopyFailedError: public EditorError {
+    class EditorSpriteCopyFailedError : public EditorError {
     public:
-        EditorSpriteCopyFailedError(cSprite* p_sprite);
-        virtual ~EditorSpriteCopyFailedError() throw();
+        explicit EditorSpriteCopyFailedError(cSprite* p_sprite);
         cSprite* Get_Sprite();
-    protected:
+
+    private:
         cSprite* mp_sprite;
     };
 
