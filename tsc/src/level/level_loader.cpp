@@ -42,6 +42,7 @@
 #include "../enemies/krush.hpp"
 #include "../enemies/gee.hpp"
 #include "../enemies/bat.hpp"
+#include "../enemies/furbot.hpp"
 #include "../enemies/spika.hpp"
 #include "../enemies/static.hpp"
 #include "../enemies/spikeball.hpp"
@@ -912,6 +913,7 @@ std::vector<cSprite*> cLevelLoader::Create_Enemies_From_XML_Tag(const std::strin
         {"krush", Make_Sprite<cKrush>},
         {"gee", Make_Sprite<cGee>},
         {"bat", Make_Sprite<cBat>},
+        {"furbot", Make_Sprite<cFurbot>},
         {"spika", Make_Sprite<cSpika>},
         {"static", Make_Sprite<cStaticEnemy>},
         {"spikeball", Make_Sprite<cSpikeball>},

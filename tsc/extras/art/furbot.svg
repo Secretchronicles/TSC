@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="96" height="44" viewBox="0 0 96 44">
+  <title>Furbot walk animation</title>
+  <desc>Lauri Ojansivu, CC BY 4.0</desc>
+  <defs>
+    <g id="body">
+      <path fill="#252c38" d="M25 8V3h3v7zm-14 3h26l7 8v14l-6 7H9l-6-7V19z"/>
+      <circle cx="27" cy="3" r="3" fill="#ec764c"/>
+      <path fill="#66818a" d="M12 13h24l5 7v12l-4 5H10l-4-5V20z"/>
+      <path fill="#a2b7bb" d="M12 14h23l4 5H8z"/>
+      <path fill="#364656" d="M8 21h23v10H8zm27 1h5v9h-5z"/>
+      <path fill="#f3b756" d="M10 23h6v5h-6zm14 0h5v5h-5z"/>
+      <path fill="#4a5860" d="M10 33h26v3H10z"/>
+      <path fill="#c1d0cc" d="M13 34h2v1h-2zm7 0h2v1h-2zm7 0h2v1h-2zm7 0h2v1h-2z"/>
+    </g>
+  </defs>
+  <path fill="#242a34" d="M9 35h9v8H6v-4zm20 0h9l5 4v4H29zm22 0h14v8H52l-2-3zm30 0h9v8H78v-4z"/>
+  <use xlink:href="#body"/><use xlink:href="#body" x="48"/>
+</svg>
