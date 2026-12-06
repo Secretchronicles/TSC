@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Stop circular image settings inheritance and keep the
+		editor open when a custom sprite thumbnail cannot load.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Docs: Complete the image settings reference with current
 		inheritance, collision, ground and editor behavior.
 		(by Lauri Ojansivu)

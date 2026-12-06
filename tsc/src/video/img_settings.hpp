@@ -91,6 +91,9 @@ namespace TSC {
         cImage_Settings_Data* m_settings_temp;
         // load base settings
         bool m_load_base;
+
+    private:
+        std::set<fs::path> m_base_chain;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

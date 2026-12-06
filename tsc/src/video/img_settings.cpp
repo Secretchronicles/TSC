@@ -21,6 +21,8 @@
 #include "../core/filesystem/filesystem.hpp"
 #include "../core/global_basic.hpp"
 
+#include <memory>
+
 using namespace std;
 
 namespace TSC {
@@ -268,52 +270,37 @@ bool cImage_Settings_Parser::HandleMessage(const std::string* parts, unsigned in
             return 0;
         }
 
-        if (!Is_Valid_Number(parts[2])) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error : ";
-            cerr << parts[1] << " is not a valid integer value" << endl;
-            return 0;
+        if (count == 3 && !Is_Valid_Number(parts[2])) {
+            cerr << path_to_utf8(data_file) << " : line " << line
+                 << " Error : " << parts[2] << " is not a valid integer value" << endl;
+            return false;
         }
 
         m_settings_temp->m_base = utf8_to_path(parts[1]);
-        //m_settings_temp->m_base = data_file.substr( 0, data_file.rfind( "/" ) + 1 ) + parts[1];
-
-        // with settings option
         if (count == 3 && string_to_int(parts[2])) {
-            m_settings_temp->m_base_settings = 1;
+            m_settings_temp->m_base_settings = true;
 
             if (m_load_base) {
                 fs::path settings_file = data_file.parent_path() / m_settings_temp->m_base;
+                settings_file.replace_extension(".settings");
 
-                // if settings file exists
-                while (!settings_file.empty()) {
-                    // if not already image settings based
-                    if (settings_file.extension() != utf8_to_path(".settings"))
-                        settings_file.replace_extension(".settings");
-
-                    // not found
-                    if (!fs::exists(settings_file)) {
-                        break;
+                boost::system::error_code error;
+                const fs::path base_key = fs::canonical(settings_file, error);
+                if (!error) {
+                    cImage_Settings_Parser parser;
+                    parser.m_base_chain = m_base_chain;
+                    const fs::path current_key = fs::canonical(data_file, error);
+                    if (!error) {
+                        parser.m_base_chain.insert(current_key);
+                    }
+                    if (parser.m_base_chain.count(base_key)) {
+                        cerr << "Ignoring circular image settings inheritance: "
+                             << path_to_utf8(data_file) << " -> " << path_to_utf8(settings_file) << endl;
+                        return false;
                     }
 
-                    // create new temporary parser
-                    cImage_Settings_Parser* temp_parser = new cImage_Settings_Parser();
-                    cImage_Settings_Data* base_settings = temp_parser->Get(settings_file);
-                    // finished loading base settings
-                    delete temp_parser;
-                    settings_file.clear();
-
-                    // handle
-                    if (base_settings) {
-                        // todo : apply settings in reverse order ( deepest settings should override first )
-                        m_settings_temp->Apply_Base(base_settings);
-
-                        // if also based on settings
-                        if (!base_settings->m_base.empty() && base_settings->m_base_settings) {
-                            settings_file = base_settings->m_base;
-                        }
-
-                        delete base_settings;
-                    }
+                    std::unique_ptr<cImage_Settings_Data> base_settings(parser.Get(settings_file));
+                    m_settings_temp->Apply_Base(base_settings.get());
                 }
             }
         }

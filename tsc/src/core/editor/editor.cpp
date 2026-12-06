@@ -1192,30 +1192,16 @@ std::string cEditor::load_cegui_image(boost::filesystem::path path)
      * and only if that isn't the case, load the file from disk in the
      * way described. */
     if (!CEGUI::ImageManager::getSingleton().isDefined(escaped_path)) {
-        std::string string_path(path_to_utf8(path));
-        std::string target_group;
-        boost::filesystem::path reltarget;
-
-        // Find out whether we need to specify a path relative to the cache
-        // or to the game pixmaps directory. CEGUI does not accept absolute
-        // pathes as we receive them here.
-        if (string_path.find(path_to_utf8(pResource_Manager->Get_User_Pixmaps_Directory())) != string::npos) {
-            target_group = "cache-images";
-            reltarget = pResource_Manager->Get_User_Pixmaps_Directory();
-        }
-        else {
-            target_group = "ingame-images";
-            reltarget = pResource_Manager->Get_Game_Pixmaps_Directory();
-        }
-
         try {
-            boost::filesystem::path relative_path = fs_relative(reltarget, path);
-            CEGUI::ImageManager::getSingleton().addFromImageFile(escaped_path, path_to_utf8(relative_path), target_group);
+            // An unregistered group lets the default provider use the full path.
+            // A custom image and the game data can be on different Windows drives.
+            CEGUI::ImageManager::getSingleton().addFromImageFile(escaped_path, path_to_utf8(path), "editor-absolute-images");
         }
-        catch(CEGUI::RendererException& e) {
-            std::cerr << "Warning: Failed to load as editor item image: " << path << std::endl;
-            std::cerr << "Using dummy image instead." << std::endl;
-            return load_cegui_image(pResource_Manager->Get_Game_Pixmap("game/image_not_found.png"));
+        catch (const CEGUI::Exception& error) {
+            std::cerr << "Could not load editor thumbnail " << path_to_utf8(path)
+                      << ": " << error.what() << std::endl;
+            const fs::path placeholder = pResource_Manager->Get_Game_Pixmap("game/image_not_found.png");
+            return path == placeholder ? std::string() : load_cegui_image(placeholder);
         }
     }
 
