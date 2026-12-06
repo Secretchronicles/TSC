@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "collection_records.hpp"
 #include "../level/level_manager.hpp"
 #include "../core/main.hpp"
 #include "../core/game_core.hpp"
@@ -325,6 +326,26 @@ void cLevel_Manager::Draw(void)
 
 void cLevel_Manager::Finish_Level(bool win_music /* = false */, std::string taken_exit /* = "" */)
 {
+    if (m_course_clear.entry_points && pActive_Level && !pActive_Level->m_level_filename.empty()) {
+        auto& records = m_game_values.global;
+        const auto level_name = pActive_Level->Get_Level_Name();
+        const bool user_level = pActive_Level->m_level_filename.parent_path() == pResource_Manager->Get_User_Level_Directory();
+        const auto level_prefix = Collection::Level_Prefix(level_name, user_level);
+        const auto earned = m_course_clear.Earned_Points(gp_hud->Get_Points());
+        const auto score = static_cast<std::int64_t>(
+            std::min<std::uint64_t>(earned, std::numeric_limits<std::int64_t>::max()));
+        Collection::Record_Level(records, level_prefix, score,
+            Collection::Read(m_game_values.level, Collection::run_red_jewels), taken_exit);
+
+        if (Game_Mode_Type != MODE_TYPE_LEVEL_CUSTOM && pActive_Overworld && pActive_Overworld->m_description) {
+            const auto world_prefix = Collection::World_Prefix(pActive_Overworld->m_description->m_name);
+            if (Collection::Record_World(records, world_prefix, level_prefix, score)) {
+                gp_hud->Add_Lives(1);
+                gp_hud->Set_Text(_("Collection reward: extra life"));
+            }
+        }
+    }
+
     if (Game_Mode_Type != MODE_TYPE_LEVEL_CUSTOM) {
         pActive_Overworld->Goto_Next_Level(taken_exit);
     }

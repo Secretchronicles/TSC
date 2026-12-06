@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../../level/collection_records.hpp"
 #include "../../core/global_basic.hpp"
 #include "../../gui/menu_data.hpp"
 #include "../../audio/audio.hpp"
@@ -788,7 +789,18 @@ bool cMenu_Start::World_Select(const CEGUI::EventArgs& event)
     // set description
     if (item) {
         // todo : should be from the path not name (more unique)
-        editbox_world_description->setText(reinterpret_cast<const CEGUI::utf8*>(pOverworld_Manager->Get_from_Name(item->getText().c_str())->m_description->m_comment.c_str()));
+        const auto* world = pOverworld_Manager->Get_from_Name(item->getText().c_str());
+        std::string description = world->m_description->m_comment;
+        const auto prefix = Collection::World_Prefix(world->m_description->m_name);
+        const auto& records = pLevel_Manager->m_game_values.global;
+        const auto clears = Collection::Read(records, prefix + "levels_cleared");
+        if (clears > 0) {
+            if (!description.empty())
+                description += "\n\n";
+            description += _("Levels cleared") + std::string(": ") + std::to_string(clears) + "\n" +
+                _("Total of best scores") + std::string(": ") + std::to_string(Collection::Read(records, prefix + "best_score_total"));
+        }
+        editbox_world_description->setText(reinterpret_cast<const CEGUI::utf8*>(description.c_str()));
     }
     // clear
     else {
@@ -816,14 +828,20 @@ bool cMenu_Start::Level_Select(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Listbox*>(windowEventArgs.window)->getFirstSelectedItem();
 
-    // set level something
+    auto* info = windowEventArgs.window->getParent()->getChild("text_level_info");
+    std::string text;
     if (item) {
-        // todo : needs level manager
+        const auto* level = static_cast<const LevelListItem*>(item);
+        const auto prefix = Collection::Level_Prefix(path_to_utf8(level->path.stem()), level->user_level);
+        const auto& records = pLevel_Manager->m_game_values.global;
+        const auto clears = Collection::Read(records, prefix + "completions");
+        if (clears > 0) {
+            text = _("Best score") + std::string(": ") + std::to_string(Collection::Read(records, prefix + "best_score")) + "\n" +
+                _("Red jewels") + std::string(": ") + std::to_string(Collection::Read(records, prefix + "best_red_jewels")) + "\n" +
+                _("Exits found") + std::string(": ") + std::to_string(Collection::Read(records, prefix + "exits_found"));
+        }
     }
-    // clear
-    else {
-        // todo : needs level manager
-    }
+    info->setText(reinterpret_cast<const CEGUI::utf8*>(text.c_str()));
 
     return true;
 }

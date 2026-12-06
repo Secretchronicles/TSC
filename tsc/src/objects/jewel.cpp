@@ -14,6 +14,8 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/collection_records.hpp"
+#include "../level/level_manager.hpp"
 #include "../objects/jewel.hpp"
 #include "../core/game_core.hpp"
 #include "../level/level_player.hpp"
@@ -148,6 +150,9 @@ void cJewel::Activate(void)
     unsigned int points = 0;
 
     if (m_color_type == COL_RED) {
+        if (!m_spawned && m_type == TYPE_JEWEL && pLevel_Manager &&
+            pLevel_Manager->m_course_clear.entry_points)
+            Collection::Add(pLevel_Manager->m_game_values.level, Collection::run_red_jewels, 1);
         gp_hud->Add_Jewels(5);
         points = 100;
 

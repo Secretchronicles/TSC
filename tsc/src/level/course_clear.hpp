@@ -27,13 +27,18 @@ struct Course_Clear_Run {
     std::optional<long> entry_points;
     Course_Clear_Thresholds thresholds = no_course_clear_thresholds;
 
+    std::uint64_t Earned_Points(long total_points) const
+    {
+        return entry_points && total_points > *entry_points
+            ? static_cast<std::uint64_t>(total_points) - static_cast<std::uint64_t>(*entry_points)
+            : 0;
+    }
+
     std::string Music(long total_points) const
     {
         const char* rank = "E";
         if (entry_points && thresholds != no_course_clear_thresholds) {
-            const auto earned = total_points > *entry_points
-                ? static_cast<std::uint64_t>(total_points) - static_cast<std::uint64_t>(*entry_points)
-                : 0;
+            const auto earned = Earned_Points(total_points);
             for (std::size_t i = 0; i < thresholds.size(); ++i) {
                 if (thresholds[i] >= 0 && earned >= static_cast<std::uint64_t>(thresholds[i]))
                     rank = course_clear_ranks[i];
