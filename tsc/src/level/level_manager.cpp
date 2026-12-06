@@ -319,6 +319,21 @@ void cLevel_Manager::Draw(void)
 
 void cLevel_Manager::Finish_Level(bool win_music /* = 0 */, std::string taken_exit /* = "" */)
 {
+    if (Game_Mode_Type != MODE_TYPE_LEVEL_CUSTOM) {
+        pActive_Overworld->Goto_Next_Level(taken_exit);
+    }
+
+    Return_From_Level(win_music);
+}
+
+void cLevel_Manager::Abandon_Level()
+{
+    Game_Action_Data_Middle.add("unload_menu", "1");
+    Return_From_Level(false);
+}
+
+void cLevel_Manager::Return_From_Level(bool win_music)
+{
     gp_hud->Reset_Elapsed_Time();
 
     // clear player return stack when finishing a level
@@ -333,11 +348,7 @@ void cLevel_Manager::Finish_Level(bool win_music /* = 0 */, std::string taken_ex
         Game_Action_Data_Middle.add("menu_start_current_level", path_to_utf8(pActive_Level->m_level_filename));
         Game_Action_Data_End.add("screen_fadein_speed", "1.5");
     }
-    // normal level
     else {
-        // Finish level
-        pActive_Overworld->Goto_Next_Level(taken_exit);
-        // Enter World
         Game_Action = GA_ENTER_WORLD;
     }
 

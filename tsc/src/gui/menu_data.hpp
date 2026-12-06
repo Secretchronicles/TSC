@@ -95,6 +95,8 @@ namespace TSC {
     private:
         bool credits_item_clicked(const CEGUI::EventArgs& event);
         bool credits_item_entered(const CEGUI::EventArgs& event);
+        bool leave_level_clicked(const CEGUI::EventArgs& event);
+        bool leave_level_entered(const CEGUI::EventArgs& event);
 
         cHudSprite* mp_start_active;
         cHudSprite* mp_start_inactive;
@@ -111,6 +113,7 @@ namespace TSC {
         cHudSprite* mp_current_active_item;
 
         CEGUI::Window* mp_credits_item;
+        CEGUI::Window* mp_leave_level = nullptr;
 
         int m_start_index;
         int m_options_index;
@@ -118,6 +121,7 @@ namespace TSC {
         int m_save_index;
         int m_quit_index;
         int m_credits_index;
+        int m_leave_level_index = -1;
         int m_active_item;
         bool m_scaling_up;
     };

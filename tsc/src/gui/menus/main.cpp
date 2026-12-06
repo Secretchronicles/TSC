@@ -17,6 +17,8 @@
 #include "../../core/global_basic.hpp"
 #include "../../gui/menu_data.hpp"
 #include "../../level/level.hpp"
+#include "../../level/level_manager.hpp"
+#include "../generic.hpp"
 #include "../../core/game_core.hpp"
 #include "../../core/framerate.hpp"
 #include "../../core/i18n.hpp"
@@ -219,6 +221,16 @@ void cMenu_Main::Init_GUI(void)
         CEGUI::Window* text_website = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->getChild("menu_main/text_website");
         text_website->hide();
     }
+
+    if (m_exit_to_gamemode == MODE_LEVEL && pActive_Level->Is_Loaded()) {
+        m_leave_level_index = pMenuCore->m_handler->Add_Menu_Item(sf::FloatRect(), nullptr);
+        mp_leave_level = m_gui_window->getChild("leave_level");
+        mp_leave_level->setText(UTF8_("Leave level"));
+        mp_leave_level->setAlpha(0.75f);
+        mp_leave_level->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cMenu_Main::leave_level_clicked, this));
+        mp_leave_level->subscribeEvent(CEGUI::Window::EventMouseEntersArea, CEGUI::Event::Subscriber(&cMenu_Main::leave_level_entered, this));
+        mp_leave_level->show();
+    }
 }
 
 void cMenu_Main::Exit(void)
@@ -236,6 +248,9 @@ void cMenu_Main::Exit(void)
 void cMenu_Main::Selected_Item_Changed(int new_active_item)
 {
     cMenu_Base::Selected_Item_Changed(new_active_item);
+    if (mp_leave_level) {
+        mp_leave_level->setAlpha(new_active_item == m_leave_level_index ? 1.0f : 0.75f);
+    }
     mp_credits_item->setProperty("TextColours", "tl:FFFFFF00 tr:FFFFFF00 bl:FFFFFF00 br:FFFFFF00");
 
     if (mp_current_inactive_item) {
@@ -300,6 +315,19 @@ bool cMenu_Main::credits_item_entered(const CEGUI::EventArgs& event)
     return true;
 }
 
+bool cMenu_Main::leave_level_clicked(const CEGUI::EventArgs& event)
+{
+    pMenuCore->m_handler->Set_Active(m_leave_level_index);
+    Item_Activated(m_leave_level_index);
+    return true;
+}
+
+bool cMenu_Main::leave_level_entered(const CEGUI::EventArgs& event)
+{
+    pMenuCore->m_handler->Set_Active(m_leave_level_index);
+    return true;
+}
+
 void cMenu_Main::Update(void)
 {
     cMenu_Base::Update();
@@ -309,6 +337,13 @@ void cMenu_Main::Update(void)
     }
 
     m_action = 0;
+
+    if (m_leave_level_index >= 0 && pMenuCore->m_handler->m_active == m_leave_level_index) {
+        if (Box_Question(_("Leave this level and abandon the current attempt?"))) {
+            pLevel_Manager->Abandon_Level();
+        }
+        return;
+    }
 
     // Start
     if (pMenuCore->m_handler->m_active == 0) {

@@ -24,5 +24,9 @@
             <Property name="Area" value="{{0.7,0},{0.1325,0},{0.95,0},{0.1925,0}}"/>
             <Property name="BackgroundEnabled" value="False"/>
         </Window>
+        <Window type="TSCLook256/Button" name="leave_level">
+            <Property name="Visible" value="False"/>
+            <Property name="Area" value="{{0.36,0},{0.73,0},{0.64,0},{0.80,0}}"/>
+        </Window>
     </Window>
 </GUILayout>

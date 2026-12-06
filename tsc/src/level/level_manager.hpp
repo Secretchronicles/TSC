@@ -71,6 +71,7 @@ namespace TSC {
         * walk on on the overworld). Leave empty for legacy behaviour of forward_direction.
         */
         void Finish_Level(bool win_music = 0, std::string taken_exit = "");
+        void Abandon_Level();
         /* Enters the given level on the entry
         * move_camera: set how to move the camera to the new position
         * path_identifier: set the identifier of the path to move the camera along
@@ -80,6 +81,9 @@ namespace TSC {
 
         // level camera
         cCamera* m_camera;
+
+    private:
+        void Return_From_Level(bool win_music);
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
