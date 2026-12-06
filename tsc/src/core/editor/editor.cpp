@@ -508,6 +508,8 @@ bool cEditor::Key_Down(const sf::Event& evt)
                                       " \n")
                 );
 
+            p_helptext->appendText(UTF8_("R - Rotate selected or hovered tiles clockwise"));
+
             CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
             p_helpframe->addChild(p_helptext);
             p_root->addChild(p_helpframe);
@@ -667,6 +669,15 @@ bool cEditor::Key_Down(const sf::Event& evt)
     // Replace sprites
     else if (keyPressed->code == sf::Keyboard::Key::R && keyPressed->control) {
         replace_sprites();
+    }
+    else if (keyPressed->code == sf::Keyboard::Key::R && !keyPressed->alt && !keyPressed->shift && !keyPressed->system) {
+        if (pMouseCursor->m_selected_objects.empty()) {
+            auto* hovered = pMouseCursor->m_hovering_object->m_obj;
+            return hovered && hovered->Rotate_Tile_Clockwise();
+        }
+        for (auto* selected : pMouseCursor->m_selected_objects) {
+            selected->m_obj->Rotate_Tile_Clockwise();
+        }
     }
     // Delete mouse object
     else if (keyPressed->code == sf::Keyboard::Key::Delete && pMouseCursor->m_hovering_object->m_obj) {

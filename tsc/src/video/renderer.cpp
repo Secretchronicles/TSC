@@ -591,6 +591,10 @@ void cSurface_Request::Draw(void)
     }
 
     glTranslatef(final_pos_x, final_pos_y, m_pos_z);
+    if (m_tile_rotation != 0) {
+        glRotatef(static_cast<float>(m_tile_rotation), 0.0f, 0.0f, 1.0f);
+    }
+
 
     // scale
     if (m_scale_x != 1.0f || m_scale_y != 1.0f || m_scale_z != 1.0f) {

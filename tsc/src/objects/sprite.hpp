@@ -281,6 +281,8 @@ namespace TSC {
             Set_Rotation_Z(z, new_start_rot);
         };
 
+        bool Rotate_Tile_Clockwise();
+
         // Add X rotation
         inline void Add_Rotation_X(float rot)
         {
@@ -598,6 +600,12 @@ namespace TSC {
 
         /// XML type property.
         virtual std::string Get_XML_Type_Name();
+
+    private:
+        void Set_Tile_Rotation(int degrees);
+        void Update_Tile_Bounds();
+
+        int m_tile_rotation = 0;
     };
 
     typedef vector<cSprite*> cSprite_List;

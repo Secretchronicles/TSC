@@ -213,6 +213,9 @@ namespace TSC {
         float m_w;
         float m_h;
 
+        // A placed tile turns in screen space after its asset transform.
+        int m_tile_rotation = 0;
+
         // color
         Color m_color;
 

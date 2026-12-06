@@ -340,6 +340,7 @@ cSprite::cSprite(XmlAttributes& attributes, cSprite_Manager* sprite_manager, con
     // Massivity.
     // FIXME: Should be separate "massivity" attribute or so.
     Set_Massive_Type(Get_Massive_Type_Id(attributes["type"]));
+    Set_Tile_Rotation(attributes.fetch<int>("tile_rotation", 0));
 }
 
 cSprite::~cSprite(void)
@@ -471,6 +472,7 @@ cSprite* cSprite::Copy(void) const
     basic_sprite->Set_Spawned(m_spawned);
     basic_sprite->Set_Suppress_Save(m_suppress_save);
 
+    basic_sprite->Set_Tile_Rotation(m_tile_rotation);
     basic_sprite->m_uid = -1;
 
     return basic_sprite;
@@ -517,6 +519,10 @@ xmlpp::Element* cSprite::Save_To_XML_Node(xmlpp::Element* p_element)
         img_filename = fs::relative(img_filename, pResource_Manager->Get_Game_Pixmaps_Directory());
 
     Add_Property(p_node, "image", img_filename.generic_string());
+
+    if (m_tile_rotation != 0) {
+        Add_Property(p_node, "tile_rotation", m_tile_rotation);
+    }
 
     // type (only if Get_XML_Type_Name() returns something meaningful)
     // type is massive type in real. Should probably have an own XML attribute.
@@ -915,6 +921,94 @@ void cSprite::Move(float move_x, float move_y, const bool real /* = 0 */)
     Update_Position_Rect();
 }
 
+namespace {
+
+GL_rect Rotate_Tile_Rect(const GL_rect& rect, float pivot_x, float pivot_y, int degrees)
+{
+    const float left = rect.m_x - pivot_x;
+    const float top = rect.m_y - pivot_y;
+    const float right = left + rect.m_w;
+    const float bottom = top + rect.m_h;
+
+    switch (degrees) {
+    case 90:
+        return GL_rect(pivot_x - bottom, pivot_y + left, rect.m_h, rect.m_w);
+    case 180:
+        return GL_rect(pivot_x - right, pivot_y - bottom, rect.m_w, rect.m_h);
+    case 270:
+        return GL_rect(pivot_x + top, pivot_y - right, rect.m_h, rect.m_w);
+    default:
+        return rect;
+    }
+}
+
+}
+
+bool cSprite::Rotate_Tile_Clockwise()
+{
+    // Static tiles are cSprite objects. Other objects manage their own rotation.
+    if (typeid(*this) != typeid(cSprite) || !m_start_image) {
+        return false;
+    }
+
+    Set_Tile_Rotation(m_tile_rotation + 90);
+    return true;
+}
+
+void cSprite::Set_Tile_Rotation(int degrees)
+{
+    if (degrees % 90 != 0) {
+        return;
+    }
+
+    const int rotation = (degrees % 360 + 360) % 360;
+    if (rotation == m_tile_rotation) {
+        return;
+    }
+    m_tile_rotation = rotation;
+
+    if (rotation == 0 && m_image && m_start_image) {
+        // Restore the same unrotated dimensions Set_Image established.
+        m_col_pos = m_image->m_col_pos;
+        m_col_rect.m_w = m_image->m_col_w * (m_scale_affects_rect ? m_scale_x : 1.0f);
+        m_col_rect.m_h = m_image->m_col_h * (m_scale_affects_rect ? m_scale_y : 1.0f);
+        m_rect.m_w = m_image->m_w * (m_scale_affects_rect ? m_scale_x : 1.0f);
+        m_rect.m_h = m_image->m_h * (m_scale_affects_rect ? m_scale_y : 1.0f);
+        m_start_rect.m_w = m_start_image->m_w;
+        m_start_rect.m_h = m_start_image->m_h;
+    }
+
+    Update_Position_Rect();
+}
+
+void cSprite::Update_Tile_Bounds()
+{
+    cSurface_Request start;
+    Draw_Image_Editor(&start);
+    const float start_pivot_x = start.m_pos_x + start.m_w * start.m_scale_x * 0.5f;
+    const float start_pivot_y = start.m_pos_y + start.m_h * start.m_scale_y * 0.5f;
+    const float start_width = m_start_image->m_w * start.m_scale_x;
+    const float start_height = m_start_image->m_h * start.m_scale_y;
+    m_start_rect = Rotate_Tile_Rect(GL_rect(start_pivot_x - start_width * 0.5f, start_pivot_y - start_height * 0.5f,
+                                           start_width, start_height), start_pivot_x, start_pivot_y, m_tile_rotation);
+
+    cSurface_Request current;
+    Draw_Image_Normal(&current);
+    const float pivot_x = current.m_pos_x + current.m_w * current.m_scale_x * 0.5f;
+    const float pivot_y = current.m_pos_y + current.m_h * current.m_scale_y * 0.5f;
+    const float width = m_image->m_w * current.m_scale_x;
+    const float height = m_image->m_h * current.m_scale_y;
+    m_rect = editor_enabled ? m_start_rect :
+        Rotate_Tile_Rect(GL_rect(pivot_x - width * 0.5f, pivot_y - height * 0.5f, width, height),
+                         pivot_x, pivot_y, m_tile_rotation);
+
+    const float collision_width = m_image->m_col_w * (m_scale_affects_rect ? m_scale_x : 1.0f);
+    const float collision_height = m_image->m_col_h * (m_scale_affects_rect ? m_scale_y : 1.0f);
+    m_col_rect = Rotate_Tile_Rect(GL_rect(m_pos_x + m_image->m_col_pos.m_x, m_pos_y + m_image->m_col_pos.m_y,
+                                         collision_width, collision_height), pivot_x, pivot_y, m_tile_rotation);
+    m_col_pos = GL_point(m_col_rect.m_x - m_pos_x, m_col_rect.m_y - m_pos_y);
+}
+
 void cSprite::Update_Position_Rect(void)
 {
     // if not editor mode
@@ -937,6 +1031,10 @@ void cSprite::Update_Position_Rect(void)
         // Do not use m_start_pos_x/m_start_pos_y because col_rect is not the editor/start rect
         m_col_rect.m_x = m_pos_x + m_col_pos.m_x; // todo : startcol_pos ?
         m_col_rect.m_y = m_pos_y + m_col_pos.m_y;
+    }
+
+    if (m_tile_rotation != 0 && m_image && m_start_image) {
+        Update_Tile_Bounds();
     }
 
     Update_Valid_Draw();
@@ -1067,6 +1165,7 @@ void cSprite::Draw_Image_Normal(cSurface_Request* request /* = NULL */) const
     request->m_h = m_image->m_start_h;
 
     // rotation
+    request->m_tile_rotation = m_tile_rotation;
     request->m_rot_x += m_rot_x + m_image->m_base_rot_x;
     request->m_rot_y += m_rot_y + m_image->m_base_rot_y;
     request->m_rot_z += m_rot_z + m_image->m_base_rot_z;
@@ -1159,6 +1258,7 @@ void cSprite::Draw_Image_Editor(cSurface_Request* request /* = NULL */) const
     request->m_h = m_start_image->m_start_h;
 
     // rotation
+    request->m_tile_rotation = m_tile_rotation;
     request->m_rot_x += m_start_rot_x + m_start_image->m_base_rot_x;
     request->m_rot_y += m_start_rot_y + m_start_image->m_base_rot_y;
     request->m_rot_z += m_start_rot_z + m_start_image->m_base_rot_z;

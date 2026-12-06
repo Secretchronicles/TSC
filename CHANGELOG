@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Feature: Press R to rotate selected tiles, or the tile
+		under the pointer, in the level and world editors.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Feature: Translate image names from settings files in
 		the level and world editors.
 		(by Lauri Ojansivu)
