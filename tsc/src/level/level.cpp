@@ -18,6 +18,7 @@
 #include "level_settings.hpp"
 #include "../core/sprite_manager.hpp"
 #include "../level/level_editor.hpp"
+#include "../gui/generic.hpp"
 #include "level_loader.hpp"
 #include "../core/game_core.hpp"
 #include "../gui/menu.hpp"
@@ -384,17 +385,15 @@ void cLevel::Save(void)
             gp_hud->Set_Text(text);
     };
 
-    // use user level dir
-    if (path_to_utf8(m_level_filename).find(path_to_utf8(pResource_Manager->Get_User_Level_Directory())) == std::string::npos) {
-        // erase old directory
-        m_level_filename = Trim_Filename(m_level_filename, 0, 1);
-        // set user directory
-        m_level_filename = fs::absolute(m_level_filename, pResource_Manager->Get_User_Level_Directory());
-    }
-
-    //Force all levels to save with the .tsclvl extension
-    fs::path tsc_level_filename = m_level_filename;
+    const fs::path directory = pResource_Manager->Get_User_Level_Directory();
+    const bool user_level = m_level_filename.parent_path() == directory;
+    fs::path tsc_level_filename = directory / m_level_filename.filename();
     tsc_level_filename.replace_extension(".tsclvl");
+
+    if (!user_level && File_Exists(tsc_level_filename)
+        && !Box_Question(_("Replace your existing copy of this level?"))) {
+        return;
+    }
 
     try {
         Save_To_File(tsc_level_filename);
@@ -408,14 +407,10 @@ void cLevel::Save(void)
         return;
     }
 
-    //If the file originally had .smclvl for the extension and if the .tsclvl save was successful, remove the old
-    //.smclvl file.
-    if (m_level_filename.extension().string() == ".smclvl") {
-        if (fs::exists(m_level_filename) && fs::exists(tsc_level_filename)) {
-            fs::remove(m_level_filename);
-        }
-        m_level_filename.replace_extension(".tsclvl");
+    if (user_level && m_level_filename.extension() == ".smclvl" && fs::exists(m_level_filename)) {
+        fs::remove(m_level_filename);
     }
+    m_level_filename = tsc_level_filename;
 
     pAudio->Play_Sound("editor/save.ogg");
     show_result(_("Level ") + path_to_utf8(Trim_Filename(m_level_filename, false, false)) + _(" saved"));

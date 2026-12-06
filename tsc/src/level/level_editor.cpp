@@ -283,7 +283,12 @@ void cEditor_Level::Function_Save_as(void)
 void cEditor_Level::Function_Delete(void)
 {
     std::string levelname = pActive_Level->Get_Level_Name();
-    if (pLevel_Manager->Get_Path(levelname, true).empty()) {
+    const fs::path& filename = pActive_Level->m_level_filename;
+    if (filename.parent_path() != pResource_Manager->Get_User_Level_Directory()) {
+        gp_hud->Show_Warning(_("Shipped levels cannot be deleted from the editor."));
+        return;
+    }
+    if (!File_Exists(filename)) {
         gp_hud->Set_Text(_("Level was not yet saved"));
         return;
     }

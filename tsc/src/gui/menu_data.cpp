@@ -652,16 +652,10 @@ void cMenu_Start::Init_GUI(void)
     // TRANS: The colour names refer to the colours the level names can
     // TRANS: be in. "Game" means the level is shipped by the game,
     // TRANS: "user" means the level has been created by the user.
-    // TRANS: If the user edited a system level, it gets copied to his
-    // TRANS: personal level directory and is coloured mixedly to indicate
-    // TRANS: that. "Deprecated" are levels from very old versions
-    // TRANS: of the game.
     text->setText(UTF8_("- Level Colors -\n"
                       "\n"
                       "Orange: Game\n"
-                      "Green: User\n"
-                      "Grey: Deprecated\n"
-                      "Mixed: See the colors"));
+                      "Green: User"));
 
     // Set focus
     listbox_worlds->activate();
@@ -697,47 +691,32 @@ void cMenu_Start::Draw(void)
     Draw_End();
 }
 
-void cMenu_Start::Get_Levels(fs::path dir, CEGUI::Colour color)
+namespace {
+class LevelListItem : public CEGUI::ListboxTextItem {
+public:
+    LevelListItem(const fs::path& path, bool user_level)
+        : CEGUI::ListboxTextItem(path_to_utf8(path.stem()) + " (" + (user_level ? _("User") : _("Game")) + ")"),
+          path(path), user_level(user_level)
+    {
+        setTextColours(user_level ? CEGUI::Colour(0.8f, 1, 0.6f) : CEGUI::Colour(1, 0.8f, 0.6f));
+        setSelectionColours(CEGUI::Colour(0.33f, 0.33f, 0.33f));
+        setSelectionBrushImage("TSCLook256/ListboxSelectionBrush");
+    }
+
+    const fs::path path;
+    const bool user_level;
+};
+}
+
+void cMenu_Start::Get_Levels(const fs::path& dir, bool user_level)
 {
-    CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
+    CEGUI::Window* root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
+    auto* list = static_cast<CEGUI::Listbox*>(root->getChild("menu_overworld/tabcontrol_main/tab_level/listbox_levels"));
 
-    // Level Listbox
-    CEGUI::Listbox* listbox_levels = static_cast<CEGUI::Listbox*>(p_root->getChild("menu_overworld/tabcontrol_main/tab_level/listbox_levels"));
-
-    // get all files
-    // .tsclvl is the new TSC level format, but .smclvl is listed for reverse compatibility
-    vector<fs::path> lvl_files = Get_Directory_Files(dir, ".tsclvl", false, false);
-    vector<fs::path> lvl_files2 = Get_Directory_Files(dir, ".smclvl", false, false);
-    lvl_files.insert(lvl_files.end(), lvl_files2.begin(), lvl_files2.end());
-
-    // list all available levels
-    for (vector<fs::path>::iterator itr = lvl_files.begin(); itr != lvl_files.end(); ++itr) {
-        // get filename without base directory
-        fs::path lvl_path = (*itr).filename();
-
-        // erase file extension only if tsclvl or smclvl (reverse compatibilty)
-        if (lvl_path.extension() == fs::path(".tsclvl") || lvl_path.extension() == fs::path(".smclvl"))
-            lvl_path = lvl_path.stem();
-
-        // create listbox item
-        std::string lvl_name = path_to_utf8(lvl_path);
-        CEGUI::ListboxTextItem* item = new CEGUI::ListboxTextItem(reinterpret_cast<const CEGUI::utf8*>(lvl_name.c_str()));
-        item->setTextColours(color);
-
-        // check if item with the same name already exists
-        CEGUI::ListboxTextItem* item_old = static_cast<CEGUI::ListboxTextItem*>(listbox_levels->findItemWithText(lvl_name, NULL));
-
-        if (item_old) {
-            // mix colors
-            item->setTextColours(item->getTextColours().d_top_left, item->getTextColours().d_top_right, item_old->getTextColours().d_bottom_left, item_old->getTextColours().d_bottom_right);
-            // remove old item
-            listbox_levels->removeItem(item_old);
+    for (const char* extension : {".tsclvl", ".smclvl"}) {
+        for (const fs::path& path : Get_Directory_Files(dir, extension, false, false)) {
+            list->addItem(new LevelListItem(path, user_level));
         }
-
-
-        item->setSelectionColours(CEGUI::Colour(0.33f, 0.33f, 0.33f));
-        item->setSelectionBrushImage("TSCLook256/ListboxSelectionBrush");
-        listbox_levels->addItem(item);
     }
 }
 
@@ -758,7 +737,19 @@ bool cMenu_Start::Highlight_Level(std::string lvl_name)
     // get levels listbox
     CEGUI::Listbox* listbox_levels = static_cast<CEGUI::Listbox*>(p_root->getChild("menu_overworld/tabcontrol_main/tab_level/listbox_levels"));
     // get item
-    CEGUI::ListboxItem* list_item = listbox_levels->findItemWithText(lvl_name, NULL);
+    const fs::path requested = utf8_to_path(lvl_name);
+    CEGUI::ListboxItem* list_item = nullptr;
+    for (size_t i = 0; i < listbox_levels->getItemCount(); ++i) {
+        auto* candidate = static_cast<LevelListItem*>(listbox_levels->getListboxItemFromIndex(i));
+        if (candidate->path == requested) {
+            list_item = candidate;
+            break;
+        }
+        if (!requested.is_absolute() && candidate->path.stem() == requested
+            && (!list_item || candidate->user_level)) {
+            list_item = candidate;
+        }
+    }
     // select level
     if (list_item) {
         listbox_levels->setItemSelectState(list_item, 1);
@@ -802,7 +793,7 @@ void cMenu_Start::Load_Selected(void)
         CEGUI::ListboxItem* item = listbox_levels->getFirstSelectedItem();
 
         if (item) {
-            Load_Level(item->getText().c_str());
+            Load_Level(static_cast<const LevelListItem*>(item)->path);
         }
     }
 }
@@ -875,17 +866,16 @@ void cMenu_Start::Load_World(std::string name)
     }
 }
 
-bool cMenu_Start::Load_Level(std::string level_name)
+bool cMenu_Start::Load_Level(const fs::path& level_path)
 {
     if (gp_hud->Get_Points() > 0 && !Box_Question(_("This will reset your current progress.\nContinue ?"))) {
         return 0;
     }
 
     // if not available
-    boost::filesystem::path level_path = pLevel_Manager->Get_Path(level_name);
-    if (level_path.empty()) {
+    if (!File_Exists(level_path)) {
         pAudio->Play_Sound("error.ogg");
-        gp_hud->Set_Text(_("Couldn't load level ") + level_name);
+        gp_hud->Set_Text(_("Couldn't load level ") + path_to_utf8(level_path.filename()));
         return 0;
     }
 
@@ -898,7 +888,7 @@ bool cMenu_Start::Load_Level(std::string level_name)
     Game_Action_Data_Start.add("music_fadeout", "1000");
     Game_Action_Data_Start.add("screen_fadeout", int_to_string(EFFECT_OUT_BLACK));
     Game_Action_Data_Start.add("screen_fadeout_speed", "3");
-    Game_Action_Data_Middle.add("load_level", level_name.c_str());
+    Game_Action_Data_Middle.add("load_level", path_to_utf8(level_path));
     Game_Action_Data_Middle.add("unload_menu", "1");
     Game_Action_Data_Middle.add("reset_save", "1");
     Game_Action_Data_End.add("screen_fadein", int_to_string(EFFECT_IN_RANDOM));
@@ -991,9 +981,9 @@ void cMenu_Start::Update_Lists(void)
     listbox_levels->resetList();
 
     // get game level
-    Get_Levels(pResource_Manager->Get_Game_Level_Directory(), CEGUI::Colour(1, 0.8f, 0.6f));
+    Get_Levels(pResource_Manager->Get_Game_Level_Directory(), false);
     // get user level
-    Get_Levels(pResource_Manager->Get_User_Level_Directory(), CEGUI::Colour(0.8f, 1, 0.6f));
+    Get_Levels(pResource_Manager->Get_User_Level_Directory(), true);
 }
 
 bool cMenu_Start::TabControl_Selection_Changed(const CEGUI::EventArgs& e)
@@ -1297,7 +1287,7 @@ bool cMenu_Start::Level_Select_Final_List(const CEGUI::EventArgs& event)
 
     // load level
     if (item) {
-        Load_Level(item->getText().c_str());
+        Load_Level(static_cast<const LevelListItem*>(item)->path);
     }
 
     return 1;
@@ -1344,7 +1334,7 @@ bool cMenu_Start::Button_Level_Edit_Clicked(const CEGUI::EventArgs& event)
     CEGUI::ListboxItem* item = listbox_levels->getFirstSelectedItem();
 
     // load level
-    if (item && Load_Level(item->getText().c_str())) {
+    if (item && Load_Level(static_cast<const LevelListItem*>(item)->path)) {
         Game_Action_Data_End.add("activate_editor", "1");
     }
 
@@ -1359,23 +1349,18 @@ bool cMenu_Start::Button_Level_Delete_Clicked(const CEGUI::EventArgs& event)
     CEGUI::Listbox* listbox_levels = static_cast<CEGUI::Listbox*>(p_root->getChild("menu_overworld/tabcontrol_main/tab_level/listbox_levels"));
     CEGUI::ListboxItem* item = listbox_levels->getFirstSelectedItem();
 
-    // load level
-    if (item) {
-        std::string filename = item->getText().c_str();
-        filename += ".tsclvl";
-
-        // if denied
+    const auto* level = static_cast<const LevelListItem*>(item);
+    if (level && level->user_level) {
         char question[512];
-        snprintf(question, 512, _("Delete %s?"), filename.c_str());
-        if (!Box_Question(question)) {
-            return 1;
-        }
-
-        // only user directory
-        fs::path filepath = pResource_Manager->Get_User_Level(filename);
-        if (!filepath.empty()) {
-            fs::remove(filepath);
-            listbox_levels->removeItem(item);
+        snprintf(question, sizeof(question), _("Delete %s?"), path_to_utf8(level->path.filename()).c_str());
+        if (Box_Question(question)) {
+            boost::system::error_code error;
+            if (fs::remove(level->path, error)) {
+                listbox_levels->removeItem(item);
+            }
+            else {
+                gp_hud->Show_Warning(_("Couldn't delete level ") + path_to_utf8(level->path.filename()));
+            }
         }
     }
 

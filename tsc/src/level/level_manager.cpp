@@ -122,16 +122,22 @@ cLevel* cLevel_Manager::Load(std::string levelname , bool loading_sublevel /* = 
     if (!loading_sublevel)
         pLevel_Player->Clear_Return();
 
-    cLevel* level = Get(levelname);
-    // already loaded
-    if (level) {
-        return level;
+    const fs::path requested = utf8_to_path(levelname);
+    const fs::path parent = requested.parent_path();
+    const bool explicit_level = requested.is_absolute()
+        && (parent == pResource_Manager->Get_Game_Level_Directory()
+            || parent == pResource_Manager->Get_User_Level_Directory());
+    const fs::path filename = explicit_level ? requested : Get_Path(levelname);
+    for (cLevel* level : objects) {
+        if (!filename.empty() && level->m_level_filename == filename) {
+            return level;
+        }
+        if (filename.empty() && level->Get_Level_Name() == levelname) {
+            return level;
+        }
     }
 
-    // load
-    fs::path filename = Get_Path(levelname);
-    level = cLevel::Load_From_File(filename);
-
+    cLevel* level = cLevel::Load_From_File(filename);
     Add(level);
     return level;
 }
@@ -324,7 +330,7 @@ void cLevel_Manager::Finish_Level(bool win_music /* = 0 */, std::string taken_ex
         Game_Action = GA_ENTER_MENU;
         Game_Action_Data_Start.add("screen_fadeout_speed", "1.5");
         Game_Action_Data_Middle.add("load_menu", int_to_string(MENU_START));
-        Game_Action_Data_Middle.add("menu_start_current_level", path_to_utf8(Trim_Filename(pActive_Level->m_level_filename, 0, 0)));
+        Game_Action_Data_Middle.add("menu_start_current_level", path_to_utf8(pActive_Level->m_level_filename));
         Game_Action_Data_End.add("screen_fadein_speed", "1.5");
     }
     // normal level

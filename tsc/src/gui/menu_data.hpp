@@ -138,7 +138,7 @@ namespace TSC {
         virtual void Draw(void);
 
         // Get all levels from the given directory
-        void Get_Levels(boost::filesystem::path dir, CEGUI::Colour color);
+        void Get_Levels(const fs::path& dir, bool user_level);
 
         /* Highlight the given level
          * and activates level tab if needed
@@ -160,7 +160,7 @@ namespace TSC {
         /* Load the Level
          * and exit if successful
         */
-        bool Load_Level(std::string name);
+        bool Load_Level(const fs::path& path);
 
         /* Update other list boxes */
         void Update_Lists(void);

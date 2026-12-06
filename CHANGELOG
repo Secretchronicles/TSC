@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: List shipped and user levels separately and open the
+		selected copy even when both share a name.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Stop circular image settings inheritance and keep the
 		editor open when a custom sprite thumbnail cannot load.
 		(by Lauri Ojansivu)
