@@ -1,5 +1,13 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: On Windows, open the CEGUI log using a native path so
+		Unicode user directories work. Log to stderr if the file
+		cannot be opened and keep the fallback user directories
+		when Windows cannot locate AppData.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Build: On Apple Silicon, build-mac.sh installs Rosetta 2 if
 		needed and builds separate arm64 and Intel disk images and
 		checksums. Missing Homebrew installations are set up for

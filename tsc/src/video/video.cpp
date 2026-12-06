@@ -34,11 +34,56 @@
 #include "../gui/hud.hpp"
 #include "video.hpp"
 
+#include <CEGUI/Logger.h>
+#include <boost/filesystem/fstream.hpp>
+#include <iostream>
+
+
 using namespace std;
 
 namespace fs = boost::filesystem;
 
 namespace TSC {
+
+namespace {
+class GameGuiLogger final : public CEGUI::Logger {
+public:
+    explicit GameGuiLogger(const fs::path& path)
+    {
+        open(path, false);
+    }
+
+    void setLogFilename(const CEGUI::String& filename, bool append = false) override
+    {
+        open(utf8_to_path(filename.c_str()), append);
+    }
+
+    void logEvent(const CEGUI::String& message, CEGUI::LoggingLevel level) override
+    {
+        if (level > getLoggingLevel())
+            return;
+        std::ostream& output = m_stream ? static_cast<std::ostream&>(m_stream) : std::cerr;
+        output << message.c_str() << std::endl;
+    }
+
+private:
+    void open(const fs::path& path, bool append)
+    {
+        if (m_stream.is_open())
+            m_stream.close();
+        m_stream.clear();
+        // CEGUI's default logger opens narrow paths under MinGW. Boost opens
+        // the native path, including non-ASCII Windows user profile names.
+        m_stream.open(path, std::ios::out | (append ? std::ios::app : std::ios::trunc));
+        if (!m_stream)
+            std::cerr << "Could not open CEGUI log " << path_to_utf8(path)
+                      << "; logging to stderr instead.\n";
+    }
+
+    boost::filesystem::ofstream m_stream;
+};
+}
+
 
 /* *** *** *** *** *** *** *** Video class *** *** *** *** *** *** *** *** *** *** */
 
@@ -98,8 +143,13 @@ cVideo::~cVideo(void)
 
 void cVideo::Init_CEGUI(void)
 {
-    std::string utf8_logpath = path_to_utf8(pResource_Manager->Get_User_CEGUI_Logfile());
+    const fs::path logpath = pResource_Manager->Get_User_CEGUI_Logfile();
+    const std::string utf8_logpath = path_to_utf8(logpath);
     debug_print("CEGUI log file is at '%s'.\n", utf8_logpath.c_str());
+
+#ifdef _WIN32
+    mp_cegui_logger = std::make_unique<GameGuiLogger>(logpath);
+#endif
 
     // create CEGUI renderer and system objects
     mp_cegui_renderer = &CEGUI::OpenGLRenderer::create();

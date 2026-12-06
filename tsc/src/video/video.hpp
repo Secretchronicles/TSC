@@ -20,6 +20,7 @@
 #include "../core/global_basic.hpp"
 #include "../core/global_game.hpp"
 #include "../video/color.hpp"
+#include <memory>
 
 namespace TSC {
 
@@ -235,6 +236,7 @@ namespace TSC {
         boost::thread m_render_thread;
 
         // GUI System
+        std::unique_ptr<CEGUI::Logger> mp_cegui_logger;
         CEGUI::OpenGLRenderer* mp_cegui_renderer;
         CEGUI::XMLParser* mp_cegui_xmlparser;
         CEGUI::ImageCodec* mp_cegui_imgcodec;

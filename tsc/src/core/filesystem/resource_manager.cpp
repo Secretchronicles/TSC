@@ -373,6 +373,7 @@ void cResource_Manager::init_directories()
         m_paths.user_data_dir = fs::current_path() / utf8_to_path("data");
         m_paths.user_cache_dir = fs::current_path() / utf8_to_path("data") / utf8_to_path("cache");
         m_paths.user_config_dir = fs::current_path() / utf8_to_path("data");
+        return;
     }
 
     std::string str_path = ucs2_to_utf8(path_appdata);
