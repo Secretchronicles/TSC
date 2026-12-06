@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Restore the lower spikeball count in Nightfall level wn_06.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Preload the scripted ambush enemy textures in Furball Hills.
 		(by Lauri Ojansivu)
 

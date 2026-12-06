@@ -7578,13 +7578,6 @@
 		<Property name="posx" value="7760" />
 		<Property name="posy" value="-3246" />
 	</enemystopper>
-	<enemy>
-		<Property name="type" value="spikeball" />
-		<Property name="posx" value="7843" />
-		<Property name="posy" value="-3288" />
-		<Property name="color" value="grey" />
-		<Property name="direction" value="right" />
-	</enemy>
 	<enemystopper>
 		<Property name="posx" value="4388" />
 		<Property name="posy" value="-2966" />
@@ -7634,13 +7627,6 @@
 		<Property name="posx" value="4038" />
 		<Property name="posy" value="-3279" />
 	</enemystopper>
-	<enemy>
-		<Property name="type" value="spikeball" />
-		<Property name="posx" value="3934" />
-		<Property name="posy" value="-3316" />
-		<Property name="color" value="grey" />
-		<Property name="direction" value="left" />
-	</enemy>
 	<enemy>
 		<Property name="type" value="spikeball" />
 		<Property name="posx" value="4626" />
@@ -7706,24 +7692,10 @@
 	</enemy>
 	<enemy>
 		<Property name="type" value="spikeball" />
-		<Property name="posx" value="5642" />
-		<Property name="posy" value="-3230" />
-		<Property name="color" value="grey" />
-		<Property name="direction" value="right" />
-	</enemy>
-	<enemy>
-		<Property name="type" value="spikeball" />
 		<Property name="posx" value="4196" />
 		<Property name="posy" value="-3003" />
 		<Property name="color" value="grey" />
 		<Property name="direction" value="right" />
-	</enemy>
-	<enemy>
-		<Property name="type" value="spikeball" />
-		<Property name="posx" value="4820" />
-		<Property name="posy" value="-3705" />
-		<Property name="color" value="grey" />
-		<Property name="direction" value="left" />
 	</enemy>
 	<sprite>
 		<Property name="posx" value="4584" />
