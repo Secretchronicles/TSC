@@ -151,6 +151,13 @@ static mrb_value Play_Sound(mrb_state* p_state,  mrb_value self)
  *
  * Plays a music (optionally replacing the currently played one, if any).
  *
+ * An optional F<.loop> file added after the music filename (for example
+ * F<theme.ogg.loop>) supplies four space-separated times in milliseconds:
+ * playback start, playback end, loop start, and loop end. For example,
+ * C<0 90000 10000 80000> plays the intro once before repeating the
+ * 10-second to 80-second segment. Non-looping playback ends at the
+ * specified playback end. The loop must lie within the playback range.
+ *
  * =head4 Parameters
  *
  * =over

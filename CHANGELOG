@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Feature: Read optional .loop files that define music playback
+		and loop points without modifying the audio file.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Show a non-blocking warning in menus and gameplay
 		when enabled music or sound effects cannot be played.
 		(by Lauri Ojansivu)

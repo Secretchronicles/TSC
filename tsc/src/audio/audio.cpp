@@ -311,6 +311,39 @@ bool cAudio::Play_Sound(fs::path filename, int res_id /* = -1 */, int volume /* 
     return 1;
 }
 
+void cAudio::Apply_Music_Cue_Points(const fs::path& filename, bool loops)
+{
+    m_music_end_offset = sf::Time::Zero;
+
+    fs::path cue_file = filename;
+    cue_file += ".loop";
+    if (!File_Exists(cue_file)) {
+        return;
+    }
+
+    fs::ifstream input(cue_file);
+    std::int32_t start_ms, end_ms, loop_start_ms, loop_end_ms;
+    std::string extra;
+    if (!(input >> start_ms >> end_ms >> loop_start_ms >> loop_end_ms) || (input >> extra)
+        || start_ms < 0 || start_ms > loop_start_ms || loop_start_ms >= loop_end_ms
+        || loop_end_ms > end_ms || sf::milliseconds(end_ms) > m_music.getDuration()) {
+        Report_Audio_File_Error(cue_file, _("Invalid music cue points. Playing the full track."));
+        return;
+    }
+
+    const sf::Time start = sf::milliseconds(start_ms);
+    const sf::Time end = sf::milliseconds(end_ms);
+    if (loops) {
+        const sf::Time loop_start = sf::milliseconds(loop_start_ms);
+        const sf::Time loop_length = sf::milliseconds(loop_end_ms) - loop_start;
+        m_music.setLoopPoints({loop_start, loop_length});
+    }
+    else {
+        m_music_end_offset = end;
+    }
+    m_music.setPlayingOffset(start);
+}
+
 bool cAudio::Play_Music(fs::path filename, bool loops /* = false */, bool force /* = 1 */, unsigned int fadein_ms /* = 0 */)
 {
     if (!filename.is_absolute())
@@ -345,6 +378,7 @@ bool cAudio::Play_Music(fs::path filename, bool loops /* = false */, bool force 
             return false;
         }
 
+        Apply_Music_Cue_Points(filename, loops);
         m_music.setLooping(loops);
         // set up fade in
         if (fadein_ms) {
@@ -575,6 +609,11 @@ void cAudio::Update(void)
 {
     if (!m_initialised || !m_music_enabled) {
         return;
+    }
+
+    if (m_music_end_offset != sf::Time::Zero && Is_Music_Playing()
+        && m_music.getPlayingOffset() >= m_music_end_offset) {
+        Halt_Music();
     }
 
     // if music is enabled but nothing is playing

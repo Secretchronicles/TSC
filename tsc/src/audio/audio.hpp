@@ -211,6 +211,8 @@ namespace TSC {
     private:
         void Report_Audio_File_Error(const fs::path& filename, const char* message, bool show_warning = true);
         std::set<fs::path> m_reported_audio_failures;
+        void Apply_Music_Cue_Points(const fs::path& filename, bool loops);
+        sf::Time m_music_end_offset = sf::Time::Zero;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
