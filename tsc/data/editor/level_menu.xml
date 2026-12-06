@@ -96,6 +96,11 @@ aware of the new menu entry for translation.
 		<property name="color" value="FFFFCC3B" />
 	</item>
 	<item>
+		<property name="name" value="Small Pipes" />
+		<property name="tags" value="small_pipe" />
+		<property name="color" value="FFFFCC3B" />
+	</item>
+	<item>
 		<property name="name" value="Pipe Connectors" />
 		<property name="tags" value="pipe_connector" />
 		<property name="color" value="FFFF9316" />

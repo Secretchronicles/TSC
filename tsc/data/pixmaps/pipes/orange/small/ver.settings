@@ -1,7 +1,7 @@
 width 42
 height 21
 col_rect 6 0 30 21
-editor_tags level;pipe
+editor_tags level;small_pipe
 name Orange_Small_Vertical
 type massive
 author sydneyjd
