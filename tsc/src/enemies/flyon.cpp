@@ -76,11 +76,11 @@ void cFlyon::Init(void)
     m_type = TYPE_FLYON;
     m_name = "Flyon";
     m_pos_z = 0.06f;
-    Set_Rotation_Affects_Rect(1);
+    Set_Rotation_Affects_Rect(true);
     m_editor_pos_z = 0.089f;
     m_camera_range = 1000;
-    m_can_be_on_ground = 0;
-    m_can_be_ground = 0;
+    m_can_be_on_ground = false;
+    m_can_be_ground = false;
 
     m_state = STA_STAY;
     Set_Direction(DIR_UP);
@@ -92,7 +92,7 @@ void cFlyon::Init(void)
     m_kill_points = 100;
 
     m_wait_time = Get_Random_Float(0.0f, 70.0f);
-    m_move_back = 0;
+    m_move_back = false;
 }
 
 cFlyon* cFlyon::Copy(void) const
@@ -180,22 +180,22 @@ void cFlyon::Set_Direction(const ObjectDirection dir)
         return;
     }
 
-    cEnemy::Set_Direction(dir, 1);
+    cEnemy::Set_Direction(dir, true);
 
     // clear
-    Set_Rotation(0.0f, 0.0f, 0.0f, 1);
+    Set_Rotation(0.0f, 0.0f, 0.0f, true);
 
     if (m_start_direction == DIR_UP) {
         // default
     }
     else if (m_start_direction == DIR_LEFT) {
-        Set_Rotation_Z(270.0f, 1);
+        Set_Rotation_Z(270.0f, true);
     }
     else if (m_start_direction == DIR_RIGHT) {
-        Set_Rotation_Z(90.0f, 1);
+        Set_Rotation_Z(90.0f, true);
     }
     else if (m_start_direction == DIR_DOWN) {
-        Set_Rotation_Z(180.0f, 1);
+        Set_Rotation_Z(180.0f, true);
     }
 
     Set_Velocity(0.0f, 0.0f);
@@ -222,9 +222,9 @@ void cFlyon::Set_Speed(float val)
     Update_Dest_Vel();
 }
 
-void cFlyon::DownGrade(bool force /* = 0 */)
+void cFlyon::DownGrade(bool force /* = false */)
 {
-    Set_Dead(1);
+    Set_Dead(true);
     m_massive_type = MASS_PASSIVE;
     m_counter = 0.0f;
     m_velx = 0.0f;
@@ -261,14 +261,14 @@ void cFlyon::Set_Moving_State(Moving_state new_state)
         m_velx = 0.0f;
         m_vely = 0.0f;
 
-        m_move_back = 0;
+        m_move_back = false;
 
         Set_Image_Set("still");
     }
     else if (new_state == STA_FLY) {
         m_velx = m_dest_velx;
         m_vely = m_dest_vely;
-        m_move_back = 0;
+        m_move_back = false;
 
         Set_Image_Set("fly");
     }
@@ -399,7 +399,7 @@ void cFlyon::Update(void)
                 m_velx = -m_dest_velx * 0.01f;
                 m_vely = -m_dest_vely * 0.01f;
 
-                m_move_back = 1;
+                m_move_back = true;
             }
         }
         // moving back
@@ -495,7 +495,7 @@ bool cFlyon::Is_Draw_Valid(void)
     if (editor_enabled) {
         // if active mouse object
         if (pMouseCursor->m_active_object == this) {
-            return 1;
+            return true;
         }
     }
 
@@ -532,7 +532,7 @@ void cFlyon::Handle_Collision_Player(cObjectCollision* collision)
     if (pLevel_Player->m_alex_type != ALEX_SMALL && !pLevel_Player->m_invincible && collision->m_direction == m_direction) {
         // todo : create again
         //pAudio->PlaySound( "player/alex_au.ogg", RID_ALEX_AU );
-        pLevel_Player->Action_Jump(1);
+        pLevel_Player->Action_Jump(true);
     }
 
     pLevel_Player->DownGrade_Player();
@@ -584,7 +584,7 @@ void cFlyon::Editor_Activate(void)
     pLevel_Editor->Add_Config_Widget(UTF8_("Speed"), UTF8_("Initial speed when jumping out"), editbox);
 
     // editbox->setValidationString("[+]?[0-9]*\\.?[0-9]*");
-    editbox->setText(float_to_string(m_speed, 6, 0));
+    editbox->setText(float_to_string(m_speed, 6, false));
     editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cFlyon::Editor_Speed_Text_Changed, this));
 
     // init
@@ -598,7 +598,7 @@ bool cFlyon::Editor_Direction_Select(const CEGUI::EventArgs& event)
 
     Set_Direction(Get_Direction_Id(item->getText().c_str()));
 
-    return 1;
+    return true;
 }
 
 bool cFlyon::Editor_Image_Dir_Text_Changed(const CEGUI::EventArgs& event)
@@ -608,7 +608,7 @@ bool cFlyon::Editor_Image_Dir_Text_Changed(const CEGUI::EventArgs& event)
 
     Set_Image_Dir(utf8_to_path(str_text));
 
-    return 1;
+    return true;
 }
 
 bool cFlyon::Editor_Max_Distance_Text_Changed(const CEGUI::EventArgs& event)
@@ -618,7 +618,7 @@ bool cFlyon::Editor_Max_Distance_Text_Changed(const CEGUI::EventArgs& event)
 
     Set_Max_Distance(static_cast<float>(string_to_int(str_text)));
 
-    return 1;
+    return true;
 }
 
 bool cFlyon::Editor_Speed_Text_Changed(const CEGUI::EventArgs& event)
@@ -628,7 +628,7 @@ bool cFlyon::Editor_Speed_Text_Changed(const CEGUI::EventArgs& event)
 
     Set_Speed(string_to_float(str_text));
 
-    return 1;
+    return true;
 }
 
 std::string cFlyon::Create_Name(void) const

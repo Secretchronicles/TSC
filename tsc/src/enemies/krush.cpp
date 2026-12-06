@@ -128,9 +128,9 @@ void cKrush::Set_Direction(const ObjectDirection dir)
         return;
     }
 
-    cEnemy::Set_Direction(dir, 1);
+    cEnemy::Set_Direction(dir, true);
 
-    Update_Rotation_Hor(1);
+    Update_Rotation_Hor(true);
 }
 
 void cKrush::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
@@ -143,7 +143,7 @@ void cKrush::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
     }
 }
 
-void cKrush::DownGrade(bool force /* = 0 */)
+void cKrush::DownGrade(bool force /* = false */)
 {
     // default stomp downgrade
     if (!force) {
@@ -155,13 +155,13 @@ void cKrush::DownGrade(bool force /* = 0 */)
             Set_Moving_State(STA_RUN);
 
             if(m_big_end >= 0 && m_small_start >= 0)
-                Col_Move(0.0f, m_images[m_big_end].m_image->m_col_h - m_images[m_small_start].m_image->m_col_h, 1, 1);
+                Col_Move(0.0f, m_images[m_big_end].m_image->m_col_h - m_images[m_small_start].m_image->m_col_h, true, true);
 
             // animation
             cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
             Generate_Hit_Animation(anim);
             anim->Set_Speed(3.5f, 0.6f);
-            anim->Set_Fading_Alpha(1);
+            anim->Set_Fading_Alpha(true);
             anim->Emit();
             pActive_Animation_Manager->Add(anim);
         }
@@ -169,8 +169,8 @@ void cKrush::DownGrade(bool force /* = 0 */)
             Scripting::cDowngrade_Event evt(2, 2);
             evt.Fire(pActive_Level->m_mruby, this);
 
-            Set_Scale_Directions(1, 0, 1, 1);
-            Set_Dead(1);
+            Set_Scale_Directions(true, false, true, true);
+            Set_Dead(true);
 
             // animation
             cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
@@ -183,7 +183,7 @@ void cKrush::DownGrade(bool force /* = 0 */)
     }
     // falling death
     else {
-        Set_Dead(1);
+        Set_Dead(true);
         Set_Rotation_Z(180.0f);
     }
 
@@ -310,7 +310,7 @@ void cKrush::Handle_Collision_Player(cObjectCollision* collision)
     }
 
     if (collision->m_direction == DIR_TOP && pLevel_Player->m_state != STA_FLY) {
-        gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), 1);
+        gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
         pAudio->Play_Sound(m_kill_sound);
 
         // big walking
@@ -323,7 +323,7 @@ void cKrush::Handle_Collision_Player(cObjectCollision* collision)
             pLevel_Player->Add_Kill_Multiplier();
         }
 
-        pLevel_Player->Action_Jump(1);
+        pLevel_Player->Action_Jump(true);
     }
     else {
         if (pLevel_Player->m_invincible) {
@@ -383,7 +383,7 @@ void cKrush::Handle_Collision_Massive(cObjectCollision* collision)
 void cKrush::Handle_Collision_Box(ObjectDirection cdirection, GL_rect* r2)
 {
     pAudio->Play_Sound(m_kill_sound);
-    gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), 1 );
+    gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true );
     pLevel_Player->Add_Kill_Multiplier();
     DownGrade(true);
 }
@@ -420,7 +420,7 @@ bool cKrush::Editor_Direction_Select(const CEGUI::EventArgs& event)
 
     Set_Direction(Get_Direction_Id(item->getText().c_str()));
 
-    return 1;
+    return true;
 }
 
 bool cKrush::Editor_Start_Small_Changed(const CEGUI::EventArgs& event)

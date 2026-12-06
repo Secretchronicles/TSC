@@ -18,7 +18,7 @@ namespace TSC {
         // Menu functions
         virtual bool Function_New(void);
         virtual void Function_Load(void);
-        virtual void Function_Save(bool with_dialog = 0);
+        virtual void Function_Save(bool with_dialog = false);
         //virtual void Function_Save_as( void );
         //void Function_Settings( void );
 

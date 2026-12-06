@@ -64,7 +64,7 @@ void cText_Box::Init(void)
 {
     m_type = TYPE_TEXT_BOX;
     box_type = m_type;
-    m_can_be_on_ground = 0;
+    m_can_be_on_ground = false;
     m_name = _("Text Box");
 
     // default is infinite times activate-able
@@ -131,7 +131,7 @@ void cText_Box::Activate_For(double seconds)
     CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->addChild(editbox);
 
     // set on top
-    editbox->setAlwaysOnTop(1);
+    editbox->setAlwaysOnTop(true);
     // set position
     float text_pos_x = m_pos_x - (text_box_window_width * 0.5f) + (m_rect.m_w * 0.5f);
     float text_pos_y = m_pos_y - 5 - text_box_window_height;
@@ -164,7 +164,7 @@ void cText_Box::Activate_For(double seconds)
 
                 // exit keys
                 if (keyPressed->code == pPreferences->m_key_action || keyPressed->code == sf::Keyboard::Key::Escape || keyPressed->code == sf::Keyboard::Key::Enter || keyPressed->code == sf::Keyboard::Key::Space) {
-                    display = 0;
+                    display = false;
                     break;
                 }
                 // handled keys
@@ -181,7 +181,7 @@ void cText_Box::Activate_For(double seconds)
             }
             else if (const auto* joyButtonPressed = input_event.getIf<sf::Event::JoystickButtonPressed>()) {
                 if (joyButtonPressed->button == pPreferences->m_joy_button_action || joyButtonPressed->button == pPreferences->m_joy_button_exit) {
-                    display = 0;
+                    display = false;
                     break;
                 }
             }

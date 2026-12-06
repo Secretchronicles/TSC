@@ -130,10 +130,10 @@ int main(int argc, char** argv)
                         std::string option_str = arguments[option];
 
                         if (option_str == "game") {
-                            game_debug = 1;
+                            game_debug = true;
                         }
                         else if (option_str == "performance") {
-                            game_debug_performance = 1;
+                            game_debug_performance = true;
                         }
                         else {
                             cerr << "Unknown debug option " << option_str << endl;
@@ -281,7 +281,7 @@ void Init_Game(void)
 
     TSC_DEBUG_LOG("Setting up level player\n");
     pLevel_Player = new cLevel_Player(NULL);
-    pLevel_Player->m_disallow_managed_delete = 1;
+    pLevel_Player->m_disallow_managed_delete = true;
     // set the first active player available
     pActive_Player = pLevel_Player;
 
@@ -299,7 +299,7 @@ void Init_Game(void)
     // draw generic loading screen
     Loading_Screen_Init();
     // initialize image cache
-    pVideo->Init_Image_Cache(0);
+    pVideo->Init_Image_Cache(false);
 
     // Init Stage 3 - game classes
     gp_hud = new cHud();
@@ -329,8 +329,8 @@ void Init_Game(void)
 
     // cache
     TSC_DEBUG_LOG("Preloading images and sounds...\n");
-    Preload_Images(1);
-    Preload_Sounds(1);
+    Preload_Images(true);
+    Preload_Sounds(true);
     TSC_DEBUG_LOG("Done preloading images and sounds.\n");
     Loading_Screen_Exit();
 }
@@ -470,38 +470,38 @@ void Exit_Game(void)
 bool Handle_Input_Global(const sf::Event& ev)
 {
     if (ev.is<sf::Event::Closed>()) {
-        game_exit = 1;
+        game_exit = true;
         Clear_Input_Events();
 
         // handle on all handlers ?
-        return 0;
+        return false;
     }
     else if (const sf::Event::Resized* resized = ev.getIf<sf::Event::Resized>()) {
         CEGUI::System::getSingleton().notifyDisplaySizeChanged(CEGUI::Sizef(static_cast<float>(resized->size.x), static_cast<float>(resized->size.y)));
     }
     else if (ev.is<sf::Event::TextEntered>()) {
         if (pKeyboard->Text_Entered(ev)) {
-            return 1;
+            return true;
         }
     }
     else if (ev.is<sf::Event::KeyPressed>()) {
         if (pKeyboard->Key_Down(ev)) {
-            return 1;
+            return true;
         }
     }
     else if (ev.is<sf::Event::KeyReleased>()) {
         if (pKeyboard->Key_Up(ev)) {
-            return 1;
+            return true;
         }
     }
     else if (ev.is<sf::Event::JoystickButtonPressed>()) {
         if (pJoystick->Handle_Button_Down_Event(ev)) {
-            return 1;
+            return true;
         }
     }
     else if (ev.is<sf::Event::JoystickButtonReleased>()) {
         if (pJoystick->Handle_Button_Up_Event(ev)) {
-            return 1;
+            return true;
         }
     }
     else if (ev.is<sf::Event::JoystickMoved>()) {
@@ -528,32 +528,32 @@ bool Handle_Input_Global(const sf::Event& ev)
             }
             else if (focusin_event->is<sf::Event::Closed>()) {
                 // Window was closed while it didn't have the focus; exit game now
-                game_exit = 1;
+                game_exit = true;
                 Clear_Input_Events();
-                return 0;
+                return false;
             }
         }
         // resume if music got paused
         if (music_paused) {
             pAudio->Resume_Music();
         }
-        return 1;
+        return true;
     }
 
     // other events (event type filters in the respective subhandlers)
     // mouse
     if (pMouseCursor->Handle_Event(ev)) {
-        return 1;
+        return true;
     }
 
     // send events
     if (Game_Mode == MODE_MENU) {
         if (pMenuCore->Handle_Event(ev)) {
-            return 1;
+            return true;
         }
     }
 
-    return 0;
+    return false;
 }
 
 void Update_Game(void)

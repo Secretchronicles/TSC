@@ -42,7 +42,7 @@ namespace TSC {
         /* Set the direction
          * if new_start_direction is set also set the start/editor direction
         */
-        virtual void Set_Direction(const ObjectDirection dir, bool new_start_direction = 0);
+        virtual void Set_Direction(const ObjectDirection dir, bool new_start_direction = false);
 
         // Set the Type
         void Set_Type(Alex_type new_type);
@@ -84,7 +84,7 @@ namespace TSC {
         void Update_Waypoint_Walk(void);
 
         // Set Alex to the given Waypoint position
-        bool Set_Waypoint(int waypoint, bool new_startpos = 0);
+        bool Set_Waypoint(int waypoint, bool new_startpos = false);
         // Get current Waypoint
         cWaypoint* Get_Waypoint(void);
 

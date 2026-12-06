@@ -186,7 +186,7 @@ namespace TSC {
         // Emit Particles
         virtual void Emit(void);
         // Clear particles and animation data
-        virtual void Clear(bool reset = 1);
+        virtual void Clear(bool reset = true);
 
         // update
         virtual void Update(void);
@@ -218,7 +218,7 @@ namespace TSC {
         /* set if spawned
          * if set it is not saved in the level/world file
         */
-        virtual void Set_Spawned(bool enable = 0);
+        virtual void Set_Spawned(bool enable = false);
         // Set if the position is based on the camera position
         void Set_Based_On_Camera_Pos(bool enable);
         // Set if particles position is based on the emitter position

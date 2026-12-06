@@ -22,7 +22,7 @@ using namespace TSC;
 
 cSave_Overworld_Waypoint::cSave_Overworld_Waypoint(void)
 {
-    m_access = 0;
+    m_access = false;
 }
 
 cSave_Overworld_Waypoint::~cSave_Overworld_Waypoint(void)

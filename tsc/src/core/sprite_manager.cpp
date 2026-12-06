@@ -230,7 +230,7 @@ void cSprite_Manager::Move_To_Back(cSprite* sprite)
     Ensure_Different_Z(sprite);
 }
 
-void cSprite_Manager::Delete_All(bool delayed /* = 0 */)
+void cSprite_Manager::Delete_All(bool delayed /* = false */)
 {
     // delayed
     if (delayed) {
@@ -340,7 +340,7 @@ cSprite* cSprite_Manager::Get_by_UID(int uid) const
     return NULL;
 }
 
-void cSprite_Manager::Get_Objects_sorted(cSprite_List& new_objects, bool editor_sort /* = 0 */, bool with_player /* = 0 */) const
+void cSprite_Manager::Get_Objects_sorted(cSprite_List& new_objects, bool editor_sort /* = false */, bool with_player /* = false */) const
 {
     new_objects = objects;
 
@@ -359,7 +359,7 @@ void cSprite_Manager::Get_Objects_sorted(cSprite_List& new_objects, bool editor_
     }
 }
 
-void cSprite_Manager::Get_Colliding_Objects(cSprite_List& col_objects, const GL_rect& rect, bool with_player /* = 0 */, const cSprite* exclude_sprite /* = NULL */) const
+void cSprite_Manager::Get_Colliding_Objects(cSprite_List& col_objects, const GL_rect& rect, bool with_player /* = false */, const cSprite* exclude_sprite /* = NULL */) const
 {
     // Check objects
     for (cSprite_List::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
@@ -386,7 +386,7 @@ void cSprite_Manager::Get_Colliding_Objects(cSprite_List& col_objects, const GL_
     }
 }
 
-void cSprite_Manager::Get_Colliding_Objects(cSprite_List& col_objects, const GL_Circle& circle, bool with_player /* = 0 */, const cSprite* exclude_sprite /* = NULL */) const
+void cSprite_Manager::Get_Colliding_Objects(cSprite_List& col_objects, const GL_Circle& circle, bool with_player /* = false */, const cSprite* exclude_sprite /* = NULL */) const
 {
     // Check objects
     for (cSprite_List::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {

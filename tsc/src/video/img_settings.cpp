@@ -32,7 +32,7 @@ namespace TSC {
 
 cImage_Settings_Data::cImage_Settings_Data(void)
 {
-    m_base_settings = 0;
+    m_base_settings = false;
 
     m_int_x = 0;
     m_int_y = 0;
@@ -42,11 +42,11 @@ cImage_Settings_Data::cImage_Settings_Data(void)
     m_rotation_x = 0;
     m_rotation_y = 0;
     m_rotation_z = 0;
-    m_mipmap = 0;
+    m_mipmap = false;
 
     m_massive_type = MASS_PASSIVE;
     m_ground_type = GROUND_NORMAL;
-    m_obsolete = 0;
+    m_obsolete = false;
 }
 
 cImage_Settings_Data::~cImage_Settings_Data(void)
@@ -242,7 +242,7 @@ void cImage_Settings_Data::Apply_Base(const cImage_Settings_Data* base_settings_
 
     // only set if this isn't obsolete
     if (!m_obsolete && base_settings_data->m_obsolete) {
-        m_obsolete = 1;
+        m_obsolete = true;
     }
 }
 
@@ -252,7 +252,7 @@ cImage_Settings_Parser::cImage_Settings_Parser(void)
     : cFile_parser()
 {
     m_settings_temp = NULL;
-    m_load_base = 1;
+    m_load_base = true;
 }
 
 cImage_Settings_Parser::~cImage_Settings_Parser(void)
@@ -260,7 +260,7 @@ cImage_Settings_Parser::~cImage_Settings_Parser(void)
     //
 }
 
-cImage_Settings_Data* cImage_Settings_Parser::Get(const boost::filesystem::path& filename, bool load_base_settings /* = 1 */)
+cImage_Settings_Data* cImage_Settings_Parser::Get(const boost::filesystem::path& filename, bool load_base_settings /* = true */)
 {
     m_load_base = load_base_settings;
     m_settings_temp = new cImage_Settings_Data();
@@ -275,9 +275,9 @@ bool cImage_Settings_Parser::HandleMessage(const std::string* parts, unsigned in
 {
     if (parts[0].compare("base") == 0) {
         if (count < 2 || count > 3) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error :" << endl;
+            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error :" << endl;
             cerr << "Error : " << parts[0] << " needs 2-3 parameters" << endl;
-            return 0;
+            return false;
         }
 
         if (count == 3 && !Is_Valid_Number(parts[2])) {
@@ -317,46 +317,46 @@ bool cImage_Settings_Parser::HandleMessage(const std::string* parts, unsigned in
     }
     else if (parts[0].compare("int_x") == 0) {
         if (count != 2) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error :" << endl;
+            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error :" << endl;
             cerr << "Error : " << parts[0] << " needs 2 parameters" << endl;
-            return 0;
+            return false;
         }
 
         if (!Is_Valid_Number(parts[1])) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error : ";
+            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";
             cerr << parts[1] << " is not a valid integer value" << endl;
-            return 0;
+            return false;
         }
 
         m_settings_temp->m_int_x = string_to_int(parts[1]);
     }
     else if (parts[0].compare("int_y") == 0) {
         if (count != 2) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error :" << endl;
+            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error :" << endl;
             cerr << "Error : " << parts[0] << " needs 2 parameters"  << endl;
-            return 0;
+            return false;
         }
 
         if (!Is_Valid_Number(parts[1])) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error : ";
+            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";
             cerr << parts[1] << " is not a valid integer value" << endl;
-            return 0;
+            return false;
         }
 
         m_settings_temp->m_int_y = string_to_int(parts[1]);
     }
     else if (parts[0].compare("col_rect") == 0) {
         if (count != 5) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error :" << endl;
+            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error :" << endl;
             cerr << "Error : " << parts[0] << " needs 5 parameters" << endl;
-            return 0;
+            return false;
         }
 
         for (unsigned int i = 1; i < 5; i++) {
             if (!Is_Valid_Number(parts[i])) {
-                cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error : ";
+                cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";
                 cerr << parts[1] << " is not a valid integer value" << endl;
-                return 0;
+                return false;
             }
         }
 
@@ -365,45 +365,45 @@ bool cImage_Settings_Parser::HandleMessage(const std::string* parts, unsigned in
     }
     else if (parts[0].compare("width") == 0) {
         if (count != 2) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error :" << endl;
+            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error :" << endl;
             cerr << "Error : " << parts[0] << " needs 2 parameters" << endl;
-            return 0;
+            return false;
         }
 
         if (!Is_Valid_Number(parts[1])) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error : ";
+            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";
             cerr << parts[1] << " is not a valid integer value" << endl;
-            return 0;
+            return false;
         }
 
         m_settings_temp->m_width = string_to_int(parts[1]);
     }
     else if (parts[0].compare("height") == 0) {
         if (count != 2) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error :" << endl;
+            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error :" << endl;
             cerr << "Error : " << parts[0] << " needs 2 parameters" << endl;
-            return 0;
+            return false;
         }
 
         if (!Is_Valid_Number(parts[1])) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error : ";
+            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";
             cerr << parts[1] << " is not a valid integer value" << endl;
-            return 0;
+            return false;
         }
 
         m_settings_temp->m_height = string_to_int(parts[1]);
     }
     else if (parts[0].compare("rotation") == 0) {
         if (count < 2 || count > 5) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error :" << endl;
+            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error :" << endl;
             cerr << "Error : " << parts[0] << " needs 2-5 parameters" << endl;
-            return 0;
+            return false;
         }
 
         if (!Is_Valid_Number(parts[1])) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error : ";
+            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";
             cerr << parts[1] << " is not a valid integer value" << endl;
-            return 0;
+            return false;
         }
 
         // x
@@ -412,9 +412,9 @@ bool cImage_Settings_Parser::HandleMessage(const std::string* parts, unsigned in
         // y
         if (count > 2) {
             if (!Is_Valid_Number(parts[2])) {
-                cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error : ";
+                cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";
                 cerr << parts[2] << " is not a valid integer value" << endl;
-                return 0; // error
+                return false; // error
             }
 
             m_settings_temp->m_rotation_y = string_to_int(parts[2]);
@@ -422,9 +422,9 @@ bool cImage_Settings_Parser::HandleMessage(const std::string* parts, unsigned in
         // z
         if (count > 3) {
             if (!Is_Valid_Number(parts[3])) {
-                cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error : ";
+                cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";
                 cerr << parts[3] << " is not a valid integer value" << endl;
-                return 0;
+                return false;
             }
 
             m_settings_temp->m_rotation_z = string_to_int(parts[3]);
@@ -432,45 +432,45 @@ bool cImage_Settings_Parser::HandleMessage(const std::string* parts, unsigned in
     }
     else if (parts[0].compare("mipmap") == 0) {
         if (count != 2) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error :" << endl;
+            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error :" << endl;
             cerr << "Error : " << parts[0] << " needs 2 parameters" << endl;
-            return 0;
+            return false;
         }
 
         if (!Is_Valid_Number(parts[1])) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error : ";
+            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";
             cerr << parts[1] << " is not a valid integer value" << endl;
-            return 0;
+            return false;
         }
 
         // if mipmaps enabled
         if (string_to_int(parts[1])) {
-            m_settings_temp->m_mipmap = 1;
+            m_settings_temp->m_mipmap = true;
         }
     }
     else if (parts[0].compare("editor_tags") == 0) {
         if (count != 2) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error :" << endl;
+            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error :" << endl;
             cerr << "Error : " << parts[0] << " needs 2 parameters" << endl;
-            return 0;
+            return false;
         }
 
         m_settings_temp->m_editor_tags = parts[1];
     }
     else if (parts[0].compare("name") == 0) {
         if (count != 2) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error :" << endl;
+            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error :" << endl;
             cerr << "Error : " << parts[0] << " needs 2 parameters" << endl;
-            return 0;
+            return false;
         }
 
         m_settings_temp->m_name = parts[1];
     }
     else if (parts[0] == "massivity" || parts[0] == "type") {
         if (count != 2) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error :" << endl;
+            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error :" << endl;
             cerr << "Error : " << parts[0] << " needs 2 parameters" << endl;
-            return 0;
+            return false;
         }
 
         if (parts[0] == "type") {
@@ -481,18 +481,18 @@ bool cImage_Settings_Parser::HandleMessage(const std::string* parts, unsigned in
     }
     else if (parts[0].compare("ground_type") == 0) {
         if (count != 2) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error :" << endl;
+            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error :" << endl;
             cerr << "Error : " << parts[0] << " needs 2 parameters" << endl;
-            return 0;
+            return false;
         }
 
         m_settings_temp->m_ground_type = Get_Ground_Type_Id(parts[1]);
     }
     else if (parts[0].compare("author") == 0) {
         if (count != 2) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error :" << endl;
+            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error :" << endl;
             cerr << "Error : " << parts[0] << " needs 2 parameters" << endl;
-            return 0;
+            return false;
         }
 
         m_settings_temp->m_author = parts[1];
@@ -502,29 +502,29 @@ bool cImage_Settings_Parser::HandleMessage(const std::string* parts, unsigned in
     }
     else if (parts[0].compare("obsolete") == 0) {
         if (count != 2) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error :" << endl;
+            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error :" << endl;
             cerr << "Error : " << parts[0] << " needs 2 parameters" << endl;
-            return 0;
+            return false;
         }
 
         if (!Is_Valid_Number(parts[1])) {
-            cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error : ";
+            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";
             cerr << parts[1] << " is not a valid integer value" << endl;
-            return 0; // error
+            return false; // error
         }
 
         // if tagged obsolete
         if (string_to_int(parts[1])) {
-            m_settings_temp->m_obsolete = 1;
+            m_settings_temp->m_obsolete = true;
         }
     }
     else {
-        cerr << path_to_utf8(Trim_Filename(data_file, 0, 0)) << " : line " << line << " Error : ";
+        cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";
         cerr << "Unknown Command : " << parts[0] << endl;
-        return 0;
+        return false;
     }
 
-    return 1;
+    return true;
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

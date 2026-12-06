@@ -33,9 +33,9 @@ namespace TSC {
 cOverworld_Manager::cOverworld_Manager(cSprite_Manager* sprite_manager)
     : cObject_Manager<cOverworld>()
 {
-    m_debug_mode = 0;
-    m_draw_layer = 1;
-    m_camera_mode = 0;
+    m_debug_mode = false;
+    m_draw_layer = true;
+    m_camera_mode = false;
 
     m_camera = new cCamera(sprite_manager);
 
@@ -55,17 +55,17 @@ bool cOverworld_Manager::New(std::string name)
 
     // no name given
     if (name.empty()) {
-        return 0;
+        return false;
     }
 
     // name already exists
     if (Get(name)) {
-        return 0;
+        return false;
     }
 
     objects.push_back(new cOverworld(name));
 
-    return 1;
+    return true;
 }
 
 void cOverworld_Manager::Init(void)
@@ -118,7 +118,7 @@ bool cOverworld_Manager::Set_Active(const std::string& str)
 bool cOverworld_Manager::Set_Active(cOverworld* world)
 {
     if (!world) {
-        return 0;
+        return false;
     }
 
     pActive_Overworld = world;
@@ -140,7 +140,7 @@ bool cOverworld_Manager::Set_Active(cOverworld* world)
         }
     }
 
-    return 1;
+    return true;
 }
 
 void cOverworld_Manager::Reset(void)

@@ -79,7 +79,7 @@ void cSpika::Init(void)
 cSpika* cSpika::Copy(void) const
 {
     cSpika* spika = new cSpika(m_sprite_manager);
-    spika->Set_Pos(m_start_pos_x, m_start_pos_y, 1);
+    spika->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     spika->Set_Color(m_color_type);
     return spika;
 }
@@ -117,7 +117,7 @@ void cSpika::Set_Color(DefaultColor col)
         m_detection_size = 160.0f;
         m_kill_points = 50;
 
-        m_fire_resistant = 0;
+        m_fire_resistant = false;
         m_ice_resistance = 0.0f;
     }
     else if (m_color_type == COL_GREEN) {
@@ -127,7 +127,7 @@ void cSpika::Set_Color(DefaultColor col)
         m_detection_size = 220.0f;
         m_kill_points = 200;
 
-        m_fire_resistant = 0;
+        m_fire_resistant = false;
         m_ice_resistance = 0.1f;
     }
     else if (m_color_type == COL_GREY) {
@@ -137,7 +137,7 @@ void cSpika::Set_Color(DefaultColor col)
         m_detection_size = 330.0f;
         m_kill_points = 500;
 
-        m_fire_resistant = 1;
+        m_fire_resistant = true;
         m_ice_resistance = 0.5f;
     }
     else if (m_color_type == COL_RED) {
@@ -147,7 +147,7 @@ void cSpika::Set_Color(DefaultColor col)
         m_detection_size = 300.0f;
         m_kill_points = 550;
 
-        m_fire_resistant = 1;
+        m_fire_resistant = true;
         m_ice_resistance = 1.0f;
     }
     else {
@@ -157,14 +157,14 @@ void cSpika::Set_Color(DefaultColor col)
     Set_Image_Set("main", true);
 }
 
-void cSpika::DownGrade(bool force /* = 0 */)
+void cSpika::DownGrade(bool force /* = false */)
 {
-    Set_Dead(1);
+    Set_Dead(true);
     m_massive_type = MASS_PASSIVE;
     m_counter = 0.0f;
     m_velx = 0.0f;
     m_vely = 0.0f;
-    Set_Scale_Directions(1, 1, 1, 1);
+    Set_Scale_Directions(true, true, true, true);
 
     // default stomp death
     if (!force) {
@@ -350,24 +350,24 @@ void cSpika::Handle_Collision_Enemy(cObjectCollision* collision)
         }
 
         // boss kills spika
-        DownGrade(1);
+        DownGrade(true);
     }
     // state change for furball boss
     else if (enemy->m_type == TYPE_FURBALL_BOSS) {
         enemy->DownGrade();
         // also hits us
-        DownGrade(1);
+        DownGrade(true);
     }
     // enemies that also hit us
     else if ((enemy->m_type == TYPE_ARMY && enemy->m_state == STA_RUN)) {
-        enemy->DownGrade(1);
+        enemy->DownGrade(true);
         // also hits us
-        DownGrade(1);
+        DownGrade(true);
     }
     // enemies that only hit us
     else if (enemy->m_type == TYPE_SPIKEBALL) {
         // hits us
-        DownGrade(1);
+        DownGrade(true);
     }
     // kill enemy
     else {
@@ -377,8 +377,8 @@ void cSpika::Handle_Collision_Enemy(cObjectCollision* collision)
         }
 
         pAudio->Play_Sound(enemy->m_kill_sound);
-        gp_hud->Add_Points(enemy->m_kill_points, enemy->m_pos_x, enemy->m_pos_y - 5.0f, "", static_cast<uint8_t>(255), 1);
-        enemy->DownGrade(1);
+        gp_hud->Add_Points(enemy->m_kill_points, enemy->m_pos_x, enemy->m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
+        enemy->DownGrade(true);
     }
 }
 

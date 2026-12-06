@@ -151,7 +151,7 @@ void cMenuHandler::Update(void)
     m_level->m_sprite_manager->Handle_Collision_Items();
 }
 
-void cMenuHandler::Draw(bool with_background /* = 1 */)
+void cMenuHandler::Draw(bool with_background /* = true */)
 {
     if (with_background) {
         // draw menu level
@@ -239,7 +239,7 @@ cMenuCore::cMenuCore(void)
     anim->Set_Emitter_Iteration_Interval(16);
     anim->Set_Direction_Range(350, 20);
     anim->Set_Time_to_Live(800);
-    anim->Set_Fading_Alpha(0);
+    anim->Set_Fading_Alpha(false);
     anim->Set_Scale(0.2f, 0.2f);
     anim->Set_Color(Color(static_cast<uint8_t>(255), 255, 255, 200), Color(static_cast<uint8_t>(0), 0, 0, 55));
     anim->Set_Speed(0.05f, 0.005f);
@@ -255,7 +255,7 @@ cMenuCore::cMenuCore(void)
     anim->Set_Emitter_Iteration_Interval(16);
     anim->Set_Direction_Range(170, 20);
     anim->Set_Time_to_Live(800);
-    anim->Set_Fading_Alpha(0);
+    anim->Set_Fading_Alpha(false);
     anim->Set_Scale(0.2f, 0.2f);
     anim->Set_Color(Color(static_cast<uint8_t>(255), 255, 255, 200), Color(static_cast<uint8_t>(0), 0, 0, 55));
     anim->Set_Speed(0.05f, 0.005f);
@@ -278,7 +278,7 @@ bool cMenuCore::Handle_Event(const sf::Event& evt)
         m_handler->Update_Mouse();
     }
 
-    return 0;
+    return false;
 }
 
 bool cMenuCore::Key_Down(const sf::Event& evt)
@@ -311,26 +311,26 @@ bool cMenuCore::Key_Down(const sf::Event& evt)
     }
     else {
         // not processed
-        return 0;
+        return false;
     }
 
     // key got processed
-    return 1;
+    return true;
 }
 
 bool cMenuCore::Key_Up(const sf::Event& evt)
 {
     // nothing yet
-    if (0) {
+    if (false) {
         //
     }
     else {
         // not processed
-        return 0;
+        return false;
     }
 
     // key got processed
-    return 1;
+    return true;
 }
 
 void cMenuCore::Move_Selection(int direction)
@@ -364,26 +364,26 @@ bool cMenuCore::Joy_Button_Down(unsigned int button)
     }
     else {
         // not processed
-        return 0;
+        return false;
     }
 
     // key got processed
-    return 1;
+    return true;
 }
 
 bool cMenuCore::Joy_Button_Up(unsigned int button)
 {
     // nothing yet
-    if (0) {
+    if (false) {
         //
     }
     else {
         // not processed
-        return 0;
+        return false;
     }
 
     // key got processed
-    return 1;
+    return true;
 }
 
 bool cMenuCore::Mouse_Down(sf::Mouse::Button button)
@@ -394,22 +394,22 @@ bool cMenuCore::Mouse_Down(sf::Mouse::Button button)
 
         if (itemrect.contains(sf::Vector2f(static_cast<float>(pMouseCursor->m_x), static_cast<float>(pMouseCursor->m_y)))) {
             m_menu_data->Item_Activated(m_handler->m_active);
-            return 1;
+            return true;
         }
     }
     else {
         // not processed
-        return 0;
+        return false;
     }
 
     // button got processed
-    return 1;
+    return true;
 }
 
 bool cMenuCore::Mouse_Up(sf::Mouse::Button button)
 {
     // not processed
-    return 0;
+    return false;
 }
 
 void cMenuCore::Load(const MenuID menu /* = MENU_MAIN */, const GameMode exit_gamemode /* = MODE_NOTHING */)
@@ -419,7 +419,7 @@ void cMenuCore::Load(const MenuID menu /* = MENU_MAIN */, const GameMode exit_ga
     m_handler->Reset();
 
     // clear mouse active object
-    pMouseCursor->Double_Click(0);
+    pMouseCursor->Double_Click(false);
 
     // default background color to white
     glClearColor(1, 1, 1, 1);
@@ -442,11 +442,11 @@ void cMenuCore::Load(const MenuID menu /* = MENU_MAIN */, const GameMode exit_ga
     }
     // Load
     else if (m_menu_id == MENU_LOAD) {
-        m_menu_data = static_cast<cMenu_Base*>(new cMenu_Savegames(0));
+        m_menu_data = static_cast<cMenu_Base*>(new cMenu_Savegames(false));
     }
     // Save
     else if (m_menu_id == MENU_SAVE) {
-        m_menu_data = static_cast<cMenu_Base*>(new cMenu_Savegames(1));
+        m_menu_data = static_cast<cMenu_Base*>(new cMenu_Savegames(true));
     }
     // Credits
     else if (m_menu_id == MENU_CREDITS) {
@@ -466,12 +466,12 @@ void cMenuCore::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     // set animation manager
     pActive_Animation_Manager = m_animation_manager;
 
-    editor_enabled = 0;
+    editor_enabled = false;
 
     pMouseCursor->Set_Sprite_Manager(m_handler->m_level->m_sprite_manager);
     gp_debug_window->Set_Sprite_Manager(m_handler->m_level->m_sprite_manager);
     // show mouse
-    pMouseCursor->Set_Active(1);
+    pMouseCursor->Set_Active(true);
     // camera
     m_handler->m_camera->Reset_Pos();
     // update animation ( for the valid draw state )
@@ -513,9 +513,9 @@ void cMenuCore::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     // an overworld.
     if (!pActive_Level->Is_Loaded()) {
         if (m_menu_id == MENU_CREDITS)
-            pAudio->Play_Music(GAME_CREDITS_MUSIC, true, 0, 1500);
+            pAudio->Play_Music(GAME_CREDITS_MUSIC, true, false, 1500);
         else
-            pAudio->Play_Music(GAME_TITLE_MUSIC, true, 0, 1500);
+            pAudio->Play_Music(GAME_TITLE_MUSIC, true, false, 1500);
     }
 }
 
@@ -528,7 +528,7 @@ void cMenuCore::Leave(const GameMode next_mode /* = MODE_NOTHING */)
 
     // hide mouse
     if (!editor_enabled) {
-        pMouseCursor->Set_Active(0);
+        pMouseCursor->Set_Active(false);
     }
 
     if (m_menu_data) {

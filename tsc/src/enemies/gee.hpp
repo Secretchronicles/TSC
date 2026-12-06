@@ -49,7 +49,7 @@ namespace TSC {
         }
 
         // Set Direction
-        virtual void Set_Direction(const ObjectDirection dir, bool new_start_direction = 0);
+        virtual void Set_Direction(const ObjectDirection dir, bool new_start_direction = false);
         // Set Max Distance
         void Set_Max_Distance(int nmax_distance);
         // set color
@@ -63,7 +63,7 @@ namespace TSC {
         /* downgrade state ( if already weakest state : dies )
          * force : usually dies or a complete downgrade
         */
-        virtual void DownGrade(bool force = 0);
+        virtual void DownGrade(bool force = false);
         // special normal dying
         virtual void Update_Normal_Dying(void);
 

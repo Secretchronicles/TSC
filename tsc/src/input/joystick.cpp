@@ -37,7 +37,7 @@ namespace TSC {
 
 cJoystick::cJoystick(void)
 {
-    m_debug = 0;
+    m_debug = false;
 
     Reset_keys();
 
@@ -73,7 +73,7 @@ int cJoystick::Init(void)
         if (m_debug) {
             cout << "No joysticks available" << endl;
         }
-        pPreferences->m_joy_enabled = 0;
+        pPreferences->m_joy_enabled = false;
         return 0;
     }
 
@@ -287,7 +287,7 @@ bool cJoystick::Handle_Button_Down_Event(const sf::Event& evt)
 
     // not enabled or opened
     if (!pPreferences->m_joy_enabled || joyButtonPressed->joystickId != m_current_joystick) {
-        return 0;
+        return false;
     }
 
     const auto button = joyButtonPressed->button;
@@ -318,7 +318,7 @@ bool cJoystick::Handle_Button_Up_Event(const sf::Event& evt)
 
     // not enabled or opened
     if (!pPreferences->m_joy_enabled || joyButtonReleased->joystickId != m_current_joystick) {
-        return 0;
+        return false;
     }
 
     const auto button = joyButtonReleased->button;
@@ -356,10 +356,10 @@ vector<std::string> cJoystick::Get_Names(void) const
 bool cJoystick::Button(unsigned int num)
 {
     if (pPreferences->m_joy_enabled && sf::Joystick::isButtonPressed(m_current_joystick, num)) {
-        return 1;
+        return true;
     }
 
-    return 0;
+    return false;
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

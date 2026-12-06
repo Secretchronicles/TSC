@@ -34,27 +34,27 @@ namespace TSC {
 /* *** *** *** *** *** *** *** cPreferences *** *** *** *** *** *** *** *** *** *** */
 
 // Game
-const bool cPreferences::m_always_run_default = 0;
+const bool cPreferences::m_always_run_default = false;
 const std::string cPreferences::m_menu_level_default = "menu_brown_1";
 const float cPreferences::m_camera_hor_speed_default = 0.3f;
 const float cPreferences::m_camera_ver_speed_default = 0.2f;
 // Video
-const bool cPreferences::m_video_fullscreen_default = 0;
+const bool cPreferences::m_video_fullscreen_default = false;
 const uint16_t cPreferences::m_video_screen_w_default = 1024;
 const uint16_t cPreferences::m_video_screen_h_default = 768;
 const uint8_t cPreferences::m_video_screen_bpp_default = 32;
 /* disable by default because of possible bad drivers
  * which can't handle visual sync
 */
-const bool cPreferences::m_video_vsync_default = 0;
+const bool cPreferences::m_video_vsync_default = false;
 const uint16_t cPreferences::m_video_fps_limit_default = 240;
 // default geometry detail is medium
 const float cPreferences::m_geometry_quality_default = 0.5f;
 // default texture detail is high
 const float cPreferences::m_texture_quality_default = 0.75f;
 // Audio
-const bool cPreferences::m_audio_music_default = 1;
-const bool cPreferences::m_audio_sound_default = 1;
+const bool cPreferences::m_audio_music_default = true;
+const bool cPreferences::m_audio_sound_default = true;
 const unsigned int cPreferences::m_audio_hz_default = 44100;
 const uint8_t cPreferences::m_sound_volume_default = 100;
 const uint8_t cPreferences::m_music_volume_default = 80;
@@ -78,7 +78,7 @@ const sf::Keyboard::Key cPreferences::m_key_editor_pixel_move_left_default = sf:
 const sf::Keyboard::Key cPreferences::m_key_editor_pixel_move_right_default = sf::Keyboard::Key::Numpad6;
 const float cPreferences::m_scroll_speed_default = 1.0f;
 // Joystick
-const bool cPreferences::m_joy_enabled_default = 1;
+const bool cPreferences::m_joy_enabled_default = true;
 const sf::Joystick::Axis cPreferences::m_joy_axis_hor_default[2] = {sf::Joystick::Axis::X, sf::Joystick::Axis::PovX};
 const sf::Joystick::Axis cPreferences::m_joy_axis_ver_default[2] = {sf::Joystick::Axis::Y, sf::Joystick::Axis::PovY};
 const uint8_t cPreferences::m_joy_button_jump_default = 0;
@@ -87,8 +87,8 @@ const uint8_t cPreferences::m_joy_button_item_default = 3;
 const uint8_t cPreferences::m_joy_button_action_default = 2;
 const uint8_t cPreferences::m_joy_button_exit_default = 4;
 // Editor
-const bool cPreferences::m_editor_mouse_auto_hide_default = 0;
-const bool cPreferences::m_editor_show_item_images_default = 1;
+const bool cPreferences::m_editor_mouse_auto_hide_default = false;
+const bool cPreferences::m_editor_show_item_images_default = true;
 const unsigned int cPreferences::m_editor_item_image_size_default = 50;
 
 cPreferences::cPreferences(void)
@@ -210,8 +210,8 @@ void cPreferences::Reset_All(void)
     Reset_Editor();
 
     // Special
-    m_level_background_images = 1;
-    m_image_cache_enabled = 1;
+    m_level_background_images = true;
+    m_image_cache_enabled = true;
 }
 
 void cPreferences::Reset_Game(void)
@@ -321,7 +321,7 @@ void cPreferences::Apply(void)
 
     // disable joystick if the joystick initialization failed
     if (pVideo->m_joy_init_failed) {
-        m_joy_enabled = 0;
+        m_joy_enabled = false;
     }
 }
 
@@ -344,7 +344,7 @@ void cPreferences::Apply_Video(uint16_t screen_w, uint16_t screen_h, uint8_t scr
         pVideo->m_geometry_quality = geometry_detail;
 
         // reinitialize video and reload textures from file
-        pVideo->Init_Video(1);
+        pVideo->Init_Video(true);
     }
     // no texture reload necessary
     else {
@@ -366,8 +366,8 @@ void cPreferences::Apply_Audio(bool sound, bool music)
 {
     // disable sound and music if the audio initialization failed
     if (pVideo->m_audio_init_failed) {
-        m_audio_sound = 0;
-        m_audio_music = 0;
+        m_audio_sound = false;
+        m_audio_music = false;
         return;
     }
 

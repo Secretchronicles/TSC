@@ -99,7 +99,7 @@ void cLayer_Line_Point::Destroy(void)
     }
 
     if (m_type == TYPE_OW_LINE_START) {
-        m_overworld->m_layer->Delete(static_cast<cLayer_Line_Point_Start*>(this), 0);
+        m_overworld->m_layer->Delete(static_cast<cLayer_Line_Point_Start*>(this), false);
     }
 
     cSprite::Destroy();
@@ -170,9 +170,9 @@ cLayer_Line_Point_Start* cLayer_Line_Point_Start::Copy(void) const
     // hack : assume it's copied with the editor
     cLayer_Line_Point_Start* layer_line = new cLayer_Line_Point_Start(m_sprite_manager, pWorld_Editor->mp_overworld);
     // start position
-    layer_line->Set_Pos(m_pos_x, m_pos_y, 1);
+    layer_line->Set_Pos(m_pos_x, m_pos_y, true);
     // end position
-    layer_line->m_linked_point->Set_Pos(m_pos_x + 20, m_pos_y, 1);
+    layer_line->m_linked_point->Set_Pos(m_pos_x + 20, m_pos_y, true);
     // origin
     layer_line->m_origin = m_origin;
     return layer_line;
@@ -301,7 +301,7 @@ bool cLayer_Line_Point_Start::Editor_Origin_Text_Changed(const CEGUI::EventArgs&
 
     m_origin = string_to_int(str_text);
 
-    return 1;
+    return true;
 }
 
 /* *** *** *** *** *** *** *** *** Line Collision *** *** *** *** *** *** *** *** *** */

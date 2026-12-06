@@ -591,7 +591,7 @@ void cMenu_Options::Init_GUI_Joystick(void)
 
     listbox_joystick->addColumn(UTF8_("Name"), 0, CEGUI::UDim(0.47f, 0));
     listbox_joystick->addColumn(UTF8_("Button"), 1, CEGUI::UDim(0.47f, 0));
-    Build_Shortcut_List(1);
+    Build_Shortcut_List(true);
 
     listbox_joystick->subscribeEvent(CEGUI::MultiColumnList::EventMouseDoubleClick, CEGUI::Event::Subscriber(&cMenu_Options::Joystick_List_Double_Click, this));
 
@@ -691,7 +691,7 @@ void cMenu_Options::Update(void)
         return;
     }
 
-    m_action = 0;
+    m_action = false;
 
     // only menu actions
     if (pMenuCore->m_handler->m_active > 0) {
@@ -744,7 +744,7 @@ void cMenu_Options::Change_Game_Setting(int setting)
         }
 
         m_game_combo_language->setText(new_selected->getText());
-        m_game_combo_language->setItemSelectState(new_selected, 1);
+        m_game_combo_language->setItemSelectState(new_selected, true);
         Game_Language_Select(CEGUI::WindowEventArgs(m_game_combo_language));
     }
     // menu level
@@ -763,7 +763,7 @@ void cMenu_Options::Change_Game_Setting(int setting)
         }
 
         m_game_combo_menu_level->setText(new_selected->getText());
-        m_game_combo_menu_level->setItemSelectState(new_selected, 1);
+        m_game_combo_menu_level->setItemSelectState(new_selected, true);
         Game_Menu_Level_Select(CEGUI::WindowEventArgs(m_game_combo_menu_level));
     }
 }
@@ -787,7 +787,7 @@ void cMenu_Options::Change_Video_Setting(int setting)
         }
 
         m_video_combo_resolution->setText(new_selected->getText());
-        m_video_combo_resolution->setItemSelectState(new_selected, 1);
+        m_video_combo_resolution->setItemSelectState(new_selected, true);
         Video_Resolution_Select(CEGUI::WindowEventArgs(m_video_combo_resolution));
     }
     // BPP
@@ -847,7 +847,7 @@ void cMenu_Options::Change_Audio_Setting(int setting)
         }
 
         m_audio_combo_hz->setText(new_selected->getText());
-        m_audio_combo_hz->setItemSelectState(new_selected, 1);
+        m_audio_combo_hz->setItemSelectState(new_selected, true);
         Audio_Hz_Select(CEGUI::WindowEventArgs(m_audio_combo_hz));
     }
     // Music

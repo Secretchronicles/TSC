@@ -40,12 +40,12 @@ cFirePlant::~cFirePlant(void)
 void cFirePlant::Init(void)
 {
     m_type = TYPE_FIREPLANT;
-    m_can_be_on_ground = 0;
+    m_can_be_on_ground = false;
     m_pos_z = 0.051f;
 
     Clear_Images();
     Add_Image_Set("main", "game/items/berry_fire.imgset");
-    Set_Image_Set("main", 1);
+    Set_Image_Set("main", true);
 
     m_name = _("Fireberry");
 
@@ -55,7 +55,7 @@ void cFirePlant::Init(void)
 cFirePlant* cFirePlant::Copy(void) const
 {
     cFirePlant* fireplant = new cFirePlant(m_sprite_manager);
-    fireplant->Set_Pos(m_start_pos_x, m_start_pos_y, 1);
+    fireplant->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     return fireplant;
 }
 
@@ -77,7 +77,7 @@ void cFirePlant::Activate(void)
     }
     // hide
     else {
-        Set_Active(0);
+        Set_Active(false);
     }
 }
 

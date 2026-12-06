@@ -68,7 +68,7 @@ namespace TSC {
         /* downgrade state ( if already the weakest state it dies )
          * force : usually dies or a complete downgrade
         */
-        virtual void DownGrade(bool force = 0);
+        virtual void DownGrade(bool force = false);
         // special normal dying animation
         virtual void Update_Normal_Dying(void);
 

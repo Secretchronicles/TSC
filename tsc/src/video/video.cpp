@@ -90,7 +90,7 @@ cVideo::cVideo(void)
     mp_window = new sf::RenderWindow();
     m_opengl_version = 0;
 
-    m_double_buffer = 0;
+    m_double_buffer = false;
 
     m_rgb_size[0] = 0;
     m_rgb_size[1] = 0;
@@ -99,8 +99,8 @@ cVideo::cVideo(void)
     m_default_buffer = GL_BACK;
     m_max_texture_size = 512;
 
-    m_audio_init_failed = 0;
-    m_joy_init_failed = 0;
+    m_audio_init_failed = false;
+    m_joy_init_failed = false;
     m_geometry_quality = cPreferences::m_geometry_quality_default;
     m_texture_quality = cPreferences::m_texture_quality_default;
 
@@ -112,7 +112,7 @@ cVideo::cVideo(void)
     mp_cegui_renderer = NULL;
     mp_default_tooltip = NULL;
 
-    m_initialised = 0;
+    m_initialised = false;
 }
 
 cVideo::~cVideo(void)
@@ -264,7 +264,7 @@ void cVideo::Init_Video(bool reload_textures_from_file /* = false */, bool use_p
         Loading_Screen_Init();
 
         // save textures
-        pImage_Manager->Grab_Textures(reload_textures_from_file, 1);
+        pImage_Manager->Grab_Textures(reload_textures_from_file, true);
         mp_cegui_renderer->grabTextures();
         pImage_Manager->Delete_Hardware_Textures();
 
@@ -306,11 +306,11 @@ void cVideo::Init_Video(bool reload_textures_from_file /* = false */, bool use_p
 
         // initialize new image cache
         if (reload_textures_from_file) {
-            Init_Image_Cache(0);
+            Init_Image_Cache(false);
         }
 
         // restore textures
-        pImage_Manager->Restore_Textures(1);
+        pImage_Manager->Restore_Textures(true);
 
         // Tell the HUD about the size change so it can adapt
         gp_hud->Screen_Size_Changed();
@@ -353,7 +353,7 @@ void cVideo::Init_Video(bool reload_textures_from_file /* = false */, bool use_p
         // called from here.
         // TODO: That's bad code design.
 
-        m_initialised = 1;
+        m_initialised = true;
     }
 }
 
@@ -500,7 +500,7 @@ float cVideo::Window_To_Game_Width(float width) const
  * If this is true (it's false by default), recreate the image cache even
  * if it already exists.
  */
-void cVideo::Init_Image_Cache(bool recreate /* = 0 */)
+void cVideo::Init_Image_Cache(bool recreate /* = false */)
 {
     m_imgcache_dir = pResource_Manager->Get_User_Imgcache_Directory();
     fs::path imgcache_dir_active = m_imgcache_dir / utf8_to_path(int_to_string(pPreferences->m_video_screen_w) + "x" + int_to_string(pPreferences->m_video_screen_h));
@@ -765,7 +765,7 @@ void cVideo::Render_From_Thread(void)
     Make_GL_Context_Inactive();
 }
 
-void cVideo::Render(bool threaded /* = 0 */)
+void cVideo::Render(bool threaded /* = false */)
 {
     Render_Finish();
 
@@ -866,7 +866,7 @@ cGL_Surface* cVideo::Get_Surface(fs::path filename, bool print_errors /* = true 
     }
 
     // load new image
-    image = Load_GL_Surface(path_to_utf8(filename), 1, print_errors);
+    image = Load_GL_Surface(path_to_utf8(filename), true, print_errors);
     // add new image
     if (image) {
         pImage_Manager->Add(image);
@@ -875,7 +875,7 @@ cGL_Surface* cVideo::Get_Surface(fs::path filename, bool print_errors /* = true 
     return image;
 }
 
-cVideo::cSoftware_Image cVideo::Load_Image(boost::filesystem::path filename, bool load_settings /* = 1 */, bool print_errors /* = 1 */) const
+cVideo::cSoftware_Image cVideo::Load_Image(boost::filesystem::path filename, bool load_settings /* = true */, bool print_errors /* = true */) const
 {
     // pixmaps dir must be given
     if (!filename.is_absolute()) {
@@ -952,7 +952,7 @@ cVideo::cSoftware_Image cVideo::Load_Image(boost::filesystem::path filename, boo
     return software_image;
 }
 
-cGL_Surface* cVideo::Load_GL_Surface(boost::filesystem::path filename, bool use_settings /* = 1 */, bool print_errors /* = 1 */)
+cGL_Surface* cVideo::Load_GL_Surface(boost::filesystem::path filename, bool use_settings /* = true */, bool print_errors /* = true */)
 {
     // pixmaps dir must be given
     if (!filename.is_absolute()) {
@@ -1025,7 +1025,7 @@ sf::Image* cVideo::Convert_To_Final_Software_Image(sf::Image* p_sf_image) const
     return p_sf_image;
 }
 
-cGL_Surface* cVideo::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = 0 */, unsigned int force_width /* = 0 */, unsigned int force_height /* = 0 */) const
+cGL_Surface* cVideo::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = false */, unsigned int force_width /* = 0 */, unsigned int force_height /* = 0 */) const
 {
     if (!p_sf_image) {
         return NULL;
@@ -1138,7 +1138,7 @@ cGL_Surface* cVideo::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = 0 */
     return image;
 }
 
-void cVideo::Create_GL_Texture(unsigned int width, unsigned int height, const void* pixels, bool mipmap /* = 0 */) const
+void cVideo::Create_GL_Texture(unsigned int width, unsigned int height, const void* pixels, bool mipmap /* = false */) const
 {
     // unsigned byte is an unsigned 8-bit integer (1 byte)
     // create mipmaps
@@ -1210,10 +1210,10 @@ void cVideo::Draw_Rect(float x, float y, float width, float height, float z, con
         return;
     }
 
-    bool create_request = 0;
+    bool create_request = false;
 
     if (!request) {
-        create_request = 1;
+        create_request = true;
         // create request
         request = new cRect_Request();
     }
@@ -1252,10 +1252,10 @@ void cVideo::Draw_Gradient(float x, float y, float width, float height, float z,
         return;
     }
 
-    bool create_request = 0;
+    bool create_request = false;
 
     if (!request) {
-        create_request = 1;
+        create_request = true;
         // create request
         request = new cGradient_Request();
     }
@@ -1288,10 +1288,10 @@ void cVideo::Draw_Circle(float x, float y, float radius, float z, const Color* c
         return;
     }
 
-    bool create_request = 0;
+    bool create_request = false;
 
     if (!request) {
-        create_request = 1;
+        create_request = true;
         // create request
         request = new cCircle_Request();
     }
@@ -1329,10 +1329,10 @@ void cVideo::Draw_Line(float x1, float y1, float x2, float y2, float z, const Co
         return;
     }
 
-    bool create_request = 0;
+    bool create_request = false;
 
     if (!request) {
-        create_request = 1;
+        create_request = true;
         // create request
         request = new cLine_Request();
     }
@@ -1355,7 +1355,7 @@ void cVideo::Draw_Line(float x1, float y1, float x2, float y2, float z, const Co
     }
 }
 
-float cVideo::Get_Scale(const cGL_Surface* image, float width, float height, bool only_downscale /* = 1 */) const
+float cVideo::Get_Scale(const cGL_Surface* image, float width, float height, bool only_downscale /* = true */) const
 {
     if (!image) {
         return 0;
@@ -1412,7 +1412,7 @@ bool cVideo::Downscale_Image(const unsigned char* const orig, int width, int hei
     // error check
     if (width <= 0 || height <= 0 || channels <= 0 || orig == NULL || resampled == NULL || block_size_x <= 0 || block_size_y <= 0) {
         // invalid argument
-        return 0;
+        return false;
     }
 
     int mip_width = width / block_size_x;
@@ -1465,7 +1465,7 @@ bool cVideo::Downscale_Image(const unsigned char* const orig, int width, int hei
         }
     }
 
-    return 1;
+    return true;
 }
 
 void cVideo::Save_Screenshot(void)
@@ -1510,7 +1510,7 @@ void cVideo::Save_Screenshot(void)
             glReadPixels(0, 0, width, height, GL_RGB, GL_UNSIGNED_BYTE, static_cast<GLvoid*>(data));
             glPixelStorei(GL_PACK_ALIGNMENT, old_pack_alignment);
             // save
-            Save_Surface(filename, data, width, height, 3, 1);
+            Save_Surface(filename, data, width, height, 3, true);
             // clear data
             delete[] data;
 
@@ -1523,7 +1523,7 @@ void cVideo::Save_Screenshot(void)
     }
 }
 
-void cVideo::Save_Surface(const fs::path& filename, const unsigned char* data, unsigned int width, unsigned int height, unsigned int bpp /* = 4 */, bool reverse_data /* = 0 */) const
+void cVideo::Save_Surface(const fs::path& filename, const unsigned char* data, unsigned int width, unsigned int height, unsigned int bpp /* = 4 */, bool reverse_data /* = false */) const
 {
     FILE* fp = NULL;
 
@@ -2044,7 +2044,7 @@ void Draw_Effect_Out(Effect_Fadeout effect /* = EFFECT_OUT_RANDOM */, float spee
 void Draw_Effect_In(Effect_Fadein effect /* = EFFECT_IN_RANDOM */, float speed /* = 1 */)
 {
     // Clear render cache
-    pRenderer->Clear(1);
+    pRenderer->Clear(true);
 
     if (effect == EFFECT_IN_RANDOM) {
         effect = static_cast<Effect_Fadein>((rand() % (EFFECT_IN_AMOUNT - 1)) + 1);

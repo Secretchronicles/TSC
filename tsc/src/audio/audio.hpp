@@ -127,7 +127,7 @@ namespace TSC {
         // Play the given sound. `filename' should be relative to the sounds/ directory.
         bool Play_Sound(boost::filesystem::path filename, int res_id = -1, int volume = -1, bool loops = false);
         // If no forcing it will be played after the current music
-        bool Play_Music(boost::filesystem::path filename, bool loops = false, bool force = 1, unsigned int fadein_ms = 0);
+        bool Play_Music(boost::filesystem::path filename, bool loops = false, bool force = true, unsigned int fadein_ms = 0);
 
         /* Returns a pointer to the sound if it is active.
          * The returned sound should not be deleted or modified.

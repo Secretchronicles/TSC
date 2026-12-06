@@ -53,7 +53,7 @@ namespace TSC {
         // Update
         void Update(void);
         // Draw
-        void Draw(bool with_background = 1);
+        void Draw(bool with_background = true);
 
         inline cHudSprite* Get_TSC_Logo(){ return mp_tsc_logo; }
 

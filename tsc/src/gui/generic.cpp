@@ -30,9 +30,9 @@ namespace TSC {
 
 cDialogBox::cDialogBox(void)
 {
-    finished = 0;
+    finished = false;
     window = NULL;
-    mouse_hide = 0;
+    mouse_hide = false;
 }
 
 cDialogBox::~cDialogBox(void)
@@ -50,8 +50,8 @@ void cDialogBox::Init(void)
 
     // hide mouse on exit
     if (!pMouseCursor->m_active) {
-        mouse_hide = 1;
-        pMouseCursor->Set_Active(1);
+        mouse_hide = true;
+        pMouseCursor->Set_Active(true);
     }
 }
 
@@ -59,7 +59,7 @@ void cDialogBox::Exit(void)
 {
     // hide mouse
     if (mouse_hide) {
-        pMouseCursor->Set_Active(0);
+        pMouseCursor->Set_Active(false);
     }
 
     // Destroy the window we added.
@@ -102,14 +102,14 @@ void cDialogBox_Text::Init(std::string title_text)
     // get window
     CEGUI::FrameWindow* box_window = static_cast<CEGUI::FrameWindow*>(window);
     box_window->setText(reinterpret_cast<const CEGUI::utf8*>(title_text.c_str()));
-    box_window->setSizingEnabled(0);
+    box_window->setSizingEnabled(false);
     box_window->getCloseButton()->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cDialogBox_Text::Button_window_quit_clicked, this));
 
     // get editbox
     box_editbox = static_cast<CEGUI::Editbox*>(window->getChild("box_text_editbox"));
 }
 
-std::string cDialogBox_Text::Enter(std::string default_text, std::string title_text, bool auto_no_text /* = 1 */)
+std::string cDialogBox_Text::Enter(std::string default_text, std::string title_text, bool auto_no_text /* = true */)
 {
     pVideo->Render_Finish();
     Init(title_text);
@@ -119,7 +119,7 @@ std::string cDialogBox_Text::Enter(std::string default_text, std::string title_t
     box_editbox->activate();
     box_editbox->setCaretIndex(default_text.length());
 
-    finished = 0;
+    finished = false;
 
     while (!finished) {
         while (std::optional<sf::Event> opt_event = pVideo->PollEvent()) {
@@ -132,15 +132,15 @@ std::string cDialogBox_Text::Enter(std::string default_text, std::string title_t
                 if (auto_no_text && default_text.compare(box_editbox->getText().c_str()) == 0) {
                     box_editbox->setText("");
                     // only the first time
-                    auto_no_text = 0;
+                    auto_no_text = false;
                 }
 
                 if (keyPressed->code == sf::Keyboard::Key::Escape) {
                     box_editbox->setText("");
-                    finished = 1;
+                    finished = true;
                 }
                 else if (keyPressed->code == sf::Keyboard::Key::Enter) {
-                    finished = 1;
+                    finished = true;
                 }
                 else {
                     pKeyboard->CEGUI_Handle_Key_Down(keyPressed->code);
@@ -166,8 +166,8 @@ std::string cDialogBox_Text::Enter(std::string default_text, std::string title_t
 bool cDialogBox_Text::Button_window_quit_clicked(const CEGUI::EventArgs& event)
 {
     box_editbox->setText("");
-    finished = 1;
-    return 1;
+    finished = true;
+    return true;
 }
 
 /* *** *** *** *** *** *** *** cDialogBox_Question *** *** *** *** *** *** *** *** *** *** */
@@ -203,7 +203,7 @@ void cDialogBox_Question::Init(bool with_cancel)
     }
 }
 
-int cDialogBox_Question::Enter(std::string text, bool with_cancel /* = 0 */)
+int cDialogBox_Question::Enter(std::string text, bool with_cancel /* = false */)
 {
     Init(with_cancel);
 
@@ -238,7 +238,7 @@ int cDialogBox_Question::Enter(std::string text, bool with_cancel /* = 0 */)
     button_no->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cDialogBox_Question::Button_no_clicked, this));
     button_cancel->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(&cDialogBox_Question::Button_cancel_clicked, this));
 
-    finished = 0;
+    finished = false;
 
     while (!finished) {
         Draw();
@@ -258,11 +258,11 @@ int cDialogBox_Question::Enter(std::string text, bool with_cancel /* = 0 */)
                         return_value = 0;
                     }
 
-                    finished = 1;
+                    finished = true;
                 }
                 else if (keyPressed->code == sf::Keyboard::Key::Enter) {
                     return_value = 1;
-                    finished = 1;
+                    finished = true;
                 }
                 else {
                     pKeyboard->CEGUI_Handle_Key_Down(keyPressed->code);
@@ -276,11 +276,11 @@ int cDialogBox_Question::Enter(std::string text, bool with_cancel /* = 0 */)
                     joyButtonPressed->button == pPreferences->m_joy_button_jump  ||
                     joyButtonPressed->button == pPreferences->m_joy_button_shoot) {
                     return_value = 1;
-                    finished = 1;
+                    finished = true;
                 }
                 else if (joyButtonPressed->button == pPreferences->m_joy_button_exit) {
                     return_value = with_cancel ? -1 : 0;
-                    finished = 1;
+                    finished = true;
                 }
                 else {
                     pJoystick->Handle_Button_Down_Event(input_event);
@@ -305,22 +305,22 @@ int cDialogBox_Question::Enter(std::string text, bool with_cancel /* = 0 */)
 bool cDialogBox_Question::Button_yes_clicked(const CEGUI::EventArgs& event)
 {
     return_value = 1;
-    finished = 1;
-    return 1;
+    finished = true;
+    return true;
 }
 
 bool cDialogBox_Question::Button_no_clicked(const CEGUI::EventArgs& event)
 {
     return_value = 0;
-    finished = 1;
-    return 1;
+    finished = true;
+    return true;
 }
 
 bool cDialogBox_Question::Button_cancel_clicked(const CEGUI::EventArgs& event)
 {
     return_value = -1;
-    finished = 1;
-    return 1;
+    finished = true;
+    return true;
 }
 
 /* *** *** *** *** *** *** *** Functions *** *** *** *** *** *** *** *** *** *** */
@@ -340,10 +340,10 @@ void Gui_Handle_Time(void)
     last_time_pulse = t;
 }
 
-void Draw_Static_Text(const std::string& text, const Color* color_text /* = &white */, const Color* color_bg /* = NULL */, bool wait_for_input /* = 1 */)
+void Draw_Static_Text(const std::string& text, const Color* color_text /* = &white */, const Color* color_bg /* = NULL */, bool wait_for_input /* = true */)
 {
     // fixme : Can't handle multiple lines of text. Change to MultiLineEditbox or use HorzFormatting=WordWrapLeftAligned property.
-    bool draw = 1;
+    bool draw = true;
 
     // Find current root window
     CEGUI::GUIContext& gui_context = CEGUI::System::getSingleton().getDefaultGUIContext();
@@ -392,7 +392,7 @@ void Draw_Static_Text(const std::string& text, const Color* color_text /* = &whi
             while (std::optional<sf::Event> opt_event = pVideo->PollEvent()) {
                 const sf::Event& input_event = *opt_event;
                 if (input_event.is<sf::Event::KeyPressed>() || input_event.is<sf::Event::JoystickButtonPressed>() || input_event.is<sf::Event::MouseButtonPressed>()) {
-                    draw = 0;
+                    draw = false;
                 }
             }
 
@@ -402,7 +402,7 @@ void Draw_Static_Text(const std::string& text, const Color* color_text /* = &whi
             }
         }
         else {
-            draw = 0;
+            draw = false;
         }
 
         pFramerate->Update();
@@ -417,7 +417,7 @@ void Draw_Static_Text(const std::string& text, const Color* color_text /* = &whi
     CEGUI::WindowManager::getSingleton().destroyWindow(text_default);
 }
 
-std::string Box_Text_Input(const std::string& default_text, const std::string& title_text, bool auto_no_text /* = 1 */)
+std::string Box_Text_Input(const std::string& default_text, const std::string& title_text, bool auto_no_text /* = true */)
 {
     cDialogBox_Text* box = new cDialogBox_Text();
     std::string return_value = box->Enter(default_text, title_text, auto_no_text);
@@ -426,7 +426,7 @@ std::string Box_Text_Input(const std::string& default_text, const std::string& t
     return return_value;
 }
 
-int Box_Question(const std::string& text, bool with_cancel /* = 0 */)
+int Box_Question(const std::string& text, bool with_cancel /* = false */)
 {
     cDialogBox_Question* box = new cDialogBox_Question();
     int return_value = box->Enter(text, with_cancel);
@@ -441,14 +441,14 @@ bool GUI_Copy_To_Clipboard(bool cut)
 
     // no root window
     if (!root) {
-        return 0;
+        return false;
     }
 
     CEGUI::Window* window_active = root->getActiveChild();
 
     // no active window
     if (!window_active) {
-        return 0;
+        return false;
     }
 
     CEGUI::String sel_text;
@@ -464,7 +464,7 @@ bool GUI_Copy_To_Clipboard(bool cut)
         // if cutting
         if (cut) {
             if (editbox->isReadOnly()) {
-                return 0;
+                return false;
             }
 
             CEGUI::String new_text = editbox->getText();
@@ -481,7 +481,7 @@ bool GUI_Copy_To_Clipboard(bool cut)
         // if cutting
         if (cut) {
             if (editbox->isReadOnly()) {
-                return 0;
+                return false;
             }
 
             CEGUI::String new_text = editbox->getText();
@@ -489,13 +489,13 @@ bool GUI_Copy_To_Clipboard(bool cut)
         }
     }
     else {
-        return 0;
+        return false;
     }
 
     const std::string utf8(sel_text.c_str());
     sf::Clipboard::setString(sf::String::fromUtf8(utf8.begin(), utf8.end()));
 
-    return 1;
+    return true;
 }
 
 bool GUI_Paste_From_Clipboard(void)
@@ -504,14 +504,14 @@ bool GUI_Paste_From_Clipboard(void)
 
     // no root window
     if (!root) {
-        return 0;
+        return false;
     }
 
     CEGUI::Window* window_active = root->getActiveChild();
 
     // no active window
     if (!window_active) {
-        return 0;
+        return false;
     }
 
     const CEGUI::String& type = window_active->getType();
@@ -521,7 +521,7 @@ bool GUI_Paste_From_Clipboard(void)
         CEGUI::MultiLineEditbox* editbox = static_cast<CEGUI::MultiLineEditbox*>(window_active);
 
         if (editbox->isReadOnly()) {
-            return 0;
+            return false;
         }
 
         CEGUI::String::size_type beg = editbox->getSelectionStartIndex();
@@ -545,7 +545,7 @@ bool GUI_Paste_From_Clipboard(void)
         CEGUI::Editbox* editbox = static_cast<CEGUI::Editbox*>(window_active);
 
         if (editbox->isReadOnly()) {
-            return 0;
+            return false;
         }
 
         CEGUI::String::size_type beg = editbox->getSelectionStartIndex();
@@ -565,10 +565,10 @@ bool GUI_Paste_From_Clipboard(void)
         editbox->setCaretIndex(editbox->getCaretIndex() + clipboard_text.length());
     }
     else {
-        return 0;
+        return false;
     }
 
-    return 1;
+    return true;
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

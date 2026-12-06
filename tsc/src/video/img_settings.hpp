@@ -83,7 +83,7 @@ namespace TSC {
          * load_base_settings : if set will overwrite settings with all base settings if available
          * The returned settings data should be deleted if not used anymore
         */
-        cImage_Settings_Data* Get(const boost::filesystem::path& filename, bool load_base_settings = 1);
+        cImage_Settings_Data* Get(const boost::filesystem::path& filename, bool load_base_settings = true);
 
         // Handle one tokenized line
         virtual bool HandleMessage(const std::string* parts, unsigned int count, unsigned int line);

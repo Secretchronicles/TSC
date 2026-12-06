@@ -54,7 +54,7 @@ MusicChange::MusicChange(cScene* p_scene, std::string music)
 
 bool MusicChange::Execute()
 {
-    pAudio->Play_Music(m_music, true, 0, 1000);
+    pAudio->Play_Music(m_music, true, false, 1000);
     return true;
 }
 

@@ -45,7 +45,7 @@ cOverworld_Player::cOverworld_Player(cSprite_Manager* sprite_manager, cOverworld
     m_line_waypoint = 0;
     m_current_line = -2;
 
-    m_fixed_walking = 0;
+    m_fixed_walking = false;
 
     m_line_hor = cLine_collision();
     m_line_ver = cLine_collision();
@@ -55,11 +55,11 @@ cOverworld_Player::cOverworld_Player(cSprite_Manager* sprite_manager, cOverworld
     m_debug_current_waypoint_last = -100;
 
     m_debug_lines = new cHudSprite(m_sprite_manager);
-    m_debug_lines->Set_Pos(150, game_res_h * 0.97f, 1);
+    m_debug_lines->Set_Pos(150, game_res_h * 0.97f, true);
     m_debug_current_line = new cHudSprite(m_sprite_manager);
-    m_debug_current_line->Set_Pos(300, game_res_h * 0.97f, 1);
+    m_debug_current_line->Set_Pos(300, game_res_h * 0.97f, true);
     m_debug_current_waypoint = new cHudSprite(m_sprite_manager);
-    m_debug_current_waypoint->Set_Pos(500, game_res_h * 0.97f, 1);
+    m_debug_current_waypoint->Set_Pos(500, game_res_h * 0.97f, true);
 
     Set_Type(ALEX_SMALL);
     m_direction = DIR_DOWN;
@@ -97,14 +97,14 @@ void cOverworld_Player::Load_Images(void)
         Add_Image(pVideo->Get_Surface("world/alex/small/right.png"));
         Add_Image(pVideo->Get_Surface("world/alex/small/right_2.png"));
 
-        Set_Animation(1);
+        Set_Animation(true);
     }
     else {
         cerr << "Unsupported Alex state : " << static_cast<unsigned int>(m_alex_state) << endl;
         return;
     }
 
-    Set_Image_Num(0, 1);
+    Set_Image_Num(0, true);
 }
 
 void cOverworld_Player::Unload_Images(void)
@@ -118,7 +118,7 @@ void cOverworld_Player::Set_Overworld(cOverworld* overworld)
     m_overworld = overworld;
 }
 
-void cOverworld_Player::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = 0 */)
+void cOverworld_Player::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = false */)
 {
     if (dir != m_direction) {
         Reset_Animation();
@@ -126,23 +126,23 @@ void cOverworld_Player::Set_Direction(const ObjectDirection dir, bool new_start_
         // undefined is set if not moving
         if (dir == DIR_UNDEFINED) {
             Set_Animation_Image_Range(0, 3);
-            Set_Time_All(300, 1);
+            Set_Time_All(300, true);
         }
         else if (dir == DIR_DOWN) {
             Set_Animation_Image_Range(0, 3);
-            Set_Time_All(200, 1);
+            Set_Time_All(200, true);
         }
         else if (dir == DIR_UP) {
             Set_Animation_Image_Range(4, 7);
-            Set_Time_All(200, 1);
+            Set_Time_All(200, true);
         }
         else if (dir == DIR_LEFT) {
             Set_Animation_Image_Range(8, 11);
-            Set_Time_All(200, 1);
+            Set_Time_All(200, true);
         }
         else if (dir == DIR_RIGHT) {
             Set_Animation_Image_Range(12, 15);
-            Set_Time_All(200, 1);
+            Set_Time_All(200, true);
         }
 
         Set_Image_Num(m_anim_img_start);
@@ -186,10 +186,10 @@ void cOverworld_Player::Update(void)
 
 void cOverworld_Player::Draw(cSurface_Request* request /* = NULL */)
 {
-    bool create_request = 0;
+    bool create_request = false;
 
     if (!request) {
-        create_request = 1;
+        create_request = true;
         // create request
         request = new cSurface_Request();
     }
@@ -223,7 +223,7 @@ void cOverworld_Player::Reset(void)
     m_line_waypoint = 0;
     m_current_line = -2;
 
-    m_fixed_walking = 0;
+    m_fixed_walking = false;
     Set_Direction(DIR_UNDEFINED);
 }
 
@@ -341,13 +341,13 @@ bool cOverworld_Player::Start_Walk(ObjectDirection new_direction)
 {
     // already walking into the given direction
     if (new_direction == m_direction) {
-        return 0;
+        return false;
     }
 
     // invalid direction
     if (!(new_direction == DIR_UP || new_direction == DIR_DOWN || new_direction == DIR_LEFT || new_direction == DIR_RIGHT)) {
         cerr << "Warning : New direction is invalid : " << new_direction << endl;
-        return 0;
+        return false;
     }
 
     // print debug info
@@ -374,19 +374,19 @@ bool cOverworld_Player::Start_Walk(ObjectDirection new_direction)
 
         // No matching unlocked waypoint exit
         if (!p_exit) {
-            return 0;
+            return false;
         }
 
         walk_line = Get_Line_By_UID(p_exit->line_start_uid);
         if (!walk_line) {
             cout << "Line with UID point " << p_exit->line_start_uid << " not found." << endl;
-            return 0;
+            return false;
         }
 
         // Not only lines, also waypoints have access rights
         cWaypoint* next_waypoint = (walk_line->Get_Opposite_Waypoint_for_UID(p_exit->line_start_uid));
         if (!check_access_to_waypoint(next_waypoint))
-            return 0;
+            return false;
 
         // set line waypoint
         m_line_waypoint = walk_line->m_origin;
@@ -402,7 +402,7 @@ bool cOverworld_Player::Start_Walk(ObjectDirection new_direction)
                     cout << "Waypoint Front line not detected" << endl;
                 }
 
-                return 0;
+                return false;
             }
 
             if (pOverworld_Manager->m_debug_mode) {
@@ -414,7 +414,7 @@ bool cOverworld_Player::Start_Walk(ObjectDirection new_direction)
                 cWaypoint* next_waypoint = front_line->Get_End_Waypoint();
 
                 if (!check_access_to_waypoint(next_waypoint))
-                    return 0;
+                    return false;
 
                 // set line waypoint
                 m_line_waypoint = front_line->m_origin;
@@ -426,7 +426,7 @@ bool cOverworld_Player::Start_Walk(ObjectDirection new_direction)
             }
             // invalid direction
             else {
-                return 0;
+                return false;
             }
         }
     }
@@ -444,7 +444,7 @@ bool cOverworld_Player::Start_Walk(ObjectDirection new_direction)
     else {
         Set_Direction(new_direction);
         // force a small move into the new direction
-        Move(m_velx, m_vely, 1);
+        Move(m_velx, m_vely, true);
     }
 
     // if alex is not on his current waypoint collide with every waypoint
@@ -454,11 +454,11 @@ bool cOverworld_Player::Start_Walk(ObjectDirection new_direction)
 
     // if alex is walking into a new direction
     if (direction_old != m_direction) {
-        return 1;
+        return true;
     }
 
     // direction unchanged
-    return 0;
+    return false;
 }
 
 void cOverworld_Player::Update_Walk(void)
@@ -505,7 +505,7 @@ void cOverworld_Player::Update_Walk(void)
 
 void cOverworld_Player::Start_Waypoint_Walk(int new_waypoint)
 {
-    m_fixed_walking = 1;
+    m_fixed_walking = true;
     m_current_waypoint = new_waypoint;
     m_current_line = -2;
 
@@ -561,7 +561,7 @@ void cOverworld_Player::Update_Waypoint_Walk(void)
     }
 
     if (reached == 2) {
-        m_fixed_walking = 0;
+        m_fixed_walking = false;
 
         Set_Direction(DIR_UNDEFINED);
         Set_Waypoint(m_current_waypoint);
@@ -570,10 +570,10 @@ void cOverworld_Player::Update_Waypoint_Walk(void)
     }
 }
 
-bool cOverworld_Player::Set_Waypoint(int waypoint, bool new_startpos /* = 0 */)
+bool cOverworld_Player::Set_Waypoint(int waypoint, bool new_startpos /* = false */)
 {
     if (waypoint < 0 || waypoint >= static_cast<int>(m_overworld->m_waypoints.size())) {
-        return 0;
+        return false;
     }
 
     cWaypoint* wp = m_overworld->m_waypoints[waypoint];
@@ -586,7 +586,7 @@ bool cOverworld_Player::Set_Waypoint(int waypoint, bool new_startpos /* = 0 */)
     // Update Waypoint text
     m_overworld->Update_Waypoint_text();
 
-    return 1;
+    return true;
 }
 
 cWaypoint* cOverworld_Player::Get_Waypoint(void)
@@ -756,7 +756,7 @@ bool cOverworld_Player::check_access_to_waypoint(cWaypoint* p_wp)
 {
     if (!p_wp) {
         cout << "Next waypoint not detected" << endl;
-        return 0;
+        return false;
     }
 
     // next waypoint is not accessible
@@ -765,10 +765,10 @@ bool cOverworld_Player::check_access_to_waypoint(cWaypoint* p_wp)
             cout << "No access to next waypoint" << endl;
         }
 
-        return 0;
+        return false;
     }
 
-    return 1;
+    return true;
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

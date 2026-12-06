@@ -63,7 +63,7 @@ namespace TSC {
         virtual bool Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const;
 
         // Set Direction
-        virtual void Set_Direction(const ObjectDirection dir, bool new_start_direction = 0);
+        virtual void Set_Direction(const ObjectDirection dir, bool new_start_direction = false);
         // set color
         virtual void Set_Color(DefaultColor col);
 
@@ -75,7 +75,7 @@ namespace TSC {
         /* downgrade state ( if already weakest state : dies )
          * force : usually dies or a complete downgrade
         */
-        virtual void DownGrade(bool force = 0);
+        virtual void DownGrade(bool force = false);
         // special dying animations
         virtual void Update_Normal_Dying(void);
         virtual void Update_Instant_Dying(void);

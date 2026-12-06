@@ -100,37 +100,37 @@ namespace TSC {
     inline bool Is_Collision_Top(const GL_rect& base_rect, const GL_rect& col_rect)
     {
         if (base_rect.m_y + 1 >= col_rect.m_y + col_rect.m_h && base_rect.m_x < col_rect.m_x + col_rect.m_w && base_rect.m_x + base_rect.m_w > col_rect.m_x) {
-            return 1;
+            return true;
         }
 
-        return 0;
+        return false;
     };
 // returns true if a collision is on the bottom
     inline bool Is_Collision_Bottom(const GL_rect& base_rect, const GL_rect& col_rect)
     {
         if (base_rect.m_y + base_rect.m_h - 1 <= col_rect.m_y && base_rect.m_x < col_rect.m_x + col_rect.m_w && base_rect.m_x + base_rect.m_w > col_rect.m_x) {
-            return 1;
+            return true;
         }
 
-        return 0;
+        return false;
     };
 // returns true if a collision is on the left
     inline bool Is_Collision_Left(const GL_rect& base_rect, const GL_rect& col_rect)
     {
         if (base_rect.m_x + 1 >= col_rect.m_x + col_rect.m_w && base_rect.m_y < col_rect.m_y + col_rect.m_h && base_rect.m_y + base_rect.m_h > col_rect.m_y) {
-            return 1;
+            return true;
         }
 
-        return 0;
+        return false;
     };
 // returns true if a collision is on the right
     inline bool Is_Collision_Right(const GL_rect& base_rect, const GL_rect& col_rect)
     {
         if (base_rect.m_x + base_rect.m_w - 1 <= col_rect.m_x && base_rect.m_y < col_rect.m_y + col_rect.m_h && base_rect.m_y + base_rect.m_h > col_rect.m_y) {
-            return 1;
+            return true;
         }
 
-        return 0;
+        return false;
     };
 
     /*
@@ -141,21 +141,21 @@ namespace TSC {
     {
         // check if their bounding boxes touch
         if (b.m_x + b.m_w < a.position.x) {
-            return 0;
+            return false;
         }
         if (b.m_x > a.position.x + a.size.x) {
-            return 0;
+            return false;
         }
 
         if (b.m_y + b.m_h < a.position.y) {
-            return 0;
+            return false;
         }
         if (b.m_y > a.position.y + a.size.y) {
-            return 0;
+            return false;
         }
 
         // bounding boxes intersect
-        return 1;
+        return true;
     };
 
     /*
@@ -165,19 +165,19 @@ namespace TSC {
     inline bool Col_Box_full(const sf::IntRect& a, const sf::IntRect& b)
     {
         if (a.position.x <= b.position.x) {
-            return 0;
+            return false;
         }
         if (a.position.x + a.size.x >= b.position.x + b.size.x) {
-            return 0;
+            return false;
         }
         if (a.position.y <= b.position.y) {
-            return 0;
+            return false;
         }
         if (a.position.y + a.size.y >= b.position.y + b.size.y) {
-            return 0;
+            return false;
         }
 
-        return 1;
+        return true;
     };
 
     /*

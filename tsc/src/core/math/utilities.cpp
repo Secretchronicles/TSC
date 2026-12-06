@@ -32,7 +32,7 @@ namespace TSC {
 
 /* *** *** *** *** *** *** *** *** Math utility functions *** *** *** *** *** *** *** *** *** */
 
-bool Is_Valid_Number(std::string num, bool accept_floating_point /* = 1 */)
+bool Is_Valid_Number(std::string num, bool accept_floating_point /* = true */)
 {
     // accept negative numbers
     if (num.find('-') == 0) {
@@ -49,10 +49,10 @@ bool Is_Valid_Number(std::string num, bool accept_floating_point /* = 1 */)
     }
 
     if (std::find_if(num.begin(), num.end(), nondigit()) == num.end()) {
-        return 1;
+        return true;
     }
 
-    return 0;
+    return false;
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

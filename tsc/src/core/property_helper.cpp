@@ -133,7 +133,7 @@ static void strreverse(char* begin, char* end)
 /* function from stringencoders 3.10.3 with modifications. Copyright (C) 2007 Nick Galbreath -- nickg [at] modp [dot] com
  * BSD License - http://www.opensource.org/licenses/bsd-license.php
  */
-std::string float_to_string(double value, int prec /* = 6 */, bool keep_zeros /* = 1 */)
+std::string float_to_string(double value, int prec /* = 6 */, bool keep_zeros /* = true */)
 {
     /* Hacky test for NaN
      * under -fast-math this won't work, but then you also won't
@@ -372,7 +372,7 @@ unsigned int string_to_version_number(std::string str)
 
 std::string xml_string_to_string(std::string str)
 {
-    while (1) {
+    while (true) {
         std::string::size_type pos = str.find("<br/>");
 
         if (pos == std::string::npos) {

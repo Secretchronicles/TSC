@@ -87,8 +87,8 @@ void cMenu_Main::Init(void)
     // Start
     mp_start_active   = new cHudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
     mp_start_inactive = new cHudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
-    mp_start_active   ->Set_Image(pVideo->Get_Surface("menu/items/start.png"), 1);
-    mp_start_inactive ->Set_Image(pVideo->Get_Surface("menu/start.png"), 1);
+    mp_start_active   ->Set_Image(pVideo->Get_Surface("menu/items/start.png"), true);
+    mp_start_inactive ->Set_Image(pVideo->Get_Surface("menu/start.png"), true);
 
     mp_start_inactive->Set_Pos(game_res_w * 0.5f - (mp_start_inactive->m_col_rect.m_w * 0.5f),
                                m_menu_pos_y);
@@ -106,8 +106,8 @@ void cMenu_Main::Init(void)
     m_menu_pos_y += 60;
     mp_options_active   = new cHudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
     mp_options_inactive = new cHudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
-    mp_options_active   ->Set_Image(pVideo->Get_Surface("menu/items/options.png"), 1);
-    mp_options_inactive ->Set_Image(pVideo->Get_Surface("menu/options.png"), 1);
+    mp_options_active   ->Set_Image(pVideo->Get_Surface("menu/items/options.png"), true);
+    mp_options_inactive ->Set_Image(pVideo->Get_Surface("menu/options.png"), true);
 
     mp_options_inactive->Set_Pos(game_res_w * 0.5f - (mp_options_inactive->m_col_rect.m_w * 0.5f),
                                  m_menu_pos_y);
@@ -125,8 +125,8 @@ void cMenu_Main::Init(void)
     m_menu_pos_y += 60;
     mp_load_active   = new cHudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
     mp_load_inactive = new cHudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
-    mp_load_active   ->Set_Image(pVideo->Get_Surface("menu/items/load.png"), 1);
-    mp_load_inactive ->Set_Image(pVideo->Get_Surface("menu/load.png"), 1);
+    mp_load_active   ->Set_Image(pVideo->Get_Surface("menu/items/load.png"), true);
+    mp_load_inactive ->Set_Image(pVideo->Get_Surface("menu/load.png"), true);
 
     mp_load_inactive->Set_Pos(game_res_w * 0.5f - (mp_load_inactive->m_col_rect.m_w * 0.5f),
                               m_menu_pos_y);
@@ -144,8 +144,8 @@ void cMenu_Main::Init(void)
     m_menu_pos_y += 60;
     mp_save_active   = new cHudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
     mp_save_inactive = new cHudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
-    mp_save_active   ->Set_Image(pVideo->Get_Surface("menu/items/save.png"), 1);
-    mp_save_inactive ->Set_Image(pVideo->Get_Surface("menu/save.png"), 1);
+    mp_save_active   ->Set_Image(pVideo->Get_Surface("menu/items/save.png"), true);
+    mp_save_inactive ->Set_Image(pVideo->Get_Surface("menu/save.png"), true);
 
     mp_save_inactive->Set_Pos(game_res_w * 0.5f - (mp_save_inactive->m_col_rect.m_w * 0.5f),
                               m_menu_pos_y);
@@ -164,7 +164,7 @@ void cMenu_Main::Init(void)
     //mp_quit_active   = new cHudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
     mp_quit_inactive = new cHudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
     //mp_quit_active   ->Set_Image(pVideo->Get_Surface("menu/items/quit.png"), 1);
-    mp_quit_inactive ->Set_Image(pVideo->Get_Surface("menu/quit.png"), 1);
+    mp_quit_inactive ->Set_Image(pVideo->Get_Surface("menu/quit.png"), true);
 
     mp_quit_inactive->Set_Pos(game_res_w * 0.5f - (mp_quit_inactive->m_col_rect.m_w * 0.5f),
                               m_menu_pos_y);
@@ -336,7 +336,7 @@ void cMenu_Main::Update(void)
         return;
     }
 
-    m_action = 0;
+    m_action = false;
 
     if (m_leave_level_index >= 0 && pMenuCore->m_handler->m_active == m_leave_level_index) {
         if (Box_Question(_("Leave this level and abandon the current attempt?"))) {
@@ -367,7 +367,7 @@ void cMenu_Main::Update(void)
     }
     // Quit
     else if (pMenuCore->m_handler->m_active == 4) {
-        game_exit = 1;
+        game_exit = true;
     }
     // Credits
     else if (pMenuCore->m_handler->m_active == 5) {

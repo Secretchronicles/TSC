@@ -524,7 +524,7 @@ std::vector<cSprite*> cLevelLoader::Create_Sprites_From_XML_Tag(const std::strin
                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/grey/up.png")) == 0 ||
                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/grey/ver.png")) == 0 ||
                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/grey/down.png")) == 0) {
-                p_sprite->Move(-6, 0, 1);
+                p_sprite->Move(-6, 0, true);
                 p_sprite->m_start_pos_x = p_sprite->m_pos_x;
             }
             else if (p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/green/right.png")) == 0 ||
@@ -539,7 +539,7 @@ std::vector<cSprite*> cLevelLoader::Create_Sprites_From_XML_Tag(const std::strin
                      p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/grey/right.png")) == 0 ||
                      p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/grey/hor.png")) == 0 ||
                      p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/grey/left.png")) == 0) {
-                p_sprite->Move(0, -6, 1);
+                p_sprite->Move(0, -6, true);
                 p_sprite->m_start_pos_y = p_sprite->m_pos_y;
             }
         } // engine_version < 22
@@ -548,7 +548,7 @@ std::vector<cSprite*> cLevelLoader::Create_Sprites_From_XML_Tag(const std::strin
         if (engine_version < 23) {
             if (p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("hills/green_1/head.png")) ||
                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("hills/light_blue_1/head.png")) == 0) {
-                p_sprite->Move(0, -6, 1);
+                p_sprite->Move(0, -6, true);
                 p_sprite->m_start_pos_y = p_sprite->m_pos_y;
             }
         } // engine_version < 23
@@ -576,16 +576,16 @@ std::vector<cSprite*> cLevelLoader::Create_Sprites_From_XML_Tag(const std::strin
                 // add middle tiles
                 for (unsigned int i = 0; i < 4; i++) {
                     p_copy = p_copy->Copy();
-                    p_copy->Set_Image(pVideo->Get_Surface(utf8_to_path("ground/jungle_1/slider/2_" + color + "_middle.png")), 1);
-                    p_copy->Set_Pos_X(p_copy->m_start_pos_x + 22, 1);
+                    p_copy->Set_Image(pVideo->Get_Surface(utf8_to_path("ground/jungle_1/slider/2_" + color + "_middle.png")), true);
+                    p_copy->Set_Pos_X(p_copy->m_start_pos_x + 22, true);
                     //p_sprite_manager->Add( p_copy );
                     result.push_back(p_copy);
                 }
 
                 // add end tile
                 p_copy = p_copy->Copy();
-                p_copy->Set_Image(pVideo->Get_Surface(utf8_to_path("ground/jungle_1/slider/2_" + color + "_right.png")), 1);
-                p_copy->Set_Pos_X(p_copy->m_start_pos_x + 22, 1);
+                p_copy->Set_Image(pVideo->Get_Surface(utf8_to_path("ground/jungle_1/slider/2_" + color + "_right.png")), true);
+                p_copy->Set_Pos_X(p_copy->m_start_pos_x + 22, true);
                 //p_sprite_manager->Add( p_copy );
                 result.push_back(p_copy);
             }
@@ -598,18 +598,18 @@ std::vector<cSprite*> cLevelLoader::Create_Sprites_From_XML_Tag(const std::strin
                                      p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("ground/green_1/slider/1/brown/right.png")) == 0)) {
                 // add middle tile
                 cSprite* p_copy = p_sprite->Copy();
-                p_copy->Set_Image(pVideo->Get_Surface(utf8_to_path("ground/green_1/slider/1/brown/middle.png")), 1);
+                p_copy->Set_Image(pVideo->Get_Surface(utf8_to_path("ground/green_1/slider/1/brown/middle.png")), true);
 
                 // if from left tile it must be moved
                 if (p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("ground/green_1/slider/1/brown/left.png")) == 0)
-                    p_copy->Set_Pos_X(p_copy->m_start_pos_x + 18, 1);
+                    p_copy->Set_Pos_X(p_copy->m_start_pos_x + 18, true);
 
                 //p_sprite_manager->Add( p_copy );
                 result.push_back(p_copy);
             }
             // move right tile
             if (p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("ground/green_1/slider/1/brown/right.png")) == 0) {
-                p_sprite->Move(18, 0, 1);
+                p_sprite->Move(18, 0, true);
                 p_sprite->m_start_pos_x = p_sprite->m_pos_x;
             }
         } // engine_version < 32
@@ -1056,7 +1056,7 @@ std::vector<cSprite*> cLevelLoader::Create_Global_Effects_From_XML_Tag(const std
 
     // clip to the camera
     p_emitter->Set_Clip_Rect(GL_rect(0.0f, 0.0f, static_cast<float>(game_res_w), static_cast<float>(game_res_h) + (attributes.fetch<int>("rect_y", 0) * -1)));
-    p_emitter->Set_Based_On_Camera_Pos(1);
+    p_emitter->Set_Based_On_Camera_Pos(true);
 
     result.push_back(p_emitter);
     return result;

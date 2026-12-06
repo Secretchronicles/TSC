@@ -106,12 +106,12 @@ namespace TSC {
     /* Preload the common images into the image manager
      * draw_gui : if set use the loading screen gui for drawing
      */
-    void Preload_Images(bool draw_gui = 0);
+    void Preload_Images(bool draw_gui = false);
 
     /* Preload the common sounds into the sound manager
      * draw_gui : if set use the loading screen gui for drawing
      */
-    void Preload_Sounds(bool draw_gui = 0);
+    void Preload_Sounds(bool draw_gui = false);
 
 /// Add a <property> node below the given XML node.
     void Add_Property(xmlpp::Element* p_element, const Glib::ustring& name, const Glib::ustring& value);

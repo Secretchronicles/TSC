@@ -70,7 +70,7 @@ namespace TSC {
         * taken_exit: Name of the exit taken (used to find the correct line to
         * walk on on the overworld). Leave empty for legacy behaviour of forward_direction.
         */
-        void Finish_Level(bool win_music = 0, std::string taken_exit = "");
+        void Finish_Level(bool win_music = false, std::string taken_exit = "");
         void Abandon_Level();
         /* Enters the given level on the entry
         * move_camera: set how to move the camera to the new position

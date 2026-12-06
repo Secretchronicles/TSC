@@ -40,12 +40,12 @@ cCookie::~cCookie(void)
 void cCookie::Init(void)
 {
     m_type = TYPE_COOKIE;
-    m_can_be_on_ground = 0;
+    m_can_be_on_ground = false;
     m_pos_z = 0.052f;
 
     Clear_Images();
     Add_Image_Set("main", "game/items/cookie.imgset");
-    Set_Image_Set("main", 1);
+    Set_Image_Set("main", true);
 
     m_name = _("Cookie (3-UP)");
     m_particle_counter = 0.0f;
@@ -89,7 +89,7 @@ void cCookie::Activate(void)
     }
     // hide
     else {
-        Set_Active(0);
+        Set_Active(false);
     }
 }
 

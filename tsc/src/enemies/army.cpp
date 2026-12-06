@@ -80,7 +80,7 @@ namespace TSC {
         m_army_state = ARMY_DEAD;
         Set_Army_Moving_State(ARMY_WALK);
 
-        Set_Direction(DIR_RIGHT, 1);
+        Set_Direction(DIR_RIGHT, true);
 
         m_kill_sound = "stomp_4.ogg";
     }
@@ -89,7 +89,7 @@ namespace TSC {
     {
         cArmy* army = new cArmy(m_sprite_manager);
         army->Set_Pos(m_start_pos_x, m_start_pos_y);
-        army->Set_Direction(m_start_direction, 1);
+        army->Set_Direction(m_start_direction, true);
         army->Set_Color(m_color_type);
         return army;
     }
@@ -146,7 +146,7 @@ namespace TSC {
         return true;
     }
 
-    void cArmy::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = 0 */)
+    void cArmy::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = false */)
     {
         if (dir != DIR_RIGHT && dir != DIR_LEFT) {
             cerr << "Warning : Unknown Army direction set " << Get_Direction_Name(dir) << endl;
@@ -215,7 +215,7 @@ namespace TSC {
         }
     }
 
-    void cArmy::DownGrade(bool force /* = 0 */)
+    void cArmy::DownGrade(bool force /* = false */)
     {
         if (!force) {
             Scripting::cDowngrade_Event evt(1, 2);
@@ -225,7 +225,7 @@ namespace TSC {
             if (m_army_state == ARMY_WALK) {
                 Set_Army_Moving_State(ARMY_SHELL_STAND);
                 if(m_walk_start >= 0 && m_shell_start >= 0)
-                    Col_Move(0, m_images[m_walk_start].m_image->m_col_h - m_images[m_shell_start].m_image->m_col_h, 1, 1);
+                    Col_Move(0, m_images[m_walk_start].m_image->m_col_h - m_images[m_shell_start].m_image->m_col_h, true, true);
                 m_counter = 0.0f;
             }
             // staying
@@ -241,14 +241,14 @@ namespace TSC {
         // falling death
         else {
             m_counter = 8.0f;
-            Set_Dead(1);
+            Set_Dead(true);
             m_massive_type = MASS_PASSIVE;
             m_velx = 0.0f;
             m_vely = 0.0f;
 
             if (m_army_state == ARMY_WALK) {
                 if(m_walk_start >= 0 && m_shell_start >= 0)
-                    Move(0.0f, m_images[m_walk_start].m_image->m_h - m_images[m_shell_start].m_image->m_h, 1);
+                    Move(0.0f, m_images[m_walk_start].m_image->m_h - m_images[m_shell_start].m_image->m_h, true);
             }
 
             Set_Image_Set("shell");
@@ -281,7 +281,7 @@ namespace TSC {
         }
         // if below disable
         else {
-            Set_Active(0);
+            Set_Active(false);
             m_rot_z = 0.0f;
             m_state = STA_STAY;
             m_army_state = ARMY_DEAD;
@@ -436,7 +436,7 @@ namespace TSC {
         delete col_list;
 
         pAudio->Play_Sound("enemy/army/stand_up.wav");
-        Col_Move(0.0f, move_y, 1, 1);
+        Col_Move(0.0f, move_y, true, true);
         Set_Army_Moving_State(ARMY_WALK);
     }
 
@@ -444,12 +444,12 @@ namespace TSC {
     {
         // invalid
         if (!enemy) {
-            return 0;
+            return false;
         }
 
         // don't collide with already dead enemies
         if (enemy->m_dead) {
-            return 0;
+            return false;
         }
         if (enemy->m_type == TYPE_FURBALL_BOSS && m_army_state == ARMY_SHELL_RUN) {
             if (enemy->m_state == STA_STAY || enemy->m_state == STA_RUN) {
@@ -461,7 +461,7 @@ namespace TSC {
             enemy->DownGrade();
             if (enemy->m_dead) {
                 gp_hud->Add_Points(enemy->m_kill_points, m_pos_x + m_image->m_w / 3,
-                                   m_pos_y - 5.0f, "", static_cast<uint8_t>(255), 1);
+                                   m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
                 pLevel_Player->Add_Kill_Multiplier();
             }
             return true;
@@ -471,10 +471,10 @@ namespace TSC {
         if (!enemy->m_can_be_hit_from_shell) {
             // enemies that only hit us
             if (enemy->m_type == TYPE_SPIKEBALL) {
-                DownGrade(1);
+                DownGrade(true);
             }
 
-            return 0;
+            return false;
         }
 
         // if red shell check if colliding army is green and also running
@@ -483,22 +483,22 @@ namespace TSC {
 
             // red shell can't kill the green shell
             if (army->m_color_type == COL_GREEN && army->m_state == STA_RUN) {
-                return 0;
+                return false;
             }
         }
 
         // hit enemy
         pAudio->Play_Sound(enemy->m_kill_sound);
-        gp_hud->Add_Points(enemy->m_kill_points, m_pos_x + m_image->m_w / 3, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), 1);
-        enemy->DownGrade(1);
+        gp_hud->Add_Points(enemy->m_kill_points, m_pos_x + m_image->m_w / 3, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
+        enemy->DownGrade(true);
         pLevel_Player->Add_Kill_Multiplier();
 
         // enemies that also hit us
         if (enemy->m_type == TYPE_SPIKA) {
-            DownGrade(1);
+            DownGrade(true);
         }
 
-        return 1;
+        return true;
     }
 
     void cArmy::Update_Velocity_Max(void)
@@ -701,7 +701,7 @@ namespace TSC {
                 }
             }
 
-            pLevel_Player->Action_Jump(1);
+            pLevel_Player->Action_Jump(true);
         }
         else {
             if (m_army_state == ARMY_WALK) {
@@ -722,7 +722,7 @@ namespace TSC {
             anim->Set_Time_to_Live(0.3f);
             anim->Set_Speed(4.0f, 0.5f);
             anim->Set_Scale(0.6f);
-            anim->Set_Fading_Size(1);
+            anim->Set_Fading_Size(true);
             anim->Set_Color(Color(static_cast<uint8_t>(254), 200, 100));
 
             if (collision->m_direction == DIR_RIGHT) {
@@ -788,7 +788,7 @@ void cArmy::Handle_Collision_Enemy(cObjectCollision* collision)
         // if able to collide
         if (m_state == STA_OBJ_LINKED || m_vely < -5.0f) {
             if (Hit_Enemy(enemy)) {
-                DownGrade(1);
+                DownGrade(true);
             }
         }
     }
@@ -817,7 +817,7 @@ void cArmy::Handle_Collision_Enemy(cObjectCollision* collision)
             anim->Set_Time_to_Live(0.3f);
             anim->Set_Speed(1.2f, 0.8f);
             anim->Set_Scale(0.7f);
-            anim->Set_Fading_Alpha(1);
+            anim->Set_Fading_Alpha(true);
             anim->Set_Blending(BLEND_ADD);
 
             if (collision->m_direction == DIR_RIGHT) {
@@ -854,12 +854,12 @@ void cArmy::Handle_Collision_Massive(cObjectCollision* collision)
             cParticle_Emitter* anim = NULL;
             if (collision->m_direction == DIR_RIGHT) {
                 anim = new cParticle_Emitter(m_sprite_manager);
-                anim->Set_Pos(col_object->m_pos_x + col_object->m_col_pos.m_x + 4.0f, m_pos_y + (m_col_rect.m_h / 1.35f), 1);
+                anim->Set_Pos(col_object->m_pos_x + col_object->m_col_pos.m_x + 4.0f, m_pos_y + (m_col_rect.m_h / 1.35f), true);
                 anim->Set_Direction_Range(140.0f, 100.0f);
             }
             else {
                 anim = new cParticle_Emitter(m_sprite_manager);
-                anim->Set_Pos(col_object->m_pos_x + col_object->m_col_pos.m_x + col_object->m_col_rect.m_w - 4.0f, m_pos_y + (m_col_rect.m_h / 1.35f), 1);
+                anim->Set_Pos(col_object->m_pos_x + col_object->m_col_pos.m_x + col_object->m_col_rect.m_w - 4.0f, m_pos_y + (m_col_rect.m_h / 1.35f), true);
                 anim->Set_Direction_Range(320.0f, 100.0f);
             }
 
@@ -892,7 +892,7 @@ void cArmy::Handle_Collision_Massive(cObjectCollision* collision)
                         Send_Collision(collision);
 
                         if (m_state == STA_OBJ_LINKED) {
-                            DownGrade(1);
+                            DownGrade(true);
                         }
                         else {
                             m_vely = 0.0f;
@@ -939,7 +939,7 @@ void cArmy::Handle_Collision_Massive(cObjectCollision* collision)
 void cArmy::Handle_Collision_Box(ObjectDirection cdirection, GL_rect* r2)
 {
     pAudio->Play_Sound(m_kill_sound);
-    gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), 1);
+    gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
     pLevel_Player->Add_Kill_Multiplier();
     DownGrade(true);
 }
@@ -967,9 +967,9 @@ bool cArmy::Editor_Direction_Select(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
 
-    Set_Direction(Get_Direction_Id(item->getText().c_str()), 1);
+    Set_Direction(Get_Direction_Id(item->getText().c_str()), true);
 
-    return 1;
+    return true;
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

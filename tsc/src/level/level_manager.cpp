@@ -145,13 +145,13 @@ cLevel* cLevel_Manager::Load(std::string levelname , bool loading_sublevel /* = 
 bool cLevel_Manager::Set_Active(cLevel* level)
 {
     if (!level) {
-        return 0;
+        return false;
     }
 
     pActive_Level = level;
     gp_game_console->Reset();
 
-    return 1;
+    return true;
 }
 
 cLevel* cLevel_Manager::Get(const std::string& levelname)
@@ -317,7 +317,7 @@ void cLevel_Manager::Draw(void)
     pFramerate->m_perf_timer[PERF_DRAW_LEVEL_EDITOR]->Update();
 }
 
-void cLevel_Manager::Finish_Level(bool win_music /* = 0 */, std::string taken_exit /* = "" */)
+void cLevel_Manager::Finish_Level(bool win_music /* = false */, std::string taken_exit /* = "" */)
 {
     if (Game_Mode_Type != MODE_TYPE_LEVEL_CUSTOM) {
         pActive_Overworld->Goto_Next_Level(taken_exit);
@@ -366,13 +366,13 @@ void cLevel_Manager::Goto_Sub_Level(std::string str_level, const std::string& st
 {
     // if empty use same level
     if (str_level.empty()) {
-        str_level = path_to_utf8(Trim_Filename(pActive_Level->m_level_filename, 0, 0));
+        str_level = path_to_utf8(Trim_Filename(pActive_Level->m_level_filename, false, false));
     }
 
     // same level
-    if (str_level.compare(path_to_utf8(Trim_Filename(pActive_Level->m_level_filename, 0, 0))) == 0) {
-        pLevel_Player->Release_Item(1, 1);
-        pLevel_Player->Reset(0);
+    if (str_level.compare(path_to_utf8(Trim_Filename(pActive_Level->m_level_filename, false, false))) == 0) {
+        pLevel_Player->Release_Item(true, true);
+        pLevel_Player->Reset(false);
 
         // get entry
         cLevel_Entry* entry = pActive_Level->Get_Entry(str_entry);
@@ -381,7 +381,7 @@ void cLevel_Manager::Goto_Sub_Level(std::string str_level, const std::string& st
         if (entry) {
             pLevel_Player->Set_Pos(entry->Get_Player_Pos_X(), entry->Get_Player_Pos_Y());
             // set invisible for warp animation
-            pLevel_Player->Set_Active(0);
+            pLevel_Player->Set_Active(false);
         }
         // not found
         else if (!str_entry.empty()) {
@@ -421,7 +421,7 @@ void cLevel_Manager::Goto_Sub_Level(std::string str_level, const std::string& st
                         //pActive_Camera->x_offset = 0;
                         //pActive_Camera->y_offset = 0;
 
-                        while (1) {
+                        while (true) {
                             // move along path
                             if (path_state.Path_Move(30 * pFramerate->m_speed_factor) == 0) {
                                 // we can not move further along the path
@@ -472,7 +472,7 @@ void cLevel_Manager::Goto_Sub_Level(std::string str_level, const std::string& st
         // warp animation
         if (entry) {
             // set back visible
-            pLevel_Player->Set_Active(1);
+            pLevel_Player->Set_Active(true);
             // activate entry
             entry->Activate();
         }

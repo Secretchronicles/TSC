@@ -55,7 +55,7 @@ namespace TSC {
         virtual void Draw(cSurface_Request* request = NULL);
 
         // Adds Star Particles
-        void Generate_Particles(float x = 0.0f, float y = 0.0f, bool random = 1, unsigned int quota = 2) const;
+        void Generate_Particles(float x = 0.0f, float y = 0.0f, bool random = true, unsigned int quota = 2) const;
 
     protected:
         // collision with massive

@@ -53,10 +53,10 @@ bool cKeyboard::CEGUI_Handle_Key_Up(sf::Keyboard::Key key) const
     // inject the scancode directly
     if (CEGUI::System::getSingleton().getDefaultGUIContext().injectKeyUp(SFMLKey_to_CEGUIKey(key))) {
         // input was processed by the gui system
-        return 1;
+        return true;
     }
 
-    return 0;
+    return false;
 }
 
 bool cKeyboard::Key_Up(const sf::Event& evt)
@@ -66,30 +66,30 @@ bool cKeyboard::Key_Up(const sf::Event& evt)
 
     // input was processed by the gui system
     if (CEGUI_Handle_Key_Up(keyReleased->code)) {
-        return 1;
+        return true;
     }
 
     // handle key in the current mode
     if (Game_Mode == MODE_LEVEL) {
         // got processed
         if (pActive_Level->Key_Up(evt)) {
-            return 1;
+            return true;
         }
     }
     else if (Game_Mode == MODE_MENU) {
         // got processed
         if (pMenuCore->Key_Up(evt)) {
-            return 1;
+            return true;
         }
     }
     else if (Game_Mode == MODE_SCENE) {
         // got processed
         if (pActive_Scene->Key_Up(evt)) {
-            return 1;
+            return true;
         }
     }
 
-    return 0;
+    return false;
 }
 
 bool cKeyboard::CEGUI_Handle_Key_Down(sf::Keyboard::Key key) const
@@ -126,7 +126,7 @@ bool cKeyboard::Key_Down(const sf::Event& evt)
 
     // input was processed by the gui system
     if (CEGUI_Handle_Key_Down(keyPressed->code)) {
-        return 1;
+        return true;
     }
 
     /* Do not forward keyboard input if the game console is open
@@ -156,41 +156,41 @@ bool cKeyboard::Key_Down(const sf::Event& evt)
 
     // game exit
     if (keyPressed->code == sf::Keyboard::Key::F4 && keyPressed->alt) {
-        game_exit = 1;
-        return 1;
+        game_exit = true;
+        return true;
     }
     // fullscreen toggle
     else if (keyPressed->code == sf::Keyboard::Key::Enter && keyPressed->alt) {
         pVideo->Toggle_Fullscreen();
-        return 1;
+        return true;
     }
     // GUI copy
     else if (keyPressed->code == sf::Keyboard::Key::C && keyPressed->control) {
         if (GUI_Copy_To_Clipboard()) {
-            return 1;
+            return true;
         }
     }
     // GUI cut
     else if (keyPressed->code == sf::Keyboard::Key::X && keyPressed->control) {
-        if (GUI_Copy_To_Clipboard(1)) {
-            return 1;
+        if (GUI_Copy_To_Clipboard(true)) {
+            return true;
         }
     }
     // GUI paste
     else if (keyPressed->code == sf::Keyboard::Key::V && keyPressed->control) {
         if (GUI_Paste_From_Clipboard()) {
-            return 1;
+            return true;
         }
     }
     // Console toggle
     else if (keyPressed->code == sf::Keyboard::Key::F6) {
         gp_game_console->Toggle();
-        return 1;
+        return true;
     }
     // Pause
     else if (keyPressed->code == sf::Keyboard::Key::Pause) {
         // Game_Enter_Pause not implemented
-        return 1;
+        return true;
     }
     // Save screenshot
     else if (keyPressed->code == sf::Keyboard::Key::L && keyPressed->control && !(Game_Mode == MODE_OVERWORLD && pOverworld_Manager->m_debug_mode) && Game_Mode != MODE_LEVEL_SETTINGS) {
@@ -252,7 +252,7 @@ bool cKeyboard::Key_Down(const sf::Event& evt)
     }
     // set fixed speed factor mode
     else if (keyPressed->code == sf::Keyboard::Key::F5) {
-        float fixed_speedfactor = string_to_float(Box_Text_Input(float_to_string(pFramerate->m_force_speed_factor, 2), "Set Fixed Speedfactor", 1));
+        float fixed_speedfactor = string_to_float(Box_Text_Input(float_to_string(pFramerate->m_force_speed_factor, 2), "Set Fixed Speedfactor", true));
 
         // disable
         if (Is_Float_Equal(fixed_speedfactor, 0.0f)) {
@@ -278,45 +278,45 @@ bool cKeyboard::Key_Down(const sf::Event& evt)
     if (Game_Mode == MODE_LEVEL) {
         // processed by the level
         if (pActive_Level->Key_Down(evt)) {
-            return 1;
+            return true;
         }
     }
     else if (Game_Mode == MODE_OVERWORLD) {
         // processed by the overworld
         if (pActive_Overworld->Key_Down(evt)) {
-            return 1;
+            return true;
         }
     }
     else if (Game_Mode == MODE_MENU) {
         // processed by the menu
         if (pMenuCore->Key_Down(evt)) {
-            return 1;
+            return true;
         }
     }
     else if (Game_Mode == MODE_LEVEL_SETTINGS) {
         // processed by the level settings
         if (pLevel_Editor->m_settings_screen.Key_Down(evt)) {
-            return 1;
+            return true;
         }
     }
     else if (Game_Mode == MODE_SCENE) {
         // processed by the scene
         if (pActive_Scene->Key_Down(evt)) {
-            return 1;
+            return true;
         }
     }
 
-    return 0;
+    return false;
 }
 
 bool cKeyboard::CEGUI_Handle_Text_Entered(uint32_t character)
 {
     if (CEGUI::System::getSingleton().getDefaultGUIContext().injectChar(character)) {
         // input got processed by the gui system
-        return 1;
+        return true;
     }
 
-    return 0;
+    return false;
 }
 
 bool cKeyboard::Text_Entered(const sf::Event& evt)
@@ -325,10 +325,10 @@ bool cKeyboard::Text_Entered(const sf::Event& evt)
     assert(textEntered); // Caller in Handle_Input_Global() ensures this is a TextEntered event
     if (CEGUI_Handle_Text_Entered(textEntered->unicode)) {
         // input got processed by the gui system
-        return 1;
+        return true;
     }
 
-    return 0;
+    return false;
 }
 
 CEGUI::Key::Scan cKeyboard::SFMLKey_to_CEGUIKey(const sf::Keyboard::Key key) const

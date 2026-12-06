@@ -57,7 +57,7 @@ namespace TSC {
         void Init(std::string title_text);
 
         // enter
-        std::string Enter(std::string default_text, std::string title_text, bool auto_no_text = 1);
+        std::string Enter(std::string default_text, std::string title_text, bool auto_no_text = true);
 
         // CEGUI events
         // window quit button clicked event
@@ -77,7 +77,7 @@ namespace TSC {
         void Init(bool with_cancel);
 
         // enter
-        int Enter(std::string text, bool with_cancel = 0);
+        int Enter(std::string text, bool with_cancel = false);
 
         // CEGUI events
         // yes button clicked event
@@ -102,7 +102,7 @@ namespace TSC {
     /* Draw a Statictext
      * if wait_for_input is given draws the text until the user pressed a key
      */
-    void Draw_Static_Text(const std::string& text, const Color* color_text = &white, const Color* color_bg = NULL, bool wait_for_input = 1);
+    void Draw_Static_Text(const std::string& text, const Color* color_text = &white, const Color* color_bg = NULL, bool wait_for_input = true);
 
     /* CEGUI EditBox with header
      *
@@ -111,7 +111,7 @@ namespace TSC {
      * title_text : box header text
      * auto_no_text : if true and any key is pressed the default text is cleared
      */
-    std::string Box_Text_Input(const std::string& default_text, const std::string& title_text, bool auto_no_text = 1);
+    std::string Box_Text_Input(const std::string& default_text, const std::string& title_text, bool auto_no_text = true);
 
     /* Button Question Box
      * returns 1 for Yes, 0 for No and -1 if canceled
@@ -119,12 +119,12 @@ namespace TSC {
      * text : box question text
      * with_cancel : add the cancel button
     */
-    int Box_Question(const std::string& text, bool with_cancel = 0);
+    int Box_Question(const std::string& text, bool with_cancel = false);
 
     /* Copy selected GUI text to the Clipboard
      * cut: if set cut the text
     */
-    bool GUI_Copy_To_Clipboard(bool cut = 0);
+    bool GUI_Copy_To_Clipboard(bool cut = false);
 // Paste text from the clipboard to the GUI
     bool GUI_Paste_From_Clipboard(void);
 

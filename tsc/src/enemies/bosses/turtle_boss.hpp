@@ -65,7 +65,7 @@ namespace TSC {
         void Set_Shell_Time(float nmax_downgrade_time);
 
         // Set Direction
-        virtual void Set_Direction(const ObjectDirection dir, bool new_start_direction = 0);
+        virtual void Set_Direction(const ObjectDirection dir, bool new_start_direction = false);
         // set color
         void Set_Color(DefaultColor col);
         // Set if the level ends when killed
@@ -79,7 +79,7 @@ namespace TSC {
         /* downgrade state ( if already weakest state : dies )
          * force : usually dies or a complete downgrade
         */
-        virtual void DownGrade(bool force = 0);
+        virtual void DownGrade(bool force = false);
         // special dying animations
         virtual void Update_Normal_Dying(void);
         virtual void Update_Instant_Dying(void);

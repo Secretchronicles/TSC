@@ -68,9 +68,9 @@ void cEato::Init(void)
     m_name = "Eato";
     m_camera_range = 1000;
     m_pos_z = 0.087f;
-    m_can_be_on_ground = 0;
-    Set_Rotation_Affects_Rect(1);
-    m_fire_resistant = 1;
+    m_can_be_on_ground = false;
+    Set_Rotation_Affects_Rect(true);
+    m_fire_resistant = true;
 
     m_state = STA_STAY;
     Set_Image_Dir(utf8_to_path("enemy/eato/brown/"));
@@ -133,42 +133,42 @@ void cEato::Set_Direction(const ObjectDirection dir)
         return;
     }
 
-    cEnemy::Set_Direction(dir, 1);
+    cEnemy::Set_Direction(dir, true);
 
     // clear
-    Set_Rotation(0.0f, 0.0f, 0.0f, 1);
+    Set_Rotation(0.0f, 0.0f, 0.0f, true);
 
     if (m_start_direction == DIR_UP_LEFT) {
-        Set_Rotation_Y(180.0f, 1);
+        Set_Rotation_Y(180.0f, true);
     }
     else if (m_start_direction == DIR_UP_RIGHT) {
         // default
     }
     else if (m_start_direction == DIR_LEFT_UP) {
-        Set_Rotation_Z(90.0f, 1);
-        Set_Rotation_X(180.0f, 1);
+        Set_Rotation_Z(90.0f, true);
+        Set_Rotation_X(180.0f, true);
     }
     else if (m_start_direction == DIR_LEFT_DOWN) {
-        Set_Rotation_Z(90.0f, 1);
+        Set_Rotation_Z(90.0f, true);
     }
     else if (m_start_direction == DIR_RIGHT_UP) {
-        Set_Rotation_Z(270.0f, 1);
+        Set_Rotation_Z(270.0f, true);
     }
     else if (m_start_direction == DIR_RIGHT_DOWN) {
-        Set_Rotation_Z(270.0f, 1);
-        Set_Rotation_X(180.0f, 1);
+        Set_Rotation_Z(270.0f, true);
+        Set_Rotation_X(180.0f, true);
     }
     else if (m_start_direction == DIR_DOWN_LEFT) {
-        Set_Rotation_X(180.0f, 1);
+        Set_Rotation_X(180.0f, true);
     }
     else if (m_start_direction == DIR_DOWN_RIGHT) {
-        Set_Rotation_Z(180.0f, 1);
+        Set_Rotation_Z(180.0f, true);
     }
 }
 
-void cEato::DownGrade(bool force /* = 0 */)
+void cEato::DownGrade(bool force /* = false */)
 {
-    Set_Dead(1);
+    Set_Dead(true);
     m_massive_type = MASS_PASSIVE;
     m_counter = 0.0f;
 
@@ -238,7 +238,7 @@ void cEato::Handle_Collision_Player(cObjectCollision* collision)
         if (pLevel_Player->m_alex_type != ALEX_SMALL && (collision->m_direction != DIR_BOTTOM)) {
             // todo : create again
             //pAudio->PlaySound( "player/alex_au.ogg", RID_ALEX_AU );
-            pLevel_Player->Action_Jump(1);
+            pLevel_Player->Action_Jump(true);
         }
 
         pLevel_Player->DownGrade_Player();
@@ -298,7 +298,7 @@ bool cEato::Editor_Direction_Select(const CEGUI::EventArgs& event)
 
     Set_Direction(Get_Direction_Id(item->getText().c_str()));
 
-    return 1;
+    return true;
 }
 
 bool cEato::Editor_Image_Dir_Text_Changed(const CEGUI::EventArgs& event)
@@ -308,7 +308,7 @@ bool cEato::Editor_Image_Dir_Text_Changed(const CEGUI::EventArgs& event)
 
     Set_Image_Dir(utf8_to_path(str_text));
 
-    return 1;
+    return true;
 }
 
 std::string cEato::Create_Name(void) const

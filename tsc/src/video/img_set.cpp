@@ -67,7 +67,7 @@ bool cImageSet::Parser::HandleMessage(const std::string* parts, unsigned int cou
 
             if (!fs::exists(settings_filename)) {
                 std::cout << "Warning: Image set " << path_to_utf8(data_file) << " references not existing file " << path_to_utf8(info.m_filename) << " and no .settings replacement exists. Skipping this frame." << std::endl;
-                return 1;
+                return true;
             }
         }
 
@@ -96,7 +96,7 @@ bool cImageSet::Parser::HandleMessage(const std::string* parts, unsigned int cou
         m_images.push_back(info);
     }
 
-    return 1;
+    return true;
 }
 
 /* *** *** *** *** *** *** *** cImageSet::Surface *** *** *** *** *** *** *** *** *** *** */
@@ -146,7 +146,7 @@ cImageSet::cImageSet()
 {
     // animation data
     m_curr_img = -1;
-    m_anim_enabled = 0;
+    m_anim_enabled = false;
     m_anim_img_start = 0;
     m_anim_img_end = 0;
     m_anim_time_default = 1000;
@@ -249,14 +249,14 @@ bool cImageSet::Add_Image_Set(const std::string& name, boost::filesystem::path p
     }
 }
 
-bool cImageSet::Set_Image_Set(const std::string& name, bool new_startimage /* =0 */)
+bool cImageSet::Set_Image_Set(const std::string& name, bool new_startimage /* =false */)
 {
     Name_Map::iterator it = m_named_ranges.find(name);
 
     if(it == m_named_ranges.end()) {
         cerr << "Warning: Named image set not found: " << name << " " << Get_Identity() << endl;
         Set_Image_Num(-1, new_startimage);
-        Set_Animation(0);
+        Set_Animation(false);
         return false;
     }
     else {
@@ -278,7 +278,7 @@ bool cImageSet::Set_Image_Set(const std::string& name, bool new_startimage /* =0
     }
 }
 
-void cImageSet::Set_Image_Num(const int num, bool new_startimage /* = 0 */)
+void cImageSet::Set_Image_Num(const int num, bool new_startimage /* = false */)
 {
     if (m_curr_img == num) {
         return;
@@ -372,7 +372,7 @@ void cImageSet::Update_Animation(void)
     return;
 }
 
-void cImageSet::Set_Time_All(const uint32_t time, const bool default_time /* = 0 */)
+void cImageSet::Set_Time_All(const uint32_t time, const bool default_time /* = false */)
 {
     for (Surface_List::iterator itr = m_images.begin(); itr != m_images.end(); ++itr) {
         Surface& obj = (*itr);
@@ -416,7 +416,7 @@ std::string cSimpleImageSet::Get_Identity(void)
     return m_identity;
 }
 
-void cSimpleImageSet::Set_Image_Set_Image(cGL_Surface* new_image, bool new_startimage /*=0*/)
+void cSimpleImageSet::Set_Image_Set_Image(cGL_Surface* new_image, bool new_startimage /*=false*/)
 {
     m_image = new_image;
 }

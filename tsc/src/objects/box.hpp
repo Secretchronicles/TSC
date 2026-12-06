@@ -63,7 +63,7 @@ namespace TSC {
         */
         void Set_Animation_Type(const std::string& new_anim_type);
         // sets the count this object can be activated
-        virtual void Set_Useable_Count(int count, bool new_startcount = 0);
+        virtual void Set_Useable_Count(int count, bool new_startcount = false);
         // Set invisible type
         void Set_Invisible(Box_Invisible_Type type);
 

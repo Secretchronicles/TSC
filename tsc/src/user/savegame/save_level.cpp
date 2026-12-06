@@ -43,11 +43,11 @@ bool cSave_Level_Object::exists(const std::string& val_name)
         cSave_Level_Object_Property obj = (*itr);
         if (obj.m_name.compare(val_name) == 0) {
             // found
-            return 1;
+            return true;
         }
     }
     // not found
-    return 0;
+    return false;
 }
 
 std::string cSave_Level_Object::Get_Value(const std::string& val_name)

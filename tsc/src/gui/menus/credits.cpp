@@ -120,7 +120,7 @@ void cMenu_Credits::Leave(const GameMode next_mode /* = MODE_NOTHING */)
 {
     if (m_exit_to_gamemode == MODE_NOTHING || m_exit_to_gamemode == MODE_MENU) {
         // fade out
-        Menu_Fade(0);
+        Menu_Fade(false);
 
         // white background
         glClearColor(1, 1, 1, 1);
@@ -225,7 +225,7 @@ void cMenu_Credits::Update(void)
             }
             else {
                 anim->Set_Time_to_Live(1.4f, 0.5f);
-                anim->Set_Fading_Size(1);
+                anim->Set_Fading_Size(true);
                 anim->Set_Speed(1.6f, 0.5f);
             }
         }
@@ -288,7 +288,7 @@ void cMenu_Credits::Add_Credits_Line(const std::string& text, float posy, const 
     CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->addChild(p_line);
 }
 
-void cMenu_Credits::Menu_Fade(bool fade_in /* = 1 */)
+void cMenu_Credits::Menu_Fade(bool fade_in /* = true */)
 {
     // logo position y
     int logo_pos_y = 0;
@@ -309,7 +309,7 @@ void cMenu_Credits::Menu_Fade(bool fade_in /* = 1 */)
     }
 
     // fade out
-    while (1) {
+    while (true) {
         // # Update
 
         if (fade_in) {

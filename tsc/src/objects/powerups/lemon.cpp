@@ -53,14 +53,14 @@ void cLemon::Init(void)
 
     m_direction = DIR_RIGHT;
     m_anim_counter = 0;
-    m_glim_mod = 1;
+    m_glim_mod = true;
     m_glim_counter = 0;
 
     m_velx = 5;
 
     Clear_Images();
     Add_Image_Set("main", "game/items/lemon.imgset");
-    Set_Image_Set("main", 1);
+    Set_Image_Set("main", true);
 
     m_name = _("Lemon");
 }
@@ -68,7 +68,7 @@ void cLemon::Init(void)
 cLemon* cLemon::Copy(void) const
 {
     cLemon* lemon = new cLemon(m_sprite_manager);
-    lemon->Set_Pos(m_start_pos_x, m_start_pos_y, 1);
+    lemon->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     return lemon;
 }
 
@@ -81,7 +81,7 @@ void cLemon::Activate(void)
     cPowerUp::Activate();
 
     // animation
-    Generate_Particles(m_pos_x + m_col_rect.m_w * 0.5f, m_pos_y + m_col_rect.m_h * 0.5f, 1, 20);
+    Generate_Particles(m_pos_x + m_col_rect.m_w * 0.5f, m_pos_y + m_col_rect.m_h * 0.5f, true, 20);
 
     // activate lemon
     pLevel_Player->Get_Item(TYPE_LEMON);
@@ -92,7 +92,7 @@ void cLemon::Activate(void)
     }
     // disable
     else {
-        Set_Active(0);
+        Set_Active(false);
     }
 }
 
@@ -129,7 +129,7 @@ void cLemon::Update(void)
     m_anim_counter += 1.1f * pFramerate->m_speed_factor;
 
     if (m_anim_counter > 1.0f) {
-        Generate_Particles(m_pos_x, m_pos_y, 1, static_cast<int>(m_anim_counter));
+        Generate_Particles(m_pos_x, m_pos_y, true, static_cast<int>(m_anim_counter));
         m_anim_counter -= static_cast<int>(m_anim_counter);
     }
 
@@ -139,7 +139,7 @@ void cLemon::Update(void)
 
         if (m_glim_counter > 1.0f) {
             m_glim_counter = 1.0f;
-            m_glim_mod = 0;
+            m_glim_mod = false;
         }
     }
     else {
@@ -147,7 +147,7 @@ void cLemon::Update(void)
 
         if (m_glim_counter < 0.0f) {
             m_glim_counter = 0.0f;
-            m_glim_mod = 1;
+            m_glim_mod = true;
         }
     }
 }
@@ -163,7 +163,7 @@ void cLemon::Draw(cSurface_Request* request /* = NULL */)
     cPowerUp::Draw();
 }
 
-void cLemon::Generate_Particles(float x /* = 0.0f */, float y /* = 0.0f */, bool random /* = 1 */, unsigned int quota /* = 2 */) const
+void cLemon::Generate_Particles(float x /* = 0.0f */, float y /* = 0.0f */, bool random /* = true */, unsigned int quota /* = 2 */) const
 {
     if (Is_Float_Equal(x, 0.0f)) {
         x = m_pos_x;
@@ -194,8 +194,8 @@ void cLemon::Generate_Particles(float x /* = 0.0f */, float y /* = 0.0f */, bool
     }
     anim->Set_Quota(quota);
     anim->Set_Time_to_Live(0.4f);
-    anim->Set_Fading_Alpha(1);
-    anim->Set_Fading_Size(1);
+    anim->Set_Fading_Alpha(true);
+    anim->Set_Fading_Size(true);
     anim->Set_Speed(1.5f, 0.5f);
     anim->Set_Scale(0.15f);
     anim->Set_Color(particle_color);
@@ -217,7 +217,7 @@ void cLemon::Handle_Collision_Massive(cObjectCollision* collision)
         if (m_ground_object) {
             // clamp x to the ground object position
             const float clamped_x = Clamp(m_rect.m_x + (m_rect.m_w / 2), m_ground_object->m_col_rect.m_x, m_ground_object->m_col_rect.m_x + m_ground_object->m_col_rect.m_w);
-            Generate_Particles(clamped_x, m_ground_object->m_col_rect.m_y, 0, 5);
+            Generate_Particles(clamped_x, m_ground_object->m_col_rect.m_y, false, 5);
         }
 
         m_vely = -25.0f;

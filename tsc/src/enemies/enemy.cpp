@@ -42,7 +42,7 @@ cEnemy::cEnemy(cSprite_Manager* sprite_manager)
     m_massive_type = MASS_MASSIVE;
     m_state = STA_FALL;
     m_can_be_ground = true;
-    m_dead = 0;
+    m_dead = false;
     m_counter = 0.0f;
     m_dying_counter = 0.0f;
     m_color = COL_DEFAULT;
@@ -53,8 +53,8 @@ cEnemy::cEnemy(cSprite_Manager* sprite_manager)
     m_velx_max = 0.0f;
     m_velx_gain = 0.0f;
 
-    m_fire_resistant = 0;
-    m_can_be_hit_from_shell = 1;
+    m_fire_resistant = false;
+    m_can_be_hit_from_shell = true;
 }
 
 cEnemy::~cEnemy(void)
@@ -84,7 +84,7 @@ bool cEnemy::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     return true;
 }
 
-void cEnemy::Set_Dead(bool enable /* = 1 */)
+void cEnemy::Set_Dead(bool enable /* = true */)
 {
     m_dead = enable;
     m_can_be_ground = false; // Once dead can’t stand on it anymore
@@ -160,7 +160,7 @@ void cEnemy::Update_Late(void)
         // handle collisions manually
         m_massive_type = MASS_MASSIVE;
         cObjectCollisionType* col_list = Collision_Check(&m_col_rect);
-        Add_Collisions(col_list, 1);
+        Add_Collisions(col_list, true);
         delete col_list;
         Handle_Collisions();
         m_massive_type = MASS_PASSIVE;
@@ -194,10 +194,10 @@ void cEnemy::Update_Velocity(void)
 
 void cEnemy::Generate_Hit_Animation(cParticle_Emitter* anim /* = NULL */) const
 {
-    bool create_anim = 0;
+    bool create_anim = false;
 
     if (!anim) {
-        create_anim = 1;
+        create_anim = true;
         // create animation
         anim = new cParticle_Emitter(m_sprite_manager);
     }
@@ -235,7 +235,7 @@ void cEnemy::Generate_Hit_Animation(cParticle_Emitter* anim /* = NULL */) const
     anim->Set_Speed(0.5f, 2.6f);
     anim->Set_Scale(0.2f, 0.6f);
     anim->Set_Direction_Range(220, 100);
-    anim->Set_Fading_Alpha(1);
+    anim->Set_Fading_Alpha(true);
     //anim->Set_Fading_Size( 1 );
     anim->Set_Blending(BLEND_ADD);
 
@@ -302,7 +302,7 @@ void cEnemy::Handle_Ball_Hit(const cBall& ball, const cObjectCollision* p_collis
 
     if (ball.m_ball_type == FIREBALL_DEFAULT) {
         // get points
-        gp_hud->Add_Points(m_kill_points, ball.m_pos_x, ball.m_pos_y, "", static_cast<uint8_t>(255), 1);
+        gp_hud->Add_Points(m_kill_points, ball.m_pos_x, ball.m_pos_y, "", static_cast<uint8_t>(255), true);
 
         // Generate jewel
         Ball_Generate_Jewel(p_collision);
@@ -344,8 +344,8 @@ void cEnemy::Ball_Destroy_Animation(const cBall& ball)
     cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
     anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
     anim->Set_Time_to_Live(0.2f, 0.4f);
-    anim->Set_Fading_Alpha(1);
-    anim->Set_Fading_Size(1);
+    anim->Set_Fading_Alpha(true);
+    anim->Set_Fading_Size(true);
     anim->Set_Speed(0.5f, 2.2f);
     anim->Set_Blending(BLEND_DRIVE);
 
@@ -375,9 +375,9 @@ void cEnemy::Ball_Generate_Jewel(const cObjectCollision* p_collision)
 {
     // create jewel
     cMovingSprite* jewel = new cFallingJewel(m_sprite_manager, p_collision->m_direction);
-    jewel->Set_Spawned(1);
+    jewel->Set_Spawned(true);
     // set optimal position
-    jewel->Set_Pos(m_rect.m_x + ((m_rect.m_w / 2) - (jewel->m_rect.m_w / 2)), m_rect.m_y + ((m_rect.m_h / 2) - (jewel->m_rect.m_h / 2)), 1);
+    jewel->Set_Pos(m_rect.m_x + ((m_rect.m_w / 2) - (jewel->m_rect.m_w / 2)), m_rect.m_y + ((m_rect.m_h / 2) - (jewel->m_rect.m_h / 2)), true);
     // add jewel
     m_sprite_manager->Add(jewel);
 }

@@ -264,7 +264,7 @@ void cLarry::Handle_Collision_Player(cObjectCollision* p_collision)
 
     if (p_collision->m_direction == DIR_TOP) {
         if (m_state == STA_WALK) { //Only add points for the first jump that lights the fuse
-            gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), 1);
+            gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
             pLevel_Player->Add_Kill_Multiplier();
         }
         DownGrade();
@@ -292,7 +292,7 @@ void cLarry::Handle_Ball_Hit(const cBall& ball, const cObjectCollision* p_collis
     // in order to ensure he disappears in the smoke of the explosion and not beforehand.
     Ball_Destroy_Animation(ball);
     DownGrade(true);
-    gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), 1);
+    gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
     pLevel_Player->Add_Kill_Multiplier();
 }
 

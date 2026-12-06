@@ -53,7 +53,7 @@ namespace TSC {
         /* Unload the current Level
          * if delayed is given unloads the on the next update
         */
-        void Unload(bool delayed = 0);
+        void Unload(bool delayed = false);
 
     private:
         void Build_Save_Document(xmlpp::Document& doc, time_t saved_at);
@@ -172,10 +172,10 @@ namespace TSC {
                     element == "levelexit" || element == "level_entry" || element == "enemystopper" || element == "box" ||
                     element == "moving_platform" || element == "falling_platform" || element == "ball" || element == "lava" ||
                     element == "crate" || element == "secretarea") {
-                return 1;
+                return true;
             }
 
-            return 0;
+            return false;
         };
 
         // level filename

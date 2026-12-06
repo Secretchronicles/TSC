@@ -202,11 +202,11 @@ bool Is_Frame_Time(const unsigned int fps)
     static uint32_t static_time = 0;
 
     if (TSC_GetTicks() - static_time < 1000 / fps) {
-        return 0;
+        return false;
     }
 
     static_time = TSC_GetTicks();
-    return 1;
+    return true;
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

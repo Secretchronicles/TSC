@@ -67,10 +67,10 @@ bool cRescueItem::Is_Update_Valid(void)
 {
     // if not visible
     if (!m_active) {
-        return 0;
+        return false;
     }
 
-    return 1;
+    return true;
 }
 
 void cRescueItem::Activate()
@@ -133,5 +133,5 @@ void cRescueItem::Set_Item_Type(SpriteType type)
     }
 
     m_type = type;
-    Set_Image_Set("main", 1);
+    Set_Image_Set("main", true);
 }

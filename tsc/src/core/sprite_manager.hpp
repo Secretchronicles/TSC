@@ -54,7 +54,7 @@ namespace TSC {
         /* Delete all objects
          * if delayed is set deletion will only occur if replaced
          */
-        virtual void Delete_All(bool delayed = 0);
+        virtual void Delete_All(bool delayed = false);
 
         // Return the first z position object from the given type
         cSprite* Get_First(const SpriteType type) const;
@@ -74,13 +74,13 @@ namespace TSC {
          * editor_sort : if set sorts from editor z pos
          * with_player : include player
         */
-        void Get_Objects_sorted(cSprite_List& new_objects, bool editor_sort = 0, bool with_player = 0) const;
+        void Get_Objects_sorted(cSprite_List& new_objects, bool editor_sort = false, bool with_player = false) const;
         /* Get objects colliding with the given rectangle/circle
          * with_player : include player in check
          * exclude_sprite : exclude the given sprite from check
         */
-        void Get_Colliding_Objects(cSprite_List& col_objects, const GL_rect& rect, bool with_player = 0, const cSprite* exclude_sprite = NULL) const;
-        void Get_Colliding_Objects(cSprite_List& col_objects, const GL_Circle& circle, bool with_player = 0, const cSprite* exclude_sprite = NULL) const;
+        void Get_Colliding_Objects(cSprite_List& col_objects, const GL_rect& rect, bool with_player = false, const cSprite* exclude_sprite = NULL) const;
+        void Get_Colliding_Objects(cSprite_List& col_objects, const GL_Circle& circle, bool with_player = false, const cSprite* exclude_sprite = NULL) const;
 
         // Update items drawing validation
         inline void Update_Items_Valid_Draw(void)

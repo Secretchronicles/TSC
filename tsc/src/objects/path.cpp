@@ -39,7 +39,7 @@ cPath_State::cPath_State(cSprite_Manager* sprite_manager)
 {
     m_sprite_manager = sprite_manager;
     m_path = NULL;
-    m_forward = 1;
+    m_forward = true;
     m_pos_x = 0;
     m_pos_y = 0;
 
@@ -192,7 +192,7 @@ void cPath_State::Move_Start_Forward(void)
         return;
     }
 
-    m_forward = 1;
+    m_forward = true;
     Move_From_Segment(0);
 }
 
@@ -202,7 +202,7 @@ void cPath_State::Move_Start_Backward(void)
         return;
     }
 
-    m_forward = 0;
+    m_forward = false;
     Move_From_Segment(m_path->m_segments.size() - 1);
 }
 
@@ -235,12 +235,12 @@ void cPath_State::Move_From_Segment(unsigned int segment)
 bool cPath_State::Path_Move(float distance)
 {
     if (!m_path) {
-        return 0;
+        return false;
     }
 
     // invalid slot
     if (m_current_segment >= m_path->m_segments.size()) {
-        return 0;
+        return false;
     }
 
     // get current segment object
@@ -248,7 +248,7 @@ bool cPath_State::Path_Move(float distance)
 
     // walk forward
     if (m_forward) {
-        while (1) {
+        while (true) {
             // how much is left
             float remaining = obj.m_distance - m_current_segment_pos;
 
@@ -262,11 +262,11 @@ bool cPath_State::Path_Move(float distance)
                     if (m_path->m_rewind) {
                         m_current_segment = 0;
                         m_current_segment_pos = 0;
-                        return 0;
+                        return false;
                     }
                     // mirror
                     else {
-                        return 0;
+                        return false;
                     }
                 }
 
@@ -282,13 +282,13 @@ bool cPath_State::Path_Move(float distance)
                 m_pos_x = obj.m_x1 + obj.m_ux * m_current_segment_pos;
                 m_pos_y = obj.m_y1 + obj.m_uy * m_current_segment_pos;
 
-                return 1;
+                return true;
             }
         }
     }
     // walk backward
     else {
-        while (1) {
+        while (true) {
             // how much is left
             float remaining = m_current_segment_pos;
 
@@ -303,11 +303,11 @@ bool cPath_State::Path_Move(float distance)
                         m_current_segment = m_path->m_segments.size() - 1;
                         obj = m_path->m_segments[m_current_segment];
                         m_current_segment_pos = obj.m_distance;
-                        return 0;
+                        return false;
                     }
                     // mirror
                     else {
-                        return 0;
+                        return false;
                     }
                 }
 
@@ -323,12 +323,12 @@ bool cPath_State::Path_Move(float distance)
                 m_pos_x = obj.m_x1 + obj.m_ux * m_current_segment_pos;
                 m_pos_y = obj.m_y1 + obj.m_uy * m_current_segment_pos;
 
-                return 1;
+                return true;
             }
         }
     }
 
-    return 0;
+    return false;
 }
 
 /* *** *** *** *** *** *** cPath_Segment *** *** *** *** *** *** *** *** *** *** *** */
@@ -489,7 +489,7 @@ void cPath::Init(void)
     m_start_rect.m_w = m_rect.m_w;
     m_start_rect.m_h = m_rect.m_h;
 
-    m_rewind = 0;
+    m_rewind = false;
     m_editor_color = Color(static_cast<uint8_t>(100), 150, 200, 128);
     m_editor_selected_segment = 0;
 
@@ -503,7 +503,7 @@ void cPath::Init(void)
 cPath* cPath::Copy(void) const
 {
     cPath* path = new cPath(m_sprite_manager);
-    path->Set_Pos(m_start_pos_x, m_start_pos_y, 1);
+    path->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     path->m_segments = m_segments;
     path->Set_Identifier(m_identifier);
     path->Set_Rewind(m_rewind);
@@ -692,15 +692,15 @@ bool cPath::Is_Draw_Valid(void)
     // if editor not enabled, line drawing hasn’t been requested
     // manually and debug mode is not active
     if (!editor_enabled && !m_show_line && !game_debug) {
-        return 0;
+        return false;
     }
 
     // if not active on the screen or not mouse object
     if (!m_active || (!Is_Visible_On_Screen() && pMouseCursor->m_active_object != this)) {
-        return 0;
+        return false;
     }
 
-    return 1;
+    return true;
 }
 
 void cPath::Editor_Activate(void)
@@ -831,22 +831,22 @@ void cPath::Editor_State_Update(void)
 
     // Set selected segment values
     // x1
-    mp_x1_box->setText(float_to_string(m_segments[m_editor_selected_segment].m_x1, 6, 0));
+    mp_x1_box->setText(float_to_string(m_segments[m_editor_selected_segment].m_x1, 6, false));
     // y1
-    mp_y1_box->setText(float_to_string(m_segments[m_editor_selected_segment].m_y1, 6, 0));
+    mp_y1_box->setText(float_to_string(m_segments[m_editor_selected_segment].m_y1, 6, false));
     // x2
-    mp_x2_box->setText(float_to_string(m_segments[m_editor_selected_segment].m_x2, 6, 0));
+    mp_x2_box->setText(float_to_string(m_segments[m_editor_selected_segment].m_x2, 6, false));
     // y2
-    mp_y2_box->setText(float_to_string(m_segments[m_editor_selected_segment].m_y2, 6, 0));
+    mp_y2_box->setText(float_to_string(m_segments[m_editor_selected_segment].m_y2, 6, false));
 
     // do not allow to change the start point position
     if (m_editor_selected_segment == 0) {
-        mp_x1_box->setEnabled(0);
-        mp_y1_box->setEnabled(0);
+        mp_x1_box->setEnabled(false);
+        mp_y1_box->setEnabled(false);
     }
     else {
-        mp_x1_box->setEnabled(1);
-        mp_y1_box->setEnabled(1);
+        mp_x1_box->setEnabled(true);
+        mp_y1_box->setEnabled(true);
     }
 }
 
@@ -857,7 +857,7 @@ bool cPath::Editor_Identifier_Text_Changed(const CEGUI::EventArgs& event)
 
     Set_Identifier(str_text);
 
-    return 1;
+    return true;
 }
 
 bool cPath::Editor_Show_Line_Select(const CEGUI::EventArgs& event)
@@ -880,13 +880,13 @@ bool cPath::Editor_Move_Type_Select(const CEGUI::EventArgs& event)
     std::string str_text = item->getText().c_str();
 
     if (str_text.compare("mirror") == 0) {
-        Set_Rewind(0);
+        Set_Rewind(false);
     }
     else {
-        Set_Rewind(1);
+        Set_Rewind(true);
     }
 
-    return 1;
+    return true;
 }
 
 bool cPath::Editor_Selected_Segment_Select(const CEGUI::EventArgs& event)
@@ -902,7 +902,7 @@ bool cPath::Editor_Selected_Segment_Select(const CEGUI::EventArgs& event)
 
     Editor_State_Update();
 
-    return 1;
+    return true;
 }
 
 bool cPath::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
@@ -914,14 +914,14 @@ bool cPath::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
     m_editor_selected_segment++;
     Editor_State_Update();
 
-    return 1;
+    return true;
 }
 
 bool cPath::Editor_Button_Delete_Segment_Clicked(const CEGUI::EventArgs& event)
 {
     // always keep one
     if (m_segments.size() == 1) {
-        return 1;
+        return true;
     }
 
     m_segments.erase(m_segments.begin() + m_editor_selected_segment);
@@ -941,7 +941,7 @@ bool cPath::Editor_Button_Delete_Segment_Clicked(const CEGUI::EventArgs& event)
     m_editor_selected_segment--;
     Editor_State_Update();
 
-    return 1;
+    return true;
 }
 
 bool cPath::Editor_Pos_X1_Text_Changed(const CEGUI::EventArgs& event)
@@ -953,7 +953,7 @@ bool cPath::Editor_Pos_X1_Text_Changed(const CEGUI::EventArgs& event)
 
     Editor_Segment_Pos_Changed();
 
-    return 1;
+    return true;
 }
 
 bool cPath::Editor_Pos_Y1_Text_Changed(const CEGUI::EventArgs& event)
@@ -965,7 +965,7 @@ bool cPath::Editor_Pos_Y1_Text_Changed(const CEGUI::EventArgs& event)
 
     Editor_Segment_Pos_Changed();
 
-    return 1;
+    return true;
 }
 
 bool cPath::Editor_Pos_X2_Text_Changed(const CEGUI::EventArgs& event)
@@ -977,7 +977,7 @@ bool cPath::Editor_Pos_X2_Text_Changed(const CEGUI::EventArgs& event)
 
     Editor_Segment_Pos_Changed();
 
-    return 1;
+    return true;
 }
 
 bool cPath::Editor_Pos_Y2_Text_Changed(const CEGUI::EventArgs& event)
@@ -989,7 +989,7 @@ bool cPath::Editor_Pos_Y2_Text_Changed(const CEGUI::EventArgs& event)
 
     Editor_Segment_Pos_Changed();
 
-    return 1;
+    return true;
 }
 
 void cPath::Editor_Segment_Pos_Changed(void)

@@ -80,11 +80,11 @@ void cThromp::Init(void)
     m_name = "Thromp";
     m_pos_z = 0.093f;
     m_camera_range = 1000;
-    m_can_be_on_ground = 0;
-    m_fire_resistant = 1;
+    m_can_be_on_ground = false;
+    m_fire_resistant = true;
 
     m_state = STA_STAY;
-    m_move_back = 0;
+    m_move_back = false;
     m_dest_velx = 0;
     m_dest_vely = 0;
     m_img_dir = utf8_to_path("enemy/thromp/");
@@ -215,7 +215,7 @@ void cThromp::Activate(void)
 
     m_velx = m_dest_velx;
     m_vely = m_dest_vely;
-    m_move_back = 0;
+    m_move_back = false;
 
     // active image
     Set_Image_Set("active");
@@ -224,23 +224,23 @@ void cThromp::Activate(void)
 bool cThromp::Move_Back(void)
 {
     if (m_state == STA_STAY || m_move_back) {
-        return 0;
+        return false;
     }
 
     m_velx = -m_dest_velx * 0.01f;
     m_vely = -m_dest_vely * 0.01f;
 
-    m_move_back = 1;
+    m_move_back = true;
 
     // default image
     Set_Image_Set("main");
 
-    return 1;
+    return true;
 }
 
-void cThromp::DownGrade(bool force /* = 0 */)
+void cThromp::DownGrade(bool force /* = false */)
 {
-    Set_Dead(1);
+    Set_Dead(true);
     m_massive_type = MASS_PASSIVE;
     m_counter = 0.0f;
     m_velx = 0.0f;
@@ -354,7 +354,7 @@ void cThromp::Update(void)
             // unset velocity
             Set_Velocity(0, 0);
 
-            m_move_back = 0;
+            m_move_back = false;
         }
     }
 }
@@ -472,7 +472,7 @@ bool cThromp::Is_Draw_Valid(void)
     if (editor_enabled) {
         // if active mouse object
         if (pMouseCursor->m_active_object == this) {
-            return 1;
+            return true;
         }
     }
 
@@ -524,7 +524,7 @@ void cThromp::Generate_Smoke(unsigned int amount /* = 20 */) const
     anim->Set_Time_to_Live(1, 1);
     anim->Set_Direction_Range(180, 180);
     anim->Set_Speed(0.05f, 0.4f);
-    anim->Set_Fading_Alpha(1);
+    anim->Set_Fading_Alpha(true);
     anim->Set_Const_Rotation_Z(-2, 4);
     anim->Emit();
     pActive_Animation_Manager->Add(anim);
@@ -616,13 +616,13 @@ void cThromp::Handle_Collision_Enemy(cObjectCollision* collision)
             // enemies that only hit us
             if (enemy->m_type == TYPE_SPIKEBALL) {
                 // hits us
-                DownGrade(1);
+                DownGrade(true);
             }
             // kill enemy
             else {
                 pAudio->Play_Sound(enemy->m_kill_sound);
-                gp_hud->Add_Points(enemy->m_kill_points, m_pos_x + m_image->m_w / 3, m_pos_y - 5, "", static_cast<uint8_t>(255), 1);
-                enemy->DownGrade(1);
+                gp_hud->Add_Points(enemy->m_kill_points, m_pos_x + m_image->m_w / 3, m_pos_y - 5, "", static_cast<uint8_t>(255), true);
+                enemy->DownGrade(true);
 
                 if (!m_move_back) {
                     Generate_Smoke();
@@ -703,7 +703,7 @@ void cThromp::Editor_Activate(void)
     pLevel_Editor->Add_Config_Widget(UTF8_("Speed"), UTF8_("Speed when activated"), editbox);
 
     // editbox->setValidationString("[+]?[0-9]*\\.?[0-9]*");
-    editbox->setText(float_to_string(m_speed, 6, 0));
+    editbox->setText(float_to_string(m_speed, 6, false));
     editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cThromp::Editor_Speed_Text_Changed, this));
 
     // init
@@ -717,7 +717,7 @@ bool cThromp::Editor_Direction_Select(const CEGUI::EventArgs& event)
 
     Set_Direction(Get_Direction_Id(item->getText().c_str()));
 
-    return 1;
+    return true;
 }
 
 bool cThromp::Editor_Image_Dir_Text_Changed(const CEGUI::EventArgs& event)
@@ -727,7 +727,7 @@ bool cThromp::Editor_Image_Dir_Text_Changed(const CEGUI::EventArgs& event)
 
     Set_Image_Dir(utf8_to_path(str_text));
 
-    return 1;
+    return true;
 }
 
 bool cThromp::Editor_Max_Distance_Text_Changed(const CEGUI::EventArgs& event)
@@ -737,7 +737,7 @@ bool cThromp::Editor_Max_Distance_Text_Changed(const CEGUI::EventArgs& event)
 
     Set_Max_Distance(static_cast<float>(string_to_int(str_text)));
 
-    return 1;
+    return true;
 }
 
 bool cThromp::Editor_Speed_Text_Changed(const CEGUI::EventArgs& event)
@@ -747,7 +747,7 @@ bool cThromp::Editor_Speed_Text_Changed(const CEGUI::EventArgs& event)
 
     Set_Speed(string_to_float(str_text));
 
-    return 1;
+    return true;
 }
 
 std::string cThromp::Create_Name(void) const

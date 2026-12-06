@@ -59,7 +59,7 @@ void cJewel::Init(DefaultColor color /* = COL_BLUE */)
     m_massive_type = MASS_PASSIVE;
     m_type = TYPE_JEWEL;
     m_pos_z = 0.041f;
-    m_can_be_on_ground = 0;
+    m_can_be_on_ground = false;
 
     Set_Jewel_Color(color);
 }
@@ -67,7 +67,7 @@ void cJewel::Init(DefaultColor color /* = COL_BLUE */)
 cJewel* cJewel::Copy(void) const
 {
     cJewel* jewel = new cJewel(m_sprite_manager);
-    jewel->Set_Pos(m_start_pos_x, m_start_pos_y, 1);
+    jewel->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     jewel->Set_Jewel_Color(m_color_type);
     return jewel;
 }
@@ -126,7 +126,7 @@ void cJewel::Set_Jewel_Color(DefaultColor color)
         }
     }
 
-    Set_Image_Set("main", 1);
+    Set_Image_Set("main", true);
     if (m_type == TYPE_JUMPING_JEWEL || m_type == TYPE_FALLING_JEWEL) {
         Set_Animation_Speed(1.143);
     }
@@ -151,7 +151,7 @@ void cJewel::Activate(void)
         gp_hud->Add_Jewels(5);
         points = 100;
 
-        anim->Set_Scale(1.2f, 1);
+        anim->Set_Scale(1.2f, true);
     }
     else {
         gp_hud->Add_Jewels(1);
@@ -184,7 +184,7 @@ void cJewel::Activate(void)
     }
     // hide
     else {
-        Set_Active(0);
+        Set_Active(false);
     }
 }
 
@@ -215,10 +215,10 @@ bool cJewel::Is_Update_Valid()
 {
     // if not visible
     if (!m_active) {
-        return 0;
+        return false;
     }
 
-    return 1;
+    return true;
 }
 
 void cJewel::Handle_Collision_Player(cObjectCollision* collision)
@@ -242,7 +242,7 @@ cJumpingJewel::cJumpingJewel(cSprite_Manager* sprite_manager, DefaultColor color
         : cJewel(sprite_manager, color)
 {
     m_type = TYPE_JUMPING_JEWEL;
-    Set_Spawned(1);
+    Set_Spawned(true);
 
     m_vely = -18.0f;
 }
@@ -283,7 +283,7 @@ cFallingJewel::cFallingJewel(cSprite_Manager* sprite_manager, ObjectDirection di
     m_type = TYPE_FALLING_JEWEL;
     m_camera_range = 2000;
     m_gravity_max = 25.0f;
-    m_can_be_on_ground = 1;
+    m_can_be_on_ground = true;
 
     // direction set
     if (dir == DIR_LEFT || dir == DIR_RIGHT) {

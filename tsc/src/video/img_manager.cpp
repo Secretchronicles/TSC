@@ -69,7 +69,7 @@ void cImage_Manager::Add(cGL_Surface* obj)
     }
 
     // it is now managed
-    obj->m_managed = 1;
+    obj->m_managed = true;
 
     // Add and remember index where it was stored
     cObject_Manager<cGL_Surface>::Add(obj);
@@ -106,7 +106,7 @@ cGL_Surface* cImage_Manager::Copy(const fs::path& path)
 
 // Must be called on the loading screen, i.e. after Loading_Screen_Init() and
 // before Loading_Screen_Exit().
-void cImage_Manager::Grab_Textures(bool from_file /* = 0 */, bool draw_gui /* = 0 */)
+void cImage_Manager::Grab_Textures(bool from_file /* = false */, bool draw_gui /* = false */)
 {
     // progress bar
     CEGUI::ProgressBar* progress_bar = NULL;
@@ -152,7 +152,7 @@ void cImage_Manager::Grab_Textures(bool from_file /* = 0 */, bool draw_gui /* = 
     }
 }
 
-void cImage_Manager::Restore_Textures(bool draw_gui /* = 0 */)
+void cImage_Manager::Restore_Textures(bool draw_gui /* = false */)
 {
     // progress bar
     CEGUI::ProgressBar* progress_bar = NULL;
@@ -217,7 +217,7 @@ bool cImage_Manager::Delete(size_t array_num, bool delete_data)
         delete objects[array_num];
     }
 
-    return 1;
+    return true;
 }
 
 bool cImage_Manager::Delete(cGL_Surface* obj, bool delete_data)

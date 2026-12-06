@@ -52,7 +52,7 @@ namespace TSC {
         }
 
         // sets the count this object can be activated
-        virtual void Set_Useable_Count(int count, bool new_startcount = 0);
+        virtual void Set_Useable_Count(int count, bool new_startcount = false);
         /* Set the bonus type
          * TYPE_UNDEFINED           for empty
          * TYPE_MUSHROOM_DEFAULT    for Mushroom

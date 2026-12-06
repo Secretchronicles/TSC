@@ -24,7 +24,7 @@ namespace TSC {
 
 /* *** *** *** *** *** *** cResource_Manager *** *** *** *** *** *** *** *** *** *** *** */
 
-fs::path Trim_Filename(fs::path filename, bool keep_dir /* = 1 */, bool keep_end /* = 1 */)
+fs::path Trim_Filename(fs::path filename, bool keep_dir /* = true */, bool keep_end /* = true */)
 {
     if (!keep_dir)
         filename = filename.filename();

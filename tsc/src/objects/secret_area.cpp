@@ -141,7 +141,7 @@ void cSecret_Area::Draw(cSurface_Request* request /* = NULL */)
     // draw rect
     cRect_Request* req = new cRect_Request();
     pVideo->Draw_Rect(m_col_rect.m_x - pActive_Camera->m_x, m_col_rect.m_y - pActive_Camera->m_y, m_col_rect.m_w, m_col_rect.m_h, m_editor_pos_z, &orange, req);
-    req->m_filled = 0;
+    req->m_filled = false;
     req->m_line_width = 6.0f;
     pRenderer->Add(req);
 }
@@ -150,15 +150,15 @@ bool cSecret_Area::Is_Draw_Valid(void)
 {
     // if editor not enabled
     if (!editor_enabled) {
-        return 0;
+        return false;
     }
 
     // if not visible on the screen
     if (!m_active || !Is_Visible_On_Screen()) {
-        return 0;
+        return false;
     }
 
-    return 1;
+    return true;
 }
 
 void cSecret_Area::Activate(void)

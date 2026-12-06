@@ -87,15 +87,15 @@ namespace TSC {
         /* Set the direction
          * if new_start_direction is set also set the start/editor direction
         */
-        virtual void Set_Direction(const ObjectDirection dir, bool new_start_direction = 0);
+        virtual void Set_Direction(const ObjectDirection dir, bool new_start_direction = false);
 
         // Set the ground object
-        virtual bool Set_On_Ground(cSprite* obj, bool set_on_top = 1);
+        virtual bool Set_On_Ground(cSprite* obj, bool set_on_top = true);
 
         /* downgrade state ( if small alex : dies )
          * force : dies or a complete downgrade
         */
-        virtual void DownGrade(bool force = 0);
+        virtual void DownGrade(bool force = false);
         /* downgrade state ( if small alex : dies )
          * if delayed is set the downgrade is handled on the next game update
          * force : Also kill big/fire/ice/etc Alex
@@ -122,7 +122,7 @@ namespace TSC {
         /* Stop flying
          * parachute : if set fall slowly with a parachute
         */
-        void Stop_Flying(bool parachute = 1);
+        void Stop_Flying(bool parachute = true);
         /* Set the parachute for flying
          * doesn't reload images
         */
@@ -159,15 +159,15 @@ namespace TSC {
          * if set_position is set the active item will be set in front of the player
          * if no_action is set the item will just be released
         */
-        void Release_Item(bool set_position = 1, bool no_action = 0);
+        void Release_Item(bool set_position = true, bool no_action = false);
 
         /* Set the Type
          * animate : show type change animation
          * sound : if set the upgrade sound is played
          * temp_power : set the temp power item
         */
-        void Set_Type(Alex_type new_type, bool animation = 1, bool sound = 1, bool temp_power = 0);
-        void Set_Type(SpriteType item_type, bool animation = 1, bool sound = 1, bool temp_power = 0);
+        void Set_Type(Alex_type new_type, bool animation = true, bool sound = true, bool temp_power = false);
+        void Set_Type(SpriteType item_type, bool animation = true, bool sound = true, bool temp_power = false);
         // set the moving state
         void Set_Moving_State(Moving_state new_state);
 
@@ -189,20 +189,20 @@ namespace TSC {
         /* Sets the best position to advance in size
          * if only_check is set position is unchanged
         */
-        bool Change_Size(float x, float y, bool only_check = 0);
+        bool Change_Size(float x, float y, bool only_check = false);
 
         /* Player gets the given Item
          * force : if true the player will use the item immediately
          * and it will not be placed in the itembox
          * base : must be given on non-item objects ( like shell )
          */
-        void Get_Item(SpriteType item_type, bool force = 0, cMovingSprite* base = NULL);
+        void Get_Item(SpriteType item_type, bool force = false, cMovingSprite* base = NULL);
 
         // returns the current velocity modifier
         float Get_Vel_Modifier(void) const;
 
         // Start a jump
-        void Action_Jump(bool enemy_jump = 0);
+        void Action_Jump(bool enemy_jump = false);
         // General input interact event
         void Action_Interact(input_identifier key_type);
         // Shoot if available
@@ -229,7 +229,7 @@ namespace TSC {
         /* Reset state and status
          * if full is set reset item and camera state
         */
-        void Reset(bool full = 1);
+        void Reset(bool full = true);
         // Reset position to start position
         void Reset_Position(void);
 

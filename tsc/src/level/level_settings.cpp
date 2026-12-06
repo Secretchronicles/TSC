@@ -35,7 +35,7 @@ namespace TSC {
 
 cLevel_Settings::cLevel_Settings()
 {
-    m_active = 0;
+    m_active = false;
 
     m_level = NULL;
     m_camera = NULL;
@@ -149,7 +149,7 @@ void cLevel_Settings::Init(void)
 
     // listbox
     CEGUI::Listbox* listbox = static_cast<CEGUI::Listbox*>(m_tabcontrol->getChild("level_settings_tab_background/listbox_backgrounds"));
-    listbox->setSortingEnabled(1);
+    listbox->setSortingEnabled(true);
     listbox->subscribeEvent(CEGUI::Listbox::EventSelectionChanged, CEGUI::Event::Subscriber(&cLevel_Settings::Set_Background_Image, this));
     // type
     CEGUI::Combobox* combobox = static_cast<CEGUI::Combobox*>(m_tabcontrol->getChild("level_settings_tab_background/combo_bg_image_type"));
@@ -317,7 +317,7 @@ void cLevel_Settings::Exit(void)
     Game_Action_Data_End.add("screen_fadein_speed", "3");
     Game_Action_Data_End.add("activate_editor", "1");
 
-    pMouseCursor->Set_Active(0);
+    pMouseCursor->Set_Active(false);
 }
 
 void cLevel_Settings::Enter(void)
@@ -328,7 +328,7 @@ void cLevel_Settings::Enter(void)
     // set active camera
     pActive_Camera = m_camera;
 
-    editor_enabled = 0;
+    editor_enabled = false;
 
     if (pMouseCursor->m_active_object) {
         pMouseCursor->Clear_Active_Object();
@@ -337,12 +337,12 @@ void cLevel_Settings::Enter(void)
     // Initialize level data
     Init();
     // set active
-    m_active = 1;
+    m_active = true;
 
     // update camera
     m_camera->Update_Position();
 
-    pMouseCursor->Set_Active(1);
+    pMouseCursor->Set_Active(true);
 }
 
 void cLevel_Settings::Leave(void)
@@ -420,7 +420,7 @@ void cLevel_Settings::Unload(void)
     m_gui_window = NULL;
     m_tabcontrol = NULL;
 
-    m_active = 0;
+    m_active = false;
 }
 
 void cLevel_Settings::Update(void)
@@ -450,7 +450,7 @@ bool cLevel_Settings::Key_Down(const sf::Event& evt)
     assert(keyPressed); // Caller in Handle_Input_Global() ensures this is a KeyPressed event
 
     if (!m_active) {
-        return 0;
+        return false;
     }
 
     if (keyPressed->code == sf::Keyboard::Key::Escape) {
@@ -458,11 +458,11 @@ bool cLevel_Settings::Key_Down(const sf::Event& evt)
     }
     else {
         // not processed
-        return 0;
+        return false;
     }
 
     // key got processed
-    return 1;
+    return true;
 }
 
 void cLevel_Settings::Set_Level(cLevel* level)
@@ -485,7 +485,7 @@ bool cLevel_Settings::Add_Background_Image(const CEGUI::EventArgs& event)
 
     Load_BG_Image_List(background);
 
-    return 1;
+    return true;
 }
 
 bool cLevel_Settings::Delete_Background_Image(const CEGUI::EventArgs& event)
@@ -494,7 +494,7 @@ bool cLevel_Settings::Delete_Background_Image(const CEGUI::EventArgs& event)
     CEGUI::ListboxItem* item = listbox->getFirstSelectedItem();
 
     if (!item) {
-        return 1;
+        return true;
     }
 
     // get background
@@ -506,7 +506,7 @@ bool cLevel_Settings::Delete_Background_Image(const CEGUI::EventArgs& event)
     Load_BG_Image_List();
     Clear_Layer_Field();
 
-    return 1;
+    return true;
 }
 
 // This event handler method updates the GUI controls to reflect the
@@ -534,11 +534,11 @@ bool cLevel_Settings::Set_Background_Image(const CEGUI::EventArgs& event)
             combobox->setText(reinterpret_cast<const CEGUI::utf8*>(path_to_utf8(background_filename).c_str()));
         // position
         auto* editbox = static_cast<CEGUI::Editbox*>(m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_image_posx"));
-        editbox->setText(float_to_string(background->m_start_pos_x, 6, 0).c_str());
+        editbox->setText(float_to_string(background->m_start_pos_x, 6, false).c_str());
         editbox = static_cast<CEGUI::Editbox*>(m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_image_posy"));
-        editbox->setText(float_to_string(background->m_start_pos_y, 6, 0).c_str());
+        editbox->setText(float_to_string(background->m_start_pos_y, 6, false).c_str());
         editbox = static_cast<CEGUI::Editbox*>(m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_image_posz"));
-        editbox->setText(float_to_string(background->m_pos_z, 6, 0).c_str());
+        editbox->setText(float_to_string(background->m_pos_z, 6, false).c_str());
         // speed
         CEGUI::Spinner* spinner = static_cast<CEGUI::Spinner*>(m_tabcontrol->getChild("level_settings_tab_background/spinner_bg_image_speed_x"));
         spinner->setCurrentValue(background->m_speed_x);
@@ -555,13 +555,13 @@ bool cLevel_Settings::Set_Background_Image(const CEGUI::EventArgs& event)
         Clear_Layer_Field();
     }
 
-    return 1;
+    return true;
 }
 
 bool cLevel_Settings::Button_Apply(const CEGUI::EventArgs& event)
 {
     Exit();
-    return 1;
+    return true;
 }
 
 bool cLevel_Settings::Update_BG_Colors(const CEGUI::EventArgs& event)
@@ -602,7 +602,7 @@ bool cLevel_Settings::Update_BG_Colors(const CEGUI::EventArgs& event)
                                 "bl:" + m_bg_color_2.Get_cegui_Colorstr() +
                                 "br:" + m_bg_color_2.Get_cegui_Colorstr());
 
-    return 1;
+    return true;
 }
 
 void cLevel_Settings::Load_BG_Image_List(cBackground* selected)
@@ -689,7 +689,7 @@ bool cLevel_Settings::Update_BG_Image(const CEGUI::EventArgs& event)
     // clear
     if (!item) {
         Clear_Layer_Field();
-        return 1;
+        return true;
     }
 
     std::string bg_type = m_tabcontrol->getChild("level_settings_tab_background/combo_bg_image_type")->getText().c_str();
@@ -732,7 +732,7 @@ bool cLevel_Settings::Update_BG_Image(const CEGUI::EventArgs& event)
     // fixme : should update sorting because of the new name
     listbox->handleUpdatedItemData();
 
-    return 1;
+    return true;
 }
 
 void cLevel_Settings::Set_Layer_Controls_Enabled(bool enabled)
@@ -770,7 +770,7 @@ bool cLevel_Settings::Spinner_Difficulty_Changed(const CEGUI::EventArgs& event)
     m_slider_difficulty->setCurrentValue(val);
     m_text_difficulty_name->setText(Get_Difficulty_Name(val));
 
-    return 1;
+    return true;
 }
 
 bool cLevel_Settings::Slider_Difficulty_Changed(const CEGUI::EventArgs& event)
@@ -781,7 +781,7 @@ bool cLevel_Settings::Slider_Difficulty_Changed(const CEGUI::EventArgs& event)
     m_spinner_difficulty->setCurrentValue(val);
     m_text_difficulty_name->setText(Get_Difficulty_Name(val));
 
-    return 1;
+    return true;
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

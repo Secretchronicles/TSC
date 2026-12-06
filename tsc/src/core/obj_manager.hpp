@@ -35,7 +35,7 @@ namespace TSC {
         }
 
         // Delete the object from given array number
-        virtual bool Delete(size_t array_num, bool delete_data = 1)
+        virtual bool Delete(size_t array_num, bool delete_data = true)
         {
             // if in vector
             if (array_num < objects.size()) {
@@ -46,15 +46,15 @@ namespace TSC {
                 delete objects[array_num];
             }
 
-            return 1;
+            return true;
         }
 
         // Delete the given object
-        virtual bool Delete(T* obj, bool delete_data = 1)
+        virtual bool Delete(T* obj, bool delete_data = true)
         {
             // empty object
             if (!obj) {
-                return 0;
+                return false;
             }
 
             // get iterator
@@ -70,7 +70,7 @@ namespace TSC {
                 delete obj;
             }
 
-            return 1;
+            return true;
         }
 
         // Delete all objects
@@ -102,33 +102,33 @@ namespace TSC {
         {
             // empty object
             if (!obj1 || !obj2) {
-                return 0;
+                return false;
             }
 
             // if the same
             if (obj1 == obj2) {
-                return 0;
+                return false;
             }
 
             typename vector<T*>::iterator itr1 = std::find(objects.begin(), objects.end(), obj1);
 
             // not in vector
             if (itr1 == objects.end()) {
-                return 0;
+                return false;
             }
 
             typename vector<T*>::iterator itr2 = std::find(objects.begin(), objects.end(), obj2);
 
             // not in vector
             if (itr2 == objects.end()) {
-                return 0;
+                return false;
             }
 
             // todo: does that work ?
             itr1 = obj2;
             itr2 = obj1;
 
-            return 1;
+            return true;
         }
 
         /* Return the object array number

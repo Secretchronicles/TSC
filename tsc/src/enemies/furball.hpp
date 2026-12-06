@@ -86,7 +86,7 @@ namespace TSC {
         /* downgrade state ( if already weakest state : dies )
          * force : usually dies or a complete downgrade
         */
-        virtual void DownGrade(bool force = 0);
+        virtual void DownGrade(bool force = false);
         // Special normal dying for furball boss
         virtual void Update_Normal_Dying(void);
 

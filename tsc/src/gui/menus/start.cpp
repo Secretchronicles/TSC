@@ -105,7 +105,7 @@ void cMenu_Start::Init_GUI(void)
 
     // ### Level ###
     CEGUI::Listbox* listbox_levels = static_cast<CEGUI::Listbox*>(p_root->getChild("menu_overworld/tabcontrol_main/tab_level/listbox_levels"));
-    listbox_levels->setSortingEnabled(1);
+    listbox_levels->setSortingEnabled(true);
 
     // events
     listbox_levels->subscribeEvent(CEGUI::Listbox::EventSelectionChanged, CEGUI::Event::Subscriber(&cMenu_Start::Level_Select, this));
@@ -183,7 +183,7 @@ void cMenu_Start::Update(void)
         return;
     }
 
-    m_action = 0;
+    m_action = false;
 
     // enter
     Load_Selected();
@@ -227,7 +227,7 @@ void cMenu_Start::Get_Levels(const fs::path& dir, bool user_level)
 bool cMenu_Start::Highlight_Level(std::string lvl_name)
 {
     if (lvl_name.empty()) {
-        return 0;
+        return false;
     }
 
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
@@ -256,14 +256,14 @@ bool cMenu_Start::Highlight_Level(std::string lvl_name)
     }
     // select level
     if (list_item) {
-        listbox_levels->setItemSelectState(list_item, 1);
+        listbox_levels->setItemSelectState(list_item, true);
         listbox_levels->ensureItemIsVisible(list_item);
     }
     else {
-        return 0;
+        return false;
     }
 
-    return 1;
+    return true;
 }
 
 void cMenu_Start::Load_Selected(void)
@@ -373,14 +373,14 @@ void cMenu_Start::Load_World(std::string name)
 bool cMenu_Start::Load_Level(const fs::path& level_path)
 {
     if (gp_hud->Get_Points() > 0 && !Box_Question(_("This will reset your current progress.\nContinue ?"))) {
-        return 0;
+        return false;
     }
 
     // if not available
     if (!File_Exists(level_path)) {
         pAudio->Play_Sound("error.ogg");
         gp_hud->Set_Text(_("Couldn't load level ") + path_to_utf8(level_path.filename()));
-        return 0;
+        return false;
     }
 
     // Disable editor (does nothing if already disabled)
@@ -398,7 +398,7 @@ bool cMenu_Start::Load_Level(const fs::path& level_path)
     Game_Action_Data_End.add("screen_fadein", int_to_string(EFFECT_IN_RANDOM));
     Game_Action_Data_End.add("screen_fadein_speed", "3");
 
-    return 1;
+    return true;
 }
 
 void cMenu_Start::Update_Lists(void)
@@ -435,7 +435,7 @@ void cMenu_Start::Update_Lists(void)
 
     // select first item
     if (listbox_campaigns->getItemCount()) {
-        listbox_campaigns->setItemSelectState(static_cast<size_t>(0), 1);
+        listbox_campaigns->setItemSelectState(static_cast<size_t>(0), true);
     }
 
     // ### World ###
@@ -477,7 +477,7 @@ void cMenu_Start::Update_Lists(void)
 
     // select first item
     if (listbox_worlds->getItemCount()) {
-        listbox_worlds->setItemSelectState(static_cast<size_t>(0), 1);
+        listbox_worlds->setItemSelectState(static_cast<size_t>(0), true);
     }
 
     // ### Level ###
@@ -507,7 +507,7 @@ bool cMenu_Start::TabControl_Selection_Changed(const CEGUI::EventArgs& e)
         static_cast<CEGUI::Listbox*>(p_root->getChild("menu_overworld/tabcontrol_main/tab_level/listbox_levels"))->activate();
     }
 
-    return 1;
+    return true;
 }
 
 bool cMenu_Start::Navigate_Tab(int direction)
@@ -542,7 +542,7 @@ bool cMenu_Start::TabControl_Keydown(const CEGUI::EventArgs& e)
     // Return
     if (ke.scancode == CEGUI::Key::Return || ke.scancode == CEGUI::Key::NumpadEnter) {
         Load_Selected();
-        return 1;
+        return true;
     }
     else if (ke.scancode == pKeyboard->SFMLKey_to_CEGUIKey(pPreferences->m_key_left)) {
         return Navigate_Tab(-1);
@@ -561,10 +561,10 @@ bool cMenu_Start::TabControl_Keydown(const CEGUI::EventArgs& e)
             tabcontrol->setSelectedTabAtIndex(tabcontrol->getSelectedTabIndex() + 1);
         }
 
-        return 1;
+        return true;
     }
 
-    return 0;
+    return false;
 }
 
 bool cMenu_Start::Campaign_Select(const CEGUI::EventArgs& event)
@@ -586,7 +586,7 @@ bool cMenu_Start::Campaign_Select(const CEGUI::EventArgs& event)
         editbox_campaign_description->setText("");
     }
 
-    return 1;
+    return true;
 }
 
 bool cMenu_Start::Campaign_Select_final_list(const CEGUI::EventArgs& event)
@@ -599,7 +599,7 @@ bool cMenu_Start::Campaign_Select_final_list(const CEGUI::EventArgs& event)
         Load_Campaign(item->getText().c_str());
     }
 
-    return 1;
+    return true;
 }
 
 bool cMenu_Start::World_Select(const CEGUI::EventArgs& event)
@@ -621,7 +621,7 @@ bool cMenu_Start::World_Select(const CEGUI::EventArgs& event)
         editbox_world_description->setText("");
     }
 
-    return 1;
+    return true;
 }
 
 bool cMenu_Start::World_Select_final_list(const CEGUI::EventArgs& event)
@@ -634,7 +634,7 @@ bool cMenu_Start::World_Select_final_list(const CEGUI::EventArgs& event)
         Load_World(item->getText().c_str());
     }
 
-    return 1;
+    return true;
 }
 
 bool cMenu_Start::Level_Select(const CEGUI::EventArgs& event)
@@ -651,7 +651,7 @@ bool cMenu_Start::Level_Select(const CEGUI::EventArgs& event)
         // todo : needs level manager
     }
 
-    return 1;
+    return true;
 }
 
 bool cMenu_Start::Level_Select_Final_List(const CEGUI::EventArgs& event)
@@ -664,7 +664,7 @@ bool cMenu_Start::Level_Select_Final_List(const CEGUI::EventArgs& event)
         Load_Level(static_cast<const LevelListItem*>(item)->path);
     }
 
-    return 1;
+    return true;
 }
 
 
@@ -688,7 +688,7 @@ bool cMenu_Start::Button_Level_New_Clicked(const CEGUI::EventArgs& event)
 {
     if (!pLevel_Editor->Function_New()) {
         // aborted/failed
-        return 0;
+        return false;
     }
 
     Game_Mode_Type = MODE_TYPE_LEVEL_CUSTOM;
@@ -696,7 +696,7 @@ bool cMenu_Start::Button_Level_New_Clicked(const CEGUI::EventArgs& event)
     Game_Action_Data_Middle.add("reset_save", "1");
     Game_Action_Data_End.add("activate_editor", "1");
 
-    return 1;
+    return true;
 }
 
 bool cMenu_Start::Button_Level_Edit_Clicked(const CEGUI::EventArgs& event)
@@ -712,7 +712,7 @@ bool cMenu_Start::Button_Level_Edit_Clicked(const CEGUI::EventArgs& event)
         Game_Action_Data_End.add("activate_editor", "1");
     }
 
-    return 1;
+    return true;
 }
 
 bool cMenu_Start::Button_Level_Delete_Clicked(const CEGUI::EventArgs& event)
@@ -738,19 +738,19 @@ bool cMenu_Start::Button_Level_Delete_Clicked(const CEGUI::EventArgs& event)
         }
     }
 
-    return 1;
+    return true;
 }
 
 bool cMenu_Start::Button_Enter_Clicked(const CEGUI::EventArgs& event)
 {
     Load_Selected();
-    return 1;
+    return true;
 }
 
 bool cMenu_Start::Button_Back_Clicked(const CEGUI::EventArgs& event)
 {
     Exit();
-    return 1;
+    return true;
 }
 
 } // namespace TSC

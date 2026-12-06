@@ -99,8 +99,8 @@ float GameActionData::getValueAsFloat(const std::string& key, float fallback) co
     return value == m_values.end() ? fallback : Parse_Action_Number<float>(key, value->second);
 }
 
-bool game_exit = 0;
-bool game_reset = 0;
+bool game_exit = false;
+bool game_reset = false;
 GameMode Game_Mode = MODE_NOTHING;
 GameModeType Game_Mode_Type = MODE_TYPE_DEFAULT;
 GameAction Game_Action = GA_NONE;
@@ -112,16 +112,16 @@ void* Game_Action_ptr = NULL;
 const int game_res_w = 800;
 const int game_res_h = 600;
 
-bool game_debug = 0;
-bool game_debug_performance = 0;
+bool game_debug = false;
+bool game_debug_performance = false;
 
 float global_upscalex = 1.0f;
 float global_upscaley = 1.0f;
 
 // FIXME: Duplicates the information in pLevel_Editor->m_enabled (set in cLevel::Enter())
-bool editor_enabled = 0;
-bool editor_level_enabled = 0;
-bool editor_world_enabled = 0;
+bool editor_enabled = false;
+bool editor_level_enabled = false;
+bool editor_world_enabled = false;
 
 cCamera* pActive_Camera = NULL;
 cSprite* pActive_Player = NULL;
@@ -177,7 +177,7 @@ void Handle_Game_Events(void)
         }
         // reset
         else if(current_game_action == GA_RESET) {
-            game_reset = 1;
+            game_reset = true;
         }
         // full events
         else {
@@ -283,7 +283,7 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
                     // center camera position
                     pActive_Camera->Center();
                     // set invisible for warp animation
-                    pLevel_Player->Set_Active(0);
+                    pLevel_Player->Set_Active(false);
                 }
                 else if (!str_entry.empty()) {
                     cerr << "Warning : Level entry " << str_entry << " not found" << endl;
@@ -305,7 +305,7 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
         pActive_Scene = cScene::Load_Scene(action_data.getValueAsString("load_scene"));
     }
     if (action_data.exists("play_music")) {
-        pAudio->Play_Music(action_data.getValueAsString("play_music"), action_data.getValueAsBool("music_loops"), action_data.getValueAsBool("music_force", 1), action_data.getValueAsInteger("music_fadein"));
+        pAudio->Play_Music(action_data.getValueAsString("play_music"), action_data.getValueAsBool("music_loops"), action_data.getValueAsBool("music_force", true), action_data.getValueAsInteger("music_fadein"));
     }
     if (action_data.exists("screen_fadeout")) {
         Draw_Effect_Out(static_cast<Effect_Fadeout>(action_data.getValueAsInteger("screen_fadeout")), action_data.getValueAsFloat("screen_fadeout_speed", 1));
@@ -392,7 +392,7 @@ void Clear_Input_Events(void)
     pJoystick->Reset_keys();
 }
 
-void Preload_Images(bool draw_gui /* = 0 */)
+void Preload_Images(bool draw_gui /* = false */)
 {
     CEGUI::Window* p_rootwindow = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
     // progress bar
@@ -525,7 +525,7 @@ void Preload_Images(bool draw_gui /* = 0 */)
     }
 }
 
-void Preload_Sounds(bool draw_gui /* = 0 */)
+void Preload_Sounds(bool draw_gui /* = false */)
 {
     // skip caching if disabled
     if (!pAudio->m_sound_enabled) {

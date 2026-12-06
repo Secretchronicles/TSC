@@ -62,14 +62,14 @@ namespace TSC {
          * shows an error if failed and exits
          * Calls several subinitialisations.
         */
-        void Init_Video(bool reload_textures_from_file = 0, bool use_preferences = 1);
+        void Init_Video(bool reload_textures_from_file = false, bool use_preferences = true);
 
         /* Initialize the image cache and recreates cache if game version changed
          * recreate : if set force cache recreation
          * Sets the CEGUI root window to the loading screen. If you own a CEGUI
          * root window, destroy it before calling this function.
         */
-        void Init_Image_Cache(bool recreate = 0);
+        void Init_Image_Cache(bool recreate = false);
 
         /* Test if the given resolution and bits per pixel are valid
          * if flags aren't set they are auto set from the preferences
@@ -91,7 +91,7 @@ namespace TSC {
         // Render. Should be called from a thread
         void Render_From_Thread(void);
         // Render game, GUI and swap the opengl buffer
-        void Render(bool threaded = 0);
+        void Render(bool threaded = false);
         // Finish thread rendering
         void Render_Finish(void);
 
@@ -126,14 +126,14 @@ namespace TSC {
          * load_settings : enable file settings if set to 1
          * print_errors : print errors if image couldn't be created or loaded
         */
-        cSoftware_Image Load_Image(boost::filesystem::path filename, bool load_settings = 1, bool print_errors = 1) const;
+        cSoftware_Image Load_Image(boost::filesystem::path filename, bool load_settings = true, bool print_errors = true) const;
 
         /* Load and return the hardware image
          * use_settings : enable file settings if set to 1
          * print_errors : print errors if image couldn't be created or loaded
          * The returned image should be deleted if not used anymore
         */
-        cGL_Surface* Load_GL_Surface(boost::filesystem::path filename, bool use_settings = 1, bool print_errors = 1);
+        cGL_Surface* Load_GL_Surface(boost::filesystem::path filename, bool use_settings = true, bool print_errors = true);
 
         /* Convert to a scaled software image with a power of 2 size and 32 bits per pixel.
          * Conversion only happens if needed.
@@ -149,12 +149,12 @@ namespace TSC {
          * mipmap : create texture mipmaps
          * force_width/height : force the given width and height
         */
-        cGL_Surface* Create_Texture(sf::Image* p_sf_image, bool mipmap = 0, unsigned int force_width = 0, unsigned int force_height = 0) const;
+        cGL_Surface* Create_Texture(sf::Image* p_sf_image, bool mipmap = false, unsigned int force_width = 0, unsigned int force_height = 0) const;
 
         /* Copy pixels to the bound GL texture
          * mipmap : create texture mipmaps
         */
-        void Create_GL_Texture(unsigned int width, unsigned int height, const void* pixels, bool mipmap = 0) const;
+        void Create_GL_Texture(unsigned int width, unsigned int height, const void* pixels, bool mipmap = false) const;
 
         // Get pixel color of the given position on the screen
         Color Get_Pixel(int x, int y) const;
@@ -181,7 +181,7 @@ namespace TSC {
         /* Return the scale size if the image is bigger as the given size
          * also upscales if only_downscale is set to 0
         */
-        float Get_Scale(const cGL_Surface* image, float width, float height, bool only_downscale = 1) const;
+        float Get_Scale(const cGL_Surface* image, float width, float height, bool only_downscale = true) const;
         // scale the size down if the width or height is bigger than the maximum supported texture size
         void Apply_Max_Texture_Size(int& width, int& height) const;
 
@@ -194,7 +194,7 @@ namespace TSC {
         // Save an image of the current screen
         void Save_Screenshot(void);
         // Save data as png image
-        void Save_Surface(const boost::filesystem::path& filename, const unsigned char* data, unsigned int width, unsigned int height, unsigned int bpp = 4, bool reverse_data = 0) const;
+        void Save_Surface(const boost::filesystem::path& filename, const unsigned char* data, unsigned int width, unsigned int height, unsigned int bpp = 4, bool reverse_data = false) const;
 
         /* A wrapper over mp_window->pollEvent that prevents important events (e.g. joystick
         * events).

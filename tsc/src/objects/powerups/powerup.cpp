@@ -52,10 +52,10 @@ bool cPowerUp::Is_Update_Valid(void)
 {
     // if not visible
     if (!m_active) {
-        return 0;
+        return false;
     }
 
-    return 1;
+    return true;
 }
 
 void cPowerUp::Activate(void)

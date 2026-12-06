@@ -76,7 +76,7 @@ namespace TSC {
         // Set direction backward (DEPRECATED)
         void Set_Direction_Backward(ObjectDirection direction);
         // Set Access
-        void Set_Access(bool enabled, bool new_start_access = 0);
+        void Set_Access(bool enabled, bool new_start_access = false);
         // Unlock an exit of this waypoint as denoted by the level exit name passed.
         // Returns whether the exit was unlocked successfuly (will
         // fail if there is no exit with the given name).

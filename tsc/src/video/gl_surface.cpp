@@ -52,9 +52,9 @@ cGL_Surface::cGL_Surface(void)
     m_col_w = 0;
     m_col_h = 0;
 
-    m_auto_del_img = 1;
-    m_managed = 0;
-    m_obsolete = 0;
+    m_auto_del_img = true;
+    m_managed = false;
+    m_obsolete = false;
 
     // default massive type is passive
     m_massive_type = MASS_PASSIVE;
@@ -117,10 +117,10 @@ void cGL_Surface::Copy_Image_Data(const cGL_Surface& source)
 
 void cGL_Surface::Blit(float x, float y, float z, cSurface_Request* request /* = NULL */) const
 {
-    bool create_request = 0;
+    bool create_request = false;
 
     if (!request) {
-        create_request = 1;
+        create_request = true;
         // create request
         request = new cSurface_Request();
     }
@@ -192,14 +192,14 @@ bool cGL_Surface::Is_Texture_Use_Multiple(void) const
         }
 
         if (obj->m_image == m_image) {
-            return 1;
+            return true;
         }
     }
 
-    return 0;
+    return false;
 }
 
-cSaved_Texture* cGL_Surface::Get_Software_Texture(bool only_filename /* = 0 */)
+cSaved_Texture* cGL_Surface::Get_Software_Texture(bool only_filename /* = false */)
 {
     cSaved_Texture* soft_tex = new cSaved_Texture();
 
@@ -262,11 +262,11 @@ void cGL_Surface::Load_Software_Texture(cSaved_Texture* soft_tex)
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, soft_tex->m_mag_filter);
 
         // check if mipmaps are enabled
-        bool mipmaps = 0;
+        bool mipmaps = false;
 
         // if mipmaps are enabled
         if (soft_tex->m_min_filter == GL_LINEAR_MIPMAP_LINEAR) {
-            mipmaps = 1;
+            mipmaps = true;
         }
 
         // Create Hardware Texture
@@ -288,7 +288,7 @@ void cGL_Surface::Load_Software_Texture(cSaved_Texture* soft_tex)
         // and destruction callback, since sprites still point to this surface.
         Copy_Image_Data(*surface_copy);
         // keep hardware texture
-        surface_copy->m_auto_del_img = 0;
+        surface_copy->m_auto_del_img = false;
         // delete copy
         delete surface_copy;
     }

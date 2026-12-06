@@ -156,7 +156,7 @@ void cEditor::Enable(cSprite_Manager* p_edited_sprite_manager)
         return;
 
     // TRANS: displayed to the user when opening the editor
-    Draw_Static_Text(_("Loading"), &orange, NULL, 0);
+    Draw_Static_Text(_("Loading"), &orange, NULL, false);
 
     pAudio->Play_Sound("editor/enter.ogg");
     pMouseCursor->Set_Active(true);
@@ -187,7 +187,7 @@ void cEditor::Disable(void)
         return;
 
     pAudio->Play_Sound("editor/leave.ogg");
-    pMouseCursor->Reset(0);
+    pMouseCursor->Reset(false);
     pMouseCursor->Set_Active(false);
 
     Hide_Config_Panel();
@@ -532,8 +532,8 @@ bool cEditor::Key_Down(const sf::Event& evt)
     }
     // move camera to position
     else if (keyPressed->code == sf::Keyboard::Key::G && keyPressed->control) {
-        int pos_x = string_to_int(Box_Text_Input(int_to_string(static_cast<int>(pActive_Camera->m_x)), "Position X", 1));
-        int pos_y = string_to_int(Box_Text_Input(int_to_string(static_cast<int>(pActive_Camera->m_y)), "Position Y", 1));
+        int pos_x = string_to_int(Box_Text_Input(int_to_string(static_cast<int>(pActive_Camera->m_x)), "Position X", true));
+        int pos_y = string_to_int(Box_Text_Input(int_to_string(static_cast<int>(pActive_Camera->m_y)), "Position Y", true));
 
         pActive_Camera->Set_Pos(static_cast<float>(pos_x), static_cast<float>(pos_y));
     }
@@ -589,7 +589,7 @@ bool cEditor::Key_Down(const sf::Event& evt)
         for (cSprite_List::iterator itr = new_objects.begin(); itr != new_objects.end(); ++itr) {
             cSprite* obj = (*itr);
 
-            pMouseCursor->Add_Selected_Object(obj, 1);
+            pMouseCursor->Add_Selected_Object(obj, true);
         }
 
         // deselect old objects
@@ -633,12 +633,12 @@ bool cEditor::Key_Down(const sf::Event& evt)
         pMouseCursor->Clear_Selected_Objects();
 
         // player
-        pMouseCursor->Add_Selected_Object(pActive_Player, 1);
+        pMouseCursor->Add_Selected_Object(pActive_Player, true);
         // sprite manager
         for (cSprite_List::iterator itr = mp_edited_sprite_manager->objects.begin(); itr != mp_edited_sprite_manager->objects.end(); ++itr) {
             cSprite* obj = (*itr);
 
-            pMouseCursor->Add_Selected_Object(obj, 1);
+            pMouseCursor->Add_Selected_Object(obj, true);
         }
     }
     // Paste copy buffer objects
@@ -709,7 +709,7 @@ bool cEditor::Key_Down(const sf::Event& evt)
 bool cEditor::Mouse_Down(sf::Mouse::Button button)
 {
     if (!m_enabled) {
-        return 0;
+        return false;
     }
 
     // left
@@ -718,49 +718,49 @@ bool cEditor::Mouse_Down(sf::Mouse::Button button)
 
         // auto hide if enabled
         if (pMouseCursor->m_hovering_object->m_obj && pPreferences->m_editor_mouse_auto_hide) {
-            pMouseCursor->Set_Active(0);
+            pMouseCursor->Set_Active(false);
         }
     }
     // middle
     else if (button == sf::Mouse::Button::Middle) {
         // Activate fast copy mode
         if (pMouseCursor->m_hovering_object->m_obj) {
-            pMouseCursor->m_fastcopy_mode = 1;
-            return 1;
+            pMouseCursor->m_fastcopy_mode = true;
+            return true;
         }
         // Mover mode
         else {
             pMouseCursor->Toggle_Mover_Mode();
-            return 1;
+            return true;
         }
     }
     // right
     else if (button == sf::Mouse::Button::Right) {
         if (!pMouseCursor->m_left) {
             pMouseCursor->Delete(pMouseCursor->m_hovering_object->m_obj);
-            return 1;
+            return true;
         }
     }
     else {
         // not processed
-        return 0;
+        return false;
     }
 
     // button got processed
-    return 1;
+    return true;
 }
 
 bool cEditor::Mouse_Up(sf::Mouse::Button button)
 {
     if (!m_enabled) {
-        return 0;
+        return false;
     }
 
     // left
     if (button == sf::Mouse::Button::Left) {
         // unhide
         if (pPreferences->m_editor_mouse_auto_hide) {
-            pMouseCursor->Set_Active(1);
+            pMouseCursor->Set_Active(true);
         }
 
         pMouseCursor->End_Selection();
@@ -779,15 +779,15 @@ bool cEditor::Mouse_Up(sf::Mouse::Button button)
     }
     // middle
     else if (button == sf::Mouse::Button::Middle) {
-        pMouseCursor->m_fastcopy_mode = 0;
+        pMouseCursor->m_fastcopy_mode = false;
     }
     else {
         // not processed
-        return 0;
+        return false;
     }
 
     // button got processed
-    return 1;
+    return true;
 }
 
 bool cEditor::Mouse_Move(const sf::Event& evt)
@@ -1256,7 +1256,7 @@ bool cEditor_Menu_Entry::on_image_mouse_down(const CEGUI::EventArgs& ev)
 
     // Create the new sprite
     cSprite* p_new_sprite = p_template_sprite->Copy();
-    p_new_sprite->Set_Pos(pMouseCursor->m_pos_x, pMouseCursor->m_pos_y, 1);
+    p_new_sprite->Set_Pos(pMouseCursor->m_pos_x, pMouseCursor->m_pos_y, true);
 
     // Move the editor tabpane to the left
     mp_tab_pane->getParent()->getParent()->getParent()->setXPosition(CEGUI::UDim(TABPANE_OUT_OF_SIGHT_X, 0));
@@ -1273,7 +1273,7 @@ bool cEditor_Menu_Entry::on_image_mouse_down(const CEGUI::EventArgs& ev)
     }
 
     pMouseCursor->Set_Hovered_Object(p_new_sprite);
-    pMouseCursor->m_left = 1;
+    pMouseCursor->m_left = true;
     pMouseCursor->m_hovering_object->m_mouse_offset_y = static_cast<int>(p_new_sprite->m_col_rect.m_h / 2);
     pMouseCursor->m_hovering_object->m_mouse_offset_x = static_cast<int>(p_new_sprite->m_col_rect.m_w / 2);
 
@@ -1286,14 +1286,14 @@ void cEditor::Select_Same_Object_Types(const cSprite* obj)
         return;
     }
 
-    bool is_basic_sprite = 0;
+    bool is_basic_sprite = false;
 
     if (obj->Is_Basic_Sprite()) {
         if (!obj->m_start_image) {
             return;
         }
 
-        is_basic_sprite = 1;
+        is_basic_sprite = true;
     }
 
     // sprite manager
@@ -1308,7 +1308,7 @@ void cEditor::Select_Same_Object_Types(const cSprite* obj)
             continue;
         }
 
-        pMouseCursor->Add_Selected_Object(game_obj, 1);
+        pMouseCursor->Add_Selected_Object(game_obj, true);
     }
 }
 
@@ -1493,7 +1493,7 @@ void cEditor::replace_sprites(void)
     const auto i18nstr = string_format(PL_("Change selected sprite's image", "Change selected %d sprites' images", selection_size),
                                       static_cast<int>(selection_size));
 
-    std::string image_filename = Box_Text_Input(path_to_utf8(pMouseCursor->m_selected_objects[0]->m_obj->Get_Artwork_Path()), i18nstr, 0);
+    std::string image_filename = Box_Text_Input(path_to_utf8(pMouseCursor->m_selected_objects[0]->m_obj->Get_Artwork_Path()), i18nstr, false);
 
     // aborted/invalid
     if (image_filename.empty()) {

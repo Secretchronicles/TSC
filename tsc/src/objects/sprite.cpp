@@ -109,11 +109,11 @@ cObjectCollision* cCollidingSprite::Create_Collision_Object(const cSprite* base,
     return collision;
 }
 
-bool cCollidingSprite::Add_Collision(cObjectCollision* collision, bool add_if_new /* = 0 */)
+bool cCollidingSprite::Add_Collision(cObjectCollision* collision, bool add_if_new /* = false */)
 {
     // invalid collision data
     if (!collision) {
-        return 0;
+        return false;
     }
 
     // check if collision data is new
@@ -121,16 +121,16 @@ bool cCollidingSprite::Add_Collision(cObjectCollision* collision, bool add_if_ne
         // already in list
         if (Is_Collision_Included(collision->m_obj)) {
             delete collision;
-            return 0;
+            return false;
         }
     }
 
     m_collisions.push_back(collision);
 
-    return 1;
+    return true;
 }
 
-void cCollidingSprite::Add_Collisions(cObjectCollisionType* col_list, bool add_if_new /* = 0 */)
+void cCollidingSprite::Add_Collisions(cObjectCollisionType* col_list, bool add_if_new /* = false */)
 {
     // insert all objects
     for (cObjectCollision_List::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
@@ -191,7 +191,7 @@ int cCollidingSprite::Is_Collision_In_Direction(const ObjectDirection dir) const
     return -1;
 }
 
-cObjectCollision* cCollidingSprite::Get_Last_Collision(bool only_blocking /* = 0 */) const
+cObjectCollision* cCollidingSprite::Get_Last_Collision(bool only_blocking /* = false */) const
 {
     // no collisions available
     if (m_collisions.empty()) {
@@ -237,12 +237,12 @@ bool cCollidingSprite::Is_Collision_Included(const cSprite* obj) const
 
         // is in list
         if (col->m_obj == obj) {
-            return 1;
+            return true;
         }
     }
 
     // not found
-    return 0;
+    return false;
 }
 
 void cCollidingSprite::Clear_Collisions(void)
@@ -355,7 +355,7 @@ void cSprite::Init(void)
 
     // animation data
     m_curr_img = -1;
-    m_anim_enabled = 0;
+    m_anim_enabled = false;
     m_anim_img_start = 0;
     m_anim_img_end = 0;
     m_anim_time_default = 1000;
@@ -382,11 +382,11 @@ void cSprite::Init(void)
 
     m_start_image = NULL;
     m_image = NULL;
-    m_auto_destroy = 0;
-    m_delete_image = 0;
+    m_auto_destroy = false;
+    m_delete_image = false;
     m_shadow_pos = 0.0f;
     m_shadow_color = black;
-    m_no_camera = 0;
+    m_no_camera = false;
 
     m_color = static_cast<uint8_t>(255);
 
@@ -401,15 +401,15 @@ void cSprite::Init(void)
     m_editor_pos_z = 0.0f;
 
     m_massive_type = MASS_PASSIVE;
-    m_active = 1;
-    m_spawned = 0;
-    m_suppress_save = 0;
+    m_active = true;
+    m_spawned = false;
+    m_suppress_save = false;
     m_camera_range = 1000;
-    m_can_be_ground = 0;
-    m_disallow_managed_delete = 0;
+    m_can_be_ground = false;
+    m_disallow_managed_delete = false;
 
     // rotation
-    m_rotation_affects_rect = 0;
+    m_rotation_affects_rect = false;
     m_start_rot_x = 0.0f;
     m_start_rot_y = 0.0f;
     m_start_rot_z = 0.0f;
@@ -417,18 +417,18 @@ void cSprite::Init(void)
     m_rot_y = 0.0f;
     m_rot_z = 0.0f;
     // scale
-    m_scale_affects_rect = 0;
-    m_scale_up = 0;
-    m_scale_down = 1;
-    m_scale_left = 0;
-    m_scale_right = 1;
+    m_scale_affects_rect = false;
+    m_scale_up = false;
+    m_scale_down = true;
+    m_scale_left = false;
+    m_scale_right = true;
     m_start_scale_x = 1.0f;
     m_start_scale_y = 1.0f;
     m_scale_x = 1.0f;
     m_scale_y = 1.0f;
 
-    m_valid_draw = 1;
-    m_valid_update = 1;
+    m_valid_draw = true;
+    m_valid_update = true;
 
     m_uid = -1;
 }
@@ -454,7 +454,7 @@ cSprite* cSprite::Copy(void) const
     basic_sprite->m_named_ranges = m_named_ranges;
 
     // basic settings
-    basic_sprite->Set_Pos(m_start_pos_x, m_start_pos_y, 1);
+    basic_sprite->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     basic_sprite->m_type = m_type;
     basic_sprite->m_sprite_array = m_sprite_array;
     basic_sprite->Set_Massive_Type(m_massive_type);
@@ -562,7 +562,7 @@ bool cSprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
  *   in the editor.
  * \param del_img The given image will be deleted.
  */
-void cSprite::Set_Image(cGL_Surface* new_image, bool new_start_image /* = 0 */, bool del_img /* = 0 */)
+void cSprite::Set_Image(cGL_Surface* new_image, bool new_start_image /* = false */, bool del_img /* = false */)
 {
     if (m_delete_image) {
         if (m_image) {
@@ -575,7 +575,7 @@ void cSprite::Set_Image(cGL_Surface* new_image, bool new_start_image /* = 0 */, 
             m_image = NULL;
         }
 
-        m_delete_image = 0;
+        m_delete_image = false;
     }
 
     m_image = new_image;
@@ -676,7 +676,7 @@ std::string cSprite::Get_XML_Type_Name()
     return "";
 }
 
-void cSprite::Set_Ignore_Camera(bool enable /* = 0 */)
+void cSprite::Set_Ignore_Camera(bool enable /* = false */)
 {
     // already set
     if (m_no_camera == enable) {
@@ -688,7 +688,7 @@ void cSprite::Set_Ignore_Camera(bool enable /* = 0 */)
     Update_Valid_Draw();
 }
 
-void cSprite::Set_Pos(float x, float y, bool new_startpos /* = 0 */)
+void cSprite::Set_Pos(float x, float y, bool new_startpos /* = false */)
 {
     m_pos_x = x;
     m_pos_y = y;
@@ -701,7 +701,7 @@ void cSprite::Set_Pos(float x, float y, bool new_startpos /* = 0 */)
     Update_Position_Rect();
 }
 
-void cSprite::Set_Pos_X(float x, bool new_startpos /* = 0 */)
+void cSprite::Set_Pos_X(float x, bool new_startpos /* = false */)
 {
     m_pos_x = x;
 
@@ -712,7 +712,7 @@ void cSprite::Set_Pos_X(float x, bool new_startpos /* = 0 */)
     Update_Position_Rect();
 }
 
-void cSprite::Set_Pos_Y(float y, bool new_startpos /* = 0 */)
+void cSprite::Set_Pos_Y(float y, bool new_startpos /* = false */)
 {
     m_pos_y = y;
 
@@ -796,7 +796,7 @@ void cSprite::Update_Rect_Rotation_Z(void)
     }
 }
 
-void cSprite::Set_Rotation_X(float rot, bool new_start_rot /* = 0 */)
+void cSprite::Set_Rotation_X(float rot, bool new_start_rot /* = false */)
 {
     m_rot_x = fmod(rot, 360.0f);
 
@@ -809,7 +809,7 @@ void cSprite::Set_Rotation_X(float rot, bool new_start_rot /* = 0 */)
     }
 }
 
-void cSprite::Set_Rotation_Y(float rot, bool new_start_rot /* = 0 */)
+void cSprite::Set_Rotation_Y(float rot, bool new_start_rot /* = false */)
 {
     m_rot_y = fmod(rot, 360.0f);
 
@@ -822,7 +822,7 @@ void cSprite::Set_Rotation_Y(float rot, bool new_start_rot /* = 0 */)
     }
 }
 
-void cSprite::Set_Rotation_Z(float rot, bool new_start_rot /* = 0 */)
+void cSprite::Set_Rotation_Z(float rot, bool new_start_rot /* = false */)
 {
     m_rot_z = fmod(rot, 360.0f);
 
@@ -834,7 +834,7 @@ void cSprite::Set_Rotation_Z(float rot, bool new_start_rot /* = 0 */)
         Update_Rect_Rotation_Z();
     }
 }
-void cSprite::Set_Scale_X(const float scale, const bool new_startscale /* = 0 */)
+void cSprite::Set_Scale_X(const float scale, const bool new_startscale /* = false */)
 {
     // invalid value
     if (Is_Float_Equal(scale, 0.0f)) {
@@ -860,7 +860,7 @@ void cSprite::Set_Scale_X(const float scale, const bool new_startscale /* = 0 */
     }
 }
 
-void cSprite::Set_Scale_Y(const float scale, const bool new_startscale /* = 0 */)
+void cSprite::Set_Scale_Y(const float scale, const bool new_startscale /* = false */)
 {
     // invalid value
     if (Is_Float_Equal(scale, 0.0f)) {
@@ -885,7 +885,7 @@ void cSprite::Set_Scale_Y(const float scale, const bool new_startscale /* = 0 */
         m_start_scale_y = m_scale_y;
     }
 }
-void cSprite::Set_On_Top(const cSprite* sprite, bool optimize_hor_pos /* = 1 */)
+void cSprite::Set_On_Top(const cSprite* sprite, bool optimize_hor_pos /* = true */)
 {
     // set ground position 0.1f over it
     m_pos_y = sprite->m_col_rect.m_y - m_col_pos.m_y - m_col_rect.m_h - 0.1f;
@@ -898,7 +898,7 @@ void cSprite::Set_On_Top(const cSprite* sprite, bool optimize_hor_pos /* = 1 */)
     Update_Position_Rect();
 }
 
-void cSprite::Move(float move_x, float move_y, const bool real /* = 0 */)
+void cSprite::Move(float move_x, float move_y, const bool real /* = false */)
 {
     if (Is_Float_Equal(move_x, 0.0f) && Is_Float_Equal(move_y, 0.0f)) {
         return;
@@ -1060,7 +1060,7 @@ void cSprite::Draw(cSurface_Request* request /* = NULL */)
         // draw
         pVideo->Draw_Rect(&m_rect, m_pos_z + 0.000008f, &lightgrey, rect_request);
         rect_request->m_no_camera = m_no_camera;
-        rect_request->m_filled = 0;
+        rect_request->m_filled = false;
         rect_request->m_blend_sfactor = GL_SRC_COLOR;
         rect_request->m_blend_dfactor = GL_DST_ALPHA;
         // scale
@@ -1109,7 +1109,7 @@ void cSprite::Draw(cSurface_Request* request /* = NULL */)
         cRect_Request* rect_request = new cRect_Request();
         // draw
         pVideo->Draw_Rect(&m_col_rect, m_pos_z + 0.000005f, &red, rect_request);
-        rect_request->m_no_camera = 0;
+        rect_request->m_no_camera = false;
 
         // blending
         rect_request->m_blend_sfactor = GL_SRC_COLOR;
@@ -1126,10 +1126,10 @@ void cSprite::Draw_Image(cSurface_Request* request /* = NULL */) const
         return;
     }
 
-    bool create_request = 0;
+    bool create_request = false;
 
     if (!request) {
-        create_request = 1;
+        create_request = true;
         // create request
         request = new cSurface_Request();
     }
@@ -1385,16 +1385,16 @@ bool cSprite::Is_On_Top(const cSprite* obj) const
 {
     // invalid
     if (!obj) {
-        return 0;
+        return false;
     }
 
     // always collide upwards because of the image size collision checking
     if (m_col_rect.m_x + m_col_rect.m_w > obj->m_col_rect.m_x && m_col_rect.m_x < obj->m_col_rect.m_x + obj->m_col_rect.m_w &&
             m_col_rect.m_y + m_col_rect.m_h < obj->m_col_rect.m_y) {
-        return 1;
+        return true;
     }
 
-    return 0;
+    return false;
 }
 
 bool cSprite::Is_Visible_On_Screen(void) const
@@ -1410,22 +1410,22 @@ bool cSprite::Is_Visible_On_Screen(void) const
 
     // not visible left
     if (m_rect.m_x + m_rect.m_w < cam_x) {
-        return 0;
+        return false;
     }
     // not visible right
     else if (m_rect.m_x > cam_x + game_res_w) {
-        return 0;
+        return false;
     }
     // not visible down
     else if (m_rect.m_y + m_rect.m_h < cam_y) {
-        return 0;
+        return false;
     }
     // not visible up
     else if (m_rect.m_y > cam_y + game_res_h) {
-        return 0;
+        return false;
     }
 
-    return 1;
+    return true;
 }
 
 bool cSprite::Is_In_Range(void) const
@@ -1440,11 +1440,11 @@ bool cSprite::Is_In_Range(void) const
             m_rect.m_y + (m_rect.m_h * 0.5f) < pActive_Camera->m_y + (game_res_h / 2) - m_camera_range ||
             m_rect.m_x + (m_rect.m_w * 0.5f) > pActive_Camera->m_x + (game_res_w / 2) + m_camera_range ||
             m_rect.m_y + (m_rect.m_h * 0.5f) > pActive_Camera->m_y + (game_res_h / 2) + m_camera_range) {
-        return 0;
+        return false;
     }
 
     // is in range
-    return 1;
+    return true;
 }
 
 bool cSprite::Can_Update_In_Range() const
@@ -1456,10 +1456,10 @@ bool cSprite::Is_Update_Valid()
 {
     // if destroyed
     if (m_auto_destroy) {
-        return 0;
+        return false;
     }
 
-    return 1;
+    return true;
 }
 
 bool cSprite::Is_Draw_Valid(void)
@@ -1468,28 +1468,28 @@ bool cSprite::Is_Draw_Valid(void)
     if (!editor_enabled) {
         // if not active or no image is set
         if (!m_active || !m_image) {
-            return 0;
+            return false;
         }
     }
     // editor enabled
     else {
         // if destroyed
         if (m_auto_destroy) {
-            return 0;
+            return false;
         }
 
         // no image
         if (!m_start_image) {
-            return 0;
+            return false;
         }
     }
 
     // not visible on the screen
     if (!Is_Visible_On_Screen()) {
-        return 0;
+        return false;
     }
 
-    return 1;
+    return true;
 }
 
 void cSprite::Destroy(void)
@@ -1506,11 +1506,11 @@ void cSprite::Destroy(void)
         return;
     }
 
-    m_auto_destroy = 1;
-    m_active = 0;
-    m_valid_draw = 0;
-    m_valid_update = 0;
-    Set_Image(NULL, 1);
+    m_auto_destroy = true;
+    m_active = false;
+    m_valid_draw = false;
+    m_valid_update = false;
+    Set_Image(NULL, true);
 }
 
 boost::filesystem::path cSprite::Get_Artwork_Path() const
@@ -1642,7 +1642,7 @@ bool cSprite::Editor_Image_Text_Changed(const CEGUI::EventArgs& event)
 
     Set_Artwork(utf8_to_path(str_text));
 
-    return 1;
+    return true;
 }
 
 /**

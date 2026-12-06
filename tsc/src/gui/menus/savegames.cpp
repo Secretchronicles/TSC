@@ -286,7 +286,7 @@ std::string cMenu_Savegames::Set_Save_Description(unsigned int save_slot)
 #endif
     std::string save_description;
 
-    bool auto_erase_description = 0;
+    bool auto_erase_description = false;
 
     // if Savegame exists use old description
     if (pSavegame->Is_Valid(save_slot)) {
@@ -294,7 +294,7 @@ std::string cMenu_Savegames::Set_Save_Description(unsigned int save_slot)
 
         try {
             // get only the description
-            save_description = pSavegame->Get_Description(save_slot, 1);
+            save_description = pSavegame->Get_Description(save_slot, true);
         }
         catch (InvalidSavegameError& err) {
             std::cerr << "Error: Failed to get description for save game '" << save_slot << "' (Invalid Savegame Error). TSC Exception: " << err.what() << std::endl;
@@ -308,7 +308,7 @@ std::string cMenu_Savegames::Set_Save_Description(unsigned int save_slot)
     else {
         // use default description
         save_description = _("No Description");
-        auto_erase_description = 1;
+        auto_erase_description = true;
     }
 
     return Box_Text_Input(save_description, _("Enter Description"), auto_erase_description);

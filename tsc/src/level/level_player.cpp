@@ -75,7 +75,7 @@ cLevel_Player::cLevel_Player(cSprite_Manager* sprite_manager)
     m_images.reserve(20);
     m_ducked_counter = 0;
     m_ducked_animation_counter = 0.0f;
-    m_parachute = 0;
+    m_parachute = false;
     m_throwing_counter = 0.0f;
 
     // invincible data
@@ -87,8 +87,8 @@ cLevel_Player::cLevel_Player(cSprite_Manager* sprite_manager)
     m_walk_count = 0.0f;
     m_running_particle_counter = 0.0f;
 
-    m_omega_mode = 0;
-    m_veto_die = 0;
+    m_omega_mode = false;
+    m_veto_die = false;
 
     m_walk_time = 0.0f;
     m_ghost_time = 0.0f;
@@ -99,8 +99,8 @@ cLevel_Player::cLevel_Player(cSprite_Manager* sprite_manager)
 
     // jump data
     m_up_key_time = 0.0f;
-    m_force_jump = 0;
-    m_next_jump_sound = 1;
+    m_force_jump = false;
+    m_next_jump_sound = true;
     m_next_jump_power = 17.0f;
     m_next_jump_accel = 4.0f;
     m_jump_power = 0.0f;
@@ -116,7 +116,7 @@ cLevel_Player::cLevel_Player(cSprite_Manager* sprite_manager)
 
     m_is_warping = false;
 
-    Set_Pos(m_default_pos_x, m_default_pos_y, 1);
+    Set_Pos(m_default_pos_x, m_default_pos_y, true);
 }
 
 cLevel_Player::~cLevel_Player(void)
@@ -134,7 +134,7 @@ void cLevel_Player::Init(void)
 {
     Load_Images();
     // default direction : right
-    Set_Direction(DIR_RIGHT, 1);
+    Set_Direction(DIR_RIGHT, true);
     // default uid 0
     m_uid = 0;
 }
@@ -148,11 +148,11 @@ void cLevel_Player::Hold(void)
     Set_Moving_State(STA_STAY);
 }
 
-void cLevel_Player::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = 0 */)
+void cLevel_Player::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = false */)
 {
     // set start image
     if (new_start_direction) {
-        cMovingSprite::Set_Image(pVideo->Get_Surface("alex/small/stand_" + Get_Direction_Name(dir) + ".png"), 1);
+        cMovingSprite::Set_Image(pVideo->Get_Surface("alex/small/stand_" + Get_Direction_Name(dir) + ".png"), true);
 
         // set back current image
         m_curr_img = -1;
@@ -162,7 +162,7 @@ void cLevel_Player::Set_Direction(const ObjectDirection dir, bool new_start_dire
     cMovingSprite::Set_Direction(dir, new_start_direction);
 }
 
-bool cLevel_Player::Set_On_Ground(cSprite* obj, bool set_on_top /* = 1 */)
+bool cLevel_Player::Set_On_Ground(cSprite* obj, bool set_on_top /* = true */)
 {
     bool valid = cMovingSprite::Set_On_Ground(obj, set_on_top);
 
@@ -188,7 +188,7 @@ bool cLevel_Player::Set_On_Ground(cSprite* obj, bool set_on_top /* = 1 */)
     return valid;
 }
 
-void cLevel_Player::DownGrade(bool force /* = 0 */)
+void cLevel_Player::DownGrade(bool force /* = false */)
 {
     DownGrade_Player(true, force);
 }
@@ -250,7 +250,7 @@ void cLevel_Player::DownGrade_Player(bool delayed /* = true */, bool force /* = 
         }
     }
 
-    Set_Type(ALEX_DEAD, 0, 0);
+    Set_Type(ALEX_DEAD, false, false);
     gp_hud->Reset_Elapsed_Time();
     // The score is NOT reset here. Losing a life costs the life and the level's
     // elapsed time; the points are what the whole playthrough has earned so far
@@ -372,8 +372,8 @@ animation_end:
         sprite->Set_Image(game_over);
         sprite->Set_Pos((game_res_w * 0.5f) - (game_over->m_w * 0.5f), (game_res_h * 0.5f) - (game_over->m_h * 0.5f));
         sprite->m_pos_z = 0.8f;
-        sprite->Set_Spawned(1);
-        sprite->Set_Ignore_Camera(1);
+        sprite->Set_Spawned(true);
+        sprite->Set_Ignore_Camera(true);
         m_sprite_manager->Add(sprite);
 
         cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
@@ -384,7 +384,7 @@ animation_end:
         anim->Set_Pos_Z(0.79f);
         anim->Set_Image(pVideo->Get_Surface("animation/particles/axis.png"));
         anim->Set_Time_to_Live(10.0f);
-        anim->Set_Fading_Alpha(1);
+        anim->Set_Fading_Alpha(true);
         anim->Set_Speed(2.0f, 0.5f);
         anim->Set_Scale(0.9f);
         anim->Set_Color(Color(static_cast<uint8_t>(250), 140, 90), Color(static_cast<uint8_t>(5), 100, 0, 0));
@@ -448,7 +448,7 @@ animation_end:
     }
     // back to overworld
     else {
-        Set_Type(ALEX_SMALL, 0, 0);
+        Set_Type(ALEX_SMALL, false, false);
         Game_Action = GA_ENTER_WORLD;
     }
 
@@ -471,7 +471,7 @@ void cLevel_Player::Move_Player(float velocity, float vel_wrongway)
     // get collision list
     cObjectCollisionType* col_list = Collision_Check_Relative(velocity, 0.0f, 0.0f, 0.0f, COLLIDE_ONLY_BLOCKING);
     // if collision with a blocking object
-    bool is_col = 0;
+    bool is_col = false;
 
     // check collisions
     for (cObjectCollision_List::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
@@ -479,7 +479,7 @@ void cLevel_Player::Move_Player(float velocity, float vel_wrongway)
 
         // massive object is blocking
         if (col_obj->m_obj->m_massive_type == MASS_MASSIVE) {
-            is_col = 1;
+            is_col = true;
             break;
         }
     }
@@ -547,10 +547,10 @@ void cLevel_Player::Generate_Feet_Clouds(cParticle_Emitter* anim /* = NULL */)
         return;
     }
 
-    bool create_anim = 0;
+    bool create_anim = false;
 
     if (!anim) {
-        create_anim = 1;
+        create_anim = true;
         // create animation
         anim = new cParticle_Emitter(m_sprite_manager);
     }
@@ -711,8 +711,8 @@ void cLevel_Player::Update_Running(void)
             anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
             anim->Set_Pos_Z(m_pos_z + m_pos_z_delta);
             anim->Set_Time_to_Live(0.1f + vel * 0.03f);
-            anim->Set_Fading_Alpha(1);
-            anim->Set_Fading_Size(1);
+            anim->Set_Fading_Alpha(true);
+            anim->Set_Fading_Size(true);
             anim->Set_Speed(vel * 0.9f, 0.0f);
             // right
             if (m_velx > 0.0f) {
@@ -879,14 +879,14 @@ void cLevel_Player::Update_Flying(void)
     }
 }
 
-void cLevel_Player::Stop_Flying(bool parachute /* = 1 */)
+void cLevel_Player::Stop_Flying(bool parachute /* = true */)
 {
     if (m_state != STA_FLY) {
         return;
     }
 
     if (parachute) {
-        Parachute(1);
+        Parachute(true);
     }
 
     Set_Moving_State(STA_FALL);
@@ -930,7 +930,7 @@ void cLevel_Player::Start_Falling(void)
     delete col_list;
 
     // fall through ground object
-    Move(0.0f, move_y, 1);
+    Move(0.0f, move_y, true);
     Set_Moving_State(STA_FALL);
 }
 
@@ -976,10 +976,10 @@ void cLevel_Player::Start_Ducking(void)
     else if (m_velx < 0.0f)
         m_duck_direction = DIR_LEFT;
 
-    Release_Item(1, 1);
+    Release_Item(true, true);
 
     // set ducking image ( without Check_OutofLevel from cMovingSprite )
-    cSprite::Move(0.0f, m_image->m_col_h - m_images[ALEX_IMG_DUCK].m_image->m_col_h, 1);
+    cSprite::Move(0.0f, m_image->m_col_h - m_images[ALEX_IMG_DUCK].m_image->m_col_h, true);
     Set_Image_Num(ALEX_IMG_DUCK + m_direction);
 
     m_ducked_counter = 1;
@@ -1008,7 +1008,7 @@ void cLevel_Player::Stop_Ducking(void)
     delete col_list;
 
     // unset ducking image ( without Check_out_of_Level from cMovingSprite )
-    cSprite::Move(0.0f, move_y, 1);
+    cSprite::Move(0.0f, move_y, true);
     Set_Image_Num(ALEX_IMG_STAND + m_direction);
 
     m_ducked_counter = 0;
@@ -1042,8 +1042,8 @@ void cLevel_Player::Update_Ducking(void)
             anim->Set_Image(pVideo->Get_Surface("animation/particles/star_2.png"));
             anim->Set_Pos_Z(m_pos_z - m_pos_z_delta, 0.000002f);
             anim->Set_Time_to_Live(0.3f);
-            anim->Set_Fading_Alpha(1);
-            anim->Set_Fading_Size(1);
+            anim->Set_Fading_Alpha(true);
+            anim->Set_Fading_Size(true);
             anim->Set_Const_Rotation_Z(-5.0f, 10.0f);
             anim->Set_Direction_Range(90.0f, 20.0f);
             anim->Set_Speed(1.5f, 0.5f);
@@ -1078,9 +1078,9 @@ void cLevel_Player::Start_Climbing(void)
     }
 
     // avoid that we are set on the ground again
-    Col_Move(0.0f, move_y, 1, 1);
+    Col_Move(0.0f, move_y, true, true);
 
-    Release_Item(1, 1);
+    Release_Item(true, true);
     Set_Moving_State(STA_CLIMB);
 }
 
@@ -1143,12 +1143,12 @@ bool cLevel_Player::Is_On_Climbable(float move_y /* = 0.0f */)
         // collision with climbable object
         if (col_obj->m_obj->m_massive_type == MASS_CLIMBABLE) {
             delete col_list;
-            return 1;
+            return true;
         }
     }
 
     delete col_list;
-    return 0;
+    return false;
 }
 
 void cLevel_Player::Start_Jump_Keytime(void)
@@ -1195,16 +1195,16 @@ void cLevel_Player::Start_Jump(float deaccel /* = 0.08f */)
         }
     }
 
-    bool jump_key = 0;
+    bool jump_key = false;
 
     // if jump key pressed
     if (sf::Keyboard::isKeyPressed(pPreferences->m_key_jump) || pJoystick->Button(pPreferences->m_joy_button_jump)) {
-        jump_key = 1;
+        jump_key = true;
     }
 
     // todo : is this needed ?
     // avoid that we are set on the ground again
-    Col_Move(0.0f, -1.0f, 1, 1);
+    Col_Move(0.0f, -1.0f, true, true);
 
     // fly
     if (m_alex_type == ALEX_CAPE && !m_force_jump && m_state == STA_RUN && jump_key && ((m_direction == DIR_RIGHT && m_velx > 14) || (m_direction == DIR_LEFT && m_velx < -14))) {
@@ -1258,8 +1258,8 @@ void cLevel_Player::Start_Jump(float deaccel /* = 0.08f */)
 
     // reset variables
     m_up_key_time = 0.0f;
-    m_force_jump = 0;
-    m_next_jump_sound = 1;
+    m_force_jump = false;
+    m_next_jump_sound = true;
     m_next_jump_power = 17.0f;
     m_next_jump_accel = 4.0f;
 }
@@ -1386,7 +1386,7 @@ void cLevel_Player::Update_Item(void)
                     cEnemy* enemy = static_cast<cEnemy*>(col->m_obj);
 
                     if (enemy->m_state == STA_STAY) {
-                        Get_Item(TYPE_ARMY, 0, enemy);
+                        Get_Item(TYPE_ARMY, false, enemy);
                         break;
                     }
                 }
@@ -1394,7 +1394,7 @@ void cLevel_Player::Update_Item(void)
                     cEnemy* enemy = static_cast<cEnemy*>(col->m_obj);
 
                     if (enemy->m_state == STA_STAY) {
-                        Get_Item(TYPE_SHELL, 0, enemy);
+                        Get_Item(TYPE_SHELL, false, enemy);
                         break;
                     }
                 }
@@ -1406,7 +1406,7 @@ void cLevel_Player::Update_Item(void)
     }
 }
 
-void cLevel_Player::Release_Item(bool set_position /* = 1 */, bool no_action /* = 0 */)
+void cLevel_Player::Release_Item(bool set_position /* = true */, bool no_action /* = false */)
 {
     if (!m_active_object) {
         return;
@@ -1535,13 +1535,13 @@ void cLevel_Player::Release_Item(bool set_position /* = 1 */, bool no_action /* 
                 }
                 else {
                     // move to the right
-                    m_active_object->Move(-step_size, 0.0f, 1);
+                    m_active_object->Move(-step_size, 0.0f, true);
                     break;
                 }
             }
             else {
                 // move to the left
-                m_active_object->Move(step_size, 0.0f, 1);
+                m_active_object->Move(step_size, 0.0f, true);
                 break;
             }
 
@@ -1555,13 +1555,13 @@ void cLevel_Player::Release_Item(bool set_position /* = 1 */, bool no_action /* 
                 if (m_active_object->m_state == STA_RUN) {
                     // if collision with static blocking objects
                     if (col_list->Is_Included(ARRAY_MASSIVE) || col_list->Is_Included(ARRAY_ACTIVE)) {
-                        m_active_object->DownGrade(1);
+                        m_active_object->DownGrade(true);
                     }
                 }
                 // normal
                 else if (m_active_object->m_state == STA_STAY) {
                     // downgrade always
-                    m_active_object->DownGrade(1);
+                    m_active_object->DownGrade(true);
                 }
             }
         }
@@ -1578,7 +1578,7 @@ void cLevel_Player::Release_Item(bool set_position /* = 1 */, bool no_action /* 
     Load_Images();
 }
 
-void cLevel_Player::Set_Type(SpriteType item_type, bool animation /* = 1 */, bool sound /* = 1 */, bool temp_power /* = 0 */)
+void cLevel_Player::Set_Type(SpriteType item_type, bool animation /* = true */, bool sound /* = true */, bool temp_power /* = false */)
 {
     if (item_type == TYPE_PLAYER) {
         Set_Type(ALEX_SMALL, animation, sound, temp_power);
@@ -1597,7 +1597,7 @@ void cLevel_Player::Set_Type(SpriteType item_type, bool animation /* = 1 */, boo
     }
 }
 
-void cLevel_Player::Set_Type(Alex_type new_type, bool animation /* = 1 */, bool sound /* = 1 */, bool temp_power /* = 0 */)
+void cLevel_Player::Set_Type(Alex_type new_type, bool animation /* = true */, bool sound /* = true */, bool temp_power /* = false */)
 {
     // already set
     if (m_alex_type == new_type) {
@@ -1626,7 +1626,7 @@ void cLevel_Player::Set_Type(Alex_type new_type, bool animation /* = 1 */, bool 
     if (!temp_power) {
         // was flying
         if (m_alex_type == ALEX_CAPE) {
-            Stop_Flying(0);
+            Stop_Flying(false);
         }
     }
 
@@ -1703,7 +1703,7 @@ void cLevel_Player::Set_Moving_State(Moving_state new_state)
     // was falling
     if (m_state == STA_FALL) {
         // reset slow fall/parachute
-        Parachute(0);
+        Parachute(false);
     }
     // was flying
     else if (m_state == STA_FLY) {
@@ -1718,8 +1718,8 @@ void cLevel_Player::Set_Moving_State(Moving_state new_state)
         // reset variables
         m_up_key_time = 0.0f;
         m_jump_power = 0.0f;
-        m_force_jump = 0;
-        m_next_jump_sound = 1;
+        m_force_jump = false;
+        m_next_jump_sound = true;
         m_next_jump_power = 17.0f;
         m_next_jump_accel = 4.0f;
     }
@@ -1756,18 +1756,18 @@ void cLevel_Player::Set_Moving_State(Moving_state new_state)
 
     // # after new state is set
     if (m_state == STA_FLY) {
-        Release_Item(1);
+        Release_Item(true);
     }
 }
 
-bool cLevel_Player::Change_Size(float x, float y, bool only_check /* = 0 */)
+bool cLevel_Player::Change_Size(float x, float y, bool only_check /* = false */)
 {
-    bool valid_hor = 0;
+    bool valid_hor = false;
     float check_pos = x;
 
     // no value
     if (Is_Float_Equal(x, 0.0f)) {
-        valid_hor = 1;
+        valid_hor = true;
     }
 
     while (!valid_hor) {
@@ -1775,10 +1775,10 @@ bool cLevel_Player::Change_Size(float x, float y, bool only_check /* = 0 */)
 
         if (col_list->empty()) {
             if (!only_check) {
-                Col_Move(check_pos, 0.0f, 1, 1);
+                Col_Move(check_pos, 0.0f, true, true);
             }
 
-            valid_hor = 1;
+            valid_hor = true;
             delete col_list;
             break;
         }
@@ -1804,12 +1804,12 @@ bool cLevel_Player::Change_Size(float x, float y, bool only_check /* = 0 */)
         }
     }
 
-    bool valid_ver = 0;
+    bool valid_ver = false;
     check_pos = y;
 
     // no value
     if (Is_Float_Equal(y, 0.0f)) {
-        valid_ver = 1;
+        valid_ver = true;
     }
 
     while (!valid_ver) {
@@ -1817,10 +1817,10 @@ bool cLevel_Player::Change_Size(float x, float y, bool only_check /* = 0 */)
 
         if (col_list->empty()) {
             if (!only_check) {
-                Col_Move(0.0f, check_pos, 1, 1);
+                Col_Move(0.0f, check_pos, true, true);
             }
 
-            valid_ver = 1;
+            valid_ver = true;
             delete col_list;
             break;
         }
@@ -1849,10 +1849,10 @@ bool cLevel_Player::Change_Size(float x, float y, bool only_check /* = 0 */)
 
     // if both directions valid
     if (valid_hor && valid_ver) {
-        return 1;
+        return true;
     }
 
-    return 0;
+    return false;
 }
 
 void cLevel_Player::Reset_Save(void)
@@ -1863,15 +1863,15 @@ void cLevel_Player::Reset_Save(void)
     pLevel_Manager->Unload();
 
     // reset player
-    Set_Type(ALEX_SMALL, 0, 0);
+    Set_Type(ALEX_SMALL, false, false);
     Reset();
     gp_hud->Reset();
 }
 
-void cLevel_Player::Reset(bool full /* = 1 */)
+void cLevel_Player::Reset(bool full /* = true */)
 {
     // reset level states
-    Set_Active(1);
+    Set_Active(true);
     Reset_Position();
     Set_Direction(m_start_direction);
     m_ducked_counter = 0;
@@ -1912,7 +1912,7 @@ void cLevel_Player::Reset_Position(void)
     /* change player position to the current state height
      * move to correct position but do not change start position
     */
-    Col_Move(0.0f, m_start_image->m_h - m_rect.m_h, 1, 0, 0);
+    Col_Move(0.0f, m_start_image->m_h - m_rect.m_h, true, false, false);
 }
 
 void cLevel_Player::Update(void)
@@ -1961,7 +1961,7 @@ void cLevel_Player::Update(void)
         // ended
         if (m_ghost_time <= 0.0f) {
             pAudio->Play_Sound("player/ghost_end.ogg", RID_MUSHROOM_GHOST);
-            Set_Type(m_alex_type_temp_power, 1, 0);
+            Set_Type(m_alex_type_temp_power, true, false);
         }
         // near end
         else if (m_ghost_time * 0.5f < speedfactor_fps * 3) {
@@ -2019,8 +2019,8 @@ void cLevel_Player::Update(void)
                 anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
                 anim->Set_Pos_Z(m_pos_z - m_pos_z_delta);
                 anim->Set_Time_to_Live(0.3f);
-                anim->Set_Fading_Alpha(1);
-                anim->Set_Fading_Size(1);
+                anim->Set_Fading_Alpha(true);
+                anim->Set_Fading_Size(true);
                 anim->Set_Const_Rotation_Z(-5.0f, 10.0f);
                 // omegamode stars
                 if (m_omega_mode) {
@@ -2259,7 +2259,7 @@ void cLevel_Player::Draw(cSurface_Request* request /* = NULL */)
                 cRect_Request* rect_request = new cRect_Request();
                 // draw
                 pVideo->Draw_Rect(&m_ground_object->m_col_rect, m_pos_z + 0.000009f, &grey, rect_request);
-                rect_request->m_no_camera = 0;
+                rect_request->m_no_camera = false;
                 // blending
                 rect_request->m_blend_sfactor = GL_SRC_COLOR;
                 rect_request->m_blend_dfactor = GL_DST_ALPHA;
@@ -2315,7 +2315,7 @@ void cLevel_Player::Draw_Animation(Alex_type new_mtype)
         else {
             m_alex_type = new_mtype;
             if (new_mtype != ALEX_CAPE) {
-                Parachute(0);
+                Parachute(false);
             }
             Load_Images();
 
@@ -2701,7 +2701,7 @@ void cLevel_Player::Load_Images(void)
     Set_Image_Num(Get_Image() + m_direction);
 }
 
-void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = 0 */, cMovingSprite* base /* = NULL */)
+void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = false */, cMovingSprite* base /* = NULL */)
 {
     Alex_type current_alex_type;
     bool use_temp_power;
@@ -2709,21 +2709,21 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = 0 */, cMoving
     // use original type
     if (m_alex_type == ALEX_GHOST) {
         current_alex_type = m_alex_type_temp_power;
-        use_temp_power = 1;
+        use_temp_power = true;
     }
     // already using original type
     else {
         current_alex_type = m_alex_type;
-        use_temp_power = 0;
+        use_temp_power = false;
     }
 
     // Default Mushroom
     if (item_type == TYPE_MUSHROOM_DEFAULT) {
-        if ((current_alex_type == ALEX_SMALL || force) && Change_Size(-5, -12, 1)) {
+        if ((current_alex_type == ALEX_SMALL || force) && Change_Size(-5, -12, true)) {
             // change to big
             if (current_alex_type == ALEX_SMALL) {
                 // set type
-                Set_Type(ALEX_BIG, 1, 1, use_temp_power);
+                Set_Type(ALEX_BIG, true, true, use_temp_power);
             }
             // move item to itembox
             else if (current_alex_type == ALEX_BIG) {
@@ -2733,7 +2733,7 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = 0 */, cMoving
             // change to big
             else if (current_alex_type == ALEX_FIRE) {
                 // set type
-                Set_Type(ALEX_BIG, 0, 1, use_temp_power);
+                Set_Type(ALEX_BIG, false, true, use_temp_power);
                 // old item to itembox
                 gp_hud->Set_Item(TYPE_FIREPLANT);
             }
@@ -2745,7 +2745,7 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = 0 */, cMoving
     }
     // Fireplant
     else if (item_type == TYPE_FIREPLANT) {
-        if (((current_alex_type == ALEX_SMALL || force) && Change_Size(-5, -12, 1)) ||
+        if (((current_alex_type == ALEX_SMALL || force) && Change_Size(-5, -12, true)) ||
                 (current_alex_type == ALEX_BIG || current_alex_type == ALEX_ICE || force)) {
             // move item to itembox
             if (current_alex_type == ALEX_FIRE) {
@@ -2755,7 +2755,7 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = 0 */, cMoving
             // change to fire
             else {
                 // set type
-                Set_Type(ALEX_FIRE, 1, 1, use_temp_power);
+                Set_Type(ALEX_FIRE, true, true, use_temp_power);
             }
         }
         // fire explosion
@@ -2777,7 +2777,7 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = 0 */, cMoving
     }
     // Blue Mushroom
     else if (item_type == TYPE_MUSHROOM_BLUE) {
-        if (((current_alex_type == ALEX_SMALL || force) && Change_Size(-5, -20, 1)) ||
+        if (((current_alex_type == ALEX_SMALL || force) && Change_Size(-5, -20, true)) ||
                 ((current_alex_type == ALEX_BIG || current_alex_type == ALEX_FIRE || force))) {
             // move item to itembox
             if (current_alex_type == ALEX_ICE) {
@@ -2787,7 +2787,7 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = 0 */, cMoving
             // change to ice
             else {
                 // set type
-                Set_Type(ALEX_ICE, 1, 1, use_temp_power);
+                Set_Type(ALEX_ICE, true, true, use_temp_power);
             }
         }
         // ice explosion
@@ -2809,7 +2809,7 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = 0 */, cMoving
     }
     // Ghost Mushroom
     else if (item_type == TYPE_MUSHROOM_GHOST) {
-        if (((m_alex_type == ALEX_SMALL || force) && Change_Size(-5, -20, 1)) ||
+        if (((m_alex_type == ALEX_SMALL || force) && Change_Size(-5, -20, true)) ||
                 m_alex_type != ALEX_SMALL) {
             // set back ghost time
             if (m_alex_type == ALEX_GHOST) {
@@ -2819,7 +2819,7 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = 0 */, cMoving
             // change to ghost
             else {
                 // set type
-                Set_Type(ALEX_GHOST, 1, 1);
+                Set_Type(ALEX_GHOST, true, true);
             }
         }
         // move item to itembox
@@ -2844,8 +2844,8 @@ void cLevel_Player::Get_Item(SpriteType item_type, bool force /* = 0 */, cMoving
     // Lemon
     else if (item_type == TYPE_LEMON) {
         // todo : check if music is already playing
-        pAudio->Play_Music("game/star.ogg", false, 1, 500);
-        pAudio->Play_Music(pActive_Level->m_musicfile, true, 0);
+        pAudio->Play_Music("game/star.ogg", false, true, 500);
+        pAudio->Play_Music(pActive_Level->m_musicfile, true, false);
         gp_hud->Add_Points(1000, m_pos_x + (m_col_rect.m_w / 2), m_pos_y + 2);
         m_invincible = speedfactor_fps * 16.0f;
         m_invincible_lemon = speedfactor_fps * 15.0f;
@@ -2895,12 +2895,12 @@ float cLevel_Player::Get_Vel_Modifier(void) const
     return vel_mod;
 }
 
-void cLevel_Player::Action_Jump(bool enemy_jump /* = 0 */)
+void cLevel_Player::Action_Jump(bool enemy_jump /* = false */)
 {
     if (m_ducked_counter) {
         // power jump
         if (m_ducked_counter > power_jump_delta) {
-            m_force_jump = 1;
+            m_force_jump = true;
             m_next_jump_power += 2.0f;
             m_next_jump_accel += 0.2f;
         }
@@ -2910,8 +2910,8 @@ void cLevel_Player::Action_Jump(bool enemy_jump /* = 0 */)
 
     // enemy jump
     if (enemy_jump) {
-        m_force_jump = 1;
-        m_next_jump_sound = 0;
+        m_force_jump = true;
+        m_next_jump_sound = false;
         m_next_jump_power += 1.0f;
         m_next_jump_accel += 0.1f;
     }
@@ -3136,7 +3136,7 @@ void cLevel_Player::Action_Stop_Shoot(void)
 bool cLevel_Player::Ball_Add(ball_effect effect_type /* = FIREBALL_DEFAULT */, float ball_start_angle /* = -1 */, unsigned int amount /* = 0 */) const
 {
     if ((m_alex_type != ALEX_FIRE && m_alex_type_temp_power != ALEX_FIRE && m_alex_type != ALEX_ICE && m_alex_type_temp_power != ALEX_ICE) || m_ducked_counter) {
-        return 0;
+        return false;
     }
 
     if (amount == 0) {
@@ -3147,7 +3147,7 @@ bool cLevel_Player::Ball_Add(ball_effect effect_type /* = FIREBALL_DEFAULT */, f
     if (effect_type == FIREBALL_DEFAULT || effect_type == ICEBALL_DEFAULT) {
         // if time not passed between last shot
         if ((effect_type == FIREBALL_DEFAULT || effect_type == ICEBALL_DEFAULT) && m_shoot_counter > 0.0f) {
-            return 0;
+            return false;
         }
 
         // position
@@ -3180,7 +3180,7 @@ bool cLevel_Player::Ball_Add(ball_effect effect_type /* = FIREBALL_DEFAULT */, f
         for (unsigned int i = 0; i < amount; i++) {
             // add ball
             cBall* ball = new cBall(m_sprite_manager);
-            ball->Set_Pos(ball_posx, m_rect.m_y + (m_rect.m_h * 0.7f) - 20, 1);
+            ball->Set_Pos(ball_posx, m_rect.m_y + (m_rect.m_h * 0.7f) - 20, true);
             ball->Set_Origin(m_sprite_array, m_type);
             ball->Set_Ball_Type(effect_type);
             m_sprite_manager->Add(ball);
@@ -3217,7 +3217,7 @@ bool cLevel_Player::Ball_Add(ball_effect effect_type /* = FIREBALL_DEFAULT */, f
 
             // add ball
             cBall* ball = new cBall(m_sprite_manager);
-            ball->Set_Pos(m_pos_x + m_col_rect.m_w / 2, m_pos_y + m_col_rect.m_h / 2, 1);
+            ball->Set_Pos(m_pos_x + m_col_rect.m_w / 2, m_pos_y + m_col_rect.m_h / 2, true);
             ball->Set_Origin(m_sprite_array, m_type);
             ball->Set_Ball_Type(effect_type);
             ball->Set_Velocity_From_Angle(ball_angle, 15);
@@ -3228,7 +3228,7 @@ bool cLevel_Player::Ball_Add(ball_effect effect_type /* = FIREBALL_DEFAULT */, f
                 ball->m_direction = DIR_LEFT;
             }
 
-            ball->Col_Move(ball->m_velx * 2, ball->m_vely * 2, 1);
+            ball->Col_Move(ball->m_velx * 2, ball->m_vely * 2, true);
             m_sprite_manager->Add(ball);
         }
 
@@ -3260,10 +3260,10 @@ bool cLevel_Player::Ball_Add(ball_effect effect_type /* = FIREBALL_DEFAULT */, f
     }
     // unknown type
     else {
-        return 0;
+        return false;
     }
 
-    return 1;
+    return true;
 }
 
 void cLevel_Player::Ball_Clear(void) const
@@ -3544,31 +3544,31 @@ void cLevel_Player::Handle_Collision_Enemy(cObjectCollision* collision)
 
     // if invincible
     if (m_invincible_lemon > 0.0f) {
-        bool hit_enemy = 1;
+        bool hit_enemy = true;
 
         // These enemies ignore top collisions
         if ((enemy->m_type == TYPE_SPIKA || enemy->m_type == TYPE_EATO || enemy->m_type == TYPE_THROMP || enemy->m_type == TYPE_BEETLE_BARRAGE) && collision->m_direction == DIR_DOWN) {
-            hit_enemy = 0;
+            hit_enemy = false;
         }
         // rokko
         else if (enemy->m_type == TYPE_ROKKO) {
-            hit_enemy = 0;
+            hit_enemy = false;
         }
         // turtle boss
         else if (enemy->m_type == TYPE_TURTLE_BOSS) {
-            hit_enemy = 0;
+            hit_enemy = false;
         }
         // furball boss
         else if (enemy->m_type == TYPE_FURBALL_BOSS) {
-            hit_enemy = 0;
+            hit_enemy = false;
         }
 
         // hit
         if (hit_enemy) {
             pAudio->Play_Sound("item/star_kill.ogg");
-            gp_hud->Add_Points(static_cast<unsigned int>(enemy->m_kill_points * 1.2f), enemy->m_pos_x, enemy->m_pos_y - 5.0f, "", yellow, 1);
+            gp_hud->Add_Points(static_cast<unsigned int>(enemy->m_kill_points * 1.2f), enemy->m_pos_x, enemy->m_pos_y - 5.0f, "", yellow, true);
             // force complete downgrade
-            enemy->DownGrade(1);
+            enemy->DownGrade(true);
             Add_Kill_Multiplier();
 
             // check if enemy is still the ground object
@@ -3598,8 +3598,8 @@ void cLevel_Player::Handle_Collision_Enemy(cObjectCollision* collision)
         anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
         anim->Set_Time_to_Live(0.6f, 0.4f);
         anim->Set_Color(Color(static_cast<uint8_t>(160), 160, 240), Color(static_cast<uint8_t>(rand() % 80), rand() % 80, rand() % 10, 0));
-        anim->Set_Fading_Alpha(1);
-        anim->Set_Fading_Size(1);
+        anim->Set_Fading_Alpha(true);
+        anim->Set_Fading_Size(true);
         anim->Set_Speed(0.5f, 0.2f);
         anim->Set_Blending(BLEND_DRIVE);
 
@@ -3617,10 +3617,10 @@ void cLevel_Player::Handle_Collision_Enemy(cObjectCollision* collision)
         pAudio->Play_Sound("item/ice_kill.wav");
 
         // get points
-        gp_hud->Add_Points(enemy->m_kill_points, enemy->m_pos_x, enemy->m_pos_y - 10.0f, "", static_cast<uint8_t>(255), 1);
+        gp_hud->Add_Points(enemy->m_kill_points, enemy->m_pos_x, enemy->m_pos_y - 10.0f, "", static_cast<uint8_t>(255), true);
 
         // kill enemy
-        enemy->DownGrade(1);
+        enemy->DownGrade(true);
         Add_Kill_Multiplier();
 
         // slow down
@@ -3725,8 +3725,8 @@ void cLevel_Player::Handle_Collision_Massive(cObjectCollision* collision)
                     anim->Set_Speed(2, 0.6f);
                     anim->Set_Scale(0.6f);
                     anim->Set_Direction_Range(0, 180);
-                    anim->Set_Fading_Alpha(1);
-                    anim->Set_Fading_Size(1);
+                    anim->Set_Fading_Alpha(true);
+                    anim->Set_Fading_Size(true);
                     anim->Emit();
                     pActive_Animation_Manager->Add(anim);
                 }
@@ -3899,9 +3899,9 @@ bool cLevel_Player::Editor_Direction_Select(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
 
-    Set_Direction(Get_Direction_Id(item->getText().c_str()), 1);
+    Set_Direction(Get_Direction_Id(item->getText().c_str()), true);
 
-    return 1;
+    return true;
 }
 
 void cLevel_Player::Push_Return(const std::string& level, const std::string& entry)

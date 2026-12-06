@@ -173,7 +173,7 @@ int cSavegame::Load_Game(unsigned int save_slot)
                 cSprite* sprite = (*itr);
 
                 sprite->Set_Sprite_Manager(level->m_sprite_manager);
-                sprite->Set_Spawned(1);
+                sprite->Set_Spawned(true);
                 level->m_sprite_manager->Add(sprite);
             }
 
@@ -221,7 +221,7 @@ int cSavegame::Load_Game(unsigned int save_slot)
 
     // below version 8 the state was the type
     if (savegame->m_version < 8) {
-        pLevel_Player->Set_Type(static_cast<Alex_type>(savegame->m_player_state), 0, 0);
+        pLevel_Player->Set_Type(static_cast<Alex_type>(savegame->m_player_state), false, false);
     }
     else {
         /*Set the player's power up type.
@@ -253,20 +253,20 @@ int cSavegame::Load_Game(unsigned int save_slot)
 
     //Play the appropriate music
     if (!Is_Float_Equal(pLevel_Player -> m_invincible_lemon, 0.0f)) { //Player Invincible - Invincibility music
-        pAudio->Play_Music("game/star.ogg", false, 1, 500);
-        pAudio->Play_Music(pActive_Level->m_musicfile, true, 0);
+        pAudio->Play_Music("game/star.ogg", false, true, 500);
+        pAudio->Play_Music(pActive_Level->m_musicfile, true, false);
     }
     else if (save_type == 1) { //Level loaded - level music
-        pAudio->Play_Music(pActive_Level->m_musicfile, true, 1, 1000);
+        pAudio->Play_Music(pActive_Level->m_musicfile, true, true, 1000);
     }
     else { //World map loaded -- world map music
-        pAudio->Play_Music(pActive_Overworld->m_musicfile, true, 1, 1000);
+        pAudio->Play_Music(pActive_Overworld->m_musicfile, true, true, 1000);
     }
 
     gp_hud->Set_Points(savegame->m_points);
     gp_hud->Set_Jewels(savegame->m_jewels);
     gp_hud->Set_Lives(savegame->m_lives);
-    gp_hud->Set_Item(static_cast<SpriteType>(savegame->m_itembox_item), 0);
+    gp_hud->Set_Item(static_cast<SpriteType>(savegame->m_itembox_item), false);
     gp_hud->Set_Text(_("Savegame ") + int_to_string(save_slot) + _(" loaded"));
 
     // #### Return stack ####
@@ -287,7 +287,7 @@ bool cSavegame::Save_Game(unsigned int save_slot, std::string description)
 {
     if (pLevel_Player->m_alex_type == ALEX_DEAD || gp_hud->Get_Lives() < 0) {
         cerr << "Error : Couldn't save savegame " << description << " because of invalid game state" << endl;
-        return 0;
+        return false;
     }
 
     cSave* savegame = new cSave();
@@ -439,7 +439,7 @@ bool cSavegame::Save_Game(unsigned int save_slot, std::string description)
 
     delete savegame;
 
-    return 1;
+    return true;
 }
 
 cSave* cSavegame::Load(unsigned int save_slot)
@@ -493,7 +493,7 @@ cSave* cSavegame::Load(unsigned int save_slot)
     return savegame;
 }
 
-std::string cSavegame::Get_Description(unsigned int save_slot, bool only_description /* = 0 */)
+std::string cSavegame::Get_Description(unsigned int save_slot, bool only_description /* = false */)
 {
     std::string str_description;
 
@@ -513,7 +513,7 @@ std::string cSavegame::Get_Description(unsigned int save_slot, bool only_descrip
             str_description += " - " + savegame->m_overworld_active;
         }
         else {
-            bool found_active = 0;
+            bool found_active = false;
 
             for (Save_LevelList::iterator itr = savegame->m_levels.begin(); itr != savegame->m_levels.end(); ++itr) {
                 cSave_Level* level = (*itr);
@@ -521,7 +521,7 @@ std::string cSavegame::Get_Description(unsigned int save_slot, bool only_descrip
                 // if active level
                 if (!Is_Float_Equal(level->m_level_pos_x, 0.0f) && !Is_Float_Equal(level->m_level_pos_y, 0.0f)) {
                     str_description += _(" -  Level ") + level->m_name;
-                    found_active = 1;
+                    found_active = true;
                     break;
                 }
             }

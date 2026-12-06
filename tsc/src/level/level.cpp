@@ -103,7 +103,7 @@ cLevel::cLevel(void)
     // settings
     Reset_Settings();
 
-    m_delayed_unload = 0;
+    m_delayed_unload = false;
     m_cheat_counter = 0.0f;
 
     m_mruby = NULL; // Initialized in Init()
@@ -144,7 +144,7 @@ bool cLevel::New(std::string levelname)
         unsigned int i = 1;
 
         // search for a not existing file
-        while (1) {
+        while (true) {
             // set name
             filename = pResource_Manager->Get_User_Level("new_" + int_to_string(i));
             // try to open the file
@@ -157,7 +157,7 @@ bool cLevel::New(std::string levelname)
 
             // stop on 99
             if (i > 99) {
-                return 0;
+                return false;
             }
 
             ifs.close();
@@ -183,13 +183,13 @@ bool cLevel::New(std::string levelname)
         m_level_filename = filename;
         m_engine_version = level_engine_version;
 
-        return 1;
+        return true;
     }
 
     // level already exists
     ifs.close();
 
-    return 0;
+    return false;
 }
 
 namespace {
@@ -299,14 +299,14 @@ cLevel* cLevel::Load_From_File(fs::path filename)
     return p_level.release();
 }
 
-void cLevel::Unload(bool delayed /* = 0 */)
+void cLevel::Unload(bool delayed /* = false */)
 {
     if (delayed) {
-        m_delayed_unload = 1;
+        m_delayed_unload = true;
         return;
     }
     else {
-        m_delayed_unload = 0;
+        m_delayed_unload = false;
     }
 
     // not loaded
@@ -325,7 +325,7 @@ void cLevel::Unload(bool delayed /* = 0 */)
 
     // reset music
     m_musicfile.clear();
-    m_valid_music = 0;
+    m_valid_music = false;
 
     m_author.clear();
     m_version.clear();
@@ -537,9 +537,9 @@ void cLevel::Init(void)
     }
 
     // player position
-    pLevel_Player->Set_Pos(m_player_start_pos_x, m_player_start_pos_y, 1);
+    pLevel_Player->Set_Pos(m_player_start_pos_x, m_player_start_pos_y, true);
     // player direction
-    pLevel_Player->Set_Direction(m_player_start_direction, 1);
+    pLevel_Player->Set_Direction(m_player_start_direction, true);
     // player reset
     pLevel_Player->Reset(false);
 
@@ -607,7 +607,7 @@ void cLevel::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     editor_enabled = pLevel_Editor->m_enabled;
 
     if (pLevel_Editor->m_enabled) {
-        pMouseCursor->Set_Active(1);
+        pMouseCursor->Set_Active(true);
     }
 
     // camera
@@ -623,7 +623,7 @@ void cLevel::Enter(const GameMode old_mode /* = MODE_NOTHING */)
 
     // play music
     if (m_valid_music) {
-        pAudio->Play_Music(m_musicfile, true, 0, 1000);
+        pAudio->Play_Music(m_musicfile, true, false, 1000);
     }
     else if (pAudio->m_music_enabled) {
         cerr << "Warning : Music file not found: " << path_to_utf8(pActive_Level->m_musicfile) << endl;
@@ -650,7 +650,7 @@ void cLevel::Leave(const GameMode next_mode /* = MODE_NOTHING */)
     pLevel_Manager->m_camera->m_fixed_hor_vel = 0.0f;
 
     // reset mouse
-    pMouseCursor->Reset(0);
+    pMouseCursor->Reset(false);
 
     // level to level
     if (next_mode == MODE_LEVEL) {
@@ -820,7 +820,7 @@ void cLevel::Process_Input(void)
     // Set Small state
     else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::K) && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::I) && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D) && !editor_enabled) {
         gp_hud->Set_Text(_("Kid cheat activated"));
-        pLevel_Player->Set_Type(ALEX_SMALL, 0);
+        pLevel_Player->Set_Type(ALEX_SMALL, false);
     }
 }
 
@@ -856,7 +856,7 @@ bool cLevel::Key_Down(const sf::Event& evt)
 
     // debug key F2
     if (keyPressed->code == sf::Keyboard::Key::F2 && game_debug && !editor_level_enabled) {
-        pLevel_Player->Set_Type(ALEX_CAPE, 0);
+        pLevel_Player->Set_Type(ALEX_CAPE, false);
     }
     // special key F3
     else if (keyPressed->code == sf::Keyboard::Key::F3 && !editor_level_enabled) {
@@ -871,7 +871,7 @@ bool cLevel::Key_Down(const sf::Event& evt)
         anim->Set_Quota(200);
         anim->Set_Image(pVideo->Get_Surface("animation/particles/star.png"));
         anim->Set_Time_to_Live(3, 3);
-        anim->Set_Fading_Alpha(1);
+        anim->Set_Fading_Alpha(true);
         anim->Set_Speed(1, 4);
         anim->Set_Scale(0.5f);
         anim->Set_Const_Rotation_Z(-5, 10);
@@ -940,15 +940,15 @@ bool cLevel::Key_Down(const sf::Event& evt)
     // ## editor
     else if (pLevel_Editor->Key_Down(evt)) {
         // processed by the editor
-        return 1;
+        return true;
     }
     else {
         // not processed
-        return 0;
+        return false;
     }
 
     // key got processed
-    return 1;
+    return true;
 }
 
 bool cLevel::Key_Up(const sf::Event& evt)
@@ -958,7 +958,7 @@ bool cLevel::Key_Up(const sf::Event& evt)
 
     // only if not in Editor
     if (editor_level_enabled) {
-        return 0;
+        return false;
     }
 
     // Interaction keys
@@ -994,11 +994,11 @@ bool cLevel::Key_Up(const sf::Event& evt)
     }
     else {
         // not processed
-        return 0;
+        return false;
     }
 
     // key got processed
-    return 1;
+    return true;
 }
 
 bool cLevel::Mouse_Down(sf::Mouse::Button button)
@@ -1006,15 +1006,15 @@ bool cLevel::Mouse_Down(sf::Mouse::Button button)
     // ## editor
     if (pLevel_Editor->Mouse_Down(button)) {
         // processed by the editor
-        return 1;
+        return true;
     }
     else {
         // not processed
-        return 0;
+        return false;
     }
 
     // button got processed
-    return 1;
+    return true;
 }
 
 bool cLevel::Mouse_Up(sf::Mouse::Button button)
@@ -1022,15 +1022,15 @@ bool cLevel::Mouse_Up(sf::Mouse::Button button)
     // ## editor
     if (pLevel_Editor->Mouse_Up(button)) {
         // processed by the editor
-        return 1;
+        return true;
     }
     else {
         // not processed
-        return 0;
+        return false;
     }
 
     // button got processed
-    return 1;
+    return true;
 }
 
 bool cLevel::Joy_Button_Down(unsigned int button)
@@ -1057,18 +1057,18 @@ bool cLevel::Joy_Button_Down(unsigned int button)
     }
     else {
         // not processed
-        return 0;
+        return false;
     }
 
     // key got processed
-    return 1;
+    return true;
 }
 
 bool cLevel::Joy_Button_Up(unsigned int button)
 {
     // only if not in Editor
     if (editor_level_enabled) {
-        return 0;
+        return false;
     }
 
     if (button == pPreferences->m_joy_button_jump) {
@@ -1088,11 +1088,11 @@ bool cLevel::Joy_Button_Up(unsigned int button)
     }
     else {
         // not processed
-        return 0;
+        return false;
     }
 
     // key got processed
-    return 1;
+    return true;
 }
 
 fs::path cLevel::Get_Music_Filename() const
@@ -1119,7 +1119,7 @@ void cLevel::Set_Music(fs::path filename)
 void cLevel::Set_Filename(fs::path filename, bool rename_old /* = true */)
 {
     // erase file type and directory
-    filename = Trim_Filename(filename, 0, 0);
+    filename = Trim_Filename(filename, false, false);
 
     // if invalid
     if (path_to_utf8(filename).length() < 2) {
@@ -1207,10 +1207,10 @@ bool cLevel::Is_Loaded(void) const
 {
     // if not loaded version is -1
     if (m_engine_version >= 0) {
-        return 1;
+        return true;
     }
 
-    return 0;
+    return false;
 }
 
 /**

@@ -27,7 +27,7 @@ using namespace std;
 
 namespace TSC {
 
-void cMenu_Options::Build_Shortcut_List(bool joystick /* = 0 */)
+void cMenu_Options::Build_Shortcut_List(bool joystick /* = false */)
 {
     // Get Listbox
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
@@ -88,7 +88,7 @@ void cMenu_Options::Build_Shortcut_List(bool joystick /* = 0 */)
 
         // Get shortcut key name
         std::string shortcut_key;
-        bool shortcut_not_the_default = 0;
+        bool shortcut_not_the_default = false;
 
         item = new CEGUI::ListboxTextItem("");
 
@@ -101,7 +101,7 @@ void cMenu_Options::Build_Shortcut_List(bool joystick /* = 0 */)
             item->setUserData(key);
 
             if (*key != *key_default) {
-                shortcut_not_the_default = 1;
+                shortcut_not_the_default = true;
             }
         }
         // Joystick
@@ -113,7 +113,7 @@ void cMenu_Options::Build_Shortcut_List(bool joystick /* = 0 */)
             item->setUserData(button);
 
             if (*button != *button_default) {
-                shortcut_not_the_default = 1;
+                shortcut_not_the_default = true;
             }
         }
 
@@ -127,7 +127,7 @@ void cMenu_Options::Build_Shortcut_List(bool joystick /* = 0 */)
     }
 }
 
-void cMenu_Options::Set_Shortcut(std::string name, void* data, bool joystick /* = 0 */)
+void cMenu_Options::Set_Shortcut(std::string name, void* data, bool joystick /* = false */)
 {
     std::string info_text;
 
@@ -138,9 +138,9 @@ void cMenu_Options::Set_Shortcut(std::string name, void* data, bool joystick /* 
         info_text += _("Press a button");
     }
 
-    Draw_Static_Text(info_text + _(" for ") + name + _(". Press ESC to cancel."), &orange, NULL, 0);
+    Draw_Static_Text(info_text + _(" for ") + name + _(". Press ESC to cancel."), &orange, NULL, false);
 
-    bool sub_done = 0;
+    bool sub_done = false;
 
     while (!sub_done) {
         // no event
@@ -152,7 +152,7 @@ void cMenu_Options::Set_Shortcut(std::string name, void* data, bool joystick /* 
 
         if (const auto* keyPressed = input_event.getIf<sf::Event::KeyPressed>()) {
             if (keyPressed->code == sf::Keyboard::Key::Escape || keyPressed->code == sf::Keyboard::Key::Backspace) {
-                sub_done = 1;
+                sub_done = true;
                 break;
             }
         }
@@ -174,7 +174,7 @@ void cMenu_Options::Set_Shortcut(std::string name, void* data, bool joystick /* 
             *button = static_cast<uint8_t>(joyButtonPressed->button);
         }
 
-        sub_done = 1;
+        sub_done = true;
     }
 
     Build_Shortcut_List(joystick);
@@ -182,7 +182,7 @@ void cMenu_Options::Set_Shortcut(std::string name, void* data, bool joystick /* 
 
 void cMenu_Options::Joy_Default(unsigned int index)
 {
-    pPreferences->m_joy_enabled = 1;
+    pPreferences->m_joy_enabled = true;
     pPreferences->m_joy_name = pJoystick->Get_Names()[index];
     // initialize and if no joystick available disable
     pJoystick->Init();
@@ -190,7 +190,7 @@ void cMenu_Options::Joy_Default(unsigned int index)
 
 void cMenu_Options::Joy_Disable(void)
 {
-    pPreferences->m_joy_enabled = 0;
+    pPreferences->m_joy_enabled = false;
     pPreferences->m_joy_name.clear();
 
     // close the joystick
@@ -207,7 +207,7 @@ bool cMenu_Options::Keyboard_List_Double_Click(const CEGUI::EventArgs& event)
         Set_Shortcut(item->getText().c_str(), item->getUserData());
     }
 
-    return 1;
+    return true;
 }
 
 bool cMenu_Options::Keyboard_Slider_Scroll_Speed_Changed(const CEGUI::EventArgs& event)
@@ -216,7 +216,7 @@ bool cMenu_Options::Keyboard_Slider_Scroll_Speed_Changed(const CEGUI::EventArgs&
     // set new value
     pPreferences->m_scroll_speed = static_cast<CEGUI::Slider*>(windowEventArgs.window)->getCurrentValue();
 
-    return 1;
+    return true;
 }
 
 bool cMenu_Options::Keyboard_Button_Reset_Clicked(const CEGUI::EventArgs& event)
@@ -230,7 +230,7 @@ bool cMenu_Options::Keyboard_Button_Reset_Clicked(const CEGUI::EventArgs& event)
         Game_Action_Data_Middle.add("menu_exit_back_to", int_to_string(m_exit_to_gamemode));
     }
 
-    return 1;
+    return true;
 }
 
 bool cMenu_Options::Joystick_Name_Click(const CEGUI::EventArgs& event)
@@ -281,7 +281,7 @@ bool cMenu_Options::Joystick_Name_Click(const CEGUI::EventArgs& event)
 
     combo_joy->setText(combo_joy->getListboxItemFromIndex(selected_item)->getText());
 
-    return 1;
+    return true;
 }
 
 bool cMenu_Options::Joystick_Name_Select(const CEGUI::EventArgs& event)
@@ -297,7 +297,7 @@ bool cMenu_Options::Joystick_Name_Select(const CEGUI::EventArgs& event)
         Joy_Default(combo->getItemIndex(item) - 1);
     }
 
-    return 1;
+    return true;
 }
 
 bool cMenu_Options::Joystick_Dead_Zone_Changed(const CEGUI::EventArgs& event)
@@ -306,7 +306,7 @@ bool cMenu_Options::Joystick_Dead_Zone_Changed(const CEGUI::EventArgs& event)
     // set new value
     pPreferences->m_joy_axis_dead_zone = static_cast<CEGUI::Slider*>(windowEventArgs.window)->getCurrentValue();
 
-    return 1;
+    return true;
 }
 
 bool cMenu_Options::Joystick_Spinner_Axis_Hor_Changed(const CEGUI::EventArgs& event)
@@ -315,7 +315,7 @@ bool cMenu_Options::Joystick_Spinner_Axis_Hor_Changed(const CEGUI::EventArgs& ev
     // set new value
     pPreferences->m_joy_axis_hor[0] = static_cast<sf::Joystick::Axis>(static_cast<CEGUI::Spinner*>(windowEventArgs.window)->getCurrentValue());
 
-    return 1;
+    return true;
 }
 
 bool cMenu_Options::Joystick_Spinner_Axis_Ver_Changed(const CEGUI::EventArgs& event)
@@ -324,7 +324,7 @@ bool cMenu_Options::Joystick_Spinner_Axis_Ver_Changed(const CEGUI::EventArgs& ev
     // set new value
     pPreferences->m_joy_axis_ver[0] = static_cast<sf::Joystick::Axis>(static_cast<CEGUI::Spinner*>(windowEventArgs.window)->getCurrentValue());
 
-    return 1;
+    return true;
 }
 
 bool cMenu_Options::Joystick_Spinner_Axis_Hor2_Changed(const CEGUI::EventArgs& event)
@@ -333,7 +333,7 @@ bool cMenu_Options::Joystick_Spinner_Axis_Hor2_Changed(const CEGUI::EventArgs& e
     // set new value
     pPreferences->m_joy_axis_hor[1] = static_cast<sf::Joystick::Axis>(static_cast<CEGUI::Spinner*>(windowEventArgs.window)->getCurrentValue());
 
-    return 1;
+    return true;
 }
 
 bool cMenu_Options::Joystick_Spinner_Axis_Ver2_Changed(const CEGUI::EventArgs& event)
@@ -342,7 +342,7 @@ bool cMenu_Options::Joystick_Spinner_Axis_Ver2_Changed(const CEGUI::EventArgs& e
     // set new value
     pPreferences->m_joy_axis_ver[1] = static_cast<sf::Joystick::Axis>(static_cast<CEGUI::Spinner*>(windowEventArgs.window)->getCurrentValue());
 
-    return 1;
+    return true;
 }
 
 bool cMenu_Options::Joystick_List_Double_Click(const CEGUI::EventArgs& event)
@@ -352,10 +352,10 @@ bool cMenu_Options::Joystick_List_Double_Click(const CEGUI::EventArgs& event)
 
     // set shortcut
     if (item) {
-        Set_Shortcut(item->getText().c_str(), item->getUserData(), 1);
+        Set_Shortcut(item->getText().c_str(), item->getUserData(), true);
     }
 
-    return 1;
+    return true;
 }
 
 bool cMenu_Options::Joystick_Button_Reset_Clicked(const CEGUI::EventArgs& event)
@@ -370,7 +370,7 @@ bool cMenu_Options::Joystick_Button_Reset_Clicked(const CEGUI::EventArgs& event)
         Game_Action_Data_Middle.add("menu_exit_back_to", int_to_string(m_exit_to_gamemode));
     }
 
-    return 1;
+    return true;
 }
 
 } // namespace TSC

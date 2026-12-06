@@ -69,7 +69,7 @@ bool cEditor_World::Function_New(void)
 
     // aborted/invalid
     if (world_name.empty()) {
-        return 0;
+        return false;
     }
 
     if (pOverworld_Manager->New(world_name)) {
@@ -81,13 +81,13 @@ bool cEditor_World::Function_New(void)
         Game_Action_Data_End.add("screen_fadein_speed", "3");
 
         gp_hud->Set_Text(_("Created ") + world_name);
-        return 1;
+        return true;
     }
     else {
         gp_hud->Set_Text(_("World ") + world_name + _(" already exists"));
     }
 
-    return 0;
+    return false;
 }
 
 void cEditor_World::Function_Load(void)
@@ -96,7 +96,7 @@ void cEditor_World::Function_Load(void)
 
     // valid world
     while (world_name.length()) {
-        world_name = Box_Text_Input(world_name, _("Load an Overworld"), world_name.compare(C_("world", "Name")) == 0 ? 1 : 0);
+        world_name = Box_Text_Input(world_name, _("Load an Overworld"), world_name.compare(C_("world", "Name")) == 0);
 
         // break if empty
         if (world_name.empty()) {
@@ -122,7 +122,7 @@ void cEditor_World::Function_Load(void)
     }
 }
 
-void cEditor_World::Function_Save(bool with_dialog /* = 0 */)
+void cEditor_World::Function_Save(bool with_dialog /* = false */)
 {
     // if denied
     if (with_dialog && !Box_Question(_("Save ") + mp_overworld->m_description->m_name + " ?")) {

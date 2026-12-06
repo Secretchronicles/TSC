@@ -63,7 +63,7 @@ void cCrate::Init()
 
     m_can_be_on_ground = true;
     m_can_be_ground = true;
-    Set_Scale_Directions(1, 1, 1, 1);
+    Set_Scale_Directions(true, true, true, true);
 
     Clear_Images();
     Add_Image_Set("main", "blocks/extra/crate.imgset");

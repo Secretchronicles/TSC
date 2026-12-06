@@ -85,12 +85,12 @@ namespace TSC {
          * if new_start_image is set the default start_image will be set to the given image
          * if del_img is set the given image will be deleted
         */
-        virtual void Set_Image(cGL_Surface* new_image, bool new_start_image = 0, bool del_img = 0);
+        virtual void Set_Image(cGL_Surface* new_image, bool new_start_image = false, bool del_img = false);
 
         /* Set the direction
          * if new_start_direction is set also set the start/editor direction
         */
-        virtual void Set_Direction(const ObjectDirection dir, bool new_start_direction = 0);
+        virtual void Set_Direction(const ObjectDirection dir, bool new_start_direction = false);
 
         // automatically slows down until not moving anymore
         void Auto_Slow_Down(float x_speed, float y_speed = 0);
@@ -98,13 +98,13 @@ namespace TSC {
         /* Moves this object
          * real : if set the speedfactor is not used
         */
-        virtual void Move(float move_x, float move_y, const bool real = 0);
+        virtual void Move(float move_x, float move_y, const bool real = false);
         /* Collision Move
          * if real is set the speedfactor will not be used
          * if force is set no collision detection will be performed
          * if check_on_ground is set after moving onground will be checked
         */
-        virtual void Col_Move(float move_x, float move_y, bool real = 0, bool force = 0, bool check_on_ground = 1);
+        virtual void Col_Move(float move_x, float move_y, bool real = false, bool force = false, bool check_on_ground = true);
 
         /* if the ground object moves then move us with it
          * massive moving ground can crunch us
@@ -118,7 +118,7 @@ namespace TSC {
             m_vely = y;
         };
         // Sets the velocity from the given angle and speed
-        inline void Set_Velocity_From_Angle(const float angle, const float speed, const bool new_start_direction = 0)
+        inline void Set_Velocity_From_Angle(const float angle, const float speed, const bool new_start_direction = false)
         {
             m_velx = cos(angle * deg_to_rad) * speed;
             m_vely = sin(angle * deg_to_rad) * speed;
@@ -130,14 +130,14 @@ namespace TSC {
         /* Add Velocity
          * real : if set the speedfactor isn't used
         */
-        void Add_Velocity(const float x, const float y, const bool real = 0);
-        void Add_Velocity_X(const float x, const bool real = 0);
-        void Add_Velocity_Y(const float y, const bool real = 0);
+        void Add_Velocity(const float x, const float y, const bool real = false);
+        void Add_Velocity_X(const float x, const bool real = false);
+        void Add_Velocity_Y(const float y, const bool real = false);
         /* Add Velocity
         * max : the maximum velocity
         * real : if set the speedfactor isn't used
         */
-        inline void Add_Velocity_X_Max(const float x, const float max_x, const bool real = 0)
+        inline void Add_Velocity_X_Max(const float x, const float max_x, const bool real = false)
         {
             Add_Velocity_X(x, real);
 
@@ -145,7 +145,7 @@ namespace TSC {
                 m_velx = max_x;
             }
         }
-        inline void Add_Velocity_Y_Max(const float y, const float max_y, const bool real = 0)
+        inline void Add_Velocity_Y_Max(const float y, const float max_y, const bool real = false)
         {
             Add_Velocity_Y(y, real);
 
@@ -157,7 +157,7 @@ namespace TSC {
         * min : the minimum velocity
         * real : if set the speedfactor isn't used
         */
-        inline void Add_Velocity_X_Min(const float x, const float min_x, const bool real = 0)
+        inline void Add_Velocity_X_Min(const float x, const float min_x, const bool real = false)
         {
             Add_Velocity_X(x, real);
 
@@ -165,7 +165,7 @@ namespace TSC {
                 m_velx = min_x;
             }
         }
-        inline void Add_Velocity_Y_Min(const float y, const float min_y, const bool real = 0)
+        inline void Add_Velocity_Y_Min(const float y, const float min_y, const bool real = false)
         {
             Add_Velocity_Y(y, real);
 
@@ -220,7 +220,7 @@ namespace TSC {
         bool Is_Out_Of_Level_Top(const float move_y) const;
         bool Is_Out_Of_Level_Bottom(const float move_x) const;
         // Set the ground object
-        virtual bool Set_On_Ground(cSprite* obj, bool set_on_top = 1);
+        virtual bool Set_On_Ground(cSprite* obj, bool set_on_top = true);
         // Check if the Object is onground and sets the state to onground
         virtual void Check_on_Ground(void);
         // object looses onground state
@@ -241,12 +241,12 @@ namespace TSC {
         /* downgrade state ( if already at weakest state it dies )
          * force : usually dies or a complete downgrade
         */
-        virtual void DownGrade(bool force = 0) {};
+        virtual void DownGrade(bool force = false) {};
 
         /* set the horizontal sprite rotation based on the current direction
          * if start_rotation is set also set the start/editor rotation
         */
-        void Update_Rotation_Hor(bool start_rotation = 0);
+        void Update_Rotation_Hor(bool start_rotation = false);
 
         /* handle collision with object that moves it with the current velocity
          * if moved object gets stuck it is downgraded
@@ -270,7 +270,7 @@ namespace TSC {
         /* send a collision to an object based from the given collision
          * handle_now : if set to true it is handled now instead of adding it to the list
         */
-        virtual void Send_Collision(const cObjectCollision* collision, bool handle_now = 0);
+        virtual void Send_Collision(const cObjectCollision* collision, bool handle_now = false);
         // default collision handler
         virtual void Handle_Collision(cObjectCollision* collision);
         // handle moved out of Level event
@@ -308,7 +308,7 @@ namespace TSC {
          * sprite_list : objects to check
          * stop_on_internal : if set stops moving if internal collision was found
         */
-        cObjectCollisionType* Col_Move_in_Steps(float move_x, float move_y, float step_size_x, float step_size_y, float final_pos_x, float final_pos_y, cSprite_List sprite_list, bool stop_on_internal = 0);
+        cObjectCollisionType* Col_Move_in_Steps(float move_x, float move_y, float step_size_x, float step_size_y, float final_pos_x, float final_pos_y, cSprite_List sprite_list, bool stop_on_internal = false);
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

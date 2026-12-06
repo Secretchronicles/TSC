@@ -69,9 +69,9 @@ cBonusBox::~cBonusBox(void)
 void cBonusBox::Init(void)
 {
     m_type = TYPE_BONUS_BOX;
-    m_force_best_item = 0;
+    m_force_best_item = false;
     m_camera_range = 5000;
-    m_can_be_on_ground = 0;
+    m_can_be_on_ground = false;
 
     Set_Animation_Type("Bonus");
     box_type = TYPE_UNDEFINED;
@@ -91,7 +91,7 @@ cBonusBox* cBonusBox::Copy(void) const
     bonusbox->Set_Invisible(m_box_invisible);
     bonusbox->Set_Force_Best_Item(m_force_best_item);
     bonusbox->Set_Jewel_Color(m_jewel_color);
-    bonusbox->Set_Useable_Count(m_start_useable_count, 1);
+    bonusbox->Set_Useable_Count(m_start_useable_count, true);
     return bonusbox;
 }
 
@@ -121,7 +121,7 @@ xmlpp::Element* cBonusBox::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
-void cBonusBox::Set_Useable_Count(int count, bool new_startcount /* = 0 */)
+void cBonusBox::Set_Useable_Count(int count, bool new_startcount /* = false */)
 {
     cBaseBox::Set_Useable_Count(count, new_startcount);
 
@@ -153,7 +153,7 @@ void cBonusBox::Set_Bonus_Type(SpriteType bonus_type)
     }
     else if (box_type == TYPE_POWERUP) {
         // force always best item
-        m_force_best_item = 1;
+        m_force_best_item = true;
         m_item_image = pVideo->Get_Surface("game/editor/unknown.png");
     }
     else if (box_type == TYPE_MUSHROOM_DEFAULT) {
@@ -225,7 +225,7 @@ void cBonusBox::Activate(void)
 {
     cBaseBox::Activate();
 
-    bool random = 0;
+    bool random = false;
 
     // random
     if (box_type == TYPE_POWERUP) {
@@ -247,7 +247,7 @@ void cBonusBox::Activate(void)
             box_type = TYPE_LEMON;
         }
 
-        random = 1;
+        random = true;
     }
 
     Alex_type current_alex_type;
@@ -274,28 +274,28 @@ void cBonusBox::Activate(void)
         pAudio->Play_Sound("sprout_1.ogg");
 
         cMushroom* mushroom = new cMushroom(m_sprite_manager);
-        mushroom->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_start_pos_y - ((m_item_image->m_h - m_rect.m_h) / 2), 1);
+        mushroom->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_start_pos_y - ((m_item_image->m_h - m_rect.m_h) / 2), true);
         box_item = static_cast<cMovingSprite*>(mushroom);
     }
     else if (box_type == TYPE_FIREPLANT) {
         pAudio->Play_Sound("sprout_1.ogg");
         box_item = static_cast<cMovingSprite*>(new cFirePlant(m_sprite_manager));
-        box_item->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_start_pos_y, 1);
+        box_item->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_start_pos_y, true);
     }
     else if (box_type == TYPE_MUSHROOM_DEFAULT || box_type == TYPE_MUSHROOM_LIVE_1 || box_type == TYPE_MUSHROOM_POISON || box_type == TYPE_MUSHROOM_BLUE || box_type == TYPE_MUSHROOM_GHOST) {
         pAudio->Play_Sound("sprout_1.ogg");
 
         cMushroom* mushroom = new cMushroom(m_sprite_manager);
-        mushroom->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_start_pos_y - ((m_item_image->m_h - m_rect.m_h) / 2), 1);
+        mushroom->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_start_pos_y - ((m_item_image->m_h - m_rect.m_h) / 2), true);
         mushroom->Set_Type(box_type);
         box_item = static_cast<cMovingSprite*>(mushroom);
     }
     else if (box_type == TYPE_LEMON) {
         pAudio->Play_Sound("sprout_1.ogg");
         cLemon* lemon = new cLemon(m_sprite_manager);
-        lemon->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_start_pos_y, 1);
+        lemon->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_start_pos_y, true);
         lemon->Set_On_Top(this);
-        lemon->Set_Spawned(1);
+        lemon->Set_Spawned(true);
         // add to global objects
         m_sprite_manager->Add(lemon);
     }
@@ -303,7 +303,7 @@ void cBonusBox::Activate(void)
         pAudio->Play_Sound("item/jewel_1.ogg");
 
         cJumpingJewel* jewel = new cJumpingJewel(m_sprite_manager, m_jewel_color);
-        jewel->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_pos_y, 1);
+        jewel->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_pos_y, true);
         // add to global objects
         m_sprite_manager->Add(jewel);
     }
@@ -321,7 +321,7 @@ void cBonusBox::Activate(void)
         // set posz behind box
         box_item->m_pos_z = m_pos_z - m_pos_z_delta;
         // set spawned
-        box_item->Set_Spawned(1);
+        box_item->Set_Spawned(true);
 
         // add to item list
         m_active_items.push_back(box_item);
@@ -355,7 +355,7 @@ void cBonusBox::Update(void)
             powerup->m_pos_z = 0.05f;
 
             // set the item on top
-            powerup->Set_On_Top(this, 0);
+            powerup->Set_On_Top(this, false);
             // add the item to the level objects
             m_sprite_manager->Add(powerup);
 
@@ -398,7 +398,7 @@ bool cBonusBox::Is_Update_Valid()
 {
     // if item is in animation
     if (!m_active_items.empty()) {
-        return 1;
+        return true;
     }
 
     return cBaseBox::Is_Update_Valid();
@@ -516,18 +516,18 @@ void cBonusBox::Editor_State_Update(void)
     // Force best item
     if (box_type == TYPE_UNDEFINED || box_type == TYPE_POWERUP || box_type == TYPE_MUSHROOM_DEFAULT || box_type == TYPE_MUSHROOM_LIVE_1 || box_type == TYPE_MUSHROOM_POISON ||
             box_type == TYPE_MUSHROOM_GHOST || box_type == TYPE_LEMON || box_type == TYPE_JEWEL) {
-        mp_force_best_item_box->setEnabled(0);
+        mp_force_best_item_box->setEnabled(false);
     }
     else {
-        mp_force_best_item_box->setEnabled(1);
+        mp_force_best_item_box->setEnabled(true);
     }
 
     // gold color
     if (box_type != TYPE_JEWEL) {
-        mp_jewel_color_box->setEnabled(0);
+        mp_jewel_color_box->setEnabled(false);
     }
     else {
-        mp_jewel_color_box->setEnabled(1);
+        mp_jewel_color_box->setEnabled(true);
     }
 }
 
@@ -538,7 +538,7 @@ bool cBonusBox::Editor_Animation_Select(const CEGUI::EventArgs& event)
 
     Set_Animation_Type(item->getText().c_str());
 
-    return 1;
+    return true;
 }
 
 bool cBonusBox::Editor_Item_Select(const CEGUI::EventArgs& event)
@@ -579,7 +579,7 @@ bool cBonusBox::Editor_Item_Select(const CEGUI::EventArgs& event)
 
     Editor_State_Update();
 
-    return 1;
+    return true;
 }
 
 bool cBonusBox::Editor_Force_best_item_Select(const CEGUI::EventArgs& event)
@@ -588,13 +588,13 @@ bool cBonusBox::Editor_Force_best_item_Select(const CEGUI::EventArgs& event)
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
 
     if (item->getText().compare(UTF8_("Enabled")) == 0) {
-        Set_Force_Best_Item(1);
+        Set_Force_Best_Item(true);
     }
     else {
-        Set_Force_Best_Item(0);
+        Set_Force_Best_Item(false);
     }
 
-    return 1;
+    return true;
 }
 
 bool cBonusBox::Editor_Jewel_Color_Select(const CEGUI::EventArgs& event)
@@ -604,7 +604,7 @@ bool cBonusBox::Editor_Jewel_Color_Select(const CEGUI::EventArgs& event)
 
     Set_Jewel_Color(Get_Color_Id(item->getText().c_str()));
 
-    return 1;
+    return true;
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

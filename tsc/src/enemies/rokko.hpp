@@ -62,12 +62,12 @@ namespace TSC {
         void Set_Manual(bool manual);
         bool Get_Manual();
         // activate
-        void Activate(bool with_sound = 1);
+        void Activate(bool with_sound = true);
 
         /* downgrade state ( if already weakest state : dies )
          * force : usually dies or a complete downgrade
         */
-        virtual void DownGrade(bool force = 0);
+        virtual void DownGrade(bool force = false);
         // special dying animations
         virtual void Update_Normal_Dying(void);
         virtual void Update_Instant_Dying(void);

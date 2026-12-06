@@ -50,11 +50,11 @@ namespace TSC {
          * returns true if successful
          * add_if_new : add the collision only if the collision object doesn't already collide with us and is deleted if it does
          */
-        bool Add_Collision(cObjectCollision* collision, bool add_if_new = 0);
+        bool Add_Collision(cObjectCollision* collision, bool add_if_new = false);
         /* Add the collision objects to the collision list
          * add_if_new : add each collision only if the collision object doesn't already collide with us and is deleted if it does
          */
-        void Add_Collisions(cObjectCollisionType* col_list, bool add_if_new = 0);
+        void Add_Collisions(cObjectCollisionType* col_list, bool add_if_new = false);
 
         // Delete the given collision from the list
         void Delete_Collision(cObjectCollision* collision);
@@ -77,7 +77,7 @@ namespace TSC {
         /* Returns the last added collision
          * if only_blocking is set only movement blocking collisions are returned
         */
-        cObjectCollision* Get_Last_Collision(bool only_blocking = 0) const;
+        cObjectCollision* Get_Last_Collision(bool only_blocking = false) const;
         // returns true if the given collision obj was found in the list
         bool Is_Collision_Included(const cSprite* obj) const;
         // Clear the Collision list
@@ -154,10 +154,10 @@ namespace TSC {
         float Get_Conveyor_Speed() const { return m_conveyor_speed; }
 
         /// Sets the image for drawing
-        virtual void Set_Image(cGL_Surface* new_image, bool new_start_image = 0, bool del_img = 0);
-        virtual void Set_Image_Set_Image(cGL_Surface* new_image, bool new_startimage /* = 0 */)
+        virtual void Set_Image(cGL_Surface* new_image, bool new_start_image = false, bool del_img = false);
+        virtual void Set_Image_Set_Image(cGL_Surface* new_image, bool new_startimage /* = false */)
         {
-            Set_Image(new_image, new_startimage, 0);
+            Set_Image(new_image, new_startimage, false);
         }
 
         // Identity reported by image set
@@ -174,11 +174,11 @@ namespace TSC {
         /* Set if the camera should be ignored
          * default : disabled
         */
-        void Set_Ignore_Camera(bool enable = 0);
+        void Set_Ignore_Camera(bool enable = false);
         /* set if spawned
          * if set it is not saved in the level/world file
         */
-        virtual void Set_Spawned(bool enable = 0)
+        virtual void Set_Spawned(bool enable = false)
         {
             m_spawned = enable;
         };
@@ -187,15 +187,15 @@ namespace TSC {
          * if set it is not saved in the savegame file,
          * even if it Set_Spawned() is set.
          */
-        void Set_Suppress_Save(bool suppress = 0)
+        void Set_Suppress_Save(bool suppress = false)
          {
              m_suppress_save = suppress;
          }
 
         // Sets the Position
-        void Set_Pos(float x, float y, bool new_startpos = 0);
-        void Set_Pos_X(float x, bool new_startpos = 0);
-        void Set_Pos_Y(float y, bool new_startpos = 0);
+        void Set_Pos(float x, float y, bool new_startpos = false);
+        void Set_Pos_X(float x, bool new_startpos = false);
+        void Set_Pos_Y(float y, bool new_startpos = false);
         // Set if active
         virtual void Set_Active(bool enabled);
         /* Set the shadow
@@ -238,7 +238,7 @@ namespace TSC {
          * only supports 90° steps currently
          * if enabled col_pos, col_rect and rect must be reset manually before changing rotation
         */
-        inline void Set_Rotation_Affects_Rect(bool enable = 0)
+        inline void Set_Rotation_Affects_Rect(bool enable = false)
         {
             m_rotation_affects_rect = enable;
         };
@@ -273,13 +273,13 @@ namespace TSC {
         void Update_Rect_Rotation_Z(void);
 
         // Set the X rotation
-        void Set_Rotation_X(float rot, bool new_start_rot = 0);
+        void Set_Rotation_X(float rot, bool new_start_rot = false);
         // Set the Y rotation
-        void Set_Rotation_Y(float rot, bool new_start_rot = 0);
+        void Set_Rotation_Y(float rot, bool new_start_rot = false);
         // Set the Z rotation
-        void Set_Rotation_Z(float rot, bool new_start_rot = 0);
+        void Set_Rotation_Z(float rot, bool new_start_rot = false);
         // Set the rotation
-        inline void Set_Rotation(float x, float y, float z, bool new_start_rot = 0)
+        inline void Set_Rotation(float x, float y, float z, bool new_start_rot = false)
         {
             Set_Rotation_X(x, new_start_rot);
             Set_Rotation_Y(y, new_start_rot);
@@ -318,7 +318,7 @@ namespace TSC {
          * \param enable
          *   if enabled previous scale is always undone from rect before setting the new value
         */
-        inline void Set_Scale_Affects_Rect(const bool enable = 0)
+        inline void Set_Scale_Affects_Rect(const bool enable = false)
         {
             m_scale_affects_rect = enable;
         };
@@ -326,7 +326,7 @@ namespace TSC {
          * if all are set scaling is centered and if all are not set scaling is disabled
          * todo : if enabled with scale_affects_rect it should also scale the rect position
         */
-        inline void Set_Scale_Directions(const bool up = 0, const bool down = 1, const bool left = 0, const bool right = 1)
+        inline void Set_Scale_Directions(const bool up = false, const bool down = true, const bool left = false, const bool right = true)
         {
             m_scale_up = up;
             m_scale_down = down;
@@ -334,9 +334,9 @@ namespace TSC {
             m_scale_right = right;
         };
         // Set the scale
-        void Set_Scale_X(const float scale, const bool new_startscale = 0);
-        void Set_Scale_Y(const float scale, const bool new_startscale = 0);
-        inline void Set_Scale(const float scale, const bool new_startscale = 0)
+        void Set_Scale_X(const float scale, const bool new_startscale = false);
+        void Set_Scale_Y(const float scale, const bool new_startscale = false);
+        inline void Set_Scale(const float scale, const bool new_startscale = false)
         {
             Set_Scale_X(scale, new_startscale);
             Set_Scale_Y(scale, new_startscale);
@@ -358,7 +358,7 @@ namespace TSC {
         };
 
         // Set this sprite on top of the given one
-        void Set_On_Top(const cSprite* sprite, bool optimize_hor_pos = 1);
+        void Set_On_Top(const cSprite* sprite, bool optimize_hor_pos = true);
 
         /**
          * Return the object that will be placed in the UIDS hash
@@ -373,7 +373,7 @@ namespace TSC {
         /* Move this object
          * real : if set the speedfactor is not used
         */
-        virtual void Move(float move_x, float move_y, const bool real = 0);
+        virtual void Move(float move_x, float move_y, const bool real = false);
 
         // default collision and movement handling
         virtual void Collide_Move(void) {};
@@ -438,7 +438,7 @@ namespace TSC {
             }
             */
 
-            return 0;
+            return false;
         };
         // returns true if this is a sprite that is in the sprite manager
         inline bool Is_Sprite_Managed(void) const

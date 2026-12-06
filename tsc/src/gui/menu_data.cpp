@@ -36,7 +36,7 @@ namespace TSC {
 cMenu_Base::cMenu_Base(void)
 {
     m_gui_window = NULL;
-    m_action = 0;
+    m_action = false;
     m_menu_pos_y = 140.0f;
     m_text_color = Color(static_cast<uint8_t>(255), 251, 98);
     m_text_color_value = Color(static_cast<uint8_t>(255), 190, 30);
@@ -90,7 +90,7 @@ void cMenu_Base::Selected_Item_Changed(int new_active_item)
 
 void cMenu_Base::Item_Activated(int activated_item)
 {
-    m_action = 1;
+    m_action = true;
 }
 
 bool cMenu_Base::Navigate_Tab(int direction)
@@ -128,7 +128,7 @@ void cMenu_Base::Draw(void)
         pVideo->Draw_Rect(NULL, 0.125f, &blackalpha128);
 
         // gui
-        pMenuCore->m_handler->Draw(0);
+        pMenuCore->m_handler->Draw(false);
     }
     else if (m_exit_to_gamemode == MODE_OVERWORLD) {
         pActive_Overworld->m_sprite_manager->Update_Items_Valid_Draw();
@@ -138,7 +138,7 @@ void cMenu_Base::Draw(void)
         pVideo->Draw_Rect(NULL, 0.125f, &blackalpha128);
 
         // gui
-        pMenuCore->m_handler->Draw(0);
+        pMenuCore->m_handler->Draw(false);
     }
     else {
         // animation
@@ -248,7 +248,7 @@ bool Listbox_Keydown(const CEGUI::EventArgs& e)
             }
         }
 
-        listbox->setItemSelectState(new_selected, 1);
+        listbox->setItemSelectState(new_selected, true);
         listbox->ensureItemIsVisible(new_selected);
 
         return true;
@@ -290,12 +290,12 @@ bool Listbox_Character_Key(const CEGUI::EventArgs& e)
 
         // set new item selected
         if (new_selected) {
-            listbox->setItemSelectState(new_selected, 1);
+            listbox->setItemSelectState(new_selected, true);
             listbox->ensureItemIsVisible(new_selected);
         }
     }
 
-    return 0;
+    return false;
 }
 
 void Listbox_Searchbuffer_Update()

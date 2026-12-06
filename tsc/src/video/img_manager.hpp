@@ -89,13 +89,13 @@ namespace TSC {
          * from_file: if set don't store in software memory but load again from file
          * draw_gui : if set use the loading screen gui for drawing
         */
-        void Grab_Textures(bool from_file = 0, bool draw_gui = 0);
+        void Grab_Textures(bool from_file = false, bool draw_gui = false);
 
         /* Load the saved software textures back into hardware textures or
          * load textures from file if set
          * draw_gui : if set use the loading screen gui for drawing
         */
-        void Restore_Textures(bool draw_gui = 0);
+        void Restore_Textures(bool draw_gui = false);
 
         // Delete all surface textures, but keep object vector entries
         void Delete_Image_Textures(void);
@@ -106,8 +106,8 @@ namespace TSC {
         // Delete all Surfaces
         virtual void Delete_All(void);
 
-        virtual bool Delete(size_t array_num, bool delete_data = 1);
-        virtual bool Delete(cGL_Surface* obj, bool delete_data = 1);
+        virtual bool Delete(size_t array_num, bool delete_data = true);
+        virtual bool Delete(cGL_Surface* obj, bool delete_data = true);
 
         // highest opengl texture id found
         GLuint m_high_texture_id;

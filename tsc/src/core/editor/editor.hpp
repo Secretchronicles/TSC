@@ -116,9 +116,9 @@ namespace TSC {
         // Menu functions
         void Activate_Function_Entry(cEditor_Menu_Entry* p_function_entry);
         void Function_Exit(void);
-        virtual bool Function_New(void) { return 0; };
+        virtual bool Function_New(void) { return false; };
         virtual void Function_Load(void) {};
-        virtual void Function_Save(bool with_dialog = 0) {};
+        virtual void Function_Save(bool with_dialog = false) {};
         virtual void Function_Save_as(void) {};
         virtual void Function_Delete(void) {};
         virtual void Function_Settings(void) {};

@@ -111,17 +111,17 @@ void cMoving_Platform::Init(void)
     m_name = "Moving Platform";
     m_pos_z = 0.085f;
     m_gravity_max = 25.0f;
-    m_can_be_on_ground = 0;
+    m_can_be_on_ground = false;
 
     m_camera_range = 3000;
-    m_can_be_ground = 1;
+    m_can_be_ground = true;
 
     m_move_type = MOVING_PLATFORM_TYPE_LINE;
     m_platform_state = MOVING_PLATFORM_STAY;
     m_moving_angle = 0.0f;
     m_touch_counter = 0.0f;
     m_shake_dir_counter = 0.0f;
-    m_shake_dir = 0;
+    m_shake_dir = false;
     m_shake_counter = 0.0f;
 
     m_max_distance_slow_down_pos = 0.0f;
@@ -135,14 +135,14 @@ void cMoving_Platform::Init(void)
     Set_Shake_Time(16.0f);
     Set_Touch_Move_Time(0.0f);
 
-    Set_Direction(DIR_RIGHT, 1);
+    Set_Direction(DIR_RIGHT, true);
 
     Set_Middle_Count(4);
     // create default images
     Set_Image_Top_Left(utf8_to_path("ground/green_1/slider/1/brown/left.png"));
     Set_Image_Top_Middle(utf8_to_path("ground/green_1/slider/1/brown/middle.png"));
     Set_Image_Top_Right(utf8_to_path("ground/green_1/slider/1/brown/right.png"));
-    Set_Image(m_left_image.m_image, 1);
+    Set_Image(m_left_image.m_image, true);
 
     mp_path_box      = NULL;
     mp_distance_box  = NULL;
@@ -160,11 +160,11 @@ void cMoving_Platform::Init_Links(void)
 cMoving_Platform* cMoving_Platform::Copy(void) const
 {
     cMoving_Platform* moving_platform = new cMoving_Platform(m_sprite_manager);
-    moving_platform->Set_Pos(m_start_pos_x, m_start_pos_y, 1);
+    moving_platform->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     moving_platform->Set_Move_Type(m_move_type);
     moving_platform->Set_Path_Identifier(m_path_state.m_path_identifier);
     moving_platform->Set_Massive_Type(m_massive_type);
-    moving_platform->Set_Direction(m_start_direction, 1);
+    moving_platform->Set_Direction(m_start_direction, true);
     moving_platform->Set_Max_Distance(m_max_distance);
     moving_platform->Set_Speed(m_speed);
     moving_platform->Set_Touch_Time(m_touch_time);
@@ -264,10 +264,10 @@ void cMoving_Platform::Set_Move_Type(Moving_Platform_Type move_type)
 
     if (m_move_type == MOVING_PLATFORM_TYPE_CIRCLE) {
         if (m_start_direction == DIR_UP) {
-            Set_Direction(DIR_LEFT, 1);
+            Set_Direction(DIR_LEFT, true);
         }
         else if (m_start_direction == DIR_DOWN) {
-            Set_Direction(DIR_RIGHT, 1);
+            Set_Direction(DIR_RIGHT, true);
         }
     }
 }
@@ -283,20 +283,20 @@ void cMoving_Platform::Set_Massive_Type(MassiveType new_type)
     m_massive_type = new_type;
 
     if (m_massive_type == MASS_MASSIVE) {
-        m_can_be_ground = 1;
+        m_can_be_ground = true;
     }
     else if (m_massive_type == MASS_PASSIVE) {
-        m_can_be_ground = 0;
+        m_can_be_ground = false;
     }
     else if (m_massive_type == MASS_HALFMASSIVE) {
-        m_can_be_ground = 1;
+        m_can_be_ground = true;
     }
     else if (m_massive_type == MASS_CLIMBABLE) {
-        m_can_be_ground = 0;
+        m_can_be_ground = false;
     }
 }
 
-void cMoving_Platform::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = 0 */)
+void cMoving_Platform::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = false */)
 {
     // save old direction
     ObjectDirection start_direction_old = m_start_direction;
@@ -384,7 +384,7 @@ void cMoving_Platform::Set_Image_Top_Left(const fs::path& path)
     m_left_image.Clear_Images();
     m_left_image.Add_Image_Set("main", path);
     m_left_image.Set_Image_Set("main");
-    Set_Image(m_left_image.m_image, 1);
+    Set_Image(m_left_image.m_image, true);
 
     Update_Rect();
 }
@@ -433,7 +433,7 @@ void cMoving_Platform::Update(void)
     if (m_touch_time > 0.0f) {
         if (m_platform_state == MOVING_PLATFORM_TOUCHED && m_touch_counter > m_touch_time) {
             m_platform_state = MOVING_PLATFORM_SHAKE;
-            m_shake_dir = 0;
+            m_shake_dir = false;
         }
         else if (m_platform_state == MOVING_PLATFORM_SHAKE) {
             m_shake_counter += pFramerate->m_speed_factor;
@@ -471,7 +471,7 @@ void cMoving_Platform::Update(void)
 
             // drop objects when falling fast
             if (m_can_be_ground && m_vely > 15.0f) {
-                m_can_be_ground = 0;
+                m_can_be_ground = false;
             }
 
             if (m_pos_x > m_start_pos_x) {
@@ -484,8 +484,8 @@ void cMoving_Platform::Update(void)
             // below screen (+300 to be sure nothing can collide with it anymore)
             if (m_col_rect.m_y > pActive_Camera->m_limit_rect.m_y + game_res_h + 300.0f) {
                 m_platform_state = MOVING_PLATFORM_STAY;
-                m_can_be_ground = 0;
-                Set_Active(0);
+                m_can_be_ground = false;
+                Set_Active(false);
             }
         }
     }
@@ -832,10 +832,10 @@ bool cMoving_Platform::Is_Update_Valid()
 {
     // if not visible
     if (!m_active) {
-        return 0;
+        return false;
     }
 
-    return 1;
+    return true;
 }
 
 bool cMoving_Platform::Is_Draw_Valid(void)
@@ -846,7 +846,7 @@ bool cMoving_Platform::Is_Draw_Valid(void)
     if (editor_enabled) {
         // if active mouse object
         if (pMouseCursor->m_active_object == this) {
-            return 1;
+            return true;
         }
     }
 
@@ -873,7 +873,7 @@ Col_Valid_Type cMoving_Platform::Validate_Collision(cSprite* obj)
     }
     if (obj->m_type == TYPE_BALL) {
         if (obj->Is_On_Top(this)) {
-            obj->Set_On_Top(this, 0);
+            obj->Set_On_Top(this, false);
 
             return COL_VTYPE_INTERNAL;
         }
@@ -968,7 +968,7 @@ void cMoving_Platform::Editor_Activate(void)
     pLevel_Editor->Add_Config_Widget(UTF8_("Speed"), UTF8_("Maximum speed"), editbox);
 
     // editbox->setValidationString("[+]?[0-9]*\\.?[0-9]*");
-    editbox->setText(float_to_string(m_speed, 6, 0));
+    editbox->setText(float_to_string(m_speed, 6, false));
     editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cMoving_Platform::Editor_Speed_Text_Changed, this));
 
     // touch time
@@ -976,7 +976,7 @@ void cMoving_Platform::Editor_Activate(void)
     pLevel_Editor->Add_Config_Widget(UTF8_("Touch time"), UTF8_("Time when touched until shaking starts"), editbox);
 
     // editbox->setValidationString("[+]?[0-9]*\\.?[0-9]*");
-    editbox->setText(float_to_string(m_touch_time, 6, 0));
+    editbox->setText(float_to_string(m_touch_time, 6, false));
     editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cMoving_Platform::Editor_Touch_Time_Text_Changed, this));
 
     // shake time
@@ -984,7 +984,7 @@ void cMoving_Platform::Editor_Activate(void)
     pLevel_Editor->Add_Config_Widget(UTF8_("Shake time"), UTF8_("Time it's shaking until falling"), editbox);
 
     // editbox->setValidationString("[+]?[0-9]*\\.?[0-9]*");
-    editbox->setText(float_to_string(m_shake_time, 6, 0));
+    editbox->setText(float_to_string(m_shake_time, 6, false));
     editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cMoving_Platform::Editor_Shake_Time_Text_Changed, this));
 
     // touch move time
@@ -992,7 +992,7 @@ void cMoving_Platform::Editor_Activate(void)
     pLevel_Editor->Add_Config_Widget(UTF8_("Touch move time"), UTF8_("If set does not move until this time has elapsed after touched"), editbox);
 
     // editbox->setValidationString("[+]?[0-9]*\\.?[0-9]*");
-    editbox->setText(float_to_string(m_touch_move_time, 6, 0));
+    editbox->setText(float_to_string(m_touch_move_time, 6, false));
     editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cMoving_Platform::Editor_Touch_Move_Time_Text_Changed, this));
 
     // horizontal middle image count
@@ -1043,14 +1043,14 @@ void cMoving_Platform::Editor_Deactivate(void)
 void cMoving_Platform::Editor_State_Update(void)
 {
     if (m_move_type == MOVING_PLATFORM_TYPE_PATH || m_move_type == MOVING_PLATFORM_TYPE_PATH_BACKWARDS) {
-        mp_path_box->setEnabled(1);
-        mp_direction_box->setEnabled(0);
-        mp_distance_box->setEnabled(0);
+        mp_path_box->setEnabled(true);
+        mp_direction_box->setEnabled(false);
+        mp_distance_box->setEnabled(false);
     }
     else {
-        mp_path_box->setEnabled(0);
-        mp_direction_box->setEnabled(1);
-        mp_distance_box->setEnabled(1);
+        mp_path_box->setEnabled(false);
+        mp_direction_box->setEnabled(true);
+        mp_distance_box->setEnabled(true);
 
         // remove invalid directions
         if (m_move_type == MOVING_PLATFORM_TYPE_CIRCLE) {
@@ -1105,7 +1105,7 @@ bool cMoving_Platform::Editor_Move_Type_Select(const CEGUI::EventArgs& event)
 
     Editor_State_Update();
 
-    return 1;
+    return true;
 }
 
 bool cMoving_Platform::Editor_Path_Identifier_Text_Changed(const CEGUI::EventArgs& event)
@@ -1115,7 +1115,7 @@ bool cMoving_Platform::Editor_Path_Identifier_Text_Changed(const CEGUI::EventArg
 
     Set_Path_Identifier(str_text);
 
-    return 1;
+    return true;
 }
 
 
@@ -1124,9 +1124,9 @@ bool cMoving_Platform::Editor_Direction_Select(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
 
-    Set_Direction(Get_Direction_Id(item->getText().c_str()), 1);
+    Set_Direction(Get_Direction_Id(item->getText().c_str()), true);
 
-    return 1;
+    return true;
 }
 
 bool cMoving_Platform::Editor_Max_Distance_Text_Changed(const CEGUI::EventArgs& event)
@@ -1136,7 +1136,7 @@ bool cMoving_Platform::Editor_Max_Distance_Text_Changed(const CEGUI::EventArgs& 
 
     Set_Max_Distance(string_to_int(str_text));
 
-    return 1;
+    return true;
 }
 
 bool cMoving_Platform::Editor_Speed_Text_Changed(const CEGUI::EventArgs& event)
@@ -1146,7 +1146,7 @@ bool cMoving_Platform::Editor_Speed_Text_Changed(const CEGUI::EventArgs& event)
 
     Set_Speed(string_to_float(str_text));
 
-    return 1;
+    return true;
 }
 
 bool cMoving_Platform::Editor_Touch_Time_Text_Changed(const CEGUI::EventArgs& event)
@@ -1156,7 +1156,7 @@ bool cMoving_Platform::Editor_Touch_Time_Text_Changed(const CEGUI::EventArgs& ev
 
     Set_Touch_Time(string_to_float(str_text));
 
-    return 1;
+    return true;
 }
 
 bool cMoving_Platform::Editor_Shake_Time_Text_Changed(const CEGUI::EventArgs& event)
@@ -1166,7 +1166,7 @@ bool cMoving_Platform::Editor_Shake_Time_Text_Changed(const CEGUI::EventArgs& ev
 
     Set_Shake_Time(string_to_float(str_text));
 
-    return 1;
+    return true;
 }
 
 bool cMoving_Platform::Editor_Touch_Move_Time_Text_Changed(const CEGUI::EventArgs& event)
@@ -1176,7 +1176,7 @@ bool cMoving_Platform::Editor_Touch_Move_Time_Text_Changed(const CEGUI::EventArg
 
     Set_Touch_Move_Time(string_to_float(str_text));
 
-    return 1;
+    return true;
 }
 
 bool cMoving_Platform::Editor_Hor_Middle_Count_Text_Changed(const CEGUI::EventArgs& event)
@@ -1186,7 +1186,7 @@ bool cMoving_Platform::Editor_Hor_Middle_Count_Text_Changed(const CEGUI::EventAr
 
     Set_Middle_Count(string_to_int(str_text));
 
-    return 1;
+    return true;
 }
 
 bool cMoving_Platform::Editor_Image_Top_Left_Text_Changed(const CEGUI::EventArgs& event)
@@ -1196,7 +1196,7 @@ bool cMoving_Platform::Editor_Image_Top_Left_Text_Changed(const CEGUI::EventArgs
 
     Set_Image_Top_Left(utf8_to_path(str_text));       // Automatically converted to absolute path by Get_Surface()
 
-    return 1;
+    return true;
 }
 
 bool cMoving_Platform::Editor_Image_Top_Middle_Text_Changed(const CEGUI::EventArgs& event)
@@ -1206,7 +1206,7 @@ bool cMoving_Platform::Editor_Image_Top_Middle_Text_Changed(const CEGUI::EventAr
 
     Set_Image_Top_Middle(utf8_to_path(str_text));       // Automatically converted to absolute path by Get_Surface()
 
-    return 1;
+    return true;
 }
 
 bool cMoving_Platform::Editor_Image_Top_Right_Text_Changed(const CEGUI::EventArgs& event)
@@ -1216,7 +1216,7 @@ bool cMoving_Platform::Editor_Image_Top_Right_Text_Changed(const CEGUI::EventArg
 
     Set_Image_Top_Right(utf8_to_path(str_text));       // Automatically converted to absolute path by Get_Surface()
 
-    return 1;
+    return true;
 }
 
 std::string cMoving_Platform::Create_Name(void) const

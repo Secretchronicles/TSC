@@ -157,7 +157,7 @@ cOverworld::cOverworld(const fs::path& directory, int user_dir)
     m_last_saved = 0;
     m_background_color = Color();
     m_musicfile = "overworld/land_1.ogg";
-    m_next_level = 0;
+    m_next_level = false;
     m_cheat_counter = 0.0f;
 
     m_player_start_waypoint = 0;
@@ -307,7 +307,7 @@ void cOverworld::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     // if player start waypoint not set
     if (pOverworld_Player->m_current_waypoint < 0) {
         pOverworld_Player->Reset();
-        pOverworld_Player->Set_Waypoint(m_player_start_waypoint, 1);
+        pOverworld_Player->Set_Waypoint(m_player_start_waypoint, true);
     }
 
     // if goto next level
@@ -333,7 +333,7 @@ void cOverworld::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     pOverworld_Manager->m_camera->Reset_Pos();
 
     // play music
-    pAudio->Play_Music(m_musicfile, true, 0, 3000);
+    pAudio->Play_Music(m_musicfile, true, false, 3000);
 
     // reset custom level mode type
     if (Game_Mode_Type == MODE_TYPE_LEVEL_CUSTOM) {
@@ -348,7 +348,7 @@ void cOverworld::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     editor_enabled = pWorld_Editor->m_enabled;
 
     if (pWorld_Editor->m_enabled) {
-        pMouseCursor->Set_Active(1);
+        pMouseCursor->Set_Active(true);
     }
 
     // reset speedfactor
@@ -367,7 +367,7 @@ void cOverworld::Leave(const GameMode next_mode /* = MODE_NOTHING */)
     }
 
     // reset mouse
-    pMouseCursor->Reset(0);
+    pMouseCursor->Reset(false);
 
     // world to world
     if (next_mode == MODE_OVERWORLD) {
@@ -513,19 +513,19 @@ bool cOverworld::Key_Down(const sf::Event& evt)
 
     if (keyPressed->code == sf::Keyboard::Key::Left) {
         Move_From_Input(INP_LEFT);
-        return 0;
+        return false;
     }
     else if (keyPressed->code == sf::Keyboard::Key::Right) {
         Move_From_Input(INP_RIGHT);
-        return 0;
+        return false;
     }
     else if (keyPressed->code == sf::Keyboard::Key::Up) {
         Move_From_Input(INP_UP);
-        return 0;
+        return false;
     }
     else if (keyPressed->code == sf::Keyboard::Key::Down) {
         Move_From_Input(INP_DOWN);
-        return 0;
+        return false;
     }
     else if (keyPressed->code == sf::Keyboard::Key::C && !editor_world_enabled) {
         pOverworld_Manager->m_camera_mode = !pOverworld_Manager->m_camera_mode;
@@ -552,30 +552,30 @@ bool cOverworld::Key_Down(const sf::Event& evt)
     // ## editor
     else if (pWorld_Editor->Key_Down(evt)) {
         // processed by the editor
-        return 1;
+        return true;
     }
     else {
         // not processed
-        return 0;
+        return false;
     }
 
     // key got processed
-    return 1;
+    return true;
 }
 
 bool cOverworld::Key_Up(const sf::Event& evt)
 {
     // nothing yet
-    if (0) {
+    if (false) {
         //
     }
     else {
         // not processed
-        return 0;
+        return false;
     }
 
     // key got processed
-    return 1;
+    return true;
 }
 
 bool cOverworld::Mouse_Down(sf::Mouse::Button button)
@@ -583,15 +583,15 @@ bool cOverworld::Mouse_Down(sf::Mouse::Button button)
     // ## editor
     if (pWorld_Editor->Mouse_Down(button)) {
         // processed by the editor
-        return 1;
+        return true;
     }
     else {
         // not processed
-        return 0;
+        return false;
     }
 
     // button got processed
-    return 1;
+    return true;
 }
 
 bool cOverworld::Mouse_Up(sf::Mouse::Button button)
@@ -599,15 +599,15 @@ bool cOverworld::Mouse_Up(sf::Mouse::Button button)
     // ## editor
     if (pWorld_Editor->Mouse_Up(button)) {
         // processed by the editor
-        return 1;
+        return true;
     }
     else {
         // not processed
-        return 0;
+        return false;
     }
 
     // button got processed
-    return 1;
+    return true;
 }
 
 bool cOverworld::Joy_Button_Down(unsigned int button)
@@ -622,26 +622,26 @@ bool cOverworld::Joy_Button_Down(unsigned int button)
     }
     else {
         // not processed
-        return 0;
+        return false;
     }
 
     // key got processed
-    return 1;
+    return true;
 }
 
 bool cOverworld::Joy_Button_Up(unsigned int button)
 {
     // nothing yet
-    if (0) {
+    if (false) {
         //
     }
     else {
         // not processed
-        return 0;
+        return false;
     }
 
     // key got processed
-    return 1;
+    return true;
 }
 
 cWaypoint* cOverworld::Get_Waypoint(const std::string& name)
@@ -754,12 +754,12 @@ bool cOverworld::Goto_Next_Level(std::string taken_exit)
 {
     // if not in overworld only go to the next level on overworld enter
     if (Game_Mode != MODE_OVERWORLD) {
-        m_next_level = 1;
+        m_next_level = true;
         m_exit_for_next_level = taken_exit;
-        return 0;
+        return false;
     }
 
-    m_next_level = 0;
+    m_next_level = false;
     taken_exit = m_exit_for_next_level;
     m_exit_for_next_level.clear();
 
@@ -767,7 +767,7 @@ bool cOverworld::Goto_Next_Level(std::string taken_exit)
 
     // no Waypoint
     if (!current_waypoint) {
-        return 0;
+        return false;
     }
 
     cWaypoint* next_waypoint = NULL;
@@ -776,14 +776,14 @@ bool cOverworld::Goto_Next_Level(std::string taken_exit)
     if (taken_exit.empty()) { // pre 2.1.0: use legacy forward direction
         // Waypoint forward direction is invalid/unset
         if (current_waypoint->m_direction_forward == DIR_UNDEFINED) {
-            return 0;
+            return false;
         }
 
         // Get Layer Line in front
         cLayer_Line_Point_Start* front_line = pOverworld_Player->Get_Front_Line(current_waypoint->m_direction_forward);
 
         if (!front_line) {
-            return 0;
+            return false;
         }
 
         // Get forward Waypoint
@@ -794,7 +794,7 @@ bool cOverworld::Goto_Next_Level(std::string taken_exit)
         // No exits defined
         if (current_waypoint->m_exits.empty()) {
             cerr << "Warning: Cannot advance to new level because no level exit mappings defined!" << endl;
-            return 0;
+            return false;
         }
 
         for(waypoint_exit& ex: current_waypoint->m_exits) {
@@ -817,12 +817,12 @@ bool cOverworld::Goto_Next_Level(std::string taken_exit)
 
     // if no next waypoint available
     if (!next_waypoint) {
-        return 0;
+        return false;
     }
 
     // if next waypoint is new
     if (!next_waypoint->m_access) {
-        next_waypoint->Set_Access(1);
+        next_waypoint->Set_Access(true);
 
         // animation
         cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
@@ -851,7 +851,7 @@ bool cOverworld::Goto_Next_Level(std::string taken_exit)
 
     pOverworld_Player->Start_Walk(new_direction);
 
-    return  1;
+    return  true;
 }
 
 void cOverworld::Reset_Waypoints(void)
@@ -867,10 +867,10 @@ bool cOverworld::Is_Loaded(void) const
 {
     // if not loaded version is -1
     if (m_engine_version >= 0) {
-        return 1;
+        return true;
     }
 
-    return 0;
+    return false;
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

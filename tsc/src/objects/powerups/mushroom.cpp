@@ -48,13 +48,13 @@ void cMushroom::Init(void)
     m_type = TYPE_UNDEFINED;
     Set_Type(TYPE_MUSHROOM_DEFAULT);
 
-    m_glim_mod = 1;
+    m_glim_mod = true;
 }
 
 cMushroom* cMushroom::Copy(void) const
 {
     cMushroom* mushroom = new cMushroom(m_sprite_manager);
-    mushroom->Set_Pos(m_start_pos_x, m_start_pos_y, 1);
+    mushroom->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     mushroom->Set_Type(m_type);
     return mushroom;
 }
@@ -109,7 +109,7 @@ void cMushroom::Set_Type(SpriteType new_type)
     }
 
     m_type = new_type;
-    Set_Image_Set("main", 1);
+    Set_Image_Set("main", true);
 }
 
 void cMushroom::Activate(void)
@@ -144,7 +144,7 @@ void cMushroom::Activate(void)
     }
     // hide
     else {
-        Set_Active(0);
+        Set_Active(false);
     }
 }
 
@@ -206,7 +206,7 @@ void cMushroom::Update(void)
 
                 if (new_glim > 0.5f) {
                     new_glim = 1.0f;
-                    m_glim_mod = 0;
+                    m_glim_mod = false;
                 }
             }
             else {
@@ -214,7 +214,7 @@ void cMushroom::Update(void)
 
                 if (new_glim < 0.0f) {
                     new_glim = 0.0f;
-                    m_glim_mod = 1;
+                    m_glim_mod = true;
                 }
             }
 

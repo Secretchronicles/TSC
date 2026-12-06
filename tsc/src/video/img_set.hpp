@@ -93,7 +93,7 @@ namespace TSC {
         bool Add_Image_Set(const std::string& name, boost::filesystem::path path, uint32_t time = 0, int* start_num = NULL, int* end_num = NULL);
 
         // Set an active image set
-        bool Set_Image_Set(const std::string& name, bool new_startimage = 0);
+        bool Set_Image_Set(const std::string& name, bool new_startimage = false);
 
         // Set the animation start and end image
         inline void Set_Animation_Image_Range(const int start, const int end)
@@ -103,7 +103,7 @@ namespace TSC {
         };
         /* Set the image using the given array number
         */
-        void Set_Image_Num(const int num, bool new_startimage = 0);
+        void Set_Image_Num(const int num, bool new_startimage = false);
         // Get an array image
         cGL_Surface* Get_Image(const unsigned int num) const;
         // Clear the image list
@@ -112,7 +112,7 @@ namespace TSC {
         /* Set if the animation is enabled
          * default : disabled
         */
-        inline void Set_Animation(const bool enabled = 0)
+        inline void Set_Animation(const bool enabled = false)
         {
             m_anim_enabled = enabled;
         };
@@ -133,7 +133,7 @@ namespace TSC {
         /* Set display time for all images
          * default_time: if set also make it the default time
         */
-        void Set_Time_All(const uint32_t time, const bool default_time = 0);
+        void Set_Time_All(const uint32_t time, const bool default_time = false);
         /* Set the animation speed modifier
          * 1.0 is the normal speed
         */
@@ -167,7 +167,7 @@ namespace TSC {
     
         // Required overrides
         virtual std::string Get_Identity(void) { return std::string(); }
-        virtual void Set_Image_Set_Image(cGL_Surface* new_image, bool new_startimage = 0) = 0;
+        virtual void Set_Image_Set_Image(cGL_Surface* new_image, bool new_startimage = false) = 0;
 
 
         // Surface list
@@ -197,7 +197,7 @@ namespace TSC {
         // return identity
         virtual std::string Get_Identity(void);
         // set the current imageset image
-        virtual void Set_Image_Set_Image(cGL_Surface* new_image, bool new_startimage = 0);
+        virtual void Set_Image_Set_Image(cGL_Surface* new_image, bool new_startimage = false);
 
         // identity
         std::string m_identity;

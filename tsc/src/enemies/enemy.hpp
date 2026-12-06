@@ -46,7 +46,7 @@ namespace TSC {
         }
 
         // Set Dead
-        virtual void Set_Dead(bool enable = 1);
+        virtual void Set_Dead(bool enable = true);
 
         virtual void Set_Massive_Type(MassiveType type);
 

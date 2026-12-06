@@ -120,7 +120,7 @@ void cSpikeball::Set_Direction(const ObjectDirection dir, bool initial /* = true
 
     cEnemy::Set_Direction(dir, initial);
 
-    Update_Rotation_Hor(1);
+    Update_Rotation_Hor(true);
 }
 
 void cSpikeball::Set_Color(const DefaultColor& col)
@@ -140,9 +140,9 @@ void cSpikeball::Set_Color(const DefaultColor& col)
         filename_dir = "grey";
 
         m_kill_points = 400;
-        m_fire_resistant = 1;
+        m_fire_resistant = true;
         m_ice_resistance = 1.0f;
-        m_can_be_hit_from_shell = 0;
+        m_can_be_hit_from_shell = false;
     }
     else {
         cerr << "Error : Unknown Spikeball Color " << m_color_type << endl;
@@ -176,9 +176,9 @@ void cSpikeball::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
     }
 }
 
-void cSpikeball::DownGrade(bool force /* = 0 */)
+void cSpikeball::DownGrade(bool force /* = false */)
 {
-    Set_Dead(1);
+    Set_Dead(true);
     m_massive_type = MASS_PASSIVE;
     m_counter = 0.0f;
     m_velx = 0.0f;
@@ -189,12 +189,12 @@ void cSpikeball::DownGrade(bool force /* = 0 */)
     // default stomp death
     if (!force) {
         Generate_Hit_Animation();
-        Set_Scale_Directions(1, 0, 1, 1);
+        Set_Scale_Directions(true, false, true, true);
     }
     // falling death
     else {
         Set_Rotation_Z(180);
-        Set_Scale_Directions(1, 1, 1, 1);
+        Set_Scale_Directions(true, true, true, true);
     }
 }
 
@@ -206,7 +206,7 @@ void cSpikeball::Set_Moving_State(Moving_state new_state)
 
     if (new_state == STA_STAY) {
         m_counter_walk = 0.0f;
-        Set_Animation(0);
+        Set_Animation(false);
     }
     else if (new_state == STA_WALK) {
         m_counter_running = 0.0f;
@@ -525,7 +525,7 @@ bool cSpikeball::Editor_Direction_Select(const CEGUI::EventArgs& event)
 
     Set_Direction(Get_Direction_Id(item->getText().c_str()));
 
-    return 1;
+    return true;
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

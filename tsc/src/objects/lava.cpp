@@ -57,7 +57,7 @@ void cLava::Init()
     m_name = m_full_tile ? _("Lava fill") : _("Lava");
 
     m_can_be_ground = true;
-    Set_Scale_Directions(1, 1, 1, 1);
+    Set_Scale_Directions(true, true, true, true);
 
     Add_Image_Set("main", "lava/red/red.imgset");
     Set_Image_Set("main", true);

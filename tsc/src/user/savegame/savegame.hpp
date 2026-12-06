@@ -70,7 +70,7 @@ namespace TSC {
          *
          * Raises the same exceptions as Load().
          */
-        std::string Get_Description(unsigned int save_slot, bool only_description = 0);
+        std::string Get_Description(unsigned int save_slot, bool only_description = false);
 
         // Returns true if the Savegame is valid
         bool Is_Valid(unsigned int save_slot) const;

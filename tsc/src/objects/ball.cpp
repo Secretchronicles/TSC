@@ -75,7 +75,7 @@ void cBall::Init(void)
     m_pos_z = 0.095f;
     m_gravity_max = 20.0f;
 
-    Set_Spawned(1);
+    Set_Spawned(true);
     m_camera_range = 2000;
 
     m_massive_type = MASS_MASSIVE;
@@ -91,7 +91,7 @@ void cBall::Init(void)
 cBall* cBall::Copy(void) const
 {
     cBall* ball = new cBall(m_sprite_manager);
-    ball->Set_Pos(m_start_pos_x, m_start_pos_y, 1);
+    ball->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     ball->Set_Origin(m_origin_array, m_origin_type);
     ball->Set_Ball_Type(m_ball_type);
     return ball;
@@ -148,7 +148,7 @@ void cBall::Set_Origin(ArrayType origin_array, SpriteType origin_type)
     m_origin_type = origin_type;
 }
 
-void cBall::Destroy_Ball(bool with_sound /* = 0 */)
+void cBall::Destroy_Ball(bool with_sound /* = false */)
 {
     if (with_sound) {
         if (m_ball_type == FIREBALL_DEFAULT) {
@@ -262,10 +262,10 @@ void cBall::Draw(cSurface_Request* request /* = NULL */)
 
 void cBall::Generate_Particles(cParticle_Emitter* anim /* = NULL */) const
 {
-    bool create_anim = 0;
+    bool create_anim = false;
 
     if (!anim) {
-        create_anim = 1;
+        create_anim = true;
         // create animation
         anim = new cParticle_Emitter(m_sprite_manager);
     }
@@ -407,7 +407,7 @@ void cBall::Handle_Collision_Massive(cObjectCollision* collision)
     if (collision->m_direction == DIR_DOWN) {
         // if directly hitting the ground
         if (m_velx < 0.1f && m_velx > -0.1f) {
-            Destroy_Ball(1);
+            Destroy_Ball(true);
             return;
         }
 
@@ -424,7 +424,7 @@ void cBall::Handle_Collision_Massive(cObjectCollision* collision)
 
             // create animation
             cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
-            anim->Set_Pos(m_pos_x + m_col_rect.m_w / 2, m_pos_y + m_col_rect.m_h / 2, 1);
+            anim->Set_Pos(m_pos_x + m_col_rect.m_w / 2, m_pos_y + m_col_rect.m_h / 2, true);
             anim->Set_Image(pVideo->Get_Surface("animation/particles/cloud.png"));
             anim->Set_Direction_Range(0, 180);
             anim->Set_Quota(3);
@@ -440,7 +440,7 @@ void cBall::Handle_Collision_Massive(cObjectCollision* collision)
     }
     // other directions
     else {
-        Destroy_Ball(1);
+        Destroy_Ball(true);
     }
 }
 
@@ -460,7 +460,7 @@ void cBall::Handle_out_of_Level(ObjectDirection dir)
         return;
     }
 
-    Destroy_Ball(1);
+    Destroy_Ball(true);
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

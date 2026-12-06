@@ -316,13 +316,13 @@ bool cEditor_Level::Function_New(void)
 
     // aborted
     if (level_name.empty()) {
-        return 0;
+        return false;
     }
 
     // if it already exists
     if (!pLevel_Manager->Get_Path(level_name, true).empty()) {
         gp_hud->Set_Text(_("Level ") + level_name + _(" already exists"));
-        return 0;
+        return false;
     }
 
     Game_Action = GA_ENTER_LEVEL;
@@ -334,7 +334,7 @@ bool cEditor_Level::Function_New(void)
     Game_Action_Data_End.add("screen_fadein_speed", "3");
 
     gp_hud->Set_Text(_("Created ") + level_name);
-    return 1;
+    return true;
 }
 
 void cEditor_Level::Function_Load(void)
@@ -343,7 +343,7 @@ void cEditor_Level::Function_Load(void)
 
     // valid level
     while (level_name.length()) {
-        level_name = Box_Text_Input(level_name, _("Load a Level"), level_name.compare(C_("level", "Name")) == 0 ? 1 : 0);
+        level_name = Box_Text_Input(level_name, _("Load a Level"), level_name.compare(C_("level", "Name")) == 0);
 
         // aborted
         if (level_name.empty()) {
@@ -362,7 +362,7 @@ void cEditor_Level::Function_Load(void)
             Game_Action_Data_End.add("screen_fadein", int_to_string(EFFECT_IN_BLACK));
             Game_Action_Data_End.add("screen_fadein_speed", "3");
 
-            gp_hud->Set_Text(_("Loaded ") + path_to_utf8(Trim_Filename(level_path, 0, 0)));
+            gp_hud->Set_Text(_("Loaded ") + path_to_utf8(Trim_Filename(level_path, false, false)));
 
             break;
         }
@@ -373,7 +373,7 @@ void cEditor_Level::Function_Load(void)
     }
 }
 
-void cEditor_Level::Function_Save(bool with_dialog /* = 0 */)
+void cEditor_Level::Function_Save(bool with_dialog /* = false */)
 {
     // not loaded
     if (!pActive_Level->Is_Loaded()) {
@@ -395,7 +395,7 @@ void cEditor_Level::Function_Save(bool with_dialog /* = 0 */)
 
 void cEditor_Level::Function_Save_as(void)
 {
-    std::string levelname = Box_Text_Input(_("Save Level as"), _("New name"), 1);
+    std::string levelname = Box_Text_Input(_("Save Level as"), _("New name"), true);
 
     // aborted
     if (levelname.empty()) {
@@ -473,7 +473,7 @@ bool cEditor_Level::cycle_object_massive_type(cSprite* obj) const
 {
     // empty object or lava
     if (!obj || obj->m_sprite_array == ARRAY_LAVA) {
-        return 0;
+        return false;
     }
 
     if (obj->m_massive_type == MASS_FRONT_PASSIVE) {
@@ -493,10 +493,10 @@ bool cEditor_Level::cycle_object_massive_type(cSprite* obj) const
     }
     // invalid object type
     else {
-        return 0;
+        return false;
     }
 
-    return 1;
+    return true;
 }
 
 std::string cEditor_Level::Status_Bar_Ident() const

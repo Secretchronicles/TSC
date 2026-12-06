@@ -82,7 +82,7 @@ void cFurball::Init(void)
     m_running_particle_counter = 0.0f;
     m_downgrade_count = 0;
     m_max_downgrade_count = 5;
-    m_level_ends_if_killed = 1;
+    m_level_ends_if_killed = true;
 
     m_color_type = COL_DEFAULT;
     Set_Color(COL_BROWN);
@@ -152,9 +152,9 @@ void cFurball::Set_Direction(const ObjectDirection dir)
         return;
     }
 
-    cEnemy::Set_Direction(dir, 1);
+    cEnemy::Set_Direction(dir, true);
 
-    Update_Rotation_Hor(1);
+    Update_Rotation_Hor(true);
 }
 
 void cFurball::Set_Color(const DefaultColor& col)
@@ -174,26 +174,26 @@ void cFurball::Set_Color(const DefaultColor& col)
         filename_dir = "brown";
 
         m_kill_points = 10;
-        m_fire_resistant = 0;
+        m_fire_resistant = false;
         m_ice_resistance = 0.0f;
-        m_can_be_hit_from_shell = 1;
+        m_can_be_hit_from_shell = true;
     }
     else if (m_color_type == COL_BLUE) {
         filename_dir = "blue";
 
         m_kill_points = 50;
-        m_fire_resistant = 0;
+        m_fire_resistant = false;
         m_ice_resistance = 0.9f;
-        m_can_be_hit_from_shell = 1;
+        m_can_be_hit_from_shell = true;
     }
     else if (m_color_type == COL_BLACK) {
         filename_dir = "boss";
         m_type = TYPE_FURBALL_BOSS;
 
         m_kill_points = 2500;
-        m_fire_resistant = 1;
+        m_fire_resistant = true;
         m_ice_resistance = 1.0f;
-        m_can_be_hit_from_shell = 0;
+        m_can_be_hit_from_shell = false;
     }
     else {
         cerr << "Error : Unknown Furball Color " << m_color_type  << endl;
@@ -230,7 +230,7 @@ void cFurball::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
     }
 }
 
-void cFurball::DownGrade(bool force /* = 0 */)
+void cFurball::DownGrade(bool force /* = false */)
 {
     // boss
     if (!force && m_type == TYPE_FURBALL_BOSS) {
@@ -248,7 +248,7 @@ void cFurball::DownGrade(bool force /* = 0 */)
 
         // die
         if (m_downgrade_count == m_max_downgrade_count) {
-            Set_Dead(1);
+            Set_Dead(true);
         }
         else {
             Generate_Hit_Animation();
@@ -261,7 +261,7 @@ void cFurball::DownGrade(bool force /* = 0 */)
     }
     // normal
     else {
-        Set_Dead(1);
+        Set_Dead(true);
     }
 
     if (m_dead) {
@@ -277,24 +277,24 @@ void cFurball::DownGrade(bool force /* = 0 */)
             Generate_Hit_Animation();
 
             if (m_type != TYPE_FURBALL_BOSS) {
-                Set_Scale_Directions(1, 0, 1, 1);
+                Set_Scale_Directions(true, false, true, true);
             }
             else {
                 // set scaling for death animation
-                Set_Scale_Affects_Rect(1);
+                Set_Scale_Affects_Rect(true);
 
                 if (m_level_ends_if_killed) {
                     // fade out music
                     pAudio->Fadeout_Music(500);
                     // play finish music
-                    pAudio->Play_Music("game/courseclear_A.ogg", false, 0);
+                    pAudio->Play_Music("game/courseclear_A.ogg", false, false);
                 }
             }
         }
         // falling death
         else {
             Set_Rotation_Z(180);
-            Set_Scale_Directions(1, 1, 1, 1);
+            Set_Scale_Directions(true, true, true, true);
         }
     }
 }
@@ -328,7 +328,7 @@ void cFurball::Update_Normal_Dying()
                 Generate_Smoke(30);
 
                 // set empty image
-                cMovingSprite::Set_Image(NULL, 0, 0);
+                cMovingSprite::Set_Image(NULL, false, false);
                 // reset counter
                 m_dying_counter = 0;
             }
@@ -343,7 +343,7 @@ void cFurball::Update_Normal_Dying()
                 }
 
                 // reset scaling
-                Set_Scale_Affects_Rect(0);
+                Set_Scale_Affects_Rect(false);
             }
         }
     }
@@ -359,7 +359,7 @@ void cFurball::Set_Moving_State(Moving_state new_state)
     }
 
     if (new_state == STA_STAY) {
-        Set_Animation(0);
+        Set_Animation(false);
     }
     else if (new_state == STA_WALK) {
         m_counter_running = 0.0f;
@@ -509,7 +509,7 @@ void cFurball::Generate_Smoke(unsigned int amount /* = 1 */, float particle_scal
 {
     // animation
     cParticle_Emitter* anim = new cParticle_Emitter(m_sprite_manager);
-    anim->Set_Pos(m_pos_x + (m_col_rect.m_w * 0.5f), m_pos_y + (m_col_rect.m_h * 0.5f), 1);
+    anim->Set_Pos(m_pos_x + (m_col_rect.m_w * 0.5f), m_pos_y + (m_col_rect.m_h * 0.5f), true);
     anim->Set_Image(pVideo->Get_Surface("animation/particles/smoke_grey_big.png"));
     anim->Set_Quota(amount);
     anim->Set_Pos_Z(m_pos_z + m_pos_z_delta);
@@ -661,10 +661,10 @@ void cFurball::Handle_Collision_Player(cObjectCollision* collision)
         }
 
         DownGrade();
-        pLevel_Player->Action_Jump(1);
+        pLevel_Player->Action_Jump(true);
 
         if (m_dead) {
-            gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), 1);
+            gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
             pLevel_Player->Add_Kill_Multiplier();
         }
     }
@@ -729,7 +729,7 @@ void cFurball::Handle_Collision_Massive(cObjectCollision* collision)
 void cFurball::Handle_Collision_Box(ObjectDirection cdirection, GL_rect* r2)
 {
     pAudio->Play_Sound(m_kill_sound);
-    gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), 1 );
+    gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true );
     pLevel_Player->Add_Kill_Multiplier();
     DownGrade(true);
 }
@@ -782,13 +782,13 @@ bool cFurball::Editor_Level_Ends_If_Killed(const CEGUI::EventArgs& event)
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
 
     if (item->getText().compare(UTF8_("Enabled")) == 0) {
-        m_level_ends_if_killed = 1;
+        m_level_ends_if_killed = true;
     }
     else {
-        m_level_ends_if_killed = 0;
+        m_level_ends_if_killed = false;
     }
 
-    return 1;
+    return true;
 }
 
 bool cFurball::Editor_Direction_Select(const CEGUI::EventArgs& event)
@@ -798,7 +798,7 @@ bool cFurball::Editor_Direction_Select(const CEGUI::EventArgs& event)
 
     Set_Direction(Get_Direction_Id(item->getText().c_str()));
 
-    return 1;
+    return true;
 }
 
 bool cFurball::Editor_Max_Downgrade_Count_Text_Changed(const CEGUI::EventArgs& event)
@@ -808,7 +808,7 @@ bool cFurball::Editor_Max_Downgrade_Count_Text_Changed(const CEGUI::EventArgs& e
 
     Set_Max_Downgrade_Count(string_to_int(str_text));
 
-    return 1;
+    return true;
 }
 
 std::string cFurball::Create_Name(void) const

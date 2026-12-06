@@ -52,7 +52,7 @@ namespace TSC {
         // set origin
         void Set_Origin(ArrayType origin_array, SpriteType origin_type);
         // like Destroy but with sound option
-        void Destroy_Ball(bool with_sound = 0);
+        void Destroy_Ball(bool with_sound = false);
 
         /* set this sprite to destroyed and completely disable it
          * sprite is still in the sprite manager but only to get possibly replaced

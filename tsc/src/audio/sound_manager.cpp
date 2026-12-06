@@ -34,10 +34,10 @@ bool cSound::Load(const fs::path& filename)
 
     if (m_buffer.loadFromFile(path_to_utf8(filename))) {
         m_filename = filename;
-        return 1;
+        return true;
     }
 
-    return 0;
+    return false;
 }
 
 void cSound::Free(void)

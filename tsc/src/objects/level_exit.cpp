@@ -123,7 +123,7 @@ void cLevel_Exit::Init(void)
 cLevel_Exit* cLevel_Exit::Copy(void) const
 {
     cLevel_Exit* level_exit = new cLevel_Exit(m_sprite_manager);
-    level_exit->Set_Pos(m_start_pos_x, m_start_pos_y, 1);
+    level_exit->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     level_exit->Set_Type(m_exit_type);
     level_exit->Set_Camera_Motion(m_exit_motion);
     level_exit->Set_Path_Identifier(m_path_identifier);
@@ -317,7 +317,7 @@ void cLevel_Exit::Activate(void)
         // set position z back
         pLevel_Player->m_pos_z = player_posz;
         // set invisible
-        pLevel_Player->Set_Active(0);
+        pLevel_Player->Set_Active(false);
 
         if (m_direction == DIR_RIGHT || m_direction == DIR_LEFT) {
             pLevel_Player->Set_Rotation_Z(0);
@@ -368,7 +368,7 @@ void cLevel_Exit::Activate(void)
             pLevel_Manager->Goto_Sub_Level(return_level, return_entry, m_exit_motion, m_path_identifier);
         }
         else {
-            pLevel_Manager->Finish_Level(1, m_exit_name);
+            pLevel_Manager->Finish_Level(true, m_exit_name);
         }
     }
     // enter entry
@@ -473,15 +473,15 @@ bool cLevel_Exit::Is_Draw_Valid(void)
 {
     // if editor not enabled
     if (!editor_enabled) {
-        return 0;
+        return false;
     }
 
     // if not visible on the screen
     if (!m_active || !Is_Visible_On_Screen()) {
-        return 0;
+        return false;
     }
 
-    return 1;
+    return true;
 }
 
 void cLevel_Exit::Editor_Activate(void)
@@ -594,16 +594,16 @@ void cLevel_Exit::Editor_Deactivate(void)
 void cLevel_Exit::Editor_State_Update(void)
 {
     if (m_exit_motion == CAMERA_MOVE_ALONG_PATH || m_exit_motion == CAMERA_MOVE_ALONG_PATH_BACKWARDS) {
-        mp_path_ident_box->setEnabled(1);
-        mp_destination_level_box->setEnabled(0);
+        mp_path_ident_box->setEnabled(true);
+        mp_destination_level_box->setEnabled(false);
     }
     else if (m_exit_motion == CAMERA_MOVE_FLY) {
-        mp_path_ident_box->setEnabled(0);
-        mp_destination_level_box->setEnabled(0);
+        mp_path_ident_box->setEnabled(false);
+        mp_destination_level_box->setEnabled(false);
     }
     else {
-        mp_path_ident_box->setEnabled(0);
-        mp_destination_level_box->setEnabled(1);
+        mp_path_ident_box->setEnabled(false);
+        mp_destination_level_box->setEnabled(true);
     }
 }
 
@@ -622,7 +622,7 @@ bool cLevel_Exit::Editor_Direction_Select(const CEGUI::EventArgs& event)
 
     Set_Direction(Get_Direction_Id(item->getText().c_str()));
 
-    return 1;
+    return true;
 }
 
 bool cLevel_Exit::Editor_Motion_Select(const CEGUI::EventArgs& event)
@@ -646,7 +646,7 @@ bool cLevel_Exit::Editor_Motion_Select(const CEGUI::EventArgs& event)
 
     Editor_State_Update();
 
-    return 1;
+    return true;
 }
 
 bool cLevel_Exit::Editor_Destination_Level_Text_Changed(const CEGUI::EventArgs& event)
@@ -656,7 +656,7 @@ bool cLevel_Exit::Editor_Destination_Level_Text_Changed(const CEGUI::EventArgs& 
 
     Set_Level(str_text);
 
-    return 1;
+    return true;
 }
 
 bool cLevel_Exit::Editor_Destination_Entry_Text_Changed(const CEGUI::EventArgs& event)
@@ -666,7 +666,7 @@ bool cLevel_Exit::Editor_Destination_Entry_Text_Changed(const CEGUI::EventArgs& 
 
     Set_Entry(str_text);
 
-    return 1;
+    return true;
 }
 
 bool cLevel_Exit::Editor_Return_Level_Text_Changed(const CEGUI::EventArgs& event)
@@ -676,7 +676,7 @@ bool cLevel_Exit::Editor_Return_Level_Text_Changed(const CEGUI::EventArgs& event
 
     Set_Return_Level(str_text);
 
-    return 1;
+    return true;
 }
 
 bool cLevel_Exit::Editor_Return_Entry_Text_Changed(const CEGUI::EventArgs& event)
@@ -686,7 +686,7 @@ bool cLevel_Exit::Editor_Return_Entry_Text_Changed(const CEGUI::EventArgs& event
 
     Set_Return_Entry(str_text);
 
-    return 1;
+    return true;
 }
 
 bool cLevel_Exit::Editor_Exit_Name_Text_Changed(const CEGUI::EventArgs& event)
@@ -696,7 +696,7 @@ bool cLevel_Exit::Editor_Exit_Name_Text_Changed(const CEGUI::EventArgs& event)
 
     Set_Exit_Name(str_text);
 
-    return 1;
+    return true;
 }
 
 bool cLevel_Exit::Editor_Path_Identifier_Text_Changed(const CEGUI::EventArgs& event)
@@ -706,7 +706,7 @@ bool cLevel_Exit::Editor_Path_Identifier_Text_Changed(const CEGUI::EventArgs& ev
 
     Set_Path_Identifier(str_text);
 
-    return 1;
+    return true;
 }
 
 void cLevel_Exit::Set_Massive_Type(MassiveType type)
