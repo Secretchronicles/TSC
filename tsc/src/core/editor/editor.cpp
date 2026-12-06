@@ -319,8 +319,11 @@ void cEditor::Update(void)
     if (!m_enabled)
         return;
 
-    // If the mouse is in the editor panel, do not fade it out.
-    if (!m_mouse_inside) {
+    // A scrollbar thumb keeps input captured while it is dragged outside the panel.
+    const CEGUI::Window* capture = mp_editor_tabpane->getCaptureWindow();
+    const bool panel_has_capture = capture &&
+        (capture == mp_editor_tabpane || capture->isAncestor(mp_editor_tabpane));
+    if (!m_mouse_inside && !panel_has_capture) {
         // Otherwise, slowly fade the panel out until it is invisible.
         // When it reaches transparency, set to fully visible again
         // and place it on the side.
