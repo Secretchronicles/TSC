@@ -151,6 +151,7 @@ namespace TSC {
         // Read or change the artwork of a basic sprite.
         boost::filesystem::path Get_Artwork_Path() const;
         bool Set_Artwork(const boost::filesystem::path& filename);
+        float Get_Conveyor_Speed() const { return m_conveyor_speed; }
 
         /// Sets the image for drawing
         virtual void Set_Image(cGL_Surface* new_image, bool new_start_image = 0, bool del_img = 0);
@@ -610,6 +611,7 @@ namespace TSC {
         void Update_Tile_Bounds();
 
         int m_tile_rotation = 0;
+        float m_conveyor_speed = 0.0f;
     };
 
     typedef vector<cSprite*> cSprite_List;

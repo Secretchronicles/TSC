@@ -962,6 +962,18 @@ void cMovingSprite::Collide_Move(void)
 
 void cMovingSprite::Move_With_Ground(void)
 {
+    if (m_ground_object && m_ground_object->Get_Conveyor_Speed() != 0.0f) {
+        Check_on_Ground();
+        if (m_ground_object && m_ground_object->m_active) {
+            const float belt_speed = m_ground_object->Get_Conveyor_Speed();
+            if (belt_speed != 0.0f) {
+                Col_Move(belt_speed, 0.0f);
+                return;
+            }
+        }
+    }
+
+
     if (!m_ground_object || (m_ground_object->m_sprite_array != ARRAY_ACTIVE && m_ground_object->m_sprite_array != ARRAY_ENEMY)) {  // || m_ground_object->sprite_array == ARRAY_MASSIVE
         return;
     }

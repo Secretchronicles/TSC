@@ -15,6 +15,8 @@
 */
 
 #include "../objects/sprite.hpp"
+#include <algorithm>
+#include <cmath>
 #include "../objects/movingsprite.hpp"
 #include "../core/game_core.hpp"
 #include "../level/level.hpp"
@@ -331,6 +333,9 @@ cSprite::cSprite(XmlAttributes& attributes, cSprite_Manager* sprite_manager, con
     // Massivity.
     // FIXME: Should be separate "massivity" attribute or so.
     Set_Massive_Type(Get_Massive_Type_Id(attributes["type"]));
+    const float conveyor_speed = attributes.fetch<float>("conveyor_speed", 0.0f);
+    if (std::isfinite(conveyor_speed))
+        m_conveyor_speed = std::clamp(conveyor_speed, -12.0f, 12.0f);
     Set_Tile_Rotation(attributes.fetch<int>("tile_rotation", 0));
 }
 
@@ -463,6 +468,7 @@ cSprite* cSprite::Copy(void) const
     basic_sprite->Set_Spawned(m_spawned);
     basic_sprite->Set_Suppress_Save(m_suppress_save);
 
+    basic_sprite->m_conveyor_speed = m_conveyor_speed;
     basic_sprite->Set_Tile_Rotation(m_tile_rotation);
     basic_sprite->m_uid = -1;
 
@@ -504,6 +510,9 @@ xmlpp::Element* cSprite::Save_To_XML_Node(xmlpp::Element* p_element)
         img_filename = fs::relative(img_filename, pResource_Manager->Get_Game_Pixmaps_Directory());
 
     Add_Property(p_node, "image", img_filename.generic_string());
+
+    if (m_conveyor_speed != 0.0f)
+        Add_Property(p_node, "conveyor_speed", m_conveyor_speed);
 
     if (m_tile_rotation != 0) {
         Add_Property(p_node, "tile_rotation", m_tile_rotation);
@@ -932,7 +941,7 @@ GL_rect Rotate_Tile_Rect(const GL_rect& rect, float pivot_x, float pivot_y, int 
 bool cSprite::Rotate_Tile_Clockwise()
 {
     // Static tiles are cSprite objects. Other objects manage their own rotation.
-    if (typeid(*this) != typeid(cSprite) || !m_start_image) {
+    if (typeid(*this) != typeid(cSprite) || !m_start_image || m_conveyor_speed != 0.0f) {
         return false;
     }
 
@@ -942,7 +951,7 @@ bool cSprite::Rotate_Tile_Clockwise()
 
 void cSprite::Set_Tile_Rotation(int degrees)
 {
-    if (degrees % 90 != 0) {
+    if (degrees % 90 != 0 || (degrees != 0 && m_conveyor_speed != 0.0f)) {
         return;
     }
 

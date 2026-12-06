@@ -12,6 +12,20 @@ by selecting it from the editor's menu.
 -->
 <items>
 	<item>
+		<property name="object_name" value="sprite" />
+		<property name="object_tags" value="level;block" />
+		<property name="type" value="massive" />
+		<property name="image" value="blocks/metal/conveyor_right.png" />
+		<property name="conveyor_speed" value="2.5" />
+	</item>
+	<item>
+		<property name="object_name" value="sprite" />
+		<property name="object_tags" value="level;block" />
+		<property name="type" value="massive" />
+		<property name="image" value="blocks/metal/conveyor_left.png" />
+		<property name="conveyor_speed" value="-2.5" />
+	</item>
+	<item>
 		<property name="object_name" value="box" />
 		<property name="object_tags" value="level;box" />
 		<property name="type" value="bonus" />

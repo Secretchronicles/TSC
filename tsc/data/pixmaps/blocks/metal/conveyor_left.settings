@@ -1,0 +1,7 @@
+base conveyor_right.png 0
+width 64
+height 32
+rotation 0 180 0
+name Conveyor_left
+massivity massive
+author Lauri_Ojansivu
