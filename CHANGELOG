@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Code: Use the Flyon name when copying the enemy. Keep the
+		legacy spelling available when loading older levels.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Recreating the image cache refreshes the dimensions,
 		offsets and other image settings on loaded surfaces.
 		(by Lauri Ojansivu)

@@ -99,13 +99,13 @@ void cFlyon::Init(void)
 
 cFlyon* cFlyon::Copy(void) const
 {
-    cFlyon* jpiranha = new cFlyon(m_sprite_manager);
-    jpiranha->Set_Pos(m_start_pos_x, m_start_pos_y);
-    jpiranha->Set_Direction(m_start_direction);
-    jpiranha->Set_Image_Dir(m_img_dir);
-    jpiranha->Set_Max_Distance(m_max_distance);
-    jpiranha->Set_Speed(m_speed);
-    return jpiranha;
+    cFlyon* flyon = new cFlyon(m_sprite_manager);
+    flyon->Set_Pos(m_start_pos_x, m_start_pos_y);
+    flyon->Set_Direction(m_start_direction);
+    flyon->Set_Image_Dir(m_img_dir);
+    flyon->Set_Max_Distance(m_max_distance);
+    flyon->Set_Speed(m_speed);
+    return flyon;
 }
 
 std::string cFlyon::Get_XML_Type_Name()
