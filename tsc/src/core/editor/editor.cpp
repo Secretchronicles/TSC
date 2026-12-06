@@ -471,7 +471,8 @@ bool cEditor::Key_Down(const sf::Event& evt)
                                       "PageDown - Move camera to right level edge\n"
                                       "Shift + PageUp - Move camera to top level edge\n"
                                       "Shift + PageDown - Move camera to bottom level edge\n"
-                                      "Ctrl + G - Goto Camera position\n"
+                                      "Ctrl + G - Group selected sprites or go to a camera position\n"
+                                      "Ctrl + Shift + G - Ungroup selected sprites\n"
                                       "L - In world editor: toggle walk line visibility\n"
                                       "N - Step one screen to the right ( Next Screen )\n"
                                       "P - Step one screen to the left ( Previous Screen )\n"
@@ -532,6 +533,12 @@ bool cEditor::Key_Down(const sf::Event& evt)
     }
     // move camera to position
     else if (keyPressed->code == sf::Keyboard::Key::G && keyPressed->control) {
+        if (keyPressed->shift) {
+            pMouseCursor->Group_Selected_Objects(true);
+            return true;
+        }
+        if (pMouseCursor->Group_Selected_Objects(false))
+            return true;
         int pos_x = string_to_int(Box_Text_Input(int_to_string(static_cast<int>(pActive_Camera->m_x)), "Position X", true));
         int pos_y = string_to_int(Box_Text_Input(int_to_string(static_cast<int>(pActive_Camera->m_y)), "Position Y", true));
 

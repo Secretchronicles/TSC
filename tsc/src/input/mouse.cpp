@@ -14,6 +14,9 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <unordered_map>
+#include <unordered_set>
+
 #include "../core/global_basic.hpp"
 #include "../input/mouse.hpp"
 #include "../input/keyboard.hpp"
@@ -469,7 +472,8 @@ void cMouseCursor::Left_Click_Down(void)
                 // add object
                 if (!Add_Selected_Object(col->m_obj, true)) {
                     // if already added remove it
-                    Remove_Selected_Object(col->m_obj);
+                    for (auto* member : Editor_Group_Members(col->m_obj))
+                        Remove_Selected_Object(member);
                 }
 
                 delete col;
@@ -537,7 +541,8 @@ void cMouseCursor::Set_Hovered_Object(cSprite* sprite)
 
     // remove old m_hovering_object from selected objects
     if (m_hovering_object->m_obj) {
-        Remove_Selected_Object(m_hovering_object->m_obj, true);
+        for (auto* member : Editor_Group_Members(m_hovering_object->m_obj))
+            Remove_Selected_Object(member, true);
     }
 
     // set new mouse object
@@ -590,6 +595,7 @@ void cMouseCursor::Add_Copy_Object(cSprite* sprite)
     // insert object
     cCopyObject* copy_object = new cCopyObject();
     copy_object->m_obj = copy;
+    copy_object->m_editor_group = sprite->m_editor_group;
     m_copy_objects.push_back(copy_object);
 }
 
@@ -671,6 +677,7 @@ void cMouseCursor::Paste_Copy_Objects(float px, float py)
     }
 
     cSprite_List new_objects;
+    std::unordered_map<int, int> groups;
 
     for (CopyObjectList::iterator itr = m_copy_objects.begin(); itr != m_copy_objects.end(); ++itr) {
         cCopyObject* copy_obj = (*itr);
@@ -682,6 +689,12 @@ void cMouseCursor::Paste_Copy_Objects(float px, float py)
         cSprite* new_object = Copy(copy_obj->m_obj, px + base_vec.x, py + base_vec.y);
 
         if (new_object) {
+            if (copy_obj->m_editor_group > 0) {
+                auto [group, inserted] = groups.try_emplace(copy_obj->m_editor_group, 0);
+                if (inserted)
+                    group->second = Next_Editor_Group();
+                new_object->m_editor_group = group->second;
+            }
             new_objects.push_back(new_object);
         }
     }
@@ -696,7 +709,64 @@ void cMouseCursor::Paste_Copy_Objects(float px, float py)
     Add_Selected_Objects(new_objects, true);
 }
 
+cSprite_List cMouseCursor::Editor_Group_Members(cSprite* sprite) const
+{
+    if (!sprite)
+        return {};
+    if (sprite->m_editor_group <= 0 || !m_sprite_manager)
+        return {sprite};
+
+    cSprite_List members;
+    for (auto* candidate : m_sprite_manager->objects) {
+        if (candidate->m_editor_group == sprite->m_editor_group && !candidate->m_auto_destroy)
+            members.push_back(candidate);
+    }
+    return members;
+}
+
+int cMouseCursor::Next_Editor_Group() const
+{
+    std::unordered_set<int> occupied;
+    for (auto* candidate : m_sprite_manager->objects) {
+        if (candidate->m_editor_group > 0)
+            occupied.insert(candidate->m_editor_group);
+    }
+    int id = 1;
+    while (occupied.count(id))
+        ++id;
+    return id;
+}
+
+bool cMouseCursor::Group_Selected_Objects(bool ungroup)
+{
+    std::unordered_set<cSprite*> sprites;
+    for (const auto* selection : m_selected_objects) {
+        if (selection->m_user && typeid(*selection->m_obj) == typeid(cSprite)) {
+            for (auto* member : Editor_Group_Members(selection->m_obj))
+                sprites.insert(member);
+        }
+    }
+
+    if (sprites.size() < 2 && !ungroup)
+        return false;
+    bool changed = false;
+    const int id = ungroup ? 0 : Next_Editor_Group();
+    for (auto* sprite : sprites) {
+        changed |= sprite->m_editor_group != id;
+        sprite->m_editor_group = id;
+    }
+    return changed;
+}
+
 bool cMouseCursor::Add_Selected_Object(cSprite* sprite, bool from_user /* = false */)
+{
+    bool added = false;
+    for (auto* member : Editor_Group_Members(sprite))
+        added |= Add_Selection_Member(member, from_user);
+    return added;
+}
+
+bool cMouseCursor::Add_Selection_Member(cSprite* sprite, bool from_user)
 {
     if (!sprite) {
         return false;

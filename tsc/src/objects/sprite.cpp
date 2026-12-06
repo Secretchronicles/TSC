@@ -337,6 +337,7 @@ cSprite::cSprite(XmlAttributes& attributes, cSprite_Manager* sprite_manager, con
     if (std::isfinite(conveyor_speed))
         m_conveyor_speed = std::clamp(conveyor_speed, -12.0f, 12.0f);
     Set_Tile_Rotation(attributes.fetch<int>("tile_rotation", 0));
+    m_editor_group = std::max(0, attributes.fetch<int>("editor_group", 0));
 }
 
 cSprite::~cSprite(void)
@@ -508,6 +509,8 @@ xmlpp::Element* cSprite::Save_To_XML_Node(xmlpp::Element* p_element)
     Add_Property(p_node, "posy", static_cast<int>(m_start_pos_y));
     // UID
     Add_Property(p_node, "uid", m_uid);
+    if (m_editor_group > 0)
+        Add_Property(p_node, "editor_group", m_editor_group);
 
     // image
     auto img_filename = Get_Artwork_Path();

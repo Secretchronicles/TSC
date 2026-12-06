@@ -555,6 +555,7 @@ namespace TSC {
         /// if true we are active and can be updated and drawn
         bool m_active;
         bool m_blowable = false;
+        int m_editor_group = 0;
         /// if spawned
         bool m_spawned;
         /// enable to prevent a spawned object from being saved

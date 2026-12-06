@@ -61,6 +61,7 @@ namespace TSC {
 
         // base object
         cSprite* m_obj;
+        int m_editor_group = 0;
     };
 
     typedef vector<cCopyObject*> CopyObjectList;
@@ -169,6 +170,7 @@ namespace TSC {
          * Returns true if object got added or changed to user object
         */
         bool Add_Selected_Object(cSprite* sprite, bool from_user = false);
+        bool Group_Selected_Objects(bool ungroup);
         void Add_Selected_Objects(cSprite_List& spritelist, bool from_user = false);
         /* Remove a selected_object
          * returns true if found and removed
@@ -183,6 +185,9 @@ namespace TSC {
         // clear selected object list
         void Clear_Selected_Objects(void);
         // updates the selected objects positions
+        cSprite_List Editor_Group_Members(cSprite* sprite) const;
+        bool Add_Selection_Member(cSprite* sprite, bool from_user);
+        int Next_Editor_Group() const;
         void Update_Selected_Objects(void);
         // updates the selected object offset to the mouse position
         void Update_Selected_Object_Offset(cSelectedObject* obj);
