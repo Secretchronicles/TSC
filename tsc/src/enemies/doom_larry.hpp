@@ -27,7 +27,6 @@ namespace TSC {
         cDoomLarry(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager);
         ~cDoomLarry();
         cDoomLarry* Create_Copy() const override;
-        virtual void Update();
 
     protected:
         virtual std::string Get_XML_Type_Name();

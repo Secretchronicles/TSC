@@ -90,57 +90,6 @@ std::string cDoomLarry::Get_XML_Type_Name()
     return "doom_larry";
 }
 
-void cDoomLarry::Update()
-{
-    cEnemy::Update();
-    if (!Can_Update_In_Range())
-        return;
-
-    Update_Animation();
-    Update_Velocity();
-
-    if (m_state == STA_RUN) {
-        m_explosion_counter += pFramerate->m_speed_factor;
-
-        if (m_explosion_counter > 200.0f)
-            DownGrade(true);
-    }
-
-    // If currently turning ’round
-    if ((m_curr_img >= m_walk_turn_start && m_curr_img <= m_walk_turn_end) ||
-        (m_curr_img >= m_run_turn_start && m_curr_img <= m_run_turn_end)) {
-        m_anim_counter += pFramerate->m_elapsed_ticks;
-
-        if ((m_state == STA_WALK && m_anim_counter >= 600) || /* normal walk */
-                (m_state == STA_RUN && m_anim_counter >= 100)) { /* fusing */
-
-            if (m_state == STA_WALK) {
-                Set_Image_Set("walk");
-                m_velx_max = 1.5f;
-            } else if (m_state == STA_RUN) {
-                Set_Image_Set("run");
-                m_velx_max = 3.0f;
-            }
-            else {
-                throw (TSCError("Invalid doom larry walking state!"));
-            }
-
-            Update_Rotation_Hor();
-        }
-    }
-    else if (m_curr_img >= m_action_start && m_curr_img <= m_action_end) { // if currently activating
-        m_anim_counter += pFramerate->m_elapsed_ticks;
-
-        // back to normal animation
-        if (m_anim_counter >= 600) {
-            Set_Image_Set("run");
-            m_velx_max = 3.0f;
-
-            Update_Rotation_Hor();
-        }
-    }
-}
-
 void cDoomLarry::Kill_Objects_in_Explosion_Range()
 {
     GL_Circle explosion_radius(m_pos_x + m_rect.m_w / 2.0,

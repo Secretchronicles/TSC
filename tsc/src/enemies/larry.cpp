@@ -14,6 +14,8 @@
 */
 
 #include "larry.hpp"
+#include "../video/renderer.hpp"
+#include <cmath>
 #include "../core/xml_attributes.hpp"
 #include "../core/game_core.hpp"
 #include "../gui/hud.hpp"
@@ -134,8 +136,18 @@ void cLarry::Update()
     if (m_state == STA_RUN) {
         m_explosion_counter += pFramerate->m_speed_factor;
 
-        if (m_explosion_counter > 200.0f)
+        constexpr float explosion_time = 200.0f;
+        if (m_explosion_counter > explosion_time) {
             DownGrade(true);
+            return;
+        }
+
+        if (m_explosion_counter >= explosion_time - speedfactor_fps * 0.5f) {
+            if (!m_show_explosion_warning || m_curr_img < m_action_start || m_curr_img > m_action_end)
+                Set_Image_Set("action");
+            m_show_explosion_warning = true;
+            return;
+        }
     }
 
     // If currently turning ’round
@@ -171,6 +183,21 @@ void cLarry::Update()
             Update_Rotation_Hor();
         }
     }
+}
+
+void cLarry::Draw(cSurface_Request* request)
+{
+    cEnemy::Draw(request);
+    if (!m_valid_draw || request || editor_enabled || m_dead || m_state != STA_RUN)
+        return;
+
+    const float flicker = 0.5f + 0.5f * std::sin(m_explosion_counter * 1.8f);
+    const Color glow(static_cast<uint8_t>(255), 181, 56, static_cast<uint8_t>(70 + flicker * 130));
+    auto* spark = new cCircle_Request();
+    pVideo->Draw_Circle(m_pos_x + m_rect.m_w * 0.5f, m_pos_y + m_rect.m_h * 0.17f,
+        2.0f + flicker * (m_show_explosion_warning ? 4.0f : 2.0f), m_pos_z + 0.000002f, &glow, spark);
+    spark->m_no_camera = m_no_camera;
+    pRenderer->Add(spark);
 }
 
 void cLarry::Update_Normal_Dying()
@@ -317,6 +344,7 @@ void cLarry::Set_Moving_State(Moving_state new_state)
         return;
 
     m_state = new_state;
+    m_show_explosion_warning = false;
 
     if (m_state == STA_WALK) {
         Set_Image_Set("walk", true);
@@ -391,9 +419,31 @@ void cLarry::Explosion_Animation()
         pActive_Animation_Manager->Add(emitter);
     };
 
-    emit_smoke("animation/particles/smoke.png", 20, 0.01f, 9.0f, 0.9f, 1.5f);
-    emit_smoke("animation/particles/smoke_grey_big.png", 10, 0.01f, 6.0f, 1.3f, 1.5f);
-    emit_smoke("animation/particles/cloud.png", 8, 0.02f, 3.0f, 1.7f, 1.0f);
+    emit_smoke("animation/particles/smoke.png", 12, 0.01f, 9.0f, 0.9f, 1.5f);
+    emit_smoke("animation/particles/smoke_grey_big.png", 6, 0.01f, 6.0f, 1.3f, 1.5f);
+    emit_smoke("animation/particles/cloud.png", 4, 0.02f, 3.0f, 1.7f, 1.0f);
+
+    const std::string variant = m_type == TYPE_DOOM_LARRY ? "red" : "grey";
+    const bool mirrored = m_rot_y == 180.0f;
+    const float angles[] = {225.0f, 315.0f, 135.0f, 45.0f};
+    for (unsigned int piece = 0; piece < 4; ++piece) {
+        const unsigned int position = mirrored ? piece ^ 1U : piece;
+        auto* shard = new cParticle_Emitter(m_sprite_manager);
+        shard->Set_Emitter_Rect(m_pos_x + (position % 2 + 0.5f) * m_rect.m_w * 0.5f,
+            m_pos_y + m_rect.m_h * (position < 2 ? 0.46f : 0.82f), 0.0f, 0.0f);
+        shard->Set_Quota(1);
+        shard->Set_Image(pVideo->Get_Surface("enemy/larry/" + variant + "/burst_" + int_to_string(piece) + ".png"));
+        shard->Set_Pos_Z(cSprite::m_pos_z_front_passive_start + 0.025f);
+        shard->Set_Direction_Range(angles[position]);
+        shard->Set_Speed(7.0f, 0.0f);
+        shard->Set_Vertical_Gravity(1.0f);
+        shard->Set_Rotation_Y(mirrored ? 180.0f : 0.0f, true);
+        shard->Set_Const_Rotation_Z(position % 2 == 0 ? -7.0f : 7.0f);
+        shard->Set_Time_to_Live(0.7f);
+        shard->Set_Fading_Alpha(true);
+        shard->Emit();
+        pActive_Animation_Manager->Add(shard);
+    }
 }
 
 void cLarry::Editor_Activate()

@@ -28,6 +28,7 @@ namespace TSC {
 
         cLarry* Create_Copy() const override;
         virtual void Update();
+        void Draw(cSurface_Request* request = nullptr) override;
         virtual Col_Valid_Type Validate_Collision(cSprite* p_obj);
         virtual void Update_Normal_Dying();
     protected:
@@ -58,6 +59,7 @@ namespace TSC {
         virtual void Kill_Objects_in_Explosion_Range();
 
         float m_explosion_counter;
+        bool m_show_explosion_warning = false;
 
         // image positions
         int m_walk_turn_start;
