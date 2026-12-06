@@ -14,6 +14,9 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <algorithm>
+#include <cmath>
+
 #include "../core/global_basic.hpp"
 #include "../core/game_core.hpp"
 #include "../core/framerate.hpp"
@@ -174,8 +177,11 @@ void cOverworld_Player::Update(void)
         return;
     }
 
+    if (m_direct_target_uid >= 0) {
+        Update_Direct_Walk();
+    }
     // default walking
-    if (!m_fixed_walking) {
+    else if (!m_fixed_walking) {
         Update_Walk();
     }
     // fixed walking
@@ -224,6 +230,7 @@ void cOverworld_Player::Reset(void)
     m_current_line = -2;
 
     m_fixed_walking = false;
+    m_direct_target_uid = -1;
     Set_Direction(DIR_UNDEFINED);
 }
 
@@ -339,8 +346,8 @@ void cOverworld_Player::Update_Vel(void)
 
 bool cOverworld_Player::Start_Walk(ObjectDirection new_direction)
 {
-    // already walking into the given direction
-    if (new_direction == m_direction) {
+    // A direct connection always reaches its declared target.
+    if (m_direct_target_uid >= 0 || new_direction == m_direction) {
         return false;
     }
 
@@ -364,12 +371,18 @@ bool cOverworld_Player::Start_Walk(ObjectDirection new_direction)
     if (m_current_waypoint >= 0 && Get_Waypoint()->m_exits.size() > 0) { // Since 2.1.0
         waypoint_exit* p_exit = NULL;
 
-        // Find the line matching the requested direction
-        for(auto iter=Get_Waypoint()->m_exits.begin(); iter != Get_Waypoint()->m_exits.end(); iter++) {
-            if (iter->direction == new_direction && !iter->locked) {
-                p_exit = &(*iter);
-                break;
+        auto* source = Get_Waypoint();
+        for (auto& exit : source->m_exits) {
+            if (exit.locked || source->Get_Exit_Direction(exit) != new_direction)
+                continue;
+            if (exit.target_waypoint_uid >= 0) {
+                if (auto* target = source->Get_Direct_Target(exit);
+                    target && target->m_access && Start_Direct_Walk(*target, new_direction))
+                    return true;
+                continue;
             }
+            p_exit = &exit;
+            break;
         }
 
         // No matching unlocked waypoint exit
@@ -501,6 +514,55 @@ void cOverworld_Player::Update_Walk(void)
             break;
         }
     }
+}
+
+bool cOverworld_Player::Start_Direct_Walk(const cWaypoint& target, ObjectDirection direction)
+{
+    if (m_direction != DIR_UNDEFINED || direction == DIR_UNDEFINED ||
+        target.m_uid < 0 || !target.m_access)
+        return false;
+    m_direct_target_uid = target.m_uid;
+    m_current_line = -2;
+    m_line_waypoint = 0;
+    Set_Direction(direction);
+    return true;
+}
+
+void cOverworld_Player::Update_Direct_Walk()
+{
+    auto* source = Get_Waypoint();
+    waypoint_exit route;
+    route.target_waypoint_uid = m_direct_target_uid;
+    auto* target = source ? source->Get_Direct_Target(route) : nullptr;
+    if (!target) {
+        m_direct_target_uid = -1;
+        Set_Direction(DIR_UNDEFINED);
+        Set_Waypoint(m_current_waypoint);
+        return;
+    }
+
+    const float x = target->m_rect.m_x - m_col_pos.m_x + (target->m_rect.m_w - m_col_rect.m_w) * 0.5f;
+    const float y = target->m_rect.m_y - m_col_pos.m_y + (target->m_rect.m_h - m_col_rect.m_h) * 0.5f;
+    const float dx = x - m_pos_x;
+    const float dy = y - m_pos_y;
+    const float distance = std::hypot(dx, dy);
+    const float step = 3.0f * pFramerate->m_speed_factor;
+    if (distance > step) {
+        cSprite::Move(dx * step / distance, dy * step / distance, true);
+        return;
+    }
+
+    // Unlock the reciprocal link to the actual source, if one was authored.
+    for (auto& exit : target->m_exits) {
+        if (exit.target_waypoint_uid == source->m_uid)
+            exit.locked = false;
+    }
+    m_direct_target_uid = -1;
+    Set_Direction(DIR_UNDEFINED);
+    const auto position = std::find(m_overworld->m_waypoints.begin(), m_overworld->m_waypoints.end(), target);
+    if (position != m_overworld->m_waypoints.end())
+        Set_Waypoint(static_cast<int>(position - m_overworld->m_waypoints.begin()));
+    pAudio->Play_Sound("waypoint_reached.ogg");
 }
 
 void cOverworld_Player::Start_Waypoint_Walk(int new_waypoint)

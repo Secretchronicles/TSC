@@ -341,6 +341,7 @@ void cSavegameLoader::handle_overworld_waypoint()
         p_waypoint->m_destination = m_current_properties["destination"];
 
     p_waypoint->m_access = m_current_properties.retrieve<bool>("access");
+    p_waypoint->m_waypoint_uid = m_current_properties.fetch<int>("waypoint_uid", -1);
 
     // Since 2.1.0: alternate path lock state
     for(int i=0; i < MAX_WAYPOINT_EXITS; i++) {
@@ -359,6 +360,7 @@ void cSavegameLoader::handle_overworld_waypoint()
 
     // Clear attributes for the next waypoint (nested XML we need to take care of)
     m_current_properties.erase("destination");
+    m_current_properties.erase("waypoint_uid");
     m_current_properties.erase("level_name");
     m_current_properties.erase("world_name");
     m_current_properties.erase("access");

@@ -37,16 +37,18 @@ namespace TSC {
     struct waypoint_exit
     {
         /// Leave direction (for mapping the user's key presses)
-        ObjectDirection direction;
+        ObjectDirection direction = DIR_UNDEFINED;
         /// Connected level exit in the waypoint's associated level
         /// that unlocked this waypoint exit if taken.
         std::string level_exit_name;
         /// UID of the start point of the line which the player
         /// shall move to if this exit is chosen.
-        int line_start_uid;
+        int line_start_uid = 0;
         /// Whether or not this exit is locked. Unlocking requires
         /// finding the level exit named with `level_exit_name`.
-        bool locked;
+        bool locked = true;
+        int target_waypoint_uid = -1;
+        bool locked_by_default = true;
     };
 
     /* *** *** *** *** *** *** cWaypoint *** *** *** *** *** *** *** *** *** *** *** */
@@ -83,6 +85,8 @@ namespace TSC {
         bool Unlock_Exit(std::string exit_name);
         // Unlock all exits of this waypoint.
         void Unlock_All_Exits();
+        cWaypoint* Get_Direct_Target(const waypoint_exit& exit) const;
+        ObjectDirection Get_Exit_Direction(const waypoint_exit& exit) const;
 
         // Set the Destination, either a level or world name (NOT a path!)
         void Set_Destination(std::string level_or_worldname);
@@ -115,6 +119,7 @@ namespace TSC {
         bool Editor_Waypoint_Exit_Level_Exit_Name_Changed(const CEGUI::EventArgs& event);
         // UID of start line point was changed
         bool Editor_Waypoint_Exit_Line_Start_UID_Changed(const CEGUI::EventArgs& event);
+        bool Editor_Waypoint_Exit_Target_Changed(const CEGUI::EventArgs& event);
         // default lock state was changed
         bool Editor_Waypoint_Exit_Locked_Select(const CEGUI::EventArgs& event);
 
@@ -153,6 +158,7 @@ namespace TSC {
         CEGUI::Combobox* mp_wp_exit_lock_box;
         CEGUI::Editbox* mp_wp_exit_name_edit;
         CEGUI::Editbox* mp_wp_exit_uid_edit;
+        CEGUI::Editbox* mp_wp_exit_target_edit;
 
         // Save to node
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);

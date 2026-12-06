@@ -114,8 +114,11 @@ void cOverworldLoader::on_end_element(const Glib::ustring& name)
         cSprite* p_object = Create_World_Object_From_XML(name, m_current_properties, m_overworld.m_engine_version, m_overworld.m_sprite_manager, &m_overworld);
 
         // valid
-        if (p_object)
+        if (p_object) {
+            if (m_overworld.m_engine_version >= 7)
+                p_object->m_uid = m_current_properties.fetch<int>("uid", -1);
             m_overworld.m_sprite_manager->Add(p_object);
+        }
         else
             cerr << "Warning: Unknown overworld element '" << name << "'" << endl;
     }
@@ -274,5 +277,10 @@ cSprite* cOverworldLoader::Create_Line_From_XML_Tag(XmlAttributes& attributes, i
             attributes["Y2"] = float_to_string(attributes.retrieve<float>("Y2") - 600.0f);
     }
 
-    return new cLayer_Line_Point_Start(attributes, p_sprite_manager, p_overworld);
+    auto* line = new cLayer_Line_Point_Start(attributes, p_sprite_manager, p_overworld);
+    if (engine_version >= 7) {
+        line->m_uid = attributes.fetch<int>("start_uid", -1);
+        line->m_linked_point->m_uid = attributes.fetch<int>("end_uid", -1);
+    }
+    return line;
 }

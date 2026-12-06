@@ -37,6 +37,7 @@
 #include "overworld_layer_loader.hpp"
 #include "overworld_loader.hpp"
 
+#include <algorithm>
 #include <memory>
 
 using namespace std;
@@ -734,7 +735,8 @@ bool cOverworld::Goto_Next_Level(std::string taken_exit)
     }
 
     m_next_level = false;
-    taken_exit = m_exit_for_next_level;
+    if (taken_exit.empty())
+        taken_exit = m_exit_for_next_level;
     m_exit_for_next_level.clear();
 
     cWaypoint* current_waypoint = pOverworld_Player->Get_Waypoint();
@@ -746,8 +748,11 @@ bool cOverworld::Goto_Next_Level(std::string taken_exit)
 
     cWaypoint* next_waypoint = NULL;
     ObjectDirection new_direction = DIR_UNDEFINED;
+    bool direct = false;
 
-    if (taken_exit.empty()) { // pre 2.1.0: use legacy forward direction
+    const bool direct_default = std::any_of(current_waypoint->m_exits.begin(), current_waypoint->m_exits.end(),
+        [](const waypoint_exit& exit) { return exit.target_waypoint_uid >= 0 && exit.level_exit_name.empty(); });
+    if (taken_exit.empty() && !direct_default) { // legacy forward direction
         // Waypoint forward direction is invalid/unset
         if (current_waypoint->m_direction_forward == DIR_UNDEFINED) {
             return false;
@@ -773,6 +778,19 @@ bool cOverworld::Goto_Next_Level(std::string taken_exit)
 
         for(waypoint_exit& ex: current_waypoint->m_exits) {
             if (ex.level_exit_name == taken_exit) {
+                if (ex.target_waypoint_uid >= 0) {
+                    auto* target = current_waypoint->Get_Direct_Target(ex);
+                    const auto direction = current_waypoint->Get_Exit_Direction(ex);
+                    if (target && direction != DIR_UNDEFINED) {
+                        ex.locked = false;
+                        next_waypoint = target;
+                        new_direction = direction;
+                        direct = true;
+                        break;
+                    }
+                    continue;
+                }
+
                 cLayer_Line_Point_Start* walk_line = m_layer->Get_Line_Start_By_UID(ex.line_start_uid);
 
                 if (walk_line) {
@@ -823,6 +841,8 @@ bool cOverworld::Goto_Next_Level(std::string taken_exit)
         m_animation_manager->Add(anim);
     }
 
+    if (direct)
+        return pOverworld_Player->Start_Direct_Walk(*next_waypoint, new_direction);
     pOverworld_Player->Start_Walk(new_direction);
 
     return  true;
@@ -834,6 +854,8 @@ void cOverworld::Reset_Waypoints(void)
         cWaypoint* obj = (*itr);
 
         obj->Set_Access(obj->m_access_default);
+        for (auto& exit : obj->m_exits)
+            exit.locked = exit.locked_by_default;
     }
 }
 

@@ -29,6 +29,7 @@ namespace TSC {
         ~cSave_Overworld_Waypoint(void);
 
         std::string m_destination;
+        int m_waypoint_uid = -1;
         bool m_access;
         std::vector<waypoint_exit> m_exits;
     };

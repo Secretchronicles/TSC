@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Allow overworld exits to link directly to target waypoint IDs.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Add an accessibility option to read text boxes aloud.
 		(by Lauri Ojansivu)
 

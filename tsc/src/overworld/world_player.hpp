@@ -72,6 +72,7 @@ namespace TSC {
          * returns 0 if the next level is not accessible or not available
         */
         bool Start_Walk(ObjectDirection new_direction);
+        bool Start_Direct_Walk(const cWaypoint& target, ObjectDirection direction);
         /* Updates walking
          * checks for new line contacts and updates the Animation
         */
@@ -136,6 +137,9 @@ namespace TSC {
         cHudSprite* m_debug_current_line;
 
         bool check_access_to_waypoint(cWaypoint* p_wp);
+        void Update_Direct_Walk();
+
+        int m_direct_target_uid = -1;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

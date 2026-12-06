@@ -14,6 +14,8 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <charconv>
+#include <cmath>
 #include "../overworld/world_waypoint.hpp"
 #include "../overworld/overworld.hpp"
 #include "../core/game_core.hpp"
@@ -93,12 +95,16 @@ cWaypoint::cWaypoint(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
         std::string line_start_uid_attr  = "waypoint_exit_" + int_to_string(i) + "_line_start_uid";
         std::string locked_attr          = "waypoint_exit_" + int_to_string(i) + "_locked";
 
-        if (attributes.exists(direction_attr)) { // assuming that in this case all 4 attributes exist
+        const auto target_attr = "waypoint_exit_" + int_to_string(i) + "_target_uid";
+        if (attributes.exists(direction_attr) || attributes.exists(target_attr)) {
             waypoint_exit exit;
-            exit.direction       = Get_Direction_Id(attributes[direction_attr]);
+            const auto configured = attributes.fetch(direction_attr, std::string());
+            exit.direction       = configured.empty() || configured == "auto" ? DIR_UNDEFINED : Get_Direction_Id(configured);
             exit.level_exit_name = attributes[level_exit_name_attr];
             exit.line_start_uid  = attributes.fetch<int>(line_start_uid_attr, 0);
             exit.locked          = attributes.fetch<bool>(locked_attr, true);
+            exit.locked_by_default = exit.locked;
+            exit.target_waypoint_uid = attributes.fetch<int>(target_attr, -1);
 
             m_exits.push_back(exit);
         }
@@ -189,10 +195,12 @@ xmlpp::Element* cWaypoint::Save_To_XML_Node(xmlpp::Element* p_element)
         std::string str_pos = int_to_string(i);
         const waypoint_exit& exit  = m_exits[i];
 
-        Add_Property(p_node, "waypoint_exit_" + str_pos + "_direction", Get_Direction_Name(exit.direction));
+        Add_Property(p_node, "waypoint_exit_" + str_pos + "_direction", std::string(exit.direction == DIR_UNDEFINED ? "auto" : Get_Direction_Name(exit.direction)));
         Add_Property(p_node, "waypoint_exit_" + str_pos + "_level_exit_name", exit.level_exit_name);
         Add_Property(p_node, "waypoint_exit_" + str_pos + "_line_start_uid", exit.line_start_uid);
-        Add_Property(p_node, "waypoint_exit_" + str_pos + "_locked", exit.locked);
+        if (exit.target_waypoint_uid >= 0)
+            Add_Property(p_node, "waypoint_exit_" + str_pos + "_target_uid", exit.target_waypoint_uid);
+        Add_Property(p_node, "waypoint_exit_" + str_pos + "_locked", exit.locked_by_default);
     }
 
     return p_node;
@@ -311,7 +319,7 @@ void cWaypoint::Draw(cSurface_Request* request /* = NULL  */)
                 else
                     color = "white";
 
-                switch(ex.direction) {
+                switch (Get_Exit_Direction(ex)) {
                 case DIR_RIGHT:
                     arrow = pVideo->Get_Surface("game/arrow/small/" + color + "/right.png");
                     x += m_rect.m_w;
@@ -446,6 +454,34 @@ void cWaypoint::Unlock_All_Exits()
         ex.locked = false;
 }
 
+cWaypoint* cWaypoint::Get_Direct_Target(const waypoint_exit& exit) const
+{
+    if (exit.target_waypoint_uid < 0 || !m_sprite_manager)
+        return nullptr;
+    auto* target = m_sprite_manager->Get_by_UID(exit.target_waypoint_uid);
+    if (!target || target == this || target->m_type != TYPE_OW_WAYPOINT || target->m_auto_destroy)
+        return nullptr;
+    return static_cast<cWaypoint*>(target);
+}
+
+ObjectDirection cWaypoint::Get_Exit_Direction(const waypoint_exit& exit) const
+{
+    if (exit.target_waypoint_uid < 0)
+        return exit.direction;
+    const auto* target = Get_Direct_Target(exit);
+    if (!target)
+        return DIR_UNDEFINED;
+    if (exit.direction != DIR_UNDEFINED)
+        return exit.direction;
+    const float dx = target->m_rect.m_x + target->m_rect.m_w * 0.5f - (m_rect.m_x + m_rect.m_w * 0.5f);
+    const float dy = target->m_rect.m_y + target->m_rect.m_h * 0.5f - (m_rect.m_y + m_rect.m_h * 0.5f);
+    if (dx == 0.0f && dy == 0.0f)
+        return DIR_UNDEFINED;
+    if (std::abs(dx) >= std::abs(dy))
+        return dx > 0.0f ? DIR_RIGHT : DIR_LEFT;
+    return dy > 0.0f ? DIR_DOWN : DIR_UP;
+}
+
 void cWaypoint::Set_Destination(std::string level_or_worldname)
 {
     m_destination = level_or_worldname;
@@ -574,6 +610,7 @@ void cWaypoint::Editor_Activate(void)
     // waypoint exit direction
     mp_wp_exit_dir_box = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "waypoint_exit_direction"));
 
+    mp_wp_exit_dir_box->addItem(new CEGUI::ListboxTextItem(UTF8_("Automatic"), 1));
     mp_wp_exit_dir_box->addItem(new CEGUI::ListboxTextItem("up"));
     mp_wp_exit_dir_box->addItem(new CEGUI::ListboxTextItem("down"));
     mp_wp_exit_dir_box->addItem(new CEGUI::ListboxTextItem("right"));
@@ -592,6 +629,13 @@ void cWaypoint::Editor_Activate(void)
     mp_wp_exit_uid_edit = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "waypoint_exit_line_start_uid"));
     mp_wp_exit_uid_edit->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cWaypoint::Editor_Waypoint_Exit_Line_Start_UID_Changed, this));
     pWorld_Editor->Add_Config_Widget(UTF8_("Line start UID"), UTF8_("UID of the line start point to set Alex onto when taking this exit."), mp_wp_exit_uid_edit);
+
+    mp_wp_exit_target_edit = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "waypoint_exit_target_uid"));
+    mp_wp_exit_target_edit->setValidationString("[0-9]*");
+    mp_wp_exit_target_edit->subscribeEvent(CEGUI::Editbox::EventTextChanged,
+        CEGUI::Event::Subscriber(&cWaypoint::Editor_Waypoint_Exit_Target_Changed, this));
+    pWorld_Editor->Add_Config_Widget(UTF8_("Target waypoint UID"),
+        UTF8_("Walk directly to this waypoint. Leave blank to use the line start UID."), mp_wp_exit_target_edit);
 
     // waypoint exit locked
     mp_wp_exit_lock_box = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "waypoint_locked"));
@@ -712,7 +756,9 @@ bool cWaypoint::Editor_Waypoint_Exit_Direction_Select(const CEGUI::EventArgs& ev
     if (!p_exit)
         return true;
 
-    p_exit->direction = Get_Direction_Id(mp_wp_exit_dir_box->getText().c_str());
+    const auto* selected = mp_wp_exit_dir_box->getSelectedItem();
+    if (selected)
+        p_exit->direction = selected->getID() == 1 ? DIR_UNDEFINED : Get_Direction_Id(selected->getText().c_str());
     return true;
 }
 
@@ -736,6 +782,24 @@ bool cWaypoint::Editor_Waypoint_Exit_Line_Start_UID_Changed(const CEGUI::EventAr
     return true;
 }
 
+bool cWaypoint::Editor_Waypoint_Exit_Target_Changed(const CEGUI::EventArgs&)
+{
+    auto* exit = get_edited_waypoint_exit();
+    if (!exit)
+        return true;
+    const std::string text = mp_wp_exit_target_edit->getText().c_str();
+    if (text.empty()) {
+        exit->target_waypoint_uid = -1;
+    }
+    else {
+        int uid;
+        const auto parsed = std::from_chars(text.data(), text.data() + text.size(), uid);
+        if (parsed.ec == std::errc{} && parsed.ptr == text.data() + text.size() && uid >= 0)
+            exit->target_waypoint_uid = uid;
+    }
+    return true;
+}
+
 bool cWaypoint::Editor_Waypoint_Exit_Locked_Select(const CEGUI::EventArgs& event)
 {
     waypoint_exit* p_exit = get_edited_waypoint_exit();
@@ -743,6 +807,7 @@ bool cWaypoint::Editor_Waypoint_Exit_Locked_Select(const CEGUI::EventArgs& event
         return true;
 
     p_exit->locked = mp_wp_exit_lock_box->getItemIndex(mp_wp_exit_lock_box->getSelectedItem()) == 0;
+    p_exit->locked_by_default = p_exit->locked;
     return true;
 }
 
@@ -763,31 +828,38 @@ void cWaypoint::update_exit_widgets()
     const waypoint_exit* p_exit = get_edited_waypoint_exit();
 
     if (p_exit) {
-        mp_wp_exit_dir_box->setText(Get_Direction_Name(p_exit->direction));
+        if (p_exit->direction == DIR_UNDEFINED)
+            mp_wp_exit_dir_box->setText(UTF8_("Automatic"));
+        else
+            mp_wp_exit_dir_box->setText(Get_Direction_Name(p_exit->direction));
 
-        if (p_exit->locked)
+        if (p_exit->locked_by_default)
             mp_wp_exit_lock_box->setText(UTF8_("Locked"));
         else
             mp_wp_exit_lock_box->setText(UTF8_("Unlocked"));
 
         mp_wp_exit_name_edit->setText(p_exit->level_exit_name);
         mp_wp_exit_uid_edit->setText(int_to_string(p_exit->line_start_uid));
+        mp_wp_exit_target_edit->setText(p_exit->target_waypoint_uid < 0 ? "" : int_to_string(p_exit->target_waypoint_uid));
 
         mp_wp_exit_dir_box->enable();
         mp_wp_exit_lock_box->enable();
         mp_wp_exit_name_edit->enable();
         mp_wp_exit_uid_edit->enable();
+        mp_wp_exit_target_edit->enable();
     }
     else {
         mp_wp_exit_dir_box->setText(Get_Direction_Name(DIR_UP));
         mp_wp_exit_lock_box->setText(UTF8_("Locked"));
         mp_wp_exit_name_edit->setText("");
         mp_wp_exit_uid_edit->setText("");
+        mp_wp_exit_target_edit->setText("");
 
         mp_wp_exit_dir_box->disable();
         mp_wp_exit_lock_box->disable();
         mp_wp_exit_name_edit->disable();
         mp_wp_exit_uid_edit->disable();
+        mp_wp_exit_target_edit->disable();
     }
 }
 

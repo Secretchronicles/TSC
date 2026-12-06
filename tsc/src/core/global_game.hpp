@@ -193,7 +193,7 @@ namespace TSC {
     /* *** level engine version *** */
     static const int level_engine_version = 48;
     /* *** world engine version *** */
-    static const int world_engine_version = 6;
+    static const int world_engine_version = 7;
 
     /* *** Sprite Types *** */
 

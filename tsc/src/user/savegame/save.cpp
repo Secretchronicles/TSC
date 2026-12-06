@@ -211,6 +211,8 @@ void cSave::Write_To_File(fs::path filepath)
             xmlpp::Element* p_waypoint_node = p_node->add_child("waypoint");
 #endif
             Add_Property(p_waypoint_node, "destination", p_wp->m_destination);
+            if (p_wp->m_waypoint_uid >= 0)
+                Add_Property(p_waypoint_node, "waypoint_uid", p_wp->m_waypoint_uid);
             Add_Property(p_waypoint_node, "access", p_wp->m_access);
 
             for(size_t i=0; i < p_wp->m_exits.size(); i++) {

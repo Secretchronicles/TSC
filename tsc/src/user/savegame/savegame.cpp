@@ -95,7 +95,18 @@ int cSavegame::Load_Game(unsigned int save_slot)
                 cSave_Overworld_Waypoint* save_waypoint = (*wp_itr);
 
                 // get overworld waypoint
-                cWaypoint* waypoint = overworld->Get_Waypoint(overworld->Get_Waypoint_Num(save_waypoint->m_destination));
+                cWaypoint* waypoint = nullptr;
+                if (save_waypoint->m_waypoint_uid >= 0) {
+                    const auto match = std::find_if(overworld->m_waypoints.begin(), overworld->m_waypoints.end(),
+                        [save_waypoint](cWaypoint* candidate) {
+                            return candidate->m_uid == save_waypoint->m_waypoint_uid &&
+                                candidate->Get_Destination() == save_waypoint->m_destination;
+                        });
+                    if (match != overworld->m_waypoints.end())
+                        waypoint = *match;
+                }
+                if (!waypoint)
+                    waypoint = overworld->Get_Waypoint(overworld->Get_Waypoint_Num(save_waypoint->m_destination));
 
                 // not found
                 if (!waypoint) {
@@ -107,7 +118,7 @@ int cSavegame::Load_Game(unsigned int save_slot)
                 waypoint->Set_Access(save_waypoint->m_access);
 
                 // set (un)lock state of alternate pathes
-                for(size_t i=0; i < save_waypoint->m_exits.size(); i++) {
+                for (std::size_t i = 0; i < std::min(save_waypoint->m_exits.size(), waypoint->m_exits.size()); ++i) {
                     waypoint->m_exits[i].locked = save_waypoint->m_exits[i].locked;
                 }
             }
@@ -399,6 +410,7 @@ bool cSavegame::Save_Game(unsigned int save_slot, std::string description)
 
             // destination
             save_waypoint->m_destination = waypoint->Get_Destination();
+            save_waypoint->m_waypoint_uid = waypoint->m_uid;
             // set access
             save_waypoint->m_access = waypoint->m_access;
             // waypoint exits and their (un)lock state

@@ -387,6 +387,8 @@ void cLayer::Save_To_XML_Node(xmlpp::Element* world)
         // end
         Add_Property(p_node, "X2", static_cast<int>(p_line->m_linked_point->Get_Line_Pos_X()));
         Add_Property(p_node, "Y2", static_cast<int>(p_line->m_linked_point->Get_Line_Pos_Y()));
+        Add_Property(p_node, "start_uid", p_line->m_uid);
+        Add_Property(p_node, "end_uid", p_line->m_linked_point->m_uid);
         // origin
         Add_Property(p_node, "origin", p_line->m_origin);
     }
