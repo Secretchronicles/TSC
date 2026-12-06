@@ -3606,7 +3606,7 @@ Col_Valid_Type cLevel_Player::Validate_Collision(cSprite* obj)
             return COL_VTYPE_NOT_VALID;
         }
         case TYPE_FIREPLANT:
-        case TYPE_GOLDPIECE:
+        case TYPE_JEWEL:
         case TYPE_COOKIE: {
             if (!obj->m_active) {
                 return COL_VTYPE_NOT_VALID;
@@ -3784,7 +3784,7 @@ void cLevel_Player::Handle_Collision_Massive(cObjectCollision* collision)
     }
 
     // send back if item
-    if (col_obj->m_type == TYPE_FIREPLANT || col_obj->m_type == TYPE_GOLDPIECE || col_obj->m_type == TYPE_COOKIE) {
+    if (col_obj->m_type == TYPE_FIREPLANT || col_obj->m_type == TYPE_JEWEL || col_obj->m_type == TYPE_COOKIE) {
         Send_Collision(collision);
         return;
     }

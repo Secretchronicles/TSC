@@ -248,9 +248,9 @@ namespace TSC {
         TYPE_MUSHROOM_BLUE = 51,
         TYPE_MUSHROOM_GHOST = 52,
         TYPE_FIREPLANT = 24,
-        TYPE_JUMPING_GOLDPIECE = 22,
-        TYPE_FALLING_GOLDPIECE = 48,
-        TYPE_GOLDPIECE = 8,
+        TYPE_JUMPING_JEWEL = 22,
+        TYPE_FALLING_JEWEL = 48,
+        TYPE_JEWEL = 8,
         TYPE_COOKIE = 37,
         TYPE_LEMON = 39,
         // special

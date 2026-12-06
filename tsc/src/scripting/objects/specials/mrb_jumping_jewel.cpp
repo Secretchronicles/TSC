@@ -12,7 +12,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "../../../objects/goldpiece.hpp"
+#include "../../../objects/jewel.hpp"
 #include "../../../core/sprite_manager.hpp"
 #include "../../../level/level.hpp"
 #include "mrb_jumping_jewel.hpp"
@@ -40,7 +40,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    cJGoldpiece* p_jj = new cJGoldpiece(pActive_Level->m_sprite_manager);
+    cJumpingJewel* p_jj = new cJumpingJewel(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_jj;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 

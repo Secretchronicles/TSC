@@ -266,7 +266,7 @@ void cSavegameLoader::handle_player()
     //This allows reverse compatibility with old save formats
     mp_save->m_lives                    = m_current_properties.retrieve<int>("lives");
     mp_save->m_points                   = m_current_properties.fetch<long>("points", 0);
-    mp_save->m_goldpieces               = m_current_properties.retrieve<int>("goldpieces");
+    mp_save->m_jewels                   = m_current_properties.retrieve<int>("goldpieces");
     mp_save->m_player_type              = m_current_properties.fetch<int>("type", ALEX_BIG);
     mp_save->m_player_type_temp_power   = m_current_properties.fetch<int>("type_temp_power", ALEX_SMALL);
     mp_save->m_invincible               = m_current_properties.fetch<float>("invincible", 0);

@@ -74,7 +74,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
  *
  * =item [fireplant] Box containing a fireplant if Alex is big, a red mushroom otherwise.
  *
- * =item [goldpiece] Box containing a goldpiece. Specify the color via L<#goldcolor=>.
+ * =item [jewel] Box containing a jewel. Specify the color via L<#goldcolor=>.
  *
  * =item [mushroom_default] Box containing the normal red mushroom.
  *
@@ -117,8 +117,8 @@ static mrb_value Set_Bonus_Type(mrb_state* p_state, mrb_value self)
         bonustype = TYPE_MUSHROOM_LIVE_1;
     else if (typestr == "lemon")
         bonustype = TYPE_LEMON;
-    else if (typestr == "goldpiece")
-        bonustype = TYPE_GOLDPIECE;
+    else if (typestr == "jewel" || typestr == "goldpiece")
+        bonustype = TYPE_JEWEL;
     else if (typestr == "mushroom_poison")
         bonustype = TYPE_MUSHROOM_POISON;
     else {
@@ -157,7 +157,8 @@ static mrb_value Get_Bonus_Type(mrb_state* p_state, mrb_value self)
         return str2sym(p_state, "mushroom_live_1");
     case TYPE_LEMON:
         return str2sym(p_state, "lemon");
-    case TYPE_GOLDPIECE:
+    case TYPE_JEWEL:
+        // Keep the symbol returned to existing Ruby scripts stable.
         return str2sym(p_state, "goldpiece");
     case TYPE_MUSHROOM_POISON:
         return str2sym(p_state, "mushroom_poison");
@@ -215,18 +216,18 @@ static mrb_value Does_Force_Best_Item(mrb_state* p_state, mrb_value self)
  *
  *   goldcolor=( color ) → color
  *
- * Specify the color for goldpieces in the box. Only useful
- * if you set L<#bonus_type> to C<:goldpiece>.
+ * Specify the color for jewels in the box. Only useful
+ * if you set L<#bonus_type> to C<:jewel>.
  *
  * =head4 Parameters
  *
  * =over
  *
- * =item [color] The goldpiece color. One of C<default>, C<:yellow>, C<:red>.
+ * =item [color] The jewel color. One of C<default>, C<:blue>, C<:red>.
  *
  * =back
  */
-static mrb_value Set_Goldcolor(mrb_state* p_state, mrb_value self)
+static mrb_value Set_Jewel_Color(mrb_state* p_state, mrb_value self)
 {
     mrb_sym color;
     mrb_get_args(p_state, "n", &color);
@@ -235,8 +236,8 @@ static mrb_value Set_Goldcolor(mrb_state* p_state, mrb_value self)
     DefaultColor col;
     if (colorstr == "default")
         col = COL_DEFAULT;
-    else if (colorstr == "yellow")
-        col = COL_YELLOW;
+    else if (colorstr == "blue" || colorstr == "yellow")
+        col = COL_BLUE;
     else if (colorstr == "red")
         col = COL_RED;
     else {
@@ -245,9 +246,9 @@ static mrb_value Set_Goldcolor(mrb_state* p_state, mrb_value self)
     }
 
     cBonusBox* p_box = Get_Data_Ptr<cBonusBox>(p_state, self);
-    p_box->Set_Goldcolor(col);
+    p_box->Set_Jewel_Color(col);
 
-    return mrb_symbol_value(col);
+    return mrb_symbol_value(color);
 }
 
 /**
@@ -255,17 +256,17 @@ static mrb_value Set_Goldcolor(mrb_state* p_state, mrb_value self)
  *
  *   goldcolor() → a_symbol
  *
- * Returns the color for goldpieces in this box. See
+ * Returns the color for jewels in this box. See
  * L<#goldcolor=> for possible return values.
  */
-static mrb_value Get_Goldcolor(mrb_state* p_state, mrb_value self)
+static mrb_value Get_Jewel_Color(mrb_state* p_state, mrb_value self)
 {
     cBonusBox* p_box = Get_Data_Ptr<cBonusBox>(p_state, self);
-    switch (p_box->m_gold_color) {
+    switch (p_box->m_jewel_color) {
     case COL_DEFAULT:
         return str2sym(p_state, "default");
-    case COL_YELLOW:
-        return str2sym(p_state, "yellow");
+    case COL_BLUE:
+        return str2sym(p_state, "blue");
     case COL_RED:
         return str2sym(p_state, "red");
     default:
@@ -283,6 +284,6 @@ void TSC::Scripting::Init_BonusBox(mrb_state* p_state)
     mrb_define_method(p_state, p_rcBonus_Box, "bonus_type", Get_Bonus_Type, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcBonus_Box, "force_best_item=", Set_Force_Best_Item, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcBonus_Box, "force_best_item?", Does_Force_Best_Item, MRB_ARGS_NONE());
-    mrb_define_method(p_state, p_rcBonus_Box, "goldcolor=", Set_Goldcolor, MRB_ARGS_REQ(1));
-    mrb_define_method(p_state, p_rcBonus_Box, "goldcolor", Get_Goldcolor, MRB_ARGS_NONE());
+    mrb_define_method(p_state, p_rcBonus_Box, "goldcolor=", Set_Jewel_Color, MRB_ARGS_REQ(1));
+    mrb_define_method(p_state, p_rcBonus_Box, "goldcolor", Get_Jewel_Color, MRB_ARGS_NONE());
 }

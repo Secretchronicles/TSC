@@ -1,5 +1,12 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Code: Use Jewel in engine and editor identifiers and name
+		the default jewel color blue. Accept earlier level names,
+		color values and save fields.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Code: Use Lemon for the invincibility power-up in the engine
 		and editor. Keep older levels and saved games readable.
 		(by Lauri Ojansivu)

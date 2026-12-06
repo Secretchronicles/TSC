@@ -1,5 +1,5 @@
 /***************************************************************************
- * goldpiece.h
+ * jewel.hpp
  *
  * Copyright © 2003 - 2011 Florian Richter
  * Copyright © 2012-2020 The TSC Contributors
@@ -14,8 +14,8 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef TSC_GOLDPIECE_HPP
-#define TSC_GOLDPIECE_HPP
+#ifndef TSC_JEWEL_HPP
+#define TSC_JEWEL_HPP
 
 #include "../core/global_basic.hpp"
 #include "../core/xml_attributes.hpp"
@@ -26,22 +26,22 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** cGoldpiece *** *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** cJewel *** *** *** *** *** *** *** *** *** *** *** *** */
 
-    class cGoldpiece : public cMovingSprite {
+    class cJewel : public cMovingSprite {
     public:
         // constructor
-        cGoldpiece(cSprite_Manager* sprite_manager, DefaultColor gold_color = COL_YELLOW);
+        cJewel(cSprite_Manager* sprite_manager, DefaultColor jewel_color = COL_BLUE);
         // create from stream
-        cGoldpiece(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        cJewel(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
         // destructor
-        virtual ~cGoldpiece(void);
+        virtual ~cJewel(void);
 
         // init defaults
-        void Init(DefaultColor color = COL_YELLOW);
+        void Init(DefaultColor color = COL_BLUE);
 
         // copy
-        virtual cGoldpiece* Copy(void) const;
+        virtual cJewel* Copy(void) const;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
@@ -52,10 +52,10 @@ namespace TSC {
         // load from savegame
         virtual void Load_From_Savegame(cSave_Level_Object* save_object);
 
-        // Set the gold color
-        virtual void Set_Gold_Color(DefaultColor color);
+        // Set the jewel color
+        virtual void Set_Jewel_Color(DefaultColor color);
 
-        // activate the goldpiece
+        // activate the jewel
         void Activate(void);
 
         // update
@@ -71,7 +71,7 @@ namespace TSC {
         // collision with lava
         virtual void Handle_Collision_Lava(cObjectCollision* collision);
 
-        // gold color
+        // jewel color
         DefaultColor m_color_type;
 
         // Save to node
@@ -82,15 +82,15 @@ namespace TSC {
         virtual std::string Get_XML_Type_Name();
     };
 
-    /* *** *** *** *** *** cJGoldpiece *** *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** cJumpingJewel *** *** *** *** *** *** *** *** *** *** *** *** */
 
-    /* Jumping Goldpiece
+    /* Jumping Jewel
      * used by Goldbox
     */
-    class cJGoldpiece : public cGoldpiece {
+    class cJumpingJewel : public cJewel {
     public:
-        cJGoldpiece(cSprite_Manager* sprite_manager, DefaultColor color = COL_YELLOW);
-        virtual ~cJGoldpiece(void);
+        cJumpingJewel(cSprite_Manager* sprite_manager, DefaultColor color = COL_BLUE);
+        virtual ~cJumpingJewel(void);
 
         // update
         virtual void Update(void);
@@ -109,14 +109,14 @@ namespace TSC {
         virtual Col_Valid_Type Validate_Collision(cSprite* obj);
     };
 
-    /* *** *** *** *** *** cFGoldpiece *** *** *** *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** cFallingJewel *** *** *** *** *** *** *** *** *** *** *** *** */
 
-// Falling Goldpiece
-    class cFGoldpiece : public cGoldpiece {
+// Falling Jewel
+    class cFallingJewel : public cJewel {
     public:
         // if direction is undefined it moves into a random direction
-        cFGoldpiece(cSprite_Manager* sprite_manager, ObjectDirection dir = DIR_UNDEFINED, DefaultColor color = COL_YELLOW);
-        virtual ~cFGoldpiece(void);
+        cFallingJewel(cSprite_Manager* sprite_manager, ObjectDirection dir = DIR_UNDEFINED, DefaultColor color = COL_BLUE);
+        virtual ~cFallingJewel(void);
 
         // update
         virtual void Update(void);

@@ -61,7 +61,7 @@ namespace TSC {
          * TYPE_MUSHROOM_GHOST      for Mushroom or Ghost Mushroom
          * TYPE_MUSHROOM_LIVE_1     for 1-UP Mushroom
          * TYPE_LEMON                for Lemon
-         * TYPE_GOLDPIECE           for Goldpiece
+         * TYPE_JEWEL           for Jewel
          * TYPE_MUSHROOM_POISON     for Poison Mushroom
         */
         void Set_Bonus_Type(SpriteType bonus_type);
@@ -70,7 +70,7 @@ namespace TSC {
         */
         void Set_Force_Best_Item(bool enable);
         // Set the gold color
-        void Set_Goldcolor(DefaultColor new_color);
+        void Set_Jewel_Color(DefaultColor new_color);
 
         // Activates the bonus item
         virtual void Activate(void);
@@ -96,10 +96,10 @@ namespace TSC {
         // editor force best item option selected event
         bool Editor_Force_best_item_Select(const CEGUI::EventArgs& event);
         // editor gold color option selected event
-        bool Editor_Gold_Color_Select(const CEGUI::EventArgs& event);
+        bool Editor_Jewel_Color_Select(const CEGUI::EventArgs& event);
 
         CEGUI::Combobox* mp_force_best_item_box;
-        CEGUI::Combobox* mp_gold_color_box;
+        CEGUI::Combobox* mp_jewel_color_box;
 
         // force best possible item
         bool m_force_best_item;
@@ -110,8 +110,8 @@ namespace TSC {
         */
         typedef vector<cMovingSprite*> MovingSpriteList;
         MovingSpriteList m_active_items;
-        // Goldpiece color
-        DefaultColor m_gold_color;
+        // Jewel color
+        DefaultColor m_jewel_color;
 
         // Save to node
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);

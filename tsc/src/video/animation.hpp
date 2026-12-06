@@ -72,10 +72,10 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** *** Blinking points *** *** *** *** *** *** *** *** *** */
 
-    class cAnimation_Goldpiece : public cAnimation {
+    class cAnimation_Jewel : public cAnimation {
     public:
-        cAnimation_Goldpiece(cSprite_Manager* sprite_manager, float posx, float posy, float height = 40.0f, float width = 20.0f);
-        virtual ~cAnimation_Goldpiece(void);
+        cAnimation_Jewel(cSprite_Manager* sprite_manager, float posx, float posy, float height = 40.0f, float width = 20.0f);
+        virtual ~cAnimation_Jewel(void);
 
         // update
         virtual void Update(void);

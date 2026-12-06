@@ -25,7 +25,7 @@
 #include "../scripting/events/die_event.hpp"
 #include "../gui/hud.hpp"
 #include "../core/sprite_manager.hpp"
-#include "../objects/goldpiece.hpp"
+#include "../objects/jewel.hpp"
 
 namespace TSC {
 
@@ -304,8 +304,8 @@ void cEnemy::Handle_Ball_Hit(const cBall& ball, const cObjectCollision* p_collis
         // get points
         gp_hud->Add_Points(m_kill_points, ball.m_pos_x, ball.m_pos_y, "", static_cast<uint8_t>(255), 1);
 
-        // Generate goldpiece
-        Ball_Generate_Goldpiece(p_collision);
+        // Generate jewel
+        Ball_Generate_Jewel(p_collision);
 
         Set_Active(false);
         DownGrade(true);
@@ -371,15 +371,15 @@ void cEnemy::Ball_Destroy_Animation(const cBall& ball)
     pActive_Animation_Manager->Add(anim);
 }
 
-void cEnemy::Ball_Generate_Goldpiece(const cObjectCollision* p_collision)
+void cEnemy::Ball_Generate_Jewel(const cObjectCollision* p_collision)
 {
-    // create goldpiece
-    cMovingSprite* goldpiece = new cFGoldpiece(m_sprite_manager, p_collision->m_direction);
-    goldpiece->Set_Spawned(1);
+    // create jewel
+    cMovingSprite* jewel = new cFallingJewel(m_sprite_manager, p_collision->m_direction);
+    jewel->Set_Spawned(1);
     // set optimal position
-    goldpiece->Set_Pos(m_rect.m_x + ((m_rect.m_w / 2) - (goldpiece->m_rect.m_w / 2)), m_rect.m_y + ((m_rect.m_h / 2) - (goldpiece->m_rect.m_h / 2)), 1);
-    // add goldpiece
-    m_sprite_manager->Add(goldpiece);
+    jewel->Set_Pos(m_rect.m_x + ((m_rect.m_w / 2) - (jewel->m_rect.m_w / 2)), m_rect.m_y + ((m_rect.m_h / 2) - (jewel->m_rect.m_h / 2)), 1);
+    // add jewel
+    m_sprite_manager->Add(jewel);
 }
 
 void cEnemy::Set_Massive_Type(MassiveType type)

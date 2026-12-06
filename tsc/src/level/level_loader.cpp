@@ -24,7 +24,7 @@
 #include "../objects/bonusbox.hpp"
 #include "../objects/spinbox.hpp"
 #include "../objects/text_box.hpp"
-#include "../objects/goldpiece.hpp"
+#include "../objects/jewel.hpp"
 #include "../objects/powerup.hpp"
 #include "../objects/lemon.hpp"
 #include "../objects/moving_platform.hpp"
@@ -673,7 +673,7 @@ std::vector<cSprite*> cLevelLoader::Create_Boxes_From_XML_Tag(const std::string&
         // Update old values
         attributes["type"]      = "bonus";
         attributes["animation"] = "Default";
-        attributes["item"]      = int_to_string(TYPE_GOLDPIECE);
+        attributes["item"]      = int_to_string(TYPE_JEWEL);
 
         // Renamed old values
         if (attributes.exists("color")) {
@@ -717,8 +717,8 @@ std::vector<cSprite*> cLevelLoader::Create_Items_From_XML_Tag(const std::string&
         attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
 
     std::string type = attributes["type"];
-    if (type == "goldpiece")
-        result.push_back(new cGoldpiece(attributes, p_sprite_manager));
+    if (type == "jewel" || type == "goldpiece")
+        result.push_back(new cJewel(attributes, p_sprite_manager));
     else if (type == "mushroom")
         result.push_back(new cMushroom(attributes, p_sprite_manager));
     else if (type == "fireplant")

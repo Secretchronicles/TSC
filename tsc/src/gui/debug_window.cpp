@@ -152,7 +152,7 @@ void cDebug_Window::Update()
         }
         else if (p_obj->m_type == TYPE_BONUS_BOX) {
             bonusboxes++;
-            if (static_cast<const cBonusBox*>(p_obj)->box_type == TYPE_GOLDPIECE) {
+            if (static_cast<const cBonusBox*>(p_obj)->box_type == TYPE_JEWEL) {
                 goldboxes++;
             }
         }

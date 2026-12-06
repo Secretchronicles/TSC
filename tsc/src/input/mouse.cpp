@@ -28,7 +28,7 @@
 #include "../level/level.hpp"
 #include "../user/preferences.hpp"
 #include "../core/framerate.hpp"
-#include "../objects/goldpiece.hpp"
+#include "../objects/jewel.hpp"
 #include "../objects/level_exit.hpp"
 #include "../objects/level_entry.hpp"
 #include "../objects/secret_area.hpp"

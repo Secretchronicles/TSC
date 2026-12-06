@@ -386,7 +386,7 @@ void Preload_Images(bool draw_gui /* = 0 */)
     image_files.push_back(utf8_to_path("game/items/lemon_1.png"));
     // Feather
     //image_files.push_back( "game/items/feather_1.png" );
-    // Yellow Goldpiece
+    // Blue Jewel
     image_files.push_back(utf8_to_path("game/items/goldpiece/yellow/1.png"));
     image_files.push_back(utf8_to_path("game/items/goldpiece/yellow/2.png"));
     image_files.push_back(utf8_to_path("game/items/goldpiece/yellow/3.png"));
@@ -407,7 +407,7 @@ void Preload_Images(bool draw_gui /* = 0 */)
     image_files.push_back(utf8_to_path("game/items/goldpiece/yellow/8_falling.png"));
     image_files.push_back(utf8_to_path("game/items/goldpiece/yellow/9_falling.png"));
     image_files.push_back(utf8_to_path("game/items/goldpiece/yellow/10_falling.png"));
-    // Red Goldpiece
+    // Red Jewel
     image_files.push_back(utf8_to_path("game/items/goldpiece/red/1.png"));
     image_files.push_back(utf8_to_path("game/items/goldpiece/red/2.png"));
     image_files.push_back(utf8_to_path("game/items/goldpiece/red/3.png"));

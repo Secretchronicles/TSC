@@ -96,9 +96,9 @@ void cAnimation::Set_Pos_Z(float pos, float pos_rand /* = 0.0f */)
     m_pos_z_rand = pos_rand;
 }
 
-/* *** *** *** *** *** *** *** cAnimation_Goldpiece *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** cAnimation_Jewel *** *** *** *** *** *** *** *** *** *** */
 
-cAnimation_Goldpiece::cAnimation_Goldpiece(cSprite_Manager* sprite_manager, float posx, float posy, float height /* = 40.0f */, float width /* = 20.0f */)
+cAnimation_Jewel::cAnimation_Jewel(cSprite_Manager* sprite_manager, float posx, float posy, float height /* = 40.0f */, float width /* = 20.0f */)
     : cAnimation(sprite_manager)
 {
     Add_Image(pVideo->Get_Surface("animation/light_1/1.png"));
@@ -123,7 +123,7 @@ cAnimation_Goldpiece::cAnimation_Goldpiece(cSprite_Manager* sprite_manager, floa
     }
 }
 
-cAnimation_Goldpiece::~cAnimation_Goldpiece(void)
+cAnimation_Jewel::~cAnimation_Jewel(void)
 {
     // clear
     for (BlinkPointList::iterator itr = m_objects.begin(); itr != m_objects.end(); ++itr) {
@@ -133,7 +133,7 @@ cAnimation_Goldpiece::~cAnimation_Goldpiece(void)
     m_objects.clear();
 }
 
-void cAnimation_Goldpiece::Update(void)
+void cAnimation_Jewel::Update(void)
 {
     if (!m_active || editor_enabled) {
         return;
@@ -219,7 +219,7 @@ void cAnimation_Goldpiece::Update(void)
     }
 }
 
-void cAnimation_Goldpiece::Draw(cSurface_Request* request /* = NULL */)
+void cAnimation_Jewel::Draw(cSurface_Request* request /* = NULL */)
 {
     if (!m_active) {
         return;

@@ -26,7 +26,7 @@
 #include "../user/preferences.hpp"
 #include "../audio/audio.hpp"
 #include "../level/level_player.hpp"
-#include "../objects/goldpiece.hpp"
+#include "../objects/jewel.hpp"
 #include "../objects/level_exit.hpp"
 #include "../input/keyboard.hpp"
 #include "../input/mouse.hpp"

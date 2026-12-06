@@ -62,8 +62,8 @@ namespace TSC {
         unsigned int m_lives;
         // points
         long m_points;
-        // goldpieces
-        unsigned int m_goldpieces;
+        // jewels
+        unsigned int m_jewels;
         // player type
         unsigned int m_player_type;
         // player's previous type (previous power before a temporary power)

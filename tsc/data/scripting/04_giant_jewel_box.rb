@@ -62,7 +62,7 @@ module Std
           @count.times do
             jewel = FallingJewel.new
             jewel.start_at(box.x, box.y - 30)
-            jewel.gold_color = rand(10) <= 7 ? :yellow : :red
+            jewel.gold_color = rand(10) <= 7 ? :blue : :red
             jewel.velocity_y = rand(61)
             jewel.velocity_x = -10 + rand(21)
             jewel.show

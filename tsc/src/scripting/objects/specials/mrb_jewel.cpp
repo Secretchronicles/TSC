@@ -12,7 +12,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "../../../objects/goldpiece.hpp"
+#include "../../../objects/jewel.hpp"
 #include "../../../core/sprite_manager.hpp"
 #include "../../../level/level.hpp"
 #include "mrb_jewel.hpp"
@@ -60,7 +60,7 @@ MRUBY_IMPLEMENT_EVENT(activate);
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    cGoldpiece* p_jewel = new cGoldpiece(pActive_Level->m_sprite_manager);
+    cJewel* p_jewel = new cJewel(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_jewel;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -83,19 +83,19 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
  *
  * =item [sym]
  *
- * The new jewel color. One of the symbols C<:red> or C<:yellow>.
+ * The new jewel color. One of the symbols C<:red> or C<:blue>.
  *
  * =back
  */
-static mrb_value Set_Gold_Color(mrb_state* p_state, mrb_value self)
+static mrb_value Set_Jewel_Color(mrb_state* p_state, mrb_value self)
 {
     mrb_sym colsym;
     mrb_get_args(p_state, "n", &colsym);
     std::string colorstr(mrb_sym2name(p_state, colsym));
 
     DefaultColor col;
-    if (colorstr == "yellow")
-        col = COL_YELLOW;
+    if (colorstr == "blue" || colorstr == "yellow")
+        col = COL_BLUE;
     else if (colorstr == "red")
         col = COL_RED;
     else {
@@ -103,8 +103,8 @@ static mrb_value Set_Gold_Color(mrb_state* p_state, mrb_value self)
         return mrb_nil_value(); // Not reached
     }
 
-    cGoldpiece* p_jewel = Get_Data_Ptr<cGoldpiece>(p_state, self);
-    p_jewel->Set_Gold_Color(col);
+    cJewel* p_jewel = Get_Data_Ptr<cJewel>(p_state, self);
+    p_jewel->Set_Jewel_Color(col);
 
     return mrb_symbol_value(colsym);
 }
@@ -117,13 +117,13 @@ static mrb_value Set_Gold_Color(mrb_state* p_state, mrb_value self)
  * Returns the jewel’s current color. See L<#gold_color=> for a
  * list of possible return values.
  */
-static mrb_value Get_Gold_Color(mrb_state* p_state, mrb_value self)
+static mrb_value Get_Jewel_Color(mrb_state* p_state, mrb_value self)
 {
-    cGoldpiece* p_jewel = Get_Data_Ptr<cGoldpiece>(p_state, self);
+    cJewel* p_jewel = Get_Data_Ptr<cJewel>(p_state, self);
 
     switch (p_jewel->m_color_type) {
-    case COL_YELLOW:
-        return str2sym(p_state, "yellow");
+    case COL_BLUE:
+        return str2sym(p_state, "blue");
     case COL_RED:
         return str2sym(p_state, "red");
     default:
@@ -140,7 +140,7 @@ static mrb_value Get_Gold_Color(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Activate(mrb_state* p_state, mrb_value self)
 {
-    cGoldpiece* p_jewel = Get_Data_Ptr<cGoldpiece>(p_state, self);
+    cJewel* p_jewel = Get_Data_Ptr<cJewel>(p_state, self);
     p_jewel->Activate();
     return mrb_nil_value();
 }
@@ -151,8 +151,8 @@ void TSC::Scripting::Init_Jewel(mrb_state* p_state)
     MRB_SET_INSTANCE_TT(p_rcJewel, MRB_TT_DATA);
 
     mrb_define_method(p_state, p_rcJewel, "initialize", Initialize, MRB_ARGS_NONE());
-    mrb_define_method(p_state, p_rcJewel, "gold_color=", Set_Gold_Color, MRB_ARGS_REQ(1));
-    mrb_define_method(p_state, p_rcJewel, "gold_color", Get_Gold_Color, MRB_ARGS_NONE());
+    mrb_define_method(p_state, p_rcJewel, "gold_color=", Set_Jewel_Color, MRB_ARGS_REQ(1));
+    mrb_define_method(p_state, p_rcJewel, "gold_color", Get_Jewel_Color, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcJewel, "activate", Activate, MRB_ARGS_NONE());
 
     mrb_define_method(p_state, p_rcJewel, "on_activate", MRUBY_EVENT_HANDLER(activate), MRB_ARGS_BLOCK());

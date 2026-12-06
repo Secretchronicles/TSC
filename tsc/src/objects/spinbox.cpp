@@ -181,7 +181,7 @@ void cSpinBox::Update(void)
                     // check for items
                     if (col_obj->m_type == TYPE_MUSHROOM_LIVE_1 || col_obj->m_type == TYPE_MUSHROOM_DEFAULT ||
                             col_obj->m_type == TYPE_MUSHROOM_POISON || col_obj->m_type == TYPE_MUSHROOM_BLUE || col_obj->m_type == TYPE_MUSHROOM_GHOST ||
-                            col_obj->m_type == TYPE_FIREPLANT || col_obj->m_type == TYPE_LEMON || col_obj->m_type == TYPE_FALLING_GOLDPIECE) {
+                            col_obj->m_type == TYPE_FIREPLANT || col_obj->m_type == TYPE_LEMON || col_obj->m_type == TYPE_FALLING_JEWEL) {
                         // found blocking active object
                         spin_again = 1;
                     }

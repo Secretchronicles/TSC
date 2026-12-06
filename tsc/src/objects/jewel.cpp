@@ -1,5 +1,5 @@
 /***************************************************************************
- * goldpiece.cpp  -  goldpiece class
+ * jewel.cpp  -  jewel class
  *
  * Copyright © 2003 - 2011 Florian Richter
  * Copyright © 2012-2020 The TSC Contributors
@@ -14,7 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "../objects/goldpiece.hpp"
+#include "../objects/jewel.hpp"
 #include "../core/game_core.hpp"
 #include "../level/level_player.hpp"
 #include "../audio/audio.hpp"
@@ -29,55 +29,55 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** *** cGoldpiece *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** cJewel *** *** *** *** *** *** *** *** *** *** *** */
 
-cGoldpiece::cGoldpiece(cSprite_Manager* sprite_manager, DefaultColor color /* = COL_YELLOW */)
+cJewel::cJewel(cSprite_Manager* sprite_manager, DefaultColor color /* = COL_BLUE */)
     : cMovingSprite(sprite_manager, "item")
 {
-    cGoldpiece::Init(color);
+    cJewel::Init(color);
 }
 
-cGoldpiece::cGoldpiece(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
+cJewel::cJewel(XmlAttributes& attributes, cSprite_Manager* sprite_manager)
     : cMovingSprite(sprite_manager, "item")
 {
-    cGoldpiece::Init();
+    cJewel::Init();
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
-    // gold color
-    Set_Gold_Color(Get_Color_Id(attributes.fetch("color", Get_Color_Name(m_color_type))));
+    // jewel color
+    Set_Jewel_Color(Get_Color_Id(attributes.fetch("color", Get_Color_Name(m_color_type))));
 }
 
-cGoldpiece::~cGoldpiece(void)
+cJewel::~cJewel(void)
 {
     //
 }
 
-void cGoldpiece::Init(DefaultColor color /* = COL_YELLOW */)
+void cJewel::Init(DefaultColor color /* = COL_BLUE */)
 {
     m_sprite_array = ARRAY_ACTIVE;
     m_massive_type = MASS_PASSIVE;
-    m_type = TYPE_GOLDPIECE;
+    m_type = TYPE_JEWEL;
     m_pos_z = 0.041f;
     m_can_be_on_ground = 0;
 
-    Set_Gold_Color(color);
+    Set_Jewel_Color(color);
 }
 
-cGoldpiece* cGoldpiece::Copy(void) const
+cJewel* cJewel::Copy(void) const
 {
-    cGoldpiece* goldpiece = new cGoldpiece(m_sprite_manager);
-    goldpiece->Set_Pos(m_start_pos_x, m_start_pos_y, 1);
-    goldpiece->Set_Gold_Color(m_color_type);
-    return goldpiece;
+    cJewel* jewel = new cJewel(m_sprite_manager);
+    jewel->Set_Pos(m_start_pos_x, m_start_pos_y, 1);
+    jewel->Set_Jewel_Color(m_color_type);
+    return jewel;
 }
 
-std::string cGoldpiece::Get_XML_Type_Name()
+std::string cJewel::Get_XML_Type_Name()
 {
-    return "goldpiece";
+    return "jewel";
 }
 
-xmlpp::Element* cGoldpiece::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* cJewel::Save_To_XML_Node(xmlpp::Element* p_element)
 {
     xmlpp::Element* p_node = cMovingSprite::Save_To_XML_Node(p_element);
 
@@ -87,25 +87,25 @@ xmlpp::Element* cGoldpiece::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
-void cGoldpiece::Load_From_Savegame(cSave_Level_Object* save_object)
+void cJewel::Load_From_Savegame(cSave_Level_Object* save_object)
 {
     cMovingSprite::Load_From_Savegame(save_object);
 }
 
-void cGoldpiece::Set_Gold_Color(DefaultColor color)
+void cJewel::Set_Jewel_Color(DefaultColor color)
 {
-    m_color_type = color;
+    m_color_type = color == COL_RED ? COL_RED : COL_BLUE;
 
     // clear images
     Clear_Images();
 
-    if (m_type == TYPE_FALLING_GOLDPIECE) {
+    if (m_type == TYPE_FALLING_JEWEL) {
         if (m_color_type == COL_RED) {
             Add_Image_Set("main", "game/items/goldpiece/red/falling.imgset");
 
             m_name = _("Red Falling Jewel");
         }
-        // default is yellow
+        // default is blue
         else {
             Add_Image_Set("main", "game/items/goldpiece/yellow/falling.imgset");
 
@@ -118,7 +118,7 @@ void cGoldpiece::Set_Gold_Color(DefaultColor color)
 
             m_name = _("Red Jewel");
         }
-        // default is yellow
+        // default is blue
         else {
             Add_Image_Set("main", "game/items/goldpiece/yellow/jewel.imgset");
 
@@ -127,7 +127,7 @@ void cGoldpiece::Set_Gold_Color(DefaultColor color)
     }
 
     Set_Image_Set("main", 1);
-    if (m_type == TYPE_JUMPING_GOLDPIECE || m_type == TYPE_FALLING_GOLDPIECE) {
+    if (m_type == TYPE_JUMPING_JEWEL || m_type == TYPE_FALLING_JEWEL) {
         Set_Animation_Speed(1.143);
     }
     else {
@@ -135,14 +135,14 @@ void cGoldpiece::Set_Gold_Color(DefaultColor color)
     }
 }
 
-void cGoldpiece::Activate(void)
+void cJewel::Activate(void)
 {
     if (!m_active) {
         return;
     }
 
     // animation
-    cAnimation_Goldpiece* anim = new cAnimation_Goldpiece(m_sprite_manager, m_pos_x + (m_col_rect.m_w / 10), m_pos_y + (m_col_rect.m_h / 10));
+    cAnimation_Jewel* anim = new cAnimation_Jewel(m_sprite_manager, m_pos_x + (m_col_rect.m_w / 10), m_pos_y + (m_col_rect.m_h / 10));
 
     // gold
     unsigned int points = 0;
@@ -161,7 +161,7 @@ void cGoldpiece::Activate(void)
     pActive_Animation_Manager->Add(anim);
 
     // if jumping double the points
-    if (m_type == TYPE_JUMPING_GOLDPIECE) {
+    if (m_type == TYPE_JUMPING_JEWEL) {
         points *= 2;
     }
     else {
@@ -188,7 +188,7 @@ void cGoldpiece::Activate(void)
     }
 }
 
-void cGoldpiece::Update(void)
+void cJewel::Update(void)
 {
     if (!m_valid_update || !Is_Visible_On_Screen()) {
         return;
@@ -197,7 +197,7 @@ void cGoldpiece::Update(void)
     Update_Animation();
 }
 
-void cGoldpiece::Draw(cSurface_Request* request /* = NULL */)
+void cJewel::Draw(cSurface_Request* request /* = NULL */)
 {
     if (!m_valid_draw) {
         return;
@@ -211,7 +211,7 @@ void cGoldpiece::Draw(cSurface_Request* request /* = NULL */)
     cMovingSprite::Draw(request);
 }
 
-bool cGoldpiece::Is_Update_Valid()
+bool cJewel::Is_Update_Valid()
 {
     // if not visible
     if (!m_active) {
@@ -221,7 +221,7 @@ bool cGoldpiece::Is_Update_Valid()
     return 1;
 }
 
-void cGoldpiece::Handle_Collision_Player(cObjectCollision* collision)
+void cJewel::Handle_Collision_Player(cObjectCollision* collision)
 {
     // invalid
     if (collision->m_direction == DIR_UNDEFINED) {
@@ -231,28 +231,28 @@ void cGoldpiece::Handle_Collision_Player(cObjectCollision* collision)
     Activate();
 }
 
-void cGoldpiece::Handle_Collision_Lava(cObjectCollision* collision)
+void cJewel::Handle_Collision_Lava(cObjectCollision* collision)
 {
     Set_Active(false);
 }
 
-/* *** *** *** *** *** *** cJGoldpiecee *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** cJumpingJewel *** *** *** *** *** *** *** *** *** *** *** */
 
-cJGoldpiece::cJGoldpiece(cSprite_Manager* sprite_manager, DefaultColor color /* = COL_YELLOW */)
-        : cGoldpiece(sprite_manager, color)
+cJumpingJewel::cJumpingJewel(cSprite_Manager* sprite_manager, DefaultColor color /* = COL_BLUE */)
+        : cJewel(sprite_manager, color)
 {
-    m_type = TYPE_JUMPING_GOLDPIECE;
+    m_type = TYPE_JUMPING_JEWEL;
     Set_Spawned(1);
 
     m_vely = -18.0f;
 }
 
-cJGoldpiece::~cJGoldpiece(void)
+cJumpingJewel::~cJumpingJewel(void)
 {
     //
 }
 
-void cJGoldpiece::Update(void)
+void cJumpingJewel::Update(void)
 {
     if (!m_active) {
         return;
@@ -270,17 +270,17 @@ void cJGoldpiece::Update(void)
     }
 }
 
-Col_Valid_Type cJGoldpiece::Validate_Collision(cSprite* obj)
+Col_Valid_Type cJumpingJewel::Validate_Collision(cSprite* obj)
 {
     return COL_VTYPE_NOT_VALID;
 }
 
-/* *** *** *** *** *** *** cFGoldpiecee *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** cFallingJewel *** *** *** *** *** *** *** *** *** *** *** */
 
-cFGoldpiece::cFGoldpiece(cSprite_Manager* sprite_manager, ObjectDirection dir /* = DIR_NOTHING */, DefaultColor color /* = COL_YELLOW */)
-        : cGoldpiece(sprite_manager, color)
+cFallingJewel::cFallingJewel(cSprite_Manager* sprite_manager, ObjectDirection dir /* = DIR_NOTHING */, DefaultColor color /* = COL_BLUE */)
+        : cJewel(sprite_manager, color)
 {
-    m_type = TYPE_FALLING_GOLDPIECE;
+    m_type = TYPE_FALLING_JEWEL;
     m_camera_range = 2000;
     m_gravity_max = 25.0f;
     m_can_be_on_ground = 1;
@@ -307,12 +307,12 @@ cFGoldpiece::cFGoldpiece(cSprite_Manager* sprite_manager, ObjectDirection dir /*
     }
 }
 
-cFGoldpiece::~cFGoldpiece(void)
+cFallingJewel::~cFallingJewel(void)
 {
     //
 }
 
-void cFGoldpiece::Update(void)
+void cFallingJewel::Update(void)
 {
     if (!m_valid_update || !Is_In_Range()) {
         return;
@@ -326,7 +326,7 @@ void cFGoldpiece::Update(void)
     }
 }
 
-Col_Valid_Type cFGoldpiece::Validate_Collision(cSprite* obj)
+Col_Valid_Type cFallingJewel::Validate_Collision(cSprite* obj)
 {
     // basic validation checking
     Col_Valid_Type basic_valid = Validate_Collision_Ghost(obj);
@@ -365,7 +365,7 @@ Col_Valid_Type cFGoldpiece::Validate_Collision(cSprite* obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-void cFGoldpiece::Handle_Collision_Massive(cObjectCollision* collision)
+void cFallingJewel::Handle_Collision_Massive(cObjectCollision* collision)
 {
     if (collision->m_direction == DIR_RIGHT || collision->m_direction == DIR_LEFT) {
         Turn_Around(collision->m_direction);
@@ -389,7 +389,7 @@ void cFGoldpiece::Handle_Collision_Massive(cObjectCollision* collision)
     }
 }
 
-void cFGoldpiece::Handle_Collision_Box(ObjectDirection cdirection, GL_rect* r2)
+void cFallingJewel::Handle_Collision_Box(ObjectDirection cdirection, GL_rect* r2)
 {
     // if unsupported collision direction
     if (cdirection != DIR_DOWN && cdirection != DIR_LEFT && cdirection != DIR_RIGHT) {

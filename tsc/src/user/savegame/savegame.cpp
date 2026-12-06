@@ -263,7 +263,7 @@ int cSavegame::Load_Game(unsigned int save_slot)
     }
 
     gp_hud->Set_Points(savegame->m_points);
-    gp_hud->Set_Jewels(savegame->m_goldpieces);
+    gp_hud->Set_Jewels(savegame->m_jewels);
     gp_hud->Set_Lives(savegame->m_lives);
     gp_hud->Set_Item(static_cast<SpriteType>(savegame->m_itembox_item), 0);
     gp_hud->Set_Text(_("Savegame ") + int_to_string(save_slot) + _(" loaded"));
@@ -296,7 +296,7 @@ bool cSavegame::Save_Game(unsigned int save_slot, std::string description)
     savegame->m_level_engine_version = level_engine_version;
     savegame->m_save_time = time(NULL);
     savegame->m_description = description;
-    savegame->m_goldpieces = gp_hud->Get_Jewels();
+    savegame->m_jewels = gp_hud->Get_Jewels();
 
     savegame->m_lives = gp_hud->Get_Lives();
     savegame->m_points = gp_hud->Get_Points();

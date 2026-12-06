@@ -17,7 +17,7 @@
 #include "../objects/ball.hpp"
 #include "../core/game_core.hpp"
 #include "../enemies/enemy.hpp"
-#include "../objects/goldpiece.hpp"
+#include "../objects/jewel.hpp"
 #include "../enemies/gee.hpp"
 #include "../enemies/spika.hpp"
 #include "../level/level_player.hpp"

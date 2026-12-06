@@ -25,7 +25,7 @@
 #include "../core/sprite_manager.hpp"
 #include "../level/level_editor.hpp"
 #include "../core/game_core.hpp"
-#include "../objects/goldpiece.hpp"
+#include "../objects/jewel.hpp"
 #include "../core/sprite_manager.hpp"
 #include "../core/i18n.hpp"
 #include "../core/global_basic.hpp"
@@ -72,14 +72,12 @@ void cBonusBox::Init(void)
     m_can_be_on_ground = 0;
 
     Set_Animation_Type("Bonus");
-    m_gold_color = COL_DEFAULT;
-    Set_Goldcolor(COL_YELLOW);
-
     box_type = TYPE_UNDEFINED;
+    m_jewel_color = COL_BLUE;
     m_name = _("Bonusbox Empty");
 
     mp_force_best_item_box = NULL;
-    mp_gold_color_box      = NULL;
+    mp_jewel_color_box      = NULL;
 }
 
 cBonusBox* cBonusBox::Copy(void) const
@@ -90,7 +88,7 @@ cBonusBox* cBonusBox::Copy(void) const
     bonusbox->Set_Bonus_Type(box_type);
     bonusbox->Set_Invisible(m_box_invisible);
     bonusbox->Set_Force_Best_Item(m_force_best_item);
-    bonusbox->Set_Goldcolor(m_gold_color);
+    bonusbox->Set_Jewel_Color(m_jewel_color);
     bonusbox->Set_Useable_Count(m_start_useable_count, 1);
     return bonusbox;
 }
@@ -104,8 +102,8 @@ void cBonusBox::Load_From_XML(XmlAttributes& attributes)
     // force best possible item
     Set_Force_Best_Item(string_to_int(attributes["force_best_item"]));
     // gold color
-    if (box_type == TYPE_GOLDPIECE)
-        Set_Goldcolor(Get_Color_Id(attributes.fetch("gold_color", Get_Color_Name(m_gold_color))));
+    if (box_type == TYPE_JEWEL)
+        Set_Jewel_Color(Get_Color_Id(attributes.fetch("gold_color", Get_Color_Name(m_jewel_color))));
 }
 
 xmlpp::Element* cBonusBox::Save_To_XML_Node(xmlpp::Element* p_element)
@@ -115,8 +113,8 @@ xmlpp::Element* cBonusBox::Save_To_XML_Node(xmlpp::Element* p_element)
     // force best possible item
     Add_Property(p_node, "force_best_item", m_force_best_item);
     // gold color
-    if (box_type == TYPE_GOLDPIECE)
-        Add_Property(p_node, "gold_color", Get_Color_Name(m_gold_color));
+    if (box_type == TYPE_JEWEL)
+        Add_Property(p_node, "gold_color", Get_Color_Name(m_jewel_color));
 
     return p_node;
 }
@@ -180,13 +178,8 @@ void cBonusBox::Set_Bonus_Type(SpriteType bonus_type)
         m_item_image = cImageSet::Fetch_Single_Image("game/items/lemon.imgset");
         m_name = _("Bonusbox Lemon");
     }
-    else if (box_type == TYPE_GOLDPIECE) {
-        if (m_gold_color == COL_RED) {
-            m_item_image = cImageSet::Fetch_Single_Image("game/items/goldpiece/red/jewel.imgset");
-        }
-        else {
-            m_item_image = cImageSet::Fetch_Single_Image("game/items/goldpiece/yellow/jewel.imgset");
-        }
+    else if (box_type == TYPE_JEWEL) {
+        Set_Jewel_Color(m_jewel_color);
     }
     else if (box_type == TYPE_MUSHROOM_POISON) {
         m_item_image = cImageSet::Fetch_Single_Image("game/items/berry_poison.imgset");
@@ -208,44 +201,21 @@ void cBonusBox::Set_Force_Best_Item(bool enable)
     m_force_best_item = enable;
 }
 
-void cBonusBox::Set_Goldcolor(DefaultColor new_color)
+void cBonusBox::Set_Jewel_Color(DefaultColor new_color)
 {
-    /* FIXME: Due to bad code design, we have to re-set this even
-     * if the colour is already set. Background: The box is created
-     * with goldcolor set to YELLOW, but the box type itself is set
-     * to UNDEFINED (= empty box). When you set the box type to GOLDPIECE,
-     * this results in a call to Set_Goldcolor() (this method), but as the
-     * goldcolor is already set, it would immediately return. Problem with
-     * this is that m_name doesn’t get adjusted, it will show whatever
-     * the box was previously (usually UNDEFINED => "Bonusbox Empty").
-     * The proper solution to this is to divide gold boxes and powerup boxes;
-     * it doesn’t make sense to set the gold color on a fireberry box for
-     * example anyway. */
-    // already set
-    //if (m_gold_color == new_color) {
-    //    return;
-    //}
+    m_jewel_color = new_color == COL_RED ? COL_RED : COL_BLUE;
 
-    if (new_color == COL_DEFAULT) {
-        m_gold_color = COL_YELLOW;
-    }
-
-    m_gold_color = new_color;
-
-    if (box_type != TYPE_GOLDPIECE) {
+    if (box_type != TYPE_JEWEL) {
         return;
     }
 
-    if (m_gold_color == COL_YELLOW) {
+    if (m_jewel_color == COL_BLUE) {
         m_item_image = cImageSet::Fetch_Single_Image("game/items/goldpiece/yellow/jewel.imgset");
         m_name = _("Bonusbox Jewel");
     }
-    else if (m_gold_color == COL_RED) {
+    else {
         m_item_image = cImageSet::Fetch_Single_Image("game/items/goldpiece/red/jewel.imgset");
         m_name = _("Bonusbox Red Jewel");
-    }
-    else {
-        cerr << "Warning : Unknown Bonusbox Gold Color " << m_gold_color << endl;
     }
 }
 
@@ -327,13 +297,13 @@ void cBonusBox::Activate(void)
         // add to global objects
         m_sprite_manager->Add(lemon);
     }
-    else if (box_type == TYPE_GOLDPIECE) {
+    else if (box_type == TYPE_JEWEL) {
         pAudio->Play_Sound("item/jewel_1.ogg");
 
-        cJGoldpiece* goldpiece = new cJGoldpiece(m_sprite_manager, m_gold_color);
-        goldpiece->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_pos_y, 1);
+        cJumpingJewel* jewel = new cJumpingJewel(m_sprite_manager, m_jewel_color);
+        jewel->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_pos_y, 1);
         // add to global objects
-        m_sprite_manager->Add(goldpiece);
+        m_sprite_manager->Add(jewel);
     }
     else {
         cerr << "Error : Unknown bonusbox item type " << box_type << endl;
@@ -484,7 +454,7 @@ void cBonusBox::Editor_Activate(void)
     else if (box_type == TYPE_LEMON) {
         combobox->setText(UTF8_("Lemon"));
     }
-    else if (box_type == TYPE_GOLDPIECE) {
+    else if (box_type == TYPE_JEWEL) {
         combobox->setText(UTF8_("Jewel"));
     }
     else if (box_type == TYPE_MUSHROOM_POISON) {
@@ -517,14 +487,14 @@ void cBonusBox::Editor_Activate(void)
     pLevel_Editor->Add_Config_Widget(UTF8_("Force item"), UTF8_("Force best available item when activated"), mp_force_best_item_box);
 
     // gold color
-    mp_gold_color_box = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "editor_bonusbox_gold_color"));
+    mp_jewel_color_box = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "editor_bonusbox_jewel_color"));
 
-    mp_gold_color_box->addItem(new CEGUI::ListboxTextItem("yellow"));
-    mp_gold_color_box->addItem(new CEGUI::ListboxTextItem("red"));
-    mp_gold_color_box->setText(Get_Color_Name(m_gold_color));
+    mp_jewel_color_box->addItem(new CEGUI::ListboxTextItem("blue"));
+    mp_jewel_color_box->addItem(new CEGUI::ListboxTextItem("red"));
+    mp_jewel_color_box->setText(Get_Color_Name(m_jewel_color));
 
-    mp_gold_color_box->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cBonusBox::Editor_Gold_Color_Select, this));
-    pLevel_Editor->Add_Config_Widget(UTF8_("Jewel color"), UTF8_("Jewel color if the item is a jewel"), mp_gold_color_box);
+    mp_jewel_color_box->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cBonusBox::Editor_Jewel_Color_Select, this));
+    pLevel_Editor->Add_Config_Widget(UTF8_("Jewel color"), UTF8_("Jewel color if the item is a jewel"), mp_jewel_color_box);
 
     // init
     Editor_Init();
@@ -536,14 +506,14 @@ void cBonusBox::Editor_Deactivate(void)
 
     // Clear pointers for sane debugging
     mp_force_best_item_box = NULL;
-    mp_gold_color_box      = NULL;
+    mp_jewel_color_box      = NULL;
 }
 
 void cBonusBox::Editor_State_Update(void)
 {
     // Force best item
     if (box_type == TYPE_UNDEFINED || box_type == TYPE_POWERUP || box_type == TYPE_MUSHROOM_DEFAULT || box_type == TYPE_MUSHROOM_LIVE_1 || box_type == TYPE_MUSHROOM_POISON ||
-            box_type == TYPE_MUSHROOM_GHOST || box_type == TYPE_LEMON || box_type == TYPE_GOLDPIECE) {
+            box_type == TYPE_MUSHROOM_GHOST || box_type == TYPE_LEMON || box_type == TYPE_JEWEL) {
         mp_force_best_item_box->setEnabled(0);
     }
     else {
@@ -551,11 +521,11 @@ void cBonusBox::Editor_State_Update(void)
     }
 
     // gold color
-    if (box_type != TYPE_GOLDPIECE) {
-        mp_gold_color_box->setEnabled(0);
+    if (box_type != TYPE_JEWEL) {
+        mp_jewel_color_box->setEnabled(0);
     }
     else {
-        mp_gold_color_box->setEnabled(1);
+        mp_jewel_color_box->setEnabled(1);
     }
 }
 
@@ -593,7 +563,7 @@ bool cBonusBox::Editor_Item_Select(const CEGUI::EventArgs& event)
         Set_Bonus_Type(TYPE_LEMON);
     }
     else if (item->getText().compare(UTF8_("Jewel")) == 0) {
-        Set_Bonus_Type(TYPE_GOLDPIECE);
+        Set_Bonus_Type(TYPE_JEWEL);
     }
     else if (item->getText().compare(UTF8_("Poisonous berry")) == 0) {
         Set_Bonus_Type(TYPE_MUSHROOM_POISON);
@@ -625,12 +595,12 @@ bool cBonusBox::Editor_Force_best_item_Select(const CEGUI::EventArgs& event)
     return 1;
 }
 
-bool cBonusBox::Editor_Gold_Color_Select(const CEGUI::EventArgs& event)
+bool cBonusBox::Editor_Jewel_Color_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
 
-    Set_Goldcolor(Get_Color_Id(item->getText().c_str()));
+    Set_Jewel_Color(Get_Color_Id(item->getText().c_str()));
 
     return 1;
 }

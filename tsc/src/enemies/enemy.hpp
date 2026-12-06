@@ -122,7 +122,7 @@ namespace TSC {
         virtual bool Is_Update_Valid();
 
         void Ball_Destroy_Animation(const cBall& ball);
-        void Ball_Generate_Goldpiece(const cObjectCollision* p_collision);
+        void Ball_Generate_Jewel(const cObjectCollision* p_collision);
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

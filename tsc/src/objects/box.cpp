@@ -455,7 +455,7 @@ void cBaseBox::Draw(cSurface_Request* request /* = NULL */)
 void cBaseBox::Generate_Activation_Particles(void)
 {
     // no default/unimportant boxes
-    if (m_type == TYPE_SPIN_BOX || m_type == TYPE_TEXT_BOX || box_type == TYPE_GOLDPIECE) {
+    if (m_type == TYPE_SPIN_BOX || m_type == TYPE_TEXT_BOX || box_type == TYPE_JEWEL) {
         return;
     }
 
@@ -596,7 +596,7 @@ Col_Valid_Type cBaseBox::Validate_Collision(cSprite* obj)
     case TYPE_MUSHROOM_POISON:
     case TYPE_MUSHROOM_BLUE:
     case TYPE_MUSHROOM_GHOST:
-    case TYPE_FALLING_GOLDPIECE: {
+    case TYPE_FALLING_JEWEL: {
         return COL_VTYPE_BLOCKING;
     }
     default: {

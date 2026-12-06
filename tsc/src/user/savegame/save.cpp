@@ -53,7 +53,7 @@ void cSave::Init(void)
     // player
     m_lives = 0;
     m_points = 0;
-    m_goldpieces = 0;
+    m_jewels = 0;
     m_player_type = 0;
     m_player_state = 0;
     m_itembox_item = 0;
@@ -132,7 +132,7 @@ void cSave::Write_To_File(fs::path filepath)
 #endif
     Add_Property(p_node, "lives", m_lives);
     Add_Property(p_node, "points", m_points);
-    Add_Property(p_node, "goldpieces", m_goldpieces);
+    Add_Property(p_node, "goldpieces", m_jewels);
     Add_Property(p_node, "type", m_player_type);
     Add_Property(p_node, "type_temp_power", m_player_type_temp_power);
     Add_Property(p_node, "invincible_star", m_invincible_lemon);
