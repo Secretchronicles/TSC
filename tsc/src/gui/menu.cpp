@@ -28,6 +28,9 @@
 #include "../level/level.hpp"
 #include "../overworld/overworld.hpp"
 #include "../user/preferences.hpp"
+#include "../user/savegame/savegame.hpp"
+#include "../user/savegame/save.hpp"
+#include <memory>
 #include "../input/keyboard.hpp"
 #include "../core/filesystem/resource_manager.hpp"
 #include "../core/global_basic.hpp"
@@ -43,20 +46,21 @@ namespace TSC {
 
 cMenuHandler::cMenuHandler(void)
 {
-    fs::path lvl_path = menu_level_path();
-    if (fs::exists(lvl_path)) {
-        m_level = cLevel::Load_From_File(lvl_path);
-    }
-    else {
-        // at least give it something so it doesn't crash
+    m_background_path = menu_level_path();
+    if (fs::is_regular_file(m_background_path))
+        m_level = cLevel::Load_From_File(m_background_path);
+    else
         m_level = new cLevel();
-    }
 
     m_camera = new cCamera(m_level->m_sprite_manager);
     m_player = new cSprite(m_level->m_sprite_manager);
     m_player->Set_Massive_Type(MASS_PASSIVE);
     Reset();
+    Add_Logo();
+}
 
+void cMenuHandler::Add_Logo()
+{
     // TSC logo image
     mp_tsc_logo = new cHudSprite(m_level->m_sprite_manager);
     mp_tsc_logo->Set_Image(pVideo->Get_Surface("game/logo/logo.png"));
@@ -191,32 +195,61 @@ unsigned int cMenuHandler::Get_Size(void) const
 
 fs::path cMenuHandler::menu_level_path()
 {
-    // determine level for the menu
-    fs::path result;
-    std::string level;
+    const auto find_level = [](const std::string& name) {
+        const auto filename = name + ".tsclvl";
+        auto path = pResource_Manager->Get_User_Level(filename);
+        return fs::is_regular_file(path) ? path : pResource_Manager->Get_Game_Level(filename);
+    };
 
-    // User specified menu level
-    level = pPreferences->m_menu_level;
-    if (!level.empty()) {
-        level = level + ".tsclvl";
-
-        result = pResource_Manager->Get_User_Level(level);
-        if (fs::exists(result))
-            return result;
-
-        result = pResource_Manager->Get_Game_Level(level);
-        if (fs::exists(result))
-            return result;
+    std::string level = pPreferences->m_menu_level;
+    if (level.empty() || level == "auto") {
+        level = cPreferences::m_menu_level_default;
+        const int slot = pPreferences->m_last_save_slot;
+        if (pSavegame && slot >= 0 && pSavegame->Is_Valid(static_cast<unsigned int>(slot))) {
+            try {
+                std::unique_ptr<cSave> saved(pSavegame->Load(static_cast<unsigned int>(slot)));
+                if (saved && saved->m_version > SAVEGAME_VERSION_UNSUPPORTED) {
+                    if (saved->m_overworld_active == "World 2")
+                        level = "menu_green_1";
+                    else if (saved->m_overworld_active == "World 3" || saved->m_overworld_active == "World 4")
+                        level = "menu_blue_1";
+                }
+            }
+            catch (const std::exception& error) {
+                std::cerr << "Could not select the title scene from save slot " << slot << ": " << error.what() << std::endl;
+            }
+        }
     }
 
-    // Default menu level
-    level = pPreferences->m_menu_level_default + ".tsclvl";
+    auto path = find_level(level);
+    return fs::is_regular_file(path) ? path : find_level(cPreferences::m_menu_level_default);
+}
 
-    result = pResource_Manager->Get_User_Level(level);
-    if (fs::exists(result))
-        return result;
+bool cMenuHandler::Refresh_Background()
+{
+    const auto path = menu_level_path();
+    if (path == m_background_path || !fs::is_regular_file(path))
+        return false;
 
-    return pResource_Manager->Get_Game_Level(level);
+    std::unique_ptr<cLevel> replacement;
+    try {
+        replacement.reset(cLevel::Load_From_File(path));
+    }
+    catch (const std::exception& error) {
+        std::cerr << "Could not load a new title scene: " << error.what() << std::endl;
+        return false;
+    }
+    if (!replacement)
+        return false;
+
+    auto* previous = m_level;
+    m_level = replacement.release();
+    m_background_path = path;
+    m_camera->Set_Sprite_Manager(m_level->m_sprite_manager);
+    m_player->Set_Sprite_Manager(m_level->m_sprite_manager);
+    Add_Logo();
+    delete previous;
+    return true;
 }
 
 /* *** *** *** *** *** *** *** cMenuCore *** *** *** *** *** *** *** *** *** *** */
@@ -430,6 +463,15 @@ void cMenuCore::Load(const MenuID menu /* = MENU_MAIN */, const GameMode exit_ga
     // ## Create menu class
     // Main
     if (m_menu_id == MENU_MAIN) {
+        if (exit_gamemode == MODE_NOTHING && m_handler->Refresh_Background()) {
+            auto* sprites = m_handler->m_level->m_sprite_manager;
+            for (auto* animation : m_animation_manager->objects)
+                animation->Set_Sprite_Manager(sprites);
+            if (pActive_Camera == m_handler->m_camera) {
+                pMouseCursor->Set_Sprite_Manager(sprites);
+                gp_debug_window->Set_Sprite_Manager(sprites);
+            }
+        }
         m_menu_data = static_cast<cMenu_Base*>(new cMenu_Main());
     }
     // Start

@@ -136,6 +136,7 @@ void cPreferences::Save(void)
     Add_Property(p_root, "game_always_run", m_always_run);
     Add_Property(p_root, "game_read_text_boxes", m_read_text_boxes);
     Add_Property(p_root, "game_menu_level", m_menu_level);
+    Add_Property(p_root, "game_last_save_slot", m_last_save_slot);
     Add_Property(p_root, "game_camera_hor_speed", m_camera_hor_speed);
     Add_Property(p_root, "game_camera_ver_speed", m_camera_ver_speed);
     // Video
@@ -220,7 +221,7 @@ void cPreferences::Reset_Game(void)
     m_language = "";
     m_always_run = m_always_run_default;
     m_read_text_boxes = false;
-    m_menu_level = m_menu_level_default;
+    m_menu_level = "auto";
     m_camera_hor_speed = m_camera_hor_speed_default;
     m_camera_ver_speed = m_camera_ver_speed_default;
 }

@@ -281,7 +281,7 @@
     <property name="posx" value="34"/>
     <property name="posy" value="-122"/>
     <property name="uid" value="27"/>
-    <property name="image" value="maryo/small/stand_right.png"/>
+    <property name="image" value="alex/small/stand_right.png"/>
     <property name="type" value="front_passive"/>
   </sprite>
   <item>

@@ -18,6 +18,7 @@
 #include "savegame_loader.hpp"
 #include "../../core/string_format.hpp"
 #include "../preferences.hpp"
+#include <memory>
 #include "../../core/game_core.hpp"
 #include "../../core/obj_manager.hpp"
 #include "../../core/errors.hpp"
@@ -291,6 +292,9 @@ int cSavegame::Load_Game(unsigned int save_slot)
         }
     }
 
+    if (save_type > 0)
+        pPreferences->m_last_save_slot = static_cast<int>(save_slot);
+
     delete savegame;
     return save_type;
 }
@@ -447,8 +451,11 @@ bool cSavegame::Save_Game(unsigned int save_slot, std::string description)
         cerr << "Failed to save savegame '" << filename << "': " << e.what() << endl
              << "Is the file read-only?" << endl;
         gp_hud->Set_Text(_("Couldn't save savegame ") + path_to_utf8(filename));
+        delete savegame;
+        return false;
     }
 
+    pPreferences->m_last_save_slot = static_cast<int>(save_slot);
     gp_hud->Set_Text(_("Saved to Slot ") + int_to_string(save_slot));
 
     delete savegame;
@@ -488,6 +495,8 @@ cSave* cSavegame::Load(unsigned int save_slot)
         }
     }
 
+    std::unique_ptr<cSave> loaded(savegame);
+
     //Now check to make sure each level referenced in the save file exists
     if (!savegame->m_levels.empty()) {
         for (Save_LevelList::iterator itr = savegame->m_levels.begin(); itr != savegame->m_levels.end(); ++itr) {
@@ -504,7 +513,7 @@ cSave* cSavegame::Load(unsigned int save_slot)
 
     }
 
-    return savegame;
+    return loaded.release();
 }
 
 std::string cSavegame::Get_Description(unsigned int save_slot, bool only_description /* = false */)

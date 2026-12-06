@@ -215,6 +215,7 @@ void cMenu_Options::Init_GUI_Game(void)
 
     m_game_combo_menu_level = static_cast<CEGUI::Combobox*>(p_root->getChild("options/window_options/tabcontrol_main/tab_game/game_combo_menu_level"));
 
+    m_game_combo_menu_level->addItem(new CEGUI::ListboxTextItem("auto"));
     m_game_combo_menu_level->addItem(new CEGUI::ListboxTextItem("menu_green_1"));
     m_game_combo_menu_level->addItem(new CEGUI::ListboxTextItem("menu_blue_1"));
     m_game_combo_menu_level->addItem(new CEGUI::ListboxTextItem("menu_brown_1"));

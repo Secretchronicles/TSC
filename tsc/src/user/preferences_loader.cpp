@@ -100,6 +100,8 @@ void cPreferencesLoader::handle_property(const std::string& name, const std::str
         mp_preferences->m_read_text_boxes = string_to_bool(value);
     else if (name == "game_menu_level")
         mp_preferences->m_menu_level = value;
+    else if (name == "game_last_save_slot" && !value.empty())
+        mp_preferences->m_last_save_slot = string_to_int(value);
     else if (name == "game_camera_hor_speed" || name == "camera_hor_speed")
         mp_preferences->m_camera_hor_speed = string_to_float(value);
     else if (name == "game_camera_ver_speed" || name == "camera_ver_speed")

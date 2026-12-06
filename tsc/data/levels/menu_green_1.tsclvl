@@ -188,7 +188,7 @@
     <property name="posx" value="112"/>
     <property name="posy" value="-353"/>
     <property name="uid" value="21"/>
-    <property name="image" value="maryo/small/stand_right.png"/>
+    <property name="image" value="alex/small/stand_right.png"/>
     <property name="type" value="front_passive"/>
   </sprite>
   <enemy>

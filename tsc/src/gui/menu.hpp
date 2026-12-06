@@ -41,6 +41,7 @@ namespace TSC {
 
         // Unloads all items
         void Reset(void);
+        bool Refresh_Background();
 
         /* Sets the Active Menu Item
         * if set to -1 nothing is active
@@ -85,6 +86,8 @@ namespace TSC {
 
         // Returns the path to the menu level, taking user config into account.
         boost::filesystem::path menu_level_path();
+        void Add_Logo();
+        boost::filesystem::path m_background_path;
 
         MenuList m_items;
         cHudSprite* mp_tsc_logo;

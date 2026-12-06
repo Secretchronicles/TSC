@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Select the automatic title background from the last used save slot.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Replace bitmap title menu labels with translatable CEGUI buttons.
 		(by Lauri Ojansivu)
 

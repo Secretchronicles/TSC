@@ -67,6 +67,7 @@ namespace TSC {
         bool m_read_text_boxes;
         // menu level name to load
         std::string m_menu_level;
+        int m_last_save_slot = -1;
         // smart camera speed
         float m_camera_hor_speed;
         float m_camera_ver_speed;
