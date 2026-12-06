@@ -6,10 +6,16 @@
         <Property name="MaxSize" value="{{1,0},{1,0}}"/>
         <Property name="Area" value="{{0,0},{0,0},{1,0},{1,0}}"/>
         <Property name="MousePassThroughEnabled" value="True"/>
+        <Window type="TSCLook256/StaticText" name="panel">
+            <Property name="Area" value="{{0.31,0},{0.24,0},{0.69,0},{0.72,0}}"/>
+            <Property name="FrameEnabled" value="False"/>
+            <Property name="BackgroundColours" value="tl:DF23242A tr:DF23242A bl:E618191E br:E618191E"/>
+            <Property name="MousePassThroughEnabled" value="True"/>
+        </Window>
         <Window type="TSCLook256/StaticText" name="text_version">
             <Property name="Text" value="Version"/>
             <Property name="TooltipText" value="Current Game Version."/>
-            <Property name="TextColours" value="tl:FF00BB00 tr:FF00CC00 bl:FF00CC00 br:FF00FF00"/>
+            <Property name="TextColours" value="tl:FFDDDDDD tr:FFDDDDDD bl:FFDDDDDD br:FFDDDDDD"/>
             <Property name="HorzFormatting" value="CentreAligned"/>
             <Property name="MaxSize" value="{{1,0},{1,0}}"/>
             <Property name="Area" value="{{0.8,0},{0.94,0},{0.99,0},{0.99,0}}"/>
@@ -17,16 +23,12 @@
         <Window type="TSCLook256/StaticText" name="text_website">
             <Property name="Text" value="https://secretchronicles.org"/>
             <Property name="TooltipText" value="Latest News, User Levels and Worlds, Wiki and a Community Forum."/>
-            <Property name="TextColours" value="tl:FFFFAA22 tr:FFFFAA22 bl:FFFF8822 br:FFFF8822"/>
+            <Property name="TextColours" value="tl:FFE1CEAA tr:FFE1CEAA bl:FFE1CEAA br:FFE1CEAA"/>
             <Property name="FrameEnabled" value="False"/>
             <Property name="MaxSize" value="{{1,0},{1,0}}"/>
             <Property name="ClippedByParent" value="False"/>
-            <Property name="Area" value="{{0.7,0},{0.1325,0},{0.95,0},{0.1925,0}}"/>
+            <Property name="Area" value="{{0.05,0},{0.94,0},{0.45,0},{0.99,0}}"/>
             <Property name="BackgroundEnabled" value="False"/>
-        </Window>
-        <Window type="TSCLook256/Button" name="leave_level">
-            <Property name="Visible" value="False"/>
-            <Property name="Area" value="{{0.36,0},{0.73,0},{0.64,0},{0.80,0}}"/>
         </Window>
     </Window>
 </GUILayout>

@@ -86,47 +86,20 @@ namespace TSC {
      */
     class cMenu_Main : public cMenu_Base {
     public:
-        cMenu_Main(void);
-        virtual ~cMenu_Main(void);
+        void Init() override;
+        void Init_GUI() override;
+        void Exit() override;
+        void Selected_Item_Changed(int selected) override;
+        void Update() override;
 
-        virtual void Init(void);
-        virtual void Init_GUI(void);
-        virtual void Exit(void);
-        virtual void Selected_Item_Changed(int new_active_item);
-        virtual void Update(void);
-        virtual void Draw(void);
     private:
-        bool credits_item_clicked(const CEGUI::EventArgs& event);
-        bool credits_item_entered(const CEGUI::EventArgs& event);
-        bool leave_level_clicked(const CEGUI::EventArgs& event);
-        bool leave_level_entered(const CEGUI::EventArgs& event);
+        enum class Action { Resume, Start, Options, Load, Save, Leave, Credits, Quit };
 
-        cHudSprite* mp_start_active;
-        cHudSprite* mp_start_inactive;
-        cHudSprite* mp_options_active;
-        cHudSprite* mp_options_inactive;
-        cHudSprite* mp_load_active;
-        cHudSprite* mp_load_inactive;
-        cHudSprite* mp_save_active;
-        cHudSprite* mp_save_inactive;
-        //cHudSprite* mp_quit_active; // No quit icon made yet
-        cHudSprite* mp_quit_inactive;
-
-        cHudSprite* mp_current_inactive_item;
-        cHudSprite* mp_current_active_item;
-
-        CEGUI::Window* mp_credits_item;
-        CEGUI::Window* mp_leave_level = nullptr;
-
-        int m_start_index;
-        int m_options_index;
-        int m_load_index;
-        int m_save_index;
-        int m_quit_index;
-        int m_credits_index;
-        int m_leave_level_index = -1;
-        int m_active_item;
-        bool m_scaling_up;
+        struct Entry {
+            CEGUI::Window* button;
+            Action action;
+        };
+        std::vector<Entry> m_entries;
     };
 
     /* *** *** *** *** *** *** *** cMenu_Start *** *** *** *** *** *** *** *** *** *** */

@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Replace bitmap title menu labels with translatable CEGUI buttons.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Add visible and hidden wraith enemies to the level editor.
 		(by Lauri Ojansivu)
 
