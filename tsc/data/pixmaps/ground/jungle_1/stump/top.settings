@@ -1,0 +1,8 @@
+width 100
+height 50
+col_rect 10 0 80 50
+editor_tags level;pipe
+name Hollow_Stump_Opening
+massivity massive
+author Lauri_Ojansivu
+license CC-BY_4.0

@@ -5765,14 +5765,14 @@
     <property name="posx" value="4740"/>
     <property name="posy" value="-903"/>
     <property name="uid" value="805"/>
-    <property name="image" value="pipes/grey/ver_1.png"/>
+    <property name="image" value="ground/jungle_1/stump/base.png"/>
     <property name="type" value="massive"/>
   </sprite>
   <sprite>
     <property name="posx" value="4740"/>
     <property name="posy" value="-953"/>
     <property name="uid" value="806"/>
-    <property name="image" value="pipes/grey/up_1.png"/>
+    <property name="image" value="ground/jungle_1/stump/top.png"/>
     <property name="type" value="massive"/>
   </sprite>
   <level_entry>
