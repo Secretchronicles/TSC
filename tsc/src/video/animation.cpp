@@ -245,15 +245,25 @@ cAnimation_Fireball::cAnimation_Fireball(cSprite_Manager* sprite_manager, float 
 {
     Set_Pos(posx, posy, 1);
 
-    // create objects
+    if (power == 0) {
+        return;
+    }
+
+    // Every particle uses the same frames, so resolve each image once per burst.
+    cGL_Surface* const frames[] = {
+        pVideo->Get_Surface("animation/particles/fire_4.png"),
+        pVideo->Get_Surface("animation/particles/fire_3.png"),
+        pVideo->Get_Surface("animation/particles/fire_2.png"),
+        pVideo->Get_Surface("animation/particles/fire_1.png"),
+    };
+    m_objects.reserve(power);
+
     for (unsigned int i = 0; i < power; i++) {
         cAnimation_Fireball_Item* obj = new cAnimation_Fireball_Item(sprite_manager);
 
-        // images
-        obj->Add_Image(pVideo->Get_Surface("animation/particles/fire_4.png"));
-        obj->Add_Image(pVideo->Get_Surface("animation/particles/fire_3.png"));
-        obj->Add_Image(pVideo->Get_Surface("animation/particles/fire_2.png"));
-        obj->Add_Image(pVideo->Get_Surface("animation/particles/fire_1.png"));
+        for (auto* frame : frames) {
+            obj->Add_Image(frame);
+        }
         obj->Set_Image_Num(0);
 
         // velocity
