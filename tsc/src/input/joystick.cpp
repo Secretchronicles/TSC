@@ -33,8 +33,6 @@ using namespace std;
 
 namespace TSC {
 
-const float cJoystick::m_joystick_neutral_bound = 20.0f;
-
 /* *** *** *** *** *** *** cJoystick *** *** *** *** *** *** *** *** *** *** *** */
 
 cJoystick::cJoystick(void)
@@ -98,9 +96,6 @@ int cJoystick::Init(void)
         }
     }
 
-    // Apply preferences threshold
-    pVideo->mp_window->setJoystickThreshold(pPreferences->m_joy_axis_threshold);
-
     // setup
     if (pPreferences->m_joy_enabled) {
         Stick_Open(default_joy);
@@ -154,12 +149,7 @@ void cJoystick::Stick_Close(void)
 
 void cJoystick::Reset_keys(void)
 {
-    for (int i = 0; i < cPreferences::NUM_JOYSTICK_AXIS_TYPES; i++) {
-        m_is_axis_left[i] = false;
-        m_is_axis_right[i] = false;
-        m_is_axis_down[i] = false;
-        m_is_axis_up[i] = false;
-    }
+    m_axis_positions.fill(0.0f);
 
     m_left = false;
     m_right = false;
@@ -175,100 +165,53 @@ void cJoystick::Handle_Motion(const sf::Event& evt)
     if (!pPreferences->m_joy_enabled || joyMoved->joystickId != m_current_joystick)
         return;
 
-    // Look through the axes and update their internal recorded states appropriately
-    for (int i = 0; i < cPreferences::NUM_JOYSTICK_AXIS_TYPES; i++) {
-        // Vertical Axis
-        if (joyMoved->axis == pPreferences->m_joy_axis_ver[i]) {
-            float position = joyMoved->position;
-#ifdef _WIN32
-            // SFML's WinMM and DirectInput backends report a positive POV Y for up.
-            if (joyMoved->axis == sf::Joystick::Axis::PovY) {
-                position = -position;
-            }
-#endif
+    m_axis_positions[static_cast<std::size_t>(joyMoved->axis)] = joyMoved->position;
+    Refresh_Directions();
+}
 
-            // Up
-            if (position < -m_joystick_neutral_bound) {
-                if (m_debug) {
-                    cout << "Joystick " << m_current_joystick << " : Up Button pressed" << endl;
-                }
-
-                if (!m_is_axis_up[i]) {
-                    m_is_axis_up[i] = true;
-                }
-
-                if (m_is_axis_down[i]) {
-                    m_is_axis_down[i] = false;
-                }
-            }
-            // Down
-            else if (position > m_joystick_neutral_bound) {
-                if (m_debug) {
-                    cout << "Joystick " << m_current_joystick << " : Down Button pressed" << endl;
-                }
-
-                if (!m_is_axis_down[i]) {
-                    m_is_axis_down[i] = true;
-                }
-
-                if (m_is_axis_up[i]) {
-                    m_is_axis_up[i] = false;
-                }
-            }
-            // No Down/Left
-            else {
-                if (m_is_axis_down[i]) {
-                    m_is_axis_down[i] = false;
-                }
-
-                if (m_is_axis_up[i]) {
-                    m_is_axis_up[i] = false;
-                }
-            }
-        }
-        // Horizontal Axis
-        else if (joyMoved->axis == pPreferences->m_joy_axis_hor[i]) {
-
-            // Left
-            if (joyMoved->position < -m_joystick_neutral_bound) {
-                if (m_debug) {
-                    cout << "Joystick " << m_current_joystick << " : Left Button pressed" << endl;
-                }
-
-                if (!m_is_axis_left[i]) {
-                    m_is_axis_left[i] = true;
-                }
-
-                if (m_is_axis_right[i]) {
-                    m_is_axis_right[i] = false;
-                }
-            }
-            // Right
-            else if (joyMoved->position > m_joystick_neutral_bound) {
-                if (m_debug) {
-                    cout << "Joystick " << m_current_joystick << " : Right Button pressed" << endl;
-                }
-
-                if (!m_is_axis_right[i]) {
-                    m_is_axis_right[i] = true;
-                }
-
-                if (m_is_axis_left[i]) {
-                    m_is_axis_left[i] = false;
-                }
-            }
-            // No Left/Right
-            else {
-                if (m_is_axis_left[i]) {
-                    m_is_axis_left[i] = false;
-                }
-
-                if (m_is_axis_right[i]) {
-                    m_is_axis_right[i] = false;
-                }
-            }
-        }
+void cJoystick::Poll_Directions()
+{
+    if (!pPreferences->m_joy_enabled || m_current_joystick >= sf::Joystick::Count ||
+        !sf::Joystick::isConnected(m_current_joystick)) {
+        m_axis_positions.fill(0.0f);
+        Refresh_Directions();
+        return;
     }
+
+    // SFML filters small changes out of its event stream. Read the cached
+    // positions too so crossing the gameplay dead zone cannot miss a release.
+    for (std::size_t i = 0; i < m_axis_positions.size(); ++i) {
+        const auto axis = static_cast<sf::Joystick::Axis>(i);
+        m_axis_positions[i] = sf::Joystick::hasAxis(m_current_joystick, axis)
+            ? sf::Joystick::getAxisPosition(m_current_joystick, axis) : 0.0f;
+    }
+    Refresh_Directions();
+}
+
+void cJoystick::Refresh_Directions()
+{
+    auto read_direction = [&](sf::Joystick::Axis axis, [[maybe_unused]] bool vertical) {
+        const auto index = static_cast<std::size_t>(axis);
+        if (index >= m_axis_positions.size()) {
+            return 0;
+        }
+
+        float position = m_axis_positions[index];
+#ifdef _WIN32
+        if (vertical && axis == sf::Joystick::Axis::PovY) {
+            position = -position;
+        }
+#endif
+        const float dead_zone = (axis == sf::Joystick::Axis::PovX || axis == sf::Joystick::Axis::PovY)
+            ? cPreferences::m_joy_axis_dead_zone_default : pPreferences->m_joy_axis_dead_zone;
+        if (position < -dead_zone) {
+            return -1;
+        }
+        if (position > dead_zone) {
+            return 1;
+        }
+        return 0;
+    };
 
     // Record the old "net" state of the axes
     bool wasRight = m_right;
@@ -281,22 +224,16 @@ void cJoystick::Handle_Motion(const sf::Event& evt)
     /* Go backwards so as to give the axis number listed first the highest priority
      * Currently that means giving the joystick priority over the directional pad. */
     for (int i = cPreferences::NUM_JOYSTICK_AXIS_TYPES - 1; i >= 0; i--) {
-        if (m_is_axis_right[i]) {
-            m_right = true;
-            m_left = false;
-        }
-        else if (m_is_axis_left[i]) {
-            m_right = false;
-            m_left = true;
+        const int horizontal = read_direction(pPreferences->m_joy_axis_hor[i], false);
+        if (horizontal != 0) {
+            m_left = horizontal < 0;
+            m_right = horizontal > 0;
         }
 
-        if (m_is_axis_up[i]) {
-            m_up = true;
-            m_down = false;
-        }
-        else if (m_is_axis_down[i]) {
-            m_up = false;
-            m_down = true;
+        const int vertical = read_direction(pPreferences->m_joy_axis_ver[i], true);
+        if (vertical != 0) {
+            m_up = vertical < 0;
+            m_down = vertical > 0;
         }
     }
 

@@ -586,6 +586,7 @@ void Update_Game(void)
         Handle_Input_Global(*opt_event);
     }
 
+    pJoystick->Poll_Directions();
     pMouseCursor->Update();
 
     // ## audio

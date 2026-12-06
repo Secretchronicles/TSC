@@ -117,7 +117,7 @@ namespace TSC {
         sf::Joystick::Axis m_joy_axis_hor [NUM_JOYSTICK_AXIS_TYPES];
         sf::Joystick::Axis m_joy_axis_ver [NUM_JOYSTICK_AXIS_TYPES];
         // axis threshold
-        float m_joy_axis_threshold;
+        float m_joy_axis_dead_zone;
         // button definitions
         uint8_t m_joy_button_jump;
         uint8_t m_joy_button_shoot;
@@ -196,7 +196,8 @@ namespace TSC {
         static const bool m_joy_enabled_default;
         static const sf::Joystick::Axis m_joy_axis_hor_default[NUM_JOYSTICK_AXIS_TYPES];
         static const sf::Joystick::Axis m_joy_axis_ver_default[NUM_JOYSTICK_AXIS_TYPES];
-        static const float m_joy_axis_threshold_default;
+        static constexpr float m_joy_axis_dead_zone_default = 20.0f;
+        static constexpr float m_joy_axis_dead_zone_max = 95.0f;
         static const uint8_t m_joy_button_jump_default;
         static const uint8_t m_joy_button_shoot_default;
         static const uint8_t m_joy_button_item_default;

@@ -300,11 +300,11 @@ bool cMenu_Options::Joystick_Name_Select(const CEGUI::EventArgs& event)
     return 1;
 }
 
-bool cMenu_Options::Joystick_Sensitivity_Changed(const CEGUI::EventArgs& event)
+bool cMenu_Options::Joystick_Dead_Zone_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     // set new value
-    pPreferences->m_joy_axis_threshold = static_cast<int16_t>(static_cast<CEGUI::Slider*>(windowEventArgs.window)->getCurrentValue());
+    pPreferences->m_joy_axis_dead_zone = static_cast<CEGUI::Slider*>(windowEventArgs.window)->getCurrentValue();
 
     return 1;
 }

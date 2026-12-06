@@ -502,9 +502,9 @@ void cMenu_Options::Init_GUI_Joystick(void)
 {
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
 
-    // Joystick sensitivity text
+    // Joystick dead zone
     CEGUI::Window* text_joystick_sensitivity = p_root->getChild("options/window_options/tabcontrol_main/tab_joystick/joystick_text_sensitivity");
-    text_joystick_sensitivity->setText(UTF8_("Sensitivity"));
+    text_joystick_sensitivity->setText(UTF8_("Dead zone"));
 
     // Joystick name
     CEGUI::Window* text_joystick_name = p_root->getChild("options/window_options/tabcontrol_main/tab_joystick/joystick_text_name");
@@ -544,10 +544,12 @@ void cMenu_Options::Init_GUI_Joystick(void)
 
     combo_joy->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cMenu_Options::Joystick_Name_Select, this));
 
-    // Joystick Sensitivity
+    // Joystick dead zone
     CEGUI::Slider* slider_joy_sensitivity = static_cast<CEGUI::Slider*>(p_root->getChild("options/window_options/tabcontrol_main/tab_joystick/joystick_slider_sensitivity"));
-    slider_joy_sensitivity->setCurrentValue(pPreferences->m_joy_axis_threshold);
-    slider_joy_sensitivity->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&cMenu_Options::Joystick_Sensitivity_Changed, this));
+    slider_joy_sensitivity->setTooltipText(UTF8_("Increase the dead zone if the stick moves the player on its own."));
+    slider_joy_sensitivity->setMaxValue(cPreferences::m_joy_axis_dead_zone_max);
+    slider_joy_sensitivity->setCurrentValue(pPreferences->m_joy_axis_dead_zone);
+    slider_joy_sensitivity->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&cMenu_Options::Joystick_Dead_Zone_Changed, this));
 
     // First horizontal joystick axis
     CEGUI::Window* text_joystick_axis_hor = p_root->getChild("options/window_options/tabcontrol_main/tab_joystick/joystick_text_axis_hor");

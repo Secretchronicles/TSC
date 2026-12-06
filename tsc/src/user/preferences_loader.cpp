@@ -272,10 +272,19 @@ void cPreferencesLoader::handle_property(const std::string& name, const std::str
         if (val >= 0 && val <= 256)
             mp_preferences->m_joy_axis_ver[1] = static_cast<sf::Joystick::Axis>(val);
     }
+    else if (name == "joy_axis_dead_zone") {
+        float value_percent = string_to_float(value);
+        if (value_percent >= 0.0f && value_percent <= cPreferences::m_joy_axis_dead_zone_max)
+            mp_preferences->m_joy_axis_dead_zone = value_percent;
+    }
     else if (name == "joy_axis_threshold") {
-        float floatVal = string_to_float(value);
-        if (floatVal >= 0 && floatVal <= 100)
-            mp_preferences->m_joy_axis_threshold = floatVal;
+        // The SDL-era slider used 16-bit axis positions. In SFML-era
+        // configurations [0, 100] was an event filter, not a dead zone.
+        float old_value = string_to_float(value);
+        if (old_value > 100.0f && old_value <= 32767.0f) {
+            mp_preferences->m_joy_axis_dead_zone = std::min(
+                old_value * (100.0f / 32767.0f), cPreferences::m_joy_axis_dead_zone_max);
+        }
     }
     else if (name == "joy_button_jump") {
         val = string_to_int(value);

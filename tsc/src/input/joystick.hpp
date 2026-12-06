@@ -20,6 +20,7 @@
 #include "../core/global_game.hpp"
 #include "../core/global_basic.hpp"
 #include "../user/preferences.hpp"
+#include <array>
 
 namespace TSC {
 
@@ -27,12 +28,8 @@ namespace TSC {
 
     class cJoystick {
     private:
-        /* These booleans represent the currently recorded state for each direction
-         * for each axis. */
-        bool m_is_axis_left[cPreferences::NUM_JOYSTICK_AXIS_TYPES];
-        bool m_is_axis_right[cPreferences::NUM_JOYSTICK_AXIS_TYPES];
-        bool m_is_axis_down[cPreferences::NUM_JOYSTICK_AXIS_TYPES];
-        bool m_is_axis_up[cPreferences::NUM_JOYSTICK_AXIS_TYPES];
+        std::array<float, sf::Joystick::AxisCount> m_axis_positions{};
+        void Refresh_Directions();
 
         void Dispatch_Direction(input_identifier direction, bool pressed, sf::Keyboard::Key binding);
 
@@ -61,6 +58,7 @@ namespace TSC {
 
         // Handles the Joystick motion
         void Handle_Motion(const sf::Event& evt);
+        void Poll_Directions();
         // Handle Joystick Button down event
         bool Handle_Button_Down_Event(const sf::Event& evt);
         // Handle Joystick Button up event
@@ -109,9 +107,6 @@ namespace TSC {
         // if true print debug output
         bool m_debug;
 
-        /* If the absolute value of the joystick position is below this number,
-         * it will be considered neutral. */
-        static const float m_joystick_neutral_bound;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
