@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Explain beside the game language selector that language
+		changes take effect after a restart.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Code: Use typed XML attribute reads in enemy constructors
 		without converting defaults to strings and back.
 		(by Lauri Ojansivu)

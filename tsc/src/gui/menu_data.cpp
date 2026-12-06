@@ -1496,6 +1496,8 @@ void cMenu_Options::Init_GUI_Game(void)
     // language
     CEGUI::Window* text_language = static_cast<CEGUI::Window*>(p_root->getChild("options/window_options/tabcontrol_main/tab_game/game_text_language"));
     text_language->setText(UTF8_("Language"));
+    CEGUI::Window* text_language_restart = p_root->getChild("options/window_options/tabcontrol_main/tab_game/game_text_language_restart");
+    text_language_restart->setText(UTF8_("Restart the game after changing the language."));
 
     m_game_combo_language = static_cast<CEGUI::Combobox*>(p_root->getChild("options/window_options/tabcontrol_main/tab_game/game_combo_language"));
 
