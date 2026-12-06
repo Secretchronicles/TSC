@@ -3741,6 +3741,39 @@ Col_Valid_Type LevelPlayer::Validate_Collision(Sprite* obj)
     return COL_VTYPE_NOT_VALID;
 }
 
+bool LevelPlayer::Try_Lemon_Hit(Enemy& enemy, ObjectDirection direction)
+{
+    if (m_invincible_lemon <= 0.0f || m_alex_type == ALEX_DEAD || !m_active ||
+        enemy.m_dead || direction == DIR_UNDEFINED)
+        return false;
+
+    switch (enemy.m_type) {
+    case TYPE_ROKKO:
+    case TYPE_TURTLE_BOSS:
+    case TYPE_FURBALL_BOSS:
+        return false;
+    case TYPE_SPIKA:
+    case TYPE_EATO:
+    case TYPE_THROMP:
+    case TYPE_BEETLE_BARRAGE:
+        if (direction == DIR_DOWN)
+            return false;
+        break;
+    default:
+        break;
+    }
+
+    pAudio->Play_Sound("item/star_kill.ogg");
+    gp_hud->Add_Points(static_cast<unsigned int>(enemy.m_kill_points * 1.2f),
+                       enemy.m_pos_x, enemy.m_pos_y - 5.0f, "", yellow, true);
+    enemy.DownGrade(true);
+    Add_Kill_Multiplier();
+
+    if (&enemy == m_ground_object)
+        Check_on_Ground();
+    return true;
+}
+
 void LevelPlayer::Handle_Collision_Enemy(ObjectCollision* collision)
 {
     // if invalid
@@ -3755,54 +3788,12 @@ void LevelPlayer::Handle_Collision_Enemy(ObjectCollision* collision)
         return;
     }
 
-    // if invincible
-    if (m_invincible_lemon > 0.0f) {
-        bool hit_enemy = true;
+    if (Try_Lemon_Hit(*enemy, collision->m_direction))
+        return;
 
-        // These enemies ignore top collisions
-        if ((enemy->m_type == TYPE_SPIKA || enemy->m_type == TYPE_EATO || enemy->m_type == TYPE_THROMP || enemy->m_type == TYPE_BEETLE_BARRAGE) && collision->m_direction == DIR_DOWN) {
-            hit_enemy = false;
-        }
-        // rokko
-        else if (enemy->m_type == TYPE_ROKKO) {
-            hit_enemy = false;
-        }
-        // turtle boss
-        else if (enemy->m_type == TYPE_TURTLE_BOSS) {
-            hit_enemy = false;
-        }
-        // furball boss
-        else if (enemy->m_type == TYPE_FURBALL_BOSS) {
-            hit_enemy = false;
-        }
-
-        // hit
-        if (hit_enemy) {
-            pAudio->Play_Sound("item/star_kill.ogg");
-            gp_hud->Add_Points(static_cast<unsigned int>(enemy->m_kill_points * 1.2f), enemy->m_pos_x, enemy->m_pos_y - 5.0f, "", yellow, true);
-            // force complete downgrade
-            enemy->DownGrade(true);
-            Add_Kill_Multiplier();
-
-            // check if enemy is still the ground object
-            if (enemy == m_ground_object) {
-                Check_on_Ground();
-            }
-            return;
-        }
-        // no hit
-        else {
-            // eato blocks
-            if (enemy->m_type == TYPE_EATO) {
-                if (collision->m_direction == DIR_LEFT) {
-                    m_velx = 0;
-                }
-                else if (collision->m_direction == DIR_RIGHT) {
-                    m_velx = 0;
-                }
-            }
-        }
-    }
+    if (m_invincible_lemon > 0.0f && enemy->m_type == TYPE_EATO &&
+        (collision->m_direction == DIR_LEFT || collision->m_direction == DIR_RIGHT))
+        m_velx = 0.0f;
 
     // enemy is frozen
     if (enemy->m_freeze_counter) {

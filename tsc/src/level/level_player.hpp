@@ -25,6 +25,8 @@
 
 namespace TSC {
 
+    class Enemy;
+
     /* *** *** *** *** *** *** *** *** Alex states *** *** *** *** *** *** *** *** *** */
 
     enum Alex_type {
@@ -250,6 +252,8 @@ namespace TSC {
          * returns 2 if the given object collides with this object (blocking)
         */
         virtual Col_Valid_Type Validate_Collision(Sprite* obj);
+
+        bool Try_Lemon_Hit(Enemy& enemy, ObjectDirection direction);
 
     protected:
         bool Try_Activate_Level_Exit(ObjectDirection direction);
