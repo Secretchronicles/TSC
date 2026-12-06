@@ -1513,16 +1513,10 @@ void cEditor::replace_sprites(void)
     const auto i18nstr = string_format(PL_("Change selected sprite's image", "Change selected %d sprites' images", selection_size),
                                       static_cast<int>(selection_size));
 
-    std::string image_filename = Box_Text_Input(path_to_utf8(pMouseCursor->m_selected_objects[0]->m_obj->m_start_image->m_path), i18nstr, 0);
+    std::string image_filename = Box_Text_Input(path_to_utf8(pMouseCursor->m_selected_objects[0]->m_obj->Get_Artwork_Path()), i18nstr, 0);
 
     // aborted/invalid
     if (image_filename.empty()) {
-        return;
-    }
-
-    cGL_Surface* image = pVideo->Get_Surface(image_filename);
-
-    if (!image) {
         return;
     }
 
@@ -1534,7 +1528,7 @@ void cEditor::replace_sprites(void)
             continue;
         }
 
-        sel_obj->m_obj->Set_Image(image, 1);
+        sel_obj->m_obj->Set_Artwork(utf8_to_path(image_filename));
     }
 }
 

@@ -148,6 +148,10 @@ namespace TSC {
         // save to savegame
         virtual bool Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const;
 
+        // Read or change the artwork of a basic sprite.
+        boost::filesystem::path Get_Artwork_Path() const;
+        bool Set_Artwork(const boost::filesystem::path& filename);
+
         /// Sets the image for drawing
         virtual void Set_Image(cGL_Surface* new_image, bool new_start_image = 0, bool del_img = 0);
         virtual void Set_Image_Set_Image(cGL_Surface* new_image, bool new_startimage /* = 0 */)

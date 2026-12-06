@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Allow .imgset animations in the world and level editor Image field.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Insert two spaces with Tab in the level script editor.
 		(by Lauri Ojansivu)
 

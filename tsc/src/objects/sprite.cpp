@@ -323,19 +323,10 @@ cSprite::cSprite(XmlAttributes& attributes, cSprite_Manager* sprite_manager, con
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
-    // image
-    m_image_filename = attributes["image"];
-    if(utf8_to_path(m_image_filename).extension() == utf8_to_path(".png")) {
-        Set_Image(pVideo->Get_Surface(utf8_to_path(attributes["image"])), true) ;
-    }
-    else {
-        if (Add_Image_Set("main", utf8_to_path(m_image_filename)))
-            Set_Image_Set("main", true);
-        else { // level XML points to invalid file
-            std::cerr << "Warning: Level XML is invalid -- file does not load: " << m_image_filename << std::endl;
-            m_image_filename = "game/image_not_found.png";
-            Set_Image(pVideo->Get_Surface(utf8_to_path(m_image_filename)));
-        }
+    const auto artwork = utf8_to_path(attributes["image"]);
+    if (!Set_Artwork(artwork)) {
+        std::cerr << "Warning: Sprite artwork does not load: " << artwork << std::endl;
+        Set_Artwork("game/image_not_found.png");
     }
     // Massivity.
     // FIXME: Should be separate "massivity" attribute or so.
@@ -503,14 +494,8 @@ xmlpp::Element* cSprite::Save_To_XML_Node(xmlpp::Element* p_element)
     Add_Property(p_node, "uid", m_uid);
 
     // image
-    boost::filesystem::path img_filename;
-    if (!m_image_filename.empty())
-        img_filename = utf8_to_path(m_image_filename);
-    else if (m_start_image)
-        img_filename = m_start_image->m_path;
-    else if (m_image)
-        img_filename = m_image->m_path;
-    else
+    auto img_filename = Get_Artwork_Path();
+    if (img_filename.empty())
         cerr << "Warnung: cSprite::Save_To_XML_Node() no image from type '" << m_type << "'" << endl;
 
     // Only save the relative part of the filename -- otherwise the
@@ -1519,6 +1504,43 @@ void cSprite::Destroy(void)
     Set_Image(NULL, 1);
 }
 
+boost::filesystem::path cSprite::Get_Artwork_Path() const
+{
+    if (!m_image_filename.empty())
+        return utf8_to_path(m_image_filename);
+    if (m_start_image)
+        return m_start_image->m_path;
+    return m_image ? m_image->m_path : fs::path();
+}
+
+bool cSprite::Set_Artwork(const fs::path& filename)
+{
+    if (filename.empty())
+        return false;
+
+    const auto extension = filename.extension();
+    if (extension == ".png" || extension == ".settings") {
+        auto* image = pVideo->Get_Surface(filename, false);
+        if (!image)
+            return false;
+        Clear_Images();
+        Set_Animation(false);
+        Set_Image(image, true);
+    }
+    else {
+        cSprite artwork(m_sprite_manager);
+        if (!artwork.Add_Image_Set("main", filename))
+            return false;
+        Clear_Images();
+        m_images.swap(artwork.m_images);
+        m_named_ranges.swap(artwork.m_named_ranges);
+        Set_Image_Set("main", true);
+    }
+
+    m_image_filename = path_to_utf8(filename);
+    return true;
+}
+
 /**
  * Configure the object configuration panel (the editor panel on the right
  * side) for this object. This method must be overridden in subclasses
@@ -1556,7 +1578,9 @@ void cSprite::Editor_Activate(void)
 
     p_editor->Add_Config_Widget(UTF8_("Image"), UTF8_("Image filename"), editbox);
 
-    fs::path rel = fs::relative(m_start_image->Get_Path(), pResource_Manager->Get_Game_Pixmaps_Directory());
+    auto rel = Get_Artwork_Path();
+    if (rel.is_absolute())
+        rel = fs::relative(rel, pResource_Manager->Get_Game_Pixmaps_Directory());
     editbox->setText(path_to_utf8(rel));
     editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&cSprite::Editor_Image_Text_Changed, this));
 
@@ -1607,7 +1631,7 @@ bool cSprite::Editor_Image_Text_Changed(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
 
-    Set_Image(pVideo->Get_Surface(utf8_to_path(str_text)), true);       // Automatically converted to absolute path by Get_Surface()
+    Set_Artwork(utf8_to_path(str_text));
 
     return 1;
 }
