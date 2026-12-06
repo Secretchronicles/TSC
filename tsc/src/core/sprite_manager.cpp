@@ -409,7 +409,7 @@ void cSprite_Manager::Handle_Collision_Items(void)
         // invalid
         if (obj->m_auto_destroy) {
             if (obj->m_collisions.size()) {
-                debug_print("Collision with a destroyed object (%s)\n", obj->Create_Name().c_str());
+                TSC_DEBUG_LOG("Collision with a destroyed object (" << obj->Create_Name() << ")\n");
                 obj->Clear_Collisions();
             }
 

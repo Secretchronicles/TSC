@@ -74,7 +74,7 @@ cScene::~cScene(void)
 
 void cScene::Enter(const GameMode old_mode)
 {
-    debug_print("Entering scene\n");
+    TSC_DEBUG_LOG("Entering scene\n");
 
     pMouseCursor->Set_Sprite_Manager(mp_sprite_manager);
     pMouseCursor->Set_Active(false);
@@ -104,7 +104,7 @@ void cScene::Leave(const GameMode next_mode)
         getRootWindow()->
         removeChild(mp_story_box);
 
-    debug_print("Leaving scene\n");
+    TSC_DEBUG_LOG("Leaving scene\n");
 }
 
 void cScene::Update(void)
@@ -191,7 +191,7 @@ void cScene::End_Scene()
         Game_Action_Data_Middle.add("load_menu", int_to_string(MENU_CREDITS));
         break;
     default:
-        debug_print("Warning: unsupported next game action for scene ending, showing main menu\n");
+        TSC_DEBUG_LOG("Warning: unsupported next game action for scene ending, showing main menu\n");
         Game_Action = GA_ENTER_MENU;
         Game_Action_Data_Middle.add("unload_levels", "1"); // Leave active level, if any.
         Game_Action_Data_Middle.add("load_menu", int_to_string(MENU_START));

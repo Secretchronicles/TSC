@@ -1188,7 +1188,7 @@ cSprite* cMouseCursor::Copy(const cSprite* copy_object, float px, float py) cons
 
     // failed to copy
     if (!new_sprite) {
-        debug_print("Warning : Mouse object copying failed for %s\n", copy_object->Create_Name().c_str());
+        TSC_DEBUG_LOG("Warning : Mouse object copying failed for " << copy_object->Create_Name() << "\n");
         return NULL;
     }
 

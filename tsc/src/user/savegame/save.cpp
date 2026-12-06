@@ -77,7 +77,7 @@ void cSave::Init(void)
 
 cSave* cSave::Load_From_File(fs::path filepath)
 {
-    debug_print("Loading savegame file '%s'\n", path_to_utf8(filepath).c_str());
+    TSC_DEBUG_LOG("Loading savegame file '" << path_to_utf8(filepath) << "'\n");
 
     cSavegameLoader loader;
     loader.parse_file(filepath);
@@ -218,5 +218,5 @@ void cSave::Write_To_File(fs::path filepath)
 
     // Write to file (raises xmlpp::exception on error)
     doc.write_to_file_formatted(Glib::filename_from_utf8(path_to_utf8(filepath)));
-    debug_print("Wrote savegame file '%s'.\n", path_to_utf8(filepath).c_str());
+    TSC_DEBUG_LOG("Wrote savegame file '" << path_to_utf8(filepath) << "'.\n");
 }

@@ -390,7 +390,7 @@ void cLayer::Save_To_File(const fs::path& path)
     }
 
     doc.write_to_file_formatted(Glib::filename_from_utf8(path_to_utf8(path)));
-    debug_print("Wrote world layer file '%s'.\n", path_to_utf8(path).c_str());
+    TSC_DEBUG_LOG("Wrote world layer file '" << path_to_utf8(path) << "'.\n");
 }
 
 void cLayer::Delete_All(void)

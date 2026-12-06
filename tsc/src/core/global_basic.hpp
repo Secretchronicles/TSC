@@ -34,12 +34,11 @@
 #pragma warning ( disable : 4267 )
 #endif
 
-// debug printf macro
-// prints to error stream using fprintf
+// Stream diagnostic messages to stderr in debug builds only.
 #ifdef _DEBUG
-#define debug_print(format, ...) fprintf(stderr, format, ##__VA_ARGS__)
+#define TSC_DEBUG_LOG(message) do { std::cerr << message; } while (false)
 #else
-#define debug_print(format, ...)
+#define TSC_DEBUG_LOG(message) do {} while (false)
 #endif
 
 /* *** *** *** *** *** *** *** Includes *** *** *** *** *** *** *** *** *** *** */

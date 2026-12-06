@@ -88,7 +88,7 @@ void cOverworld_description::Save_To_File(fs::path path)
 
     // Write to file (raises xmlpp::exception on error)
     doc.write_to_file_formatted(Glib::filename_from_utf8(path_to_utf8(path)));
-    debug_print("Wrote world description file '%s'.\n", path_to_utf8(path).c_str());
+    TSC_DEBUG_LOG("Wrote world description file '" << path_to_utf8(path) << "'.\n");
 }
 
 fs::path cOverworld_description::Get_Path()
@@ -115,7 +115,7 @@ cOverworld* cOverworld::Load_From_Directory(fs::path directory, int user_dir /* 
 {
     // Overworld loading consists of three steps: Loading the description file,
     // loading the main world file and loading the layers file.
-    debug_print("Loading world from directory '%s'\n", path_to_utf8(directory).c_str());
+    TSC_DEBUG_LOG("Loading world from directory '" << path_to_utf8(directory) << "'\n");
 
     //////// Step 1: Description file ////////
     cOverworldDescriptionLoader descloader;
@@ -315,7 +315,7 @@ void cOverworld::Save_To_File(fs::path path)
     }
 
     doc.write_to_file_formatted(Glib::filename_from_utf8(path_to_utf8(path)));
-    debug_print("Wrote world file '%s'.\n", path_to_utf8(path).c_str());
+    TSC_DEBUG_LOG("Wrote world file '" << path_to_utf8(path) << "'.\n");
 }
 
 void cOverworld::Enter(const GameMode old_mode /* = MODE_NOTHING */)

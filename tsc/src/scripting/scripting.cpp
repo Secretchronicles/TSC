@@ -240,11 +240,11 @@ void cMRuby_Interpreter::Load_Scripts()
         }
     }
 
-    debug_print("Scripting engine: loading %ld script files\n", scriptfiles.size());
+    TSC_DEBUG_LOG("Scripting engine: loading " << scriptfiles.size() << " script files\n");
     std::sort(scriptfiles.begin(), scriptfiles.end());
 
     for (boost::filesystem::path scriptfile: scriptfiles) {
-        debug_print("Scripting engine: loading script file '%s'\n", path_to_utf8(scriptfile).c_str());
+        TSC_DEBUG_LOG("Scripting engine: loading script file '" << path_to_utf8(scriptfile) << "'\n");
         if (!Run_File(scriptfile)) {
             std::cerr << "Scripting engine: warning: error loading mruby script file '"
                       << path_to_utf8(scriptfile)
@@ -260,7 +260,7 @@ void cMRuby_Interpreter::Load_Scripts()
         }
     }
     std::sort(user_script_dirs.begin(), user_script_dirs.end());
-    debug_print("Scripting engine: loading %ld user script expansion packs\n", user_script_dirs.size());
+    TSC_DEBUG_LOG("Scripting engine: loading " << user_script_dirs.size() << " user script expansion packs\n");
 
     for (const boost::filesystem::path& scriptdir: user_script_dirs) {
         scriptfiles.clear();
@@ -269,11 +269,13 @@ void cMRuby_Interpreter::Load_Scripts()
                 scriptfiles.push_back(diter->path());
             }
 
-            debug_print("Scripting engine: loading %ld script files from user script expansion pack %s\n", scriptfiles.size(), path_to_utf8(scriptdir.filename()).c_str());
+            TSC_DEBUG_LOG("Scripting engine: loading " << scriptfiles.size()
+                          << " script files from user script expansion pack "
+                          << path_to_utf8(scriptdir.filename()) << "\n");
             std::sort(scriptfiles.begin(), scriptfiles.end());
 
             for (boost::filesystem::path scriptfile: scriptfiles) {
-                debug_print("Scripting engine: loading script file '%s'\n", path_to_utf8(scriptfile).c_str());
+                TSC_DEBUG_LOG("Scripting engine: loading script file '" << path_to_utf8(scriptfile) << "'\n");
                 if (!Run_File(scriptfile)) {
                     std::cerr << "Scripting engine: warning: error loading mruby script file '"
                               << path_to_utf8(scriptfile)

@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Code: Write debug diagnostics to the C++ standard error
+		stream and keep them disabled in release builds.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Keep the editor selection panel visible while dragging
 		its scrollbar outside the panel.
 		(by Lauri Ojansivu)

@@ -242,7 +242,7 @@ void Init_Game(void)
     srand(static_cast<unsigned int>(time(NULL)));
 
     // Init Stage 1 - core classes
-    debug_print("Initializing resource manager and core classes\n");
+    TSC_DEBUG_LOG("Initializing resource manager and core classes\n");
     pResource_Manager = new cResource_Manager();
     pVideo = new cVideo();
     pAudio = new cAudio();
@@ -261,7 +261,7 @@ void Init_Game(void)
     pVideo->m_texture_quality = pPreferences->m_texture_quality;
     pAudio->m_music_volume = pPreferences->m_music_volume;
     pAudio->m_sound_volume = pPreferences->m_sound_volume;
-    debug_print("Configuration file is '%s'.\n", path_to_utf8(pPreferences->m_config_filename).c_str());
+    TSC_DEBUG_LOG("Configuration file is '" << path_to_utf8(pPreferences->m_config_filename) << "'.\n");
 
     // set game language
     I18N_Set_Language(pPreferences->m_language);
@@ -276,16 +276,16 @@ void Init_Game(void)
     // video init
     pVideo->Init_Video();
 
-    debug_print("Loading campaigns\n");
+    TSC_DEBUG_LOG("Loading campaigns\n");
     pCampaign_Manager = new cCampaign_Manager();
 
-    debug_print("Setting up level player\n");
+    TSC_DEBUG_LOG("Setting up level player\n");
     pLevel_Player = new cLevel_Player(NULL);
     pLevel_Player->m_disallow_managed_delete = 1;
     // set the first active player available
     pActive_Player = pLevel_Player;
 
-    debug_print("Loading levels\n");
+    TSC_DEBUG_LOG("Loading levels\n");
     pLevel_Manager = new cLevel_Manager();
     // set the first animation manager available
     pActive_Animation_Manager = pActive_Level->m_animation_manager;
@@ -293,7 +293,7 @@ void Init_Game(void)
     pLevel_Player->Set_Sprite_Manager(pActive_Level->m_sprite_manager);
 
     // apply preferences
-    debug_print("Applying preferences\n");
+    TSC_DEBUG_LOG("Applying preferences\n");
     pPreferences->Apply();
 
     // draw generic loading screen
@@ -328,10 +328,10 @@ void Init_Game(void)
     pSavegame = new cSavegame();
 
     // cache
-    debug_print("Preloading images and sounds...\n");
+    TSC_DEBUG_LOG("Preloading images and sounds...\n");
     Preload_Images(1);
     Preload_Sounds(1);
-    debug_print("Done preloading images and sounds.\n");
+    TSC_DEBUG_LOG("Done preloading images and sounds.\n");
     Loading_Screen_Exit();
 }
 

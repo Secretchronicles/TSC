@@ -296,7 +296,8 @@ void cImageSet::Set_Image_Num(const int num, bool new_startimage /* = 0 */)
         Set_Image_Set_Image(m_images[m_curr_img].m_image, new_startimage);
     }
     else {
-        debug_print("Warning : Object image number %d bigger as the array size %u %s\n", m_curr_img, static_cast<unsigned int>(m_images.size()), Get_Identity().c_str());
+        TSC_DEBUG_LOG("Warning : Object image number " << m_curr_img << " bigger as the array size "
+                      << m_images.size() << " " << Get_Identity() << "\n");
     }
 }
 

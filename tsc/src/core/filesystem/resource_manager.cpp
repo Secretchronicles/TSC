@@ -42,10 +42,10 @@ cResource_Manager::cResource_Manager(void)
 
     // Note cResource_Manager is instanciated only once globally, therefore
     // printing this information here is fine.
-    debug_print("Game data directory: %s\n", path_to_utf8(m_paths.game_data_dir).c_str());
-    debug_print("User data directory: %s\n", path_to_utf8(m_paths.user_data_dir).c_str());
-    debug_print("User cache directory: %s\n", path_to_utf8(m_paths.user_cache_dir).c_str());
-    debug_print("User config directory: %s\n", path_to_utf8(m_paths.user_config_dir).c_str());
+    TSC_DEBUG_LOG("Game data directory: " << path_to_utf8(m_paths.game_data_dir) << "\n");
+    TSC_DEBUG_LOG("User data directory: " << path_to_utf8(m_paths.user_data_dir) << "\n");
+    TSC_DEBUG_LOG("User cache directory: " << path_to_utf8(m_paths.user_cache_dir) << "\n");
+    TSC_DEBUG_LOG("User config directory: " << path_to_utf8(m_paths.user_config_dir) << "\n");
 }
 
 cResource_Manager::~cResource_Manager(void)

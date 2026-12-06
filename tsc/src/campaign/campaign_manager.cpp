@@ -81,7 +81,7 @@ void cCampaign::Save_To_File(const fs::path& filename)
     // </target>
 
     doc.write_to_file_formatted(Glib::filename_from_utf8(path_to_utf8(filename)));
-    debug_print("Wrote campaign file '%s'.\n", path_to_utf8(filename).c_str());
+    TSC_DEBUG_LOG("Wrote campaign file '" << path_to_utf8(filename) << "'.\n");
 }
 
 /* *** *** *** *** *** *** *** cCampaign_Manager *** *** *** *** *** *** *** *** *** *** */
@@ -153,7 +153,7 @@ cCampaign* cCampaign_Manager::Load_Campaign(const fs::path& filename)
     cCampaignLoader parser;
     parser.parse_file(filename);
 
-    debug_print("Loaded campaign file: %s\n", path_to_utf8(filename).c_str());
+    TSC_DEBUG_LOG("Loaded campaign file: " << path_to_utf8(filename) << "\n");
     return parser.Get_Campaign();
 }
 

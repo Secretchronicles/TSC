@@ -928,7 +928,8 @@ void cMovingSprite::Update_Anti_Stuck(void)
             continue;
         }
 
-        debug_print("Anti Stuck detected object %s on %s side\n", col_obj->Create_Name().c_str(), Get_Direction_Name(collision->m_direction).c_str());
+        TSC_DEBUG_LOG("Anti Stuck detected object " << col_obj->Create_Name() << " on "
+                      << Get_Direction_Name(collision->m_direction) << " side\n");
 
         if (collision->m_direction == DIR_LEFT) {
             Col_Move(1.0f, 0.0f, 0, 1);
@@ -1236,7 +1237,6 @@ void cMovingSprite::Send_Collision(const cObjectCollision* collision, bool handl
 
         // object not available (yet) in manager
         if (my_number < 0) {
-            //debug_print("Warning : Object %s did send Collision but doesn't exists in Manager\n", m_name.c_str());
             return;
         }
     }

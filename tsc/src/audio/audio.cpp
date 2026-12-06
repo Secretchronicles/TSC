@@ -278,7 +278,7 @@ bool cAudio::Play_Sound(fs::path filename, int res_id /* = -1 */, int volume /* 
 
     // failed to play
     if (!sound->Play(res_id, loops)) {
-        debug_print("Could not play sound file : %s\n", path_to_utf8(filename).c_str());
+        TSC_DEBUG_LOG("Could not play sound file : " << path_to_utf8(filename) << "\n");
         return 0;
     }
     // playing successfully
@@ -329,7 +329,7 @@ bool cAudio::Play_Music(fs::path filename, bool loops /* = false */, bool force 
 
         // load the given music
         if (!m_music.openFromFile(path_to_utf8(filename).c_str())) {
-            debug_print("Couldn't load music file : %s\n", path_to_utf8(filename).c_str());
+            TSC_DEBUG_LOG("Couldn't load music file : " << path_to_utf8(filename) << "\n");
 
             // failed to play
             return false;

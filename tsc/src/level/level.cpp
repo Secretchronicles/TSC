@@ -174,7 +174,7 @@ bool cLevel::New(std::string levelname)
 
     // level doesn't exist
     if (!ifs) {
-        debug_print("Created new level: %s\n", path_to_utf8(filename).c_str());
+        TSC_DEBUG_LOG("Created new level: " << path_to_utf8(filename) << "\n");
         // set filename
         m_level_filename = filename;
         m_engine_version = level_engine_version;
@@ -232,7 +232,7 @@ cLevel* cLevel::Load_From_File(fs::path filename)
         obj->Init_Links();
     }
 
-    debug_print("Loaded level: %s\n", path_to_utf8(p_level->m_level_filename).c_str());
+    TSC_DEBUG_LOG("Loaded level: " << path_to_utf8(p_level->m_level_filename) << "\n");
 
     return p_level;
 }
@@ -271,7 +271,7 @@ void cLevel::Unload(bool delayed /* = 0 */)
     // no version
     m_engine_version = -1;
 
-    debug_print("Unloaded level: %s\n", path_to_utf8(m_level_filename).c_str());
+    TSC_DEBUG_LOG("Unloaded level: " << path_to_utf8(m_level_filename) << "\n");
     m_level_filename.clear();
 
     Reset_Settings();
@@ -368,7 +368,7 @@ fs::path cLevel::Save_To_File(fs::path filename /* = fs::path() */)
 
     // Write to file (raises xmlpp::exception on write error)
     doc.write_to_file_formatted(Glib::filename_from_utf8(path_to_utf8(filename)));
-    debug_print("Wrote level file '%s'.\n", path_to_utf8(filename).c_str());
+    TSC_DEBUG_LOG("Wrote level file '" << path_to_utf8(filename) << "'.\n");
 
     return filename;
 }
@@ -1175,7 +1175,7 @@ void cLevel::Count_Secrets(int& area_count, int& exit_count)
  */
 void cLevel::Reinitialize_MRuby_Interpreter()
 {
-    debug_print("Reinitializing mruby interpreter.\n");
+    TSC_DEBUG_LOG("Reinitializing mruby interpreter.\n");
 
     // Delete any currently existing incarnation of an mruby
     // stack and completely annihilate it.

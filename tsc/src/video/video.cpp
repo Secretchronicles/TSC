@@ -143,7 +143,7 @@ void cVideo::Init_CEGUI(void)
 {
     const fs::path logpath = pResource_Manager->Get_User_CEGUI_Logfile();
     const std::string utf8_logpath = path_to_utf8(logpath);
-    debug_print("CEGUI log file is at '%s'.\n", utf8_logpath.c_str());
+    TSC_DEBUG_LOG("CEGUI log file is at '" << utf8_logpath << "'.\n");
 
 #ifdef _WIN32
     mp_cegui_logger = std::make_unique<GameGuiLogger>(logpath);
@@ -582,10 +582,12 @@ void cVideo::Init_Image_Cache(bool recreate /* = 0 */)
         */
         if (!settings || !settings->m_width || !settings->m_height) {
             if (settings) {
-                debug_print("Info : %s has no image settings image size set and will not get cached\n", cache_filename.c_str());
+                TSC_DEBUG_LOG("Info : " << cache_filename
+                              << " has no image settings image size set and will not get cached\n");
             }
             else {
-                debug_print("Info : %s has no image settings and will not get cached\n", cache_filename.c_str());
+                TSC_DEBUG_LOG("Info : " << cache_filename
+                              << " has no image settings and will not get cached\n");
             }
             delete p_sf_image;
             continue;
@@ -1378,7 +1380,7 @@ void cVideo::Apply_Max_Texture_Size(int& width, int& height) const
         int scale_down = width / m_max_texture_size;
 
         if (scale_down < 1) {
-            debug_print("Warning : image height scale down %d is invalid\n", scale_down);
+            TSC_DEBUG_LOG("Warning : image height scale down " << scale_down << " is invalid\n");
             scale_down = 1;
         }
 
@@ -1390,7 +1392,7 @@ void cVideo::Apply_Max_Texture_Size(int& width, int& height) const
         int scale_down = height / m_max_texture_size;
 
         if (scale_down < 1) {
-            debug_print("Warning : image width scale down %d is invalid\n", scale_down);
+            TSC_DEBUG_LOG("Warning : image width scale down " << scale_down << " is invalid\n");
             scale_down = 1;
         }
 

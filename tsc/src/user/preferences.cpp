@@ -194,7 +194,7 @@ void cPreferences::Save(void)
     Add_Property(p_root, "editor_item_image_size", m_editor_item_image_size);
 
     doc.write_to_file_formatted(Glib::filename_from_utf8(path_to_utf8(m_config_filename)));
-    debug_print("Wrote preferences file '%s'.\n", path_to_utf8(m_config_filename).c_str());
+    TSC_DEBUG_LOG("Wrote preferences file '" << path_to_utf8(m_config_filename) << "'.\n");
 }
 
 void cPreferences::Reset_All(void)

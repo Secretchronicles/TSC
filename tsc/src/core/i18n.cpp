@@ -30,10 +30,10 @@ void I18N_Init(void)
     const char* sys_locale = setlocale(LC_ALL, "");
 
     if (sys_locale == NULL) {
-        debug_print("Failed to set translation locale\n");
+        TSC_DEBUG_LOG("Failed to set translation locale\n");
     }
     else {
-        debug_print("Translation locale is %s\n", sys_locale);
+        TSC_DEBUG_LOG("Translation locale is " << sys_locale << "\n");
     }
 
     const char* textdomain_directory = bindtextdomain(TSC_GETTEXT_DOMAIN, path_to_utf8(pResource_Manager->Get_Game_Translation_Directory()).c_str());
@@ -42,11 +42,13 @@ void I18N_Init(void)
         cerr << "Warning: bindtextdomain() failed for '" << path_to_utf8(pResource_Manager->Get_Game_Translation_Directory()) << "'" << endl;
     }
 
-    const char* textdomain_codeset = bind_textdomain_codeset(TSC_GETTEXT_DOMAIN, "UTF-8");
-    const char* textdomain_default = textdomain(TSC_GETTEXT_DOMAIN);
+    [[maybe_unused]] const char* textdomain_codeset = bind_textdomain_codeset(TSC_GETTEXT_DOMAIN, "UTF-8");
+    [[maybe_unused]] const char* textdomain_default = textdomain(TSC_GETTEXT_DOMAIN);
 
-    debug_print("Translation support with gettext set to:\n\tDirectory %s\n\tCodeset: %s\n\tText domain: %s\n",
-                textdomain_directory, textdomain_codeset, textdomain_default);
+    TSC_DEBUG_LOG("Translation support with gettext set to:\n\tDirectory "
+                  << (textdomain_directory ? textdomain_directory : "(unavailable)") << "\n\tCodeset: "
+                  << (textdomain_codeset ? textdomain_codeset : "(unavailable)") << "\n\tText domain: "
+                  << (textdomain_default ? textdomain_default : "(unavailable)") << "\n");
 }
 
 #ifdef _WIN32
@@ -120,10 +122,11 @@ void I18N_Set_Language(const std::string& language)
     bool success = SUCCEEDED(SetThreadLocale(MAKELCID(MAKELANGID(primary_language, sub_language), SORT_DEFAULT)));
 
     if (!success) {
-        debug_print("Failed to set translation locale to %d %d\n", primary_language, sub_language);
+        TSC_DEBUG_LOG("Failed to set translation locale to " << primary_language << " " << sub_language
+                      << "\n");
     }
     else {
-        debug_print("Translation locale set to %d %d\n", primary_language, sub_language);
+        TSC_DEBUG_LOG("Translation locale set to " << primary_language << " " << sub_language << "\n");
     }
     //putenv(("LANG=" + std::string(_nl_locale_name_default())).c_str());
 #else
