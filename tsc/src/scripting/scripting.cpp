@@ -45,6 +45,7 @@
 #include "objects/enemies/mrb_flyon.hpp"
 #include "objects/enemies/mrb_furball.hpp"
 #include "objects/enemies/mrb_gee.hpp"
+#include "objects/enemies/mrb_snappy.hpp"
 #include "objects/enemies/mrb_krush.hpp"
 #include "objects/enemies/mrb_rokko.hpp"
 #include "objects/enemies/mrb_spika.hpp"
@@ -391,6 +392,7 @@ void cMRuby_Interpreter::Load_Wrappers()
     Init_Flyon(mp_mruby);
     Init_Furball(mp_mruby);
     Init_Gee(mp_mruby);
+    Init_Snappy(mp_mruby);
     Init_Krush(mp_mruby);
     Init_Pip(mp_mruby);
     Init_Rokko(mp_mruby);

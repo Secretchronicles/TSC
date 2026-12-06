@@ -549,6 +549,11 @@ by selecting it from the editor's menu.
 	<item>
 		<property name="object_name" value="enemy" />
 		<property name="object_tags" value="level;enemy" />
+		<property name="type" value="snappy" />
+	</item>
+	<item>
+		<property name="object_name" value="enemy" />
+		<property name="object_tags" value="level;enemy" />
 		<property name="type" value="wraith" />
 		<property name="ghost_only" value="0" />
 	</item>

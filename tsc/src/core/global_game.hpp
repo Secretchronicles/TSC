@@ -247,6 +247,7 @@ namespace TSC {
         TYPE_NPC = 79,
         TYPE_WRAITH = 80,
         TYPE_WATER = 81,
+        TYPE_SNAPPY = 82,
         // items
         TYPE_POWERUP = 23,
         TYPE_BERRY_GROWTH = 25,

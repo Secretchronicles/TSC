@@ -26,6 +26,7 @@
 #include "../audio/audio.hpp"
 #include "../enemies/army.hpp"
 #include "../enemies/wraith.hpp"
+#include "../enemies/snappy.hpp"
 #include "../overworld/overworld.hpp"
 #include "../level/level.hpp"
 #include "../gui/menu.hpp"
@@ -3477,6 +3478,12 @@ Col_Valid_Type cLevel_Player::Validate_Collision(cSprite* obj)
     // don't collide with anything if dead
     if (m_alex_type == ALEX_DEAD) {
         return COL_VTYPE_NOT_VALID;
+    }
+
+    if (obj->m_type == TYPE_SNAPPY) {
+        const auto* fish = static_cast<const cSnappy*>(obj);
+        return Is_Swimming() && fish->In_Water() && !fish->m_dead
+            ? COL_VTYPE_INTERNAL : COL_VTYPE_NOT_VALID;
     }
 
     if (obj->m_type == TYPE_WRAITH) {
