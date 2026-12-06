@@ -4141,7 +4141,7 @@
 UIDS[147].on_activate do
   if UIDS[144].active?() == true
     tb1 = TextBox.new
-    tb1.text = "Want the red jewel as well?\nTry climbing the chains by pressing the UP-key!"
+    tb1.text = "Want the red jewel as well?\nClimb the chains by pressing up (#{Input.control_hint(:up)})."
     tb1.start_at(509, -378)
     tb1.animation_type = :bonus
     tb1.show
@@ -4154,7 +4154,7 @@ end
 
 UIDS[142].on_activate do
   tb2 = TextBox.new
-  tb2.text = "To reach the next jewel, you need to jump higher by running or ducking (or even pressing both buttons) while jumping.\nListen to the pitch of the jump sounds!"
+  tb2.text = "To reach the next jewel, hold run (#{Input.control_hint(:action)}) or duck (#{Input.control_hint(:down)}) while jumping (#{Input.control_hint(:jump)}).\nListen to the pitch of the jump sounds!"
   tb2.start_at(1295, -417)
   tb2.animation_type = :bonus
   tb2.show
@@ -4179,7 +4179,7 @@ end
 # the jewel above the safe house
 
 UIDS[532].on_activate do
-  Level.display_info_message("Now duck, then press UP to enter.")
+  Level.display_info_message("Duck (#{Input.control_hint(:down)}), then press up (#{Input.control_hint(:up)}) to enter.")
 end
 
 

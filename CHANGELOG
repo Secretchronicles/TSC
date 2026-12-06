@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Show the player's configured controls in the tutorial
+		instructions for climbing, running, ducking and jumping.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Give small pipes their own category in the level
 		editor.
 		(by Lauri Ojansivu)
