@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Add ice blocks that melt and hot blocks that iceballs can freeze.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Animate berries rolling along the ground.
 		(by Lauri Ojansivu)
 

@@ -15,6 +15,7 @@
 */
 
 #include "../objects/ball.hpp"
+#include "temperature_block.hpp"
 #include "../core/game_core.hpp"
 #include "../enemies/enemy.hpp"
 #include "../objects/jewel.hpp"
@@ -404,6 +405,13 @@ void cBall::Handle_Collision_Enemy(cObjectCollision* collision)
 
 void cBall::Handle_Collision_Massive(cObjectCollision* collision)
 {
+    if (auto* block = dynamic_cast<cTemperature_Block*>(collision->m_obj)) {
+        if (block->React_To_Projectile(m_ball_type == FIREBALL_DEFAULT)) {
+            Destroy_Ball(true);
+            return;
+        }
+    }
+
     if (collision->m_direction == DIR_DOWN) {
         // if directly hitting the ground
         if (m_velx < 0.1f && m_velx > -0.1f) {

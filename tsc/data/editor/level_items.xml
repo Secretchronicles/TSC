@@ -684,6 +684,16 @@ by selecting it from the editor's menu.
 		<property name="direction" value="down" />
 	</item>
 	<item>
+		<property name="object_name" value="temperature_block" />
+		<property name="object_tags" value="level;block;special" />
+		<property name="kind" value="ice" />
+	</item>
+	<item>
+		<property name="object_name" value="temperature_block" />
+		<property name="object_tags" value="level;block;special" />
+		<property name="kind" value="hot" />
+	</item>
+	<item>
 		<property name="object_name" value="compactor" />
 		<property name="object_tags" value="level;special" />
 	</item>
