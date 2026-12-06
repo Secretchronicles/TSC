@@ -53,7 +53,20 @@ TextBox::TextBox(XmlAttributes& attributes, SpriteManager* sprite_manager)
     : BaseBox(sprite_manager)
 {
     TextBox::Init();
-    TextBox::Load_From_XML(attributes);
+    Load_Box_Properties(attributes);
+    Set_Animation_Type(attributes.fetch("animation", m_anim_type));
+
+    // text
+    Set_Text(xml_string_to_string(attributes["text"]));
+    m_translated_text.clear();
+    m_script_text.reset();
+    for (const auto& entry : attributes) {
+        if (entry.first.compare(0, 5, "text-") == 0 && entry.first.size() > 5) {
+            std::string locale = entry.first.substr(5);
+            std::replace(locale.begin(), locale.end(), '-', '_');
+            m_translated_text[locale] = xml_string_to_string(entry.second);
+        }
+    }
 }
 
 TextBox::~TextBox(void)
@@ -83,24 +96,6 @@ TextBox* TextBox::Create_Copy() const
     text_box->m_script_text = m_script_text;
     text_box->Set_Invisible(m_box_invisible);
     return text_box;
-}
-
-void TextBox::Load_From_XML(XmlAttributes& attributes)
-{
-    BaseBox::Load_From_XML(attributes);
-    Set_Animation_Type(attributes.fetch("animation", m_anim_type));
-
-    // text
-    Set_Text(xml_string_to_string(attributes["text"]));
-    m_translated_text.clear();
-    m_script_text.reset();
-    for (const auto& entry : attributes) {
-        if (entry.first.compare(0, 5, "text-") == 0 && entry.first.size() > 5) {
-            std::string locale = entry.first.substr(5);
-            std::replace(locale.begin(), locale.end(), '-', '_');
-            m_translated_text[locale] = xml_string_to_string(entry.second);
-        }
-    }
 }
 
 xmlpp::Element* TextBox::Save_To_XML_Node(xmlpp::Element* p_element)

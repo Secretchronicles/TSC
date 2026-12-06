@@ -45,7 +45,6 @@ namespace TSC {
         virtual ~BaseBox(void);
 
         // load from stream
-        virtual void Load_From_XML(XmlAttributes& attributes);
 
         // load from savegame
         virtual void Load_From_Savegame(SaveLevelObject* save_object);
@@ -102,6 +101,8 @@ namespace TSC {
         */
         virtual Col_Valid_Type Validate_Collision(Sprite* obj);
     protected:
+        void Load_Box_Properties(XmlAttributes& attributes);
+
         // handle the basic box player collision
         virtual void Handle_Collision_Player(ObjectCollision* collision);
         // handle the basic box enemy collision

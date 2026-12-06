@@ -75,7 +75,7 @@ BaseBox::~BaseBox(void)
     //
 }
 
-void BaseBox::Load_From_XML(XmlAttributes& attributes)
+void BaseBox::Load_Box_Properties(XmlAttributes& attributes)
 {
     // Position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);

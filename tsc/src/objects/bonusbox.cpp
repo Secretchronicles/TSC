@@ -54,7 +54,15 @@ BonusBox::BonusBox(XmlAttributes& attributes, SpriteManager* sprite_manager)
     : BaseBox(sprite_manager)
 {
     BonusBox::Init();
-    BonusBox::Load_From_XML(attributes);
+    Load_Box_Properties(attributes);
+
+    // item
+    Set_Bonus_Type(static_cast<SpriteType>(string_to_int(attributes["item"])));
+    // force best possible item
+    Set_Force_Best_Item(string_to_int(attributes["force_best_item"]));
+    // gold color
+    if (box_type == TYPE_JEWEL)
+        Set_Jewel_Color(Get_Color_Id(attributes.fetch("gold_color", Get_Color_Name(m_jewel_color))));
 }
 
 BonusBox::~BonusBox(void)
@@ -93,19 +101,6 @@ BonusBox* BonusBox::Create_Copy() const
     bonusbox->Set_Jewel_Color(m_jewel_color);
     bonusbox->Set_Useable_Count(m_start_useable_count, true);
     return bonusbox;
-}
-
-void BonusBox::Load_From_XML(XmlAttributes& attributes)
-{
-    BaseBox::Load_From_XML(attributes);
-
-    // item
-    Set_Bonus_Type(static_cast<SpriteType>(string_to_int(attributes["item"])));
-    // force best possible item
-    Set_Force_Best_Item(string_to_int(attributes["force_best_item"]));
-    // gold color
-    if (box_type == TYPE_JEWEL)
-        Set_Jewel_Color(Get_Color_Id(attributes.fetch("gold_color", Get_Color_Name(m_jewel_color))));
 }
 
 xmlpp::Element* BonusBox::Save_To_XML_Node(xmlpp::Element* p_element)

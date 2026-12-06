@@ -43,7 +43,6 @@ namespace TSC {
         BonusBox* Create_Copy() const override;
 
         // load from stream
-        virtual void Load_From_XML(XmlAttributes& attributes);
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)

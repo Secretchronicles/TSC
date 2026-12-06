@@ -41,7 +41,6 @@ namespace TSC {
         SpinBox* Create_Copy() const override;
 
         // load from stream
-        virtual void Load_From_XML(XmlAttributes& attributes);
 
         // load from savegame
         virtual void Load_From_Savegame(SaveLevelObject* save_object);

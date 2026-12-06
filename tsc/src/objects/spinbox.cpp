@@ -36,7 +36,8 @@ SpinBox::SpinBox(XmlAttributes& attributes, SpriteManager* sprite_manager)
     : BaseBox(sprite_manager)
 {
     SpinBox::Init();
-    SpinBox::Load_From_XML(attributes);
+    Load_Box_Properties(attributes);
+    Set_Breakable(attributes.fetch<bool>("breakable", false));
 }
 
 SpinBox::~SpinBox(void)
@@ -72,12 +73,6 @@ SpinBox* SpinBox::Create_Copy() const
     spinbox->Set_Useable_Count(m_start_useable_count, true);
     spinbox->Set_Breakable(m_breakable);
     return spinbox;
-}
-
-void SpinBox::Load_From_XML(XmlAttributes& attributes)
-{
-    BaseBox::Load_From_XML(attributes);
-    Set_Breakable(attributes.fetch<bool>("breakable", false));
 }
 
 xmlpp::Element* SpinBox::Save_To_XML_Node(xmlpp::Element* p_element)

@@ -39,7 +39,6 @@ namespace TSC {
         TextBox* Create_Copy() const override;
 
         // load from stream
-        virtual void Load_From_XML(XmlAttributes& attributes);
 
         // Activate
         virtual void Activate(void);
