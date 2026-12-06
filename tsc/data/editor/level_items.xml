@@ -726,7 +726,13 @@ by selecting it from the editor's menu.
 	  <property name="object_name" value="lava"/>
 	  <property name="object_tags" value="level;special"/>
 	  <property name="type" value="lava"/>
-	  <property name="full_tile" value="1"/>
+	  <property name="layer" value="middle"/>
+	</item>
+	<item>
+	  <property name="object_name" value="lava"/>
+	  <property name="object_tags" value="level;special"/>
+	  <property name="type" value="lava"/>
+	  <property name="layer" value="bottom"/>
 	</item>
 	<item>
 	  <property name="object_name" value="crate"/>

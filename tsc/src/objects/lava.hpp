@@ -44,6 +44,7 @@ namespace TSC {
     private:
         void Init();
         const bool m_full_tile;
+        const std::string m_layer;
     };
 
 }
