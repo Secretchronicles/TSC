@@ -89,6 +89,10 @@ namespace TSC {
         // Background colors
         Color m_bg_color_1;
         Color m_bg_color_2;
+
+    private:
+        void Update_Script_Line_Numbers();
+        bool m_script_line_numbers_dirty = false;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

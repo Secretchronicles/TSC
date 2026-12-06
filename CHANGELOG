@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Feature: Show line numbers alongside the level script and
+		keep them aligned as the editor scrolls.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Code: Construct overworlds with their own directory and
 		description before loading data or publishing a new world.
 		(by Lauri Ojansivu)

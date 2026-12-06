@@ -7,10 +7,15 @@
     <Property name="MaxSize" value="{{1,0},{1,0}}"/>
     <Property name="Area"
 	      value="{{0,0},{0,0},{1,0},{1,0}}"/>
+    <Window type="DefaultWindow" name="script_line_numbers">
+      <Property name="Area" value="{{0.01,0},{0.01,0},{0.09,0},{0.92,0}}"/>
+      <Property name="MousePassThroughEnabled" value="True"/>
+    </Window>
     <Window type="TSCLook256/MultiLineEditbox" name="multieditbox_script">
       <Property name="Text" value="# Your script code here"/>
       <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-      <Property name="Area" value="{{0.01,0},{0.01,0},{0.99,0},{0.92,0}}"/>
+      <Property name="WordWrap" value="False"/>
+      <Property name="Area" value="{{0.10,0},{0.01,0},{0.99,0},{0.92,0}}"/>
     </Window>
     <Window type="TSCLook256/StaticText" name="script_reload_info">
       <Property name="Text" value="NOTE: Changing the script code will force its re-evaluation!"/>

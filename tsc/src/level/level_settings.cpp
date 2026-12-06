@@ -221,10 +221,64 @@ void cLevel_Settings::Init(void)
 
     CEGUI::Font& monofont = CEGUI::FontManager::getSingleton().get("DejaVuSansMono");
     multieditbox_script->setFont(&monofont);
+    const auto refresh_line_numbers = [this](const CEGUI::EventArgs&) {
+        m_script_line_numbers_dirty = true;
+        return false;
+    };
+    multieditbox_script->subscribeEvent(CEGUI::Window::EventTextChanged, refresh_line_numbers);
+    multieditbox_script->subscribeEvent(CEGUI::Window::EventSized, refresh_line_numbers);
+    multieditbox_script->subscribeEvent(CEGUI::Window::EventFontChanged, refresh_line_numbers);
+    multieditbox_script->getVertScrollbar()->subscribeEvent(CEGUI::Scrollbar::EventScrollPositionChanged, refresh_line_numbers);
+    m_script_line_numbers_dirty = true;
 
     Update_BG_Colors(CEGUI::EventArgs());
     Clear_Layer_Field();
     Load_BG_Image_List();
+}
+
+void cLevel_Settings::Update_Script_Line_Numbers()
+{
+    CEGUI::Window* script_tab = m_tabcontrol->getChild("level_settings_tab_script");
+    auto* editor = static_cast<CEGUI::MultiLineEditbox*>(script_tab->getChild("multieditbox_script"));
+    CEGUI::Window* gutter = script_tab->getChild("script_line_numbers");
+
+    const float line_height = editor->getFont()->getLineSpacing();
+    const CEGUI::Rectf text_area = editor->getTextRenderArea();
+    if (line_height <= 0.0f || text_area.getHeight() <= 0.0f) {
+        return;
+    }
+
+    gutter->setYPosition(editor->getYPosition() + CEGUI::UDim(0, text_area.top()));
+    gutter->setHeight(CEGUI::UDim(0, text_area.getHeight()));
+
+    const float offset = editor->getVertScrollbar()->getScrollPosition();
+    const size_t first = static_cast<size_t>(offset / line_height);
+    const size_t count = editor->getFormattedLines().size();
+    float y = static_cast<float>(first) * line_height - offset;
+    size_t row_index = 0;
+    for (size_t line = first; line < count && y < text_area.getHeight(); ++line, ++row_index, y += line_height) {
+        CEGUI::Window* row;
+        if (row_index < gutter->getChildCount()) {
+            row = gutter->getChildAtIdx(row_index);
+        }
+        else {
+            row = CEGUI::WindowManager::getSingleton().createWindow("TSCLook256/StaticText");
+            row->setProperty("FrameEnabled", "False");
+            row->setProperty("BackgroundEnabled", "False");
+            row->setProperty("HorzFormatting", "RightAligned");
+            row->setProperty("VertFormatting", "CentreAligned");
+            row->setMousePassThroughEnabled(true);
+            gutter->addChild(row);
+        }
+        row->setFont(editor->getFont());
+        row->setArea(CEGUI::UDim(0, 0), CEGUI::UDim(0, y), CEGUI::UDim(1, -3), CEGUI::UDim(0, line_height));
+        row->setText(std::to_string(line + 1));
+        row->show();
+    }
+
+    for (; row_index < gutter->getChildCount(); ++row_index) {
+        gutter->getChildAtIdx(row_index)->hide();
+    }
 }
 
 void cLevel_Settings::Exit(void)
@@ -345,7 +399,11 @@ void cLevel_Settings::Unload(void)
 
 void cLevel_Settings::Update(void)
 {
-    // uhm...
+    // CEGUI fires TextChanged before it recalculates the formatted lines.
+    if (m_script_line_numbers_dirty && m_tabcontrol) {
+        m_script_line_numbers_dirty = false;
+        Update_Script_Line_Numbers();
+    }
 
     // update performance timer
     pFramerate->m_perf_timer[PERF_UPDATE_LEVEL_SETTINGS]->Update();
