@@ -1,0 +1,6 @@
+base ground/snow_1/trees/fir_1/green_1/normal.png 0
+width 64
+height 64
+editor_tags world;plant
+name Fir_Normal
+author youngheart80
