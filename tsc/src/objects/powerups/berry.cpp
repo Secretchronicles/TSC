@@ -11,6 +11,9 @@
 #include "../../level/level_player.hpp"
 #include "../../core/framerate.hpp"
 #include "../../video/animation.hpp"
+#include "../../video/renderer.hpp"
+
+#include <cmath>
 #include "../../core/math/utilities.hpp"
 #include "../../core/i18n.hpp"
 
@@ -255,6 +258,36 @@ void cBerry::Update(void)
     }
 
     m_variant->Animate(*this);
+}
+
+void cBerry::Col_Move(float move_x, float move_y, bool real, bool force, bool check_on_ground)
+{
+    const float previous_x = m_pos_x;
+    const bool was_grounded = m_ground_object != nullptr;
+    cPowerUp::Col_Move(move_x, move_y, real, force, check_on_ground);
+
+    const float radius = m_col_rect.m_w * 0.5f;
+    if (was_grounded && m_ground_object && radius > 0.0f) {
+        const float turn = (m_pos_x - previous_x) / (radius * deg_to_rad);
+        m_roll_angle = std::fmod(m_roll_angle + turn, 360.0f);
+    }
+}
+
+void cBerry::Draw(cSurface_Request* request)
+{
+    if (!m_valid_draw || (m_spawned && editor_level_enabled))
+        return;
+
+    if (editor_enabled || m_roll_angle == 0.0f) {
+        cPowerUp::Draw(request);
+        return;
+    }
+
+    auto* surface = request ? request : new cSurface_Request();
+    cPowerUp::Draw(surface);
+    surface->m_rot_z += m_roll_angle;
+    if (!request)
+        pRenderer->Add(surface);
 }
 
 void cBerry::Handle_Collision_Massive(cObjectCollision* collision)

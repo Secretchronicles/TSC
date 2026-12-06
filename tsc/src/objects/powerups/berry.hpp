@@ -44,6 +44,8 @@ namespace TSC {
 
         // update
         virtual void Update(void);
+        void Col_Move(float move_x, float move_y, bool real = false, bool force = false, bool check_on_ground = true) override;
+        void Draw(cSurface_Request* request = nullptr) override;
 
     protected:
         // collision with massive
@@ -63,6 +65,7 @@ namespace TSC {
 
     private:
         const Berry_Variant* m_variant = nullptr;
+        float m_roll_angle = 0.0f;
     };
 
 } // namespace TSC
