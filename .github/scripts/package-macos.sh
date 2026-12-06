@@ -4,6 +4,7 @@ set -euo pipefail
 
 install_dir="$1"
 build_dir="$2"
+output_dir="${3:-$build_dir}"
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 binary="$install_dir/bin/tsc"
 config="$build_dir/config.hpp"
@@ -25,6 +26,27 @@ mkdir -p "$contents/MacOS" "$contents/Resources/share" "$frameworks" "$stage/sou
 ditto "$install_dir/share/tsc" "$contents/Resources/share/tsc"
 cp "$repo_dir/COPYING" "$contents/Resources/COPYING"
 cp "$binary" "$contents/MacOS/tsc"
+
+# The 128px PNG is the largest TSC app icon in the repository. Retain the
+# hand-drawn small sizes and scale the larger Finder sizes from that source.
+icons="$repo_dir/tsc/extras/icons"
+iconset="$stage/TSC.iconset"
+mkdir "$iconset"
+for points in 16 32 128 256 512; do
+    for scale in 1 2; do
+        pixels=$((points * scale))
+        suffix=""
+        if [[ "$scale" == 2 ]]; then suffix="@2x"; fi
+        original="$icons/tsc_icon_$pixels.png"
+        target="$iconset/icon_${points}x${points}$suffix.png"
+        if [[ -f "$original" ]]; then
+            cp "$original" "$target"
+        else
+            sips -z "$pixels" "$pixels" "$icons/tsc_icon_128.png" --out "$target" >/dev/null
+        fi
+    done
+done
+iconutil -c icns -o "$contents/Resources/TSC.icns" "$iconset"
 
 library_paths() {
     otool -l "$1" | awk '$1 == "cmd" {rpath = ($2 == "LC_RPATH")}
@@ -117,6 +139,7 @@ cat > "$contents/Info.plist" <<PLIST
   <key>CFBundleIdentifier</key><string>org.secretchronicles.TSC</string>
   <key>CFBundleVersion</key><string>$version</string>
   <key>CFBundleShortVersionString</key><string>$version</string>
+  <key>CFBundleIconFile</key><string>TSC.icns</string>
   <key>CFBundleExecutable</key><string>tsc</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>LSMinimumSystemVersion</key><string>$min_os</string>
@@ -139,6 +162,6 @@ bash "$repo_dir/.github/scripts/make-macos-dmg.sh" "$app" "$stage/$dmg" "TSC ${v
 ditto -c -k --keepParent "$app" "$stage/$zip"
 
 mv -f "$stage/$zip" "$stage/$dmg" "$stage/$dmg.md5sum" \
-    "$stage/$dmg.sha256sum" "$build_dir/"
-echo "macOS release disk image: $build_dir/$dmg"
-echo "macOS release archive: $build_dir/$zip"
+    "$stage/$dmg.sha256sum" "$output_dir/"
+echo "macOS release disk image: $output_dir/$dmg"
+echo "macOS release archive: $output_dir/$zip"

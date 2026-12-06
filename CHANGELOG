@@ -1,5 +1,12 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Build: macOS packages use the TSC icon for TSC.app.
+		build-mac.sh accepts TSC_MAC_ARCH=amd64 for an Intel
+		build and writes the disk image and checksums to tsc/build.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Text fields on macOS accept Command-C, Command-X and
 		Command-V for copy, cut and paste. Copied text is decoded
 		as UTF-8 so non-ASCII characters survive clipboard transfers.
