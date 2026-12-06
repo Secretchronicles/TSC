@@ -981,30 +981,34 @@ void cParticle_Emitter::Draw(cSurface_Request* request /* = NULL */)
         (*itr)->Draw();
     }
 
-    if (editor_enabled) {
-        if (!m_spawned) {
-            // draw emitter rect
-            GL_rect color_rect = GL_rect(m_start_pos_x - pActive_Camera->m_x, m_start_pos_y - pActive_Camera->m_y, m_col_rect.m_w, m_col_rect.m_h);
+    if (!editor_enabled || m_spawned) {
+        return;
+    }
 
-            cRect_Request* rect_request = new cRect_Request();
-            pVideo->Draw_Rect(&color_rect, m_editor_pos_z, &darkgreen, rect_request);
-            rect_request->m_filled = 0;
-            pRenderer->Add(rect_request);
+    // Give point emitters a visible marker without changing where particles spawn.
+    const float x = m_start_pos_x - pActive_Camera->m_x;
+    const float y = m_start_pos_y - pActive_Camera->m_y;
+    const GL_rect emitter_rect(x, y, std::max(m_col_rect.m_w, 10.0f), std::max(m_col_rect.m_h, 10.0f));
 
-            // if active mouse object
-            if (pMouseCursor->m_active_object == this) {
-                // draw clip rect
-                if (m_clip_rect.m_w > 0.0f && m_clip_rect.m_h > 0.0f) {
-                    color_rect = GL_rect(m_start_pos_x + m_clip_rect.m_x - pActive_Camera->m_x, m_start_pos_y + m_clip_rect.m_y - pActive_Camera->m_y, m_clip_rect.m_w, m_clip_rect.m_h);
+    auto* outline = new cRect_Request();
+    pVideo->Draw_Rect(&emitter_rect, m_editor_pos_z, &black, outline);
+    outline->m_filled = false;
+    outline->m_line_width = 4.0f;
+    pRenderer->Add(outline);
 
-                    rect_request = new cRect_Request();
-                    pVideo->Draw_Rect(&color_rect, m_editor_pos_z, &lightgrey, rect_request);
-                    rect_request->m_filled = 0;
-                    rect_request->m_line_width = 2.0f;
-                    pRenderer->Add(rect_request);
-                }
-            }
-        }
+    auto* marker = new cRect_Request();
+    pVideo->Draw_Rect(&emitter_rect, m_editor_pos_z + m_pos_z_delta, &white, marker);
+    marker->m_filled = false;
+    marker->m_line_width = 2.0f;
+    pRenderer->Add(marker);
+
+    if (pMouseCursor->m_active_object == this && m_clip_rect.m_w > 0.0f && m_clip_rect.m_h > 0.0f) {
+        const GL_rect clip_rect(x + m_clip_rect.m_x, y + m_clip_rect.m_y, m_clip_rect.m_w, m_clip_rect.m_h);
+        auto* clip_outline = new cRect_Request();
+        pVideo->Draw_Rect(&clip_rect, m_editor_pos_z - m_pos_z_delta, &lightgrey, clip_outline);
+        clip_outline->m_filled = false;
+        clip_outline->m_line_width = 2.0f;
+        pRenderer->Add(clip_outline);
     }
 }
 

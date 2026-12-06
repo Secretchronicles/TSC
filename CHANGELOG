@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Make particle emitters visible against light and
+		dark backgrounds in the level editor.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Let level designers choose the type and direction of
 		an exit. Use a right-facing beam at the open edge of
 		lvl_1_sub so Alex leaves without the pipe animation.
