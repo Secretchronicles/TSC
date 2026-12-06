@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Add an accessibility option to read text boxes aloud.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Let level authors set score thresholds for seven course-clear songs.
 	* Award Army points for defeating it, without points for repeatable shell stomps.
 		(by Lauri Ojansivu)

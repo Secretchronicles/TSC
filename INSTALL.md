@@ -84,6 +84,13 @@ install to.
 * X11 development headers, namely for libx11 and libxt
 * gperf
 
+Text box narration is available through the operating system on macOS and
+Windows builds with SAPI. On Linux, to enable narration when building TSC,
+install the Speech Dispatcher development package (such as
+`libspeechd-dev` on Debian) before running CMake. A working Speech
+Dispatcher service and voice are needed at runtime. Players can turn
+narration on under **Options → Game → Read text boxes aloud**.
+
 #### Example for Fedora ####
 (Tested on Fedora 28)
 

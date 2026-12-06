@@ -64,6 +64,7 @@ namespace TSC {
         std::string m_language;
         // player always runs
         bool m_always_run;
+        bool m_read_text_boxes;
         // menu level name to load
         std::string m_menu_level;
         // smart camera speed

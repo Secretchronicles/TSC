@@ -245,6 +245,29 @@ target_link_libraries(tsc
   ${MRuby_LIBRARIES}
   ${LibXmlPP_LIBRARIES})
 
+# Text-to-speech is local to the platform. Linux builds without the optional
+# Speech Dispatcher development package still support on-screen text boxes.
+if (APPLE)
+  set_source_files_properties(src/audio/text_speech.cpp PROPERTIES COMPILE_FLAGS "-x objective-c++ -fobjc-arc")
+  set_source_files_properties(src/audio/text_speech.cpp PROPERTIES COMPILE_DEFINITIONS TSC_SPEECH_MAC)
+  find_library(TSC_AVFOUNDATION_FRAMEWORK AVFoundation)
+  find_library(TSC_FOUNDATION_FRAMEWORK Foundation)
+  target_link_libraries(tsc ${TSC_AVFOUNDATION_FRAMEWORK} ${TSC_FOUNDATION_FRAMEWORK} objc)
+elseif (WIN32)
+  find_library(TSC_SAPI_LIBRARY sapi)
+  if (TSC_SAPI_LIBRARY)
+    set_source_files_properties(src/audio/text_speech.cpp PROPERTIES COMPILE_DEFINITIONS TSC_SPEECH_WINDOWS)
+    target_link_libraries(tsc ${TSC_SAPI_LIBRARY} ole32)
+  endif()
+elseif (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  pkg_check_modules(SPEECHD QUIET speech-dispatcher)
+  if (SPEECHD_FOUND)
+    set_source_files_properties(src/audio/text_speech.cpp PROPERTIES COMPILE_DEFINITIONS TSC_SPEECH_DISPATCHER)
+    target_include_directories(tsc PRIVATE ${SPEECHD_INCLUDE_DIRS})
+    target_link_libraries(tsc ${SPEECHD_LDFLAGS})
+  endif()
+endif()
+
 # Passing --as-needed to ld ensures that we get the Win32 ld's behaviour
 # even on Linux and discover linking problems before building for Win32.
 #

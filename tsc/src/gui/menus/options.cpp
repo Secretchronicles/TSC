@@ -17,6 +17,7 @@
 #include "../../core/global_basic.hpp"
 #include "../../gui/menu_data.hpp"
 #include "../../audio/audio.hpp"
+#include "../../audio/text_speech.hpp"
 #include "../../core/game_core.hpp"
 #include "../../user/preferences.hpp"
 #include "../../input/joystick.hpp"
@@ -141,6 +142,19 @@ void cMenu_Options::Init_GUI_Game(void)
     }
 
     m_game_combo_always_run->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cMenu_Options::Game_Always_Run_Select, this));
+
+    auto* speech = static_cast<CEGUI::ToggleButton*>(p_root->getChild(
+        "options/window_options/tabcontrol_main/tab_game/game_read_text_boxes"));
+    speech->setText(UTF8_("Read text boxes aloud"));
+    speech->setSelected(pPreferences->m_read_text_boxes);
+    speech->setEnabled(Text_Speech::Is_Available());
+    if (!Text_Speech::Is_Available())
+        speech->setTooltipText(UTF8_("Speech synthesis is unavailable in this build."));
+    speech->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged,
+        [speech](const CEGUI::EventArgs&) {
+            pPreferences->m_read_text_boxes = speech->isSelected();
+            return true;
+        });
 
     // Camera Horizontal Speed
     CEGUI::Window* text_camera_hor_speed = static_cast<CEGUI::Window*>(p_root->getChild("options/window_options/tabcontrol_main/tab_game/game_text_camera_hor_speed"));

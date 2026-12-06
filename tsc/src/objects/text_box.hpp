@@ -51,7 +51,7 @@ namespace TSC {
         // Set Text
         void Set_Text(const std::string& str_text);
         void Set_Script_Text(const std::string& text);
-        const std::string& Get_Text() const;
+        const std::string& Get_Text(std::string* language = nullptr) const;
 
         // editor activation
         virtual void Editor_Activate(void);

@@ -24,6 +24,7 @@
 #include "../input/keyboard.hpp"
 #include "../core/i18n.hpp"
 #include "../audio/audio.hpp"
+#include "../audio/text_speech.hpp"
 #include "../level/level.hpp"
 #include "../core/sprite_manager.hpp"
 #include "../level/level.hpp"
@@ -148,8 +149,12 @@ void cText_Box::Activate_For(double seconds)
     editbox->setWidth(CEGUI::UDim(0, text_box_window_width * global_upscalex));
     editbox->setHeight(CEGUI::UDim(0, text_box_window_height * global_upscaley));
 
-    // set text
-    editbox->setText(reinterpret_cast<const CEGUI::utf8*>(Get_Text().c_str()));
+    std::string language;
+    const auto& text = Get_Text(&language);
+    editbox->setText(reinterpret_cast<const CEGUI::utf8*>(text.c_str()));
+    Text_Speech speech;
+    if (pPreferences->m_read_text_boxes)
+        speech.Speak(text, language);
     // always hide horizontal scrollbar
     editbox->getHorzScrollbar()->hide();
 
@@ -239,22 +244,30 @@ void cText_Box::Set_Script_Text(const std::string& text)
     }
 }
 
-const std::string& cText_Box::Get_Text() const
+const std::string& cText_Box::Get_Text(std::string* language) const
 {
+    if (language)
+        language->clear();
+    const std::string locale = I18N_Get_Locale();
     if (m_script_text) {
+        if (language)
+            *language = locale;
         return *m_script_text;
     }
 
-    const std::string locale = I18N_Get_Locale();
     const auto exact = m_translated_text.find(locale);
     if (exact != m_translated_text.end() && !exact->second.empty()) {
+        if (language)
+            *language = exact->first;
         return exact->second;
     }
     const auto separator = locale.find('_');
     if (separator != std::string::npos) {
-        const auto language = m_translated_text.find(locale.substr(0, separator));
-        if (language != m_translated_text.end() && !language->second.empty()) {
-            return language->second;
+        const auto translation = m_translated_text.find(locale.substr(0, separator));
+        if (translation != m_translated_text.end() && !translation->second.empty()) {
+            if (language)
+                *language = translation->first;
+            return translation->second;
         }
     }
     return m_text;

@@ -96,6 +96,8 @@ void cPreferencesLoader::handle_property(const std::string& name, const std::str
         mp_preferences->m_language = value;
     else if (name == "game_always_run" || name == "always_run")
         mp_preferences->m_always_run = string_to_bool(value);
+    else if (name == "game_read_text_boxes")
+        mp_preferences->m_read_text_boxes = string_to_bool(value);
     else if (name == "game_menu_level")
         mp_preferences->m_menu_level = value;
     else if (name == "game_camera_hor_speed" || name == "camera_hor_speed")
