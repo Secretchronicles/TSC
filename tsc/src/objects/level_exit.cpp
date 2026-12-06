@@ -196,6 +196,9 @@ std::string cLevel_Exit::Create_Name(void) const
     if (m_exit_type == LEVEL_EXIT_BEAM) {
         name += _(" Beam");
     }
+    else if (m_exit_type == LEVEL_EXIT_TELEPORT) {
+        name += _(" Teleport");
+    }
     else if (m_exit_type == LEVEL_EXIT_WARP) {
         name += _(" Warp");
 
@@ -321,6 +324,33 @@ void cLevel_Exit::Activate(void)
         }
 
         pLevel_Player->Set_Warping(false);
+    }
+
+    if (m_exit_type == LEVEL_EXIT_TELEPORT) {
+        auto* burst = new cParticle_Emitter(m_sprite_manager);
+        burst->Set_Image(pVideo->Get_Surface("animation/particles/star_2.png"));
+        burst->Set_Emitter_Rect(pLevel_Player->m_col_rect);
+        burst->Set_Quota(16);
+        burst->Set_Pos_Z(pLevel_Player->m_pos_z);
+        burst->Set_Speed(4.0f, 3.0f);
+        burst->Set_Scale(0.35f, 0.15f);
+        burst->Set_Time_to_Live(0.30f, 0.10f);
+        burst->Set_Fading_Size(true);
+        burst->Emit();
+        pActive_Animation_Manager->Add(burst);
+
+        const bool was_active = pLevel_Player->m_active;
+        pLevel_Player->Set_Active(false);
+        const sf::Clock transition;
+        while (!game_exit && transition.getElapsedTime() < sf::milliseconds(140)) {
+            burst->Update_Particles();
+            pAudio->Update();
+            Draw_Game();
+            pVideo->Render();
+            sf::sleep(sf::milliseconds(8));
+            pFramerate->Update();
+        }
+        pLevel_Player->Set_Active(was_active);
     }
 
     pLevel_Player->Clear_Collisions();
@@ -463,7 +493,11 @@ void cLevel_Exit::Editor_Activate(void)
     type->setReadOnly(true);
     type->addItem(new CEGUI::ListboxTextItem(UTF8_("Beam"), LEVEL_EXIT_BEAM));
     type->addItem(new CEGUI::ListboxTextItem(UTF8_("Warp"), LEVEL_EXIT_WARP));
-    type->setText(m_exit_type == LEVEL_EXIT_WARP ? UTF8_("Warp") : UTF8_("Beam"));
+    type->addItem(new CEGUI::ListboxTextItem(UTF8_("Teleport"), LEVEL_EXIT_TELEPORT));
+    if (m_exit_type == LEVEL_EXIT_TELEPORT)
+        type->setText(UTF8_("Teleport"));
+    else
+        type->setText(m_exit_type == LEVEL_EXIT_WARP ? UTF8_("Warp") : UTF8_("Beam"));
     type->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&cLevel_Exit::Editor_Type_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Type"), UTF8_("Whether the exit animates the player entering it"), type);
 

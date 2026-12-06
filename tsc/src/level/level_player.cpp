@@ -2937,7 +2937,7 @@ bool cLevel_Player::Try_Activate_Level_Exit(ObjectDirection direction)
         }
 
         bool can_activate = false;
-        if (level_exit->m_exit_type == LEVEL_EXIT_BEAM) {
+        if (level_exit->m_exit_type == LEVEL_EXIT_BEAM || level_exit->m_exit_type == LEVEL_EXIT_TELEPORT) {
             can_activate = direction == DIR_LEFT || direction == DIR_RIGHT || m_ground_object;
         }
         else if (level_exit->m_exit_type == LEVEL_EXIT_WARP) {

@@ -28,7 +28,8 @@ namespace TSC {
 
     enum Level_Exit_type {
         LEVEL_EXIT_BEAM = 0,    // no animation ( f.e. a door or hole )
-        LEVEL_EXIT_WARP = 1     // rotated player moves slowly into the destination direction
+        LEVEL_EXIT_WARP = 1,    // rotated player moves slowly into the destination direction
+        LEVEL_EXIT_TELEPORT = 2
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

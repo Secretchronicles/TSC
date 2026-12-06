@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Add a Teleport exit with a short particle effect to the level editor.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Replace the berry pickup sounds with original synthesized effects.
 		(by Lauri Ojansivu)
 

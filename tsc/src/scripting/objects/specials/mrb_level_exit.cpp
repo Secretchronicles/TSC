@@ -104,7 +104,8 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
  * A symbol denoting the new type. C<:beam> directly beams the
  * player to the target without any animation, whereas C<:warp>
  * makes the player slowly move into the destined direction
- * of this level exit (typically used for pipes).
+ * of this level exit (typically used for pipes). C<:teleport> plays
+ * a short particle effect before moving the player.
  *
  * =back
  */
@@ -119,6 +120,8 @@ static mrb_value Set_Type(mrb_state* p_state, mrb_value self)
         let = LEVEL_EXIT_BEAM;
     else if (typestr == "wrap")
         let = LEVEL_EXIT_WARP;
+    else if (typestr == "teleport")
+        let = LEVEL_EXIT_TELEPORT;
     else {
         mrb_raisef(p_state, MRB_ARGUMENT_ERROR(p_state), "Invalid level exit type %s", typestr.c_str());
         return mrb_nil_value();
@@ -146,6 +149,8 @@ static mrb_value Get_Type(mrb_state* p_state, mrb_value self)
         return str2sym(p_state, "beam");
     case LEVEL_EXIT_WARP:
         return str2sym(p_state, "wrap");
+    case LEVEL_EXIT_TELEPORT:
+        return str2sym(p_state, "teleport");
     default:
         return mrb_nil_value();
     }
