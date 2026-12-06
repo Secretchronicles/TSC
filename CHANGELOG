@@ -1,5 +1,10 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Add a telescoping compactor hazard to the level editor.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Add a cave bat that wakes, swoops at the player, and patrols.
 		(by Lauri Ojansivu)
 

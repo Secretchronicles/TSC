@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="24" viewBox="0 0 64 24">
+  <title>Compactor head</title>
+  <desc>Lauri Ojansivu, CC BY 4.0</desc>
+  <path fill="#24323f" d="M7 0h50l7 6v14l-4 4H4l-4-4V6z"/>
+  <path fill="#a2b3c0" d="M8 3h48l5 4v9H3V7z"/>
+  <path fill="#5b6d7d" d="M3 16h58v4l-2 2H5l-2-2z"/>
+  <path fill="#e1ae48" d="M3 11h58v5H3z"/>
+  <path fill="#3c444a" d="M7 11h6l-4 5H3zm15 0h6l-4 5h-6zm15 0h6l-4 5h-6zm15 0h6l-4 5h-6z"/>
+  <path fill="#384957" d="M8 5h4v4H8zm44 0h4v4h-4z"/>
+</svg>
