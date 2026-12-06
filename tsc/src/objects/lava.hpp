@@ -21,12 +21,13 @@ namespace TSC {
 
     class cLava: public cMovingSprite {
     public:
-        cLava(cSprite_Manager* p_sprite_manager);
+        cLava(cSprite_Manager* p_sprite_manager, bool full_tile = false);
         cLava(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager);
         virtual ~cLava();
 
         virtual cLava* Copy() const;
         virtual void Update();
+        void Set_Image(cGL_Surface* image, bool new_start_image = false, bool delete_image = false) override;
         virtual void Draw(cSurface_Request* p_request = NULL);
 
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);
@@ -42,6 +43,7 @@ namespace TSC {
 
     private:
         void Init();
+        const bool m_full_tile;
     };
 
 }

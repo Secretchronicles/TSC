@@ -216,6 +216,10 @@ namespace TSC {
         // A placed tile turns in screen space after its asset transform.
         int m_tile_rotation = 0;
 
+        float m_texture_top = 0.0f;
+        float m_texture_bottom = 1.0f;
+        bool m_mirror_texture_vertically = false;
+
         // color
         Color m_color;
 

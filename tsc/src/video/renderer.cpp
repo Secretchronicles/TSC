@@ -621,20 +621,25 @@ void cSurface_Request::Draw(void)
     /* vertex arrays should not be used to draw simple primitives as it
      * does have no positive performance gain
     */
-    // rectangle
+    const auto draw_quad = [half_w](float top, float bottom, float texture_top, float texture_bottom) {
+        glTexCoord2f(0.0f, texture_top);
+        glVertex2f(-half_w, top);
+        glTexCoord2f(1.0f, texture_top);
+        glVertex2f(half_w, top);
+        glTexCoord2f(1.0f, texture_bottom);
+        glVertex2f(half_w, bottom);
+        glTexCoord2f(0.0f, texture_bottom);
+        glVertex2f(-half_w, bottom);
+    };
+
     glBegin(GL_QUADS);
-    // top left
-    glTexCoord2f(0.0f, 0.0f);
-    glVertex2f(-half_w, -half_h);
-    // top right
-    glTexCoord2f(1.0f, 0.0f);
-    glVertex2f(half_w, -half_h);
-    // bottom right
-    glTexCoord2f(1.0f, 1.0f);
-    glVertex2f(half_w, half_h);
-    // bottom left
-    glTexCoord2f(0.0f, 1.0f);
-    glVertex2f(-half_w, half_h);
+    if (m_mirror_texture_vertically) {
+        draw_quad(-half_h, 0.0f, m_texture_top, m_texture_bottom);
+        draw_quad(0.0f, half_h, m_texture_bottom, m_texture_top);
+    }
+    else {
+        draw_quad(-half_h, half_h, m_texture_top, m_texture_bottom);
+    }
     glEnd();
 
     // clear color

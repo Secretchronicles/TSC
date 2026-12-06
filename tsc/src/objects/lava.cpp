@@ -13,6 +13,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../video/renderer.hpp"
 #include "lava.hpp"
 #include "../level/level_player.hpp"
 #include "../enemies/enemy.hpp"
@@ -22,14 +23,14 @@
 
 using namespace TSC;
 
-cLava::cLava(cSprite_Manager* p_sprite_manager)
-    : cMovingSprite(p_sprite_manager, "lava")
+cLava::cLava(cSprite_Manager* p_sprite_manager, bool full_tile)
+    : cMovingSprite(p_sprite_manager, "lava"), m_full_tile(full_tile)
 {
     Init();
 }
 
 cLava::cLava(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager)
-    : cMovingSprite(p_sprite_manager, "lava")
+    : cMovingSprite(p_sprite_manager, "lava"), m_full_tile(attributes.fetch<bool>("full_tile", false))
 {
     Init();
     Set_Pos(attributes.fetch<float>("posx", 0), attributes.fetch<float>("posy", 0), true);
@@ -37,7 +38,7 @@ cLava::cLava(XmlAttributes& attributes, cSprite_Manager* p_sprite_manager)
 
 cLava* cLava::Copy() const
 {
-    cLava* p_lava = new cLava(m_sprite_manager);
+    cLava* p_lava = new cLava(m_sprite_manager, m_full_tile);
     p_lava->Set_Pos(m_start_pos_x, m_start_pos_y);
     return p_lava;
 }
@@ -53,13 +54,24 @@ void cLava::Init()
     m_sprite_array = ARRAY_LAVA;
     m_massive_type = MASS_MASSIVE;
     m_pos_z = m_pos_z_massive_start;
-    m_name = _("Lava");
+    m_name = m_full_tile ? _("Lava fill") : _("Lava");
 
     m_can_be_ground = true;
     Set_Scale_Directions(1, 1, 1, 1);
 
     Add_Image_Set("main", "lava/red/red.imgset");
     Set_Image_Set("main", true);
+}
+
+void cLava::Set_Image(cGL_Surface* image, bool new_start_image, bool delete_image)
+{
+    cMovingSprite::Set_Image(image, new_start_image, delete_image);
+    if (m_full_tile && image) {
+        m_col_pos = GL_point(0, 0);
+        m_col_rect.m_w = m_rect.m_w;
+        m_col_rect.m_h = m_rect.m_h;
+        Update_Position_Rect();
+    }
 }
 
 void cLava::Update()
@@ -72,7 +84,21 @@ void cLava::Draw(cSurface_Request* p_request /* = NULL */)
     if (!m_valid_draw)
         return;
 
-    cMovingSprite::Draw(p_request);
+    if (!m_full_tile) {
+        cMovingSprite::Draw(p_request);
+        return;
+    }
+
+    auto* request = p_request ? p_request : new cSurface_Request();
+    cMovingSprite::Draw(request);
+    // The bottom of each surface frame is opaque. Mirror it so both ends
+    // of the fill meet the bottom edge of the surface or another fill tile.
+    request->m_texture_top = 1.0f;
+    request->m_texture_bottom = 0.8f;
+    request->m_mirror_texture_vertically = true;
+    if (!p_request) {
+        pRenderer->Add(request);
+    }
 }
 
 void cLava::Handle_Collision_Player(cObjectCollision* p_collision)
@@ -98,7 +124,9 @@ xmlpp::Element* cLava::Save_To_XML_Node(xmlpp::Element* p_element)
 {
     xmlpp::Element* p_node = cMovingSprite::Save_To_XML_Node(p_element);
 
-    // No configuration currently
+    if (m_full_tile) {
+        Add_Property(p_node, "full_tile", true);
+    }
 
     return p_node;
 }

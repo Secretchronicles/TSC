@@ -683,6 +683,12 @@ by selecting it from the editor's menu.
 	  <property name="type" value="lava"/>
 	</item>
 	<item>
+	  <property name="object_name" value="lava"/>
+	  <property name="object_tags" value="level;special"/>
+	  <property name="type" value="lava"/>
+	  <property name="full_tile" value="1"/>
+	</item>
+	<item>
 	  <property name="object_name" value="crate"/>
 	  <property name="object_tags" value="level;special"/>
 	  <property name="type" value="crate"/>
