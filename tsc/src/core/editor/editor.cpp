@@ -168,6 +168,7 @@ void cEditor::Enable(cSprite_Manager* p_edited_sprite_manager)
     m_enabled = true;
     editor_enabled = true;
     mp_edited_sprite_manager = p_edited_sprite_manager;
+    Show_Status_Message(_("Press F1 to see editor shortcuts."));
 
     /* Update the position rects of all objects so they are positioned
      * properly in the editor. This must come after setting
