@@ -15,7 +15,9 @@
 */
 
 #include "../objects/bonusbox.hpp"
-#include "../objects/lemon.hpp"
+#include "../objects/powerups/mushroom.hpp"
+#include "../objects/powerups/fireplant.hpp"
+#include "../objects/powerups/lemon.hpp"
 #include "../gui/hud.hpp"
 #include "../level/level_player.hpp"
 #include "../audio/audio.hpp"

@@ -14,7 +14,7 @@
 
 #include "mrb_powerup.hpp"
 #include "../sprites/mrb_moving_sprite.hpp"
-#include "../../../objects/powerup.hpp"
+#include "../../../objects/powerups/powerup.hpp"
 #include "../../events/event.hpp"
 
 /**

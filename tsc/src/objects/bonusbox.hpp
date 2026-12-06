@@ -20,7 +20,7 @@
 #include "../core/global_basic.hpp"
 #include "../core/xml_attributes.hpp"
 #include "../objects/box.hpp"
-#include "../objects/powerup.hpp"
+#include "../objects/powerups/powerup.hpp"
 #include "../scripting/objects/boxes/mrb_bonusbox.hpp"
 
 namespace TSC {

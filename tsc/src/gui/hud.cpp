@@ -9,7 +9,7 @@
 #include "../video/gl_surface.hpp"
 #include "../level/level.hpp"
 #include "../level/level_player.hpp"
-#include "../objects/powerup.hpp"
+#include "../objects/powerups/powerup.hpp"
 #include "../objects/rescue_item.hpp"
 #include "../scripting/events/gold_100_event.hpp"
 #include "../core/property_helper.hpp"

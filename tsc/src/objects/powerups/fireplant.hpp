@@ -1,0 +1,57 @@
+/***************************************************************************
+ * fireplant.hpp
+ *
+ * Copyright © 2003 - 2011 Florian Richter
+ * Copyright © 2012-2020 The TSC Contributors
+ ***************************************************************************/
+
+#ifndef TSC_FIREPLANT_HPP
+#define TSC_FIREPLANT_HPP
+
+#include "powerup.hpp"
+#include "../../core/xml_attributes.hpp"
+#include "../../scripting/objects/powerups/mrb_fireberry.hpp"
+
+namespace TSC {
+
+    class cFirePlant : public cPowerUp {
+    public:
+        // constructor
+        cFirePlant(cSprite_Manager* sprite_manager);
+        // create from stream
+        cFirePlant(XmlAttributes& attributes, cSprite_Manager* sprite_manager);
+        // destructor
+        virtual ~cFirePlant(void);
+
+        // init defaults
+        void Init(void);
+        // copy
+        virtual cFirePlant* Copy(void) const;
+
+
+        // Create the MRuby object for this
+        virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
+        {
+            return mrb_obj_value(Data_Wrap_Struct(p_state, mrb_class_get(p_state, "Fireberry"), &Scripting::rtTSC_Scriptable, this));
+        }
+
+        // Activates the item
+        virtual void Activate(void);
+
+        // update
+        virtual void Update(void);
+
+        float m_particle_counter;
+
+        // node saving inherited
+
+    protected:
+        virtual std::string Get_XML_Type_Name()
+        {
+            return "fireplant";
+        }
+    };
+
+} // namespace TSC
+
+#endif

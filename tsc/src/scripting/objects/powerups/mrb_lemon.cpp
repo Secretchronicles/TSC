@@ -16,7 +16,7 @@
 #include "mrb_powerup.hpp"
 #include "../../../level/level.hpp"
 #include "../../../core/sprite_manager.hpp"
-#include "../../../objects/lemon.hpp"
+#include "../../../objects/powerups/lemon.hpp"
 
 /**
  * Class: Lemon

@@ -13,7 +13,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "../objects/powerup.hpp"
+#include "../objects/powerups/powerup.hpp"
 #include "../core/game_core.hpp"
 #include "../level/level_player.hpp"
 #include "../gui/hud.hpp"

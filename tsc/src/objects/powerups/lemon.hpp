@@ -17,9 +17,9 @@
 #ifndef TSC_LEMON_HPP
 #define TSC_LEMON_HPP
 
-#include "../core/global_basic.hpp"
-#include "../objects/powerup.hpp"
-#include "../scripting/objects/powerups/mrb_lemon.hpp"
+#include "../../core/global_basic.hpp"
+#include "powerup.hpp"
+#include "../../scripting/objects/powerups/mrb_lemon.hpp"
 
 namespace TSC {
 
