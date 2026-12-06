@@ -1092,9 +1092,11 @@ cGL_Surface* cVideo::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = 0 */
         int reduce_block_x = p_sf_image->getSize().x / texture_width;
         int reduce_block_y = p_sf_image->getSize().y / texture_height;
 
-        // create scaled image
-        unsigned char* new_pixels = static_cast<unsigned char*>(malloc(texture_width * texture_height * 4));
-        Downscale_Image(static_cast<const unsigned char*>(p_sf_image->getPixelsPtr()), p_sf_image->getSize().x, p_sf_image->getSize().y, 8 /* getPixelsPtr() guarantees 8 BPP */, new_pixels, reduce_block_x, reduce_block_y);
+        // SFML stores four one-byte channels per pixel.
+        constexpr int rgba_channels = 4;
+        unsigned char* new_pixels = static_cast<unsigned char*>(malloc(texture_width * texture_height * rgba_channels));
+        Downscale_Image(p_sf_image->getPixelsPtr(), p_sf_image->getSize().x, p_sf_image->getSize().y,
+                        rgba_channels, new_pixels, reduce_block_x, reduce_block_y);
 
         sf::Image* p_new_image = new sf::Image();
         p_new_image->resize(sf::Vector2u(texture_width, texture_height), static_cast<const uint8_t*>(new_pixels));

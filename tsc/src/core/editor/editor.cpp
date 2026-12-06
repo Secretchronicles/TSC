@@ -833,33 +833,12 @@ bool cEditor::Try_Add_Image_Item(boost::filesystem::path settings_path, const cI
     std::vector<cEditor_Menu_Entry*> target_menu_entries = find_target_menu_entries_for(available_tags);
     std::vector<cEditor_Menu_Entry*>::iterator iter;
 
-    // Find the PNG of this settings file. If an equally named .png exists,
-    // assume that file, otherwise check the settings 'base' property. If
-    // that also doesn't exist, that's an error.
-    boost::filesystem::path pixmap_path(settings_path); // Copy
-    pixmap_path.replace_extension(utf8_to_path(".png"));
-    if (!boost::filesystem::exists(pixmap_path)) {
-        if (p_settings->m_base.empty()) { // Error
-            std::cerr << "PNG file for settings file '" << path_to_utf8(settings_path) << "' not found (no .png found and no 'base' setting)." << std::endl;
-            std::cerr << "Using dummy image instead." << std::endl;
-            pixmap_path = pResource_Manager->Get_Game_Pixmap("game/image_not_found.png");
-        }
-        else {
-            pixmap_path = pixmap_path.parent_path() / p_settings->m_base;
-            if (!boost::filesystem::exists(pixmap_path)) {
-                std::cerr << "PNG base file not found at '" << path_to_utf8(pixmap_path) << "'." << std::endl;
-                std::cerr << "Using dummy image instead." << std::endl;
-                pixmap_path = pResource_Manager->Get_Game_Pixmap("game/image_not_found.png");
-            }
-        }
-    }
-
-    // Create the template sprite that will be copied each time the
-    // user wants to add this object.
-    // Cf. cSprite::cSprite(XmlAtributes) constructor on how to create
-    // a sprite correctly.
-    cSprite* p_template_sprite = new cSprite(&m_sprite_manager);
-    p_template_sprite->Set_Image(pVideo->Get_Surface(settings_path), 1); // FIXME: handle .imgset files?
+    // Use the same resolved PNG for the thumbnail and the placed sprite.
+    auto* image = pVideo->Get_Surface(settings_path);
+    const auto pixmap_path = image ? image->Get_Real_PNG_Path()
+                                 : pResource_Manager->Get_Game_Pixmap("game/image_not_found.png");
+    auto* p_template_sprite = new cSprite(&m_sprite_manager);
+    p_template_sprite->Set_Image(image, true);
     p_template_sprite->Set_Massive_Type(p_settings->m_massive_type);
     m_sprite_manager.Add(p_template_sprite); // Memory-manage it
 
