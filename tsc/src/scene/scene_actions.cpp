@@ -69,6 +69,17 @@ bool WaitReturn::Execute()
     return m_return_pressed;
 }
 
+namespace {
+
+bool Is_Advance_Button(unsigned int button)
+{
+    return button == pPreferences->m_joy_button_jump ||
+           button == pPreferences->m_joy_button_shoot ||
+           button == pPreferences->m_joy_button_action;
+}
+
+}
+
 bool WaitReturn::Key_Down(const sf::Event& evt)
 {
     const sf::Event::KeyPressed* keyPressed = evt.getIf<sf::Event::KeyPressed>();
@@ -81,6 +92,16 @@ bool WaitReturn::Key_Down(const sf::Event& evt)
     }
 
     return false;
+}
+
+bool WaitReturn::Joy_Button_Down(unsigned int button)
+{
+    if (!Is_Advance_Button(button)) {
+        return false;
+    }
+
+    m_return_pressed = true;
+    return true;
 }
 
 WaitTime::WaitTime(cScene* p_scene, float seconds)
@@ -143,6 +164,16 @@ bool Narration::Key_Down(const sf::Event& evt)
     }
 
     return false;
+}
+
+bool Narration::Joy_Button_Down(unsigned int button)
+{
+    if (!Is_Advance_Button(button)) {
+        return false;
+    }
+
+    m_read = true;
+    return true;
 }
 
 NextUp::NextUp(cScene* p_scene, enum GameAction ga, std::string name, std::string arg)

@@ -293,23 +293,11 @@ bool cMenuCore::Key_Down(const sf::Event& evt)
         return true;
     }
 
-    // Down (todo: detect event for joystick better)
     if (keyPressed->code == sf::Keyboard::Key::Down || keyPressed->code == pPreferences->m_key_down) {
-        if (m_handler->Get_Size() <= static_cast<unsigned int>(m_handler->m_active + 1)) {
-            m_handler->Set_Active(0);
-        }
-        else {
-            m_handler->Set_Active(m_handler->m_active + 1);
-        }
+        Move_Selection(1);
     }
-    // Up (todo: detect event for joystick better)
     else if (keyPressed->code == sf::Keyboard::Key::Up || keyPressed->code == pPreferences->m_key_up) {
-        if (m_handler->m_active <= 0) {
-            m_handler->Set_Active(m_handler->Get_Size() - 1);
-        }
-        else {
-            m_handler->Set_Active(m_handler->m_active - 1);
-        }
+        Move_Selection(-1);
     }
     // Activate Button
     else if (keyPressed->code == sf::Keyboard::Key::Enter) {
@@ -343,6 +331,18 @@ bool cMenuCore::Key_Up(const sf::Event& evt)
 
     // key got processed
     return 1;
+}
+
+void cMenuCore::Move_Selection(int direction)
+{
+    if (m_menu_data && m_menu_data->Navigate_List(direction)) {
+        return;
+    }
+
+    const int size = static_cast<int>(m_handler->Get_Size());
+    if (size > 0) {
+        m_handler->Set_Active((m_handler->m_active + direction + size) % size);
+    }
 }
 
 bool cMenuCore::Navigate_Tab(int direction)

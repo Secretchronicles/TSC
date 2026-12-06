@@ -15,11 +15,14 @@
 */
 
 #include "../core/global_basic.hpp"
-#include "../input/keyboard.hpp"
 #include "../input/joystick.hpp"
 #include "../user/preferences.hpp"
 #include "../core/game_core.hpp"
 #include "../level/level_player.hpp"
+#include "../level/level_settings.hpp"
+#include "../core/sprite_manager.hpp"
+#include "../level/level_editor.hpp"
+#include "../gui/game_console.hpp"
 #include "../scene/scene.hpp"
 #include "../gui/hud.hpp"
 #include "../gui/menu.hpp"
@@ -169,7 +172,7 @@ void cJoystick::Handle_Motion(const sf::Event& evt)
     const sf::Event::JoystickMoved* joyMoved = evt.getIf<sf::Event::JoystickMoved>();
     assert(joyMoved); // Caller in Handle_Input_Global() ensures this is a JoystickMoved event
 
-    if (joyMoved->joystickId != m_current_joystick)
+    if (!pPreferences->m_joy_enabled || joyMoved->joystickId != m_current_joystick)
         return;
 
     // Look through the axes and update their internal recorded states appropriately
@@ -297,67 +300,47 @@ void cJoystick::Handle_Motion(const sf::Event& evt)
         }
     }
 
-    /* If a state change has occurred (the previously recorded state does not match the new one),
-     * signal the change.  TSC is currently built to send notifications through the keyboard class
-     * and then into the other classes so that they can respond to them.  The Key_Up event is what
-     * is critical here now, since Key_Down is repeatedly fired by the Update() method now. */
-
-    // Right change
     if (m_right != wasRight) {
-        if (m_right) {
-            if (Game_Mode != MODE_MENU || !pMenuCore->Navigate_Tab(1)) {
-                sf::Event newevt(sf::Event::KeyPressed{pPreferences->m_key_right, sf::Keyboard::Scancode::Unknown, false, false, false, false});
-                pKeyboard->Key_Down(newevt);
-            }
-        }
-        else {
-            // A release must be a KeyReleased event: cKeyboard::Key_Up() reads it as one.
-            sf::Event newevt(sf::Event::KeyReleased{pPreferences->m_key_right, sf::Keyboard::Scancode::Unknown, false, false, false, false});
-            pKeyboard->Key_Up(newevt);
-        }
+        Dispatch_Direction(INP_RIGHT, m_right, pPreferences->m_key_right);
     }
-
-    // Left change
     if (m_left != wasLeft) {
-        if (m_left) {
-            if (Game_Mode != MODE_MENU || !pMenuCore->Navigate_Tab(-1)) {
-                sf::Event newevt(sf::Event::KeyPressed{pPreferences->m_key_left, sf::Keyboard::Scancode::Unknown, false, false, false, false});
-                pKeyboard->Key_Down(newevt);
+        Dispatch_Direction(INP_LEFT, m_left, pPreferences->m_key_left);
+    }
+    if (m_up != wasUp) {
+        Dispatch_Direction(INP_UP, m_up, pPreferences->m_key_up);
+    }
+    if (m_down != wasDown) {
+        Dispatch_Direction(INP_DOWN, m_down, pPreferences->m_key_down);
+    }
+}
+
+void cJoystick::Dispatch_Direction(input_identifier direction, bool pressed, sf::Keyboard::Key binding)
+{
+    switch (Game_Mode) {
+    case MODE_LEVEL:
+        if ((pressed && !gp_game_console->IsVisible()) ||
+            (!pressed && !sf::Keyboard::isKeyPressed(binding))) {
+            pActive_Level->Handle_Direction(direction, pressed);
+        }
+        break;
+    case MODE_OVERWORLD:
+        if (pressed) {
+            pActive_Overworld->Move_From_Input(direction);
+        }
+        break;
+    case MODE_MENU:
+        if (pressed) {
+            if (direction == INP_UP || direction == INP_DOWN) {
+                pMenuCore->Move_Selection(direction == INP_UP ? -1 : 1);
+            }
+            else {
+                pMenuCore->Navigate_Tab(direction == INP_LEFT ? -1 : 1);
             }
         }
-        else {
-            // A release must be a KeyReleased event: cKeyboard::Key_Up() reads it as one.
-            sf::Event newevt(sf::Event::KeyReleased{pPreferences->m_key_left, sf::Keyboard::Scancode::Unknown, false, false, false, false});
-            pKeyboard->Key_Up(newevt);
-        }
+        break;
+    default:
+        break;
     }
-
-    // Up change
-    if (m_up != wasUp) {
-        if (m_up) {
-            sf::Event newevt(sf::Event::KeyPressed{pPreferences->m_key_up, sf::Keyboard::Scancode::Unknown, false, false, false, false});
-            pKeyboard->Key_Down(newevt);
-        }
-        else {
-            // A release must be a KeyReleased event: cKeyboard::Key_Up() reads it as one.
-            sf::Event newevt(sf::Event::KeyReleased{pPreferences->m_key_up, sf::Keyboard::Scancode::Unknown, false, false, false, false});
-            pKeyboard->Key_Up(newevt);
-        }
-    }
-
-    // Down change
-    if (m_down != wasDown) {
-        if (m_down) {
-            sf::Event newevt(sf::Event::KeyPressed{pPreferences->m_key_down, sf::Keyboard::Scancode::Unknown, false, false, false, false});
-            pKeyboard->Key_Down(newevt);
-        }
-        else {
-            // A release must be a KeyReleased event: cKeyboard::Key_Up() reads it as one.
-            sf::Event newevt(sf::Event::KeyReleased{pPreferences->m_key_down, sf::Keyboard::Scancode::Unknown, false, false, false, false});
-            pKeyboard->Key_Up(newevt);
-        }
-    }
-
 }
 
 bool cJoystick::Handle_Button_Down_Event(const sf::Event& evt)
@@ -370,67 +353,25 @@ bool cJoystick::Handle_Button_Down_Event(const sf::Event& evt)
         return 0;
     }
 
-    // handle button in the current mode
-    if (Game_Mode == MODE_LEVEL) {
-        // processed by the level
-        if (pActive_Level->Joy_Button_Down(joyButtonPressed->button)) {
-            return 1;
+    const auto button = joyButtonPressed->button;
+    switch (Game_Mode) {
+    case MODE_LEVEL:
+        return pActive_Level->Joy_Button_Down(button);
+    case MODE_OVERWORLD:
+        return pActive_Overworld->Joy_Button_Down(button);
+    case MODE_MENU:
+        return pMenuCore->Joy_Button_Down(button);
+    case MODE_SCENE:
+        return pActive_Scene->Joy_Button_Down(button);
+    case MODE_LEVEL_SETTINGS:
+        if (button == pPreferences->m_joy_button_exit && pLevel_Editor->m_settings_screen.m_active) {
+            pLevel_Editor->m_settings_screen.Exit();
+            return true;
         }
+        return false;
+    default:
+        return false;
     }
-    else if (Game_Mode == MODE_OVERWORLD) {
-        // processed by the overworld
-        if (pActive_Overworld->Joy_Button_Down(joyButtonPressed->button)) {
-            return 1;
-        }
-    }
-    else if (Game_Mode == MODE_MENU) {
-        // processed by the menu
-        if (pMenuCore->Joy_Button_Down(joyButtonPressed->button)) {
-            return 1;
-        }
-    }
-    else if (Game_Mode == MODE_SCENE) {
-        // processed by the active scene
-        if (pActive_Scene->Joy_Button_Down(joyButtonPressed->button)) {
-            return 1;
-        }
-    }
-
-    // Jump
-    if (joyButtonPressed->button == pPreferences->m_joy_button_jump) {
-        //
-    }
-    // Shoot
-    else if (joyButtonPressed->button == pPreferences->m_joy_button_shoot) {
-        sf::Event newevt(sf::Event::KeyPressed{pPreferences->m_key_shoot, sf::Keyboard::Scan::Unknown, false, false, false, false});
-        pKeyboard->Key_Down(newevt);
-        return 1;
-    }
-    // Request Itembox Item
-    else if (joyButtonPressed->button == pPreferences->m_joy_button_item) {
-        // not handled
-        return 1;
-    }
-    // Interaction
-    else if (joyButtonPressed->button == pPreferences->m_joy_button_action) {
-        sf::Event newevt(sf::Event::KeyPressed{pPreferences->m_key_action, sf::Keyboard::Scan::Unknown, false, false, false, false});
-        pKeyboard->Key_Down(newevt);
-        return 1;
-    }
-    // Exit
-    else if (joyButtonPressed->button == pPreferences->m_joy_button_exit) {
-        sf::Event newevt(sf::Event::KeyPressed{sf::Keyboard::Key::Escape, sf::Keyboard::Scan::Unknown, false, false, false, false});
-        pKeyboard->Key_Down(newevt);
-        return 1;
-    }
-    // Pause
-    else if (joyButtonPressed->button == 9) {
-        sf::Event newevt(sf::Event::KeyPressed{sf::Keyboard::Key::Pause, sf::Keyboard::Scan::Unknown, false, false, false, false});
-        pKeyboard->Key_Down(newevt);
-        return 1;
-    }
-
-    return 0;
 }
 
 bool cJoystick::Handle_Button_Up_Event(const sf::Event& evt)
@@ -443,57 +384,19 @@ bool cJoystick::Handle_Button_Up_Event(const sf::Event& evt)
         return 0;
     }
 
-    // handle button in the current mode
-    if (Game_Mode == MODE_LEVEL) {
-        // processed by the level
-        if (pActive_Level->Joy_Button_Up(joyButtonReleased->button)) {
-            return 1;
-        }
+    const auto button = joyButtonReleased->button;
+    switch (Game_Mode) {
+    case MODE_LEVEL:
+        return pActive_Level->Joy_Button_Up(button);
+    case MODE_OVERWORLD:
+        return pActive_Overworld->Joy_Button_Up(button);
+    case MODE_MENU:
+        return pMenuCore->Joy_Button_Up(button);
+    case MODE_SCENE:
+        return pActive_Scene->Joy_Button_Up(button);
+    default:
+        return false;
     }
-    else if (Game_Mode == MODE_OVERWORLD) {
-        // processed by the overworld
-        if (pActive_Overworld->Joy_Button_Up(joyButtonReleased->button)) {
-            return 1;
-        }
-    }
-    else if (Game_Mode == MODE_MENU) {
-        // processed by the menu
-        if (pMenuCore->Joy_Button_Up(joyButtonReleased->button)) {
-            return 1;
-        }
-    }
-    else if (Game_Mode == MODE_SCENE) {
-        // processed by the active scene
-        if (pActive_Scene->Joy_Button_Up(joyButtonReleased->button)) {
-            return 1;
-        }
-    }
-
-    if (joyButtonReleased->button == pPreferences->m_joy_button_jump) {
-        sf::Event newevt(sf::Event::KeyReleased{pPreferences->m_key_jump, sf::Keyboard::Scan::Unknown, false, false, false, false});
-        pKeyboard->Key_Up(newevt);
-        return 1;
-    }
-    else if (joyButtonReleased->button == pPreferences->m_joy_button_shoot) {
-        sf::Event newevt(sf::Event::KeyReleased{pPreferences->m_key_shoot, sf::Keyboard::Scan::Unknown, false, false, false, false});
-        pKeyboard->Key_Up(newevt);
-        return 1;
-    }
-    else if (joyButtonReleased->button == pPreferences->m_joy_button_item) {
-        // not handled
-    }
-    else if (joyButtonReleased->button == pPreferences->m_joy_button_action) {
-        sf::Event newevt(sf::Event::KeyReleased{pPreferences->m_key_action, sf::Keyboard::Scan::Unknown, false, false, false, false});
-        pKeyboard->Key_Up(newevt);
-        return 1;
-    }
-    else if (joyButtonReleased->button == pPreferences->m_joy_button_exit) {
-        sf::Event newevt(sf::Event::KeyReleased{sf::Keyboard::Key::Escape, sf::Keyboard::Scan::Unknown, false, false, false, false});
-        pKeyboard->Key_Up(newevt);
-        return 1;
-    }
-
-    return 0;
 }
 
 std::string cJoystick::Get_Name(void) const

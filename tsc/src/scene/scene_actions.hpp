@@ -78,6 +78,7 @@ namespace TSC {
             WaitReturn(cScene* p_scene);
             virtual bool Execute();
             virtual bool Key_Down(const sf::Event& evt);
+            bool Joy_Button_Down(unsigned int button) override;
         private:
             bool m_return_pressed;
         };
@@ -102,6 +103,7 @@ namespace TSC {
             Narration(cScene* p_scene, std::initializer_list<std::string> messages);
             virtual bool Execute();
             virtual bool Key_Down(const sf::Event& evt);
+            bool Joy_Button_Down(unsigned int button) override;
         private:
             std::vector<std::string> m_messages;
             bool m_read;

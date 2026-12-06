@@ -510,6 +510,29 @@ bool cMenu_Start::TabControl_Selection_Changed(const CEGUI::EventArgs& e)
     return 1;
 }
 
+bool cMenu_Start::Navigate_Tab(int direction)
+{
+    auto* tabs = static_cast<CEGUI::TabControl*>(m_gui_window->getChild("tabcontrol_main"));
+    const int next = static_cast<int>(tabs->getSelectedTabIndex()) + direction;
+    if (next >= 0 && static_cast<size_t>(next) < tabs->getTabCount()) {
+        tabs->setSelectedTabAtIndex(next);
+    }
+    return true;
+}
+
+bool cMenu_Start::Navigate_List(int direction)
+{
+    auto* tabs = static_cast<CEGUI::TabControl*>(m_gui_window->getChild("tabcontrol_main"));
+    const auto index = tabs->getSelectedTabIndex();
+    const char* names[] = {"listbox_campaigns", "listbox_worlds", "listbox_levels"};
+    if (index >= std::size(names)) {
+        return false;
+    }
+
+    auto* listbox = static_cast<CEGUI::Listbox*>(tabs->getTabContentsAtIndex(index)->getChild(names[index]));
+    return Listbox_Move_Selection(*listbox, direction);
+}
+
 bool cMenu_Start::TabControl_Keydown(const CEGUI::EventArgs& e)
 {
     const CEGUI::KeyEventArgs& ke = static_cast<const CEGUI::KeyEventArgs&>(e);
@@ -521,23 +544,11 @@ bool cMenu_Start::TabControl_Keydown(const CEGUI::EventArgs& e)
         Load_Selected();
         return 1;
     }
-    // Left (todo: only for joystick when CEGUI supports these events)
     else if (ke.scancode == pKeyboard->SFMLKey_to_CEGUIKey(pPreferences->m_key_left)) {
-        // if not first tab
-        if (tabcontrol->getSelectedTabIndex() != 0) {
-            tabcontrol->setSelectedTabAtIndex(tabcontrol->getSelectedTabIndex() - 1);
-        }
-
-        return 1;
+        return Navigate_Tab(-1);
     }
-    // Right (todo: only for joystick when CEGUI supports these events)
     else if (ke.scancode == pKeyboard->SFMLKey_to_CEGUIKey(pPreferences->m_key_right)) {
-        // if not last tab
-        if (tabcontrol->getSelectedTabIndex() + 1 != tabcontrol->getTabCount()) {
-            tabcontrol->setSelectedTabAtIndex(tabcontrol->getSelectedTabIndex() + 1);
-        }
-
-        return 1;
+        return Navigate_Tab(1);
     }
     // Shift Tab
     else if (pKeyboard->Is_Shift_Down() && ke.scancode == CEGUI::Key::Tab) {

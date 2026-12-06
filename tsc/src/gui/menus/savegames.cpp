@@ -246,6 +246,12 @@ bool cMenu_Savegames::TabControl_Keydown(const CEGUI::EventArgs& event)
     return false;
 }
 
+bool cMenu_Savegames::Navigate_List(int direction)
+{
+    auto* listbox = static_cast<CEGUI::Listbox*>(m_gui_window->getChild("savegame_tabcontrol/tab_savegame/savegame_listbox"));
+    return Listbox_Move_Selection(*listbox, direction);
+}
+
 void cMenu_Savegames::Item_Activated(int activated_item)
 {
     CEGUI::Window* button = m_gui_window->getChild("savegame_tabcontrol/tab_savegame/ok_button");

@@ -17,6 +17,7 @@
 #ifndef TSC_JOYSTICK_HPP
 #define TSC_JOYSTICK_HPP
 
+#include "../core/global_game.hpp"
 #include "../core/global_basic.hpp"
 #include "../user/preferences.hpp"
 
@@ -32,6 +33,8 @@ namespace TSC {
         bool m_is_axis_right[cPreferences::NUM_JOYSTICK_AXIS_TYPES];
         bool m_is_axis_down[cPreferences::NUM_JOYSTICK_AXIS_TYPES];
         bool m_is_axis_up[cPreferences::NUM_JOYSTICK_AXIS_TYPES];
+
+        void Dispatch_Direction(input_identifier direction, bool pressed, sf::Keyboard::Key binding);
 
         // analog / directional pad directions
         bool m_left;

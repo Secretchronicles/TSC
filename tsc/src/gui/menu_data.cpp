@@ -98,6 +98,11 @@ bool cMenu_Base::Navigate_Tab(int direction)
     return false;
 }
 
+bool cMenu_Base::Navigate_List(int direction)
+{
+    return false;
+}
+
 void cMenu_Base::Exit(void)
 {
     // virtual
@@ -157,6 +162,21 @@ void cMenu_Base::Set_Exit_To_Game_Mode(GameMode gamemode)
     m_exit_to_gamemode = gamemode;
 }
 
+bool Listbox_Move_Selection(CEGUI::Listbox& listbox, int direction)
+{
+    const int size = static_cast<int>(listbox.getItemCount());
+    if (size == 0) {
+        return false;
+    }
+
+    auto* selected = listbox.getFirstSelectedItem();
+    const int last = selected ? static_cast<int>(listbox.getItemIndex(selected)) : 0;
+    const int next = (last + direction + size) % size;
+    listbox.setItemSelectState(next, true);
+    listbox.ensureItemIsVisible(next);
+    return true;
+}
+
 bool Listbox_Keydown(const CEGUI::EventArgs& e)
 {
     const CEGUI::KeyEventArgs& ke = static_cast<const CEGUI::KeyEventArgs&>(e);
@@ -164,15 +184,17 @@ bool Listbox_Keydown(const CEGUI::EventArgs& e)
     // Get the Listbox
     CEGUI::Listbox* listbox = static_cast<CEGUI::Listbox*>(ke.window);
 
-    // Down/Up (todo: detect event for joystick properly when CEGUI supports these events)
-    if (listbox->getItemCount() > 0 && (ke.scancode == CEGUI::Key::ArrowDown ||
-                                        ke.scancode == CEGUI::Key::ArrowUp ||
-                                        ke.scancode == CEGUI::Key::PageDown ||
-                                        ke.scancode == CEGUI::Key::PageUp ||
-                                        ke.scancode == CEGUI::Key::Home ||
-                                        ke.scancode == CEGUI::Key::End ||
-                                        ke.scancode == pKeyboard->SFMLKey_to_CEGUIKey(pPreferences->m_key_up) ||
-                                        ke.scancode == pKeyboard->SFMLKey_to_CEGUIKey(pPreferences->m_key_down))) {
+    if (ke.scancode == CEGUI::Key::ArrowDown || ke.scancode == pKeyboard->SFMLKey_to_CEGUIKey(pPreferences->m_key_down)) {
+        return Listbox_Move_Selection(*listbox, 1);
+    }
+    if (ke.scancode == CEGUI::Key::ArrowUp || ke.scancode == pKeyboard->SFMLKey_to_CEGUIKey(pPreferences->m_key_up)) {
+        return Listbox_Move_Selection(*listbox, -1);
+    }
+
+    if (listbox->getItemCount() > 0 && (ke.scancode == CEGUI::Key::PageDown ||
+                                       ke.scancode == CEGUI::Key::PageUp ||
+                                       ke.scancode == CEGUI::Key::Home ||
+                                       ke.scancode == CEGUI::Key::End)) {
         int new_selected = 0;
         int last_selected = 0;
 
@@ -184,16 +206,8 @@ bool Listbox_Keydown(const CEGUI::EventArgs& e)
             last_selected = listbox->getItemIndex(last_selected_item);
         }
 
-        // down (todo: detect event for joystick properly when CEGUI supports these events)
-        if (ke.scancode == CEGUI::Key::ArrowDown || ke.scancode == pKeyboard->SFMLKey_to_CEGUIKey(pPreferences->m_key_down)) {
-            new_selected = last_selected + 1;
-        }
-        // up (todo: detect event for joystick properly when CEGUI supports these events)
-        else if (ke.scancode == CEGUI::Key::ArrowUp || ke.scancode == pKeyboard->SFMLKey_to_CEGUIKey(pPreferences->m_key_up)) {
-            new_selected = last_selected - 1;
-        }
         // page down
-        else if (ke.scancode == CEGUI::Key::PageDown) {
+        if (ke.scancode == CEGUI::Key::PageDown) {
             // todo : should skip all visible items
             new_selected = last_selected + 10;
         }

@@ -1,5 +1,11 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Dispatch controller directions and buttons directly
+		to game and menu actions instead of creating key events.
+		(by Lauri Ojansivu)
+
+2026-12-06  Lauri Ojansivu  <x@xet7.org>
+
 	* Feature: Add a stackable lava fill tile for building
 		deep lava pits in the level editor.
 		(by Lauri Ojansivu)

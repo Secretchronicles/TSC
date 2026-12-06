@@ -734,6 +734,31 @@ void cLevel::Process_Input(void)
     }
 }
 
+void cLevel::Handle_Direction(input_identifier direction, bool pressed)
+{
+    if (editor_enabled) {
+        return;
+    }
+
+    if (!pressed) {
+        pLevel_Player->Action_Stop_Interact(direction);
+        return;
+    }
+
+    const char* name;
+    switch (direction) {
+    case INP_UP: name = "up"; break;
+    case INP_DOWN: name = "down"; break;
+    case INP_LEFT: name = "left"; break;
+    case INP_RIGHT: name = "right"; break;
+    default: return;
+    }
+
+    Scripting::cKeyDown_Event event(name);
+    event.Fire(m_mruby, pKeyboard);
+    pLevel_Player->Action_Interact(direction);
+}
+
 bool cLevel::Key_Down(const sf::Event& evt)
 {
     const sf::Event::KeyPressed* keyPressed = evt.getIf<sf::Event::KeyPressed>();
@@ -797,27 +822,19 @@ bool cLevel::Key_Down(const sf::Event& evt)
     }
     // Up
     else if (keyPressed->code == pPreferences->m_key_up && !editor_enabled) {
-        Scripting::cKeyDown_Event evt("up");
-        evt.Fire(m_mruby, pKeyboard);
-        pLevel_Player->Action_Interact(INP_UP);
+        Handle_Direction(INP_UP, true);
     }
     // Down
     else if (keyPressed->code == pPreferences->m_key_down && !editor_enabled) {
-        Scripting::cKeyDown_Event evt("down");
-        evt.Fire(m_mruby, pKeyboard);
-        pLevel_Player->Action_Interact(INP_DOWN);
+        Handle_Direction(INP_DOWN, true);
     }
     // Left
     else if (keyPressed->code == pPreferences->m_key_left && !editor_enabled) {
-        Scripting::cKeyDown_Event evt("left");
-        evt.Fire(m_mruby, pKeyboard);
-        pLevel_Player->Action_Interact(INP_LEFT);
+        Handle_Direction(INP_LEFT, true);
     }
     // Right
     else if (keyPressed->code == pPreferences->m_key_right && !editor_enabled) {
-        Scripting::cKeyDown_Event evt("right");
-        evt.Fire(m_mruby, pKeyboard);
-        pLevel_Player->Action_Interact(INP_RIGHT);
+        Handle_Direction(INP_RIGHT, true);
     }
     // Request Item
     else if (keyPressed->code == pPreferences->m_key_item && !editor_enabled) {
@@ -856,22 +873,34 @@ bool cLevel::Key_Up(const sf::Event& evt)
 
     // Interaction keys
     if (keyReleased->code == pPreferences->m_key_right) {
-        pLevel_Player->Action_Stop_Interact(INP_RIGHT);
+        if (!pJoystick->Right()) {
+            Handle_Direction(INP_RIGHT, false);
+        }
     }
     else if (keyReleased->code == pPreferences->m_key_left) {
-        pLevel_Player->Action_Stop_Interact(INP_LEFT);
+        if (!pJoystick->Left()) {
+            Handle_Direction(INP_LEFT, false);
+        }
     }
     else if (keyReleased->code == pPreferences->m_key_down) {
-        pLevel_Player->Action_Stop_Interact(INP_DOWN);
+        if (!pJoystick->Down()) {
+            Handle_Direction(INP_DOWN, false);
+        }
     }
     else if (keyReleased->code == pPreferences->m_key_jump) {
-        pLevel_Player->Action_Stop_Interact(INP_JUMP);
+        if (!pJoystick->Button(pPreferences->m_joy_button_jump)) {
+            pLevel_Player->Action_Stop_Interact(INP_JUMP);
+        }
     }
     else if (keyReleased->code == pPreferences->m_key_shoot) {
-        pLevel_Player->Action_Stop_Interact(INP_SHOOT);
+        if (!pJoystick->Button(pPreferences->m_joy_button_shoot)) {
+            pLevel_Player->Action_Stop_Interact(INP_SHOOT);
+        }
     }
     else if (keyReleased->code == pPreferences->m_key_action) {
-        pLevel_Player->Action_Stop_Interact(INP_ACTION);
+        if (!pJoystick->Button(pPreferences->m_joy_button_action)) {
+            pLevel_Player->Action_Stop_Interact(INP_ACTION);
+        }
     }
     else {
         // not processed
@@ -953,13 +982,19 @@ bool cLevel::Joy_Button_Up(unsigned int button)
     }
 
     if (button == pPreferences->m_joy_button_jump) {
-        pLevel_Player->Action_Stop_Interact(INP_JUMP);
+        if (!sf::Keyboard::isKeyPressed(pPreferences->m_key_jump)) {
+            pLevel_Player->Action_Stop_Interact(INP_JUMP);
+        }
     }
     else if (button == pPreferences->m_joy_button_shoot) {
-        pLevel_Player->Action_Stop_Interact(INP_SHOOT);
+        if (!sf::Keyboard::isKeyPressed(pPreferences->m_key_shoot)) {
+            pLevel_Player->Action_Stop_Interact(INP_SHOOT);
+        }
     }
     else if (button == pPreferences->m_joy_button_action) {
-        pLevel_Player->Action_Stop_Interact(INP_ACTION);
+        if (!sf::Keyboard::isKeyPressed(pPreferences->m_key_action)) {
+            pLevel_Player->Action_Stop_Interact(INP_ACTION);
+        }
     }
     else {
         // not processed

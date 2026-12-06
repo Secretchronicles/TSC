@@ -46,6 +46,7 @@ namespace TSC {
         // Callback called by pMenuCore when an item is clicked
         virtual void Item_Activated(int activated_item);
         virtual bool Navigate_Tab(int direction);
+        virtual bool Navigate_List(int direction);
         virtual void Update(void);
         virtual void Draw(void);
         void Draw_End(void);
@@ -141,6 +142,8 @@ namespace TSC {
         virtual void Exit(void);
         virtual void Update(void);
         virtual void Draw(void);
+        bool Navigate_Tab(int direction) override;
+        bool Navigate_List(int direction) override;
 
         // Get all levels from the given directory
         void Get_Levels(const fs::path& dir, bool user_level);
@@ -364,6 +367,7 @@ namespace TSC {
         virtual void Exit(void);
 
         void Item_Activated(int activated_item) override;
+        bool Navigate_List(int direction) override;
 
         // Set Savegame Description
         std::string Set_Save_Description(unsigned int save_slot);
@@ -411,6 +415,7 @@ namespace TSC {
 
     // listbox level/world key down event
     bool Listbox_Keydown(const CEGUI::EventArgs& event);
+    bool Listbox_Move_Selection(CEGUI::Listbox& listbox, int direction);
     // listbox level/world character key event
     bool Listbox_Character_Key(const CEGUI::EventArgs& event);
     // Update search buffer handling; call this once a frame in your menu that

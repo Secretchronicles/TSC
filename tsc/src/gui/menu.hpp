@@ -119,6 +119,7 @@ namespace TSC {
          * returns true if processed
         */
         bool Navigate_Tab(int direction);
+        void Move_Selection(int direction);
         bool Joy_Button_Down(unsigned int button);
         /* handle joystick button up event
          * returns true if processed

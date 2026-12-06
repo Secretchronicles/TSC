@@ -499,33 +499,32 @@ void cOverworld::Update_Camera(void)
     }
 }
 
+void cOverworld::Move_From_Input(input_identifier direction)
+{
+    if (!pOverworld_Manager->m_camera_mode && !editor_world_enabled) {
+        pOverworld_Player->Action_Interact(direction);
+    }
+}
+
 bool cOverworld::Key_Down(const sf::Event& evt)
 {
     const sf::Event::KeyPressed* keyPressed = evt.getIf<sf::Event::KeyPressed>();
     assert(keyPressed); // Caller in Handle_Input_Global() ensures this is a KeyPressed event
 
     if (keyPressed->code == sf::Keyboard::Key::Left) {
-        if (!pOverworld_Manager->m_camera_mode && !editor_world_enabled) {
-            pOverworld_Player->Action_Interact(INP_LEFT);
-        }
+        Move_From_Input(INP_LEFT);
         return 0;
     }
     else if (keyPressed->code == sf::Keyboard::Key::Right) {
-        if (!pOverworld_Manager->m_camera_mode && !editor_world_enabled) {
-            pOverworld_Player->Action_Interact(INP_RIGHT);
-        }
+        Move_From_Input(INP_RIGHT);
         return 0;
     }
     else if (keyPressed->code == sf::Keyboard::Key::Up) {
-        if (!pOverworld_Manager->m_camera_mode && !editor_world_enabled) {
-            pOverworld_Player->Action_Interact(INP_UP);
-        }
+        Move_From_Input(INP_UP);
         return 0;
     }
     else if (keyPressed->code == sf::Keyboard::Key::Down) {
-        if (!pOverworld_Manager->m_camera_mode && !editor_world_enabled) {
-            pOverworld_Player->Action_Interact(INP_DOWN);
-        }
+        Move_From_Input(INP_DOWN);
         return 0;
     }
     else if (keyPressed->code == sf::Keyboard::Key::C && !editor_world_enabled) {

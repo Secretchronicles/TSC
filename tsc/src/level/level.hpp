@@ -97,6 +97,8 @@ namespace TSC {
         /* handle key down event
          * returns true processed
         */
+        void Handle_Direction(input_identifier direction, bool pressed);
+
         bool Key_Down(const sf::Event& evt);
         /* handle key up event
          * returns true if processed
