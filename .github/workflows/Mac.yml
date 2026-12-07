@@ -230,14 +230,21 @@ jobs:
             lipo -create "$file" "$intel_app/${file#"$app/"}" -output "$file.fat"
             chmod +x "$file.fat"
             mv "$file.fat" "$file"
-            lipo -verify_arch arm64 x86_64 "$file"
+            lipo -verify_arch arm64 "$file"
+            lipo -verify_arch x86_64 "$file"
           done
 
           plist="$app/Contents/Info.plist"
-          minimum="$(for bundle in "$app" "$intel_app"; do
-            plutil -extract LSMinimumSystemVersion raw "$bundle/Contents/Info.plist"
-          done | sort -t . -k1,1n -k2,2n -k3,3n | tail -1)"
+          arm_minimum="$(plutil -extract LSMinimumSystemVersion raw "$plist")"
+          intel_minimum="$(plutil -extract LSMinimumSystemVersion raw "$intel_app/Contents/Info.plist")"
+          # The global minimum is the earliest supported release. Launch Services
+          # applies the individual version requirements when choosing a slice.
+          minimum="$(printf '%s\n' "$arm_minimum" "$intel_minimum" |
+            sort -t . -k1,1n -k2,2n -k3,3n | sed -n '1p')"
           plutil -replace LSMinimumSystemVersion -string "$minimum" "$plist"
+          plutil -insert LSMinimumSystemVersionByArchitecture -xml '<dict/>' "$plist"
+          plutil -insert LSMinimumSystemVersionByArchitecture.arm64 -string "$arm_minimum" "$plist"
+          plutil -insert LSMinimumSystemVersionByArchitecture.x86_64 -string "$intel_minimum" "$plist"
           bash .github/scripts/make-macos-dmg.sh "$app" \
             "dist/TSC-$VERSION-macos-universal.dmg" "TSC $VERSION"
 

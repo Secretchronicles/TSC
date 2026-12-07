@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Verify both architectures in the universal macOS package and
+	  preserve each architecture's minimum macOS requirement.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Package only the matching architecture from macOS libraries and
 	  use its deployment target for the app's macOS requirement.
 		(by Lauri Ojansivu)
