@@ -522,7 +522,7 @@ float Video::Window_To_Game_Width(float width) const
 void Video::Init_Image_Cache(bool recreate /* = false */)
 {
     m_imgcache_dir = pResource_Manager->Get_User_Imgcache_Directory();
-    fs::path imgcache_dir_active = m_imgcache_dir / utf8_to_path(int_to_string(pPreferences->m_video_screen_w) + "x" + int_to_string(pPreferences->m_video_screen_h));
+    const auto imgcache_dir_active = pResource_Manager->Get_User_Pixmaps_Directory();
 
     // if cache is disabled
     if (!pPreferences->m_image_cache_enabled) {
@@ -653,27 +653,12 @@ void Video::Init_Image_Cache(bool recreate /* = false */)
         int reduce_block_y = p_sf_image->getSize().y / new_height;
 
         // create downsampled image
-        /* Old SDL TSC queried SDL for a "bytes per pixels" value, see
-         * <https://wiki.libsdl.org/SDL_PixelFormat>.  This is simply
-         * the number of bytes required to store all info about one
-         * pixel.  It can easily be calculated without SDL: If yor
-         * image has a depth of 8 *bits* per colour, then a pixel
-         * consists of 3x8 = 24 bits (RGB) or 4x8 = 32 bits
-         * (RGBA). For 24 bits you need 3 bytes to store, for 32 bits
-         * 4 bytes. SFML guarantees in the documentation of
-         * sf::Image::getPixelPtr() that RGBA data is returned with a
-         * colour depth of 8 bit (resulting in 32 bits per pixel as
-         * per the above). If SFML ever supports other colour depths,
-         * the required bytes-per-pixel storage value can easily be
-         * calculated with:
-         *   ceil(bits-per-pixel * 4 / 8.0)
-         * Where 4
-         * stands for RGBA. For plain RGB you'd need to insert 3
-         * instead. For now, relying on SFML's docs, we just hardcode
-         * 4 bytes as that is what SFML returns to us. */
-        unsigned int image_bpp = 4; // 8 bits-per-color x 4 colors (RGBA) = 32 bits. 32 bits / 8 bits = 4 bytes.
+        // SFML returns four one-byte channels per pixel, in RGBA order.
+        constexpr unsigned int image_bpp = 4;
         unsigned char* image_downsampled = new unsigned char[new_width * new_height * image_bpp];
-        bool downsampled = Downscale_Image(static_cast<const unsigned char*>(p_sf_image->getPixelsPtr()), p_sf_image->getSize().x, p_sf_image->getSize().y, image_bpp, image_downsampled, reduce_block_x, reduce_block_y);
+        bool downsampled = Downscale_Image(p_sf_image->getPixelsPtr(), p_sf_image->getSize().x,
+                                          p_sf_image->getSize().y, image_downsampled,
+                                          reduce_block_x, reduce_block_y);
 
         delete p_sf_image;
 
@@ -1145,7 +1130,7 @@ GLSurface* Video::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = false *
         constexpr int rgba_channels = 4;
         unsigned char* new_pixels = static_cast<unsigned char*>(malloc(texture_width * texture_height * rgba_channels));
         Downscale_Image(p_sf_image->getPixelsPtr(), p_sf_image->getSize().x, p_sf_image->getSize().y,
-                        rgba_channels, new_pixels, reduce_block_x, reduce_block_y);
+                        new_pixels, reduce_block_x, reduce_block_y);
 
         sf::Image* p_new_image = new sf::Image();
         p_new_image->resize(sf::Vector2u(texture_width, texture_height), static_cast<const uint8_t*>(new_pixels));
@@ -1481,61 +1466,42 @@ void Video::Apply_Max_Texture_Size(int& width, int& height) const
  * from image helper functions
  * MIT license
 */
-bool Video::Downscale_Image(const unsigned char* const orig, int width, int height, int channels, unsigned char* resampled, int block_size_x, int block_size_y) const
+bool Video::Downscale_Image(const unsigned char* orig, int width, int height, unsigned char* resampled,
+                            int block_size_x, int block_size_y) const
 {
-    // error check
-    if (width <= 0 || height <= 0 || channels <= 0 || orig == NULL || resampled == NULL || block_size_x <= 0 || block_size_y <= 0) {
-        // invalid argument
+    if (!orig || !resampled || width <= 0 || height <= 0 || block_size_x <= 0 || block_size_y <= 0) {
         return false;
     }
 
-    int mip_width = width / block_size_x;
-    int mip_height = height / block_size_y;
+    const int mip_width = std::max(1, width / block_size_x);
+    const int mip_height = std::max(1, height / block_size_y);
+    constexpr std::size_t channels = 4;
 
-    // check size
-    if (mip_width < 1) {
-        mip_width = 1;
-    }
-    if (mip_height < 1) {
-        mip_height = 1;
-    }
+    for (int y = 0; y < mip_height; ++y) {
+        for (int x = 0; x < mip_width; ++x) {
+            const int first_x = x * block_size_x;
+            const int first_y = y * block_size_y;
+            const int block_width = std::min(block_size_x, width - first_x);
+            const int block_height = std::min(block_size_y, height - first_y);
+            const auto area = static_cast<std::uint64_t>(block_width) * block_height;
+            std::uint64_t alpha_sum = 0;
+            std::uint64_t color_sum[3]{};
 
-    int j, i, c;
-
-    for (j = 0; j < mip_height; ++j) {
-        for (i = 0; i < mip_width; ++i) {
-            for (c = 0; c < channels; ++c) {
-                const int index = (j * block_size_y) * width * channels + (i * block_size_x) * channels + c;
-                int sum_value;
-                int u,v;
-                int u_block = block_size_x;
-                int v_block = block_size_y;
-                int block_area;
-
-                /* do a bit of checking so we don't over-run the boundaries
-                 * necessary for non-square textures!
-                 */
-                if (block_size_x * (i + 1) > width) {
-                    u_block = width - i * block_size_y;
+            // Accumulate premultiplied samples, then return straight RGBA for OpenGL blending.
+            for (int row = 0; row < block_height; ++row) {
+                const auto* pixel = orig + (static_cast<std::size_t>(first_y + row) * width + first_x) * channels;
+                for (int column = 0; column < block_width; ++column, pixel += channels) {
+                    const auto alpha = pixel[3];
+                    alpha_sum += alpha;
+                    for (int c = 0; c < 3; ++c)
+                        color_sum[c] += pixel[c] * alpha;
                 }
-                if (block_size_y * (j + 1) > height) {
-                    v_block = height - j * block_size_y;
-                }
-                block_area = u_block * v_block;
-
-                /* for this pixel, see what the average
-                 * of all the values in the block are.
-                 * note: start the sum at the rounding value, not at 0
-                 */
-                sum_value = block_area >> 1;
-                for (v = 0; v < v_block; ++v) {
-                    for (u = 0; u < u_block; ++u) {
-                        sum_value += orig[index + v * width * channels + u * channels];
-                    }
-                }
-
-                resampled[j * mip_width * channels + i * channels + c] = sum_value / block_area;
             }
+
+            auto* output = resampled + (static_cast<std::size_t>(y) * mip_width + x) * channels;
+            for (int c = 0; c < 3; ++c)
+                output[c] = alpha_sum ? (color_sum[c] + alpha_sum / 2) / alpha_sum : 0;
+            output[3] = (alpha_sum + area / 2) / area;
         }
     }
 

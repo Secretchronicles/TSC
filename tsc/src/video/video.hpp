@@ -189,7 +189,8 @@ namespace TSC {
          * Can be used for creating MIPmaps
          * The incoming image should have a power-of-two size
         */
-        bool Downscale_Image(const unsigned char* const orig, int width, int height, int channels, unsigned char* resampled, int block_size_x, int block_size_y) const;
+        bool Downscale_Image(const unsigned char* orig, int width, int height, unsigned char* resampled,
+                             int block_size_x, int block_size_y) const;
 
         // Save an image of the current screen
         void Save_Screenshot(void);

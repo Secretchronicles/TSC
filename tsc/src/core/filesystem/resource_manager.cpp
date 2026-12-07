@@ -161,7 +161,9 @@ fs::path ResourceManager::Get_User_Imgcache_Directory()
 
 fs::path ResourceManager::Get_User_Pixmaps_Directory()
 {
-    std::string resolution = int_to_string(pPreferences->m_video_screen_w) + "x" + int_to_string(pPreferences->m_video_screen_h);
+    // Older cached textures were downsampled without weighting by alpha.
+    const std::string resolution = int_to_string(pPreferences->m_video_screen_w) + "x" +
+        int_to_string(pPreferences->m_video_screen_h) + "-rgba2";
     return Get_User_Imgcache_Directory() / utf8_to_path(resolution);
 }
 
