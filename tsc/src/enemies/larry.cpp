@@ -108,7 +108,7 @@ void Larry::DownGrade(bool force /* = false */)
     if (m_state == STA_RUN || force) {
         if (!force) { // no downgrade event on falling death
             Scripting::DowngradeEvent evt(2, 2);
-            evt.Fire(pActive_Level->m_mruby, this);
+            evt.Fire(*this);
         }
 
         Set_Dead(true);
@@ -121,7 +121,7 @@ void Larry::DownGrade(bool force /* = false */)
     }
     else if (m_state == STA_WALK) {
         Scripting::DowngradeEvent evt(1, 2);
-        evt.Fire(pActive_Level->m_mruby, this);
+        evt.Fire(*this);
         Fuse();
     }
 }

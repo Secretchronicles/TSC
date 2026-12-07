@@ -388,7 +388,7 @@ void BaseBox::Activate(void)
 {
     if (m_useable_count > 0 || m_useable_count == -1) {
         Scripting::ActivateEvent evt;
-        evt.Fire(pActive_Level->m_mruby, this);
+        evt.Fire(*this);
     }
 
     // set useable count

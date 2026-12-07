@@ -138,7 +138,7 @@ void PowerUp::Collect(LevelPlayer& player)
         return;
 
     Scripting::ActivateEvent evt;
-    evt.Fire(pActive_Level->m_mruby, this);
+    evt.Fire(*this);
     Apply_To_Player(player);
 }
 

@@ -277,7 +277,7 @@ void LevelEntry::Activate(void)
 
     // Fire entry event
     Scripting::EnterEvent evt;
-    evt.Fire(pActive_Level->m_mruby, this);
+    evt.Fire(*this);
 }
 
 void LevelEntry::Set_Type(LevelEntryType new_type)

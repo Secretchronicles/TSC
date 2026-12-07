@@ -50,6 +50,8 @@ namespace TSC {
         class Event {
         public:
             void Fire(MRubyInterpreter* p_mruby, Scripting::ScriptableObject* p_obj);
+            // Dispatch a sprite event in the sprite's own scene.
+            void Fire(Sprite& sprite);
             virtual std::string Event_Name();
         protected:
             virtual void Run_MRuby_Callback(MRubyInterpreter* p_mruby, mrb_value callback);

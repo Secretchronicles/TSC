@@ -335,7 +335,7 @@ void FurballBossVariant::Stomp(Furball& furball) const
     // Increment the count before issuing the downgrade event.
     ++furball.m_downgrade_count;
     Scripting::DowngradeEvent event(furball.m_downgrade_count, furball.m_max_downgrade_count);
-    event.Fire(pActive_Level->m_mruby, &furball);
+    event.Fire(furball);
 
     if (furball.m_downgrade_count == furball.m_max_downgrade_count) {
         furball.Set_Dead(true);

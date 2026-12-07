@@ -151,7 +151,7 @@ void Krush::DownGrade(bool force /* = false */)
         // big to small walking
         if (m_state == STA_WALK) {
             Scripting::DowngradeEvent evt(1, 2);
-            evt.Fire(pActive_Level->m_mruby, this);
+            evt.Fire(*this);
 
             Set_Moving_State(STA_RUN);
 
@@ -168,7 +168,7 @@ void Krush::DownGrade(bool force /* = false */)
         }
         else if (m_state == STA_RUN) {
             Scripting::DowngradeEvent evt(2, 2);
-            evt.Fire(pActive_Level->m_mruby, this);
+            evt.Fire(*this);
 
             Set_Scale_Directions(true, false, true, true);
             Set_Dead(true);

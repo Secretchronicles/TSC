@@ -251,7 +251,7 @@ void ArmyBoss::DownGrade(bool force /* = false */)
                 m_downgrade_count++;
 
                 Scripting::DowngradeEvent evt(m_downgrade_count, m_max_downgrade_count);
-                evt.Fire(pActive_Level->m_mruby, this);
+                evt.Fire(*this);
 
                 // die
                 if (m_downgrade_count == m_max_downgrade_count) {

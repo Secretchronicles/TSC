@@ -673,7 +673,7 @@ void Enemy::Set_Dead(bool enable /* = true */)
     if (m_dead) {
         // Issue the die event
         Scripting::DieEvent evt;
-        evt.Fire(pActive_Level->m_mruby, this);
+        evt.Fire(*this);
     }
 
     Update_Valid_Update();

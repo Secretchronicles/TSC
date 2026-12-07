@@ -15,6 +15,7 @@
 #include "event.hpp"
 #include "../../core/property_helper.hpp"
 #include "../../core/global_basic.hpp"
+#include "../../core/sprite_manager.hpp"
 
 using namespace TSC;
 using namespace TSC::Scripting;
@@ -45,6 +46,12 @@ void Event::Fire(MRubyInterpreter* p_mruby, Scripting::ScriptableObject* p_obj)
             mrb_print_error(p_state);
         }
     }
+}
+
+void Event::Fire(Sprite& sprite)
+{
+    if (auto* manager = sprite.m_sprite_manager)
+        Fire(manager->Get_Script_Interpreter(), &sprite);
 }
 
 /**

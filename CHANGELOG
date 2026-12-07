@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Run activation, enemy and cinematic sprite callbacks in the
+	  object's own level script.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Resolve Ruby's reserved player UID in the script's own
 	  scene, including during level initialization.
 		(by Lauri Ojansivu)

@@ -183,7 +183,7 @@ void Jewel::Activate(void)
     gp_hud->Add_Points(points, m_pos_x + m_col_rect.m_w / 2, m_pos_y + 2);
 
     Scripting::ActivateEvent evt;
-    evt.Fire(pActive_Level->m_mruby, this);
+    evt.Fire(*this);
 
     // if spawned destroy
     if (m_spawned) {

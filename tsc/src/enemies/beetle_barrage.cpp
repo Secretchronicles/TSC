@@ -316,7 +316,7 @@ int BeetleBarrage::Get_Beetle_Spit_Count()
 void BeetleBarrage::Generate_Beetles()
 {
     Scripting::SpitEvent evt;
-    evt.Fire(pActive_Level->m_mruby, this);
+    evt.Fire(*this);
 
     for (int i=0; i < m_beetle_spit_count; i++) {
         Beetle* p_beetle = new Beetle(m_sprite_manager);

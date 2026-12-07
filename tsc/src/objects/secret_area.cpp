@@ -179,7 +179,7 @@ void SecretArea::Activate(void)
     m_activated = true;
 
     Scripting::ActivateEvent evt;
-    evt.Fire(pActive_Level->m_mruby, this);
+    evt.Fire(*this);
 }
 
 void SecretArea::Editor_Activate(void)

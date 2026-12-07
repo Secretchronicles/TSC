@@ -167,7 +167,7 @@ void MegaLarry::DownGrade(bool)
     m_hit_cooldown = 30.0f;
     Update_Health_Meter();
     Scripting::DowngradeEvent event(max_hits - m_hits, max_hits);
-    event.Fire(pActive_Level->m_mruby, this);
+    event.Fire(*this);
 
     if (m_hits == 0) {
         Larry::DownGrade(true);

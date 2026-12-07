@@ -195,20 +195,20 @@ MRUBY_IMPLEMENT_EVENT(complete);
 void CameraPathTrigger::Started()
 {
     Camera_Path_Start_Event event;
-    event.Fire(pActive_Level->m_mruby, this);
+    event.Fire(*this);
 }
 
 void CameraPathTrigger::Reached_Waypoint(unsigned int waypoint)
 {
     Camera_Path_Waypoint_Event event(waypoint);
-    event.Fire(pActive_Level->m_mruby, this);
+    event.Fire(*this);
 }
 
 void CameraPathTrigger::Complete()
 {
     m_completed = true;
     Camera_Path_Complete_Event event;
-    event.Fire(pActive_Level->m_mruby, this);
+    event.Fire(*this);
     if (m_finish_level && Game_Action == GA_NONE)
         pLevel_Manager->Finish_Level();
 }

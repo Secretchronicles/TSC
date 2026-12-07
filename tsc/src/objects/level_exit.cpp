@@ -399,7 +399,7 @@ void LevelExit::Activate(void)
 
     // Fire exit event
     Scripting::ExitEvent evt;
-    evt.Fire(pActive_Level->m_mruby, this);
+    evt.Fire(*this);
 
     // exit level
     if (m_dest_level.empty() && m_dest_entry.empty()) {

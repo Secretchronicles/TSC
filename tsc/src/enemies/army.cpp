@@ -221,7 +221,7 @@ namespace TSC {
     {
         if (!force) {
             Scripting::DowngradeEvent evt(1, 2);
-            evt.Fire(pActive_Level->m_mruby, this);
+            evt.Fire(*this);
 
             // normal walking
             if (m_army_state == ARMY_WALK) {
