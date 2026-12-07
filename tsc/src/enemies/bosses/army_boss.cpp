@@ -36,6 +36,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 using namespace std;
 
@@ -482,10 +483,12 @@ void ArmyBoss::Update(void)
 
         // At the top of the jump, choose the dive direction once.
         if (m_shell_attack == ShellAttack::Rising && m_vely >= 0.0f) {
-            const float dx = pLevel_Player->m_col_rect.m_x + pLevel_Player->m_col_rect.m_w * 0.5f -
-                (m_col_rect.m_x + m_col_rect.m_w * 0.5f);
-            Set_Direction(dx < 0.0f ? DIR_LEFT : DIR_RIGHT);
-            const float speed = std::clamp(std::abs(dx) / 8.0f, 4.0f, m_velx_max);
+            const float unlimited = std::numeric_limits<float>::infinity();
+            const auto target = Player_Target(unlimited, unlimited, TargetAnchor::Center,
+                                              0.0f, DIR_UNDEFINED, TargetVisibility::Ignore);
+            if (target)
+                Set_Direction(target->m_x < 0.0f ? DIR_LEFT : DIR_RIGHT);
+            const float speed = target ? std::clamp(std::abs(target->m_x) / 8.0f, 4.0f, m_velx_max) : 4.0f;
             m_velx = m_direction == DIR_LEFT ? -speed : speed;
             m_vely = 8.0f;
             m_shell_attack = ShellAttack::Diving;
@@ -502,8 +505,8 @@ void ArmyBoss::Update(void)
                 m_player_counter -= pFramerate->m_speed_factor;
 
                 if (m_player_counter <= 0.0f) {
-                    // do not start collision detection if colliding with alex
-                    if (pLevel_Player->m_col_rect.Intersects(m_col_rect)) {
+                    // Keep the kick cooldown until the shell clears the scene's players.
+                    if (Has_Player_In_Region(m_col_rect, true)) {
                         m_player_counter = 5.0f;
                     }
                     else {
@@ -711,8 +714,9 @@ CollisionValidType ArmyBoss::Validate_Collision(Sprite* obj)
     if (obj->m_massive_type == MASS_MASSIVE) {
         switch (obj->m_type) {
         case TYPE_PLAYER: {
-            // player is invincible
-            if (pLevel_Player->m_invincible) {
+            // Ignore invincible players according to the player being tested.
+            const auto* player = dynamic_cast<const LevelPlayer*>(obj);
+            if (!player || player->m_invincible) {
                 return COL_VTYPE_NOT_VALID;
             }
             // player counter is active

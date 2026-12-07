@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Aim the Army Boss dive at the nearest living player and use
+	  each player's own invincibility when testing shell collisions.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Let pursuing ghost enemies target the nearest living player in
 	  their level, including additional players.
 		(by Lauri Ojansivu)
