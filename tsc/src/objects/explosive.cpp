@@ -81,7 +81,7 @@ void Explosive::Update()
     // Mark the object spent before the blast so a chain cannot trigger it twice.
     Consume();
     pAudio->Play_Sound("ambient/thunder_1.ogg");
-    auto* smoke = new ParticleEmitter(m_sprite_manager);
+    auto smoke = std::make_unique<ParticleEmitter>(m_sprite_manager);
     smoke->Set_Emitter_Rect(m_col_rect);
     smoke->Set_Quota(16);
     smoke->Set_Image(pVideo->Get_Surface("animation/particles/smoke_grey_big.png"));
@@ -89,7 +89,8 @@ void Explosive::Update()
     smoke->Set_Speed(7.0f, 2.0f);
     smoke->Set_Pos_Z(m_pos_z_front_passive_start + 0.01f);
     smoke->Emit();
-    pActive_Animation_Manager->Add(smoke);
+    if (m_sprite_manager)
+        m_sprite_manager->Add_Animation(std::move(smoke));
     Apply_Blast(*this, m_contact_trigger ? 90.0f : 150.0f);
 }
 

@@ -2191,8 +2191,6 @@ void AnimationManager::Add(Animation* animation)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-AnimationManager* pActive_Animation_Manager = NULL;
-
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 } // namespace TSC

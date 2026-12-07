@@ -235,7 +235,9 @@ void Editor::Enable(SpriteManager* p_edited_sprite_manager)
     pAudio->Play_Sound("editor/enter.ogg");
     pMouseCursor->Set_Active(true);
 
-    pActive_Animation_Manager->Delete_All(); // Stop all animations
+    // Stop animations in the scene being edited.
+    if (auto* animations = p_edited_sprite_manager->Get_Animation_Manager())
+        animations->Delete_All();
 
     gp_hud->Hide();
     mp_editor_root->show();

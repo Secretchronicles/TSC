@@ -407,11 +407,6 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-// The Animation Manager
-    extern AnimationManager* pActive_Animation_Manager;
-
-    /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
-
 } // namespace TSC
 
 #endif

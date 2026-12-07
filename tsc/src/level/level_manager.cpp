@@ -79,12 +79,7 @@ void LevelManager::Unload(void)
     m_camera->m_fixed_hor_vel = 0.0f;
 
     // Disconnect pointers into gameplay scenes before destroying them.
-    const auto owns_active_animation = std::any_of(objects.begin(), objects.end(), [](const Level* level) {
-        return level->m_animation_manager == pActive_Animation_Manager;
-    });
     pActive_Level = m_idle_level.get();
-    if (owns_active_animation)
-        pActive_Animation_Manager = pActive_Level->m_animation_manager;
 
     if (Game_Mode == MODE_LEVEL || Game_Mode == MODE_LEVEL_SETTINGS) {
         if (Game_Mode == MODE_LEVEL_SETTINGS)

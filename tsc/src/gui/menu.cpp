@@ -499,8 +499,6 @@ void MenuCore::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     pActive_Camera = m_handler->m_camera;
     // set active player
     pActive_Player = m_handler->m_player;
-    // set animation manager
-    pActive_Animation_Manager = m_animation_manager;
 
     editor_enabled = false;
 

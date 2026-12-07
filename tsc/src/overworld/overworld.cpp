@@ -122,6 +122,7 @@ Overworld::Overworld(const fs::path& directory, int user_dir)
 {
     m_sprite_manager = new WorldSpriteManager(this);
     m_animation_manager = new AnimationManager();
+    m_sprite_manager->Set_Animation_Manager(m_animation_manager);
     m_layer = new Layer(this);
 
     m_engine_version = -1;
@@ -272,8 +273,6 @@ void Overworld::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     pActive_Camera = pOverworld_Manager->m_camera;
     // set active player
     pActive_Player = pOverworld_Player;
-    // set animation manager
-    pActive_Animation_Manager = m_animation_manager;
 
     pMouseCursor->Set_Editor_Sprite_Manager(m_sprite_manager);
 

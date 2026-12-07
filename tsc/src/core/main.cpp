@@ -398,8 +398,6 @@ void Init_Game(void)
 
     TSC_DEBUG_LOG("Loading levels\n");
     pLevel_Manager = new LevelManager();
-    // set the first animation manager available
-    pActive_Animation_Manager = pActive_Level->m_animation_manager;
     // Attach the level player to the initial scene.
     pActive_Level->m_sprite_manager->Set_Scene_Player(pLevel_Player);
 

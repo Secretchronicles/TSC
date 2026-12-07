@@ -1,3 +1,9 @@
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
+	* Stop animations only in the level or world being edited.
+	  Let each scene manage its effects without a global pointer.
+		(by Lauri Ojansivu)
+
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
 	* Create Ruby particle emitters in the script's own scene and
