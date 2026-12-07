@@ -371,12 +371,20 @@ Sprite* SpriteManager::Get_by_UID(int uid) const
     return NULL;
 }
 
+Sprite* SpriteManager::Get_Scene_Player() const
+{
+    if (pActive_Player && pActive_Player->m_sprite_manager == this && !pActive_Player->m_auto_destroy)
+        return pActive_Player;
+    return nullptr;
+}
+
 void SpriteManager::Get_Objects_sorted(SpriteList& new_objects, bool editor_sort /* = false */, bool with_player /* = false */) const
 {
     new_objects = objects;
 
-    if (with_player) {
-        new_objects.push_back(pActive_Player);
+    if (auto* player = with_player ? Get_Scene_Player() : nullptr;
+        player && std::find(objects.begin(), objects.end(), player) == objects.end()) {
+        new_objects.push_back(player);
     }
 
     // z position sort
@@ -390,58 +398,35 @@ void SpriteManager::Get_Objects_sorted(SpriteList& new_objects, bool editor_sort
     }
 }
 
-void SpriteManager::Get_Colliding_Objects(SpriteList& col_objects, const GLRect& rect, bool with_player /* = false */, const Sprite* exclude_sprite /* = NULL */) const
+namespace {
+
+template <typename Region>
+void Append_Colliding_Objects(SpriteList& result, const SpriteList& objects, const Region& region,
+                             Sprite* player, const Sprite* exclude_sprite)
 {
-    // Check objects
-    for (SpriteList::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
-        // get object pointer
-        Sprite* obj = (*itr);
-
-        // if destroyed object
-        if (obj == exclude_sprite || obj->m_auto_destroy) {
+    for (auto* object : objects) {
+        if (object == exclude_sprite || object->m_auto_destroy || !region.Intersects(object->m_col_rect))
             continue;
-        }
 
-        // if rects don't touch
-        if (!rect.Intersects(obj->m_col_rect)) {
-            continue;
-        }
-
-        col_objects.push_back(obj);
+        result.push_back(object);
+        if (object == player)
+            player = nullptr;
     }
 
-    if (with_player && pActive_Player != exclude_sprite) {
-        if (rect.Intersects(pActive_Player->m_col_rect)) {
-            col_objects.push_back(pActive_Player);
-        }
-    }
+    if (player && player != exclude_sprite && region.Intersects(player->m_col_rect))
+        result.push_back(player);
 }
 
-void SpriteManager::Get_Colliding_Objects(SpriteList& col_objects, const GLCircle& circle, bool with_player /* = false */, const Sprite* exclude_sprite /* = NULL */) const
+} // namespace
+
+void SpriteManager::Get_Colliding_Objects(SpriteList& col_objects, const GLRect& rect, bool with_player, const Sprite* exclude_sprite) const
 {
-    // Check objects
-    for (SpriteList::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
-        // get object pointer
-        Sprite* obj = (*itr);
+    Append_Colliding_Objects(col_objects, objects, rect, with_player ? Get_Scene_Player() : nullptr, exclude_sprite);
+}
 
-        // if destroyed object
-        if (obj == exclude_sprite || obj->m_auto_destroy) {
-            continue;
-        }
-
-        // if circles don't touch
-        if (!circle.Intersects(obj->m_col_rect)) {
-            continue;
-        }
-
-        col_objects.push_back(obj);
-    }
-
-    if (with_player && pActive_Player != exclude_sprite) {
-        if (circle.Intersects(pActive_Player->m_col_rect)) {
-            col_objects.push_back(pActive_Player);
-        }
-    }
+void SpriteManager::Get_Colliding_Objects(SpriteList& col_objects, const GLCircle& circle, bool with_player, const Sprite* exclude_sprite) const
+{
+    Append_Colliding_Objects(col_objects, objects, circle, with_player ? Get_Scene_Player() : nullptr, exclude_sprite);
 }
 
 void SpriteManager::Handle_Collision_Items(void)

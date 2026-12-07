@@ -860,14 +860,17 @@ ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const
         return col_list;
     }
 
+    Sprite* scene_player = nullptr;
     // if no object list is given get all objects available
     if (!objects) {
         objects = &m_sprite_manager->objects;
 
-        // Player
-        if (m_type != TYPE_PLAYER && new_rect.Intersects(pActive_Player->m_col_rect)) {
+        // Include the active player when managed separately from the scene's sprites.
+        if (m_type != TYPE_PLAYER)
+            scene_player = m_sprite_manager->Get_Scene_Player();
+        if (scene_player && new_rect.Intersects(scene_player->m_col_rect)) {
             // validate
-            CollisionValidType col_valid = Validate_Collision(pActive_Player);
+            CollisionValidType col_valid = Validate_Collision(scene_player);
 
             // ignore internal collisions
             if (check_type == COLLIDE_ONLY_BLOCKING) {
@@ -885,7 +888,7 @@ ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const
             // valid collision
             if (col_valid != COL_VTYPE_NOT_VALID) {
                 // add to list
-                col_list->Add(Create_Collision_Object(this, pActive_Player, col_valid));
+                col_list->Add(Create_Collision_Object(this, scene_player, col_valid));
             }
         }
     }
@@ -895,8 +898,8 @@ ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const
         // get object pointer
         Sprite* level_object = (*itr);
 
-        // Ignore the mover, destroyed objects and terrain this sprite can pass through.
-        if (this == level_object || level_object->m_auto_destroy || level_object->m_type == TYPE_SLOPE ||
+        // Skip the separately tested player, the mover, and nonblocking terrain or destroyed objects.
+        if (this == level_object || scene_player == level_object || level_object->m_auto_destroy || level_object->m_type == TYPE_SLOPE ||
             Ignores_Terrain(level_object)) {
             continue;
         }
@@ -911,9 +914,10 @@ ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const
             continue;
         }
 
-        // if enemy is dead
-        if (level_object->m_sprite_array == ARRAY_ENEMY && static_cast<Enemy*>(level_object)->m_dead) {
-            continue;
+        // Ignore dead enemies, checking the class before reading enemy state.
+        if (level_object->m_sprite_array == ARRAY_ENEMY) {
+            if (const auto* enemy = dynamic_cast<const Enemy*>(level_object); enemy && enemy->m_dead)
+                continue;
         }
 
         // validate

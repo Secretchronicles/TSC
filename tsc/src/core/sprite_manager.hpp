@@ -75,13 +75,16 @@ namespace TSC {
          */
         Sprite* Get_by_UID(int uid) const;
 
+        // The active player has a separate owner but must belong to this scene.
+        Sprite* Get_Scene_Player() const;
+
         /* Get a sorted Objects Array
          * editor_sort : if set sorts from editor z pos
-         * with_player : include player
+         * with_player : also include the active player belonging to this scene
         */
         void Get_Objects_sorted(SpriteList& new_objects, bool editor_sort = false, bool with_player = false) const;
         /* Get objects colliding with the given rectangle/circle
-         * with_player : include player in check
+         * with_player : also include the active player belonging to this scene in check
          * exclude_sprite : exclude the given sprite from check
         */
         void Get_Colliding_Objects(SpriteList& col_objects, const GLRect& rect, bool with_player = false, const Sprite* exclude_sprite = NULL) const;
