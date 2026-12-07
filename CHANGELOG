@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Allow level scripts to resize enemies, configure Furball stomp durability, and observe changes to Alex's form.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Add Ctrl+Z to undo object placement, movement, rotation, collision type changes and deletion in the editors.
 		(by Lauri Ojansivu)
 	* Match editor palette previews to the starting artwork and rotation.

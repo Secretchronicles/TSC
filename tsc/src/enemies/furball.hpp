@@ -51,6 +51,11 @@ namespace TSC {
         }
 
 
+        // Durability of the regular variants against player stomps.
+        void Set_Stomp_Hits(int hits);
+        int Get_Stomp_Hits_Left() const { return m_stomp_hits_left; }
+        bool Save_To_Savegame_XML_Node(xmlpp::Element* element) const override;
+
         // maximum downgrades until death
         void Set_Max_Downgrade_Count(int max_downgrade_count);
         inline int Get_Max_Downgrade_Count()
@@ -145,6 +150,8 @@ namespace TSC {
         float m_counter_running;
         // particle counter if running (only used if boss)
         float m_running_particle_counter;
+
+        int m_stomp_hits_left = 1;
 
         // times downgraded (only used if boss)
         int m_downgrade_count;

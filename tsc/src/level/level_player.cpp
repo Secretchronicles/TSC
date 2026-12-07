@@ -1815,6 +1815,7 @@ void LevelPlayer::Set_Type(Alex_type new_type, bool animation /* = true */, bool
 
     // check if on ground as the size could also change
     Check_on_Ground();
+    Notify_Type_Change(old_type);
 }
 
 void LevelPlayer::Set_Moving_State(MovingSpriteState new_state)

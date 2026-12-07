@@ -274,6 +274,37 @@ static mrb_value Does_Level_End_If_Killed(mrb_state* p_state, mrb_value self)
     return mrb_bool_value(p_furball->Level_Ends_If_Killed());
 }
 
+/**
+ * Method: Furball#stomp_hits_left
+ *
+ * Return the number of stomps remaining for a regular Furball.
+ */
+static mrb_value Get_Stomp_Hits(mrb_state* state, mrb_value self)
+{
+    auto* furball = Get_Data_Ptr<Furball>(state, self);
+    return mrb_fixnum_value(furball->Get_Stomp_Hits_Left());
+}
+
+/**
+ * Method: Furball#stomp_hits_left=
+ *
+ * Set the number of stomps needed to defeat a regular Furball (1–100).
+ * Instant defeats still work normally. Set a boss's durability with
+ * L<#max_downgrade_count=>.
+ */
+static mrb_value Set_Stomp_Hits(mrb_state* state, mrb_value self)
+{
+    mrb_int hits;
+    mrb_get_args(state, "i", &hits);
+    auto* furball = Get_Data_Ptr<Furball>(state, self);
+    if (furball->m_color_type == COL_BLACK)
+        mrb_raise(state, MRB_TYPE_ERROR(state), "Set the boss durability with max_downgrade_count=");
+    if (hits < 1 || hits > 100)
+        mrb_raise(state, MRB_RANGE_ERROR(state), "Stomp count must be between 1 and 100");
+    furball->Set_Stomp_Hits(static_cast<int>(hits));
+    return mrb_fixnum_value(hits);
+}
+
 void TSC::Scripting::Init_Furball(mrb_state* p_state)
 {
     struct RClass* p_rcFurball = mrb_define_class(p_state, "Furball", mrb_class_get(p_state, "Enemy"));
@@ -281,6 +312,8 @@ void TSC::Scripting::Init_Furball(mrb_state* p_state)
 
     mrb_define_method(p_state, p_rcFurball, "initialize", Initialize, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcFurball, "color=", Set_Color, MRB_ARGS_REQ(1));
+    mrb_define_method(p_state, p_rcFurball, "stomp_hits_left", Get_Stomp_Hits, MRB_ARGS_NONE());
+    mrb_define_method(p_state, p_rcFurball, "stomp_hits_left=", Set_Stomp_Hits, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcFurball, "color", Get_Color, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcFurball, "boss?", Is_Boss, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcFurball, "max_downgrade_count=", Set_Max_Downgrade_Count, MRB_ARGS_REQ(1));

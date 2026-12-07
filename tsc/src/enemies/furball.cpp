@@ -15,6 +15,8 @@
 */
 
 #include "../enemies/furball.hpp"
+#include "../user/savegame/save_level.hpp"
+#include <algorithm>
 #include "../core/game_core.hpp"
 #include "../core/xml_attributes.hpp"
 #include "../level/level_player.hpp"
@@ -128,7 +130,23 @@ void Furball::Load_From_Savegame(SaveLevelObject* save_object)
 {
     Enemy::Load_From_Savegame(save_object);
 
+    if (save_object->exists("stomp_hits_left"))
+        Set_Stomp_Hits(string_to_int(save_object->Get_Value("stomp_hits_left")));
+
     Update_Rotation_Hor();
+}
+
+bool Furball::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
+{
+    Enemy::Save_To_Savegame_XML_Node(element);
+    if (m_stomp_hits_left > 1)
+        Add_Property(element, "stomp_hits_left", m_stomp_hits_left);
+    return true;
+}
+
+void Furball::Set_Stomp_Hits(int hits)
+{
+    m_stomp_hits_left = std::clamp(hits, 1, 100);
 }
 
 void Furball::Set_Max_Downgrade_Count(int max_downgrade_counts)
@@ -230,6 +248,12 @@ void Furball::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
 
 void Furball::DownGrade(bool force /* = false */)
 {
+    if (!force && m_type != TYPE_FURBALL_BOSS && m_stomp_hits_left > 1) {
+        --m_stomp_hits_left;
+        Generate_Hit_Animation();
+        return;
+    }
+
     // boss
     if (!force && m_type == TYPE_FURBALL_BOSS) {
         // can not get hit if staying or running

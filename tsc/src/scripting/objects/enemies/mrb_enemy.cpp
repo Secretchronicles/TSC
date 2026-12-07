@@ -228,12 +228,39 @@ static mrb_value Is_Fire_Resistant(mrb_state* p_state,  mrb_value self)
 }
 
 
+/**
+ * Method: Enemy#scale
+ *
+ * Return the custom starting scale, with 1.0 representing the normal size.
+ */
+static mrb_value Get_Scale(mrb_state* state, mrb_value self)
+{
+    return mrb_float_value(state, Get_Data_Ptr<Enemy>(state, self)->Get_Custom_Scale());
+}
+
+/**
+ * Method: Enemy#scale=
+ *
+ * Resize a living enemy and its collision bounds. Valid scales range from
+ * 0.25 to 4.0. The scale is preserved in saved games.
+ */
+static mrb_value Set_Scale(mrb_state* state, mrb_value self)
+{
+    mrb_float scale;
+    mrb_get_args(state, "f", &scale);
+    if (!Get_Data_Ptr<Enemy>(state, self)->Set_Custom_Scale(static_cast<float>(scale)))
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Expected a living enemy and a scale between 0.25 and 4.0");
+    return mrb_float_value(state, scale);
+}
+
 void TSC::Scripting::Init_Enemy(mrb_state* p_state)
 {
     struct RClass* p_rcEnemy = mrb_define_class(p_state, "Enemy", mrb_class_get(p_state, "MovingSprite"));
     MRB_SET_INSTANCE_TT(p_rcEnemy, MRB_TT_DATA);
 
     mrb_define_method(p_state, p_rcEnemy, "initialize", Initialize, MRB_ARGS_NONE());
+    mrb_define_method(p_state, p_rcEnemy, "scale", Get_Scale, MRB_ARGS_NONE());
+    mrb_define_method(p_state, p_rcEnemy, "scale=", Set_Scale, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcEnemy, "kill_points", Get_Kill_Points, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcEnemy, "kill_points=", Set_Kill_Points, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcEnemy, "kill_sound", Get_Kill_Sound, MRB_ARGS_NONE());

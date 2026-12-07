@@ -256,6 +256,8 @@ namespace TSC {
         bool Try_Lemon_Hit(Enemy& enemy, ObjectDirection direction);
 
     protected:
+        void Notify_Type_Change(Alex_type previous);
+        bool m_notifying_type_change = false;
         bool Try_Activate_Level_Exit(ObjectDirection direction);
         // collision from an enemy
         virtual void Handle_Collision_Enemy(ObjectCollision* collision);

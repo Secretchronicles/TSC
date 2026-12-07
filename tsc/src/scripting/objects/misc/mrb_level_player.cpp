@@ -15,6 +15,7 @@
 #include "mrb_level_player.hpp"
 #include "../sprites/mrb_moving_sprite.hpp"
 #include "../../../level/level_player.hpp"
+#include "../../../level/level.hpp"
 #include "../../../gui/hud.hpp"
 #include "../../events/event.hpp"
 #include "../../../core/global_basic.hpp"
@@ -81,6 +82,11 @@ using namespace std;
  * useful and are just there for symmetry with some enemies’
  * I<Downgrade> event handlers.
  *
+ * =item [Type_change]
+ *
+ * Called after Alex changes form, with his old and new type symbols.
+ * Temporary powers that do not change Alex's form do not fire this event.
+ *
  * =item [Jewel_100]
  *
  * After Alex has collected 100 jewels, this event is triggered. The
@@ -117,6 +123,7 @@ using namespace std;
 
 MRUBY_IMPLEMENT_EVENT(jewel_100);
 MRUBY_IMPLEMENT_EVENT(downgrade);
+MRUBY_IMPLEMENT_EVENT(type_change);
 MRUBY_IMPLEMENT_EVENT(die);
 MRUBY_IMPLEMENT_EVENT(jump);
 MRUBY_IMPLEMENT_EVENT(shoot);
@@ -156,18 +163,9 @@ static mrb_value Jump(mrb_state* p_state,  mrb_value self)
     return mrb_nil_value();
 }
 
-/**
- * Method: LevelPlayer#type
- *
- *   type() → a_symbol or nil
- *
- * Returns Alex’s current type. See L<#type=> for a list of
- * possible symbols to be returned. Returns nil if Alex’s state can’t
- * be detected for some reason (and prints a warning on stderr).
- */
-static mrb_value Get_Type(mrb_state* p_state,  mrb_value self)
+static mrb_value Type_Symbol(mrb_state* p_state, Alex_type type)
 {
-    switch (pLevel_Player->m_alex_type) {
+    switch (type) {
     case ALEX_DEAD:
         return str2sym(p_state, "dead");
     case ALEX_SMALL:
@@ -178,14 +176,62 @@ static mrb_value Get_Type(mrb_state* p_state,  mrb_value self)
         return str2sym(p_state, "fire");
     case ALEX_ICE:
         return str2sym(p_state, "ice");
-    //case ALEX_CAPE:
-    //  return str2sym(p_state, "cape"); // Not implemented officially in TSC
+    case ALEX_CAPE:
+        return str2sym(p_state, "cape");
     case ALEX_GHOST:
         return str2sym(p_state, "ghost");
     default:
-        std::cerr << "Warning: Invalid Alex state: " << pLevel_Player->m_alex_type << std::endl;
+        std::cerr << "Warning: Invalid Alex state: " << type << std::endl;
         return mrb_nil_value();
     }
+}
+
+namespace {
+
+class PlayerTypeChangeEvent final : public Event {
+public:
+    PlayerTypeChangeEvent(Alex_type previous, Alex_type current)
+        : m_previous(previous), m_current(current) {}
+    std::string Event_Name() override { return "type_change"; }
+
+protected:
+    void Run_MRuby_Callback(MRubyInterpreter* interpreter, mrb_value callback) override
+    {
+        auto* state = interpreter->Get_MRuby_State();
+        mrb_funcall(state, callback, "call", 2, Type_Symbol(state, m_previous),
+                    Type_Symbol(state, m_current));
+    }
+
+private:
+    Alex_type m_previous;
+    Alex_type m_current;
+};
+
+} // namespace
+
+void LevelPlayer::Notify_Type_Change(Alex_type previous)
+{
+    if (!pActive_Level || previous == m_alex_type || m_notifying_type_change)
+        return;
+
+    m_notifying_type_change = true;
+    PlayerTypeChangeEvent event(previous, m_alex_type);
+    event.Fire(pActive_Level->m_mruby, this);
+    m_notifying_type_change = false;
+}
+
+/**
+ * Method: LevelPlayer#type
+ *
+ *   type() → a_symbol or nil
+ *
+ * Returns Alex’s current type. See L<#type=> for a list of
+ * possible symbols to be returned. Returns nil if Alex’s state can’t
+ * be detected for some reason (and prints a warning on stderr).
+ */
+static mrb_value Get_Type(mrb_state* state, mrb_value)
+{
+    return Type_Symbol(state, pLevel_Player->m_alex_type);
 }
 
 /**
@@ -223,6 +269,7 @@ static mrb_value Get_Type(mrb_state* p_state,  mrb_value self)
  *
  * =item [C<:ice>] Apply the ice mushroom.
  *
+ * =item [C<:cape>] Apply the Wind charm flight form.
  * =item [C<:ghost>] Apply the ghost mushroom.
  *
  * =back
@@ -249,8 +296,8 @@ static mrb_value Set_Type(mrb_state* p_state,  mrb_value self)
         type = ALEX_FIRE;
     else if (strcmp(typestr, "ice") == 0)
         type = ALEX_ICE;
-    //else if (strcmp(typestr, "cape") == 0) // Not implemented officially by TSC
-    //  type = ALEX_CAPE;
+    else if (strcmp(typestr, "cape") == 0)
+        type = ALEX_CAPE;
     else if (strcmp(typestr, "ghost") == 0)
         type = ALEX_GHOST;
     else {
@@ -596,6 +643,7 @@ void TSC::Scripting::Init_Level_Player(mrb_state* p_state)
     mrb_define_method(p_state, p_rcLevel_Player, "on_jewel_100", MRUBY_EVENT_HANDLER(jewel_100), MRB_ARGS_BLOCK());
     mrb_define_method(p_state, p_rcLevel_Player, "on_downgrade", MRUBY_EVENT_HANDLER(downgrade), MRB_ARGS_BLOCK());
     mrb_define_method(p_state, p_rcLevel_Player, "on_die", MRUBY_EVENT_HANDLER(die), MRB_ARGS_BLOCK());
+    mrb_define_method(p_state, p_rcLevel_Player, "on_type_change", MRUBY_EVENT_HANDLER(type_change), MRB_ARGS_BLOCK());
     mrb_define_method(p_state, p_rcLevel_Player, "on_jump", MRUBY_EVENT_HANDLER(jump), MRB_ARGS_BLOCK());
     mrb_define_method(p_state, p_rcLevel_Player, "on_shoot", MRUBY_EVENT_HANDLER(shoot), MRB_ARGS_BLOCK());
 }

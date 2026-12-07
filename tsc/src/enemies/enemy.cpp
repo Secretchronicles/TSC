@@ -15,6 +15,7 @@
 */
 
 #include "../enemies/enemy.hpp"
+#include <cmath>
 #include "../core/camera.hpp"
 #include "../video/animation.hpp"
 #include "../user/savegame/savegame.hpp"
@@ -63,9 +64,27 @@ Enemy::~Enemy(void)
 
 }
 
+bool Enemy::Set_Custom_Scale(float scale)
+{
+    if (!std::isfinite(scale) || scale < 0.25f || scale > 4.0f || m_dead)
+        return false;
+
+    // Normalize any old visual-only scale before resizing collision bounds.
+    if (!m_scale_affects_rect)
+        Set_Scale(1.0f);
+    Set_Scale_Affects_Rect(true);
+    Set_Scale(scale, true);
+    Update_Position_Rect();
+    m_custom_scale = scale;
+    return true;
+}
+
 void Enemy::Load_From_Savegame(SaveLevelObject* save_object)
 {
     MovingSprite::Load_From_Savegame(save_object);
+    if (save_object->exists("custom_scale"))
+        Set_Custom_Scale(string_to_float(save_object->Get_Value("custom_scale")));
+
 
     // dead
     if (save_object->exists("dead")) {
@@ -76,6 +95,9 @@ void Enemy::Load_From_Savegame(SaveLevelObject* save_object)
 bool Enemy::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 {
     MovingSprite::Save_To_Savegame_XML_Node(p_element);
+    if (m_custom_scale != 1.0f)
+        Add_Property(p_element, "custom_scale", m_custom_scale);
+
 
     // dead ( only save if needed )
     if (m_dead) {

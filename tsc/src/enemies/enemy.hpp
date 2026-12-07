@@ -90,6 +90,9 @@ namespace TSC {
 
         virtual std::string Create_Name() const;
 
+        bool Set_Custom_Scale(float scale);
+        float Get_Custom_Scale() const { return m_custom_scale; }
+
         // if dead
         bool m_dead;
 
@@ -125,6 +128,8 @@ namespace TSC {
 
         void Ball_Destroy_Animation(const Ball& ball);
         void Ball_Generate_Jewel(const ObjectCollision* p_collision);
+    private:
+        float m_custom_scale = 1.0f;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
