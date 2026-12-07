@@ -145,7 +145,7 @@ namespace TSC {
         /* handle key down event
          * returns true processed
         */
-        void Handle_Direction(InputIdentifier direction, bool pressed);
+        void Handle_Gameplay_Input(InputIdentifier input, bool pressed, bool notify_script = true);
 
         bool Key_Down(const sf::Event& evt);
         /* handle key up event

@@ -37,6 +37,7 @@
 #include "../objects/jewel.hpp"
 #include "../objects/light_source.hpp"
 #include "../objects/level_exit.hpp"
+#include "../input/replay.hpp"
 #include "../input/keyboard.hpp"
 #include "../input/mouse.hpp"
 #include "../input/joystick.hpp"
@@ -1073,6 +1074,9 @@ void Level::Draw_Layer_2(LevelDrawType type /* = LVL_DRAW */)
 
 void Level::Process_Input(void)
 {
+    if (Get_Level_Replay().Enabled())
+        return;
+
     // Omega Mode
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::O) && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::M) && !editor_enabled) {
         if (m_cheat_counter > 50.0f) {
@@ -1097,29 +1101,42 @@ void Level::Process_Input(void)
     }
 }
 
-void Level::Handle_Direction(InputIdentifier direction, bool pressed)
+void Level::Handle_Gameplay_Input(InputIdentifier input, bool pressed, bool notify_script)
 {
-    if (editor_enabled) {
+    if (editor_enabled && input != INP_EXIT)
+        return;
+
+    Get_Level_Replay().Record_Input(input, pressed, notify_script);
+    if (input == INP_FLASHLIGHT) {
+        if (pressed && !m_flashlight_key_held && Get_Flashlight_Battery() > 0)
+            m_flashlight_on = !m_flashlight_on;
+        m_flashlight_key_held = pressed;
         return;
     }
 
     if (!pressed) {
-        pLevel_Player->Action_Stop_Interact(direction);
+        pLevel_Player->Action_Stop_Interact(input);
         return;
     }
 
-    const char* name;
-    switch (direction) {
+    const char* name = nullptr;
+    switch (input) {
     case INP_UP: name = "up"; break;
     case INP_DOWN: name = "down"; break;
     case INP_LEFT: name = "left"; break;
     case INP_RIGHT: name = "right"; break;
-    default: return;
+    case INP_JUMP: name = "jump"; break;
+    case INP_SHOOT: name = "shoot"; break;
+    case INP_ACTION: name = "action"; break;
+    case INP_ITEM: name = "item"; break;
+    default: break;
     }
 
-    Scripting::KeyDownEvent event(name);
-    event.Fire(m_mruby, pKeyboard);
-    pLevel_Player->Action_Interact(direction);
+    if (notify_script && name) {
+        Scripting::KeyDownEvent event(name);
+        event.Fire(m_mruby, pKeyboard);
+    }
+    pLevel_Player->Action_Interact(input);
 }
 
 bool Level::Key_Down(const sf::Event& evt)
@@ -1128,11 +1145,14 @@ bool Level::Key_Down(const sf::Event& evt)
     assert(keyPressed); // Caller in Handle_Input_Global() ensures this is a KeyPressed event
 
     if (keyPressed->code == sf::Keyboard::Key::L && !editor_enabled && m_flashlight_capacity > 0) {
-        if (!m_flashlight_key_held && Get_Flashlight_Battery() > 0)
-            m_flashlight_on = !m_flashlight_on;
-        m_flashlight_key_held = true;
+        Handle_Gameplay_Input(INP_FLASHLIGHT, true, false);
         return true;
     }
+
+    if (Get_Level_Replay().Enabled() &&
+        (keyPressed->code == sf::Keyboard::Key::F2 || keyPressed->code == sf::Keyboard::Key::F4 ||
+         keyPressed->code == sf::Keyboard::Key::F7 || keyPressed->code == sf::Keyboard::Key::F8))
+        return true;
 
     // debug key F2
     if (keyPressed->code == sf::Keyboard::Key::F2 && game_debug && !editor_level_enabled) {
@@ -1174,48 +1194,40 @@ bool Level::Key_Down(const sf::Event& evt)
     // ## Game
     // Shoot
     else if (keyPressed->code == pPreferences->m_key_shoot && !editor_enabled) {
-        Scripting::KeyDownEvent evt("shoot");
-        evt.Fire(m_mruby, pKeyboard);
-        pLevel_Player->Action_Shoot();
+        Handle_Gameplay_Input(INP_SHOOT, true);
     }
     // Jump
     else if (keyPressed->code == pPreferences->m_key_jump && !editor_enabled) {
-        Scripting::KeyDownEvent evt("jump");
-        evt.Fire(m_mruby, pKeyboard);
-        pLevel_Player->Action_Jump();
+        Handle_Gameplay_Input(INP_JUMP, true);
     }
     // Action
     else if (keyPressed->code == pPreferences->m_key_action && !editor_enabled) {
-        Scripting::KeyDownEvent evt("action");
-        evt.Fire(m_mruby, pKeyboard);
-        pLevel_Player->Action_Interact(INP_ACTION);
+        Handle_Gameplay_Input(INP_ACTION, true);
     }
     // Up
     else if (keyPressed->code == pPreferences->m_key_up && !editor_enabled) {
-        Handle_Direction(INP_UP, true);
+        Handle_Gameplay_Input(INP_UP, true);
     }
     // Down
     else if (keyPressed->code == pPreferences->m_key_down && !editor_enabled) {
-        Handle_Direction(INP_DOWN, true);
+        Handle_Gameplay_Input(INP_DOWN, true);
     }
     // Left
     else if (keyPressed->code == pPreferences->m_key_left && !editor_enabled) {
-        Handle_Direction(INP_LEFT, true);
+        Handle_Gameplay_Input(INP_LEFT, true);
     }
     // Right
     else if (keyPressed->code == pPreferences->m_key_right && !editor_enabled) {
-        Handle_Direction(INP_RIGHT, true);
+        Handle_Gameplay_Input(INP_RIGHT, true);
     }
     // Request Item
     else if (keyPressed->code == pPreferences->m_key_item && !editor_enabled) {
-        Scripting::KeyDownEvent evt("item");
-        evt.Fire(m_mruby, pKeyboard);
-        pLevel_Player->Action_Interact(INP_ITEM);
+        Handle_Gameplay_Input(INP_ITEM, true);
     }
     // Exit
     else if (keyPressed->code == sf::Keyboard::Key::Escape) {
         gp_game_console->Hide();
-        pLevel_Player->Action_Interact(INP_EXIT);
+        Handle_Gameplay_Input(INP_EXIT, true);
     }
     // ## editor
     else if (pLevel_Editor->Key_Down(evt)) {
@@ -1236,7 +1248,7 @@ bool Level::Key_Up(const sf::Event& evt)
     const sf::Event::KeyReleased* keyReleased = evt.getIf<sf::Event::KeyReleased>();
     assert(keyReleased); // Caller in Handle_Input_Global() ensures this is a KeyReleased event
     if (keyReleased->code == sf::Keyboard::Key::L && m_flashlight_key_held) {
-        m_flashlight_key_held = false;
+        Handle_Gameplay_Input(INP_FLASHLIGHT, false, false);
         return true;
     }
 
@@ -1248,32 +1260,32 @@ bool Level::Key_Up(const sf::Event& evt)
     // Interaction keys
     if (keyReleased->code == pPreferences->m_key_right) {
         if (!pJoystick->Right()) {
-            Handle_Direction(INP_RIGHT, false);
+            Handle_Gameplay_Input(INP_RIGHT, false);
         }
     }
     else if (keyReleased->code == pPreferences->m_key_left) {
         if (!pJoystick->Left()) {
-            Handle_Direction(INP_LEFT, false);
+            Handle_Gameplay_Input(INP_LEFT, false);
         }
     }
     else if (keyReleased->code == pPreferences->m_key_down) {
         if (!pJoystick->Down()) {
-            Handle_Direction(INP_DOWN, false);
+            Handle_Gameplay_Input(INP_DOWN, false);
         }
     }
     else if (keyReleased->code == pPreferences->m_key_jump) {
         if (!pJoystick->Button(pPreferences->m_joy_button_jump)) {
-            pLevel_Player->Action_Stop_Interact(INP_JUMP);
+            Handle_Gameplay_Input(INP_JUMP, false);
         }
     }
     else if (keyReleased->code == pPreferences->m_key_shoot) {
         if (!pJoystick->Button(pPreferences->m_joy_button_shoot)) {
-            pLevel_Player->Action_Stop_Interact(INP_SHOOT);
+            Handle_Gameplay_Input(INP_SHOOT, false);
         }
     }
     else if (keyReleased->code == pPreferences->m_key_action) {
         if (!pJoystick->Button(pPreferences->m_joy_button_action)) {
-            pLevel_Player->Action_Stop_Interact(INP_ACTION);
+            Handle_Gameplay_Input(INP_ACTION, false);
         }
     }
     else {
@@ -1321,23 +1333,23 @@ bool Level::Joy_Button_Down(unsigned int button)
 {
     // Shoot
     if (button == pPreferences->m_joy_button_shoot && !editor_enabled) {
-        pLevel_Player->Action_Interact(INP_SHOOT);
+        Handle_Gameplay_Input(INP_SHOOT, true, false);
     }
     // Jump
     else if (button == pPreferences->m_joy_button_jump && !editor_enabled) {
-        pLevel_Player->Action_Interact(INP_JUMP);
+        Handle_Gameplay_Input(INP_JUMP, true, false);
     }
     // Interaction keys
     else if (button == pPreferences->m_joy_button_action && !editor_enabled) {
-        pLevel_Player->Action_Interact(INP_ACTION);
+        Handle_Gameplay_Input(INP_ACTION, true, false);
     }
     // Request Itembox Item
     else if (button == pPreferences->m_joy_button_item && !editor_enabled) {
-        pLevel_Player->Action_Interact(INP_ITEM);
+        Handle_Gameplay_Input(INP_ITEM, true, false);
     }
     // Enter menu
     else if (button == pPreferences->m_joy_button_exit) {
-        pLevel_Player->Action_Interact(INP_EXIT);
+        Handle_Gameplay_Input(INP_EXIT, true, false);
     }
     else {
         // not processed
@@ -1357,17 +1369,17 @@ bool Level::Joy_Button_Up(unsigned int button)
 
     if (button == pPreferences->m_joy_button_jump) {
         if (!sf::Keyboard::isKeyPressed(pPreferences->m_key_jump)) {
-            pLevel_Player->Action_Stop_Interact(INP_JUMP);
+            Handle_Gameplay_Input(INP_JUMP, false);
         }
     }
     else if (button == pPreferences->m_joy_button_shoot) {
         if (!sf::Keyboard::isKeyPressed(pPreferences->m_key_shoot)) {
-            pLevel_Player->Action_Stop_Interact(INP_SHOOT);
+            Handle_Gameplay_Input(INP_SHOOT, false);
         }
     }
     else if (button == pPreferences->m_joy_button_action) {
         if (!sf::Keyboard::isKeyPressed(pPreferences->m_key_action)) {
-            pLevel_Player->Action_Stop_Interact(INP_ACTION);
+            Handle_Gameplay_Input(INP_ACTION, false);
         }
     }
     else {

@@ -31,6 +31,7 @@
 #include "../level/level_settings.hpp"
 #include "../level/level_editor.hpp"
 #include "../overworld/world_editor.hpp"
+#include "../input/replay.hpp"
 #include "../input/joystick.hpp"
 #include "../overworld/world_manager.hpp"
 #include "../overworld/overworld.hpp"
@@ -59,7 +60,28 @@ int main(int argc, char** argv)
     // convert arguments to a vector string
     vector<std::string> arguments(argv, argv + argc);
 
-    if (argc >= 2) {
+    auto& replay = Get_Level_Replay();
+    const bool playback = argc >= 2 && arguments[1] == "--play-replay";
+    const bool recording = argc >= 2 && arguments[1] == "--record-replay";
+    if (playback || recording) {
+        const bool export_video = playback && argc == 6 && arguments[4] == "--video";
+        if (argc != 4 && !export_video) {
+            cerr << arguments[1] << " requires a replay file and a level file" << endl;
+            return EXIT_FAILURE;
+        }
+        try {
+            arguments[3] = path_to_utf8(boost::filesystem::absolute(utf8_to_path(arguments[3])));
+            replay.Open(utf8_to_path(arguments[2]), utf8_to_path(arguments[3]), playback);
+            if (export_video)
+                replay.Open_Video(utf8_to_path(arguments[5]));
+        }
+        catch (const std::exception& error) {
+            cerr << error.what() << endl;
+            return EXIT_FAILURE;
+        }
+    }
+
+    if (argc >= 2 && !replay.Enabled()) {
         for (unsigned int i = 1; i < arguments.size(); i++) {
             // help
             if (arguments[i] == "--help" || arguments[i] == "-h") {
@@ -70,6 +92,8 @@ int main(int argc, char** argv)
                 cout << "-d, --debug\tEnable debug modes with the options : game performance" << endl;
                 cout << "-l, --level\tLoad the given level" << endl;
                 cout << "-w, --world\tLoad the given world" << endl;
+                cout << "    --record-replay FILE LEVEL\tRecord inputs for a custom level" << endl;
+                cout << "    --play-replay FILE LEVEL [--video FILE.y4m]\tPlay recorded inputs and optionally export video" << endl;
                 cout << "    --print-paths\tShow where the game looks for its files, and exit" << endl;
                 return EXIT_SUCCESS;
             }
@@ -166,8 +190,18 @@ int main(int argc, char** argv)
         // initialize everything
         Init_Game();
 
+        if (replay.Enabled()) {
+            Seed_Random(replay.Seed());
+            pFramerate->Set_Fixed_Speedfacor(1.0f);
+            pFramerate->Update();
+            if (recording)
+                replay.Start_Recording(pPreferences->m_always_run);
+            Game_Action = GA_ENTER_LEVEL;
+            Game_Mode_Type = MODE_TYPE_LEVEL_CUSTOM;
+            Game_Action_Data_Middle.add("load_level", arguments[3]);
+        }
         // command line level entering
-        if (argc > 2 && (arguments[1] == "--level" || arguments[1] == "-l") && !arguments[2].empty()) {
+        else if (argc > 2 && (arguments[1] == "--level" || arguments[1] == "-l") && !arguments[2].empty()) {
             Game_Action = GA_ENTER_LEVEL;
             Game_Mode_Type = MODE_TYPE_LEVEL_CUSTOM;
             Game_Action_Data_Middle.add("load_level", arguments[2]);
@@ -200,7 +234,7 @@ int main(int argc, char** argv)
 
                 // render
 #ifdef TSC_RENDER_THREAD_TEST
-                pVideo->Render(1);
+                pVideo->Render(!replay.Exporting_Video());
 #else
                 pVideo->Render();
 #endif
@@ -226,6 +260,10 @@ int main(int argc, char** argv)
 #endif
 
         Exit_Game();
+
+        // A replay belongs to one game session.
+        if (replay.Enabled())
+            break;
 
         // reset should start fresh, so reset level and world
         argc = 0;
@@ -580,14 +618,47 @@ void Update_Game(void)
     // ## game events
     Handle_Game_Events();
 
-    // ## input
-    // Events are polled from the window and dispatched to the appropriate handlers.
-    while (std::optional<sf::Event> opt_event = pVideo->PollEvent()) {
-        // handle
-        Handle_Input_Global(*opt_event);
+    auto& replay = Get_Level_Replay();
+    static bool replay_level_seen = false;
+    const bool replay_frame = replay.Enabled() && Game_Mode == MODE_LEVEL;
+    if (replay.Enabled() && replay_level_seen && !replay_frame) {
+        game_exit = true;
+        return;
+    }
+    replay_level_seen |= replay_frame;
+    if (replay_frame) {
+        pFramerate->Set_Fixed_Speedfacor(1.0f);
+        pFramerate->Update();
     }
 
-    pJoystick->Poll_Directions();
+    if (replay_frame && replay.Playing()) {
+        ReplayFrame frame;
+        if (!replay.Read_Frame(frame)) {
+            game_exit = true;
+            return;
+        }
+        pLevel_Player->Set_Replay_Control_Mask(frame.held);
+        for (const auto& edge : frame.edges)
+            pActive_Level->Handle_Gameplay_Input(edge.input, edge.pressed, edge.notify_script);
+    }
+    else if (replay_frame) {
+        unsigned int held = 0;
+        for (int input = INP_UP; input <= INP_EXIT; ++input) {
+            if (pLevel_Player->Is_Control_Held(static_cast<InputIdentifier>(input)))
+                held |= 1u << input;
+        }
+        pLevel_Player->Set_Replay_Control_Mask(held);
+        replay.Begin_Record_Frame(held);
+    }
+
+    // Poll window input even during playback so the user can close or resize the window.
+    while (std::optional<sf::Event> event = pVideo->PollEvent()) {
+        if (!replay.Playing() || event->is<sf::Event::Closed>() || event->is<sf::Event::Resized>())
+            Handle_Input_Global(*event);
+    }
+
+    if (!replay.Playing())
+        pJoystick->Poll_Directions();
     pMouseCursor->Update();
 
     // ## audio
@@ -621,6 +692,14 @@ void Update_Game(void)
     }
     else if (Game_Mode == MODE_SCENE) {
         pActive_Scene->Update();
+    }
+
+    if (replay_frame) {
+        if (replay.Playing())
+            replay.Mark_Video_Frame();
+        else
+            replay.End_Record_Frame();
+        pLevel_Player->Set_Replay_Control_Mask(std::nullopt);
     }
 
     // gui

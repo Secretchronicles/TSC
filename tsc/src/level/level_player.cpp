@@ -21,6 +21,7 @@
 #include "../core/game_core.hpp"
 #include "../core/filesystem/resource_manager.hpp"
 #include "../user/preferences.hpp"
+#include "../input/replay.hpp"
 #include "../input/joystick.hpp"
 #include "../core/sprite_manager.hpp"
 #include "../core/framerate.hpp"
@@ -195,7 +196,7 @@ bool LevelPlayer::Set_On_Ground(Sprite* obj, bool set_on_top /* = true */)
         }
 
         // if massive ground and ducking key is pressed
-        if (m_ground_object->m_massive_type == MASS_MASSIVE && (sf::Keyboard::isKeyPressed(pPreferences->m_key_down) || pJoystick->Down())) {
+        if (m_ground_object->m_massive_type == MASS_MASSIVE && Is_Control_Held(INP_DOWN)) {
             Start_Ducking();
         }
     }
@@ -690,7 +691,7 @@ void LevelPlayer::Update_Walking(void)
     }
 
     // only if left or right is pressed, and game console is not open
-    if ((sf::Keyboard::isKeyPressed(pPreferences->m_key_left) || sf::Keyboard::isKeyPressed(pPreferences->m_key_right) || pJoystick->Left() || pJoystick->Right()) && !gp_game_console->IsVisible()) {
+    if ((Is_Control_Held(INP_LEFT) || Is_Control_Held(INP_RIGHT)) && !gp_game_console->IsVisible()) {
         float ground_mod = 1.0f;
 
         if (m_ground_object && m_ground_object->m_image) {
@@ -794,7 +795,7 @@ void LevelPlayer::Update_Staying(void)
     }
 
     // if left and right is not pressed
-    if (!sf::Keyboard::isKeyPressed(pPreferences->m_key_left) && !sf::Keyboard::isKeyPressed(pPreferences->m_key_right) && !pJoystick->Left() && !pJoystick->Right()) {
+    if (!Is_Control_Held(INP_LEFT) && !Is_Control_Held(INP_RIGHT)) {
         // walking
         if (m_velx) {
             if (m_ground_object->m_image && m_ground_object->m_image->m_ground_type == GROUND_ICE) {
@@ -860,7 +861,7 @@ void LevelPlayer::Update_Flying(void)
         }
 
         // move down
-        if (sf::Keyboard::isKeyPressed(pPreferences->m_key_down) || pJoystick->Down()) {
+        if (Is_Control_Held(INP_DOWN)) {
             const float max_vel = 5.0f * Get_Vel_Modifier();
 
             if (m_vely < max_vel) {
@@ -868,7 +869,7 @@ void LevelPlayer::Update_Flying(void)
             }
         }
         // move up
-        else if (sf::Keyboard::isKeyPressed(pPreferences->m_key_up) || pJoystick->Up()) {
+        else if (Is_Control_Held(INP_UP)) {
             const float max_vel = -5.0f * Get_Vel_Modifier();
 
             if (m_vely > max_vel) {
@@ -887,7 +888,7 @@ void LevelPlayer::Update_Flying(void)
     // falling
     else {
         // move left
-        if ((sf::Keyboard::isKeyPressed(pPreferences->m_key_left) || pJoystick->Left()) && !m_ducked_counter) {
+        if (Is_Control_Held(INP_LEFT) && !m_ducked_counter) {
             if (!m_parachute) {
                 const float max_vel = -10.0f * Get_Vel_Modifier();
 
@@ -905,7 +906,7 @@ void LevelPlayer::Update_Flying(void)
             }
         }
         // move right
-        else if ((sf::Keyboard::isKeyPressed(pPreferences->m_key_right) || pJoystick->Right()) && !m_ducked_counter) {
+        else if (Is_Control_Held(INP_RIGHT) && !m_ducked_counter) {
             if (!m_parachute) {
                 const float max_vel = 10.0f * Get_Vel_Modifier();
 
@@ -1245,17 +1246,17 @@ void LevelPlayer::Update_Climbing(void)
 
     if (Is_On_Climbable()) {
         // set velocity
-        if (sf::Keyboard::isKeyPressed(pPreferences->m_key_left) || pJoystick->Left()) {
+        if (Is_Control_Held(INP_LEFT)) {
             m_velx = -2.0f * Get_Vel_Modifier();
         }
-        else if (sf::Keyboard::isKeyPressed(pPreferences->m_key_right) || pJoystick->Right()) {
+        else if (Is_Control_Held(INP_RIGHT)) {
             m_velx = 2.0f * Get_Vel_Modifier();
         }
 
-        if (sf::Keyboard::isKeyPressed(pPreferences->m_key_up) || pJoystick->Up()) {
+        if (Is_Control_Held(INP_UP)) {
             m_vely = -4.0f * Get_Vel_Modifier();
         }
-        else if (sf::Keyboard::isKeyPressed(pPreferences->m_key_down) || pJoystick->Down()) {
+        else if (Is_Control_Held(INP_DOWN)) {
             m_vely = 4.0f * Get_Vel_Modifier();
         }
 
@@ -1349,7 +1350,7 @@ void LevelPlayer::Start_Jump(float deaccel /* = 0.08f */)
     bool jump_key = false;
 
     // if jump key pressed
-    if (sf::Keyboard::isKeyPressed(pPreferences->m_key_jump) || pJoystick->Button(pPreferences->m_joy_button_jump)) {
+    if (Is_Control_Held(INP_JUMP)) {
         jump_key = true;
     }
 
@@ -1432,7 +1433,7 @@ void LevelPlayer::Update_Jump(void)
     }
 
     // jumping physics
-    if (sf::Keyboard::isKeyPressed(pPreferences->m_key_jump) || pJoystick->Button(pPreferences->m_joy_button_jump)) {
+    if (Is_Control_Held(INP_JUMP)) {
         Add_Velocity_Y(-(m_jump_accel_up + (m_vely * m_jump_vel_deaccel) / Get_Vel_Modifier()));
         m_jump_power -= pFramerate->m_speed_factor;
     }
@@ -1442,7 +1443,7 @@ void LevelPlayer::Update_Jump(void)
     }
 
     // left right physics
-    if ((sf::Keyboard::isKeyPressed(pPreferences->m_key_left) || pJoystick->Left()) && !m_ducked_counter) {
+    if (Is_Control_Held(INP_LEFT) && !m_ducked_counter) {
         const float max_vel = -10.0f * Get_Vel_Modifier();
 
         if (m_velx > max_vel) {
@@ -1450,7 +1451,7 @@ void LevelPlayer::Update_Jump(void)
         }
 
     }
-    else if ((sf::Keyboard::isKeyPressed(pPreferences->m_key_right) || pJoystick->Right()) && !m_ducked_counter) {
+    else if (Is_Control_Held(INP_RIGHT) && !m_ducked_counter) {
         const float max_vel = 10.0f * Get_Vel_Modifier();
 
         if (m_velx < max_vel) {
@@ -1515,7 +1516,7 @@ void LevelPlayer::Update_Item(void)
     }
 
     // if control is pressed search for items in front of the player
-    if (sf::Keyboard::isKeyPressed(pPreferences->m_key_action) || pJoystick->Button(pPreferences->m_joy_button_action)) {
+    if (Is_Control_Held(INP_ACTION)) {
         // next position velocity with extra size
         float check_x = (m_velx > 0.0f) ? (m_velx + 5.0f) : (m_velx - 5.0f);
 
@@ -2105,6 +2106,28 @@ void LevelPlayer::Update_Oriented_Movement(float horizontal)
     }
 }
 
+bool LevelPlayer::Is_Control_Held(InputIdentifier input) const
+{
+    if (input < INP_UP || input > INP_EXIT)
+        return false;
+    if (m_replay_controls)
+        return (*m_replay_controls & (1u << input)) != 0;
+
+    using sf::Keyboard::isKeyPressed;
+    switch (input) {
+    case INP_UP: return isKeyPressed(pPreferences->m_key_up) || pJoystick->Up();
+    case INP_DOWN: return isKeyPressed(pPreferences->m_key_down) || pJoystick->Down();
+    case INP_LEFT: return isKeyPressed(pPreferences->m_key_left) || pJoystick->Left();
+    case INP_RIGHT: return isKeyPressed(pPreferences->m_key_right) || pJoystick->Right();
+    case INP_JUMP: return isKeyPressed(pPreferences->m_key_jump) || pJoystick->Button(pPreferences->m_joy_button_jump);
+    case INP_SHOOT: return isKeyPressed(pPreferences->m_key_shoot) || pJoystick->Button(pPreferences->m_joy_button_shoot);
+    case INP_ACTION: return isKeyPressed(pPreferences->m_key_action) || pJoystick->Button(pPreferences->m_joy_button_action);
+    case INP_ITEM: return isKeyPressed(pPreferences->m_key_item) || pJoystick->Button(pPreferences->m_joy_button_item);
+    case INP_EXIT: return isKeyPressed(sf::Keyboard::Key::Escape) || pJoystick->Button(pPreferences->m_joy_button_exit);
+    default: return false;
+    }
+}
+
 void LevelPlayer::Update(void)
 {
     if (editor_enabled) {
@@ -2118,14 +2141,10 @@ void LevelPlayer::Update(void)
         Update_Anti_Stuck();
     }
 
-    const auto held = [](sf::Keyboard::Key key, bool joystick) {
-        return sf::Keyboard::isKeyPressed(key) || joystick;
-    };
-    const float horizontal = static_cast<float>(held(pPreferences->m_key_right, pJoystick->Right())) -
-        static_cast<float>(held(pPreferences->m_key_left, pJoystick->Left()));
-    const float vertical = static_cast<float>(held(pPreferences->m_key_down, pJoystick->Down())) -
-        static_cast<float>(held(pPreferences->m_key_up, pJoystick->Up()) ||
-            held(pPreferences->m_key_jump, pJoystick->Button(pPreferences->m_joy_button_jump)));
+    const float horizontal = static_cast<float>(Is_Control_Held(INP_RIGHT)) -
+        static_cast<float>(Is_Control_Held(INP_LEFT));
+    const float vertical = static_cast<float>(Is_Control_Held(INP_DOWN)) -
+        static_cast<float>(Is_Control_Held(INP_UP) || Is_Control_Held(INP_JUMP));
     const bool swimming = Update_Swimming(horizontal, vertical);
     if (!swimming && Get_Gravity_Direction() != DIR_DOWN) {
         Update_Oriented_Movement(gp_game_console->IsVisible() ? 0.0f : horizontal);
@@ -3110,7 +3129,9 @@ float LevelPlayer::Get_Vel_Modifier(void) const
     float vel_mod = 1.0f;
 
     // if running key is pressed or always run
-    if (pPreferences->m_always_run || sf::Keyboard::isKeyPressed(pPreferences->m_key_action) || pJoystick->Button(pPreferences->m_joy_button_action)) {
+    const auto& replay = Get_Level_Replay();
+    const bool always_run = replay.Playing() ? replay.Always_Run() : pPreferences->m_always_run;
+    if (always_run || Is_Control_Held(INP_ACTION)) {
         vel_mod = 1.5f;
     }
 
@@ -3415,7 +3436,7 @@ void LevelPlayer::Action_Stop_Interact(InputIdentifier key_type)
     // Left
     else if (key_type == INP_LEFT) {
         // if key in opposite direction is still pressed only change direction
-        if (sf::Keyboard::isKeyPressed(pPreferences->m_key_right) || pJoystick->Right()) {
+        if (Is_Control_Held(INP_RIGHT)) {
             m_direction = DIR_RIGHT;
         }
         else {
@@ -3425,7 +3446,7 @@ void LevelPlayer::Action_Stop_Interact(InputIdentifier key_type)
     // Right
     else if (key_type == INP_RIGHT) {
         // if key in opposite direction is still pressed only change direction
-        if (sf::Keyboard::isKeyPressed(pPreferences->m_key_left) || pJoystick->Left()) {
+        if (Is_Control_Held(INP_LEFT)) {
             m_direction = DIR_LEFT;
         }
         else {
@@ -3734,7 +3755,7 @@ CollisionValidType LevelPlayer::Validate_Collision(Sprite* obj)
     }
     else if (obj->m_massive_type == MASS_HALFMASSIVE) {
         // fall through
-        if (sf::Keyboard::isKeyPressed(pPreferences->m_key_down) || pJoystick->Down()) {
+        if (Is_Control_Held(INP_DOWN)) {
             return COL_VTYPE_NOT_VALID;
         }
 
@@ -3772,20 +3793,20 @@ CollisionValidType LevelPlayer::Validate_Collision(Sprite* obj)
             switch (levelexit->m_direction) {
             case DIR_UP:
                 if (levelexit->m_exit_type == LEVEL_EXIT_WARP &&
-                    (sf::Keyboard::isKeyPressed(pPreferences->m_key_up) || pJoystick->Up())) {
+                    Is_Control_Held(INP_UP)) {
                     Action_Interact(INP_UP);
                 }
                 break;
             case DIR_DOWN:
-                if (sf::Keyboard::isKeyPressed(pPreferences->m_key_down) || pJoystick->Down())
+                if (Is_Control_Held(INP_DOWN))
                     Action_Interact(INP_DOWN);
                 break;
             case DIR_LEFT:
-                if (sf::Keyboard::isKeyPressed(pPreferences->m_key_left) || pJoystick->Left())
+                if (Is_Control_Held(INP_LEFT))
                     Action_Interact(INP_LEFT);
                 break;
             case DIR_RIGHT:
-                if (sf::Keyboard::isKeyPressed(pPreferences->m_key_right) || pJoystick->Right())
+                if (Is_Control_Held(INP_RIGHT))
                     Action_Interact(INP_RIGHT);
                 break;
             default:
@@ -3957,7 +3978,7 @@ void LevelPlayer::Handle_Collision_Massive(ObjectCollision* collision)
     // climbable
     if (col_obj->m_massive_type == MASS_CLIMBABLE && m_state != STA_CLIMB && m_state != STA_FLY) {
         // if not climbing and player wants to climb
-        if (sf::Keyboard::isKeyPressed(pPreferences->m_key_up) || pJoystick->Up() || ((sf::Keyboard::isKeyPressed(pPreferences->m_key_down) || pJoystick->Down()) && !m_ground_object)) {
+        if (Is_Control_Held(INP_UP) || (Is_Control_Held(INP_DOWN) && !m_ground_object)) {
             // start climbing
             Start_Climbing();
         }

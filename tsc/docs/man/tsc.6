@@ -20,6 +20,15 @@ load and begin playing given \fILEVEL\fR
 \fB\-w\fR \fIWORLD\fR, \fB\-\-world\fR \fIWORLD\fR
 load and begin playing given \fIWORLD\fR
 .TP
+\fB\-\-record-replay\fR \fIFILE LEVEL\fR
+Play a custom level from a level file and record its input to a new replay file.
+Close the window to stop recording.
+.TP
+\fB\-\-play-replay\fR \fIFILE LEVEL\fR [\fB\-\-video\fR \fIVIDEO.y4m\fR]
+Replay the recorded input against the same level file. Keep the same game
+version and level dependencies for playback. The optional video export
+writes one frame per simulation step to a new YUV4MPEG2 file without audio.
+.TP
 \fB\-h\fR, \fB\-\-help\fR
 display the help message and exit
 .TP

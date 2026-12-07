@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../input/replay.hpp"
 #include "../core/math/random.hpp"
 #include "../core/global_basic.hpp"
 #include "loading_screen.hpp"
@@ -832,6 +833,23 @@ void Video::Render(bool threaded /* = false */)
 
         // update performance timer
         pFramerate->m_perf_timer[PERF_RENDER_GUI]->Update();
+
+        auto& replay = Get_Level_Replay();
+        if (replay.Has_Video_Frame()) {
+            const auto size = mp_window->getSize();
+            std::vector<std::uint8_t> rgb(static_cast<std::size_t>(size.x) * size.y * 3);
+            // Capture the rendered back buffer before display swaps it.
+            GLint previous_alignment;
+            GLint previous_buffer;
+            glGetIntegerv(GL_PACK_ALIGNMENT, &previous_alignment);
+            glGetIntegerv(GL_READ_BUFFER, &previous_buffer);
+            glPixelStorei(GL_PACK_ALIGNMENT, 1);
+            glReadBuffer(GL_BACK);
+            glReadPixels(0, 0, size.x, size.y, GL_RGB, GL_UNSIGNED_BYTE, rgb.data());
+            glReadBuffer(previous_buffer);
+            glPixelStorei(GL_PACK_ALIGNMENT, previous_alignment);
+            replay.Write_Video_Frame(size.x, size.y, rgb.data());
+        }
 
         mp_window->display();
 

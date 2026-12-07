@@ -285,7 +285,7 @@ void Joystick::Dispatch_Direction(InputIdentifier direction, bool pressed, sf::K
     case MODE_LEVEL:
         if ((pressed && !gp_game_console->IsVisible()) ||
             (!pressed && !sf::Keyboard::isKeyPressed(binding))) {
-            pActive_Level->Handle_Direction(direction, pressed);
+            pActive_Level->Handle_Gameplay_Input(direction, pressed);
         }
         break;
     case MODE_OVERWORLD:

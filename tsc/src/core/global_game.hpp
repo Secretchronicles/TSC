@@ -363,7 +363,8 @@ namespace TSC {
         // Request Item
         INP_ITEM = 8,
         // General Exit/Leave/Cancel
-        INP_EXIT = 9
+        INP_EXIT = 9,
+        INP_FLASHLIGHT = 10
     };
 
     /* *** Menu Types *** */

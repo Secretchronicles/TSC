@@ -17,6 +17,8 @@
 #ifndef TSC_LEVEL_PLAYER_HPP
 #define TSC_LEVEL_PLAYER_HPP
 
+#include <optional>
+
 #include "../core/global_basic.hpp"
 #include "../objects/ball.hpp"
 #include "../objects/movingsprite.hpp"
@@ -182,6 +184,8 @@ namespace TSC {
         // default update
         virtual void Update(void);
         bool Set_Gravity_Direction(ObjectDirection direction) override;
+        bool Is_Control_Held(InputIdentifier input) const;
+        void Set_Replay_Control_Mask(std::optional<unsigned int> mask) { m_replay_controls = mask; }
 
         // Draw
         virtual void Draw(SurfaceRequest* request = NULL);
@@ -261,6 +265,7 @@ namespace TSC {
 
     protected:
         void Update_Oriented_Movement(float horizontal);
+        std::optional<unsigned int> m_replay_controls;
         void Notify_Type_Change(AlexType previous);
         bool m_notifying_type_change = false;
         bool Try_Activate_Level_Exit(ObjectDirection direction);

@@ -1,0 +1,193 @@
+#include "replay.hpp"
+
+#include <boost/filesystem/operations.hpp>
+#include <array>
+#include <ctime>
+#include <locale>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+
+namespace TSC {
+namespace {
+
+constexpr char replay_header[] = "TSC-LEVEL-REPLAY-1";
+constexpr unsigned int first_input = INP_UP;
+constexpr unsigned int last_input = INP_FLASHLIGHT;
+constexpr unsigned int valid_mask = (1u << (last_input + 1)) - (1u << first_input);
+constexpr std::size_t edge_limit = 1024;
+
+std::uint64_t Level_Hash(const boost::filesystem::path& level_file)
+{
+    boost::filesystem::ifstream source(level_file, std::ios::binary);
+    if (!source)
+        throw std::runtime_error("Cannot read the replay's level file");
+
+    std::uint64_t hash = 14695981039346656037ull;
+    char byte;
+    while (source.get(byte))
+        hash = (hash ^ static_cast<unsigned char>(byte)) * 1099511628211ull;
+    if (!source.eof())
+        throw std::runtime_error("Cannot read the replay's level file");
+    return hash;
+}
+
+} // namespace
+
+LevelReplay& Get_Level_Replay()
+{
+    static LevelReplay replay;
+    return replay;
+}
+
+void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::filesystem::path& level_file, bool playback)
+{
+    m_level_hash = Level_Hash(level_file);
+    if (playback) {
+        m_input.open(replay_file, std::ios::binary);
+        m_input.imbue(std::locale::classic());
+        std::array<char, 128> line{};
+        if (!m_input.getline(line.data(), line.size()) || m_input.eof())
+            throw std::runtime_error("Cannot read the replay header");
+        std::istringstream parser(line.data());
+        parser.imbue(std::locale::classic());
+        std::string header;
+        std::uint64_t source_hash;
+        unsigned int always_run;
+        if (!(parser >> header >> source_hash >> m_seed >> always_run) ||
+            header != replay_header || always_run > 1 || !(parser >> std::ws).eof())
+            throw std::runtime_error("Invalid or unsupported replay header");
+        if (source_hash != m_level_hash)
+            throw std::runtime_error("The replay was recorded with a different level file");
+        m_always_run = always_run != 0;
+    }
+    else {
+        if (boost::filesystem::exists(replay_file))
+            throw std::runtime_error("The replay output file already exists");
+        m_output.open(replay_file, std::ios::binary);
+        if (!m_output)
+            throw std::runtime_error("Cannot open the replay output file");
+        m_output.imbue(std::locale::classic());
+        m_seed = static_cast<std::uint32_t>(std::time(nullptr));
+    }
+    m_playing = playback;
+    m_enabled = true;
+}
+
+void LevelReplay::Start_Recording(bool always_run)
+{
+    m_output << replay_header << ' ' << m_level_hash << ' ' << m_seed << ' ' << always_run << '\n';
+    m_output.flush();
+    if (!m_output)
+        throw std::runtime_error("Cannot write the replay header");
+}
+
+void LevelReplay::Begin_Record_Frame(unsigned int held)
+{
+    m_recording_frame = true;
+    m_recorded.held = held;
+    m_recorded.edges.clear();
+}
+
+void LevelReplay::Record_Input(InputIdentifier input, bool pressed, bool notify_script)
+{
+    if (!m_recording_frame)
+        return;
+    if (input < first_input || input > last_input || m_recorded.edges.size() >= edge_limit)
+        throw std::runtime_error("Too many inputs or an invalid input in the replay frame");
+    m_recorded.edges.push_back({input, pressed, notify_script});
+}
+
+void LevelReplay::End_Record_Frame()
+{
+    m_recording_frame = false;
+    m_output << m_recorded.held << ' ' << m_recorded.edges.size();
+    for (const auto& edge : m_recorded.edges)
+        m_output << ' ' << 4 * edge.input + 2 * edge.pressed + edge.notify_script;
+    m_output << '\n';
+    m_output.flush();
+    if (!m_output)
+        throw std::runtime_error("Cannot write the replay frame");
+}
+
+bool LevelReplay::Read_Frame(ReplayFrame& frame)
+{
+    // Bound the input buffer before reading from a replay supplied by the user.
+    std::array<char, 5 * edge_limit + 32> line{};
+    if (!m_input.getline(line.data(), line.size()) || m_input.eof()) {
+        if (m_input.eof() && !m_input.bad() && m_input.gcount() == 0) {
+            if (m_video.is_open() && !m_video.flush())
+                throw std::runtime_error("Cannot finish writing the replay video");
+            return false;
+        }
+        throw std::runtime_error("Truncated or oversized replay frame");
+    }
+
+    std::istringstream parser(line.data());
+    parser.imbue(std::locale::classic());
+    ReplayFrame parsed;
+    std::size_t count;
+    if (!(parser >> parsed.held >> count) || (parsed.held & ~valid_mask) != 0 || count > edge_limit)
+        throw std::runtime_error("Invalid replay frame");
+    for (std::size_t i = 0; i < count; ++i) {
+        unsigned int code;
+        if (!(parser >> code) || code / 4 < first_input || code / 4 > last_input)
+            throw std::runtime_error("Invalid replay input");
+        parsed.edges.push_back({static_cast<InputIdentifier>(code / 4), (code & 2) != 0, (code & 1) != 0});
+    }
+    if (!(parser >> std::ws).eof())
+        throw std::runtime_error("Unexpected replay input data");
+    frame = std::move(parsed);
+    return true;
+}
+
+void LevelReplay::Open_Video(const boost::filesystem::path& filename)
+{
+    if (!m_playing)
+        throw std::runtime_error("Video export requires replay playback");
+    if (boost::filesystem::exists(filename))
+        throw std::runtime_error("The video output file already exists");
+    m_video.open(filename, std::ios::binary);
+    if (!m_video)
+        throw std::runtime_error("Cannot open the replay video");
+    m_video.imbue(std::locale::classic());
+}
+
+void LevelReplay::Write_Video_Frame(unsigned int width, unsigned int height, const std::uint8_t* bottom_up_rgb)
+{
+    m_video_frame_pending = false;
+    if (width == 0 || height == 0)
+        throw std::runtime_error("Cannot export an empty replay frame");
+    if (m_video_width == 0) {
+        m_video_width = width;
+        m_video_height = height;
+        m_video << "YUV4MPEG2 W" << width << " H" << height << " F" << speedfactor_fps
+                << ":1 Ip A1:1 C444 XCOLORRANGE=LIMITED\n";
+    }
+    else if (width != m_video_width || height != m_video_height) {
+        throw std::runtime_error("Window size changed during replay video export");
+    }
+
+    // YUV4MPEG2 stores top-down planar Y, Cb and Cr. OpenGL returns bottom-up interleaved RGB.
+    const std::size_t pixels = static_cast<std::size_t>(width) * height;
+    std::vector<std::uint8_t> planes(3 * pixels);
+    for (unsigned int y = 0; y < height; ++y) {
+        const auto* row = bottom_up_rgb + static_cast<std::size_t>(height - 1 - y) * width * 3;
+        for (unsigned int x = 0; x < width; ++x) {
+            const std::size_t index = static_cast<std::size_t>(y) * width + x;
+            const int red = *row++;
+            const int green = *row++;
+            const int blue = *row++;
+            planes[index] = (66 * red + 129 * green + 25 * blue + 128) / 256 + 16;
+            planes[pixels + index] = (-38 * red - 74 * green + 112 * blue + 32896) / 256;
+            planes[2 * pixels + index] = (112 * red - 94 * green - 18 * blue + 32896) / 256;
+        }
+    }
+
+    m_video << "FRAME\n";
+    m_video.write(reinterpret_cast<const char*>(planes.data()), static_cast<std::streamsize>(planes.size()));
+    if (!m_video)
+        throw std::runtime_error("Cannot write the replay video");
+}
+
+} // namespace TSC

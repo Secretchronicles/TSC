@@ -1,0 +1,64 @@
+#ifndef TSC_REPLAY_HPP
+#define TSC_REPLAY_HPP
+
+#include <boost/filesystem/fstream.hpp>
+#include <cstdint>
+#include <vector>
+
+#include "../core/global_game.hpp"
+
+namespace TSC {
+
+struct ReplayInput {
+    InputIdentifier input;
+    bool pressed;
+    bool notify_script;
+};
+
+struct ReplayFrame {
+    unsigned int held = 0;
+    std::vector<ReplayInput> edges;
+};
+
+// A replay stores the initial native seed and normalized input for each fixed simulation step.
+class LevelReplay {
+public:
+    bool Enabled() const { return m_enabled; }
+    bool Playing() const { return m_playing; }
+
+    void Open(const boost::filesystem::path& replay_file, const boost::filesystem::path& level_file, bool playback);
+    std::uint32_t Seed() const { return m_seed; }
+    bool Always_Run() const { return m_always_run; }
+    void Start_Recording(bool always_run);
+    void Begin_Record_Frame(unsigned int held);
+    void Record_Input(InputIdentifier input, bool pressed, bool notify_script);
+    void End_Record_Frame();
+    bool Read_Frame(ReplayFrame& frame);
+
+    void Open_Video(const boost::filesystem::path& filename);
+    bool Exporting_Video() const { return m_video.is_open(); }
+    void Mark_Video_Frame() { m_video_frame_pending = Exporting_Video(); }
+    bool Has_Video_Frame() const { return m_video_frame_pending; }
+    void Write_Video_Frame(unsigned int width, unsigned int height, const std::uint8_t* bottom_up_rgb);
+
+private:
+    boost::filesystem::ifstream m_input;
+    boost::filesystem::ofstream m_output;
+    boost::filesystem::ofstream m_video;
+    unsigned int m_video_width = 0;
+    unsigned int m_video_height = 0;
+    bool m_video_frame_pending = false;
+    std::uint32_t m_seed = 0;
+    std::uint64_t m_level_hash = 0;
+    bool m_always_run = false;
+    bool m_enabled = false;
+    bool m_playing = false;
+    bool m_recording_frame = false;
+    ReplayFrame m_recorded;
+};
+
+LevelReplay& Get_Level_Replay();
+
+} // namespace TSC
+
+#endif
