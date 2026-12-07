@@ -451,8 +451,13 @@ void Camera::Update(void)
                             path->m_current_segment_pos < segment.m_distance) {
                             in_segment = true;
                             progress = path->m_current_segment_pos / segment.m_distance;
-                            if (segment.m_camera_smooth) {
-                                progress = progress * progress * (3.0f - 2.0f * progress);
+                            if (segment.m_camera_ease_in || segment.m_camera_ease_out) {
+                                if (segment.m_camera_ease_in && segment.m_camera_ease_out)
+                                    progress = progress * progress * (3.0f - 2.0f * progress);
+                                else if (segment.m_camera_ease_in)
+                                    progress *= progress;
+                                else
+                                    progress *= 2.0f - progress;
                                 x = segment.m_x1 + (segment.m_x2 - segment.m_x1) * progress;
                                 y = segment.m_y1 + (segment.m_y2 - segment.m_y1) * progress;
                             }

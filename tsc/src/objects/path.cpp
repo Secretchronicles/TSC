@@ -510,7 +510,10 @@ void Path::Load_Segments(XmlAttributes& attributes)
         const float pause = attributes.fetch<float>("segment_" + str_pos + "_camera_pause", 0.0f);
         if (std::isfinite(pause))
             obj.m_camera_pause_seconds = std::clamp(pause, 0.0f, 60.0f);
-        obj.m_camera_smooth = attributes.fetch<bool>("segment_" + str_pos + "_camera_smooth", false);
+        // Older levels used one switch to ease both ends of a segment.
+        const bool smooth = attributes.fetch<bool>("segment_" + str_pos + "_camera_smooth", false);
+        obj.m_camera_ease_in = attributes.fetch<bool>("segment_" + str_pos + "_camera_ease_in", smooth);
+        obj.m_camera_ease_out = attributes.fetch<bool>("segment_" + str_pos + "_camera_ease_out", smooth);
         obj.m_camera_speed_percent = std::clamp(attributes.fetch<int>("segment_" + str_pos + "_camera_speed_percent", 100), 10, 500);
         obj.m_camera_caption = attributes.fetch<std::string>("segment_" + str_pos + "_camera_caption", "");
         obj.m_camera_sound = attributes.fetch<std::string>("segment_" + str_pos + "_camera_sound", "");
@@ -612,8 +615,12 @@ void Path::Save_Path_Properties(xmlpp::Element* p_node) const
         Add_Property(p_node, "segment_" + str_pos + "_y2", m_segments[i].m_y2);
         if (m_segments[i].m_camera_pause_seconds > 0.0f)
             Add_Property(p_node, "segment_" + str_pos + "_camera_pause", m_segments[i].m_camera_pause_seconds);
-        if (m_segments[i].m_camera_smooth)
+        if (m_segments[i].m_camera_ease_in && m_segments[i].m_camera_ease_out)
             Add_Property(p_node, "segment_" + str_pos + "_camera_smooth", true);
+        else if (m_segments[i].m_camera_ease_in)
+            Add_Property(p_node, "segment_" + str_pos + "_camera_ease_in", true);
+        else if (m_segments[i].m_camera_ease_out)
+            Add_Property(p_node, "segment_" + str_pos + "_camera_ease_out", true);
         if (m_segments[i].m_camera_speed_percent != 100)
             Add_Property(p_node, "segment_" + str_pos + "_camera_speed_percent", m_segments[i].m_camera_speed_percent);
         if (!m_segments[i].m_camera_caption.empty())
@@ -952,13 +959,21 @@ void Path::Editor_Activate(void)
     });
     pLevel_Editor->Add_Config_Widget(UTF8_("Camera speed"), UTF8_("Percentage of the trigger speed used on this segment."), mp_camera_speed_percent);
 
-    mp_camera_smooth = static_cast<CEGUI::ToggleButton*>(wmgr.createWindow("TSCLook256/Checkbox", "path_segment_camera_smooth"));
-    mp_camera_smooth->setSelected(m_segments[m_editor_selected_segment].m_camera_smooth);
-    mp_camera_smooth->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged, [this](const CEGUI::EventArgs&) {
-        m_segments[m_editor_selected_segment].m_camera_smooth = mp_camera_smooth->isSelected();
-        return true;
-    });
-    pLevel_Editor->Add_Config_Widget(UTF8_("Ease in and out"), UTF8_("Start and stop the cinematic camera and following actor smoothly on this segment."), mp_camera_smooth);
+    const auto add_easing = [this, &wmgr](const char* name, const CEGUI::String& label,
+                                         const CEGUI::String& tooltip, bool PathSegment::* setting) {
+        auto* field = static_cast<CEGUI::ToggleButton*>(wmgr.createWindow("TSCLook256/Checkbox", name));
+        field->setSelected(m_segments[m_editor_selected_segment].*setting);
+        field->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged, [this, field, setting](const CEGUI::EventArgs&) {
+            m_segments[m_editor_selected_segment].*setting = field->isSelected();
+            return true;
+        });
+        pLevel_Editor->Add_Config_Widget(label, tooltip, field);
+        return field;
+    };
+    mp_camera_ease_in = add_easing("path_segment_camera_ease_in", UTF8_("Ease in"),
+        UTF8_("Start the cinematic camera and following actor smoothly on this segment."), &PathSegment::m_camera_ease_in);
+    mp_camera_ease_out = add_easing("path_segment_camera_ease_out", UTF8_("Ease out"),
+        UTF8_("Stop the cinematic camera and following actor smoothly on this segment."), &PathSegment::m_camera_ease_out);
 
     mp_camera_caption = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "path_segment_camera_caption"));
     mp_camera_caption->setText(reinterpret_cast<const CEGUI::utf8*>(
@@ -1126,7 +1141,8 @@ void Path::Editor_Deactivate(void)
     mp_y1_box      = NULL;
     mp_y2_box      = NULL;
     mp_camera_pause = nullptr;
-    mp_camera_smooth = nullptr;
+    mp_camera_ease_in = nullptr;
+    mp_camera_ease_out = nullptr;
     mp_camera_speed_percent = nullptr;
     mp_camera_caption = nullptr;
     mp_camera_sound = nullptr;
@@ -1166,7 +1182,8 @@ void Path::Editor_State_Update(void)
 
     mp_camera_pause->setCurrentValue(m_segments[m_editor_selected_segment].m_camera_pause_seconds);
     mp_camera_speed_percent->setCurrentValue(m_segments[m_editor_selected_segment].m_camera_speed_percent);
-    mp_camera_smooth->setSelected(m_segments[m_editor_selected_segment].m_camera_smooth);
+    mp_camera_ease_in->setSelected(m_segments[m_editor_selected_segment].m_camera_ease_in);
+    mp_camera_ease_out->setSelected(m_segments[m_editor_selected_segment].m_camera_ease_out);
     mp_camera_caption->setText(reinterpret_cast<const CEGUI::utf8*>(
         m_segments[m_editor_selected_segment].m_camera_caption.c_str()));
     mp_camera_sound->setText(reinterpret_cast<const CEGUI::utf8*>(
@@ -1255,7 +1272,8 @@ bool Path::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
 {
     PathSegment new_segment = m_segments[m_editor_selected_segment];
     new_segment.m_camera_pause_seconds = 0.0f;
-    new_segment.m_camera_smooth = false;
+    new_segment.m_camera_ease_in = false;
+    new_segment.m_camera_ease_out = false;
     new_segment.m_camera_speed_percent = 100;
     new_segment.m_camera_caption.clear();
     new_segment.m_camera_sound.clear();

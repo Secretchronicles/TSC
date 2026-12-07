@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Set ease-in and ease-out separately for cinematic camera
+	  segments and their following actors.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Allow only the active level script to finish the run, change
 	  the warp return stack or display an information message.
 		(by Lauri Ojansivu)
