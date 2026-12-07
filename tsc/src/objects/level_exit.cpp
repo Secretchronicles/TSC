@@ -761,6 +761,15 @@ void LevelExit::Set_Massive_Type(MassiveType type)
 } // namespace TSC
 
 namespace TSC {
+void LevelExit::Upgrade_Camera_Motion(XmlAttributes& attributes, int engine_version)
+{
+    // If V1.9.x and lower: change "motion" to "camera_motion"
+    if (engine_version < 36 && attributes.count("motion") > 0) {
+        attributes["camera_motion"] = int_to_string(string_to_int(attributes["motion"]) + 1);
+        attributes.erase("motion");
+    }
+}
+
 namespace {
 
 std::vector<Sprite*> Create_Level_Exits_From_XML(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
@@ -771,11 +780,7 @@ std::vector<Sprite*> Create_Level_Exits_From_XML(XmlAttributes& attributes, int 
     if (engine_version < 35 && attributes.count("posy") > 0)
         attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
 
-    // If V1.9.x and lower: change "motion" to "camera_motion"
-    if (engine_version < 36 && attributes.count("motion") > 0) {
-        attributes["camera_motion"] = int_to_string(string_to_int(attributes["motion"]) + 1);
-        attributes.erase("motion");
-    }
+    LevelExit::Upgrade_Camera_Motion(attributes, engine_version);
 
     result.push_back(new LevelExit(attributes, p_sprite_manager));
     return result;

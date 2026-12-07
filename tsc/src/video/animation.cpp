@@ -2191,13 +2191,43 @@ AnimationManager* pActive_Animation_Manager = NULL;
 } // namespace TSC
 
 namespace TSC {
+void ParticleEmitter::Upgrade_Artwork_Paths(XmlAttributes& attributes, int engine_version, bool global_effect)
+{
+    const auto rename_image = [&attributes] {
+        if (attributes.exists("image") && !attributes.exists("particle_image")) {
+            attributes["particle_image"] = attributes["image"];
+            attributes.erase("image");
+        }
+    };
+
+    if (global_effect)
+        rename_image();
+
+    // V1.9 and lower used the fire_1 animation paths.
+    if (engine_version < 37) {
+        const auto key = global_effect ? "particle_image" : "file";
+        for (int i = 1; i <= 4; ++i) {
+            const auto frame = int_to_string(i);
+            attributes.relocate_image("animation/fire_1/" + frame + ".png",
+                                      "animation/particles/fire_" + frame + ".png", key);
+        }
+    }
+
+    if (!global_effect) {
+        // Older emitters used file instead of image.
+        if (engine_version < 38 && attributes.exists("file")) {
+            attributes["image"] = attributes["file"];
+            attributes.erase("file");
+        }
+        rename_image();
+    }
+}
+
 namespace {
 
 std::vector<Sprite*> Create_Particle_Emitters_From_XML(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
 {
     std::vector<Sprite*> result;
-
-    // Note : If you relocate images don't forget the global effect
 
     //Fix old emitter definitions
     if (attributes.exists("pos_x"))
@@ -2213,24 +2243,7 @@ std::vector<Sprite*> Create_Particle_Emitters_From_XML(XmlAttributes& attributes
     if (engine_version < 35 && attributes.exists("posy"))
         attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
 
-    // if V.1.9 and lower : change fire_1 animation to particles
-    if (engine_version < 37) {
-        attributes.relocate_image("animation/fire_1/1.png", "animation/particles/fire_1.png", "file");
-        attributes.relocate_image("animation/fire_1/2.png", "animation/particles/fire_2.png", "file");
-        attributes.relocate_image("animation/fire_1/3.png", "animation/particles/fire_3.png", "file");
-        attributes.relocate_image("animation/fire_1/4.png", "animation/particles/fire_4.png", "file");
-    }
-
-    // if V.1.9 and lower : change file to image
-    if (engine_version < 38 && attributes.exists("file")) {
-        attributes["image"] = attributes["file"];
-        attributes.erase("file");
-    }
-
-    if (attributes.exists("image") && !attributes.exists("particle_image")) {
-        attributes["particle_image"] = attributes["image"] ;
-        attributes.erase("image");
-    }
+    ParticleEmitter::Upgrade_Artwork_Paths(attributes, engine_version, false);
 
     ParticleEmitter* p_emitter = new ParticleEmitter(attributes, p_sprite_manager);
     // set to not spawned
@@ -2260,18 +2273,7 @@ std::vector<Sprite*> Create_Global_Effects_From_XML(XmlAttributes& attributes, i
         attributes.erase("creation_speed");
     }
 
-    if (attributes.exists("image") && !attributes.exists("particle_image")) {
-        attributes["particle_image"] = attributes["image"] ;
-        attributes.erase("image");
-    }
-
-    // if V.1.9 and lower : change fire_1 animation to particles
-    if (engine_version < 37) {
-        attributes.relocate_image("animation/fire_1/1.png", "animation/particles/fire_1.png", "particle_image");
-        attributes.relocate_image("animation/fire_1/2.png", "animation/particles/fire_2.png", "particle_image");
-        attributes.relocate_image("animation/fire_1/3.png", "animation/particles/fire_3.png", "particle_image");
-        attributes.relocate_image("animation/fire_1/4.png", "animation/particles/fire_4.png", "particle_image");
-    }
+    ParticleEmitter::Upgrade_Artwork_Paths(attributes, engine_version, true);
 
     // change disabled type to quota 0
     if (attributes.exists("type") && attributes["type"] == "0") {

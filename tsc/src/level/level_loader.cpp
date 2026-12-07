@@ -27,6 +27,8 @@
 #include "level_loader.hpp"
 #include "object_factory.hpp"
 #include "level_player.hpp"
+#include "../objects/level_exit.hpp"
+#include "../video/animation.hpp"
 #include "../core/sprite_manager.hpp"
 #include "../core/property_helper.hpp"
 #include "../core/filesystem/resource_manager.hpp"
@@ -62,6 +64,44 @@ int Read_Engine_Version(const XmlAttributes& properties, const fs::path& filenam
                                 " (supported through " + int_to_string(level_engine_version) + ")");
     }
     return static_cast<int>(version);
+}
+
+void Check_Relative_Artwork_Path(const std::string& value)
+{
+    // An absolute path may refer to a replacement asset outside the shipped game data.
+    if ((!value.empty() && (value.front() == '/' || value.front() == '\\')) ||
+        (value.size() > 1 && value[1] == ':'))
+        throw InvalidLevelError("Use relative image paths before converting legacy artwork");
+}
+
+template<class Upgrade>
+void Upgrade_Object_Properties(xmlpp::Element* object, Upgrade upgrade)
+{
+    XmlAttributes properties;
+    std::map<std::string, std::vector<xmlpp::Element*>> nodes;
+    for (auto* child : object->find("property|Property")) {
+        auto* property = static_cast<xmlpp::Element*>(child);
+        const std::string name = property->get_attribute_value("name");
+        properties[name] = property->get_attribute_value("value");
+        nodes[name].push_back(property);
+    }
+
+    auto upgraded = properties;
+    upgrade(upgraded);
+    for (const auto& [name, entries] : nodes) {
+        const auto value = upgraded.find(name);
+        if (value == upgraded.end()) {
+            for (auto* entry : entries)
+                object->remove_child(entry);
+        }
+        else if (value->second != properties.at(name)) {
+            entries.back()->set_attribute("value", value->second);
+        }
+    }
+    for (const auto& [name, value] : upgraded) {
+        if (nodes.count(name) == 0)
+            Add_Property(object, name, value);
+    }
 }
 
 } // namespace
@@ -117,32 +157,52 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
     const auto source = Read_Source(filename);
     if (source.engine_version > target_version)
         throw InvalidLevelError("Level conversion supports through engine version 48");
-    // Earlier formats also need object, coordinate or particle emitter conversions.
-    if (source.engine_version < 38)
-        throw InvalidLevelError("Level conversion requires engine version 38 or newer");
+    // Earlier formats also need coordinate and geometry conversions.
+    if (source.engine_version < 35)
+        throw InvalidLevelError("Level conversion requires engine version 35 or newer");
 
     xmlpp::DomParser parser;
     parser.parse_memory(source.xml);
     auto* document = parser.get_document();
     auto* root = document->get_root_node();
-    const auto versions = root->find("information/property[@name='engine_version']");
+    const auto versions = root->find("information/*[(self::property or self::Property) and @name='engine_version']");
     if (versions.size() != 1)
         throw InvalidLevelError("Expected exactly one engine version property in the level information");
     auto* version = static_cast<xmlpp::Element*>(versions.front());
 
     if (source.engine_version < 47) {
-        for (auto* node : root->find("sprite/property[@name='image']")) {
-            auto* image = static_cast<xmlpp::Element*>(node);
-            const std::string value = image->get_attribute_value("value");
-            // An absolute path may refer to a replacement asset outside the shipped game data.
-            if ((!value.empty() && (value.front() == '/' || value.front() == '\\')) ||
-                (value.size() > 1 && value[1] == ':'))
-                throw InvalidLevelError("Use relative sprite image paths before converting this level");
-            XmlAttributes attributes;
-            attributes["image"] = value;
-            Sprite::Upgrade_Artwork_Paths(attributes, source.engine_version);
-            if (attributes["image"] != value)
-                image->set_attribute("value", attributes["image"]);
+        for (auto* node : root->find("sprite")) {
+            Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
+                Check_Relative_Artwork_Path(attributes.fetch<std::string>("image", ""));
+                Sprite::Upgrade_Artwork_Paths(attributes, source.engine_version);
+            });
+        }
+    }
+
+    if (source.engine_version < 38) {
+        for (auto* node : root->find("particle_emitter|global_effect")) {
+            auto* emitter = static_cast<xmlpp::Element*>(node);
+            const bool global_effect = emitter->get_name() == "global_effect";
+            Upgrade_Object_Properties(emitter, [&](XmlAttributes& attributes) {
+                if (source.engine_version < 37) {
+                    if (global_effect) {
+                        Check_Relative_Artwork_Path(attributes.fetch<std::string>("particle_image",
+                            attributes.fetch<std::string>("image", "")));
+                    }
+                    else {
+                        Check_Relative_Artwork_Path(attributes.fetch<std::string>("file", ""));
+                    }
+                }
+                ParticleEmitter::Upgrade_Artwork_Paths(attributes, source.engine_version, global_effect);
+            });
+        }
+    }
+
+    if (source.engine_version < 36) {
+        for (auto* node : root->find("levelexit")) {
+            Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
+                LevelExit::Upgrade_Camera_Motion(attributes, source.engine_version);
+            });
         }
     }
 

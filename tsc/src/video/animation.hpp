@@ -165,6 +165,7 @@ namespace TSC {
         ParticleEmitter(SpriteManager* sprite_manager);
         // create from stream
         ParticleEmitter(XmlAttributes& attributes, SpriteManager* sprite_manager);
+        static void Upgrade_Artwork_Paths(XmlAttributes& attributes, int engine_version, bool global_effect);
         // destructor
         virtual ~ParticleEmitter(void);
 

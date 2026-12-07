@@ -43,6 +43,7 @@ namespace TSC {
         LevelExit(SpriteManager* sprite_manager);
         // create from stream
         LevelExit(XmlAttributes& attributes, SpriteManager* sprite_manager);
+        static void Upgrade_Camera_Motion(XmlAttributes& attributes, int engine_version);
         // destructor
         virtual ~LevelExit(void);
 

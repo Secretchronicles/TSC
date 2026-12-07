@@ -31,10 +31,31 @@ grep -Fq '<![CDATA[$left = 1 < 2]]>' "$scratch/new.tsclvl"
 grep -q '<custom property="retained"/>' "$scratch/new.tsclvl"
 grep -q 'Keep authored comments' "$scratch/new.tsclvl"
 
-sed 's/value="40"/value="37"/' "$scratch/original" > "$scratch/too-old.smclvl"
+cat > "$scratch/old-effects.smclvl" <<'XML'
+<level>
+  <information><Property name="engine_version" value="35"/></information>
+  <levelexit><property name="motion" value="1"/><property name="posy" value="-230"/></levelexit>
+  <particle_emitter><property name="file" value="animation/fire_1/1.png"/></particle_emitter>
+  <particle_emitter><property name="image" value="animation/particles/light.png"/></particle_emitter>
+  <global_effect><property name="image" value="animation/fire_1/4.png"/></global_effect>
+</level>
+XML
+"$tsc" --upgrade-level "$scratch/old-effects.smclvl" > "$scratch/new-effects.tsclvl"
+"$tsc" --check-level "$scratch/new-effects.tsclvl" | grep -q 'engine version 48'
+grep -q 'name="camera_motion" value="2"' "$scratch/new-effects.tsclvl"
+grep -q 'name="posy" value="-230"' "$scratch/new-effects.tsclvl"
+grep -q 'name="particle_image" value="animation/particles/fire_1.png"' "$scratch/new-effects.tsclvl"
+grep -q 'name="particle_image" value="animation/particles/fire_4.png"' "$scratch/new-effects.tsclvl"
+grep -q 'name="particle_image" value="animation/particles/light.png"' "$scratch/new-effects.tsclvl"
+if grep -Eq 'name="(motion|file)"' "$scratch/new-effects.tsclvl"; then
+    echo "Legacy properties were retained in the converted file" >&2
+    exit 1
+fi
+
+sed 's/value="40"/value="34"/' "$scratch/original" > "$scratch/too-old.smclvl"
 if "$tsc" --upgrade-level "$scratch/too-old.smclvl" > "$scratch/refused" 2>"$scratch/error"; then
     echo "Unexpected conversion of an unsupported legacy format" >&2
     exit 1
 fi
 test ! -s "$scratch/refused"
-grep -q 'requires engine version 38 or newer' "$scratch/error"
+grep -q 'requires engine version 35 or newer' "$scratch/error"
