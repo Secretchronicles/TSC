@@ -18,6 +18,7 @@
 #include "../core/xml_attributes.hpp"
 #include "../core/sprite_manager.hpp"
 #include "../core/i18n.hpp"
+#include "../core/property_helper.hpp"
 #include "../core/game_core.hpp"
 #include "../audio/audio.hpp"
 #include "../video/animation.hpp"
@@ -72,32 +73,29 @@ void Crate::Init()
     Set_Image_Set("main", true);
 }
 
-void Crate::Load_From_Savegame(SaveLevelObject* p_saveobj)
+void Crate::Load_From_Savegame(SaveLevelObject* save_object)
 {
-    // state
-    if (p_saveobj->exists("state")) {
-        m_state = static_cast<MovingSpriteState>(string_to_int(p_saveobj->Get_Value("state")));
-    }
+    MovingSprite::Load_From_Savegame(save_object);
 
-    // new position x
-    if (p_saveobj->exists("new_posx")) {
-        Set_Pos_X(string_to_float(p_saveobj->Get_Value("new_posx")));
-    }
+    if (!save_object->exists("crate_state"))
+        return;
 
-    // new position y
-    if (p_saveobj->exists("new_posy")) {
-        Set_Pos_Y(string_to_float(p_saveobj->Get_Value("new_posy")));
-    }
+    const int state = string_to_int(save_object->Get_Value("crate_state"));
+    if (state < CRATE_DEAD || state > CRATE_SLIDE)
+        return;
 
-    // velocity x
-    if (p_saveobj->exists("velx")) {
-        m_velx = string_to_float(p_saveobj->Get_Value("velx"));
+    m_crate_state = static_cast<CrateState>(state);
+    if (m_crate_state == CRATE_DEAD) {
+        m_massive_type = MASS_PASSIVE;
+        Set_Active(false);
     }
+}
 
-    // velocity y
-    if (p_saveobj->exists("vely")) {
-        m_vely = string_to_float(p_saveobj->Get_Value("vely"));
-    }
+bool Crate::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
+{
+    MovingSprite::Save_To_Savegame_XML_Node(element);
+    Add_Property(element, "crate_state", static_cast<int>(m_crate_state));
+    return true;
 }
 
 void Crate::Update()
