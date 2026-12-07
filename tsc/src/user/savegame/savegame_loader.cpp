@@ -144,6 +144,10 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
 
         m_current_script_data[key] = std::make_pair(type, value);
     }
+    else if (LevelLoader::Is_Object_Tag(name.raw())) {
+        m_spawned_parent_properties.emplace_back();
+        m_spawned_parent_properties.back().swap(m_current_properties);
+    }
 }
 
 void SavegameLoader::on_end_element(const Glib::ustring& name)
@@ -176,9 +180,11 @@ void SavegameLoader::on_end_element(const Glib::ustring& name)
     }
     else if (name == "script_data_entry")
         return; // don't clear attributes for <level>
-    else if (name != "player" && Level::Is_Level_Object_Element(std::string(name))) { // Glib::ustring is not autoconverted to CEGUI::String
+    else if (LevelLoader::Is_Object_Tag(name.raw())) {
         handle_level_spawned_object(name);
-        return; // don't clear attributes
+        m_current_properties.swap(m_spawned_parent_properties.back());
+        m_spawned_parent_properties.pop_back();
+        return;
     }
     else if (name == "player" || name == "Player")
         handle_player();
@@ -295,7 +301,6 @@ void SavegameLoader::handle_level_spawned_object(const Glib::ustring& name)
 {
     const auto saved_uid = m_current_properties.fetch<int>("uid", 0);
     std::vector<Sprite*> sprites = LevelLoader::Create_Level_Objects_From_XML_Tag(name, m_current_properties, mp_save->m_level_engine_version, pActive_Level->m_sprite_manager);
-    m_current_properties.erase("uid");
 
     // A saved UID identifies the one object described by this element.
     if (sprites.size() == 1)
