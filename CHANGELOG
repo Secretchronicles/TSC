@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve fractional positions when saving moving objects,
+	  including objects spawned during play.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Save the player's current height so consecutive saves and loads
 	  do not move the player upward.
 		(by Lauri Ojansivu)

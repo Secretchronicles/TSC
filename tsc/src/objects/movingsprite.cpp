@@ -141,10 +141,10 @@ bool MovingSprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 
     Add_Property(p_element, "state", int_to_string(m_state));
 
-    // new position ( only save if needed )
-    if (!Is_Float_Equal(m_start_pos_x, m_pos_x) || !Is_Float_Equal(m_start_pos_y, m_pos_y)) {
-        Add_Property(p_element, "new_posx", int_to_string(static_cast<int>(m_pos_x)));
-        Add_Property(p_element, "new_posy", int_to_string(static_cast<int>(m_pos_y)));
+    // Spawned objects are reconstructed from XML with whole-pixel starting positions.
+    if (m_spawned || m_start_pos_x != m_pos_x || m_start_pos_y != m_pos_y) {
+        Add_Property(p_element, "new_posx", m_pos_x);
+        Add_Property(p_element, "new_posy", m_pos_y);
     }
 
     // direction
