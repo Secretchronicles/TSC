@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Read the engine version before applying level data, even when the XML
+	  metadata follows its objects. Preserve scripts written inside CDATA.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Drop and collect the HUD reserve through the primary player's scene,
 	  so damage to another actor cannot expend it.
 		(by Lauri Ojansivu)

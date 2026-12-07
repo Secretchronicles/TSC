@@ -67,13 +67,13 @@ namespace TSC {
         std::unique_ptr<Level> Take_Level();
 
     protected: // SAX parser callbacks
-        virtual void on_start_document();
-        virtual void on_end_document();
         virtual void on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties);
         virtual void on_end_element(const Glib::ustring& name);
         virtual void on_characters(const Glib::ustring& text);
+        void on_cdata_block(const Glib::ustring& text) override;
 
     private:
+        static Source Parse_Source(const boost::filesystem::path& filename, std::string xml);
         void Apply_Tag(const std::string& name);
         void Parse_Tag_Information();
         void Parse_Tag_Settings();
@@ -85,7 +85,7 @@ namespace TSC {
         // The Level instance we’re building
         std::unique_ptr<Level> mp_level;
         Source* m_recorded_source = nullptr;
-        bool m_source_only = false;
+        bool m_seen_information = false;
         // The file we’re parsing
         boost::filesystem::path m_levelfile;
         // The <property> results we found before the current tag. The
@@ -93,7 +93,6 @@ namespace TSC {
         // `value' attribute. on_end_element() must clear this at its end.
         XmlAttributes m_current_properties;
         // True if we’re currently parsing a <script> tag.
-        std::string m_script;
         bool m_in_script_tag;
         bool m_seen_root = false;
     };

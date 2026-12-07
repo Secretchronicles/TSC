@@ -84,6 +84,22 @@ std::unique_ptr<Level> LevelLoader::Take_Level()
 
 void LevelLoader::parse_file(boost::filesystem::path filename, Source* source)
 {
+    auto parsed = Read_Source(filename);
+    Load_Source(filename, parsed);
+    if (source)
+        *source = std::move(parsed);
+}
+
+void LevelLoader::Parse_Text(const boost::filesystem::path& filename, const std::string& xml, Source* source)
+{
+    auto parsed = Parse_Source(filename, xml);
+    Load_Source(filename, parsed);
+    if (source)
+        *source = std::move(parsed);
+}
+
+LevelLoader::Source LevelLoader::Read_Source(const boost::filesystem::path& filename)
+{
     boost::filesystem::ifstream input(filename, std::ios::binary);
     if (!input)
         throw InvalidLevelError("Cannot read level: " + path_to_utf8(filename));
@@ -91,69 +107,37 @@ void LevelLoader::parse_file(boost::filesystem::path filename, Source* source)
     bytes << input.rdbuf();
     if (input.bad() || !bytes)
         throw InvalidLevelError("Cannot read level: " + path_to_utf8(filename));
-    Parse_Text(filename, bytes.str(), source);
+    return Parse_Source(filename, bytes.str());
 }
 
-void LevelLoader::Parse_Text(const boost::filesystem::path& filename, const std::string& xml, Source* source)
-{
-    m_levelfile = filename;
-    m_recorded_source = source;
-    std::istringstream input(xml);
-    xmlpp::SaxParser::parse_stream(input);
-    if (m_recorded_source)
-        m_recorded_source->xml = xml;
-    if (mp_level)
-        mp_level->m_authored_source = xml;
-}
-
-LevelLoader::Source LevelLoader::Read_Source(const boost::filesystem::path& filename)
+LevelLoader::Source LevelLoader::Parse_Source(const boost::filesystem::path& filename, std::string xml)
 {
     Source source;
-    LevelLoader loader;
-    loader.m_source_only = true;
-    loader.parse_file(filename, &source);
+    LevelLoader reader;
+    reader.m_levelfile = filename;
+    reader.m_recorded_source = &source;
+    std::istringstream input(xml);
+    reader.parse_stream(input);
+    source.xml = std::move(xml);
     return source;
 }
 
 void LevelLoader::Load_Source(boost::filesystem::path filename, const Source& source)
 {
+    if (mp_level)
+        throw RestartedXmlParserError();
+
     m_levelfile = filename;
-    on_start_document();
+    mp_level = std::make_unique<Level>();
+    // Resolve the format before creating any objects, regardless of XML tag order.
+    mp_level->Set_File_Information(source.engine_version, 0);
     for (const auto& tag : source.tags) {
         m_current_properties = tag.properties;
         Apply_Tag(tag.name);
     }
-    m_script = source.script;
-    on_end_document();
-    mp_level->m_authored_source = source.xml;
-}
-
-void LevelLoader::on_start_document()
-{
-    if (mp_level)
-        throw RestartedXmlParserError();
-
-    if (!m_source_only)
-        mp_level = std::make_unique<Level>();
-    m_script.clear();
-    m_in_script_tag = false;
-    m_seen_root = false;
-}
-
-void LevelLoader::on_end_document()
-{
-    if (m_source_only)
-        return;
-
     mp_level->Set_Resolved_Filename(m_levelfile);
-    if (m_recorded_source) {
-        m_recorded_source->script = m_script;
-    }
-    mp_level->Set_Script(std::move(m_script));
-
-    // engine version entry not set
-    if (mp_level->Get_Engine_Version() < 0)
-        mp_level->Set_File_Information(0, mp_level->Get_Last_Saved());
+    mp_level->Set_Script(source.script);
+    mp_level->m_authored_source = source.xml;
 }
 
 void LevelLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
@@ -197,20 +181,17 @@ void LevelLoader::on_end_element(const Glib::ustring& name)
     if (name == "property" || name == "Property")
         return;
 
-    if (m_source_only) {
-        if (name == "information")
-            m_recorded_source->engine_version = Read_Engine_Version(m_current_properties, m_levelfile);
-        if (name != "level" && name != "Level" && name != "script")
-            m_recorded_source->tags.push_back({name, std::move(m_current_properties)});
-        if (name == "script")
-            m_in_script_tag = false;
-        m_current_properties.clear();
-        return;
+    if (name == "information") {
+        if (m_seen_information)
+            throw InvalidLevelError("Duplicate level information in " + path_to_utf8(m_levelfile));
+        m_seen_information = true;
+        m_recorded_source->engine_version = Read_Engine_Version(m_current_properties, m_levelfile);
     }
-
-    if (m_recorded_source && name != "level" && name != "Level" && name != "script")
-        m_recorded_source->tags.push_back({name, m_current_properties});
-    Apply_Tag(name);
+    if (name != "level" && name != "Level" && name != "script")
+        m_recorded_source->tags.push_back({name, std::move(m_current_properties)});
+    if (name == "script")
+        m_in_script_tag = false;
+    m_current_properties.clear();
 }
 
 void LevelLoader::Apply_Tag(const std::string& name)
@@ -226,11 +207,6 @@ void LevelLoader::Apply_Tag(const std::string& name)
         Parse_Tag_Player();
     else if (Level::Is_Level_Object_Element(name))
         Parse_Level_Object_Tag(name);
-    else if (name == "level" || name == "Level") {
-        /* Ignore the root <level> tag */
-    }
-    else if (name == "script")
-        m_in_script_tag = false; // Indicate the <script> tag has ended
     else
         cerr << "Warning: Unknown XML tag '" << name << "'on level parsing." << endl;
 
@@ -248,16 +224,13 @@ void LevelLoader::on_characters(const Glib::ustring& text)
     /* If we’re currently in the <script> tag, read its
      * text (may be called multiple times for each token,
      * so append rather then set directly). */
-    if (m_in_script_tag) {
-        if (m_source_only) {
-            m_recorded_source->script.append(text);
-            return;
-        }
-        m_script.append(text);
-        if (m_progress) {
-            m_progress();
-        }
-    }
+    if (m_in_script_tag)
+        m_recorded_source->script.append(text);
+}
+
+void LevelLoader::on_cdata_block(const Glib::ustring& text)
+{
+    on_characters(text);
 }
 
 /***************************************
@@ -266,8 +239,7 @@ void LevelLoader::on_characters(const Glib::ustring& text)
 
 void LevelLoader::Parse_Tag_Information()
 {
-    const int version = Read_Engine_Version(m_current_properties, m_levelfile);
-    mp_level->Set_File_Information(version, string_to_int64(m_current_properties["save_time"]));
+    mp_level->Set_File_Information(mp_level->Get_Engine_Version(), string_to_int64(m_current_properties["save_time"]));
 }
 
 void LevelLoader::Parse_Tag_Settings()
