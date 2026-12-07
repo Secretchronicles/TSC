@@ -475,7 +475,7 @@ void BaseBox::Generate_Activation_Particles(void)
     m_particle_counter_active += pFramerate->m_speed_factor;
 
     if (m_particle_counter_active > 0.0f) {
-        ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+        auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
         if (box_type == TYPE_BERRY_POISON) {
             anim->Set_Image(pVideo->Get_Surface("animation/particles/green_ghost_light.png"));
             anim->Set_Speed(1.0f, 0.1f);
@@ -542,7 +542,8 @@ void BaseBox::Generate_Activation_Particles(void)
 
         anim->Set_Blending(BLEND_ADD);
         anim->Emit();
-        pActive_Animation_Manager->Add(anim);
+        if (m_sprite_manager)
+            m_sprite_manager->Add_Animation(std::move(anim));
 
         m_particle_counter_active -= static_cast<int>(m_particle_counter_active);
     }

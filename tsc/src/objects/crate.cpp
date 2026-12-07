@@ -197,7 +197,7 @@ void Crate::Smash()
 
 void Crate::Smash_Animation()
 {
-    ParticleEmitter* p_em = new ParticleEmitter(m_sprite_manager);
+    auto p_em = std::make_unique<ParticleEmitter>(m_sprite_manager);
     p_em->Set_Emitter_Rect(m_col_rect);
     p_em->Set_Quota(4);
     p_em->Set_Pos_Z(Sprite::m_pos_z_front_passive_start + 0.01f);
@@ -213,7 +213,8 @@ void Crate::Smash_Animation()
 
     p_em->Set_Horizontal_Gravity(-1.0f, -0.5f);
     p_em->Emit();
-    pActive_Animation_Manager->Add(p_em);
+    if (m_sprite_manager)
+        m_sprite_manager->Add_Animation(std::move(p_em));
 }
 
 namespace TSC {

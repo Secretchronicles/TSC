@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Play jewel collection, bonus box activation and box breakage
+	  effects in the scene that owns the corresponding object.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep fireball and iceball trails, bounces and impact effects
 	  in the scene where the projectile moves.
 		(by Lauri Ojansivu)

@@ -21,6 +21,7 @@
 #include "../core/i18n.hpp"
 #include "../audio/audio.hpp"
 #include "../video/animation.hpp"
+#include "../core/sprite_manager.hpp"
 #include "../user/savegame/save.hpp"
 
 namespace TSC {
@@ -139,7 +140,7 @@ void SpinBox::Activate(void)
         BaseBox::Activate();
 
         pAudio->Play_Sound("stomp_1.ogg");
-        auto* debris = new ParticleEmitter(m_sprite_manager);
+        auto debris = std::make_unique<ParticleEmitter>(m_sprite_manager);
         debris->Set_Image(pVideo->Get_Surface("animation/particles/axis.png"));
         debris->Set_Emitter_Rect(m_col_rect);
         debris->Set_Quota(12);
@@ -150,7 +151,8 @@ void SpinBox::Activate(void)
         debris->Set_Vertical_Gravity(1.0f, 0.5f);
         debris->Set_Time_to_Live(0.5f, 0.3f);
         debris->Emit();
-        pActive_Animation_Manager->Add(debris);
+        if (m_sprite_manager)
+            m_sprite_manager->Add_Animation(std::move(debris));
         return;
     }
 

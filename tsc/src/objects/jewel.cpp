@@ -24,6 +24,7 @@
 #include "../audio/audio.hpp"
 #include "../core/framerate.hpp"
 #include "../video/animation.hpp"
+#include "../core/sprite_manager.hpp"
 #include "../gui/hud.hpp"
 #include "../user/savegame/save.hpp"
 #include "../core/math/utilities.hpp"
@@ -146,7 +147,8 @@ void Jewel::Activate(void)
     }
 
     // animation
-    AnimationJewel* anim = new AnimationJewel(m_sprite_manager, m_pos_x + (m_col_rect.m_w / 10), m_pos_y + (m_col_rect.m_h / 10));
+    auto anim = std::make_unique<AnimationJewel>(
+        m_sprite_manager, m_pos_x + (m_col_rect.m_w / 10), m_pos_y + (m_col_rect.m_h / 10));
 
     // gold
     unsigned int points = 0;
@@ -165,7 +167,8 @@ void Jewel::Activate(void)
         points = 5;
     }
 
-    pActive_Animation_Manager->Add(anim);
+    if (m_sprite_manager)
+        m_sprite_manager->Add_Animation(std::move(anim));
 
     // if jumping double the points
     if (m_type == TYPE_JUMPING_JEWEL) {
