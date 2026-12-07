@@ -105,9 +105,7 @@ void Lemon::Update(void)
     Update_Animation();
 
     // Add Gravitation
-    if (m_vely < m_gravity_max) {
-        Add_Velocity_Y_Max(1.8f, m_gravity_max);
-    }
+    Apply_Gravity(1.8f);
 
     // Update animation frames
     Update_Animation();

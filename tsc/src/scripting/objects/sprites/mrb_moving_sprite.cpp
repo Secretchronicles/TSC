@@ -18,6 +18,8 @@
 #include "../../../objects/movingsprite.hpp"
 #include "../../../core/global_basic.hpp"
 
+#include <limits>
+
 /**
  * Class: MovingSprite
  *
@@ -444,8 +446,7 @@ static mrb_value Get_Start_Direction(mrb_state* p_state,  mrb_value self)
  *
  *   max_gravity() → a_float
  *
- * Returns the maximum possible velocity gravity may accelerate
- * this object to.
+ * Returns the base terminal velocity before scene and sprite gravity scaling.
  */
 static mrb_value Get_Max_Gravity(mrb_state* p_state, mrb_value self)
 {
@@ -479,6 +480,37 @@ static mrb_value Set_Max_Gravity(mrb_state* p_state, mrb_value self)
     p_sprite->m_gravity_max = grav;
 
     return mrb_float_value(p_state, grav);
+}
+
+/**
+ * Method: MovingSprite#gravity_scale
+ *
+ *   gravity_scale() → a_float
+ *
+ * Return this sprite's gravity multiplier. It defaults to 1.0.
+ */
+static mrb_value Get_Gravity_Scale(mrb_state* state, mrb_value self)
+{
+    return mrb_float_value(state, Get_Data_Ptr<MovingSprite>(state, self)->Get_Gravity_Scale());
+}
+
+/**
+ * Method: MovingSprite#gravity_scale=
+ *
+ *   gravity_scale=(scale)
+ *
+ * Multiply this sprite's falling acceleration and terminal velocity.
+ * The scene's multiplier also applies. Zero disables gravity.
+ */
+static mrb_value Set_Gravity_Scale(mrb_state* state, mrb_value self)
+{
+    mrb_float scale;
+    mrb_get_args(state, "f", &scale);
+    if (!std::isfinite(scale) || scale < 0 || scale > std::numeric_limits<float>::max())
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Gravity scale must be finite and non-negative");
+
+    Get_Data_Ptr<MovingSprite>(state, self)->Set_Gravity_Scale(static_cast<float>(scale));
+    return mrb_float_value(state, scale);
 }
 
 /**
@@ -740,6 +772,8 @@ void TSC::Scripting::Init_Moving_Sprite(mrb_state* p_state)
     mrb_define_method(p_state, p_rcMoving_Sprite, "start_direction=", Set_Start_Direction, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcMoving_Sprite, "max_gravity", Get_Max_Gravity, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcMoving_Sprite, "max_gravity=", Set_Max_Gravity, MRB_ARGS_REQ(1));
+    mrb_define_method(p_state, p_rcMoving_Sprite, "gravity_scale", Get_Gravity_Scale, MRB_ARGS_NONE());
+    mrb_define_method(p_state, p_rcMoving_Sprite, "gravity_scale=", Set_Gravity_Scale, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcMoving_Sprite, "velocity_x", Get_Velocity_X, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcMoving_Sprite, "velocity_y", Get_Velocity_Y, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcMoving_Sprite, "velocity", Get_Velocity, MRB_ARGS_NONE());

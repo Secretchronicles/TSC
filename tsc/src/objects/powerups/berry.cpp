@@ -252,9 +252,7 @@ void Berry::Update(void)
     Update_Animation();
 
     if (!m_ground_object) {
-        if (m_vely < m_gravity_max) {
-            Add_Velocity_Y_Max(1.5f, m_gravity_max);
-        }
+        Apply_Gravity(1.5f);
     }
     else {
         m_vely = 0.0f;

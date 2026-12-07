@@ -204,9 +204,7 @@ void Ball::Update(void)
         m_rotation -= pFramerate->m_speed_factor * 40;
     }
 
-    if (m_vely < m_gravity_max) {
-        Add_Velocity_Y_Max(1.0f, m_gravity_max);
-    }
+    Apply_Gravity(1.0f);
 
     // glim animation
     m_glim_counter += pFramerate->m_speed_factor * m_glim_mod;

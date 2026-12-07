@@ -279,8 +279,10 @@ namespace TSC {
         // velocity
         float m_velx;
         float m_vely;
-        // maximum gravity velocity
+        // Unscaled terminal velocity. Zero disables gravity.
         float m_gravity_max;
+        float Get_Gravity_Scale() const { return m_gravity_scale; }
+        void Set_Gravity_Scale(float scale) { m_gravity_scale = scale; }
 
         // current direction
         ObjectDirection m_direction;
@@ -302,7 +304,12 @@ namespace TSC {
         // time counter if frozen
         float m_freeze_counter;
 
+    protected:
+        // Apply falling acceleration for this frame, up to the configured terminal velocity.
+        void Apply_Gravity(float acceleration);
+
     private:
+        float m_gravity_scale = 1.0f;
         /* moves in steps and checks in both directions simultaneous
          * returns the found collisions
          * sprite_list : objects to check

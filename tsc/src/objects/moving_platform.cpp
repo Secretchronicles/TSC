@@ -466,9 +466,7 @@ void MovingPlatform::Update(void)
             }
         }
         else if (m_platform_state == MOVING_PLATFORM_FALL) {
-            if (m_vely < m_gravity_max) {
-                Add_Velocity_Y_Max(2.1f, m_gravity_max);
-            }
+            Apply_Gravity(2.1f);
 
             // drop objects when falling fast
             if (m_can_be_ground && m_vely > 15.0f) {

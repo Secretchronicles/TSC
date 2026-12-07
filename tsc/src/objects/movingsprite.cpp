@@ -29,6 +29,8 @@
 #include "../video/gl_surface.hpp"
 #include "../core/sprite_manager.hpp"
 
+#include <limits>
+
 namespace TSC {
 
 /* *** *** *** *** *** *** *** MovingSprite *** *** *** *** *** *** *** *** *** *** */
@@ -582,6 +584,25 @@ void MovingSprite::Update(void)
     Update_Gravity();
 }
 
+void MovingSprite::Apply_Gravity(float acceleration)
+{
+    if (Is_Float_Equal(m_gravity_max, 0.0f) || m_gravity_scale == 0.0f)
+        return;
+
+    const float scene_scale = pActive_Level && pActive_Level->m_sprite_manager == m_sprite_manager
+        ? pActive_Level->Get_Gravity_Scale() : 1.0f;
+    if (scene_scale == 0.0f)
+        return;
+
+    const double scale = static_cast<double>(m_gravity_scale) * scene_scale;
+    const double largest = std::numeric_limits<float>::max();
+    const float terminal_velocity = static_cast<float>(std::clamp(m_gravity_max * scale, -largest, largest));
+    if (m_vely < terminal_velocity) {
+        const float scaled_acceleration = static_cast<float>(std::min(acceleration * scale, largest));
+        Add_Velocity_Y_Max(scaled_acceleration, terminal_velocity);
+    }
+}
+
 void MovingSprite::Update_Gravity(void)
 {
     // Shortcut if this object is not subject to gravity at all
@@ -589,9 +610,7 @@ void MovingSprite::Update_Gravity(void)
         return;
 
     if (!m_ground_object) {
-        if (m_vely < m_gravity_max) {
-            Add_Velocity_Y_Max(1.5f, m_gravity_max);
-        }
+        Apply_Gravity(1.5f);
     }
     // has ground object
     else {

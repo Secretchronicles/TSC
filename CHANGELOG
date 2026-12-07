@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Use shared gravity calculations with scene and sprite multipliers, including zero gravity.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Prevent overlapping pipe exits from immediately warping Alex again.
 		(by Lauri Ojansivu)
 

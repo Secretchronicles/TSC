@@ -105,6 +105,8 @@ namespace TSC {
         void Set_Player_Start(const GLPoint& position, ObjectDirection direction);
         const GLRect& Get_Camera_Limits() const { return m_camera_limits; }
         void Set_Camera_Limits(const GLRect& limits) { m_camera_limits = limits; }
+        float Get_Gravity_Scale() const { return m_gravity_scale; }
+        void Set_Gravity_Scale(float scale) { m_gravity_scale = scale; }
         float Get_Camera_Zoom() const { return m_camera_zoom; }
         void Set_Camera_Zoom(float zoom) { m_camera_zoom = zoom; }
         float Get_Fixed_Camera_Horizontal_Velocity() const { return m_fixed_camera_hor_vel; }
@@ -250,6 +252,7 @@ namespace TSC {
         // valid music to play
         bool m_valid_music;
         int m_music_volume_percent = 100;
+        float m_gravity_scale = 1.0f;
 
         Course_Clear_Thresholds m_course_clear_thresholds = no_course_clear_thresholds;
 

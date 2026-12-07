@@ -247,9 +247,7 @@ void Rokko::DownGrade(bool force /* = false */)
 
 void Rokko::Update_Normal_Dying(void)
 {
-    if (m_vely < m_gravity_max) {
-        Add_Velocity_Y_Max(1.5f, m_gravity_max);
-    }
+    Apply_Gravity(1.5f);
     if(m_curr_img == m_break_end) {
         Set_Animation(false);
     }

@@ -1008,6 +1008,39 @@ static mrb_value Set_Camera_Zoom(mrb_state* state, mrb_value)
     return mrb_float_value(state, zoom);
 }
 
+/**
+ * Method: Level#gravity_scale
+ *
+ *   gravity_scale() → a_float
+ *
+ * Return the current scene's multiplier for falling acceleration and
+ * terminal velocity. It defaults to 1.0.
+ */
+static mrb_value Get_Gravity_Scale(mrb_state* state, mrb_value)
+{
+    return mrb_float_value(state, static_cast<Level*>(state->ud)->Get_Gravity_Scale());
+}
+
+/**
+ * Method: Level#gravity_scale=
+ *
+ *   gravity_scale=(scale)
+ *
+ * Multiply gravity for the entire scene. Zero disables gravity.
+ * This is a runtime setting, so reapply it in a save-load callback
+ * if it depends on saved progress.
+ */
+static mrb_value Set_Gravity_Scale(mrb_state* state, mrb_value)
+{
+    mrb_float scale;
+    mrb_get_args(state, "f", &scale);
+    if (!std::isfinite(scale) || scale < 0 || scale > std::numeric_limits<float>::max())
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Gravity scale must be finite and non-negative");
+
+    static_cast<Level*>(state->ud)->Set_Gravity_Scale(static_cast<float>(scale));
+    return mrb_float_value(state, scale);
+}
+
 void TSC::Scripting::Init_Level(mrb_state* p_state)
 {
     struct RClass* p_rcLevel = mrb_define_class(p_state, "LevelClass", p_state->object_class);
@@ -1036,6 +1069,8 @@ void TSC::Scripting::Init_Level(mrb_state* p_state)
     mrb_define_method(p_state, p_rcLevel, "return_stack", Get_Return_Stack, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcLevel, "boundaries", Get_Boundaries, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcLevel, "camera_zoom=", Set_Camera_Zoom, MRB_ARGS_REQ(1));
+    mrb_define_method(p_state, p_rcLevel, "gravity_scale", Get_Gravity_Scale, MRB_ARGS_NONE());
+    mrb_define_method(p_state, p_rcLevel, "gravity_scale=", Set_Gravity_Scale, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcLevel, "start_position", Get_Start_Position, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcLevel, "fixed_horizontal_velocity", Get_Fixed_Hor_Vel, MRB_ARGS_NONE());
 

@@ -1088,17 +1088,9 @@ void LevelPlayer::Update_Falling(void)
     if (m_quicksand_speed > 0.0f && m_vely >= 0.0f) {
         m_vely = m_quicksand_speed;
     }
-    // Add Gravitation
-    else if (!m_parachute) {
-        if (m_vely < m_gravity_max) {
-            Add_Velocity_Y_Max(2.8f, m_gravity_max);
-        }
-    }
-    // slow fall/parachute
     else {
-        if (m_vely < m_gravity_max) {
-            Add_Velocity_Y_Max(0.6f, m_gravity_max);
-        }
+        // A parachute reduces the falling acceleration.
+        Apply_Gravity(m_parachute ? 0.6f : 2.8f);
     }
 
     if (m_state != STA_JUMP && m_state != STA_FALL) {
@@ -1994,6 +1986,7 @@ bool LevelPlayer::Change_Size(float x, float y, bool only_check /* = false */)
 void LevelPlayer::Reset_Save(void)
 {
     pLevel_Manager->m_game_values = {};
+    Set_Gravity_Scale(1.0f);
     m_scuba_gear = false;
     // reset worlds
     pOverworld_Manager->Reset();

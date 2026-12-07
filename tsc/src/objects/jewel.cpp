@@ -327,8 +327,8 @@ void FallingJewel::Update(void)
     Update_Animation();
 
     // Add Gravitation
-    if (!m_ground_object && m_vely < m_gravity_max) {
-        Add_Velocity_Y_Max(1.2f, m_gravity_max);
+    if (!m_ground_object) {
+        Apply_Gravity(1.2f);
     }
 }
 

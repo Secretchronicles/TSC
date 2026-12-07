@@ -436,6 +436,7 @@ void Level::Unload(bool delayed /* = false */)
     }
 
     m_scene_values.clear();
+    m_gravity_scale = 1.0f;
     m_camera_zoom = 1.0f;
 
     // not loaded
