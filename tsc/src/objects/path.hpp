@@ -153,6 +153,7 @@ namespace TSC {
         std::string m_camera_actor_path;
         std::optional<float> m_camera_actor_rotation;
         std::optional<float> m_camera_actor_scale;
+        std::optional<float> m_camera_actor_opacity;
     };
 
     /* *** *** *** *** *** *** *** Path class *** *** *** *** *** *** *** *** *** *** */
@@ -253,6 +254,7 @@ namespace TSC {
         CEGUI::Editbox* mp_camera_actor_path = nullptr;
         CEGUI::Editbox* mp_camera_actor_rotation = nullptr;
         CEGUI::Editbox* mp_camera_actor_scale = nullptr;
+        CEGUI::Editbox* mp_camera_actor_opacity = nullptr;
 
         // string identifier (so objects can link to us)
         std::string m_identifier;

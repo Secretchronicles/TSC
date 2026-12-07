@@ -426,7 +426,8 @@ void Camera::Update(void)
                                 origin.m_y + y - game_res_h * 0.5f);
                     };
                     const auto place_actor = [&](const PathSegment& segment, float progress, float x, float y,
-                                                 std::optional<float> rotation, std::optional<float> scale) {
+                                                 std::optional<float> rotation, std::optional<float> scale,
+                                                 std::optional<float> opacity) {
                         const int uid = segment.m_camera_actor_uid;
                         if (uid < 0)
                             return;
@@ -452,6 +453,8 @@ void Camera::Update(void)
                             actor->Set_Rotation_Z(*rotation);
                         if (scale)
                             actor->Set_Scale(*scale);
+                        if (opacity)
+                            actor->m_color.alpha = static_cast<std::uint8_t>(std::lround(*opacity * 255.0f / 100.0f));
                     };
 
                     if (!waypoints.empty()) {
@@ -463,7 +466,8 @@ void Camera::Update(void)
                                 if (notify)
                                     place_camera(segment.m_x2, segment.m_y2);
                                 place_actor(segment, 1.0f, segment.m_x2, segment.m_y2,
-                                            segment.m_camera_actor_rotation, segment.m_camera_actor_scale);
+                                            segment.m_camera_actor_rotation, segment.m_camera_actor_scale,
+                                            segment.m_camera_actor_opacity);
                                 if (gp_hud && !segment.m_camera_caption.empty())
                                     gp_hud->Set_Text(segment.m_camera_caption);
                                 if (pAudio && !segment.m_camera_sound.empty() && segment.m_camera_sound_percent > 0) {
@@ -488,6 +492,7 @@ void Camera::Update(void)
                         if (segment.m_camera_actor_follows) {
                             std::optional<float> rotation;
                             std::optional<float> scale;
+                            std::optional<float> opacity;
                             if (path->m_current_segment > 0) {
                                 const auto& previous = route->m_segments[path->m_current_segment - 1];
                                 if (previous.m_camera_actor_uid == segment.m_camera_actor_uid) {
@@ -500,9 +505,13 @@ void Camera::Update(void)
                                         const float start = *previous.m_camera_actor_scale;
                                         scale = start + (*segment.m_camera_actor_scale - start) * progress;
                                     }
+                                    if (previous.m_camera_actor_opacity && segment.m_camera_actor_opacity) {
+                                        const float start = *previous.m_camera_actor_opacity;
+                                        opacity = start + (*segment.m_camera_actor_opacity - start) * progress;
+                                    }
                                 }
                             }
-                            place_actor(segment, progress, x, y, rotation, scale);
+                            place_actor(segment, progress, x, y, rotation, scale, opacity);
                         }
                     }
                 }

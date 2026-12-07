@@ -508,6 +508,10 @@ Path::Path(XmlAttributes& attributes, SpriteManager* sprite_manager)
         const float scale = attributes.fetch<float>("segment_" + str_pos + "_camera_actor_scale", 0.0f);
         if (std::isfinite(scale) && scale > 0.0f)
             obj.m_camera_actor_scale = scale;
+        const float opacity = attributes.fetch<float>("segment_" + str_pos + "_camera_actor_opacity",
+            std::numeric_limits<float>::quiet_NaN());
+        if (std::isfinite(opacity))
+            obj.m_camera_actor_opacity = std::clamp(opacity, 0.0f, 100.0f);
 
         m_segments.push_back(obj);
         count++;
@@ -604,6 +608,8 @@ xmlpp::Element* Path::Save_To_XML_Node(xmlpp::Element* p_element)
             Add_Property(p_node, "segment_" + str_pos + "_camera_actor_rotation", *m_segments[i].m_camera_actor_rotation);
         if (m_segments[i].m_camera_actor_scale)
             Add_Property(p_node, "segment_" + str_pos + "_camera_actor_scale", *m_segments[i].m_camera_actor_scale);
+        if (m_segments[i].m_camera_actor_opacity)
+            Add_Property(p_node, "segment_" + str_pos + "_camera_actor_opacity", *m_segments[i].m_camera_actor_opacity);
     }
 
     return p_node;
@@ -980,6 +986,24 @@ void Path::Editor_Activate(void)
     });
     pLevel_Editor->Add_Config_Widget(UTF8_("Actor scale"), UTF8_("Size multiplier at this waypoint. Leave empty to keep the actor's current scale."), mp_camera_actor_scale);
 
+    mp_camera_actor_opacity = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "path_segment_camera_actor_opacity"));
+    const auto opacity = m_segments[m_editor_selected_segment].m_camera_actor_opacity;
+    mp_camera_actor_opacity->setText(opacity ? float_to_string(*opacity, 6, false) : "");
+    mp_camera_actor_opacity->subscribeEvent(CEGUI::Editbox::EventTextChanged, [this](const CEGUI::EventArgs&) {
+        auto& opacity = m_segments[m_editor_selected_segment].m_camera_actor_opacity;
+        const std::string text = mp_camera_actor_opacity->getText().c_str();
+        if (text.empty()) {
+            opacity.reset();
+        }
+        else if (Is_Valid_Number(text)) {
+            const float value = string_to_float(text);
+            if (std::isfinite(value))
+                opacity = std::clamp(value, 0.0f, 100.0f);
+        }
+        return true;
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Actor opacity"), UTF8_("Opacity at this waypoint from 0 to 100 percent. Leave empty to keep the actor's current opacity."), mp_camera_actor_opacity);
+
     // init
     Editor_Init();
 }
@@ -1004,6 +1028,7 @@ void Path::Editor_Deactivate(void)
     mp_camera_actor_path = nullptr;
     mp_camera_actor_rotation = nullptr;
     mp_camera_actor_scale = nullptr;
+    mp_camera_actor_opacity = nullptr;
     mp_segment_box = NULL;
 }
 
@@ -1044,6 +1069,8 @@ void Path::Editor_State_Update(void)
     mp_camera_actor_rotation->setText(rotation ? float_to_string(*rotation, 6, false) : "");
     const auto scale = m_segments[m_editor_selected_segment].m_camera_actor_scale;
     mp_camera_actor_scale->setText(scale ? float_to_string(*scale, 6, false) : "");
+    const auto opacity = m_segments[m_editor_selected_segment].m_camera_actor_opacity;
+    mp_camera_actor_opacity->setText(opacity ? float_to_string(*opacity, 6, false) : "");
 
     // do not allow to change the start point position
     if (m_editor_selected_segment == 0) {
@@ -1125,6 +1152,7 @@ bool Path::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
     new_segment.m_camera_actor_path.clear();
     new_segment.m_camera_actor_rotation.reset();
     new_segment.m_camera_actor_scale.reset();
+    new_segment.m_camera_actor_opacity.reset();
     new_segment.Set_Pos(new_segment.m_x2, new_segment.m_y2, new_segment.m_x2 + 20, new_segment.m_y2 - 20);
     m_segments.insert(m_segments.begin() + m_editor_selected_segment + 1, new_segment);
 
