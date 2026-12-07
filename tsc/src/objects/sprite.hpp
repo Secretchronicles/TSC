@@ -447,7 +447,7 @@ namespace TSC {
         // editor deactivation
         virtual void Editor_Deactivate(void);
         // editor init
-        void Editor_Init();
+        void Editor_Init(bool center_config = false);
         // editor state update
         virtual void Editor_State_Update(void) {};
 

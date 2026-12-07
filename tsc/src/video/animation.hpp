@@ -377,7 +377,7 @@ namespace TSC {
         Particle_Ptr Create_Particle();
 
         // The pool must outlive the active particles that own its slots.
-        boost::pool<> m_particle_pool{sizeof(Particle), 8};
+        std::shared_ptr<boost::pool<>> m_particle_pool;
         std::vector<Particle_Ptr> m_objects;
 
         // time alive

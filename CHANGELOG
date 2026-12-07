@@ -1,5 +1,14 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Let particle emitters share and reuse allocation blocks.
+		(by Lauri Ojansivu)
+	* Add smoke and sparkle effects to the standard scripting library and let one-shot emitters expire off-screen.
+		(by Lauri Ojansivu)
+	* Center the particle emitter properties panel.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Find build dependencies when pkg-config is unavailable.
 		(by Lauri Ojansivu)
 	* Use the SFML 3 CMake package on every platform and expose imported targets for its audio and FreeType dependencies.

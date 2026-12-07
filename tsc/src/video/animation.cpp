@@ -769,21 +769,32 @@ void ParticleEmitter::Pre_Update(void)
 
 void ParticleEmitter::ReturnParticle::operator()(Particle* particle) const noexcept
 {
-    auto& pool = particle->m_parent->m_particle_pool;
+    auto& pool = *particle->m_parent->m_particle_pool;
     particle->~Particle();
     pool.free(particle);
 }
 
 ParticleEmitter::Particle_Ptr ParticleEmitter::Create_Particle()
 {
-    void* memory = m_particle_pool.malloc();
+    if (!m_particle_pool) {
+        // Emitters updated on the same thread can reuse each other's slots.
+        // Release the backing blocks when the last emitter using them is gone.
+        static thread_local std::weak_ptr<boost::pool<>> shared_pool;
+        m_particle_pool = shared_pool.lock();
+        if (!m_particle_pool) {
+            m_particle_pool = std::make_shared<boost::pool<>>(sizeof(Particle), 8);
+            shared_pool = m_particle_pool;
+        }
+    }
+
+    void* memory = m_particle_pool->malloc();
     if (!memory)
         throw std::bad_alloc();
     try {
         return Particle_Ptr(new (memory) Particle(this));
     }
     catch (...) {
-        m_particle_pool.free(memory);
+        m_particle_pool->free(memory);
         throw;
     }
 }
@@ -1145,8 +1156,9 @@ bool ParticleEmitter::Is_Update_Valid()
         return false;
     }
 
-    // if not in camera range
-    if ((!m_emitter_based_on_camera_pos || editor_enabled) && !Is_In_Range()) {
+    // One-shot effects still need to expire when the camera moves away.
+    const bool transient = m_spawned && m_emitter_time_to_live == 0.0f && !editor_enabled;
+    if (!transient && (!m_emitter_based_on_camera_pos || editor_enabled) && !Is_In_Range()) {
         return false;
     }
 
@@ -1724,7 +1736,7 @@ void ParticleEmitter::Editor_Activate(void)
     combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&ParticleEmitter::Editor_Clip_Mode_Select, this));
 
     // init
-    Editor_Init();
+    Editor_Init(true);
 }
 
 bool ParticleEmitter::Editor_Filename_Text_Changed(const CEGUI::EventArgs& event)

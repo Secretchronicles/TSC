@@ -74,7 +74,7 @@ namespace TSC {
         /// Add a label widget and its corresponding value widget to the panel.
         void Add_Config_Widget(const CEGUI::String& name, const CEGUI::String& tooltip, CEGUI::Window* p_settings_widget, float obj_height = 28.0f);
         /// Show the panel to the user, showing all widgets added with Add_Config_Widget().
-        void Show_Config_Panel();
+        void Show_Config_Panel(bool centered = false);
         /// Hide the panel from the user. This method destroys all widgets in the panel so you'll
         /// need to use Add_Config_Widget() again.
         void Hide_Config_Panel();

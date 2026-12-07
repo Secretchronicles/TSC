@@ -357,15 +357,19 @@ void Editor::Add_Config_Widget(const CEGUI::String& name, const CEGUI::String& t
     p_pane->addChild(p_settings_widget);
 }
 
-void Editor::Show_Config_Panel()
+void Editor::Show_Config_Panel(bool centered)
 {
     // Already shown
     if (m_object_config_pane_shown)
         return;
 
-    mp_object_config_pane->setXPosition(m_object_config_pane_target_x_position);
+    auto position = m_object_config_pane_target_x_position;
+    if (centered) {
+        const auto width = mp_object_config_pane->getWidth();
+        position = CEGUI::UDim((1.0f - width.d_scale) * 0.5f, -width.d_offset * 0.5f);
+    }
+    mp_object_config_pane->setXPosition(position);
     m_object_config_pane_shown = true;
-
 }
 
 void Editor::Hide_Config_Panel()

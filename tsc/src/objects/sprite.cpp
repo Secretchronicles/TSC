@@ -1631,16 +1631,16 @@ void Sprite::Editor_Deactivate(void)
  *
  * Do not override this method.
  */
-void Sprite::Editor_Init()
+void Sprite::Editor_Init(bool center_config)
 {
     // set state
     Editor_State_Update();
 
     // Show
     if (pLevel_Editor->m_enabled)
-        pLevel_Editor->Show_Config_Panel();
+        pLevel_Editor->Show_Config_Panel(center_config);
     else if (pWorld_Editor->m_enabled)
-        pWorld_Editor->Show_Config_Panel();
+        pWorld_Editor->Show_Config_Panel(center_config);
     else
         throw(std::runtime_error("Unknown editing environment"));
 }
