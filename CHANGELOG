@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Show the estimated duration of a cinematic camera shot in
+	  the trigger editor, including waypoint holds and start delay.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Open path editing directly from a cinematic camera trigger.
 	  Keep the editable path field visible when the list is empty.
 		(by Lauri Ojansivu)
