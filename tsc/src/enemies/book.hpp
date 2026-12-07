@@ -1,0 +1,28 @@
+#ifndef TSC_BOOK_HPP
+#define TSC_BOOK_HPP
+
+#include "enemy.hpp"
+
+namespace TSC {
+
+class Book final : public Enemy {
+public:
+    Book(XmlAttributes& attributes, SpriteManager* manager);
+    void Update() override;
+    void DownGrade(bool force = false) override;
+
+protected:
+    Book* Create_Copy() const override;
+    std::string Get_XML_Type_Name() override { return "book"; }
+    void Handle_Collision_Player(ObjectCollision* collision) override;
+
+private:
+    enum class Phase { Resting, Opening, Lunging };
+
+    Phase m_phase = Phase::Resting;
+    float m_wait = 0.0f;
+};
+
+} // namespace TSC
+
+#endif

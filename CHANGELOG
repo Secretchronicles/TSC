@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Add the Snapping Book, an ambush enemy for library levels.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Decode editor thumbnails through the same native-path image loader used by game sprites.
 		(by Lauri Ojansivu)
 

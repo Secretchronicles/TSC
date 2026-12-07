@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Snapping Book artwork by Lauri Ojansivu, CC BY 4.0. Export one pose at a time. -->
+  <defs>
+    <linearGradient id="cover" x2=".42" y2="1">
+      <stop stop-color="#ab5376"/><stop offset="1" stop-color="#592b49"/>
+    </linearGradient>
+    <linearGradient id="pages" x2=".20" y2="1">
+      <stop stop-color="#fff3c9"/><stop offset="1" stop-color="#ddb572"/>
+    </linearGradient>
+  </defs>
+  <g id="closed" transform="translate(0,-29) scale(1,1.27)" stroke="#382238" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M25 92 105 85 107 93 98 102 26 104 18 98Z" fill="url(#cover)"/>
+    <path d="M25 65 100 59 Q107 61 105 72 L101 91 28 99 Q20 95 22 85Z" fill="url(#pages)"/>
+    <path d="M27 86 98 77 M27 92 99 84" stroke="#ac8054" stroke-width="1.5"/>
+    <path d="M21 71 30 53 99 50 108 59 102 68 31 79Z" fill="url(#cover)"/>
+    <path d="M30 58 98 54 M91 54 99 62 96 68" fill="none" stroke="#e8a175" stroke-width="2"/>
+    <path d="m52 61 11-2 7 3-10 3Z" fill="#f2bc67" stroke="#794548" stroke-width="1"/>
+    <path d="M36 82q3-3 6-1m6-1q3-3 6-1" fill="none" stroke="#66484b" stroke-width="2"/>
+    <path d="M79 91 75 109 81 105 85 108 88 90Z" fill="#c33d50"/>
+  </g>
+  <g id="open" display="none" stroke="#382238" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M89 66 103 64 112 74 105 97 91 103 23 105 13 98 20 86Z" fill="url(#cover)"/>
+    <path d="M18 82 96 76 101 89 92 98 24 101 15 96Z" fill="url(#pages)"/>
+    <path d="M22 94 93 88" stroke="#ac8054" stroke-width="1.5"/>
+    <path d="M17 49 24 36 32 29 99 59 104 66 99 79 87 81 18 64Z" fill="url(#cover)"/>
+    <path d="M19 48 32 38 96 63 99 73 91 77 19 61Z" fill="url(#pages)"/>
+    <path d="M25 50 94 71 M29 44 93 65" stroke="#ac8054" stroke-width="1.4"/>
+    <path d="M33 73 89 77 94 84 28 87 15 82Z" fill="#5b3045"/>
+    <path d="m26 72 8 2-4 8Zm13 2 8 1-5 7Zm17 2 8 0-5 7Z" fill="#fff3ca" stroke="#795047" stroke-width="1"/>
+    <path d="M31 57q3-5 7-2m6 3q3-4 7-1" fill="none" stroke-width="2.6"/>
+    <path d="M77 98 74 111 80 108 85 112 87 96Z" fill="#c33d50"/>
+  </g>
+</svg>
