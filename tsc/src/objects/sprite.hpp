@@ -149,7 +149,7 @@ namespace TSC {
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);
 
         // load from savegame
-        virtual void Load_From_Savegame(SaveLevelObject* save_object) {};
+        virtual void Load_From_Savegame(SaveLevelObject* save_object);
         // save to savegame
         virtual bool Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const;
 

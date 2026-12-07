@@ -35,6 +35,12 @@ std::string SaveLevelObject::Get_Value(const std::string& val_name) const
     return property != m_properties.end() ? property->second : std::string{};
 }
 
+bool SaveLevelObject::Matches_Type(const Sprite& sprite) const
+{
+    return sprite.m_type == m_type ||
+        (m_type == TYPE_SPRITE && sprite.m_type == TYPE_UNDEFINED && sprite.Is_Basic_Sprite());
+}
+
 AuthoredObjectIndex TSC::Index_Authored_Objects(const SpriteManager& sprites)
 {
     AuthoredObjectIndex index;
@@ -55,7 +61,7 @@ Sprite* SaveLevelObject::Find_Sprite(const SpriteManager& sprites, int posx, int
         const int tag = string_to_int(Get_Value("authored_tag"));
         const int part = string_to_int(Get_Value("authored_part"));
         const auto found = authored->find({tag, part});
-        if (found != authored->end() && found->second && found->second->m_type == m_type)
+        if (found != authored->end() && found->second && Matches_Type(*found->second))
             return found->second;
         return nullptr;
     }
@@ -69,7 +75,7 @@ Sprite* SaveLevelObject::Find_Sprite(const SpriteManager& sprites, int posx, int
     Sprite* position_match = nullptr;
     bool duplicate_uid = false;
     for (auto* sprite : sprites.objects) {
-        if (sprite->m_spawned || sprite->m_type != m_type || (has_uid && sprite->m_authored_uid != uid))
+        if (sprite->m_spawned || !Matches_Type(*sprite) || (has_uid && sprite->m_authored_uid != uid))
             continue;
 
         duplicate_uid |= match != nullptr;
@@ -108,7 +114,7 @@ std::vector<PreparedSpawnedObject> SaveLevel::Create_Spawned_Objects(SpriteManag
 
         for (auto* sprite : sprites) {
             auto* state = definition.state.get();
-            if (sprites.size() != 1 || (state && state->m_type != sprite->m_type))
+            if (sprites.size() != 1 || (state && !state->Matches_Type(*sprite)))
                 state = nullptr;
             spawned.push_back({std::unique_ptr<Sprite>(sprite), state});
         }

@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep a plain sprite's runtime visibility, position and
+	  replacement artwork when loading a saved level.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Restore nested spawned-object state directly to the object
 	  created from the same saved definition.
 		(by Lauri Ojansivu)

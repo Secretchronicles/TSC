@@ -41,6 +41,7 @@
 #include "../core/xml_attributes.hpp"
 #include "../core/global_basic.hpp"
 #include "../user/savegame/save.hpp"
+#include "../user/savegame/save_level.hpp"
 
 using namespace std;
 
@@ -553,24 +554,57 @@ xmlpp::Element* Sprite::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
+void Sprite::Load_From_Savegame(SaveLevelObject* save)
+{
+    if (!Is_Basic_Sprite())
+        return;
+
+    const auto image_path = save->Get_Value("sprite_image");
+    if (!image_path.empty()) {
+        if (auto* image = pVideo->Get_Surface(utf8_to_path(image_path), false))
+            Set_Image(image);
+    }
+    const float x = save->m_properties.fetch<float>("new_posx", m_pos_x);
+    const float y = save->m_properties.fetch<float>("new_posy", m_pos_y);
+    Set_Pos(std::isfinite(x) ? x : m_pos_x, std::isfinite(y) ? y : m_pos_y);
+    if (save->exists("active"))
+        Set_Active(save->Get_Value("active") != "0");
+}
+
 /**
  * This method saves the sprite to the given savegame XML node.
  * It is intended to be called only inside the savegame mechanism.
- * It returns false by default, but still adds a "type" attribute
- * to the given XML element, so that in subclasses you can easily
- * override this method, add your own additional savegame attributes,
- * and return true to have the SaveLevel::Save_To_Node() method
- * consider the node for storing.
+ * Subclasses can add their own attributes and return true when
+ * the record should be kept. Plain sprites only keep runtime changes.
  *
  * "posx" and "posy" attributes for the initial position (m_start_pos*
  * attributes) are also saved.
  */
 bool Sprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 {
-    Add_Property(p_element, "type", m_type);
+    const bool basic = Is_Basic_Sprite();
+    Add_Property(p_element, "type", basic && m_type == TYPE_UNDEFINED ? TYPE_SPRITE : m_type);
     Add_Property(p_element, "posx", int_to_string(static_cast<int>(m_start_pos_x)));
     Add_Property(p_element, "posy", int_to_string(static_cast<int>(m_start_pos_y)));
-    return false;
+    if (!basic)
+        return false;
+
+    const bool moved = m_pos_x != m_start_pos_x || m_pos_y != m_start_pos_y;
+    if (moved) {
+        Add_Property(p_element, "new_posx", m_pos_x);
+        Add_Property(p_element, "new_posy", m_pos_y);
+    }
+    if (!m_active)
+        Add_Property(p_element, "active", 0);
+
+    const bool replaced_image = !m_anim_enabled && m_image && m_image != m_start_image && !m_image->m_path.empty();
+    if (replaced_image) {
+        auto path = m_image->m_path;
+        if (path.is_absolute())
+            path = fs::relative(path, pResource_Manager->Get_Game_Pixmaps_Directory());
+        Add_Property(p_element, "sprite_image", path.generic_string());
+    }
+    return moved || !m_active || replaced_image;
 }
 
 /**

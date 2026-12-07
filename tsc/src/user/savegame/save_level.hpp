@@ -35,6 +35,7 @@ namespace TSC {
         bool exists(const std::string& val_name) const;
         // Returns the value
         std::string Get_Value(const std::string& val_name) const;
+        bool Matches_Type(const Sprite& sprite) const;
         Sprite* Find_Sprite(const SpriteManager& sprites, int posx, int posy, const AuthoredObjectIndex* authored) const;
         SpriteType m_type = TYPE_UNDEFINED;
         XmlAttributes m_properties;
