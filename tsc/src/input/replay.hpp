@@ -37,6 +37,10 @@ public:
     std::uint64_t Script_Clock_Frame() const { return m_script_clock_frame; }
     void Advance_Script_Clock() { ++m_script_clock_frame; }
 
+    void Toggle_Playback_Pause();
+    void Step_Playback();
+    bool Take_Playback_Step();
+
     void Open(const boost::filesystem::path& replay_file, const boost::filesystem::path& level_file, bool playback);
     std::uint32_t Seed() const { return m_seed; }
     bool Always_Run() const { return m_always_run; }
@@ -67,6 +71,8 @@ private:
     bool m_always_run = false;
     bool m_enabled = false;
     bool m_playing = false;
+    bool m_playback_paused = false;
+    unsigned int m_pending_steps = 0;
     bool m_recording_frame = false;
     bool m_check_level_loads = true;
     bool m_require_end = true;

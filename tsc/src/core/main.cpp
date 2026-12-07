@@ -682,6 +682,30 @@ void Update_Game(void)
         return;
     }
     replay_level_seen |= replay_frame;
+    if (replay.Playing()) {
+        // Playback only accepts window events and spectator controls.
+        while (std::optional<sf::Event> event = pVideo->PollEvent()) {
+            if (event->is<sf::Event::Closed>() || event->is<sf::Event::Resized>()) {
+                Handle_Input_Global(*event);
+            }
+            else if (!replay.Exporting_Video()) {
+                if (const auto* key = event->getIf<sf::Event::KeyReleased>()) {
+                    if (key->code == sf::Keyboard::Key::Space)
+                        replay.Toggle_Playback_Pause();
+                    else if (key->code == sf::Keyboard::Key::Right)
+                        replay.Step_Playback();
+                }
+            }
+        }
+        if (game_exit)
+            return;
+        if (replay_frame && !replay.Take_Playback_Step()) {
+            pAudio->Pause_Music();
+            sf::sleep(sf::milliseconds(8));
+            return;
+        }
+    }
+
     if (replay_frame) {
         pFramerate->Set_Fixed_Speedfacor(1.0f);
         pFramerate->Update();
@@ -707,14 +731,11 @@ void Update_Game(void)
         replay.Begin_Record_Frame(held);
     }
 
-    // Poll window input even during playback so the user can close or resize the window.
-    while (std::optional<sf::Event> event = pVideo->PollEvent()) {
-        if (!replay.Playing() || event->is<sf::Event::Closed>() || event->is<sf::Event::Resized>())
+    if (!replay.Playing()) {
+        while (std::optional<sf::Event> event = pVideo->PollEvent())
             Handle_Input_Global(*event);
-    }
-
-    if (!replay.Playing())
         pJoystick->Poll_Directions();
+    }
     pMouseCursor->Update();
 
     // ## audio

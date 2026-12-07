@@ -43,6 +43,28 @@ LevelReplay& Get_Level_Replay()
     return replay;
 }
 
+void LevelReplay::Toggle_Playback_Pause()
+{
+    m_playback_paused = !m_playback_paused;
+    m_pending_steps = 0;
+}
+
+void LevelReplay::Step_Playback()
+{
+    if (m_playback_paused)
+        ++m_pending_steps;
+}
+
+bool LevelReplay::Take_Playback_Step()
+{
+    if (!m_playback_paused)
+        return true;
+    if (m_pending_steps == 0)
+        return false;
+    --m_pending_steps;
+    return true;
+}
+
 void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::filesystem::path& level_file, bool playback)
 {
     m_level_hash = Level_File_Hash(level_file);
