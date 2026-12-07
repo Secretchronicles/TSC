@@ -19,6 +19,7 @@
 #include <utility>
 
 #include "../core/game_core.hpp"
+#include "../core/errors.hpp"
 #include "../audio/audio.hpp"
 #include "../input/keyboard.hpp"
 #include "../input/mouse.hpp"
@@ -267,8 +268,15 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
     if (action_data.exists("load_level")) {
         bool loading_sublevel = action_data.exists("load_level_sublevel");
         std::string str_level = action_data.getValueAsString("load_level");
-        // load the level
-        Level* level = pLevel_Manager->Load(str_level, loading_sublevel);
+        // Load the level and report compatibility failures through the HUD.
+        Level* level = nullptr;
+        std::string load_error;
+        try {
+            level = pLevel_Manager->Load(str_level, loading_sublevel);
+        }
+        catch (const InvalidLevelError& error) {
+            load_error = error.what();
+        }
 
         if (level) {
             pLevel_Manager->Set_Active(level);
@@ -296,8 +304,10 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
         }
         // loading failed
         else {
-            cerr << "Error : Level not found " << str_level << endl;
-            gp_hud->Set_Text(_("Loading Level failed : ") + str_level);
+            if (load_error.empty())
+                load_error = str_level;
+            cerr << "Error loading level: " << load_error << endl;
+            gp_hud->Set_Text(_("Loading Level failed : ") + load_error);
 
             pLevel_Manager->Finish_Level();
         }

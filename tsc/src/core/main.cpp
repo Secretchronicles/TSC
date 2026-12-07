@@ -20,6 +20,7 @@
 #include "../core/main.hpp"
 #include "../core/filesystem/resource_manager.hpp"
 #include "../core/filesystem/filesystem.hpp"
+#include "../level/level_loader.hpp"
 #include "../level/level.hpp"
 #include "../scene/scene.hpp"
 #include "../gui/menu.hpp"
@@ -60,6 +61,30 @@ int main(int argc, char** argv)
     // convert arguments to a vector string
     vector<std::string> arguments(argv, argv + argc);
 
+    // Validate level files without creating a graphics context or a player.
+    if (argc >= 2 && arguments[1] == "--check-level") {
+        if (argc < 3) {
+            cerr << "--check-level requires at least one level file" << endl;
+            return EXIT_FAILURE;
+        }
+        int status = EXIT_SUCCESS;
+        for (auto iter = arguments.begin() + 2; iter != arguments.end(); ++iter) {
+            try {
+                const auto source = LevelLoader::Read_Source(utf8_to_path(*iter));
+                cout << *iter << ": engine version " << source.engine_version << endl;
+            }
+            catch (const std::exception& error) {
+                cerr << *iter << ": " << error.what() << endl;
+                status = EXIT_FAILURE;
+            }
+            catch (const Glib::Error& error) {
+                cerr << *iter << ": " << error.what() << endl;
+                status = EXIT_FAILURE;
+            }
+        }
+        return status;
+    }
+
     auto& replay = Get_Level_Replay();
     const bool playback = argc >= 2 && arguments[1] == "--play-replay";
     const bool recording = argc >= 2 && arguments[1] == "--record-replay";
@@ -91,6 +116,7 @@ int main(int argc, char** argv)
                 cout << "-v, --version\tShow the version of " << CAPTION << endl;
                 cout << "-d, --debug\tEnable debug modes with the options : game performance" << endl;
                 cout << "-l, --level\tLoad the given level" << endl;
+                cout << "    --check-level LEVEL...\tCheck engine compatibility of level files" << endl;
                 cout << "-w, --world\tLoad the given world" << endl;
                 cout << "    --record-replay FILE LEVEL\tRecord inputs for a custom level" << endl;
                 cout << "    --play-replay FILE LEVEL [--video FILE.y4m]\tPlay recorded inputs and optionally export video" << endl;

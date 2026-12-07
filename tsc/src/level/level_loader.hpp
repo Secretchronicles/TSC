@@ -56,6 +56,7 @@ namespace TSC {
             std::vector<Tag> tags;
             std::string script;
             std::string xml;
+            int engine_version = 0;
         };
 
         // Parse XML while optionally retaining the authored data for a fresh load.
@@ -94,6 +95,7 @@ namespace TSC {
         // True if we’re currently parsing a <script> tag.
         std::string m_script;
         bool m_in_script_tag;
+        bool m_seen_root = false;
     };
 
 }

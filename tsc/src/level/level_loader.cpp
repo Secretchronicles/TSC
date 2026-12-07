@@ -15,6 +15,8 @@
 
 #include <cassert>
 #include <charconv>
+#include <cmath>
+#include <locale>
 #include <boost/filesystem/fstream.hpp>
 #include <sstream>
 #include <unordered_map>
@@ -34,6 +36,34 @@
 using namespace TSC;
 
 using namespace std;
+
+namespace {
+
+int Read_Engine_Version(const XmlAttributes& properties, const fs::path& filename)
+{
+    const auto value = properties.find("engine_version");
+    if (value == properties.end() || value->second.empty())
+        return 0;
+    const auto& text = value->second;
+
+    // Support V1.7 and lower which used a fractional version number.
+    std::istringstream parser(text);
+    parser.imbue(std::locale::classic());
+    float version;
+    const auto name = path_to_utf8(filename);
+    if (!(parser >> version) || !(parser >> std::ws).eof() || !std::isfinite(version) || version < 0.0f)
+        throw InvalidLevelError("Invalid level engine version in " + name);
+
+    if (version < 3.0f)
+        version *= 10.0f;
+    if (version > level_engine_version) {
+        throw InvalidLevelError("Level " + name + " requires engine version " + text +
+                                " (supported through " + int_to_string(level_engine_version) + ")");
+    }
+    return static_cast<int>(version);
+}
+
+} // namespace
 
 LevelLoader::LevelLoader(std::function<void()> progress)
     : xmlpp::SaxParser(), m_progress(std::move(progress))
@@ -107,6 +137,7 @@ void LevelLoader::on_start_document()
         mp_level = std::make_unique<Level>();
     m_script.clear();
     m_in_script_tag = false;
+    m_seen_root = false;
 }
 
 void LevelLoader::on_end_document()
@@ -127,6 +158,11 @@ void LevelLoader::on_end_document()
 
 void LevelLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
 {
+    if (!m_seen_root) {
+        m_seen_root = true;
+        if (name != "level" && name != "Level")
+            throw InvalidLevelError("Expected a level XML document: " + path_to_utf8(m_levelfile));
+    }
     if (name == "property" || name == "Property") {
         std::string key;
         std::string value;
@@ -162,7 +198,9 @@ void LevelLoader::on_end_element(const Glib::ustring& name)
         return;
 
     if (m_source_only) {
-        if (name != "level" && name != "script")
+        if (name == "information")
+            m_recorded_source->engine_version = Read_Engine_Version(m_current_properties, m_levelfile);
+        if (name != "level" && name != "Level" && name != "script")
             m_recorded_source->tags.push_back({name, std::move(m_current_properties)});
         if (name == "script")
             m_in_script_tag = false;
@@ -170,7 +208,7 @@ void LevelLoader::on_end_element(const Glib::ustring& name)
         return;
     }
 
-    if (m_recorded_source && name != "level" && name != "script")
+    if (m_recorded_source && name != "level" && name != "Level" && name != "script")
         m_recorded_source->tags.push_back({name, m_current_properties});
     Apply_Tag(name);
 }
@@ -188,7 +226,7 @@ void LevelLoader::Apply_Tag(const std::string& name)
         Parse_Tag_Player();
     else if (Level::Is_Level_Object_Element(name))
         Parse_Level_Object_Tag(name);
-    else if (name == "level") {
+    else if (name == "level" || name == "Level") {
         /* Ignore the root <level> tag */
     }
     else if (name == "script")
@@ -228,14 +266,8 @@ void LevelLoader::on_characters(const Glib::ustring& text)
 
 void LevelLoader::Parse_Tag_Information()
 {
-    // Support V1.7 and lower which used float
-    float engine_version_float = string_to_float(m_current_properties["engine_version"]);
-
-    // if float engine version
-    if (engine_version_float < 3)
-        engine_version_float *= 10; // change to new format
-
-    mp_level->Set_File_Information(static_cast<int>(engine_version_float), string_to_int64(m_current_properties["save_time"]));
+    const int version = Read_Engine_Version(m_current_properties, m_levelfile);
+    mp_level->Set_File_Information(version, string_to_int64(m_current_properties["save_time"]));
 }
 
 void LevelLoader::Parse_Tag_Settings()
