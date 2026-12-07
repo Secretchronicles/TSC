@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Show hidden wraiths when any active player in their scene
+	  is in ghost form.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Activate gravity triggers for the player attached to the
 	  trigger's own scene.
 		(by Lauri Ojansivu)

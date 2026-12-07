@@ -5,10 +5,12 @@
 #include "../core/framerate.hpp"
 #include "../core/game_core.hpp"
 #include "../core/i18n.hpp"
+#include "../core/sprite_manager.hpp"
 #include "../core/xml_attributes.hpp"
 #include "../gui/hud.hpp"
 #include "../level/level_player.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 namespace TSC {
@@ -87,8 +89,16 @@ void Wraith::Update()
 
 void Wraith::Draw(SurfaceRequest* request)
 {
-    if (m_ghost_only && !editor_enabled && (!pLevel_Player || pLevel_Player->m_alex_type != ALEX_GHOST))
-        return;
+    if (m_ghost_only && !editor_enabled) {
+        const auto is_ghost_player = [this](const Sprite* sprite) {
+            const auto* player = dynamic_cast<const LevelPlayer*>(sprite);
+            return player && player->m_sprite_manager == m_sprite_manager && player->m_active &&
+                !player->m_auto_destroy && player->m_alex_type == ALEX_GHOST;
+        };
+        if (!m_sprite_manager || (!is_ghost_player(m_sprite_manager->Get_Scene_Player()) &&
+            !std::any_of(m_sprite_manager->objects.begin(), m_sprite_manager->objects.end(), is_ghost_player)))
+            return;
+    }
     Enemy::Draw(request);
 }
 
