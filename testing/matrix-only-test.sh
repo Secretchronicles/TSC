@@ -131,8 +131,8 @@ echo
 selectors_for() {
     bash "$repo/.github/scripts/expected-assets.sh" 9.9.9 | awk -v k="$1" '$1 == k { print $2 }' | sort -u
 }
-# Derived assets never reach `only`: release-all-missing empties the whole list
-# when one is missing (derived_deb / derived_windows / derived_mac there).
+# Derived asset names never reach `only`. The macOS planner substitutes the
+# required architecture selectors, and Debian and Windows run unfiltered.
 derived_re() {
     case "$1" in
         deb) printf '^scripts-' ;;

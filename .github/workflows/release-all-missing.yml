@@ -133,20 +133,21 @@ jobs:
           # One JSON array per workflow, which is what its `only` input reads
           # with fromJSON().
           #
-          # DERIVED assets are the exception. Three of the 27 are not built by a
-          # matrix entry at all, but by a later job out of what the matrix
-          # produced: the two build-script zips (Deb.yml's attach job, from every
-          # architecture's artifacts), the combined Windows installer (from both
-          # .exe builds) and the universal macOS image (lipo, from both arch
-          # builds). No selector would rebuild them, so when one is missing its
-          # whole workflow runs unfiltered - an empty `only` means all of it.
-          # Without this a release missing ONLY its universal .dmg would filter
-          # down to nothing, build nothing, and report the same gap forever.
+          # The Debian build-script archives and combined Windows installer
+          # need their workflows to run unfiltered. The universal macOS image
+          # needs the two macOS 15 archives plus any independently missing builds.
           derived_deb='^scripts-'
           derived_windows='^combined$'
-          derived_mac='^universal$'
           for kind in deb appimage flatpak windows mac; do
-            sels="$(awk -v k="$kind" '$1 == k { print $2 }' missing.txt)"
+            sels="$(awk -v k="$kind" '
+              $1 != k { next }
+              k == "mac" && $2 == "universal" {
+                print "15-arm64"
+                print "15-x86_64"
+                next
+              }
+              { print $2 }
+            ' missing.txt | sort -u)"
             eval "pattern=\${derived_${kind}:-}"
             if [ -n "$pattern" ] && printf '%s\n' "$sels" | grep -q "$pattern"; then
               echo "  $kind: (all - a derived asset is missing, so its inputs must be rebuilt)"

@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Rebuild only the two macOS 15 inputs required by a missing
+	  universal image, plus any other missing macOS builds.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Verify the MD5 and SHA-256 checksums of macOS disk images
 	  before collecting them for release.
 		(by Lauri Ojansivu)
