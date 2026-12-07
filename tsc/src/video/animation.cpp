@@ -256,47 +256,23 @@ AnimationFireball::AnimationFireball(SpriteManager* sprite_manager, float posx, 
     }
 
     // Every particle uses the same frames, so resolve each image once per burst.
-    GLSurface* const frames[] = {
-        pVideo->Get_Surface("animation/particles/fire_4.png"),
-        pVideo->Get_Surface("animation/particles/fire_3.png"),
-        pVideo->Get_Surface("animation/particles/fire_2.png"),
-        pVideo->Get_Surface("animation/particles/fire_1.png"),
-    };
-    m_objects.reserve(power);
+    m_frames[0] = pVideo->Get_Surface("animation/particles/fire_4.png");
+    m_frames[1] = pVideo->Get_Surface("animation/particles/fire_3.png");
+    m_frames[2] = pVideo->Get_Surface("animation/particles/fire_2.png");
+    m_frames[3] = pVideo->Get_Surface("animation/particles/fire_1.png");
+    m_particles.resize(power);
 
-    for (unsigned int i = 0; i < power; i++) {
-        AnimationFireballItem* obj = new AnimationFireballItem(sprite_manager);
+    for (auto& particle : m_particles) {
+        particle.velocity_x = Presentation_Random_Float(-2.5f, 5);
+        particle.velocity_y = Presentation_Random_Float(-2.5f, 5);
 
-        for (auto* frame : frames) {
-            obj->Add_Image(frame);
-        }
-        obj->Set_Image_Num(0);
-
-        // velocity
-        obj->m_velx = Presentation_Random_Float(-2.5f, 5);
-        obj->m_vely = Presentation_Random_Float(-2.5f, 5);
-
-        // Z position
-        obj->m_pos_z = m_pos_z;
+        particle.z = m_pos_z;
         if (m_pos_z_rand > 0) {
-            obj->m_pos_z += Presentation_Random_Float(0, m_pos_z_rand);
+            particle.z += Presentation_Random_Float(0, m_pos_z_rand);
         }
 
-        // lifetime
-        obj->m_counter = Presentation_Random_Float(8, 13);
-
-        m_objects.push_back(obj);
+        particle.remaining = Presentation_Random_Float(8, 13);
     }
-}
-
-AnimationFireball::~AnimationFireball(void)
-{
-    // clear
-    for (FireAnimList::iterator itr = m_objects.begin(); itr != m_objects.end(); ++itr) {
-        delete *itr;
-    }
-
-    m_objects.clear();
 }
 
 void AnimationFireball::Update(void)
@@ -307,27 +283,30 @@ void AnimationFireball::Update(void)
 
     m_time_to_live += pFramerate->m_speed_factor * m_fading_speed;
 
-    // update objects
-    for (FireAnimList::iterator itr = m_objects.begin(); itr != m_objects.end(); ++itr) {
-        AnimationFireballItem* obj = (*itr);
-
-        if (obj->m_counter > 8) {
-            obj->Set_Image_Num(0);
+    for (auto& particle : m_particles) {
+        if (particle.remaining > 8) {
+            particle.frame = 0;
         }
-        else if (obj->m_counter > 5) {
-            obj->Set_Image_Num(1);
+        else if (particle.remaining > 5) {
+            particle.frame = 1;
         }
-        else if (obj->m_counter > 3) {
-            obj->Set_Image_Num(2);
+        else if (particle.remaining > 3) {
+            particle.frame = 2;
         }
         else {
-            obj->Set_Image_Num(3);
+            particle.frame = 3;
         }
 
-        obj->m_counter -= pFramerate->m_speed_factor * m_fading_speed;
+        particle.remaining -= pFramerate->m_speed_factor * m_fading_speed;
+        const float scale = particle.remaining / 10;
+        if (!Is_Float_Equal(scale, 0.0f)) {
+            particle.scale = scale;
+        }
 
-        obj->Set_Scale(obj->m_counter / 10);
-        obj->Move(obj->m_velx, obj->m_vely);
+        if (!Is_Float_Equal(particle.velocity_x, 0.0f) || !Is_Float_Equal(particle.velocity_y, 0.0f)) {
+            particle.x += particle.velocity_x * pFramerate->m_speed_factor;
+            particle.y += particle.velocity_y * pFramerate->m_speed_factor;
+        }
     }
 
     if (m_time_to_live > 12.0f || m_time_to_live < 0.0f) {
@@ -341,23 +320,15 @@ void AnimationFireball::Draw(SurfaceRequest* request /* = NULL */)
         return;
     }
 
-    // draw objects
-    for (FireAnimList::iterator itr = m_objects.begin(); itr != m_objects.end(); ++itr) {
-        AnimationFireballItem* obj = (*itr);
-
-        // create request
-        SurfaceRequest* request = new SurfaceRequest();
-        obj->m_image->Blit(obj->m_pos_x - (pActive_Camera->m_x - m_pos_x), obj->m_pos_y - (pActive_Camera->m_y - m_pos_y), obj->m_pos_z, request);
-
-        // scale
-        request->m_scale_x = obj->m_scale_x;
-        request->m_scale_y = obj->m_scale_y;
-
-        // color
-        request->m_color = m_color;
-
-        // add request
-        pRenderer->Add(request);
+    for (const auto& particle : m_particles) {
+        auto* particle_request = new SurfaceRequest();
+        m_frames[particle.frame]->Blit(particle.x - (pActive_Camera->m_x - m_pos_x),
+                                       particle.y - (pActive_Camera->m_y - m_pos_y),
+                                       particle.z, particle_request);
+        particle_request->m_scale_x = particle.scale;
+        particle_request->m_scale_y = particle.scale;
+        particle_request->m_color = m_color;
+        pRenderer->Add(particle_request);
     }
 }
 

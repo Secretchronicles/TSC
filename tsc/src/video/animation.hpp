@@ -90,32 +90,28 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** Fireball Animation *** *** *** *** *** *** *** *** *** *** */
 
-    class AnimationFireballItem : public MovingSprite {
-    public:
-        AnimationFireballItem(SpriteManager* sprite_manager)
-            : MovingSprite(sprite_manager)
-        {
-            m_counter = 0.0f;
-        }
-
-        virtual ~AnimationFireballItem(void) {}
-
-        // lifetime
-        float m_counter;
-    };
-
     class AnimationFireball : public Animation {
     public:
         AnimationFireball(SpriteManager* sprite_manager, float posx, float posy, unsigned int power = 5);
-        virtual ~AnimationFireball(void);
 
-        // update
-        virtual void Update(void);
-        // draw
-        virtual void Draw(SurfaceRequest* request = NULL);
+        void Update(void) override;
+        void Draw(SurfaceRequest* request = NULL) override;
 
-        typedef vector<AnimationFireballItem*> FireAnimList;
-        FireAnimList m_objects;
+    private:
+        // Burst particles are purely visual and do not need sprite collision state.
+        struct Particle {
+            float x = 0.0f;
+            float y = 0.0f;
+            float z = 0.0f;
+            float velocity_x = 0.0f;
+            float velocity_y = 0.0f;
+            float remaining = 0.0f;
+            float scale = 1.0f;
+            unsigned int frame = 0;
+        };
+
+        GLSurface* m_frames[4]{};
+        vector<Particle> m_particles;
     };
 
     /* *** *** *** *** *** *** *** Particle Emitter item *** *** *** *** *** *** *** *** *** *** */
