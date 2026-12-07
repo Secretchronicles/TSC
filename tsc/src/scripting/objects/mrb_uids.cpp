@@ -222,6 +222,19 @@ static mrb_value Cached_UIDs(mrb_state* p_state, mrb_value self)
     return mrb_hash_keys(p_state, mrb_iv_get(p_state, self, mrb_intern_cstr(p_state, "cache")));
 }
 
+SpriteManager* TSC::Scripting::Get_Script_Sprite_Manager(mrb_state* p_state)
+{
+    return static_cast<Level*>(p_state->ud)->m_sprite_manager;
+}
+
+void TSC::Scripting::Add_Script_Sprite(mrb_state* p_state, mrb_value wrapper, Sprite* sprite)
+{
+    Get_Script_Sprite_Manager(p_state)->Add(sprite);
+    // Keep the constructor's wrapper as the canonical binding for this UID.
+    const auto cache = mrb_iv_get(p_state, mrb_obj_value(mrb_module_get(p_state, "UIDS")), mrb_intern_cstr(p_state, "cache"));
+    mrb_hash_set(p_state, cache, mrb_fixnum_value(sprite->m_uid), wrapper);
+}
+
 void TSC::Scripting::Invalidate_Cached_Sprite(mrb_state* p_state, const Sprite* sprite)
 {
     if (sprite->m_uid <= 0)

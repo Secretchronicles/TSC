@@ -12,6 +12,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "../mrb_uids.hpp"
 #include "../../../objects/level_entry.hpp"
 #include "../../../core/sprite_manager.hpp"
 #include "../../../level/level.hpp"
@@ -58,7 +59,7 @@ MRUBY_IMPLEMENT_EVENT(enter);
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    LevelEntry* p_entry = new LevelEntry(pActive_Level->m_sprite_manager);
+    LevelEntry* p_entry = new LevelEntry(Get_Script_Sprite_Manager(p_state));
     DATA_PTR(self) = p_entry;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -66,7 +67,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
     p_entry->Set_Spawned(true);
 
     // Let TSC manage the memory
-    pActive_Level->m_sprite_manager->Add(p_entry);
+    Add_Script_Sprite(p_state, self, p_entry);
 
     return self;
 }

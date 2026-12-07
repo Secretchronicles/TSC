@@ -12,6 +12,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "../mrb_uids.hpp"
 #include "../../scripting.hpp"
 #include "mrb_sprite.hpp"
 #include "../mrb_eventable.hpp"
@@ -129,7 +130,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
     mrb_get_args(p_state, "|zi", &path, &uid);
 
     // Insert a new sprite instance into the MRuby object
-    Sprite* p_sprite = new Sprite(pActive_Level->m_sprite_manager);
+    Sprite* p_sprite = new Sprite(Get_Script_Sprite_Manager(p_state));
     DATA_PTR(self) = p_sprite;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -137,7 +138,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
     if (path)
         p_sprite->Set_Image(pVideo->Get_Surface(utf8_to_path(path)), true);
     if (uid != -1) {
-        if (pActive_Level->m_sprite_manager->Is_UID_In_Use(uid))
+        if (Get_Script_Sprite_Manager(p_state)->Is_UID_In_Use(uid))
             mrb_raisef(p_state, MRB_ARGUMENT_ERROR(p_state), "UID %d is already used.", uid);
 
         p_sprite->m_uid = uid;
@@ -154,7 +155,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
     p_sprite->Set_Spawned(true);
 
     // Add to the sprite manager for automatic memory management by TSC
-    pActive_Level->m_sprite_manager->Add(p_sprite);
+    Add_Script_Sprite(p_state, self, p_sprite);
 
     return self;
 }

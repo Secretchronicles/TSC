@@ -12,6 +12,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "../mrb_uids.hpp"
 #include "../../../objects/enemystopper.hpp"
 #include "../../../core/sprite_manager.hpp"
 #include "../../../level/level.hpp"
@@ -44,7 +45,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    EnemyStopper* p_es = new EnemyStopper(pActive_Level->m_sprite_manager);
+    EnemyStopper* p_es = new EnemyStopper(Get_Script_Sprite_Manager(p_state));
     DATA_PTR(self) = p_es;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -52,7 +53,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
     p_es->Set_Spawned(true);
 
     // Let TSC manage the memory
-    pActive_Level->m_sprite_manager->Add(p_es);
+    Add_Script_Sprite(p_state, self, p_es);
 
     return self;
 }

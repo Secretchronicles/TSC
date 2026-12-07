@@ -12,6 +12,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "../mrb_uids.hpp"
 #include "../../../enemies/krush.hpp"
 #include "../../../level/level.hpp"
 #include "../../../core/sprite_manager.hpp"
@@ -56,7 +57,7 @@ MRUBY_IMPLEMENT_EVENT(downgrade);
  */
 static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
 {
-    Krush* p_krush = new Krush(pActive_Level->m_sprite_manager);
+    Krush* p_krush = new Krush(Get_Script_Sprite_Manager(p_state));
     DATA_PTR(self) = p_krush;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -64,7 +65,7 @@ static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
     p_krush->Set_Spawned(true);
 
     // Let TSC manage the memory
-    pActive_Level->m_sprite_manager->Add(p_krush);
+    Add_Script_Sprite(p_state, self, p_krush);
 
     return self;
 }

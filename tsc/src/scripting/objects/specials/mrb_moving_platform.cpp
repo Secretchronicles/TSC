@@ -12,6 +12,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "../mrb_uids.hpp"
 #include "../../../objects/moving_platform.hpp"
 #include "mrb_moving_platform.hpp"
 #include "../../../level/level.hpp"
@@ -39,12 +40,12 @@ using namespace std;
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    MovingPlatform* p_plat = new MovingPlatform(pActive_Level->m_sprite_manager);
+    MovingPlatform* p_plat = new MovingPlatform(Get_Script_Sprite_Manager(p_state));
     DATA_PTR(self) = p_plat;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
     p_plat->Set_Spawned(true);
-    pActive_Level->m_sprite_manager->Add(p_plat);
+    Add_Script_Sprite(p_state, self, p_plat);
 
     return self;
 }

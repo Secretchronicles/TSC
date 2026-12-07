@@ -12,6 +12,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "../mrb_uids.hpp"
 #include "mrb_berry.hpp"
 #include "mrb_powerup.hpp"
 #include "../../../level/level.hpp"
@@ -39,7 +40,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    Berry* p_berry = new Berry(pActive_Level->m_sprite_manager);
+    Berry* p_berry = new Berry(Get_Script_Sprite_Manager(p_state));
     DATA_PTR(self) = p_berry;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -47,7 +48,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
     p_berry->Set_Spawned(true);
 
     // Let TSC manage the memory
-    pActive_Level->m_sprite_manager->Add(p_berry);
+    Add_Script_Sprite(p_state, self, p_berry);
 
     return self;
 }

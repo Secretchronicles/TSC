@@ -18,9 +18,12 @@
 
 namespace TSC {
     class Sprite;
+    class SpriteManager;
 
     namespace Scripting {
         void Init_UIDS(mrb_state* p_state);
+        SpriteManager* Get_Script_Sprite_Manager(mrb_state* p_state);
+        void Add_Script_Sprite(mrb_state* p_state, mrb_value wrapper, Sprite* sprite);
         void Invalidate_Cached_Sprite(mrb_state* p_state, const Sprite* sprite);
     }
 }

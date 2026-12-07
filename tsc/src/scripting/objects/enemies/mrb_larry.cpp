@@ -12,6 +12,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "../mrb_uids.hpp"
 #include "../../../enemies/larry.hpp"
 #include "../../../core/sprite_manager.hpp"
 #include "../../../level/level.hpp"
@@ -57,7 +58,7 @@ MRUBY_IMPLEMENT_EVENT(downgrade);
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    Larry* p_larry = new Larry(pActive_Level->m_sprite_manager);
+    Larry* p_larry = new Larry(Get_Script_Sprite_Manager(p_state));
     DATA_PTR(self) = p_larry;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -65,7 +66,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
     p_larry->Set_Spawned(true);
 
     // Let TSC manage the memory
-    pActive_Level->m_sprite_manager->Add(p_larry);
+    Add_Script_Sprite(p_state, self, p_larry);
     return self;
 }
 

@@ -12,6 +12,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "../mrb_uids.hpp"
 #include "mrb_path.hpp"
 #include "../sprites/mrb_sprite.hpp"
 #include "../../../objects/sprite.hpp"
@@ -53,7 +54,7 @@ struct mrb_data_type TSC::Scripting::rtTSC_Path_Segment = {"TscPathSegment", PS_
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    Path* p_path = new Path(pActive_Level->m_sprite_manager);
+    Path* p_path = new Path(Get_Script_Sprite_Manager(p_state));
     DATA_PTR(self) = p_path;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -61,7 +62,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
     p_path->Set_Spawned(true);
 
     // Let TSC manage the memory
-    pActive_Level->m_sprite_manager->Add(p_path);
+    Add_Script_Sprite(p_state, self, p_path);
 
     return self;
 }

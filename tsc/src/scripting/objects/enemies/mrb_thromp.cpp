@@ -12,6 +12,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "../mrb_uids.hpp"
 #include "../../../enemies/thromp.hpp"
 #include "../../../level/level.hpp"
 #include "../../../core/sprite_manager.hpp"
@@ -42,7 +43,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
 {
-    Thromp* p_thromp = new Thromp(pActive_Level->m_sprite_manager);
+    Thromp* p_thromp = new Thromp(Get_Script_Sprite_Manager(p_state));
     DATA_PTR(self) = p_thromp;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -50,7 +51,7 @@ static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
     p_thromp->Set_Spawned(true);
 
     // Let TSC manage the memory
-    pActive_Level->m_sprite_manager->Add(p_thromp);
+    Add_Script_Sprite(p_state, self, p_thromp);
 
     return self;
 }

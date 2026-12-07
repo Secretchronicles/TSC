@@ -12,6 +12,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "../mrb_uids.hpp"
 #include "../../../enemies/static.hpp"
 #include "../../../level/level.hpp"
 #include "../../../core/sprite_manager.hpp"
@@ -45,7 +46,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
 {
-    StaticEnemy* p_static = new StaticEnemy(pActive_Level->m_sprite_manager);
+    StaticEnemy* p_static = new StaticEnemy(Get_Script_Sprite_Manager(p_state));
     DATA_PTR(self) = p_static;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -53,7 +54,7 @@ static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
     p_static->Set_Spawned(true);
 
     // Let TSC manage the memory
-    pActive_Level->m_sprite_manager->Add(p_static);
+    Add_Script_Sprite(p_state, self, p_static);
 
     return self;
 }

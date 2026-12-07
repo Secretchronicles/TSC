@@ -12,6 +12,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "../mrb_uids.hpp"
 #include "../../../enemies/bosses/army_boss.hpp"
 #include "../../../level/level.hpp"
 #include "../../../core/sprite_manager.hpp"
@@ -57,7 +58,7 @@ MRUBY_IMPLEMENT_EVENT(downgrade);
  */
 static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
 {
-    ArmyBoss* boss = new ArmyBoss(pActive_Level->m_sprite_manager);
+    ArmyBoss* boss = new ArmyBoss(Get_Script_Sprite_Manager(p_state));
     DATA_PTR(self) = boss;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -65,7 +66,7 @@ static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
     boss->Set_Spawned(true);
 
     // Let TSC manage the memory
-    pActive_Level->m_sprite_manager->Add(boss);
+    Add_Script_Sprite(p_state, self, boss);
 
     return self;
 }

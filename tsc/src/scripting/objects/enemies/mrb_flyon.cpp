@@ -12,6 +12,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "../mrb_uids.hpp"
 #include "../../../enemies/flyon.hpp"
 #include "../../../level/level.hpp"
 #include "../../../core/sprite_manager.hpp"
@@ -48,7 +49,7 @@ using namespace TSC::Scripting;
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
 
-    Flyon* p_flyon = new Flyon(pActive_Level->m_sprite_manager);
+    Flyon* p_flyon = new Flyon(Get_Script_Sprite_Manager(p_state));
     DATA_PTR(self) = p_flyon;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -56,7 +57,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
     p_flyon->Set_Spawned(true);
 
     // Let TSC manager the memory
-    pActive_Level->m_sprite_manager->Add(p_flyon);
+    Add_Script_Sprite(p_state, self, p_flyon);
 
     return self;
 }

@@ -12,6 +12,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "../mrb_uids.hpp"
 #include "../../../objects/crate.hpp"
 #include "mrb_crate.hpp"
 #include "../../events/event.hpp"
@@ -50,12 +51,12 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    Crate* p_crate = new Crate(pActive_Level->m_sprite_manager);
+    Crate* p_crate = new Crate(Get_Script_Sprite_Manager(p_state));
     DATA_PTR(self) = p_crate;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
     p_crate->Set_Spawned(true);
-    pActive_Level->m_sprite_manager->Add(p_crate);
+    Add_Script_Sprite(p_state, self, p_crate);
 
     return self;
 }

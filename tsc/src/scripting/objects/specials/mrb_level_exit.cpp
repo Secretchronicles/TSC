@@ -12,6 +12,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "../mrb_uids.hpp"
 #include "../../../objects/level_exit.hpp"
 #include "../../../core/sprite_manager.hpp"
 #include "../../../level/level.hpp"
@@ -75,7 +76,7 @@ MRUBY_IMPLEMENT_EVENT(exit);
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    LevelExit* p_exit = new LevelExit(pActive_Level->m_sprite_manager);
+    LevelExit* p_exit = new LevelExit(Get_Script_Sprite_Manager(p_state));
     DATA_PTR(self) = p_exit;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -83,7 +84,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
     p_exit->Set_Spawned(true);
 
     // Let TSC manage the memory
-    pActive_Level->m_sprite_manager->Add(p_exit);
+    Add_Script_Sprite(p_state, self, p_exit);
 
     return self;
 }

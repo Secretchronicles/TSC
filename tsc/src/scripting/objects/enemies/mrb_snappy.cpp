@@ -1,3 +1,4 @@
+#include "../mrb_uids.hpp"
 #include "mrb_snappy.hpp"
 
 #include "../../../core/game_core.hpp"
@@ -32,12 +33,12 @@ void Init_Snappy(mrb_state* state)
         XmlAttributes attrs;
         attrs["posx"] = float_to_string(static_cast<float>(x));
         attrs["posy"] = float_to_string(static_cast<float>(y));
-        auto* sprites = pActive_Level->m_sprite_manager;
+        auto* sprites = Get_Script_Sprite_Manager(state);
         auto* fish = new Snappy(attrs, sprites);
         DATA_PTR(self) = fish;
         DATA_TYPE(self) = &rtTSC_Scriptable;
         fish->Set_Spawned(true);
-        sprites->Add(fish);
+        Add_Script_Sprite(state, self, fish);
         return self;
     }, MRB_ARGS_REQ(2));
     mrb_define_method(state, klass, "in_water?", [](mrb_state* state, mrb_value self) {

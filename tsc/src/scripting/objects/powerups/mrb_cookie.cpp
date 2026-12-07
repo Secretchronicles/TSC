@@ -12,6 +12,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "../mrb_uids.hpp"
 #include "mrb_cookie.hpp"
 #include "mrb_powerup.hpp"
 #include "../../../level/level.hpp"
@@ -46,7 +47,7 @@ using namespace TSC::Scripting;
  */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
-    Cookie* p_cookie = new Cookie(pActive_Level->m_sprite_manager);
+    Cookie* p_cookie = new Cookie(Get_Script_Sprite_Manager(p_state));
 
     DATA_PTR(self) = p_cookie;
     DATA_TYPE(self) = &rtTSC_Scriptable;
@@ -55,7 +56,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
     p_cookie->Set_Spawned(true);
 
     // Let TSC manage the memory
-    pActive_Level->m_sprite_manager->Add(p_cookie);
+    Add_Script_Sprite(p_state, self, p_cookie);
 
     return self;
 }

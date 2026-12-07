@@ -12,6 +12,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "../mrb_uids.hpp"
 #include "../../../objects/ball.hpp"
 #include "../../../level/level.hpp"
 #include "../../../core/sprite_manager.hpp"
@@ -54,7 +55,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
     mrb_get_args(p_state, "n", &type);
     std::string typestr(mrb_sym2name(p_state, type));
 
-    Ball* p_ball = new Ball(pActive_Level->m_sprite_manager);
+    Ball* p_ball = new Ball(Get_Script_Sprite_Manager(p_state));
     DATA_PTR(self) = p_ball;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -75,7 +76,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
     p_ball->Set_Ball_Type(effect);
 
     p_ball->Set_Spawned(true);
-    pActive_Level->m_sprite_manager->Add(p_ball);
+    Add_Script_Sprite(p_state, self, p_ball);
 
     return self;
 }
