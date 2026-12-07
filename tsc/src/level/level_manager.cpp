@@ -102,42 +102,35 @@ void LevelManager::Unload(void)
     Delete_All();
 }
 
-Level* LevelManager::New(std::string levelname)
+void LevelManager::Reset_Run_Level_State()
 {
-    // clear per-run data when creating a new level
     m_game_values.level.clear();
     pLevel_Player->Clear_Return();
-
-    // if it already exists
-    if (!Get_Path(levelname, true).empty()) {
-        return NULL;
-    }
-
-    Level* level = new Level();
-    // if failed to create
-    if (!level->New(levelname)) {
-        delete level;
-        return NULL;
-    }
-
-    Add(level);
-    return level;
 }
 
-Level* LevelManager::Load(std::string levelname , bool loading_sublevel /* = false */)
+Level* LevelManager::New(std::string levelname)
 {
-    // clear player return stack when loading a level if not going to a sublevel
-    if (!loading_sublevel) {
-        m_game_values.level.clear();
-        pLevel_Player->Clear_Return();
-    }
+    // Do not replace an existing user level.
+    if (!Get_Path(levelname, true).empty())
+        return nullptr;
 
+    auto level = std::make_unique<Level>();
+    if (!level->New(levelname))
+        return nullptr;
+
+    Add(level.get());
+    Reset_Run_Level_State();
+    return level.release();
+}
+
+Level* LevelManager::Load(std::string levelname, bool loading_sublevel)
+{
     const auto filename = Resolve_Level_Path(levelname);
-    for (Level* level : objects) {
-        if (!filename.empty() && level->Get_Filename() == filename) {
-            return level;
-        }
-        if (filename.empty() && level->Get_Level_Name() == levelname) {
+    for (auto* level : objects) {
+        if ((!filename.empty() && level->Get_Filename() == filename) ||
+            (filename.empty() && level->Get_Level_Name() == levelname)) {
+            if (!loading_sublevel)
+                Reset_Run_Level_State();
             return level;
         }
     }
@@ -151,15 +144,19 @@ Level* LevelManager::Load(std::string levelname , bool loading_sublevel /* = fal
             throw ReplayLevelError(error.what());
         throw;
     }
-    if (Get_Level_Replay().Enabled()) {
-        if (!level)
+    if (!level) {
+        if (Get_Level_Replay().Enabled())
             throw ReplayLevelError("Cannot load replay level: " + path_to_utf8(filename));
-        Get_Level_Replay().Check_Level_Load(path_to_utf8(filename), level->Get_Authored_Source());
+        return nullptr;
     }
-    auto* loaded = level.get();
-    Add(loaded);
-    level.release();
-    return loaded;
+    if (Get_Level_Replay().Enabled())
+        Get_Level_Replay().Check_Level_Load(path_to_utf8(filename), level->Get_Authored_Source());
+
+    Add(level.get());
+    // Sublevels share the player's return stack and level values with the current run.
+    if (!loading_sublevel)
+        Reset_Run_Level_State();
+    return level.release();
 }
 
 fs::path LevelManager::Resolve_Level_Path(const std::string& levelname)

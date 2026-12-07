@@ -96,6 +96,7 @@ namespace TSC {
     private:
         // Provides a detached scene when no gameplay level is active.
         std::unique_ptr<Level> m_idle_level;
+        void Reset_Run_Level_State();
         boost::filesystem::path Resolve_Level_Path(const std::string& levelname);
         void Preload_Nearby_Exit();
         std::chrono::steady_clock::time_point m_next_exit_preload_check{};
