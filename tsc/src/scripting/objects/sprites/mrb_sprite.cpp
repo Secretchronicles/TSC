@@ -710,18 +710,16 @@ static mrb_value Set_Image(mrb_state* p_state, mrb_value self)
  *
  *   image() → a_string or nil
  *
- * Returns the path to the sprite’s current image. If the sprite was
- * not constructed from a file, returns C<nil>.
+ * Returns the path to the sprite’s current image, or C<nil> if it
+ * has no current image or the image was not loaded from a file.
  */
 static mrb_value Get_Image(mrb_state* p_state, mrb_value self)
 {
-    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
-    boost::filesystem::path imgpath = p_sprite->m_start_image->Get_Path();
-
-    if (imgpath.empty())
+    const auto* sprite = Get_Data_Ptr<Sprite>(p_state, self);
+    if (!sprite || !sprite->m_image || sprite->m_image->m_path.empty())
         return mrb_nil_value();
-    else
-        return mrb_str_new_cstr(p_state, path_to_utf8(imgpath).c_str());
+
+    return mrb_str_new_cstr(p_state, path_to_utf8(sprite->m_image->m_path).c_str());
 }
 
 /**
