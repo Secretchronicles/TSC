@@ -14,7 +14,9 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <algorithm>
 #include <charconv>
+#include "ruby_syntax.hpp"
 
 #include "../core/global_basic.hpp"
 #include <cassert>
@@ -34,6 +36,79 @@
 namespace TSC {
 
 /* *** *** *** *** *** LevelSettings *** *** *** *** *** *** *** *** *** *** *** *** */
+
+namespace {
+
+bool Render_Ruby_Syntax(CEGUI::MultiLineEditbox& editor)
+{
+    const auto* font = editor.getFont();
+    if (!font || font->getLineSpacing() <= 0.0f)
+        return false;
+
+    const auto& text = editor.getText();
+    const auto& visual_text = editor.getTextVisual();
+    // The base renderer can reorder bidirectional text. Keep its rendering
+    // when the logical source offsets would no longer match the visible text.
+    if (text != visual_text)
+        return false;
+
+    std::u32string source;
+    source.reserve(text.size());
+    for (auto codepoint : text)
+        source.push_back(static_cast<char32_t>(codepoint));
+    const auto spans = Highlight_Ruby(source);
+    const auto area = editor.getTextRenderArea();
+    const float spacing = font->getLineSpacing();
+    const float scroll_y = editor.getVertScrollbar()->getScrollPosition();
+    const float x = area.left() - editor.getHorzScrollbar()->getScrollPosition();
+    const auto& lines = editor.getFormattedLines();
+    const auto selection_start = editor.getSelectionStartIndex();
+    const auto selection_end = editor.getSelectionEndIndex();
+    auto span = spans.begin();
+
+    for (std::size_t row = static_cast<std::size_t>(scroll_y / spacing); row < lines.size(); ++row) {
+        const float row_top = area.top() + row * spacing - scroll_y;
+        if (row_top >= area.bottom())
+            break;
+        const auto start = lines[row].d_startIdx;
+        const auto end = start + lines[row].d_length;
+        while (span != spans.end() && span->start + span->length <= start)
+            ++span;
+
+        for (auto token = span; token != spans.end() && token->start < end; ++token) {
+            const auto first = std::max(start, token->start);
+            const auto last = std::min(end, token->start + token->length);
+            CEGUI::Colour colour;
+            switch (token->kind) {
+            case RubySyntax::Keyword: colour = CEGUI::Colour(0.55f, 0.78f, 1.0f); break;
+            case RubySyntax::Comment: colour = CEGUI::Colour(0.60f, 0.81f, 0.56f); break;
+            case RubySyntax::String: colour = CEGUI::Colour(1.0f, 0.78f, 0.48f); break;
+            }
+            colour.setAlpha(editor.getEffectiveAlpha());
+
+            const auto draw = [&](std::size_t begin, std::size_t finish) {
+                if (begin >= finish)
+                    return;
+                const float offset = font->getTextAdvance(text.substr(start, begin - start));
+                const float y = row_top + (spacing - font->getFontHeight()) * 0.5f;
+                font->drawText(editor.getGeometryBuffer(), text.substr(begin, finish - begin),
+                               CEGUI::Vector2f(x + offset, y), &area, CEGUI::ColourRect(colour));
+            };
+
+            // Leave selected characters and the caret to the edit box.
+            if (selection_start < selection_end && first < selection_end && selection_start < last) {
+                draw(first, selection_start);
+                draw(selection_end, last);
+            }
+            else {
+                draw(first, last);
+            }
+        }
+    }
+    return false;
+}
+
+} // namespace
 
 LevelSettings::LevelSettings()
 {
@@ -251,6 +326,10 @@ void LevelSettings::Init(void)
 
     CEGUI::Font& monofont = CEGUI::FontManager::getSingleton().get("DejaVuSansMono");
     multieditbox_script->setFont(&monofont);
+    multieditbox_script->subscribeEvent(CEGUI::Window::EventRenderingEnded,
+        [multieditbox_script](const CEGUI::EventArgs&) {
+            return Render_Ruby_Syntax(*multieditbox_script);
+        });
     multieditbox_script->subscribeEvent(CEGUI::Window::EventKeyDown,
         [multieditbox_script](const CEGUI::EventArgs& event) {
             const auto& key = static_cast<const CEGUI::KeyEventArgs&>(event);
