@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep animation branches on their authored frames when an
+	  image is missing, and accept absolute image set paths.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep rendering and pointer coordinates in sync when the
 	  game window is resized while it is out of focus.
 		(by Lauri Ojansivu)

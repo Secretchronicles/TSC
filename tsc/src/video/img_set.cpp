@@ -56,21 +56,10 @@ bool ImageSet::Parser::HandleMessage(const std::string* parts, unsigned int coun
         FrameInfo info;
 
         // initial values, combine filename with imageset path
-        info.m_filename = data_file.parent_path() / utf8_to_path(parts[0]);
+        const auto frame = utf8_to_path(parts[0]);
+        info.m_filename = frame.is_absolute() ? frame : data_file.parent_path() / frame;
         info.m_time_min = m_time_min;
         info.m_time_max = m_time_max;
-
-        // Skip this frame if the referenced file does not exist
-        // and a .settings file exists neither.
-        if (!fs::exists(info.m_filename)) {
-            fs::path settings_filename(info.m_filename);
-            settings_filename.replace_extension(".settings");
-
-            if (!fs::exists(settings_filename)) {
-                std::cout << "Warning: Image set " << path_to_utf8(data_file) << " references not existing file " << path_to_utf8(info.m_filename) << " and no .settings replacement exists. Skipping this frame." << std::endl;
-                return true;
-            }
-        }
 
         // parse the rest
         for(unsigned int idx = 1; idx < count; idx++)
@@ -201,7 +190,7 @@ bool ImageSet::Add_Image_Set(const std::string& name, boost::filesystem::path pa
     }
     else {
         // Parse the animation file
-        filename = pResource_Manager->Get_Game_Pixmap(path_to_utf8(path));
+        filename = path.is_absolute() ? path : pResource_Manager->Get_Game_Pixmap(path_to_utf8(path));
 
         if(!fs::exists(filename)) {
             cerr << "Warning: Unable to load image set: " << name << " " << Get_Identity() << endl;
@@ -219,14 +208,21 @@ bool ImageSet::Add_Image_Set(const std::string& name, boost::filesystem::path pa
             return false;
         }
 
-        // Add images
-        for(Parser::ListType::iterator itr = parser.m_images.begin(); itr != parser.m_images.end(); ++itr) {
-            GLSurface* surface = pVideo->Get_Surface(itr->m_filename);
-            if(surface) {
-                Add_Image(surface, itr->m_time_min);
-
-                // update info
-                m_images.back().m_info = *itr;
+        // A missing frame must not change the meaning of authored branch numbers.
+        std::vector<int> loaded_indices(parser.m_images.size(), -1);
+        for (std::size_t index = 0; index < parser.m_images.size(); ++index) {
+            const auto& frame = parser.m_images[index];
+            if (auto* surface = pVideo->Get_Surface(frame.m_filename)) {
+                loaded_indices[index] = static_cast<int>(m_images.size()) - start;
+                Add_Image(surface, frame.m_time_min);
+                m_images.back().m_info = frame;
+            }
+        }
+        for (std::size_t index = start; index < m_images.size(); ++index) {
+            for (auto& branch : m_images[index].m_info.m_branches) {
+                const int target = branch.first;
+                branch.first = target >= 0 && static_cast<std::size_t>(target) < loaded_indices.size()
+                    ? loaded_indices[target] : -1;
             }
         }
     }
@@ -271,7 +267,7 @@ bool ImageSet::Set_Image_Set(const std::string& name, bool new_startimage /* =fa
 
         // Enter in Update_Animation only calls after leaving the current
         // frame, so we need to call the initial Enter here.
-        if(start >= 0 && start <= static_cast<int>(m_images.size())) {
+        if(start >= 0 && start < static_cast<int>(m_images.size())) {
             m_images[start].Enter();
         }
 
@@ -348,15 +344,9 @@ void ImageSet::Update_Animation(void)
 
     if (static_cast<uint32_t>(m_anim_counter * m_anim_mod) >= image.m_time) {
         // leave old image
-        int branch_target = image.Leave();
-        if (branch_target >= 0) {
-            // add target for next image to the image set starting point
-            branch_target += m_anim_img_start;
-        }
-
-        // branch if needed
-        if(branch_target >= m_anim_img_start && branch_target <= m_anim_img_end) {
-            Set_Image_Num(branch_target);
+        const int branch_target = image.Leave();
+        if (branch_target >= 0 && branch_target <= m_anim_img_end - m_anim_img_start) {
+            Set_Image_Num(m_anim_img_start + branch_target);
         }
         else if (m_curr_img >= m_anim_img_end) {
             Set_Image_Num(m_anim_img_start);
