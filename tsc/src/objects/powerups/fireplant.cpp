@@ -61,15 +61,9 @@ FirePlant* FirePlant::Create_Copy() const
     return fireplant;
 }
 
-void FirePlant::Activate(void)
+void FirePlant::Apply_To_Player(LevelPlayer& player)
 {
-    if (!m_active) {
-        return;
-    }
-
-    PowerUp::Activate();
-
-    pLevel_Player->Get_Item(TYPE_FIREPLANT);
+    player.Get_Item(TYPE_FIREPLANT);
 
     gp_hud->Add_Points(700, m_pos_x + (m_image ? m_image->m_w / 2 : 0), m_pos_y);
 

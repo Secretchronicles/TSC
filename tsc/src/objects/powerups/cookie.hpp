@@ -34,8 +34,8 @@ namespace TSC {
             return mrb_obj_value(Data_Wrap_Struct(p_state, mrb_class_get(p_state, "Cookie"), &Scripting::rtTSC_Scriptable, this));
         }
 
-        // Activates the item
-        virtual void Activate(void);
+        // Apply the item to its collector.
+        void Apply_To_Player(LevelPlayer& player) override;
 
         // update
         virtual void Update(void);

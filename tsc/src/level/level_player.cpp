@@ -2964,6 +2964,11 @@ void LevelPlayer::Get_Item(SpriteType item_type, bool force /* = false */, Movin
 {
     AlexType current_alex_type;
     bool use_temp_power;
+    const bool owns_reserve = this == pLevel_Player;
+    const auto store_item = [&](SpriteType type) {
+        if (owns_reserve)
+            gp_hud->Set_Item(type);
+    };
 
     // use original type
     if (m_alex_type == ALEX_GHOST) {
@@ -2987,19 +2992,19 @@ void LevelPlayer::Get_Item(SpriteType item_type, bool force /* = false */, Movin
             // move item to itembox
             else if (current_alex_type == ALEX_BIG) {
                 // item to itembox
-                gp_hud->Set_Item(TYPE_BERRY_GROWTH);
+                store_item(TYPE_BERRY_GROWTH);
             }
             // change to big
             else if (current_alex_type == ALEX_FIRE) {
                 // set type
                 Set_Type(ALEX_BIG, false, true, use_temp_power);
                 // old item to itembox
-                gp_hud->Set_Item(TYPE_FIREPLANT);
+                store_item(TYPE_FIREPLANT);
             }
         }
         // move item to itembox
         else {
-            gp_hud->Set_Item(TYPE_BERRY_GROWTH);
+            store_item(TYPE_BERRY_GROWTH);
         }
     }
     // Fireplant
@@ -3009,7 +3014,7 @@ void LevelPlayer::Get_Item(SpriteType item_type, bool force /* = false */, Movin
             // move item to itembox
             if (current_alex_type == ALEX_FIRE) {
                 // move item to itembox
-                gp_hud->Set_Item(TYPE_FIREPLANT);
+                store_item(TYPE_FIREPLANT);
             }
             // change to fire
             else {
@@ -3018,7 +3023,7 @@ void LevelPlayer::Get_Item(SpriteType item_type, bool force /* = false */, Movin
             }
         }
         // fire explosion
-        else if (current_alex_type == ALEX_FIRE && gp_hud->Get_Item() == TYPE_FIREPLANT) {
+        else if (owns_reserve && current_alex_type == ALEX_FIRE && gp_hud->Get_Item() == TYPE_FIREPLANT) {
             unsigned int ball_amount = 10;
 
             // Add another ball during lemon invincibility
@@ -3031,7 +3036,7 @@ void LevelPlayer::Get_Item(SpriteType item_type, bool force /* = false */, Movin
         }
         // move item to itembox
         else {
-            gp_hud->Set_Item(TYPE_FIREPLANT);
+            store_item(TYPE_FIREPLANT);
         }
     }
     // Blue Mushroom
@@ -3041,7 +3046,7 @@ void LevelPlayer::Get_Item(SpriteType item_type, bool force /* = false */, Movin
             // move item to itembox
             if (current_alex_type == ALEX_ICE) {
                 // move item to itembox
-                gp_hud->Set_Item(TYPE_BERRY_ICE);
+                store_item(TYPE_BERRY_ICE);
             }
             // change to ice
             else {
@@ -3050,7 +3055,7 @@ void LevelPlayer::Get_Item(SpriteType item_type, bool force /* = false */, Movin
             }
         }
         // ice explosion
-        else if (current_alex_type == ALEX_ICE && gp_hud->Get_Item() == TYPE_BERRY_ICE) {
+        else if (owns_reserve && current_alex_type == ALEX_ICE && gp_hud->Get_Item() == TYPE_BERRY_ICE) {
             unsigned int ball_amount = 10;
 
             // Add another ball during lemon invincibility
@@ -3063,7 +3068,7 @@ void LevelPlayer::Get_Item(SpriteType item_type, bool force /* = false */, Movin
         }
         // move item to itembox
         else {
-            gp_hud->Set_Item(TYPE_BERRY_ICE);
+            store_item(TYPE_BERRY_ICE);
         }
     }
     // Ghost Mushroom
@@ -3083,7 +3088,7 @@ void LevelPlayer::Get_Item(SpriteType item_type, bool force /* = false */, Movin
         }
         // move item to itembox
         else {
-            gp_hud->Set_Item(TYPE_BERRY_GHOST);
+            store_item(TYPE_BERRY_GHOST);
         }
     }
     // Mushroom 1-UP

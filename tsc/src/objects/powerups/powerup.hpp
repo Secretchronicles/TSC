@@ -13,6 +13,8 @@
 
 namespace TSC {
 
+    class LevelPlayer;
+
     class PowerUp : public MovingSprite {
     public:
         // constructor
@@ -42,8 +44,8 @@ namespace TSC {
         // if update is valid for the current state
         virtual bool Is_Update_Valid(void);
 
-        // Activate this powerup
-        virtual void Activate(void);
+        // Scripted activation uses the primary player.
+        void Activate();
 
         /* Validate the given collision object
          * returns 0 if not valid
@@ -56,6 +58,7 @@ namespace TSC {
     protected:
         PowerUp(XmlAttributes& attributes, SpriteManager* sprite_manager);
         void Set_Wings(bool winged);
+        virtual void Apply_To_Player(LevelPlayer& player) = 0;
 
         // collision from player
         virtual void Handle_Collision_Player(ObjectCollision* collision);
@@ -64,6 +67,7 @@ namespace TSC {
         float m_counter;
 
     private:
+        void Collect(LevelPlayer& player);
         bool m_winged = false;
     };
 

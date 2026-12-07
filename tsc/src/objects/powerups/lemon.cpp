@@ -74,19 +74,13 @@ Lemon* Lemon::Create_Copy() const
     return lemon;
 }
 
-void Lemon::Activate(void)
+void Lemon::Apply_To_Player(LevelPlayer& player)
 {
-    if (!m_active) {
-        return;
-    }
-
-    PowerUp::Activate();
-
     // animation
     Generate_Particles(m_pos_x + m_col_rect.m_w * 0.5f, m_pos_y + m_col_rect.m_h * 0.5f, true, 20);
 
     // activate lemon
-    pLevel_Player->Get_Item(TYPE_LEMON);
+    player.Get_Item(TYPE_LEMON);
 
     // if spawned destroy
     if (m_spawned) {

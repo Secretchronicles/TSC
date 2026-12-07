@@ -8,7 +8,7 @@ namespace TSC {
 class ScubaSupply : public PowerUp {
 public:
     ScubaSupply(XmlAttributes& attributes, SpriteManager* manager);
-    void Activate() override;
+    void Apply_To_Player(LevelPlayer& player) override;
 
 protected:
     ScubaSupply* Create_Copy() const override;

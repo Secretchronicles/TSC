@@ -31,13 +31,9 @@ std::string WindCharm::Get_XML_Type_Name()
     return "wind_charm";
 }
 
-void WindCharm::Activate()
+void WindCharm::Apply_To_Player(LevelPlayer& player)
 {
-    if (!m_active)
-        return;
-
-    PowerUp::Activate();
-    pLevel_Player->Set_Type(ALEX_CAPE);
+    player.Set_Type(ALEX_CAPE);
     if (m_spawned)
         Destroy();
     else

@@ -8,7 +8,7 @@ namespace TSC {
 class WindCharm : public PowerUp {
 public:
     WindCharm(XmlAttributes& attributes, SpriteManager* manager);
-    void Activate() override;
+    void Apply_To_Player(LevelPlayer& player) override;
 
 protected:
     WindCharm* Create_Copy() const override;

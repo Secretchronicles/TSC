@@ -60,15 +60,9 @@ Cookie* Cookie::Create_Copy() const
     return cookie;
 }
 
-void Cookie::Activate(void)
+void Cookie::Apply_To_Player(LevelPlayer& player)
 {
-    if (!m_active) {
-        return;
-    }
-
-    PowerUp::Activate();
-
-    pLevel_Player->Get_Item(TYPE_COOKIE);
+    player.Get_Item(TYPE_COOKIE);
 
     gp_hud->Add_Points(4000, m_pos_x + (m_image ? m_image->m_w / 2 : 0), m_pos_y);
 

@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Apply collected powerups to the player touching them. Keep
+	  scripted activation and the reserve slot tied to the primary player.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Apply enemy contact effects to the player involved, including
 	  the eligibility rules for Snappy and hidden Wraiths.
 		(by Lauri Ojansivu)

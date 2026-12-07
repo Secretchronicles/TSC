@@ -222,15 +222,9 @@ void Berry::Set_Type(SpriteType new_type)
     Set_Image_Set("main", true);
 }
 
-void Berry::Activate(void)
+void Berry::Apply_To_Player(LevelPlayer& player)
 {
-    if (!m_active) {
-        return;
-    }
-
-    PowerUp::Activate();
-
-    pLevel_Player->Get_Item(m_type);
+    player.Get_Item(m_type);
 
     if (m_variant->points)
         gp_hud->Add_Points(m_variant->points, m_pos_x + (m_rect.m_w * 0.5f), m_pos_y + 3);

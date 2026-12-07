@@ -13,6 +13,7 @@
 #include "../../core/sprite_manager.hpp"
 #include "../../level/level_settings.hpp"
 #include "../../level/level_editor.hpp"
+#include "../../level/level_player.hpp"
 #include "../../video/gl_surface.hpp"
 #include "../../video/renderer.hpp"
 #include "../../level/level.hpp"
@@ -125,13 +126,20 @@ bool PowerUp::Is_Update_Valid(void)
     return true;
 }
 
-void PowerUp::Activate(void)
+void PowerUp::Activate()
+{
+    if (pLevel_Player)
+        Collect(*pLevel_Player);
+}
+
+void PowerUp::Collect(LevelPlayer& player)
 {
     if (!m_active)
         return;
 
     Scripting::ActivateEvent evt;
     evt.Fire(pActive_Level->m_mruby, this);
+    Apply_To_Player(player);
 }
 
 CollisionValidType PowerUp::Validate_Collision(Sprite* obj)
@@ -192,7 +200,8 @@ void PowerUp::Handle_Collision_Player(ObjectCollision* collision)
         return;
     }
 
-    Activate();
+    if (auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj))
+        Collect(*player);
 }
 
 } // namespace TSC

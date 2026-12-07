@@ -56,10 +56,8 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
  *
  *   activate!()
  *
- * Apply the powerup to the player. This method is not really
- * useful on itself, it is overridden in the subclasses to
- * do something meaningful. Currently, it just issues
- * the C<Activate> event.
+ * Apply the powerup to the primary player after firing the
+ * C<Activate> event.
  */
 static mrb_value Activate(mrb_state* p_state, mrb_value self)
 {

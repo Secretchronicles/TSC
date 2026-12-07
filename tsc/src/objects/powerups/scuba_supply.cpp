@@ -33,15 +33,11 @@ std::string ScubaSupply::Get_XML_Type_Name()
     return m_bottle ? "air_bottle" : "scuba_gear";
 }
 
-void ScubaSupply::Activate()
+void ScubaSupply::Apply_To_Player(LevelPlayer& player)
 {
-    if (!m_active)
-        return;
-
-    PowerUp::Activate();
     if (!m_bottle)
-        pLevel_Player->Set_Scuba_Gear(true);
-    pLevel_Player->Refill_Air();
+        player.Set_Scuba_Gear(true);
+    player.Refill_Air();
     pAudio->Play_Sound("item/mushroom_blue.wav");
 
     if (m_spawned)

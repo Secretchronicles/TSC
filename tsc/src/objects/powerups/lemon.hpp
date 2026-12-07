@@ -47,7 +47,7 @@ namespace TSC {
         }
 
         // Activate the lemon
-        void Activate(void);
+        void Apply_To_Player(LevelPlayer& player) override;
 
         // update the Star
         virtual void Update(void);
