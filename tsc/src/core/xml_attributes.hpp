@@ -27,6 +27,9 @@ namespace TSC {
         //(either with or without the pixmaps dir), replace it with `filename_new'.
         void relocate_image(const std::string& filename_old, const std::string& filename_new, const std::string& attribute_name = "image");
 
+        // Format 31 used grey slider artwork for both terrain and platforms.
+        void Upgrade_Grey_Slider_Artwork(bool platform);
+
         // Before format 35, authored Y values used a different vertical origin.
         static float Upgrade_Level_Y(float position, int engine_version);
         void Upgrade_Level_Y_Property(int engine_version, const std::string& key = "posy");

@@ -78,10 +78,27 @@ grep -q 'name="segment_0_y1" value="20"' "$scratch/new-origin.tsclvl"
 grep -q 'name="posy" value="-390' "$scratch/new-origin.tsclvl"
 grep -q 'name="posy" value="-380' "$scratch/new-origin.tsclvl"
 
-sed 's/value="40"/value="31"/' "$scratch/original" > "$scratch/too-old.smclvl"
+cat > "$scratch/old-slider.smclvl" <<'XML'
+<level>
+  <information><property name="engine_version" value="31"/></information>
+  <sprite><property name="image" value="slider/grey_1/slider_left.png"/><property name="posx" value="100.03125"/><property name="uid" value="41"/></sprite>
+  <sprite><property name="image" value="ground/green_1/slider/1/brown/right.png"/><property name="posx" value="180"/><property name="uid" value="52"/></sprite>
+  <moving_platform><property name="image_top_left" value="slider/grey_1/slider_left.png"/></moving_platform>
+  <falling_platform><property name="image_top_right" value="slider/grey_1/slider_right.png"/></falling_platform>
+</level>
+XML
+"$tsc" --upgrade-level "$scratch/old-slider.smclvl" > "$scratch/new-slider.tsclvl"
+"$tsc" --check-level "$scratch/new-slider.tsclvl" | grep -q 'engine version 48'
+test "$(grep -o '<sprite>' "$scratch/new-slider.tsclvl" | wc -l)" -eq 4
+grep -q '<sprite><property name="image" value="ground/green_1/slider/1/brown/middle.png"/><property name="posx" value="118.03125"/><property name="uid" value="41"/></sprite><sprite>' "$scratch/new-slider.tsclvl"
+grep -q '<sprite><property name="image" value="ground/green_1/slider/1/brown/middle.png"/><property name="posx" value="180"/><property name="uid" value="52"/></sprite><sprite>.*name="posx" value="198"' "$scratch/new-slider.tsclvl"
+grep -q 'name="image_top_left" value="ground/green_1/slider/1/brown/left.png"' "$scratch/new-slider.tsclvl"
+grep -q 'name="image_top_right" value="ground/green_1/slider/1/brown/right.png"' "$scratch/new-slider.tsclvl"
+
+sed 's/value="40"/value="30"/' "$scratch/original" > "$scratch/too-old.smclvl"
 if "$tsc" --upgrade-level "$scratch/too-old.smclvl" > "$scratch/refused" 2>"$scratch/error"; then
     echo "Unexpected conversion of an unsupported legacy format" >&2
     exit 1
 fi
 test ! -s "$scratch/refused"
-grep -q 'requires engine version 32 or newer' "$scratch/error"
+grep -q 'requires engine version 31 or newer' "$scratch/error"

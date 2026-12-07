@@ -20,6 +20,7 @@
 #include <limits>
 #include <boost/filesystem/fstream.hpp>
 #include <libxml++/parsers/domparser.h>
+#include <libxml/tree.h>
 #include <sstream>
 #include <unordered_map>
 
@@ -65,6 +66,15 @@ int Read_Engine_Version(const XmlAttributes& properties, const fs::path& filenam
                                 " (supported through " + int_to_string(level_engine_version) + ")");
     }
     return static_cast<int>(version);
+}
+
+std::string Serialize_Level_Position(float position)
+{
+    std::ostringstream result;
+    result.imbue(std::locale::classic());
+    result.precision(std::numeric_limits<float>::max_digits10);
+    result << position;
+    return result.str();
 }
 
 void Check_Relative_Artwork_Path(const std::string& value)
@@ -158,9 +168,9 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
     const auto source = Read_Source(filename);
     if (source.engine_version > target_version)
         throw InvalidLevelError("Level conversion supports through engine version 48");
-    // Earlier formats also need to split certain obsolete sprites into multiple objects.
-    if (source.engine_version < 32)
-        throw InvalidLevelError("Level conversion requires engine version 32 or newer");
+    // Earlier formats also expand old jungle slopes into six tiles.
+    if (source.engine_version < 31)
+        throw InvalidLevelError("Level conversion requires engine version 31 or newer");
 
     xmlpp::DomParser parser;
     parser.parse_memory(source.xml);
@@ -180,11 +190,7 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
         for (auto* node : root->find("player")) {
             Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
                 const auto y = attributes.fetch<float>("posy", LevelPlayer::m_default_pos_y);
-                std::ostringstream position;
-                position.imbue(std::locale::classic());
-                position.precision(std::numeric_limits<float>::max_digits10);
-                position << XmlAttributes::Upgrade_Level_Y(y, source.engine_version);
-                attributes["posy"] = position.str();
+                attributes["posy"] = Serialize_Level_Position(XmlAttributes::Upgrade_Level_Y(y, source.engine_version));
             });
         }
         // Only these object factories use the old level origin.
@@ -200,9 +206,53 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
 
     if (source.engine_version < 47) {
         for (auto* node : root->find("sprite")) {
+            XmlAttributes middle;
             Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
                 Check_Relative_Artwork_Path(attributes.fetch<std::string>("image", ""));
                 Sprite::Upgrade_Artwork_Paths(attributes, source.engine_version);
+                if (source.engine_version >= 32)
+                    return;
+
+                const auto image = attributes.fetch<std::string>("image", "");
+                const bool left = image == "ground/green_1/slider/1/brown/left.png";
+                const bool right = image == "ground/green_1/slider/1/brown/right.png";
+                if (!left && !right)
+                    return;
+
+                // Match the loader's copy, including the authored UID on the first tile.
+                for (const auto* key : {"posx", "posy", "type", "conveyor_speed", "tile_rotation", "uid"}) {
+                    const auto value = attributes.find(key);
+                    if (value != attributes.end())
+                        middle.emplace(key, value->second);
+                }
+                attributes.erase("uid");
+                middle["image"] = "ground/green_1/slider/1/brown/middle.png";
+                const auto shifted_x = Serialize_Level_Position(attributes.fetch<float>("posx", 0.0f) + 18.0f);
+                if (left)
+                    middle["posx"] = shifted_x;
+                else
+                    attributes["posx"] = shifted_x;
+            });
+            if (!middle.empty()) {
+#ifdef USE_LIBXMLPP3
+                auto* tile = root->add_child_element("sprite");
+#else
+                auto* tile = root->add_child("sprite");
+#endif
+                for (const auto& [name, value] : middle)
+                    Add_Property(tile, name, value);
+                xmlUnlinkNode(tile->cobj());
+                xmlAddPrevSibling(node->cobj(), tile->cobj());
+            }
+        }
+    }
+
+    if (source.engine_version < 32) {
+        for (auto* node : root->find("moving_platform|falling_platform")) {
+            Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [](XmlAttributes& attributes) {
+                for (const auto* key : {"image_top_left", "image_top_middle", "image_top_right"})
+                    Check_Relative_Artwork_Path(attributes.fetch<std::string>(key, ""));
+                attributes.Upgrade_Grey_Slider_Artwork(true);
             });
         }
     }

@@ -1702,6 +1702,10 @@ std::string Sprite::Create_Name() const
 namespace TSC {
 void Sprite::Upgrade_Artwork_Paths(XmlAttributes& attributes, int engine_version)
 {
+    // V.1.7 and lower : change slider grey_1 to green_1 brown slider image paths
+    if (engine_version < 32)
+        attributes.Upgrade_Grey_Slider_Artwork(false);
+
     // V1.7.x and lower: change green_1 ground to green_3 ground image paths
     if (engine_version < 34) {
         // normal
@@ -1837,12 +1841,6 @@ std::vector<Sprite*> Create_Sprites_From_XML(XmlAttributes& attributes, int engi
         attributes.relocate_image("ground/yoshi_1/hill_up_1.png", "ground/jungle_1/slider/2_green_left.png");
         attributes.relocate_image("ground/yoshi_1/hill_up_2.png", "ground/jungle_1/slider/2_blue_left.png");
         attributes.relocate_image("ground/yoshi_1/hill_up_3.png", "ground/jungle_1/slider/2_brown_left.png");
-    }
-    // V.1.7 and lower : change slider grey_1 to green_1 brown slider image paths
-    if (engine_version < 32) {
-        attributes.relocate_image("slider/grey_1/slider_left.png", "ground/green_1/slider/1/brown/left.png");
-        attributes.relocate_image("slider/grey_1/slider_middle.png", "ground/green_1/slider/1/brown/middle.png");
-        attributes.relocate_image("slider/grey_1/slider_right.png", "ground/green_1/slider/1/brown/right.png");
     }
     // V1.9 and lower: move y coordinate bottom to 0
     attributes.Upgrade_Level_Y_Property(engine_version);

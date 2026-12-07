@@ -1248,11 +1248,8 @@ std::vector<Sprite*> Create_Moving_Platforms_From_XML(XmlAttributes& attributes,
     std::vector<Sprite*> result;
 
     // if V.1.7 and lower : change slider grey_1 to green_1 brown slider image paths
-    if (engine_version < 32) {
-        attributes.relocate_image("slider/grey_1/slider_left.png", "ground/green_1/slider/1/brown/left.png", "image_top_left");
-        attributes.relocate_image("slider/grey_1/slider_middle.png", "ground/green_1/slider/1/brown/middle.png", "image_top_middle");
-        attributes.relocate_image("slider/grey_1/slider_right.png", "ground/green_1/slider/1/brown/right.png", "image_top_right");
-    }
+    if (engine_version < 32)
+        attributes.Upgrade_Grey_Slider_Artwork(true);
     // if V.1.9 and lower : move y coordinate bottom to 0
     attributes.Upgrade_Level_Y_Property(engine_version);
 
@@ -1293,11 +1290,8 @@ std::vector<Sprite*> Create_Falling_Platforms_From_XML(XmlAttributes& attributes
     attributes["shake_time"] = "12";
 
     // if V.1.7 and lower : change slider grey_1 to green_1 brown slider image paths
-    if (engine_version < 32) {
-        attributes.relocate_image("slider/grey_1/slider_left.png", "ground/green_1/slider/1/brown/left.png", "image_top_left");
-        attributes.relocate_image("slider/grey_1/slider_middle.png", "ground/green_1/slider/1/brown/middle.png", "image_top_middle");
-        attributes.relocate_image("slider/grey_1/slider_right.png", "ground/green_1/slider/1/brown/right.png", "image_top_right");
-    }
+    if (engine_version < 32)
+        attributes.Upgrade_Grey_Slider_Artwork(true);
 
     // if V.1.9 and lower : move y coordinate bottom to 0
     attributes.Upgrade_Level_Y_Property(engine_version);

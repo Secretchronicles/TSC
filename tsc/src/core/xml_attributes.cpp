@@ -33,6 +33,16 @@ void XmlAttributes::relocate_image(const std::string& filename_old, const std::s
     }
 }
 
+void XmlAttributes::Upgrade_Grey_Slider_Artwork(bool platform)
+{
+    relocate_image("slider/grey_1/slider_left.png", "ground/green_1/slider/1/brown/left.png",
+                   platform ? "image_top_left" : "image");
+    relocate_image("slider/grey_1/slider_middle.png", "ground/green_1/slider/1/brown/middle.png",
+                   platform ? "image_top_middle" : "image");
+    relocate_image("slider/grey_1/slider_right.png", "ground/green_1/slider/1/brown/right.png",
+                   platform ? "image_top_right" : "image");
+}
+
 float XmlAttributes::Upgrade_Level_Y(float position, int engine_version)
 {
     return engine_version < 35 ? position - 600.0f : position;
