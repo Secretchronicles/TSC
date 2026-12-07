@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Play cached sound effects directly from memory without checking
+	  the resolved audio file again on each impact.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Reuse loaded projectile animation frames when selecting the same
 	  form, avoiding duplicate file reads during a fireball burst.
 		(by Lauri Ojansivu)

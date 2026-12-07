@@ -203,41 +203,36 @@ void Audio::Close(bool close_sound/*=true*/, bool close_music/*=true*/)
     m_fade_direction = FadeDirection::NONE;
 }
 
+static fs::path Resolve_Sound_Path(const fs::path& filename)
+{
+    // A caller can supply a file relative to the working directory.
+    if (filename.is_absolute() || File_Exists(filename))
+        return filename;
+    return pResource_Manager->Get_Game_Sounds_Directory() / filename;
+}
+
 Sound* Audio::Get_Sound_File(fs::path filename) const
 {
-    if (!m_initialised || !m_sound_enabled) {
-        return NULL;
-    }
+    if (!m_initialised || !m_sound_enabled)
+        return nullptr;
 
-    // not available
-    if (!File_Exists(filename)) {
-        // add sound directory if required
-        if (!filename.is_absolute())
-            filename = pResource_Manager->Get_Game_Sounds_Directory() / filename;
-    }
+    filename = Resolve_Sound_Path(filename);
+    if (auto* sound = pSound_Manager->Get_Pointer(filename))
+        return sound;
+    return Load_Sound_File(filename);
+}
 
-    Sound* sound = pSound_Manager->Get_Pointer(filename);
+Sound* Audio::Load_Sound_File(const fs::path& filename) const
+{
+    auto sound = std::make_unique<Sound>();
+    if (!sound->Load(filename))
+        return nullptr;
 
-    // if not already cached
-    if (!sound) {
-        sound = new Sound();
+    if (m_debug)
+        cout << "Loaded sound file : " << filename.c_str() << endl;
 
-        // loaded sound
-        if (sound->Load(filename)) {
-            pSound_Manager->Add(sound);
-
-            if (m_debug) {
-                cout << "Loaded sound file : " << filename.c_str() << endl;
-            }
-        }
-        // failed loading
-        else {
-            delete sound;
-            return NULL;
-        }
-    }
-
-    return sound;
+    pSound_Manager->Add(sound.get());
+    return sound.release();
 }
 
 void Audio::Report_Audio_File_Error(const fs::path& filename, const char* message, bool show_warning)
@@ -255,25 +250,19 @@ bool Audio::Play_Sound(fs::path filename, int res_id /* = -1 */, int volume /* =
         return false;
     }
 
-    // not available
-    if (!File_Exists(filename)) {
-        // add sound directory
-        if (!filename.is_absolute())
-            filename = pResource_Manager->Get_Game_Sounds_Directory() / filename;
-
-        // not found
+    filename = Resolve_Sound_Path(filename);
+    auto* sound_data = pSound_Manager->Get_Pointer(filename);
+    if (!sound_data) {
         if (!File_Exists(filename)) {
             Report_Audio_File_Error(filename, _("Sound file could not be found."));
             return false;
         }
-    }
 
-    Sound* sound_data = Get_Sound_File(filename);
-
-    // failed loading
-    if (!sound_data) {
-        Report_Audio_File_Error(filename, _("Sound file could not be loaded."));
-        return false;
+        sound_data = Load_Sound_File(filename);
+        if (!sound_data) {
+            Report_Audio_File_Error(filename, _("Sound file could not be loaded."));
+            return false;
+        }
     }
 
     // create channel

@@ -214,6 +214,7 @@ namespace TSC {
         unsigned int m_max_sounds;
 
     private:
+        Sound* Load_Sound_File(const fs::path& filename) const;
         float Effective_Music_Volume() const;
         std::unique_ptr<sf::Music> m_music_preview;
         bool m_resume_music_after_preview = false;
