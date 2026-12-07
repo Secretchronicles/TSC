@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Allow only the active level script to finish the run, change
+	  the warp return stack or display an information message.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep Ruby level metadata, drawings and boss health scoped
 	  to the level that runs the script.
 		(by Lauri Ojansivu)

@@ -195,6 +195,11 @@ static Level& Script_Level(mrb_state* state)
     return *static_cast<Level*>(state->ud);
 }
 
+static bool Is_Active_Script_Level(mrb_state* state)
+{
+    return pActive_Level == &Script_Level(state);
+}
+
 static LevelValues* Values_For(mrb_state* state, mrb_sym scope, bool create)
 {
     auto* level = static_cast<Level*>(state->ud);
@@ -380,8 +385,8 @@ static mrb_value Get_Next_Level_Filename(mrb_state* p_state, mrb_value self)
  *
  *   finish( [ win_music ] )
  *
- * The player immediately wins the level and the game resumes to the
- * world overview, advancing to the next level point. If the level was
+ * In the active level, the player immediately wins and the game resumes
+ * to the world overview, advancing to the next level point. If the level was
  * loaded using the level menu directly (and hence there is no
  * overworld), returns to the level menu.
  *
@@ -402,9 +407,12 @@ static mrb_value Get_Next_Level_Filename(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Finish(mrb_state* p_state,  mrb_value self)
 {
-    mrb_value obj;
+    mrb_value obj = mrb_nil_value();
     char* exit_name = NULL;
     mrb_get_args(p_state, "|oz", &obj, &exit_name);
+    if (!Is_Active_Script_Level(p_state))
+        return mrb_nil_value();
+
 
     if (exit_name) {
         pLevel_Manager->Finish_Level(mrb_test(obj), exit_name);
@@ -467,7 +475,8 @@ static mrb_value Display_Info_Message(mrb_state* p_state, mrb_value self)
     char* message = NULL;
     mrb_get_args(p_state, "z", &message);
 
-    gp_hud->Set_Text(message);
+    if (Is_Active_Script_Level(p_state))
+        gp_hud->Set_Text(message);
     return mrb_nil_value();
 }
 
@@ -476,7 +485,7 @@ static mrb_value Display_Info_Message(mrb_state* p_state, mrb_value self)
  *
  *   push_return( stackentry )
  *
- * Push a C<LevelClass::StackEntry> onto the return level stack.
+ * Push a C<LevelClass::StackEntry> onto the active level run's return stack.
  *
  * See L<LevelExit> for explanations on the return stack.
  */
@@ -484,6 +493,9 @@ static mrb_value Push_Return(mrb_state* p_state, mrb_value self)
 {
     mrb_value stackentry;
     mrb_get_args(p_state, "o", &stackentry);
+    if (!Is_Active_Script_Level(p_state))
+        return mrb_nil_value();
+
 
     mrb_value level = mrb_iv_get(p_state, stackentry, mrb_intern_cstr(p_state, "@level"));
     mrb_value entry = mrb_iv_get(p_state, stackentry, mrb_intern_cstr(p_state, "@entry"));
@@ -509,7 +521,7 @@ static mrb_value Pop_Return(mrb_state* p_state, mrb_value self)
 {
     std::string level, entry;
 
-    if (pLevel_Player->Pop_Return(level, entry)) {
+    if (Is_Active_Script_Level(p_state) && pLevel_Player->Pop_Return(level, entry)) {
         struct RClass* p_klass = mrb_class_get_under(p_state, mrb_class_get(p_state, "LevelClass"), "StackEntry");
         mrb_value args[2];
         args[0] = mrb_str_new_cstr(p_state, level.c_str());
@@ -533,7 +545,8 @@ static mrb_value Pop_Return(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Clear_Return(mrb_state* p_state, mrb_value self)
 {
-    pLevel_Player->Clear_Return();
+    if (Is_Active_Script_Level(p_state))
+        pLevel_Player->Clear_Return();
     return mrb_nil_value();
 }
 
