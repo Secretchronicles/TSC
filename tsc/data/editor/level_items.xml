@@ -619,6 +619,11 @@ by selecting it from the editor's menu.
 	<item>
 		<property name="object_name" value="enemy" />
 		<property name="object_tags" value="level;enemy" />
+		<property name="type" value="flying_book" />
+	</item>
+	<item>
+		<property name="object_name" value="enemy" />
+		<property name="object_tags" value="level;enemy" />
 		<property name="type" value="spikepot" />
 	</item>
 	<item>
