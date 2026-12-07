@@ -142,3 +142,17 @@ FIND_PACKAGE_HANDLE_STANDARD_ARGS(Freetype
                                   VERSION_VAR FREETYPE_VERSION_STRING)
 
 mark_as_advanced(FREETYPE_LIBRARY FREETYPE_INCLUDE_DIR_freetype2 FREETYPE_INCLUDE_DIR_ft2build)
+
+# SFML's static package can refer to either target name.
+if (Freetype_FOUND)
+  if (NOT TARGET freetype)
+    add_library(freetype UNKNOWN IMPORTED)
+    set_target_properties(freetype PROPERTIES
+      IMPORTED_LOCATION "${FREETYPE_LIBRARY}"
+      INTERFACE_INCLUDE_DIRECTORIES "${FREETYPE_INCLUDE_DIRS}")
+  endif()
+  if (NOT TARGET Freetype::Freetype)
+    add_library(Freetype::Freetype INTERFACE IMPORTED)
+    set_property(TARGET Freetype::Freetype PROPERTY INTERFACE_LINK_LIBRARIES freetype)
+  endif()
+endif()

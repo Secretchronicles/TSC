@@ -12,15 +12,23 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-pkg_check_modules(PKG_Vorbis QUIET vorbis)
+find_package(PkgConfig QUIET)
+if (PkgConfig_FOUND)
+  pkg_check_modules(PKG_Vorbis QUIET vorbis)
+endif()
 
 find_path(Vorbis_INCLUDE_DIR vorbis/codec.h
   HINTS ${PKG_Vorbis_INCLUDE_DIRS})
 find_library(Vorbis_LIBRARY vorbis
   HINTS ${PKG_Vorbis_LIBRARY_DIRS})
 
+find_package(OGG QUIET)
+find_library(Vorbis_File_LIBRARY vorbisfile HINTS ${PKG_Vorbis_LIBRARY_DIRS})
+find_library(Vorbis_Encoder_LIBRARY vorbisenc HINTS ${PKG_Vorbis_LIBRARY_DIRS})
+
 include(FindPackageHandleStandardArgs)
-find_package_handle_standard_args(Vorbis DEFAULT_MSG Vorbis_INCLUDE_DIR Vorbis_LIBRARY)
+find_package_handle_standard_args(Vorbis REQUIRED_VARS
+  Vorbis_INCLUDE_DIR Vorbis_LIBRARY Vorbis_File_LIBRARY Vorbis_Encoder_LIBRARY OGG_FOUND)
 
 set(Vorbis_LIBRARIES ${Vorbis_LIBRARY})
 set(Vorbis_INCLUDE_DIRS ${Vorbis_INCLUDE_DIR})
@@ -30,3 +38,27 @@ if (PKG_Vorbis_CFLAGS)
 endif()
 
 mark_as_advanced(Vorbis_LIBRARIES Vorbis_INCLUDE_DIRS Vorbis_DEFINITIONS)
+
+
+if (Vorbis_FOUND)
+  if (NOT TARGET Vorbis::vorbis)
+    add_library(Vorbis::vorbis UNKNOWN IMPORTED)
+    set_target_properties(Vorbis::vorbis PROPERTIES
+      IMPORTED_LOCATION "${Vorbis_LIBRARY}"
+      INTERFACE_INCLUDE_DIRECTORIES "${Vorbis_INCLUDE_DIR}"
+      INTERFACE_LINK_LIBRARIES Ogg::ogg)
+  endif()
+  if (NOT TARGET Vorbis::vorbisfile)
+    add_library(Vorbis::vorbisfile UNKNOWN IMPORTED)
+    set_target_properties(Vorbis::vorbisfile PROPERTIES
+      IMPORTED_LOCATION "${Vorbis_File_LIBRARY}"
+      INTERFACE_LINK_LIBRARIES Vorbis::vorbis)
+  endif()
+  if (NOT TARGET Vorbis::vorbisenc)
+    add_library(Vorbis::vorbisenc UNKNOWN IMPORTED)
+    set_target_properties(Vorbis::vorbisenc PROPERTIES
+      IMPORTED_LOCATION "${Vorbis_Encoder_LIBRARY}"
+      INTERFACE_LINK_LIBRARIES Vorbis::vorbis)
+  endif()
+endif()
+mark_as_advanced(Vorbis_File_LIBRARY Vorbis_Encoder_LIBRARY)

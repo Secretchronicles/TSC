@@ -12,11 +12,13 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-pkg_check_modules(PKG_OGG QUIET ogg)
+find_package(PkgConfig QUIET)
+if (PkgConfig_FOUND)
+  pkg_check_modules(PKG_OGG QUIET ogg)
+endif()
 
-find_path(OGG_INCLUDE_DIR ogg.h
-  HINTS ${PKG_OGG_INCLUDE_DIRS}
-  PATH_SUFFIXES ogg)
+find_path(OGG_INCLUDE_DIR ogg/ogg.h
+  HINTS ${PKG_OGG_INCLUDE_DIRS})
 find_library(OGG_LIBRARY
   NAMES ogg OGG
   HINTS ${PKG_OGG_LIBRARY_DIRS})
@@ -32,3 +34,11 @@ if (PKG_OGG_CFLAGS)
 endif()
 
 mark_as_advanced(OGG_LIBRARIES OGG_INCLUDE_DIRS OGG_DEFINITIONS)
+
+
+if (OGG_FOUND AND NOT TARGET Ogg::ogg)
+  add_library(Ogg::ogg UNKNOWN IMPORTED)
+  set_target_properties(Ogg::ogg PROPERTIES
+    IMPORTED_LOCATION "${OGG_LIBRARY}"
+    INTERFACE_INCLUDE_DIRECTORIES "${OGG_INCLUDE_DIR}")
+endif()

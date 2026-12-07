@@ -97,9 +97,6 @@ endif()
 ########################################
 # Dependencies
 
-# Programs used in the build process
-find_package(PkgConfig REQUIRED)
-
 if (ENABLE_NLS)
   find_package(Gettext)
 endif()
@@ -121,14 +118,9 @@ elseif (NOT APPLE)
   find_package(X11 REQUIRED)
 endif()
 
-if (APPLE)
-  # Use Homebrew's SFML 3 package targets so its native window and audio
-  # dependencies travel with the libraries.
-  find_package(SFML 3 CONFIG REQUIRED COMPONENTS Audio Graphics Window System)
-  set(SFML_LIBRARIES SFML::Audio SFML::Graphics SFML::Window SFML::System)
-else()
-  find_package(SFML COMPONENTS audio graphics window system REQUIRED)
-endif()
+# SFML 3's package targets carry the include paths and platform libraries,
+# including the transitive dependencies when SFML_STATIC_LIBRARIES is enabled.
+find_package(SFML 3 CONFIG REQUIRED COMPONENTS Audio Graphics)
 find_package(OpenGL REQUIRED)
 find_package(PNG REQUIRED)
 
@@ -150,11 +142,6 @@ endif()
 
 if (USE_LIBXMLPP3)
   find_package(LibXmlPP 3.0 REQUIRED)
-elseif (APPLE)
-  # Homebrew can have several libxml++ ABIs installed. Use the 2.6
-  # pkg-config target for matching headers, library and glibmm flags.
-  pkg_check_modules(TSC_LIBXMLPP REQUIRED IMPORTED_TARGET libxml++-2.6)
-  set(LibXmlPP_LIBRARIES PkgConfig::TSC_LIBXMLPP)
 else()
   find_package(LibXmlPP 2.6 REQUIRED)
 endif()
@@ -185,7 +172,6 @@ configure_file(${TSC_SOURCE_DIR}/src/core/credits.cpp.in ${TSC_BINARY_DIR}/credi
 # Compiler flags by dependencies
 
 include_directories(
-  ${SFML_INCLUDE_DIR}
   ${Boost_INCLUDE_DIRS}
   ${LibXmlPP_INCLUDE_DIRS}
   ${PodParser_INCLUDE_DIRS}
@@ -237,8 +223,8 @@ add_executable(tsc ${tsc_sources} ${TSC_BINARY_DIR}/credits.cpp)
 
 target_link_libraries(tsc
   ${CEGUI_LIBRARIES}
-  ${SFML_LIBRARIES}
-  ${SFML_DEPENDENCIES}
+  SFML::Audio
+  SFML::Graphics
   ${Boost_COMPONENTS}
   ${OPENGL_LIBRARIES}
   ${PNG_LIBRARIES}
@@ -260,8 +246,11 @@ elseif (WIN32)
     target_link_libraries(tsc ${TSC_SAPI_LIBRARY} ole32)
   endif()
 elseif (CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  pkg_check_modules(SPEECHD QUIET speech-dispatcher)
-  if (SPEECHD_FOUND)
+  find_package(PkgConfig QUIET)
+  if (PkgConfig_FOUND)
+    pkg_check_modules(SPEECHD QUIET speech-dispatcher)
+  endif()
+  if (PkgConfig_FOUND AND SPEECHD_FOUND)
     set_source_files_properties(src/audio/text_speech.cpp PROPERTIES COMPILE_DEFINITIONS TSC_SPEECH_DISPATCHER)
     target_include_directories(tsc PRIVATE ${SPEECHD_INCLUDE_DIRS})
     target_link_libraries(tsc ${SPEECHD_LDFLAGS})

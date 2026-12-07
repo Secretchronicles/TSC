@@ -25,13 +25,14 @@ option(CEGUI_USE_EXPAT "Workaround option: advise CEGUI to use expat instead of 
 ########################################
 # pkg-config
 
-# First we need pkg-config.
-find_package(PkgConfig)
+find_package(PkgConfig QUIET)
 
 # Check if we can find it with pkg-config.
 # (No, I don’t know why they decided to rename
 # themselves to CEGUI-0, really!)
-pkg_search_module(PKG_CEGUI QUIET CEGUI CEGUI-0)
+if (PkgConfig_FOUND)
+  pkg_search_module(PKG_CEGUI QUIET CEGUI CEGUI-0)
+endif()
 
 ########################################
 # Include dir
@@ -124,6 +125,7 @@ set(CEGUI_DEFINITIONS ${PKG_CEGUI_CFLAGS})
 
 # Register as a CMake module. This sets CEGUI_FIND_COMPONENTS
 # to the list supplied by the calling user after COMPONENTS.
+include(FindPackageHandleStandardArgs)
 find_package_handle_standard_args(CEGUI
   DEFAULT_MSG
   CEGUI_INCLUDE_DIR

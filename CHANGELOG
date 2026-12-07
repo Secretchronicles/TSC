@@ -1,5 +1,12 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Find build dependencies when pkg-config is unavailable.
+		(by Lauri Ojansivu)
+	* Use the SFML 3 CMake package on every platform and expose imported targets for its audio and FreeType dependencies.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Draw compatible particle emitters in SFML vertex batches.
 		(by Lauri Ojansivu)
 

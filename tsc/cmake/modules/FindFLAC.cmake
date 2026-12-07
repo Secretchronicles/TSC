@@ -12,7 +12,10 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-pkg_check_modules(PKG_FLAC QUIET flac)
+find_package(PkgConfig QUIET)
+if (PkgConfig_FOUND)
+  pkg_check_modules(PKG_FLAC QUIET flac)
+endif()
 
 find_path(FLAC_INCLUDE_DIR FLAC/all.h
   HINTS ${PKG_FLAC_INCLUDE_DIRS})
@@ -31,3 +34,14 @@ if (PKG_FLAC_CFLAGS)
 endif()
 
 mark_as_advanced(FLAC_LIBRARIES FLAC_INCLUDE_DIRS FLAC_DEFINITIONS)
+
+if (FLAC_FOUND AND NOT TARGET FLAC::FLAC)
+  add_library(FLAC::FLAC UNKNOWN IMPORTED)
+  set_target_properties(FLAC::FLAC PROPERTIES
+    IMPORTED_LOCATION "${FLAC_LIBRARY}"
+    INTERFACE_INCLUDE_DIRECTORIES "${FLAC_INCLUDE_DIR}")
+  find_package(OGG QUIET)
+  if (TARGET Ogg::ogg)
+    set_property(TARGET FLAC::FLAC APPEND PROPERTY INTERFACE_LINK_LIBRARIES Ogg::ogg)
+  endif()
+endif()
