@@ -41,6 +41,8 @@
 
 namespace TSC {
 
+static constexpr float fall_support_limit = 15.0f;
+
 /* *** *** *** *** *** *** *** MovingPlatform *** *** *** *** *** *** *** *** *** *** */
 
 MovingPlatform::MovingPlatform(SpriteManager* sprite_manager)
@@ -262,6 +264,18 @@ void MovingPlatform::Load_From_Savegame(SaveLevelObject* save_object)
     if (save_object->exists("shake_dir"))
         m_shake_dir = string_to_int(save_object->Get_Value("shake_dir")) != 0;
 
+    if (m_platform_state == MOVING_PLATFORM_FALL) {
+        if (save_object->exists("fall_rotation")) {
+            const float rotation = string_to_float(save_object->Get_Value("fall_rotation"));
+            if (std::isfinite(rotation))
+                Set_Rotation_Z(rotation);
+        }
+        if (save_object->exists("fall_can_be_ground"))
+            m_can_be_ground = string_to_int(save_object->Get_Value("fall_can_be_ground")) != 0;
+        else if (m_vely > fall_support_limit)
+            m_can_be_ground = false;
+    }
+
     // path state
     m_path_state.Load_From_Savegame(save_object);
 }
@@ -282,6 +296,11 @@ bool MovingPlatform::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
         Add_Property(p_element, "shake_counter", m_shake_counter);
         Add_Property(p_element, "shake_dir_counter", m_shake_dir_counter);
         Add_Property(p_element, "shake_dir", static_cast<int>(m_shake_dir));
+    }
+
+    if (m_platform_state == MOVING_PLATFORM_FALL) {
+        Add_Property(p_element, "fall_rotation", m_rotation);
+        Add_Property(p_element, "fall_can_be_ground", m_can_be_ground);
     }
 
     // path state
@@ -500,7 +519,7 @@ void MovingPlatform::Update(void)
             Apply_Gravity(2.1f);
 
             // drop objects when falling fast
-            if (m_can_be_ground && m_vely > 15.0f) {
+            if (m_can_be_ground && m_vely > fall_support_limit) {
                 m_can_be_ground = false;
             }
 

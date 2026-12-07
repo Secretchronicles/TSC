@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve falling platform rotation and support state on load.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Save the countdown and shake phase of touch-activated moving
 	  platforms so they fall on schedule after loading.
 		(by Lauri Ojansivu)
