@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Add a command-line upgrader for level formats 38 through 48 using
+	  the loader's artwork migration rules.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Read the engine version before applying level data, even when the XML
 	  metadata follows its objects. Preserve scripts written inside CDATA.
 		(by Lauri Ojansivu)

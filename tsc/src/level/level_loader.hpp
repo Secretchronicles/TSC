@@ -63,6 +63,7 @@ namespace TSC {
         void parse_file(boost::filesystem::path filename, Source* source = nullptr);
         void Parse_Text(const boost::filesystem::path& filename, const std::string& xml, Source* source = nullptr);
         static Source Read_Source(const boost::filesystem::path& filename);
+        static std::string Upgrade_Level_XML(const boost::filesystem::path& filename);
         void Load_Source(boost::filesystem::path filename, const Source& source);
         std::unique_ptr<Level> Take_Level();
 

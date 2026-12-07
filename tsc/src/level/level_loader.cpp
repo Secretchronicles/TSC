@@ -18,6 +18,7 @@
 #include <cmath>
 #include <locale>
 #include <boost/filesystem/fstream.hpp>
+#include <libxml++/parsers/domparser.h>
 #include <sstream>
 #include <unordered_map>
 
@@ -108,6 +109,45 @@ LevelLoader::Source LevelLoader::Read_Source(const boost::filesystem::path& file
     if (input.bad() || !bytes)
         throw InvalidLevelError("Cannot read level: " + path_to_utf8(filename));
     return Parse_Source(filename, bytes.str());
+}
+
+std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filename)
+{
+    constexpr int target_version = 48;
+    const auto source = Read_Source(filename);
+    if (source.engine_version > target_version)
+        throw InvalidLevelError("Level conversion supports through engine version 48");
+    // Earlier formats also need object, coordinate or particle emitter conversions.
+    if (source.engine_version < 38)
+        throw InvalidLevelError("Level conversion requires engine version 38 or newer");
+
+    xmlpp::DomParser parser;
+    parser.parse_memory(source.xml);
+    auto* document = parser.get_document();
+    auto* root = document->get_root_node();
+    const auto versions = root->find("information/property[@name='engine_version']");
+    if (versions.size() != 1)
+        throw InvalidLevelError("Expected exactly one engine version property in the level information");
+    auto* version = static_cast<xmlpp::Element*>(versions.front());
+
+    if (source.engine_version < 47) {
+        for (auto* node : root->find("sprite/property[@name='image']")) {
+            auto* image = static_cast<xmlpp::Element*>(node);
+            const std::string value = image->get_attribute_value("value");
+            // An absolute path may refer to a replacement asset outside the shipped game data.
+            if ((!value.empty() && (value.front() == '/' || value.front() == '\\')) ||
+                (value.size() > 1 && value[1] == ':'))
+                throw InvalidLevelError("Use relative sprite image paths before converting this level");
+            XmlAttributes attributes;
+            attributes["image"] = value;
+            Sprite::Upgrade_Artwork_Paths(attributes, source.engine_version);
+            if (attributes["image"] != value)
+                image->set_attribute("value", attributes["image"]);
+        }
+    }
+
+    version->set_attribute("value", int_to_string(target_version));
+    return document->write_to_string();
 }
 
 LevelLoader::Source LevelLoader::Parse_Source(const boost::filesystem::path& filename, std::string xml)

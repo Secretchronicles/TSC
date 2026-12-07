@@ -128,6 +128,7 @@ namespace TSC {
         Sprite(SpriteManager* sprite_manager, const std::string type_name = "sprite");
         // create from stream
         Sprite(XmlAttributes& attributes, SpriteManager* sprite_manager, const std::string type_name = "sprite");
+        static void Upgrade_Artwork_Paths(XmlAttributes& attributes, int engine_version);
         // destructor
         virtual ~Sprite(void);
 

@@ -21,11 +21,13 @@ namespace TSC {
 
 void XmlAttributes::relocate_image(const std::string& filename_old, const std::string& filename_new, const std::string& attribute_name /* = "image" */)
 {
-    std::string current_value = (*this)[attribute_name];
-    std::string filename_old_full = path_to_utf8(pResource_Manager->Get_Game_Pixmaps_Directory() / filename_old);
-
-    if (current_value == filename_old || current_value == filename_old_full)
+    const auto& current_value = (*this)[attribute_name];
+    // Headless conversion can resolve relative artwork names without loading game data.
+    if (current_value == filename_old ||
+        (pResource_Manager &&
+         current_value == path_to_utf8(pResource_Manager->Get_Game_Pixmaps_Directory() / filename_old))) {
         (*this)[attribute_name] = filename_new;
+    }
 }
 
 bool XmlAttributes::exists(const std::string& key)

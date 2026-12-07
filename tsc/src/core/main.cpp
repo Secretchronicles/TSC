@@ -85,6 +85,24 @@ int main(int argc, char** argv)
         return status;
     }
 
+    if (argc >= 2 && arguments[1] == "--upgrade-level") {
+        if (argc != 3) {
+            cerr << "--upgrade-level requires one level file" << endl;
+            return EXIT_FAILURE;
+        }
+        try {
+            cout << LevelLoader::Upgrade_Level_XML(utf8_to_path(arguments[2]));
+            return cout ? EXIT_SUCCESS : EXIT_FAILURE;
+        }
+        catch (const std::exception& error) {
+            cerr << arguments[2] << ": " << error.what() << endl;
+        }
+        catch (const Glib::Error& error) {
+            cerr << arguments[2] << ": " << error.what() << endl;
+        }
+        return EXIT_FAILURE;
+    }
+
     auto& replay = Get_Level_Replay();
     const bool playback = argc >= 2 && arguments[1] == "--play-replay";
     const bool recording = argc >= 2 && arguments[1] == "--record-replay";
@@ -117,6 +135,7 @@ int main(int argc, char** argv)
                 cout << "-d, --debug\tEnable debug modes with the options : game performance" << endl;
                 cout << "-l, --level\tLoad the given level" << endl;
                 cout << "    --check-level LEVEL...\tCheck engine compatibility of level files" << endl;
+                cout << "    --upgrade-level LEVEL\tWrite upgraded level XML to standard output" << endl;
                 cout << "-w, --world\tLoad the given world" << endl;
                 cout << "    --record-replay FILE LEVEL\tRecord inputs for a custom level" << endl;
                 cout << "    --play-replay FILE LEVEL [--video FILE.y4m]\tPlay recorded inputs and optionally export video" << endl;

@@ -24,6 +24,12 @@ load and begin playing given \fIWORLD\fR
 Check XML and engine compatibility for one or more level files without opening
 a game window. Print the normalized engine version for each compatible level.
 .TP
+\fB\-\-upgrade-level\fR \fILEVEL\fR
+Upgrade a level from engine format 38 through 48 to format 48 without opening
+a game window. The command writes XML to standard output and preserves
+scripts and unrecognized XML. Redirect the output to a separate file.
+Use relative sprite image paths when upgrading legacy artwork references.
+.TP
 \fB\-\-record-replay\fR \fIFILE LEVEL\fR
 Play a custom level from a level file and record its input to a new replay file.
 Close the window to stop recording.
