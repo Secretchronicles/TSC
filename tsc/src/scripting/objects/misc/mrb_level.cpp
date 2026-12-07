@@ -27,6 +27,7 @@
 #include "../../../core/game_core.hpp"
 #include "../../events/event.hpp"
 #include "../mrb_eventable.hpp"
+#include "../mrb_uids.hpp"
 #include "mrb_level.hpp"
 
 /**
@@ -1129,6 +1130,42 @@ static mrb_value Set_Sun_Light(mrb_state* state, mrb_value self)
     return self;
 }
 
+/**
+ * Method: LevelClass#spawn_player
+ *
+ *   spawn_player(x, y, joystick) -> a_level_player
+ *
+ * Add a player to the level owning this script. Joystick is the zero-based
+ * device slot, distinct from the primary player's controller and other
+ * players' slots. Call this from the level script setup to recreate the
+ * player on load. The additional player's live state is not saved.
+ */
+static mrb_value Spawn_Player(mrb_state* state, mrb_value)
+{
+    mrb_float x, y;
+    mrb_int joystick;
+    mrb_get_args(state, "ffi", &x, &y, &joystick);
+    const auto max_position = std::numeric_limits<float>::max();
+    if (!std::isfinite(x) || !std::isfinite(y) || std::abs(x) > max_position || std::abs(y) > max_position)
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Player coordinates must be finite");
+    if (joystick < 0 || joystick >= sf::Joystick::Count)
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Invalid joystick slot");
+
+    auto* player = new LevelPlayer(Get_Script_Sprite_Manager(state));
+    if (!player->Set_Actor_Joystick(static_cast<unsigned int>(joystick))) {
+        delete player;
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Joystick slot is already in use or unavailable");
+    }
+    player->Init();
+    player->Set_Image_Num(player->Get_Image() + player->m_direction, true);
+    player->Set_Pos(static_cast<float>(x), static_cast<float>(y), true);
+    player->Set_Spawned(true);
+    player->Set_Suppress_Save(true);
+    const auto wrapper = player->Create_MRuby_Object(state);
+    Add_Script_Sprite(state, wrapper, player);
+    return wrapper;
+}
+
 void TSC::Scripting::Init_Level(mrb_state* p_state)
 {
     struct RClass* p_rcLevel = mrb_define_class(p_state, "LevelClass", p_state->object_class);
@@ -1163,6 +1200,7 @@ void TSC::Scripting::Init_Level(mrb_state* p_state)
     mrb_define_method(p_state, p_rcLevel, "set_light", Set_Light, MRB_ARGS_ARG(4, 1));
     mrb_define_method(p_state, p_rcLevel, "set_sun_light", Set_Sun_Light, MRB_ARGS_REQ(2));
     mrb_define_method(p_state, p_rcLevel, "enable_flashlight", Enable_Flashlight, MRB_ARGS_ARG(1, 1));
+    mrb_define_method(p_state, p_rcLevel, "spawn_player", Spawn_Player, MRB_ARGS_REQ(3));
     mrb_define_method(p_state, p_rcLevel, "start_position", Get_Start_Position, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcLevel, "fixed_horizontal_velocity", Get_Fixed_Hor_Vel, MRB_ARGS_NONE());
 

@@ -278,6 +278,7 @@ namespace TSC {
         void Update_Oriented_Movement(float horizontal);
         std::optional<unsigned int> m_control_override;
         std::function<unsigned int()> m_actor_controls;
+        std::optional<unsigned int> m_actor_joystick;
         std::function<void(std::uint16_t, std::uint16_t, unsigned int)> m_actor_rumble;
         void Rumble_Controller(std::uint16_t low, std::uint16_t high, unsigned int milliseconds) const;
         friend class Army;

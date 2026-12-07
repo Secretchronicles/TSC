@@ -2119,16 +2119,24 @@ void LevelPlayer::Set_Actor_Controller(std::function<unsigned int()> read_contro
 
     Set_Actor_Controls(0);
     m_actor_controls = std::move(read_controls);
+    m_actor_joystick.reset();
     m_actor_rumble = std::move(rumble);
 }
 
 bool LevelPlayer::Set_Actor_Joystick(unsigned int index)
 {
-    if (this == pLevel_Player || !pJoystick || index >= sf::Joystick::Count ||
+    if (this == pLevel_Player || !m_sprite_manager || !pJoystick || index >= sf::Joystick::Count ||
         index == pJoystick->m_current_joystick)
         return false;
 
+    for (const auto* sprite : m_sprite_manager->objects) {
+        const auto* actor = dynamic_cast<const LevelPlayer*>(sprite);
+        if (actor && actor != this && !actor->m_auto_destroy && actor->m_actor_joystick == index)
+            return false;
+    }
+
     Set_Actor_Controller([index] { return pJoystick ? pJoystick->Read_Actor_Controls(index) : 0u; });
+    m_actor_joystick = index;
     return true;
 }
 
