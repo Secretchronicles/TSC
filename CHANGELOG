@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Let level authors move an actor along a cinematic camera segment
+	  on the same timing as the camera.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Let level authors place Alex or another object at a cinematic
 	  camera waypoint without scripting.
 		(by Lauri Ojansivu)

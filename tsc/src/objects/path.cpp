@@ -32,6 +32,7 @@
 #include "../core/editor/editor.hpp"
 #include "../level/level_editor.hpp"
 #include <CEGUI/widgets/Spinner.h>
+#include <CEGUI/widgets/ToggleButton.h>
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -487,6 +488,7 @@ Path::Path(XmlAttributes& attributes, SpriteManager* sprite_manager)
         obj.m_camera_caption = attributes.fetch<std::string>("segment_" + str_pos + "_camera_caption", "");
         obj.m_camera_sound = attributes.fetch<std::string>("segment_" + str_pos + "_camera_sound", "");
         obj.m_camera_actor_uid = std::max(-1, attributes.fetch<int>("segment_" + str_pos + "_camera_actor_uid", -1));
+        obj.m_camera_actor_follows = attributes.fetch<bool>("segment_" + str_pos + "_camera_actor_follows", false);
 
         m_segments.push_back(obj);
         count++;
@@ -569,6 +571,8 @@ xmlpp::Element* Path::Save_To_XML_Node(xmlpp::Element* p_element)
             Add_Property(p_node, "segment_" + str_pos + "_camera_sound", m_segments[i].m_camera_sound);
         if (m_segments[i].m_camera_actor_uid >= 0)
             Add_Property(p_node, "segment_" + str_pos + "_camera_actor_uid", m_segments[i].m_camera_actor_uid);
+        if (m_segments[i].m_camera_actor_follows)
+            Add_Property(p_node, "segment_" + str_pos + "_camera_actor_follows", true);
     }
 
     return p_node;
@@ -861,6 +865,14 @@ void Path::Editor_Activate(void)
     });
     pLevel_Editor->Add_Config_Widget(UTF8_("Place actor at waypoint"), UTF8_("Object UID to place at the end of this segment. Use 0 for Alex or -1 to leave actors in place."), mp_camera_actor);
 
+    mp_camera_actor_follows = static_cast<CEGUI::ToggleButton*>(wmgr.createWindow("TSCLook256/Checkbox", "path_segment_camera_actor_follows"));
+    mp_camera_actor_follows->setSelected(m_segments[m_editor_selected_segment].m_camera_actor_follows);
+    mp_camera_actor_follows->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged, [this](const CEGUI::EventArgs&) {
+        m_segments[m_editor_selected_segment].m_camera_actor_follows = mp_camera_actor_follows->isSelected();
+        return true;
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Actor follows segment"), UTF8_("Move the selected object with the camera along this segment."), mp_camera_actor_follows);
+
     // init
     Editor_Init();
 }
@@ -878,6 +890,7 @@ void Path::Editor_Deactivate(void)
     mp_camera_caption = nullptr;
     mp_camera_sound = nullptr;
     mp_camera_actor = nullptr;
+    mp_camera_actor_follows = nullptr;
     mp_segment_box = NULL;
 }
 
@@ -908,6 +921,7 @@ void Path::Editor_State_Update(void)
     mp_camera_sound->setText(reinterpret_cast<const CEGUI::utf8*>(
         m_segments[m_editor_selected_segment].m_camera_sound.c_str()));
     mp_camera_actor->setCurrentValue(m_segments[m_editor_selected_segment].m_camera_actor_uid);
+    mp_camera_actor_follows->setSelected(m_segments[m_editor_selected_segment].m_camera_actor_follows);
 
     // do not allow to change the start point position
     if (m_editor_selected_segment == 0) {
@@ -982,6 +996,7 @@ bool Path::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
     new_segment.m_camera_caption.clear();
     new_segment.m_camera_sound.clear();
     new_segment.m_camera_actor_uid = -1;
+    new_segment.m_camera_actor_follows = false;
     new_segment.Set_Pos(new_segment.m_x2, new_segment.m_y2, new_segment.m_x2 + 20, new_segment.m_y2 - 20);
     m_segments.insert(m_segments.begin() + m_editor_selected_segment + 1, new_segment);
 
