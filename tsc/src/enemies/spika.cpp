@@ -190,12 +190,7 @@ void Spika::Update(void)
         Add_Rotation_Z((m_velx / (m_image->m_w * 0.01f)) * pFramerate->m_speed_factor);
     }
 
-    // check for player
-    GLRect player_rect = pLevel_Player->m_col_rect;
-    player_rect.m_x += (pLevel_Player->m_col_rect.m_w / 2);
-    player_rect.m_w = 1;
-
-    // rect
+    // Build the left and right player detection regions.
     GLRect rect_left = m_col_rect;
     rect_left.m_y -= 10;
     rect_left.m_h += 10;
@@ -209,8 +204,9 @@ void Spika::Update(void)
     rect_right.m_w += m_detection_size;
 
 
+    const auto player_direction = Player_Direction_In_Regions(rect_left, rect_right);
     // if player is left
-    if (pLevel_Player->m_alex_type != ALEX_GHOST && player_rect.Intersects(rect_left)) {
+    if (player_direction == DIR_LEFT) {
         if (m_velx > -m_speed) {
             m_velx -= m_speed * 0.1f * pFramerate->m_speed_factor;
 
@@ -220,7 +216,7 @@ void Spika::Update(void)
         }
     }
     // if player is right
-    else if (pLevel_Player->m_alex_type != ALEX_GHOST && player_rect.Intersects(rect_right)) {
+    else if (player_direction == DIR_RIGHT) {
         if (m_velx < m_speed) {
             m_velx += m_speed * 0.1f * pFramerate->m_speed_factor;
 

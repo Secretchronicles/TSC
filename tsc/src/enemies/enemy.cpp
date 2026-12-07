@@ -73,6 +73,21 @@ const LevelPlayer* Living_Player_In_Scene(const Sprite* sprite, const SpriteMana
     return player;
 }
 
+template <typename Visitor>
+void Visit_Living_Players(const SpriteManager& scene, Visitor visit)
+{
+    // Keep the active player first when multiple targets are equally close.
+    const auto* active_player = scene.Get_Scene_Player();
+    if (const auto* player = Living_Player_In_Scene(active_player, scene))
+        visit(*player);
+    for (const auto* sprite : scene.objects) {
+        if (sprite != active_player && sprite->m_sprite_array == ARRAY_PLAYER) {
+            if (const auto* player = Living_Player_In_Scene(sprite, scene))
+                visit(*player);
+        }
+    }
+}
+
 template <typename Region>
 bool Has_Player_In(const SpriteManager& scene, const Region& region, bool include_ghosts)
 {
@@ -100,6 +115,37 @@ bool Enemy::Has_Player_In_Region(const GLCircle& region, bool include_ghosts) co
     return m_sprite_manager && Has_Player_In(*m_sprite_manager, region, include_ghosts);
 }
 
+ObjectDirection Enemy::Player_Direction_In_Regions(const GLRect& left, const GLRect& right) const
+{
+    if (!m_sprite_manager)
+        return DIR_UNDEFINED;
+
+    const auto origin = m_col_rect.Get_pos_middle();
+    ObjectDirection direction = DIR_UNDEFINED;
+    float best_distance = std::numeric_limits<float>::infinity();
+    Visit_Living_Players(*m_sprite_manager, [&](const LevelPlayer& player) {
+        if (player.m_alex_type == ALEX_GHOST)
+            return;
+        auto centerline = player.m_col_rect;
+        centerline.m_x += centerline.m_w * 0.5f;
+        centerline.m_w = 1.0f;
+        const auto side = centerline.Intersects(left) ? DIR_LEFT :
+                          centerline.Intersects(right) ? DIR_RIGHT : DIR_UNDEFINED;
+        if (side == DIR_UNDEFINED)
+            return;
+
+        const auto center = player.m_col_rect.Get_pos_middle();
+        const float dx = center.m_x - origin.m_x;
+        const float dy = center.m_y - origin.m_y;
+        const float distance = dx * dx + dy * dy;
+        if (distance < best_distance) {
+            best_distance = distance;
+            direction = side;
+        }
+    });
+    return direction;
+}
+
 std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertical_range, TargetAnchor anchor,
                                            float min_horizontal_range, ObjectDirection facing, TargetVisibility visibility) const
 {
@@ -111,12 +157,8 @@ std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertic
     std::optional<GLPoint> target;
     float best_distance = 0.0f;
     SpriteList objects;
-    const auto consider = [&](const Sprite* sprite) {
-        const auto* player = Living_Player_In_Scene(sprite, *m_sprite_manager);
-        if (!player)
-            return;
-
-        const auto& rect = player->m_col_rect;
+    Visit_Living_Players(*m_sprite_manager, [&](const LevelPlayer& player) {
+        const auto& rect = player.m_col_rect;
         const float dx = rect.m_x + rect.m_w * 0.5f - from.m_x;
         const float dy = rect.m_y + rect.m_h * vertical_anchor - (m_col_rect.m_y + m_col_rect.m_h * vertical_anchor);
         if (std::abs(dx) < min_horizontal_range || std::abs(dx) > horizontal_range || std::abs(dy) > vertical_range)
@@ -145,16 +187,7 @@ std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertic
 
         target = GLPoint(dx, dy);
         best_distance = distance;
-    };
-
-    // Prefer the active player at equal distance.
-    const auto* active_player = m_sprite_manager->Get_Scene_Player();
-    consider(active_player);
-    for (const auto* sprite : m_sprite_manager->objects) {
-        if (sprite != active_player && sprite->m_sprite_array == ARRAY_PLAYER)
-            consider(sprite);
-    }
-
+    });
     return target;
 }
 

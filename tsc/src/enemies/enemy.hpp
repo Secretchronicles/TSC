@@ -88,6 +88,9 @@ namespace TSC {
                                             ObjectDirection facing = DIR_UNDEFINED,
                                             TargetVisibility visibility = TargetVisibility::Require) const;
 
+        // Find the closest non-ghost player's vertical centerline in the approach regions.
+        ObjectDirection Player_Direction_In_Regions(const GLRect& left, const GLRect& right) const;
+
         // Test an attack region against living players in this scene.
         bool Has_Player_In_Region(const GLRect& region, bool include_ghosts = false) const;
         bool Has_Player_In_Region(const GLCircle& region, bool include_ghosts = false) const;
