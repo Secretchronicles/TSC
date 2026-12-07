@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Recheck the target after a Shooterplant or Flying Book warning so
+	  they can abort the attack when the player moves behind cover.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Let level authors hold the cinematic camera at individual path
 	  waypoints before moving to the next segment.
 		(by Lauri Ojansivu)

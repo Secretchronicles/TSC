@@ -9,6 +9,8 @@
 #include "../level/level_player.hpp"
 #include "../level/object_factory.hpp"
 
+#include <cmath>
+
 namespace TSC {
 
 Shooterplant::Shooterplant(XmlAttributes& attributes, SpriteManager* manager)
@@ -52,19 +54,27 @@ void Shooterplant::Update()
     if (m_wait > 0.0f)
         return;
 
+    const auto target = Player_Target(210.0f, 35.0f, TargetAnchor::Feet);
+    const auto direction = target && std::abs(target->m_x) >= 35.0f
+        ? (target->m_x < 0.0f ? DIR_LEFT : DIR_RIGHT) : DIR_UNDEFINED;
     if (m_aiming) {
-        Shoot();
+        // Only release the shot if the player is still visible on the aimed side.
+        if (direction == m_direction) {
+            Shoot();
+            m_wait = 70.0f;
+        }
+        else {
+            m_wait = 0.0f;
+        }
         Set_Image_Set("rest");
         m_aiming = false;
-        m_wait = 70.0f;
         return;
     }
 
-    const auto target = Player_Target(210.0f, 35.0f, TargetAnchor::Feet);
-    if (!target || (target->m_x > -35.0f && target->m_x < 35.0f))
+    if (direction == DIR_UNDEFINED)
         return;
 
-    Set_Direction(target->m_x < 0.0f ? DIR_LEFT : DIR_RIGHT);
+    Set_Direction(direction);
     Update_Rotation_Hor();
     Set_Image_Set("aim");
     m_aiming = true;

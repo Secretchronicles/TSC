@@ -60,28 +60,32 @@ void FlyingBook::Update()
     const float step = pFramerate->m_speed_factor;
     m_wait -= step;
     switch (m_phase) {
-    case Phase::Hovering: {
+    case Phase::Hovering:
+    case Phase::Warning: {
         if (m_wait > 0.0f)
             return;
         const auto target = Player_Target(170.0f, 160.0f, TargetAnchor::Center);
-        if (!target || target->m_y < 22.0f)
+        if (!target || target->m_y < 22.0f) {
+            if (m_phase == Phase::Warning)
+                Hover();
             return;
-        m_perch = GLPoint(m_pos_x, m_pos_y);
-        const float distance = std::hypot(target->m_x, target->m_y);
-        m_dive_velocity = GLPoint(target->m_x * 5.25f / distance, target->m_y * 5.25f / distance);
-        m_wait = 19.0f;
-        m_phase = Phase::Warning;
-        Set_Image_Set("dive");
-        break;
-    }
-    case Phase::Warning:
-        if (m_wait <= 0.0f) {
-            m_phase = Phase::Diving;
+        }
+        if (m_phase == Phase::Hovering) {
+            m_perch = GLPoint(m_pos_x, m_pos_y);
+            m_wait = 19.0f;
+            m_phase = Phase::Warning;
+            Set_Image_Set("dive");
+        }
+        else {
+            // Aim along the clear line at takeoff, then commit to the dive.
+            const float distance = std::hypot(target->m_x, target->m_y);
+            m_velx = target->m_x * 5.25f / distance;
+            m_vely = target->m_y * 5.25f / distance;
             m_wait = 37.0f;
-            m_velx = m_dive_velocity.m_x;
-            m_vely = m_dive_velocity.m_y;
+            m_phase = Phase::Diving;
         }
         break;
+    }
     case Phase::Diving:
         if (m_wait <= 0.0f)
             Return_To_Perch();

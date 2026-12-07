@@ -27,7 +27,6 @@ private:
 
     Phase m_phase = Phase::Hovering;
     GLPoint m_perch;
-    GLPoint m_dive_velocity;
     float m_wait = 0.0f;
 };
 
