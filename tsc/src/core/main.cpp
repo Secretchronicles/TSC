@@ -285,6 +285,8 @@ int main(int argc, char** argv)
                 // update speedfactor
                 pFramerate->Update();
             }
+            if (recording)
+                replay.Finish_Recording();
         }
         catch (const ReplayLevelError& error) {
             std::cerr << error.what() << std::endl;
@@ -670,6 +672,8 @@ void Update_Game(void)
     static bool replay_level_seen = false;
     const bool replay_frame = replay.Enabled() && Game_Mode == MODE_LEVEL;
     if (replay.Enabled() && replay_level_seen && !replay_frame) {
+        if (replay.Playing())
+            replay.Verify_End();
         game_exit = true;
         return;
     }

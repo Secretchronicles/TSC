@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Record and check the final frame count for new level replays.
+	  Continue accepting replay files in versions 1 and 2.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Release renderer shaders before closing the graphics context
 	  so the game can exit cleanly after replay playback on macOS.
 		(by Lauri Ojansivu)

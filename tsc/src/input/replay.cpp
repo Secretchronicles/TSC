@@ -11,7 +11,8 @@
 namespace TSC {
 namespace {
 
-constexpr char replay_header[] = "TSC-LEVEL-REPLAY-2";
+constexpr char replay_header[] = "TSC-LEVEL-REPLAY-3";
+constexpr char checksummed_replay_header[] = "TSC-LEVEL-REPLAY-2";
 constexpr char legacy_replay_header[] = "TSC-LEVEL-REPLAY-1";
 constexpr unsigned int first_input = INP_UP;
 constexpr unsigned int last_input = INP_FLASHLIGHT;
@@ -56,13 +57,14 @@ void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::
         std::uint64_t source_hash;
         unsigned int always_run;
         if (!(parser >> header >> source_hash >> m_seed >> always_run) ||
-            (header != replay_header && header != legacy_replay_header) ||
+            (header != replay_header && header != checksummed_replay_header && header != legacy_replay_header) ||
             always_run > 1 || !(parser >> std::ws).eof())
             throw std::runtime_error("Invalid or unsupported replay header");
         if (source_hash != m_level_hash)
             throw std::runtime_error("The replay was recorded with a different level file");
         m_always_run = always_run != 0;
-        m_check_level_loads = header == replay_header;
+        m_check_level_loads = header != legacy_replay_header;
+        m_require_end = header == replay_header;
     }
     else {
         if (boost::filesystem::exists(replay_file))
@@ -115,6 +117,29 @@ void LevelReplay::End_Record_Frame()
     m_output.flush();
     if (!m_output)
         throw std::runtime_error("Cannot write the replay frame");
+    ++m_frame_count;
+}
+
+void LevelReplay::Finish_Recording()
+{
+    if (!m_output.is_open())
+        return;
+    if (m_recording_frame)
+        throw ReplayLevelError("Cannot finish an incomplete replay frame");
+    m_output << "E " << m_frame_count << '\n';
+    m_output.close();
+    if (!m_output)
+        throw ReplayLevelError("Cannot finish writing the replay");
+}
+
+void LevelReplay::Verify_End()
+{
+    if (!m_require_end)
+        return;
+
+    ReplayFrame extra;
+    if (Read_Frame(extra))
+        throw ReplayLevelError("The level ended before the replay's final frame");
 }
 
 void LevelReplay::Check_Level_Load(const std::string& filename, const std::string& source)
@@ -154,34 +179,53 @@ void LevelReplay::Check_Level_Load(const std::string& filename, const std::strin
 
 bool LevelReplay::Read_Frame(ReplayFrame& frame)
 {
+    if (m_playback_finished)
+        return false;
+
     // Bound the input buffer before reading from a replay supplied by the user.
     std::array<char, 5 * edge_limit + 32> line{};
     if (!m_input.getline(line.data(), line.size()) || m_input.eof()) {
         if (m_input.eof() && !m_input.bad() && m_input.gcount() == 0) {
+            if (m_require_end)
+                throw ReplayLevelError("The replay is missing its end record");
             if (m_video.is_open() && !m_video.flush())
-                throw std::runtime_error("Cannot finish writing the replay video");
+                throw ReplayLevelError("Cannot finish writing the replay video");
+            m_playback_finished = true;
             return false;
         }
-        throw std::runtime_error("Truncated or oversized replay frame");
+        throw ReplayLevelError("Truncated or oversized replay frame");
     }
 
     if (m_check_level_loads && line[0] == 'L')
         throw ReplayLevelError("A level recorded in the replay did not load");
     std::istringstream parser(line.data());
     parser.imbue(std::locale::classic());
+    if (m_require_end && line[0] == 'E') {
+        std::string record;
+        std::uint64_t frames;
+        if (!(parser >> record >> frames) || record != "E" || frames != m_frame_count ||
+            !(parser >> std::ws).eof() || m_input.peek() != std::char_traits<char>::eof() || m_input.bad())
+            throw ReplayLevelError("Invalid replay end record or unexpected data after it");
+        if (m_video.is_open() && !m_video.flush())
+            throw ReplayLevelError("Cannot finish writing the replay video");
+        m_playback_finished = true;
+        return false;
+    }
+
     ReplayFrame parsed;
     std::size_t count;
     if (!(parser >> parsed.held >> count) || (parsed.held & ~valid_mask) != 0 || count > edge_limit)
-        throw std::runtime_error("Invalid replay frame");
+        throw ReplayLevelError("Invalid replay frame");
     for (std::size_t i = 0; i < count; ++i) {
         unsigned int code;
         if (!(parser >> code) || code / 4 < first_input || code / 4 > last_input)
-            throw std::runtime_error("Invalid replay input");
+            throw ReplayLevelError("Invalid replay input");
         parsed.edges.push_back({static_cast<InputIdentifier>(code / 4), (code & 2) != 0, (code & 1) != 0});
     }
     if (!(parser >> std::ws).eof())
-        throw std::runtime_error("Unexpected replay input data");
+        throw ReplayLevelError("Unexpected replay input data");
     frame = std::move(parsed);
+    ++m_frame_count;
     return true;
 }
 

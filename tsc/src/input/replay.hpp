@@ -40,7 +40,9 @@ public:
     void Begin_Record_Frame(unsigned int held);
     void Record_Input(InputIdentifier input, bool pressed, bool notify_script);
     void End_Record_Frame();
+    void Finish_Recording();
     bool Read_Frame(ReplayFrame& frame);
+    void Verify_End();
     void Check_Level_Load(const std::string& filename, const std::string& source);
 
     void Open_Video(const boost::filesystem::path& filename);
@@ -63,6 +65,9 @@ private:
     bool m_playing = false;
     bool m_recording_frame = false;
     bool m_check_level_loads = true;
+    bool m_require_end = true;
+    bool m_playback_finished = false;
+    std::uint64_t m_frame_count = 0;
     std::vector<std::uint64_t> m_frame_level_hashes;
     ReplayFrame m_recorded;
 };
