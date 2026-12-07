@@ -64,19 +64,11 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 /**
  * Method: Cookie#activate!
  *
- *   activate!()
+ *   activate!([player])
  *
- * Apply the item to Alex. Doing so will destroy the cookie in
- * any case, but note that applying it does not necessarily cause
- * it to have an effect on Alex. If Alex already has 99 lifes,
- * it will just cause points.
+ * Give the cookie to the selected player or the scene's primary player.
+ * If the player already has 99 lives, the cookie only awards points.
  */
-static mrb_value Activate(mrb_state* p_state, mrb_value self)
-{
-    Cookie* p_cookie = Get_Data_Ptr<Cookie>(p_state, self);
-    p_cookie->Activate();
-    return mrb_nil_value();
-}
 
 void TSC::Scripting::Init_Cookie(mrb_state* p_state)
 {
@@ -84,5 +76,4 @@ void TSC::Scripting::Init_Cookie(mrb_state* p_state)
     MRB_SET_INSTANCE_TT(p_rcCookie, MRB_TT_DATA);
 
     mrb_define_method(p_state, p_rcCookie, "initialize", Initialize, MRB_ARGS_NONE());
-    mrb_define_method(p_state, p_rcCookie, "activate!", Activate, MRB_ARGS_NONE());
 }

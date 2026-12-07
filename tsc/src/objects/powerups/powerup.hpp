@@ -44,8 +44,9 @@ namespace TSC {
         // if update is valid for the current state
         virtual bool Is_Update_Valid(void);
 
-        // Scripted activation uses the primary player.
+        // Scripted activation without a collector uses the scene's primary player.
         void Activate();
+        void Collect(LevelPlayer& player);
 
         /* Validate the given collision object
          * returns 0 if not valid
@@ -67,7 +68,6 @@ namespace TSC {
         float m_counter;
 
     private:
-        void Collect(LevelPlayer& player);
         bool m_winged = false;
     };
 

@@ -182,20 +182,12 @@ static mrb_value Get_Glim_Mode(mrb_state* p_state, mrb_value self)
 /**
  * Method: Berry#activate!
  *
- *   activate!()
+ *   activate!([player])
  *
- * Apply the item to Alex. Doing so will destroy the berry in
- * any case, but note that applying it does not necessarily cause
- * it to have an effect on Alex (use L<LevelPlayer#type=> for
- * that). Instead, it may be stored in the item box, or even
- * just have no effect if that is already full.
+ * Give the berry to the selected player or the scene's primary player.
+ * The berry may be stored in the reserve box if the player already has
+ * a form it cannot improve. Use L<LevelPlayer#type=> to set a form directly.
  */
-static mrb_value Activate(mrb_state* p_state, mrb_value self)
-{
-    Berry* p_berry = Get_Data_Ptr<Berry>(p_state, self);
-    p_berry->Activate();
-    return mrb_nil_value();
-}
 
 void TSC::Scripting::Init_Berry(mrb_state* p_state)
 {
@@ -207,5 +199,4 @@ void TSC::Scripting::Init_Berry(mrb_state* p_state)
     mrb_define_method(p_state, p_rcBerry, "type", Get_Type, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcBerry, "glimming=", Set_Glim_Mode, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcBerry, "glimming?", Get_Glim_Mode, MRB_ARGS_NONE());
-    mrb_define_method(p_state, p_rcBerry, "activate!", Activate, MRB_ARGS_NONE());
 }

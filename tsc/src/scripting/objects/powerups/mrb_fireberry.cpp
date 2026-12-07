@@ -58,20 +58,12 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 /**
  * Method: Fireberry#activate!
  *
- *   activate!()
+ *   activate!([player])
  *
- * Apply the item to Alex. Doing so will destroy the fireberry in
- * any case, but note that applying it does not necessarily cause
- * it to have an effect on Alex (use L<LevelPlayer#type=> for
- * that). Instead, it may be stored in the item box, or even
- * just have no effect if that is already full.
+ * Give the fireberry to the selected player or the scene's primary player.
+ * The fireberry may be stored in the reserve box if the player already has
+ * a form it cannot improve. Use L<LevelPlayer#type=> to set a form directly.
  */
-static mrb_value Activate(mrb_state* p_state, mrb_value self)
-{
-    FirePlant* p_fireberry = Get_Data_Ptr<FirePlant>(p_state, self);
-    p_fireberry->Activate();
-    return mrb_nil_value();
-}
 
 void TSC::Scripting::Init_Fireberry(mrb_state* p_state)
 {
@@ -79,5 +71,4 @@ void TSC::Scripting::Init_Fireberry(mrb_state* p_state)
     MRB_SET_INSTANCE_TT(p_rcFireberry, MRB_TT_DATA);
 
     mrb_define_method(p_state, p_rcFireberry, "initialize", Initialize, MRB_ARGS_NONE());
-    mrb_define_method(p_state, p_rcFireberry, "activate!", Activate, MRB_ARGS_NONE());
 }

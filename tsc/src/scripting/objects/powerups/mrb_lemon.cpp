@@ -61,18 +61,11 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 /**
  * Method: Lemon#activate!
  *
- *   activate!()
+ *   activate!([player])
  *
- * Apply the item to Alex. Doing so will destroy the lemon. If
- * Alex already has lemon effect, the lemon effect time is reset
- * to 0.
+ * Give the lemon to the selected player or the scene's primary player.
+ * This restarts the lemon effect if it is already active.
  */
-static mrb_value Activate(mrb_state* p_state, mrb_value self)
-{
-    Lemon* p_lemon = Get_Data_Ptr<Lemon>(p_state, self);
-    p_lemon->Activate();
-    return mrb_nil_value();
-}
 
 /**
  * Method: Lemon#glimming=
@@ -111,7 +104,6 @@ void TSC::Scripting::Init_Lemon(mrb_state* p_state)
     MRB_SET_INSTANCE_TT(p_rcLemon, MRB_TT_DATA);
 
     mrb_define_method(p_state, p_rcLemon, "initialize", Initialize, MRB_ARGS_NONE());
-    mrb_define_method(p_state, p_rcLemon, "activate!", Activate, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcLemon, "glimming=", Set_Glim_Mode, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcLemon, "glimming?", Get_Glim_Mode, MRB_ARGS_NONE());
 }

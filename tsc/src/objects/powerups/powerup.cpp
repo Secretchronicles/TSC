@@ -128,8 +128,10 @@ bool PowerUp::Is_Update_Valid(void)
 
 void PowerUp::Activate()
 {
-    if (pLevel_Player)
-        Collect(*pLevel_Player);
+    if (m_sprite_manager) {
+        if (auto* player = dynamic_cast<LevelPlayer*>(m_sprite_manager->Get_Scene_Player()))
+            Collect(*player);
+    }
 }
 
 void PowerUp::Collect(LevelPlayer& player)
