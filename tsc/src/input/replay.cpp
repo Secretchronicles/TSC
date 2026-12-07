@@ -293,12 +293,11 @@ void LevelReplay::Open_Video(const boost::filesystem::path& filename, std::optio
             throw std::runtime_error("Video size must be WIDTHxHEIGHT with dimensions from 1 to 4096");
         m_requested_video_size = requested;
     }
-    if (boost::filesystem::exists(filename))
-        throw std::runtime_error("The video output file already exists");
-    m_video.open(filename, std::ios::binary);
-    if (!m_video)
+    if (filename.empty())
         throw std::runtime_error("Cannot open the replay video");
-    m_video.imbue(std::locale::classic());
+    if (boost::filesystem::exists(boost::filesystem::symlink_status(filename)))
+        throw std::runtime_error("The video output file already exists");
+    m_video_path = boost::filesystem::absolute(filename);
 }
 
 void LevelReplay::Write_Video_Frame(unsigned int width, unsigned int height, const std::uint8_t* bottom_up_rgb)
@@ -309,6 +308,16 @@ void LevelReplay::Write_Video_Frame(unsigned int width, unsigned int height, con
     if (m_video_width == 0) {
         if (m_requested_video_size && *m_requested_video_size != sf::Vector2u(width, height))
             throw ReplayLevelError("The window could not provide the requested replay video size");
+        // A failed level load or an invalid first frame leaves no video file.
+        boost::system::error_code error;
+        if (boost::filesystem::exists(boost::filesystem::symlink_status(m_video_path, error)))
+            throw ReplayLevelError("The video output file already exists");
+        if (error && error != boost::system::errc::no_such_file_or_directory)
+            throw ReplayLevelError("Cannot check the replay video output file");
+        m_video.open(m_video_path, std::ios::binary);
+        if (!m_video)
+            throw ReplayLevelError("Cannot open the replay video");
+        m_video.imbue(std::locale::classic());
         m_video_width = width;
         m_video_height = height;
         m_video << "YUV4MPEG2 W" << width << " H" << height << " F" << speedfactor_fps

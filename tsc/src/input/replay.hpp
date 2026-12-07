@@ -58,7 +58,7 @@ public:
 
     void Open_Video(const boost::filesystem::path& filename, std::optional<std::string> size = std::nullopt);
     std::optional<sf::Vector2u> Requested_Video_Size() const { return m_requested_video_size; }
-    bool Exporting_Video() const { return m_video.is_open(); }
+    bool Exporting_Video() const { return !m_video_path.empty(); }
     void Mark_Video_Frame() { m_video_frame_pending = Exporting_Video(); }
     bool Has_Video_Frame() const { return m_video_frame_pending; }
     void Write_Video_Frame(unsigned int width, unsigned int height, const std::uint8_t* bottom_up_rgb);
@@ -70,6 +70,7 @@ private:
     boost::filesystem::ifstream m_input;
     boost::filesystem::ofstream m_output;
     boost::filesystem::ofstream m_video;
+    boost::filesystem::path m_video_path;
     std::optional<sf::Vector2u> m_requested_video_size;
     unsigned int m_video_width = 0;
     unsigned int m_video_height = 0;

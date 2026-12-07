@@ -114,6 +114,20 @@ def test_replays(tsc, directory):
             error="Replay seed must be an unsigned 32-bit decimal integer")
         assert not rejected_replay.exists()
 
+    incompatible = directory / "incompatible.replay"
+    bad_checksum = int(records[1].split()[1]) ^ 1
+    incompatible.write_text("\n".join([records[0], f"L {bad_checksum}", *records[2:]]) + "\n",
+                            encoding="utf-8")
+    retry_video = directory / "retry.y4m"
+    run("UTC", "--play-replay", incompatible, level, "--video", retry_video,
+        error="Level changed since the replay was recorded")
+    assert not retry_video.exists()
+    run("UTC", "--play-replay", replay, level, "--video", retry_video)
+    check_video(retry_video)
+    run("UTC", "--play-replay", replay, level, "--video", retry_video,
+        error="The video output file already exists")
+    check_video(retry_video)
+
     sized_video = directory / "clock-801x601.y4m"
     run("UTC", "--play-replay", replay, level, "--video", sized_video, "--video-size", "801x601")
     check_video(sized_video, (801, 601))
