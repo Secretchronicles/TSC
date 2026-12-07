@@ -190,6 +190,11 @@ using namespace TSC::Scripting;
 
 MRUBY_IMPLEMENT_EVENT(save_load);
 
+static Level& Script_Level(mrb_state* state)
+{
+    return *static_cast<Level*>(state->ud);
+}
+
 static LevelValues* Values_For(mrb_state* state, mrb_sym scope, bool create)
 {
     auto* level = static_cast<Level*>(state->ud);
@@ -278,7 +283,7 @@ static mrb_value Set_Data(mrb_state* state, mrb_value)
  */
 static mrb_value Get_Author(mrb_state* p_state,  mrb_value self)
 {
-    return mrb_str_new_cstr(p_state, pActive_Level->Get_Author().c_str());
+    return mrb_str_new_cstr(p_state, Script_Level(p_state).Get_Author().c_str());
 }
 
 /**
@@ -290,7 +295,7 @@ static mrb_value Get_Author(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Get_Description(mrb_state* p_state, mrb_value self)
 {
-    return mrb_str_new_cstr(p_state, pActive_Level->Get_Description().c_str());
+    return mrb_str_new_cstr(p_state, Script_Level(p_state).Get_Description().c_str());
 }
 
 /**
@@ -304,7 +309,7 @@ static mrb_value Get_Description(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Difficulty(mrb_state* p_state, mrb_value self)
 {
-    return mrb_fixnum_value(pActive_Level->Get_Difficulty());
+    return mrb_fixnum_value(Script_Level(p_state).Get_Difficulty());
 }
 
 /**
@@ -316,7 +321,7 @@ static mrb_value Get_Difficulty(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Engine_Version(mrb_state* p_state, mrb_value self)
 {
-    return mrb_fixnum_value(pActive_Level->Get_Engine_Version());
+    return mrb_fixnum_value(Script_Level(p_state).Get_Engine_Version());
 }
 
 /**
@@ -328,7 +333,7 @@ static mrb_value Get_Engine_Version(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Filename(mrb_state* p_state, mrb_value self)
 {
-    return mrb_str_new_cstr(p_state, path_to_utf8(pActive_Level->Get_Filename()).c_str());
+    return mrb_str_new_cstr(p_state, path_to_utf8(Script_Level(p_state).Get_Filename()).c_str());
 }
 
 /**
@@ -341,7 +346,7 @@ static mrb_value Get_Filename(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Music_Filename(mrb_state* p_state, mrb_value self)
 {
-    return mrb_str_new_cstr(p_state, path_to_utf8(pActive_Level->Get_Music_Filename()).c_str());
+    return mrb_str_new_cstr(p_state, path_to_utf8(Script_Level(p_state).Get_Music_Filename()).c_str());
 }
 
 /**
@@ -353,7 +358,7 @@ static mrb_value Get_Music_Filename(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Script(mrb_state* p_state, mrb_value self)
 {
-    return mrb_str_new_cstr(p_state, pActive_Level->Get_Script().c_str());
+    return mrb_str_new_cstr(p_state, Script_Level(p_state).Get_Script().c_str());
 }
 
 /**
@@ -367,7 +372,7 @@ static mrb_value Get_Script(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Next_Level_Filename(mrb_state* p_state, mrb_value self)
 {
-    return mrb_str_new_cstr(p_state, path_to_utf8(pActive_Level->Get_Next_Level_Filename()).c_str());
+    return mrb_str_new_cstr(p_state, path_to_utf8(Script_Level(p_state).Get_Next_Level_Filename()).c_str());
 }
 
 /**
@@ -576,10 +581,10 @@ static mrb_value Get_Boundaries(mrb_state* p_state, mrb_value self)
     struct RClass* p_class = mrb_class_get(p_state, "Rect");
 
     mrb_value args[4];
-    args[0] = mrb_float_value(p_state, pActive_Level->Get_Camera_Limits().m_x);
-    args[1] = mrb_float_value(p_state, pActive_Level->Get_Camera_Limits().m_y);
-    args[2] = mrb_float_value(p_state, pActive_Level->Get_Camera_Limits().m_w);
-    args[3] = mrb_float_value(p_state, pActive_Level->Get_Camera_Limits().m_h);
+    args[0] = mrb_float_value(p_state, Script_Level(p_state).Get_Camera_Limits().m_x);
+    args[1] = mrb_float_value(p_state, Script_Level(p_state).Get_Camera_Limits().m_y);
+    args[2] = mrb_float_value(p_state, Script_Level(p_state).Get_Camera_Limits().m_w);
+    args[3] = mrb_float_value(p_state, Script_Level(p_state).Get_Camera_Limits().m_h);
 
     return mrb_obj_new(p_state, p_class, 4, args);
 }
@@ -598,8 +603,8 @@ static mrb_value Get_Start_Position(mrb_state* p_state, mrb_value self)
     struct RClass* p_class = mrb_class_get(p_state, "Point");
 
     mrb_value args[2];
-    args[0] = mrb_float_value(p_state, pActive_Level->Get_Player_Start_Position().m_x);
-    args[1] = mrb_float_value(p_state, pActive_Level->Get_Player_Start_Position().m_y);
+    args[0] = mrb_float_value(p_state, Script_Level(p_state).Get_Player_Start_Position().m_x);
+    args[1] = mrb_float_value(p_state, Script_Level(p_state).Get_Player_Start_Position().m_y);
 
     return mrb_obj_new(p_state, p_class, 2, args);
 }
@@ -616,7 +621,7 @@ static mrb_value Get_Start_Position(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Fixed_Hor_Vel(mrb_state* p_state, mrb_value self)
 {
-    return mrb_float_value(p_state, pActive_Level->Get_Fixed_Camera_Horizontal_Velocity());
+    return mrb_float_value(p_state, Script_Level(p_state).Get_Fixed_Camera_Horizontal_Velocity());
 }
 
 /********************* StackEntry ********************/
@@ -899,7 +904,7 @@ static mrb_value Set_Drawing(mrb_state* p_state, bool line)
         drawing.shape = GLRect(x, y, w, h);
     drawing.color = Color(std::string(hex));
     drawing.world_coordinates = world;
-    pActive_Level->m_script_drawings.insert_or_assign(static_cast<int>(slot), drawing);
+    Script_Level(p_state).m_script_drawings.insert_or_assign(static_cast<int>(slot), drawing);
     return mrb_nil_value();
 }
 
@@ -952,7 +957,7 @@ static mrb_value Remove_Drawing(mrb_state* p_state, mrb_value self)
     mrb_get_args(p_state, "i", &slot);
     if (!Valid_Drawing_Slot(slot))
         mrb_raise(p_state, mrb_exc_get(p_state, "ArgumentError"), "drawing slot must be in 0..127");
-    return mrb_bool_value(pActive_Level->m_script_drawings.erase(static_cast<int>(slot)) != 0);
+    return mrb_bool_value(Script_Level(p_state).m_script_drawings.erase(static_cast<int>(slot)) != 0);
 }
 
 /**
@@ -971,9 +976,10 @@ static mrb_value Set_Boss_Health(mrb_state* p_state, mrb_value self)
         mrb_raise(p_state, MRB_ARGUMENT_ERROR(p_state), "boss health must be finite and total must be positive");
     }
 
-    pActive_Level->m_boss_health = static_cast<float>(std::clamp(current, static_cast<mrb_float>(0), total) / total);
-    if (Game_Mode == MODE_LEVEL)
-        gp_hud->Set_Boss_Health(pActive_Level->m_boss_health);
+    auto& level = Script_Level(p_state);
+    level.m_boss_health = static_cast<float>(std::clamp(current, static_cast<mrb_float>(0), total) / total);
+    if (Game_Mode == MODE_LEVEL && pActive_Level == &level)
+        gp_hud->Set_Boss_Health(level.m_boss_health);
     return mrb_nil_value();
 }
 
@@ -986,8 +992,9 @@ static mrb_value Set_Boss_Health(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Hide_Boss_Health(mrb_state* p_state, mrb_value self)
 {
-    pActive_Level->m_boss_health.reset();
-    if (Game_Mode == MODE_LEVEL)
+    auto& level = Script_Level(p_state);
+    level.m_boss_health.reset();
+    if (Game_Mode == MODE_LEVEL && pActive_Level == &level)
         gp_hud->Set_Boss_Health(std::nullopt);
     return mrb_nil_value();
 }

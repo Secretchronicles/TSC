@@ -676,7 +676,7 @@ static mrb_value Preload_Image_Set(mrb_state* p_state, mrb_value self)
     char* path = nullptr;
     mrb_get_args(p_state, "z", &path);
 
-    Sprite images(pActive_Level->m_sprite_manager);
+    Sprite images(Get_Script_Sprite_Manager(p_state));
     return mrb_bool_value(images.Add_Image_Set("preload", utf8_to_path(path)));
 }
 
