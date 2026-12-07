@@ -27,17 +27,18 @@ namespace TSC {
      * forget to do anything and just stupidly run into them.
      * Don't fall for it! Take them very seriously! Pay attention!
      */
+    class FurballVariant;
+    class FurballBossVariant;
+
     class Furball : public Enemy {
     public:
         // constructor
         Furball(SpriteManager* sprite_manager);
-        // create from stream
-        Furball(XmlAttributes& attributes, SpriteManager* sprite_manager);
+        // Read old level and editor records through the shared Furball XML format.
+        static Furball* Create_From_XML(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
         virtual ~Furball(void);
 
-        // init defaults
-        void Init(void);
         bool Set_Gravity_Direction(ObjectDirection direction) override;
         // copy
         Furball* Create_Copy() const override;
@@ -83,6 +84,7 @@ namespace TSC {
          * brown = normal, blue = ice, black = boss
         */
         void Set_Color(const DefaultColor& col);
+        bool Is_Boss() const;
 
         /* Move into the opposite Direction
          * if col_dir is given only turns around if the collision direction is in front
@@ -141,10 +143,19 @@ namespace TSC {
         virtual std::string Create_Name(void) const;
 
     protected:
+        Furball(SpriteManager* sprite_manager, DefaultColor color);
 
         virtual std::string Get_XML_Type_Name();
 
     private:
+        // Initialize common state before applying the selected variant.
+        void Init(DefaultColor color);
+        static std::unique_ptr<Furball> Create_Authored(SpriteManager* manager, DefaultColor color);
+
+        friend class FurballVariant;
+        friend class FurballBossVariant;
+        const FurballVariant* m_variant = nullptr;
+
         // counter if hit (only used if boss)
         float m_counter_hit;
         // counter if running (only used if boss)
@@ -164,6 +175,29 @@ namespace TSC {
         // images offsets
         int m_turn_start;
         int m_turn_end;
+    };
+
+    class LandFurball final : public Furball {
+    public:
+        explicit LandFurball(SpriteManager* manager) : Furball(manager, COL_BROWN) {}
+    };
+
+    class IceFurball final : public Furball {
+    public:
+        explicit IceFurball(SpriteManager* manager) : Furball(manager, COL_BLUE) {}
+
+    private:
+        friend class Furball;
+        IceFurball(SpriteManager* manager, DefaultColor initial_color) : Furball(manager, initial_color) {}
+    };
+
+    class FurballBoss final : public Furball {
+    public:
+        explicit FurballBoss(SpriteManager* manager) : Furball(manager, COL_BLACK) {}
+
+    private:
+        friend class Furball;
+        FurballBoss(SpriteManager* manager, DefaultColor initial_color) : Furball(manager, initial_color) {}
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

@@ -65,11 +65,13 @@ MRUBY_IMPLEMENT_EVENT(downgrade);
  *
  *   new() → a_furball
  *
- * Create a new instance with the default values.
+ * Create a brown Furball. C<LandFurball.new>, C<IceFurball.new>, and
+ * C<FurballBoss.new> create the corresponding variants.
  */
-static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
+template<class Variant>
+static mrb_value Initialize(mrb_state*, mrb_value self)
 {
-    Furball* p_furball = new Furball(pActive_Level->m_sprite_manager);
+    auto* p_furball = new Variant(pActive_Level->m_sprite_manager);
     DATA_PTR(self) = p_furball;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -136,7 +138,7 @@ static mrb_value Set_Color(mrb_state* p_state, mrb_value self)
 static mrb_value Is_Boss(mrb_state* p_state, mrb_value self)
 {
     Furball* p_furball = Get_Data_Ptr<Furball>(p_state, self);
-    return p_furball->m_color_type == COL_BLACK ? mrb_true_value() : mrb_false_value();
+    return p_furball->Is_Boss() ? mrb_true_value() : mrb_false_value();
 }
 
 /**
@@ -195,7 +197,7 @@ static mrb_value Set_Max_Downgrade_Count(mrb_state* p_state, mrb_value self)
     mrb_get_args(p_state, "i", &downgrades);
 
     Furball* p_furball = Get_Data_Ptr<Furball>(p_state, self);
-    if (p_furball->m_color_type != COL_BLACK) {
+    if (!p_furball->Is_Boss()) {
         mrb_raise(p_state, MRB_TYPE_ERROR(p_state), "This is not a boss furball.");
         return mrb_nil_value(); // Not reached
     }
@@ -252,7 +254,7 @@ static mrb_value Set_Level_Ends_If_Killed(mrb_state* p_state, mrb_value self)
     mrb_get_args(p_state, "b", &ends);
 
     Furball* p_furball = Get_Data_Ptr<Furball>(p_state, self);
-    if (p_furball->m_color_type != COL_BLACK) {
+    if (!p_furball->Is_Boss()) {
         mrb_raise(p_state, MRB_TYPE_ERROR(p_state), "This is not a boss furball.");
         return mrb_nil_value(); // Not reached
     }
@@ -297,7 +299,7 @@ static mrb_value Set_Stomp_Hits(mrb_state* state, mrb_value self)
     mrb_int hits;
     mrb_get_args(state, "i", &hits);
     auto* furball = Get_Data_Ptr<Furball>(state, self);
-    if (furball->m_color_type == COL_BLACK)
+    if (furball->Is_Boss())
         mrb_raise(state, MRB_TYPE_ERROR(state), "Set the boss durability with max_downgrade_count=");
     if (hits < 1 || hits > 100)
         mrb_raise(state, MRB_RANGE_ERROR(state), "Stomp count must be between 1 and 100");
@@ -310,7 +312,7 @@ void TSC::Scripting::Init_Furball(mrb_state* p_state)
     struct RClass* p_rcFurball = mrb_define_class(p_state, "Furball", mrb_class_get(p_state, "Enemy"));
     MRB_SET_INSTANCE_TT(p_rcFurball, MRB_TT_DATA);
 
-    mrb_define_method(p_state, p_rcFurball, "initialize", Initialize, MRB_ARGS_NONE());
+    mrb_define_method(p_state, p_rcFurball, "initialize", Initialize<Furball>, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcFurball, "color=", Set_Color, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcFurball, "stomp_hits_left", Get_Stomp_Hits, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcFurball, "stomp_hits_left=", Set_Stomp_Hits, MRB_ARGS_REQ(1));
@@ -322,4 +324,16 @@ void TSC::Scripting::Init_Furball(mrb_state* p_state)
     mrb_define_method(p_state, p_rcFurball, "level_ends_if_killed?", Does_Level_End_If_Killed, MRB_ARGS_NONE());
 
     mrb_define_method(p_state, p_rcFurball, "on_downgrade", MRUBY_EVENT_HANDLER(downgrade), MRB_ARGS_NONE());
+
+    auto* land = mrb_define_class(p_state, "LandFurball", p_rcFurball);
+    MRB_SET_INSTANCE_TT(land, MRB_TT_DATA);
+    mrb_define_method(p_state, land, "initialize", Initialize<LandFurball>, MRB_ARGS_NONE());
+
+    auto* ice = mrb_define_class(p_state, "IceFurball", p_rcFurball);
+    MRB_SET_INSTANCE_TT(ice, MRB_TT_DATA);
+    mrb_define_method(p_state, ice, "initialize", Initialize<IceFurball>, MRB_ARGS_NONE());
+
+    auto* boss = mrb_define_class(p_state, "FurballBoss", p_rcFurball);
+    MRB_SET_INSTANCE_TT(boss, MRB_TT_DATA);
+    mrb_define_method(p_state, boss, "initialize", Initialize<FurballBoss>, MRB_ARGS_NONE());
 }
