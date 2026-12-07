@@ -17,8 +17,10 @@
 #include "../../scripting.hpp"
 
 namespace TSC {
+    class AnimationManager;
     namespace Scripting {
         void Init_ParticleEmitter(mrb_state* p_state);
+        void Detach_Particle_Emitters(mrb_state* state, AnimationManager& animations);
     }
 }
 

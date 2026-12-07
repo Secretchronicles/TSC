@@ -232,6 +232,9 @@ MRubyInterpreter::~MRubyInterpreter()
     // Release console context
     mrbc_context_free(mp_mruby, mp_console_ctx);
 
+    // Animated particles may outlive this interpreter when a script is reloaded.
+    Detach_Particle_Emitters(mp_mruby, *mp_level->m_animation_manager);
+
     // Terminate mruby interpreter
     mrb_close(mp_mruby);
 }

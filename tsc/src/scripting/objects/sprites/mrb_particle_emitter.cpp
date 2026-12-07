@@ -14,7 +14,7 @@
 
 #include "../../../core/string_format.hpp"
 #include "../../../video/animation.hpp"
-#include "../../../level/level.hpp"
+#include "../mrb_uids.hpp"
 #include "../../../core/sprite_manager.hpp"
 #include "../../../core/property_helper.hpp"
 #include "mrb_particle_emitter.hpp"
@@ -192,6 +192,43 @@ static mrb_value Set_Time_to_Live(mrb_state* p_state,  mrb_value self)
  * flakes at a time. It will do so infinitely (-1).
 */
 
+namespace {
+
+class ScriptedParticleEmitter final : public ParticleEmitter {
+public:
+    ScriptedParticleEmitter(SpriteManager* sprites, mrb_state* state, mrb_value wrapper)
+        : ParticleEmitter(sprites), m_state(state), m_wrapper(wrapper)
+    {
+        mrb_gc_register(m_state, m_wrapper);
+    }
+
+    ~ScriptedParticleEmitter() override { Detach(m_state); }
+
+    void Detach(mrb_state* state)
+    {
+        if (!m_state || m_state != state)
+            return;
+
+        DATA_PTR(m_wrapper) = nullptr;
+        mrb_gc_unregister(m_state, m_wrapper);
+        m_state = nullptr;
+    }
+
+private:
+    mrb_state* m_state;
+    mrb_value m_wrapper;
+};
+
+} // namespace
+
+void Scripting::Detach_Particle_Emitters(mrb_state* state, AnimationManager& animations)
+{
+    for (auto* animation : animations.objects) {
+        if (auto* emitter = dynamic_cast<ScriptedParticleEmitter*>(animation))
+            emitter->Detach(state);
+    }
+}
+
 /**
  * Method: ParticleEmitter::new
  *
@@ -212,26 +249,20 @@ static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
 
     mrb_get_args(p_state, "ff|ff", &x, &y, &width, &height);
 
-    ParticleEmitter* p_emitter = new ParticleEmitter(pActive_Level->m_sprite_manager);
-    p_emitter->Set_Emitter_Rect(x, y, width, height);
+    auto* sprites = Get_Script_Sprite_Manager(p_state);
+    if (!sprites->Get_Animation_Manager())
+        mrb_raise(p_state, MRB_RUNTIME_ERROR(p_state), "This scene has no animation manager");
 
-    // This is a generated object
-    p_emitter->Set_Spawned(true);
+    auto emitter = std::make_unique<ScriptedParticleEmitter>(sprites, p_state, self);
+    emitter->Set_Emitter_Rect(x, y, width, height);
 
-    /* Let TSC manage the memory, as with all TSC level objects
-     * This has some side effects: Although we create the object
-     * as per the code above, we don’t have to clean it up, this
-     * is done automatically by TSC when the particle emitter has
-     * finished. It also means that the DATA pointer inside the
-     * MRuby object gets invalid in the instant TSC cleans the
-     * pointer. Not sure if we really need to cater for this, although
-     * it of course leads to segfaults if such an MRuby object is
-     * used...
-     */
-    pActive_Animation_Manager->Add(p_emitter);
+    // This is a generated object.
+    emitter->Set_Spawned(true);
 
-    DATA_PTR(self) = p_emitter;
+    // The scene owns the emitter. Its destructor invalidates the Ruby wrapper.
+    DATA_PTR(self) = emitter.get();
     DATA_TYPE(self) = &rtTSC_Scriptable;
+    sprites->Add_Animation(std::move(emitter));
 
     return self;
 }
