@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Save current rotation and scripted movement settings for static
+	  enemies.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep completed cinematic triggers consumed after loading a save.
 		(by Lauri Ojansivu)
 
