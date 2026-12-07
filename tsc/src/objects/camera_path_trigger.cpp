@@ -13,6 +13,7 @@
 #include "../level/level_player.hpp"
 #include "../level/object_factory.hpp"
 #include "../scripting/events/event.hpp"
+#include "../user/savegame/save_level.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -71,6 +72,26 @@ xmlpp::Element* CameraPathTrigger::Save_To_XML_Node(xmlpp::Element* parent)
     if (m_script_only)
         Add_Property(node, "script_only", true);
     return node;
+}
+
+bool CameraPathTrigger::Save_To_Savegame_XML_Node(xmlpp::Element* node) const
+{
+    // An interrupted shot can be started again after loading.
+    if (!m_completed)
+        return false;
+
+    Sprite::Save_To_Savegame_XML_Node(node);
+    Add_Property(node, "camera_trigger_completed", true);
+    return true;
+}
+
+void CameraPathTrigger::Load_From_Savegame(SaveLevelObject* saved)
+{
+    if (saved->Get_Value("camera_trigger_completed") == "1") {
+        m_completed = true;
+        m_played = true;
+        m_delay_remaining.reset();
+    }
 }
 
 bool CameraPathTrigger::Can_Play() const
@@ -183,6 +204,7 @@ void CameraPathTrigger::Reached_Waypoint(unsigned int waypoint)
 
 void CameraPathTrigger::Complete()
 {
+    m_completed = true;
     Camera_Path_Complete_Event event;
     event.Fire(pActive_Level->m_mruby, this);
     if (m_finish_level && Game_Action == GA_NONE)
