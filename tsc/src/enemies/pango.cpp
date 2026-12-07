@@ -1,0 +1,179 @@
+#include "pango.hpp"
+
+#include "../core/collision.hpp"
+#include "../core/framerate.hpp"
+#include "../core/game_core.hpp"
+#include "../core/i18n.hpp"
+#include "../core/xml_attributes.hpp"
+#include "../gui/hud.hpp"
+#include "../level/level_player.hpp"
+#include "../level/object_factory.hpp"
+#include "../objects/ball.hpp"
+
+#include <cmath>
+
+namespace TSC {
+
+Pango::Pango(XmlAttributes& attributes, SpriteManager* manager)
+    : Enemy(manager)
+{
+    m_type = TYPE_PANGO;
+    m_name = _("Pango");
+    m_kill_points = 150;
+    m_gravity_max = 18.0f;
+    m_pos_z = 0.088f;
+    const auto direction = attributes.fetch<std::string>("direction", "left") == "right" ? DIR_RIGHT : DIR_LEFT;
+    Set_Direction(direction, true);
+    Add_Image_Set("walk", "enemy/pango/walk.imgset");
+    Add_Image_Set("curl", "enemy/pango/curl.imgset");
+    Set_Image_Set("walk", true);
+    Update_Rotation_Hor(true);
+    Set_Pos(attributes.fetch<float>("posx", 0), attributes.fetch<float>("posy", 0), true);
+}
+
+Pango* Pango::Create_Copy() const
+{
+    XmlAttributes attributes;
+    attributes["posx"] = float_to_string(m_start_pos_x);
+    attributes["posy"] = float_to_string(m_start_pos_y);
+    attributes["direction"] = Get_Direction_Name(m_start_direction);
+    return new Pango(attributes, m_sprite_manager);
+}
+
+xmlpp::Element* Pango::Save_To_XML_Node(xmlpp::Element* parent)
+{
+    auto* node = Enemy::Save_To_XML_Node(parent);
+    Add_Property(node, "direction", Get_Direction_Name(m_start_direction));
+    return node;
+}
+
+bool Pango::Sees_Player() const
+{
+    if (!pLevel_Player || !pLevel_Player->m_active || !m_ground_object)
+        return false;
+    const auto distance = pLevel_Player->m_pos_x - m_pos_x;
+    const auto forward = m_direction == DIR_LEFT ? -distance : distance;
+    return forward > 20.0f && forward < 180.0f &&
+        std::abs(pLevel_Player->m_col_rect.m_y + pLevel_Player->m_col_rect.m_h -
+                 (m_col_rect.m_y + m_col_rect.m_h)) < 30.0f;
+}
+
+bool Pango::Is_Curled() const
+{
+    return m_phase == Phase::Windup || m_phase == Phase::Roll;
+}
+
+void Pango::Enter_Phase(Phase phase)
+{
+    m_phase = phase;
+    m_phase_ticks = 0.0f;
+    Set_Image_Set(Is_Curled() ? "curl" : "walk", false);
+    Set_Rotation_Z(0.0f);
+}
+
+void Pango::Update()
+{
+    Enemy::Update();
+    if (m_dead || !m_active || m_freeze_counter > 0.0f || !Can_Update_In_Range())
+        return;
+
+    const float ticks = pFramerate->m_speed_factor;
+    m_phase_ticks += ticks;
+    switch (m_phase) {
+    case Phase::Patrol:
+        if (Sees_Player())
+            Enter_Phase(Phase::Windup);
+        break;
+    case Phase::Windup:
+        if (m_phase_ticks >= 18.0f)
+            Enter_Phase(Phase::Roll);
+        break;
+    case Phase::Roll:
+        if (m_phase_ticks >= 35.0f)
+            Enter_Phase(Phase::Recover);
+        break;
+    case Phase::Recover:
+        if (m_phase_ticks >= 28.0f)
+            Enter_Phase(Phase::Patrol);
+        break;
+    }
+
+    const float direction = m_direction == DIR_LEFT ? -1.0f : 1.0f;
+    switch (m_phase) {
+    case Phase::Patrol:
+        m_velx = direction * 1.5f;
+        Update_Animation();
+        break;
+    case Phase::Windup:
+    case Phase::Recover:
+        m_velx = 0.0f;
+        break;
+    case Phase::Roll:
+        m_velx = direction * 6.0f;
+        Add_Rotation_Z(direction * 15.0f * ticks);
+        break;
+    }
+    Update_Rotation_Hor();
+}
+
+void Pango::DownGrade(bool force)
+{
+    if (m_dead || (!force && Is_Curled()))
+        return;
+    Set_Dead(true);
+    m_massive_type = MASS_PASSIVE;
+    m_velx = 0.0f;
+    m_vely = 0.0f;
+    Set_Rotation_Z(force ? 180.0f : 0.0f);
+}
+
+CollisionValidType Pango::Validate_Collision(Sprite* target)
+{
+    if (target->m_type == TYPE_ENEMY_STOPPER)
+        return COL_VTYPE_BLOCKING;
+    return Enemy::Validate_Collision(target);
+}
+
+void Pango::Handle_Collision_Massive(ObjectCollision* collision)
+{
+    if (collision->m_direction == DIR_LEFT || collision->m_direction == DIR_RIGHT) {
+        Turn_Around(collision->m_direction);
+        if (Is_Curled())
+            Enter_Phase(Phase::Recover);
+    }
+    Enemy::Handle_Collision_Massive(collision);
+}
+
+void Pango::Handle_Collision_Player(ObjectCollision* collision)
+{
+    if (collision->m_direction == DIR_UNDEFINED)
+        return;
+    if (pLevel_Player->m_invincible) {
+        DownGrade(true);
+    }
+    else if (collision->m_direction == DIR_TOP && pLevel_Player->m_state != STA_FLY) {
+        DownGrade();
+        pLevel_Player->Action_Jump(true);
+        if (m_dead) {
+            pAudio->Play_Sound(m_kill_sound);
+            gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y, "", white, true);
+            pLevel_Player->Add_Kill_Multiplier();
+        }
+    }
+    else {
+        pLevel_Player->DownGrade_Player();
+    }
+}
+
+void Pango::Handle_Ball_Hit(const Ball& ball, const ObjectCollision* collision)
+{
+    if (!Is_Curled() || ball.m_ball_type != FIREBALL_DEFAULT)
+        Enemy::Handle_Ball_Hit(ball, collision);
+}
+
+namespace {
+
+const bool registered_pango = Register_Level_Object<Pango>("enemy", "pango");
+
+} // namespace
+} // namespace TSC

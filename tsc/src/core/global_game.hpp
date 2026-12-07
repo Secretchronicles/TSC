@@ -254,6 +254,7 @@ namespace TSC {
         TYPE_MEGA_LARRY = 86,
         TYPE_EXPLOSIVE = 87,
         TYPE_LIGHT_SOURCE = 88,
+        TYPE_PANGO = 89,
         // items
         TYPE_POWERUP = 23,
         TYPE_BERRY_GROWTH = 25,
