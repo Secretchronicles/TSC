@@ -36,6 +36,7 @@ public:
     bool Playing() const { return m_playing; }
     bool Uses_Deterministic_Scripts() const { return m_enabled && m_require_end; }
     bool Uses_Script_Clock() const { return m_enabled && m_script_clock; }
+    bool Uses_Presentation_Dialogs() const { return m_enabled && m_presentation_dialogs; }
     std::uint64_t Script_Clock_Frame() const { return m_script_clock_frame; }
     void Advance_Script_Clock() { ++m_script_clock_frame; }
 
@@ -86,6 +87,7 @@ private:
     bool m_check_level_loads = true;
     bool m_require_end = true;
     bool m_script_clock = true;
+    bool m_presentation_dialogs = true;
     std::uint64_t m_script_clock_frame = 0;
     bool m_playback_finished = false;
     std::uint64_t m_frame_count = 0;

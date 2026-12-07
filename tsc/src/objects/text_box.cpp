@@ -21,6 +21,7 @@
 #include "../core/i18n.hpp"
 #include "../user/preferences.hpp"
 #include "../input/joystick.hpp"
+#include "../input/replay.hpp"
 #include "../core/main.hpp"
 #include "../input/keyboard.hpp"
 #include "../core/i18n.hpp"
@@ -127,6 +128,11 @@ void TextBox::Activate_For(double seconds)
 
 void TextBox::Show_Dialog(Sprite& speaker, const std::string& text, const std::string& language, double seconds)
 {
+    const auto& replay = Get_Level_Replay();
+    const bool presentation_only = replay.Uses_Presentation_Dialogs();
+    if (presentation_only && replay.Playing())
+        return;
+
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
     CEGUI::MultiLineEditbox* editbox = static_cast<CEGUI::MultiLineEditbox*>(wmgr.createWindow("TSCLook256/MultiLineEditbox", "text_box_text"));
 
@@ -161,10 +167,14 @@ void TextBox::Show_Dialog(Sprite& speaker, const std::string& text, const std::s
     bool display = true;
     const sf::Clock display_clock;
 
-    while (display && (seconds <= 0.0 || display_clock.getElapsedTime().asSeconds() < seconds)) {
+    while (!game_exit && display && (seconds <= 0.0 || display_clock.getElapsedTime().asSeconds() < seconds)) {
         while (std::optional<sf::Event> opt_event = pVideo->PollEvent()) {
             const sf::Event& input_event = *opt_event;
 
+            if (input_event.is<sf::Event::Closed>()) {
+                Handle_Input_Global(input_event);
+                break;
+            }
             if (const auto* keyPressed = input_event.getIf<sf::Event::KeyPressed>()) {
 
                 // exit keys
@@ -173,14 +183,14 @@ void TextBox::Show_Dialog(Sprite& speaker, const std::string& text, const std::s
                     break;
                 }
                 // handled keys
-                else if (keyPressed->code == pPreferences->m_key_right || keyPressed->code == pPreferences->m_key_left) {
+                else if (!presentation_only && (keyPressed->code == pPreferences->m_key_right || keyPressed->code == pPreferences->m_key_left)) {
                     pKeyboard->Key_Down(input_event);
                 }
             }
             else if (const auto* keyReleased = input_event.getIf<sf::Event::KeyReleased>()) {
 
                 // handled keys
-                if (keyReleased->code == pPreferences->m_key_right || keyReleased->code == pPreferences->m_key_left) {
+                if (!presentation_only && (keyReleased->code == pPreferences->m_key_right || keyReleased->code == pPreferences->m_key_left)) {
                     pKeyboard->Key_Up(input_event);
                 }
             }
@@ -191,10 +201,14 @@ void TextBox::Show_Dialog(Sprite& speaker, const std::string& text, const std::s
                 }
             }
             else if (const auto* joyMoved = input_event.getIf<sf::Event::JoystickMoved>()) {
-                pJoystick->Handle_Motion(input_event);
+                if (!presentation_only)
+                    pJoystick->Handle_Motion(input_event);
                 break;
             }
         }
+
+        if (game_exit)
+            break;
 
         // down
         if (sf::Keyboard::isKeyPressed(pPreferences->m_key_down) || pJoystick->Down()) {
@@ -205,8 +219,9 @@ void TextBox::Show_Dialog(Sprite& speaker, const std::string& text, const std::s
             editbox->getVertScrollbar()->setScrollPosition(editbox->getVertScrollbar()->getScrollPosition() - (editbox->getVertScrollbar()->getStepSize() * 0.25f * pFramerate->m_speed_factor));
         }
 
-        // update animation
-        speaker.Update();
+        // Reading time must not advance the replay simulation.
+        if (!presentation_only)
+            speaker.Update();
 
         // update audio
         pAudio->Update();
@@ -214,7 +229,8 @@ void TextBox::Show_Dialog(Sprite& speaker, const std::string& text, const std::s
         Draw_Game();
         // render
         pVideo->Render();
-        pFramerate->Update();
+        if (!presentation_only)
+            pFramerate->Update();
     }
 
     wmgr.destroyWindow(editbox);

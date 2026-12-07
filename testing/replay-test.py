@@ -92,7 +92,7 @@ def test_replays(tsc, directory):
     run("UTC", "--record-replay", retry, level, error="The replay output file already exists")
     assert retry.read_bytes() == original
     records = replay.read_text(encoding="utf-8").splitlines()
-    assert records[0].startswith("TSC-LEVEL-REPLAY-4 "), records[0]
+    assert records[0].startswith("TSC-LEVEL-REPLAY-5 "), records[0]
     assert records[-1] == "E 4", records
     run("Europe/Helsinki", "--play-replay", replay, level, "--video", video)
     check_video(video)
@@ -114,6 +114,36 @@ def test_replays(tsc, directory):
         run("UTC", "--record-replay", rejected_replay, level, "--seed", seed,
             error="Replay seed must be an unsigned 32-bit decimal integer")
         assert not rejected_replay.exists()
+
+    dialog_level = directory / "dialog.tsclvl"
+    dialog_source = """  <script>
+      Timer.every(31) do
+        box = TextBox.new
+        box.start_at(660, -200)
+        box.text = "Playback reaches this dialog without waiting for input"
+        box.activate
+        Level.finish(false)
+      end
+    </script>
+    """
+    dialog_level.write_text(LEVEL_START + dialog_source + "</level>\n", encoding="utf-8")
+    dialog_hash = level_hash(dialog_level)
+    dialog_replay = directory / "dialog.replay"
+    dialog_replay.write_text(
+        f"TSC-LEVEL-REPLAY-5 {dialog_hash} 12345 0\nL {dialog_hash}\n0 0\nE 1\n",
+        encoding="utf-8",
+    )
+    run("UTC", "--play-replay", dialog_replay, dialog_level)
+
+    timed_dialog_level = directory / "timed-dialog.tsclvl"
+    timed_dialog_level.write_text(
+        LEVEL_START + dialog_source.replace("box.activate", "box.activate(0.05)") + "</level>\n",
+        encoding="utf-8",
+    )
+    timed_dialog_replay = directory / "timed-dialog.replay"
+    run("UTC", "--record-replay", timed_dialog_replay, timed_dialog_level, "--seed", "12345")
+    assert timed_dialog_replay.read_text(encoding="utf-8").splitlines()[-1] == "E 1"
+    run("UTC", "--play-replay", timed_dialog_replay, timed_dialog_level)
 
     incompatible = directory / "incompatible.replay"
     bad_checksum = int(records[1].split()[1]) ^ 1
@@ -157,13 +187,13 @@ def test_replays(tsc, directory):
     legacy_level = directory / "legacy.tsclvl"
     legacy_level.write_text(LEVEL_START + "</level>\n", encoding="utf-8")
     checksum = level_hash(legacy_level)
-    for version in (1, 2, 3):
+    for version in (1, 2, 3, 4):
         legacy = directory / f"legacy-{version}.replay"
         lines = [f"TSC-LEVEL-REPLAY-{version} {checksum} 12345 0"]
         if version >= 2:
             lines.append(f"L {checksum}")
         lines.append("0 0")
-        if version == 3:
+        if version >= 3:
             lines.append("E 1")
         legacy.write_text("\n".join(lines) + "\n", encoding="utf-8")
         run("UTC", "--play-replay", legacy, legacy_level)
@@ -174,4 +204,4 @@ if __name__ == "__main__":
         sys.exit(f"Usage: {sys.argv[0]} /path/to/tsc")
     with tempfile.TemporaryDirectory(prefix="tsc-replay-") as scratch:
         test_replays(Path(sys.argv[1]).resolve(), Path(scratch))
-    print("Replay recording, video export, footer validation, and v1–v3 playback passed.")
+    print("Replay recording, video export, footer validation, and v1–v4 playback passed.")
