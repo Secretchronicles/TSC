@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Block enemy targeting through solid terrain.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Add a Shooterplant enemy with a visible wind-up and aimed fireballs.
 		(by Lauri Ojansivu)
 

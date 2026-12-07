@@ -34,15 +34,41 @@
 #include "../objects/jewel.hpp"
 #include "../objects/path.hpp"
 
+#include <algorithm>
 #include <memory>
 
 namespace TSC {
 
 /* *** *** *** *** *** *** Enemy *** *** *** *** *** *** *** *** *** *** *** */
 
+namespace {
+
+bool Intersects_Sight_Line(const GLRect& rect, const GLPoint& from, const GLPoint& to)
+{
+    if (rect.m_w <= 0.0f || rect.m_h <= 0.0f)
+        return false;
+
+    float first = 0.0f;
+    float last = 1.0f;
+    const auto clip_axis = [&](float origin, float delta, float low, float high) {
+        if (delta == 0.0f)
+            return origin >= low && origin <= high;
+        const float near = (low - origin) / delta;
+        const float far = (high - origin) / delta;
+        first = std::max(first, std::min(near, far));
+        last = std::min(last, std::max(near, far));
+        return first <= last;
+    };
+    return clip_axis(from.m_x, to.m_x - from.m_x, rect.m_x, rect.m_x + rect.m_w) &&
+        clip_axis(from.m_y, to.m_y - from.m_y, rect.m_y, rect.m_y + rect.m_h);
+}
+
+} // namespace
+
 std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertical_range, TargetAnchor anchor) const
 {
-    if (!pLevel_Player || !pLevel_Player->m_active)
+    if (!pLevel_Player || !pLevel_Player->m_active || pLevel_Player->m_alex_type == ALEX_DEAD ||
+        pLevel_Player->m_sprite_manager != m_sprite_manager)
         return std::nullopt;
 
     const auto& player = pLevel_Player->m_col_rect;
@@ -52,6 +78,21 @@ std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertic
         (m_col_rect.m_y + m_col_rect.m_h * vertical_anchor);
     if (std::abs(dx) > horizontal_range || std::abs(dy) > vertical_range)
         return std::nullopt;
+
+    // Range may be measured at the feet, but visibility is checked between the bodies.
+    const auto from = m_col_rect.Get_pos_middle();
+    const auto to = player.Get_pos_middle();
+    const GLRect bounds(std::min(from.m_x, to.m_x), std::min(from.m_y, to.m_y),
+                        std::abs(to.m_x - from.m_x), std::abs(to.m_y - from.m_y));
+    SpriteList objects;
+    m_sprite_manager->Get_Colliding_Objects(objects, bounds, false, this);
+    for (const auto* object : objects) {
+        // One-way platforms and slopes have no solid rectangular volume.
+        if (object->m_active && object->m_massive_type == MASS_MASSIVE && object->m_type != TYPE_SLOPE &&
+            (object->m_sprite_array == ARRAY_MASSIVE || object->m_sprite_array == ARRAY_ACTIVE) &&
+            Intersects_Sight_Line(object->m_col_rect, from, to))
+            return std::nullopt;
+    }
 
     return GLPoint(dx, dy);
 }

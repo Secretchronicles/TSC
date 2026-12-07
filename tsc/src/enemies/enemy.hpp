@@ -81,7 +81,7 @@ namespace TSC {
     protected:
         enum class TargetAnchor { Center, Feet };
 
-        // Return the offset to an active player within inclusive horizontal and vertical ranges.
+        // Find a visible player in this scene within inclusive horizontal and vertical ranges.
         std::optional<GLPoint> Player_Target(float horizontal_range, float vertical_range, TargetAnchor anchor) const;
 
         // collision with massive
