@@ -929,25 +929,32 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
     fs::path source_png = filename;
     fs::path final_png_path;
 
+    // Broken links and inaccessible paths should follow the same fallback
+    // path as missing artwork instead of throwing from a filesystem probe.
+    const auto is_regular_candidate = [](const fs::path& path) {
+        boost::system::error_code error;
+        return fs::is_regular_file(path, error) && !error;
+    };
+
     if (load_settings) {
         fs::path settings_file = filename;
         settings_file.replace_extension(".settings");
 
-        if (fs::is_regular_file(settings_file)) {
+        if (is_regular_candidate(settings_file)) {
             settings = pSettingsParser->Get(settings_file);
             if (!settings->m_base.empty()) {
                 auto base_png = settings->m_base;
                 if (base_png.extension() == ".settings")
                     base_png.replace_extension(".png");
                 source_png = fs::absolute(base_png, settings->m_base_dir);
-                if (!fs::is_regular_file(source_png)) {
+                if (!is_regular_candidate(source_png)) {
                     source_png = fs::absolute(base_png, pResource_Manager->Get_Game_Pixmaps_Directory());
                 }
             }
 
             // The cache is generated only for images under the game data directory.
             const auto cached_png = Image_Cache_Path(filename);
-            if (!cached_png.empty() && fs::is_regular_file(source_png)) {
+            if (!cached_png.empty() && is_regular_candidate(source_png)) {
                 boost::system::error_code cache_error;
                 boost::system::error_code source_error;
                 const auto cached_time = fs::last_write_time(cached_png, cache_error);
@@ -959,7 +966,7 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
                 };
                 if (!cache_error && !source_error && cached_time >= source_time &&
                     std::all_of(settings->m_dependencies.begin(), settings->m_dependencies.end(), cache_covers_settings) &&
-                    fs::is_regular_file(cached_png)) {
+                    is_regular_candidate(cached_png)) {
                     successfully_loaded = p_sf_image->loadFromFile(std::filesystem::path(cached_png.native()));
                     if (successfully_loaded)
                         final_png_path = cached_png;
@@ -969,14 +976,14 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
     }
 
     // A missing, outdated or unreadable cache entry must not hide valid artwork.
-    if (!successfully_loaded && fs::is_regular_file(source_png)) {
+    if (!successfully_loaded && is_regular_candidate(source_png)) {
         successfully_loaded = p_sf_image->loadFromFile(std::filesystem::path(source_png.native()));
         if (successfully_loaded)
             final_png_path = source_png;
     }
 
     // Keep the sprite's own artwork and settings if the optional base cannot be decoded.
-    if (!successfully_loaded && source_png != filename && fs::is_regular_file(filename)) {
+    if (!successfully_loaded && source_png != filename && is_regular_candidate(filename)) {
         successfully_loaded = p_sf_image->loadFromFile(std::filesystem::path(filename.native()));
         if (successfully_loaded) {
             final_png_path = filename;
