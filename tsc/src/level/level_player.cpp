@@ -2116,12 +2116,42 @@ void LevelPlayer::Update_Oriented_Movement(float horizontal)
     }
 }
 
+void LevelPlayer::Set_Actor_Controls(unsigned int held)
+{
+    if (this == pLevel_Player)
+        return;
+
+    constexpr unsigned int actor_controls = (1u << INP_UP) | (1u << INP_DOWN) |
+        (1u << INP_LEFT) | (1u << INP_RIGHT) | (1u << INP_JUMP) | (1u << INP_SHOOT) | (1u << INP_ACTION);
+    if (editor_enabled || !m_active || m_auto_destroy || m_alex_type == ALEX_DEAD) {
+        m_control_override = 0;
+        return;
+    }
+
+    held &= actor_controls;
+    const unsigned int changed = m_control_override.value_or(0) ^ held;
+    m_control_override = held;
+    for (int input = INP_UP; input <= INP_ACTION; ++input) {
+        const auto bit = 1u << input;
+        if (!(changed & bit))
+            continue;
+
+        const auto action = static_cast<InputIdentifier>(input);
+        if (held & bit)
+            Action_Interact(action);
+        else
+            Action_Stop_Interact(action);
+    }
+}
+
 bool LevelPlayer::Is_Control_Held(InputIdentifier input) const
 {
     if (input < INP_UP || input > INP_EXIT)
         return false;
-    if (m_replay_controls)
-        return (*m_replay_controls & (1u << input)) != 0;
+    if (m_control_override)
+        return (*m_control_override & (1u << input)) != 0;
+    if (this != pLevel_Player)
+        return false;
 
     using sf::Keyboard::isKeyPressed;
     switch (input) {
@@ -3236,7 +3266,8 @@ void LevelPlayer::Update_Blocked_Warp_Exits()
 
 bool LevelPlayer::Try_Activate_Level_Exit(ObjectDirection direction)
 {
-    if (Get_Warping())
+    // Level transitions currently move the primary player and the shared camera together.
+    if (this != pLevel_Player || Get_Warping())
         return false;
 
     Update_Blocked_Warp_Exits();
@@ -3411,7 +3442,7 @@ void LevelPlayer::Action_Interact(InputIdentifier key_type)
         Request_Rescue_Item();
     }
     // Exit
-    else if (key_type == INP_EXIT) {
+    else if (key_type == INP_EXIT && this == pLevel_Player) {
         Game_Action = GA_ENTER_MENU;
         Game_Action_Data_Middle.add("menu_exit_back_to", int_to_string(MODE_LEVEL));
 

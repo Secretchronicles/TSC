@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Accept independent input for scene-managed players. Keep the
+	  live keyboard, joystick and level transitions on the primary player.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Make the Thromp, Rokko, Flyon and Beetle Barrage check all
 	  living players in their attack or waiting areas.
 		(by Lauri Ojansivu)

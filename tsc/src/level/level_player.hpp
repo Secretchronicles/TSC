@@ -185,7 +185,9 @@ namespace TSC {
         virtual void Update(void);
         bool Set_Gravity_Direction(ObjectDirection direction) override;
         bool Is_Control_Held(InputIdentifier input) const;
-        void Set_Replay_Control_Mask(std::optional<unsigned int> mask) { m_replay_controls = mask; }
+        void Set_Replay_Control_Mask(std::optional<unsigned int> mask) { m_control_override = mask; }
+        // Update held controls and dispatch their edges for a scene-managed player.
+        void Set_Actor_Controls(unsigned int held);
 
         // Draw
         virtual void Draw(SurfaceRequest* request = NULL);
@@ -266,7 +268,7 @@ namespace TSC {
     protected:
         void Request_Rescue_Item();
         void Update_Oriented_Movement(float horizontal);
-        std::optional<unsigned int> m_replay_controls;
+        std::optional<unsigned int> m_control_override;
         void Notify_Type_Change(AlexType previous);
         bool m_notifying_type_change = false;
         bool Try_Activate_Level_Exit(ObjectDirection direction);
