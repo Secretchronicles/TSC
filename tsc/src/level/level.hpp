@@ -42,7 +42,7 @@ namespace TSC {
     public:
 
         /// Loads a level from the given file.
-        static Level* Load_From_File(boost::filesystem::path filename);
+        static Level* Load_From_File(boost::filesystem::path filename, const std::string& embedded_source = {});
         // Returns false if the background reader is busy with another level.
         static bool Preload_Source(const boost::filesystem::path& filename);
 
@@ -87,6 +87,7 @@ namespace TSC {
         // Return the level’s name, derived from the filename without its directory or extension.
         std::string Get_Level_Name() const;
         const boost::filesystem::path& Get_Filename() const { return m_level_filename; }
+        const std::string& Get_Authored_Source() const { return m_authored_source; }
         const boost::filesystem::path& Get_Next_Level_Filename() const { return m_next_level_filename; }
         // Associate an existing path without renaming or normalizing it.
         void Set_Resolved_Filename(const boost::filesystem::path& filename) { m_level_filename = filename; }
@@ -244,6 +245,9 @@ namespace TSC {
     private:
         // level filename
         boost::filesystem::path m_level_filename;
+        // The XML actually used to build the level, before gameplay can modify it.
+        std::string m_authored_source;
+        friend class LevelLoader;
         // if a new level should be loaded this is the next level filename
         boost::filesystem::path  m_next_level_filename;
         // MRuby script code associated with this level

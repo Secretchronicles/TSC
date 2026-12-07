@@ -214,6 +214,9 @@ void SavegameLoader::handle_level()
 
     // Restore the general attributes.
     p_savelevel->m_name         = m_current_properties["level_name"];
+    p_savelevel->m_source_filename = m_current_properties["source_filename"];
+    p_savelevel->m_source_user_level = m_current_properties.fetch<bool>("source_user_level", false);
+    p_savelevel->m_authored_source = Glib::Base64::decode(m_current_properties["level_source"]);
     std::istringstream x_value(m_current_properties["player_posx"]);
     std::istringstream y_value(m_current_properties["player_posy"]);
     float x, y;
@@ -265,7 +268,9 @@ void SavegameLoader::handle_level_object()
     for (iter = m_current_properties.begin(); iter != m_current_properties.end(); iter++) {
 
         // Ignore level attributes
-        if (iter->first == "level_name" || iter->first == "player_posx" || iter->first == "player_posy" || iter->first == "mruby_data")
+        if (iter->first == "level_name" || iter->first == "player_posx" || iter->first == "player_posy" ||
+            iter->first == "mruby_data" || iter->first == "source_filename" ||
+            iter->first == "source_user_level" || iter->first == "level_source")
             continue;
 
         p_object->m_properties.push_back(SaveLevelObjectProperty(iter->first, iter->second));

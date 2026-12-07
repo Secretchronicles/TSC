@@ -14,6 +14,8 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <glibmm/base64.h>
+
 #include "save_level.hpp"
 #include "../../core/game_core.hpp"
 #include "../../core/sprite_manager.hpp"
@@ -105,6 +107,12 @@ void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
     xmlpp::Element* p_node = p_parent_node->add_child("level");
     Add_Property(p_node, "level_name", m_name);
 #endif
+
+    if (!m_authored_source.empty()) {
+        Add_Property(p_node, "source_filename", m_source_filename);
+        Add_Property(p_node, "source_user_level", m_source_user_level);
+        Add_Property(p_node, "level_source", Glib::Base64::encode(m_authored_source));
+    }
 
     // Player position. Only save that for the active level.
     if (m_player_position) {

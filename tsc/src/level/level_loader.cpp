@@ -15,6 +15,8 @@
 
 #include <cassert>
 #include <charconv>
+#include <boost/filesystem/fstream.hpp>
+#include <sstream>
 #include <unordered_map>
 
 #include "../core/errors.hpp"
@@ -52,9 +54,26 @@ std::unique_ptr<Level> LevelLoader::Take_Level()
 
 void LevelLoader::parse_file(boost::filesystem::path filename, Source* source)
 {
+    boost::filesystem::ifstream input(filename, std::ios::binary);
+    if (!input)
+        throw InvalidLevelError("Cannot read level: " + path_to_utf8(filename));
+    std::ostringstream bytes;
+    bytes << input.rdbuf();
+    if (input.bad() || !bytes)
+        throw InvalidLevelError("Cannot read level: " + path_to_utf8(filename));
+    Parse_Text(filename, bytes.str(), source);
+}
+
+void LevelLoader::Parse_Text(const boost::filesystem::path& filename, const std::string& xml, Source* source)
+{
     m_levelfile = filename;
     m_recorded_source = source;
-    xmlpp::SaxParser::parse_file(path_to_utf8(filename));
+    std::istringstream input(xml);
+    xmlpp::SaxParser::parse_stream(input);
+    if (m_recorded_source)
+        m_recorded_source->xml = xml;
+    if (mp_level)
+        mp_level->m_authored_source = xml;
 }
 
 LevelLoader::Source LevelLoader::Read_Source(const boost::filesystem::path& filename)
@@ -76,6 +95,7 @@ void LevelLoader::Load_Source(boost::filesystem::path filename, const Source& so
     }
     m_script = source.script;
     on_end_document();
+    mp_level->m_authored_source = source.xml;
 }
 
 void LevelLoader::on_start_document()

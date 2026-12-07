@@ -35,6 +35,9 @@ namespace TSC {
     public:
         SaveLevelObjectProperty(const std::string& new_name = "", const std::string& new_value = "");
         std::string m_name;
+        std::string m_source_filename;
+        std::string m_authored_source;
+        bool m_source_user_level = false;
         std::string m_value;
     };
     typedef vector<SaveLevelObjectProperty> SaveLevelObjectPropertyList;
@@ -80,6 +83,9 @@ namespace TSC {
         void Save_To_Node(xmlpp::Element* p_parent_node);
 
         std::string m_name;
+        std::string m_source_filename;
+        std::string m_authored_source;
+        bool m_source_user_level = false;
         // Only the active level stores the player position.
         std::optional<GLPoint> m_player_position;
 

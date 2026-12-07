@@ -115,7 +115,7 @@ std::string Save::Get_Active_Level(void)
     for (SaveLevelList::iterator itr = m_levels.begin(); itr != m_levels.end(); ++itr) {
         SaveLevel* save_level = (*itr);
 
-        if (pLevel_Manager->Get_Path(save_level->m_name).empty()) {
+        if (save_level->m_authored_source.empty() && pLevel_Manager->Get_Path(save_level->m_name).empty()) {
             continue;
         }
 
@@ -311,6 +311,12 @@ int Save::Load_Game(unsigned int save_slot)
         cerr << "Warning : Savegame " << save_slot << " : Versions " << SAVEGAME_VERSION_UNSUPPORTED << " and below are unsupported" << endl;
     }
 
+    // Embedded levels are a fresh baseline. Do not mix them with any prior session's live levels.
+    if (!pLevel_Manager->objects.empty() &&
+        std::any_of(savegame->m_levels.begin(), savegame->m_levels.end(),
+                    [](const SaveLevel* level) { return !level->m_authored_source.empty(); }))
+        pLevel_Manager->Unload();
+
     pLevel_Manager->m_game_values = savegame->m_game_values;
 
     // reset custom level mode type
@@ -396,7 +402,10 @@ int Save::Load_Game(unsigned int save_slot)
     if (!savegame->m_levels.empty()) {
         for (SaveLevelList::iterator itr = savegame->m_levels.begin(); itr != savegame->m_levels.end(); ++itr) {
             SaveLevel* save_level = (*itr);
-            Level* level = pLevel_Manager->Load(save_level->m_name, true);
+            Level* level = save_level->m_authored_source.empty()
+                ? pLevel_Manager->Load(save_level->m_name, true)
+                : pLevel_Manager->Load_Snapshot(save_level->m_source_filename, save_level->m_authored_source,
+                                                save_level->m_source_user_level);
 
             if (!level) {
                 cerr << "Warning : Couldn't load Savegame Level " << save_level->m_name << endl;
@@ -590,6 +599,10 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
 
             // General info about the level
             save_level->m_name = level->Get_Level_Name();
+            const auto& filename = level->Get_Filename();
+            save_level->m_source_filename = path_to_utf8(filename.filename());
+            save_level->m_source_user_level = filename.parent_path() == pResource_Manager->Get_User_Level_Directory();
+            save_level->m_authored_source = level->Get_Authored_Source();
 
             // Special treatment of the active level
             if (pActive_Level == level) {
@@ -732,10 +745,18 @@ Save* Save::Load(unsigned int save_slot)
 
     std::unique_ptr<Save> loaded(savegame);
 
-    //Now check to make sure each level referenced in the save file exists
+    // Legacy records need a separate level file. Embedded sources carry their own geometry.
     if (!savegame->m_levels.empty()) {
         for (SaveLevelList::iterator itr = savegame->m_levels.begin(); itr != savegame->m_levels.end(); ++itr) {
             SaveLevel* save_level = (*itr);
+            if (!save_level->m_authored_source.empty()) {
+                const auto source_filename = utf8_to_path(save_level->m_source_filename);
+                if (source_filename != source_filename.filename() ||
+                    (source_filename.extension() != ".tsclvl" && source_filename.extension() != ".smclvl"))
+                    throw InvalidSavegameError(save_slot, "Invalid level snapshot filename");
+                continue;
+            }
+
             fs::path filename = pLevel_Manager->Get_Path(save_level->m_name);
             if (filename.empty()) {
                 throw(InvalidLevelError("Empty level filename!"));

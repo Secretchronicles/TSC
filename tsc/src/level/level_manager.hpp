@@ -55,6 +55,7 @@ namespace TSC {
          * The loaded level is not set active.
         */
         Level* Load(std::string levelname, bool loading_sublevel = false);
+        Level* Load_Snapshot(const std::string& filename, const std::string& source, bool user_level);
         // Set active level
         bool Set_Active(Level* level);
         // Get level pointer

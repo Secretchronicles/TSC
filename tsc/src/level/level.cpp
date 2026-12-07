@@ -369,11 +369,11 @@ bool Level::Preload_Source(const fs::path& filename)
     return true;
 }
 
-Level* Level::Load_From_File(fs::path filename)
+Level* Level::Load_From_File(fs::path filename, const std::string& embedded_source)
 {
     if (filename.empty())
         throw(InvalidLevelError("Empty level filename!"));
-    if (!File_Exists(filename)) {
+    if (embedded_source.empty() && !File_Exists(filename)) {
         std::string msg = "Level file not found: " + path_to_utf8(filename);
         throw (InvalidLevelError(msg));
     }
@@ -387,28 +387,33 @@ Level* Level::Load_From_File(fs::path filename)
         return NULL;
     }
 
-    auto& cache = Get_Level_Source_Cache();
-    cache.Collect();
-    const auto cache_key = fs::absolute(filename).lexically_normal();
-    const auto stamp = Get_Level_File_Stamp(cache_key);
-
-    if (Matches_Source(cache.loaded, cache_key, stamp)) {
-        loader.Load_Source(filename, cache.loaded->source);
-        TSC_DEBUG_LOG("Reused parsed level source: " << path_to_utf8(filename) << "\n");
-    }
-    else if (Matches_Source(cache.prefetched, cache_key, stamp)) {
-        loader.Load_Source(filename, cache.prefetched->source);
-        cache.loaded = std::move(cache.prefetched);
-        cache.prefetched.reset();
-        TSC_DEBUG_LOG("Loaded prefetched level source: " << path_to_utf8(filename) << "\n");
+    if (!embedded_source.empty()) {
+        loader.Parse_Text(filename, embedded_source);
     }
     else {
-        LevelLoader::Source source;
-        loader.parse_file(filename, stamp ? &source : nullptr);
-        if (stamp && stamp == Get_Level_File_Stamp(cache_key))
-            cache.loaded = CachedLevelSource{cache_key, *stamp, std::move(source)};
-        else
-            cache.loaded.reset();
+        auto& cache = Get_Level_Source_Cache();
+        cache.Collect();
+        const auto cache_key = fs::absolute(filename).lexically_normal();
+        const auto stamp = Get_Level_File_Stamp(cache_key);
+
+        if (Matches_Source(cache.loaded, cache_key, stamp)) {
+            loader.Load_Source(filename, cache.loaded->source);
+            TSC_DEBUG_LOG("Reused parsed level source: " << path_to_utf8(filename) << "\n");
+        }
+        else if (Matches_Source(cache.prefetched, cache_key, stamp)) {
+            loader.Load_Source(filename, cache.prefetched->source);
+            cache.loaded = std::move(cache.prefetched);
+            cache.prefetched.reset();
+            TSC_DEBUG_LOG("Loaded prefetched level source: " << path_to_utf8(filename) << "\n");
+        }
+        else {
+            LevelLoader::Source source;
+            loader.parse_file(filename, stamp ? &source : nullptr);
+            if (stamp && stamp == Get_Level_File_Stamp(cache_key))
+                cache.loaded = CachedLevelSource{cache_key, *stamp, std::move(source)};
+            else
+                cache.loaded.reset();
+        }
     }
 
     auto p_level = loader.Take_Level();
@@ -474,6 +479,7 @@ void Level::Unload(bool delayed /* = false */)
 
     TSC_DEBUG_LOG("Unloaded level: " << path_to_utf8(m_level_filename) << "\n");
     m_level_filename.clear();
+    m_authored_source.clear();
 
     Reset_Settings();
 
@@ -595,6 +601,7 @@ fs::path Level::Save_To_File(fs::path filename /* = fs::path() */)
     Build_Save_Document(doc, time(NULL));
     // Write to file (raises xmlpp::exception on write error)
     doc.write_to_file_formatted(Glib::filename_from_utf8(path_to_utf8(filename)));
+    m_authored_source = doc.write_to_string_formatted();
     TSC_DEBUG_LOG("Wrote level file '" << path_to_utf8(filename) << "'.\n");
 
     return filename;
