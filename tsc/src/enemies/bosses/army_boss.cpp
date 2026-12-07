@@ -654,16 +654,17 @@ void ArmyBoss::Throw_Fireballs(unsigned int amount /* = 6 */)
         m_sprite_manager->Add(ball);
     }
 
-    AnimationFireball* anim = new AnimationFireball(m_sprite_manager, m_pos_x + (m_col_rect.m_w / 2), m_pos_y + (m_col_rect.m_h / 3), 10);
+    auto anim = std::make_unique<AnimationFireball>(m_sprite_manager, m_pos_x + (m_col_rect.m_w / 2), m_pos_y + (m_col_rect.m_h / 3), 10);
     anim->Set_Fading_Speed(0.15f);
     anim->Set_Pos_Z(m_pos_z + m_pos_z_delta);
-    pActive_Animation_Manager->Add(anim);
+    if (m_sprite_manager)
+        m_sprite_manager->Add_Animation(std::move(anim));
 }
 
 void ArmyBoss::Generate_Stars(unsigned int amount /* = 1 */, float particle_scale /* = 0.4f */) const
 {
     // animation
-    ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+    auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
     anim->Set_Pos(m_pos_x + (m_col_rect.m_w * 0.5f), m_pos_y + (m_col_rect.m_h * 0.5f));
     anim->Set_Image(pVideo->Get_Surface("animation/particles/star.png"));
     anim->Set_Quota(amount);
@@ -675,7 +676,8 @@ void ArmyBoss::Generate_Stars(unsigned int amount /* = 1 */, float particle_scal
     anim->Set_Color(orange, Color(static_cast<uint8_t>(6), 60, 20, 0));
     anim->Set_Blending(BLEND_ADD);
     anim->Emit();
-    pActive_Animation_Manager->Add(anim);
+    if (m_sprite_manager)
+        m_sprite_manager->Add_Animation(std::move(anim));
 }
 
 void ArmyBoss::Update_Velocity_Max(void)
@@ -827,14 +829,15 @@ void ArmyBoss::Handle_Collision_Player(ObjectCollision* collision)
         }
 
         // animation
-        ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+        auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
         anim->Set_Pos(m_pos_x + (m_col_rect.m_w / 2), m_pos_y + (m_col_rect.m_h / 2));
-        Generate_Hit_Animation(anim);
+        Generate_Hit_Animation(anim.get());
 
         anim->Set_Speed(4, 0.8f);
         anim->Set_Scale(0.9f);
         anim->Emit();
-        pActive_Animation_Manager->Add(anim);
+        if (m_sprite_manager)
+            m_sprite_manager->Add_Animation(std::move(anim));
 
         DownGrade();
 
@@ -863,7 +866,7 @@ void ArmyBoss::Handle_Collision_Player(ObjectCollision* collision)
             pAudio->Play_Sound("enemy/army/shell/hit.ogg");
             DownGrade();
 
-            ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+            auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
             anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
             anim->Set_Quota(4);
             anim->Set_Pos_Z(m_pos_z + 0.0001f);
@@ -905,7 +908,8 @@ void ArmyBoss::Handle_Collision_Player(ObjectCollision* collision)
             }
 
             anim->Emit();
-            pActive_Animation_Manager->Add(anim);
+            if (m_sprite_manager)
+                m_sprite_manager->Add_Animation(std::move(anim));
             m_player_counter = speedfactor_fps * 0.13f;
         }
         else if (m_boss_state == ARMYBOSS_SHELL_RUN) {
@@ -966,14 +970,14 @@ void ArmyBoss::Handle_Collision_Massive(ObjectCollision* collision)
             Sprite* col_object = m_sprite_manager->Get_Pointer(collision->m_number);
 
             // animation
-            ParticleEmitter* anim = NULL;
+            std::unique_ptr<ParticleEmitter> anim;
             if (collision->m_direction == DIR_RIGHT) {
-                anim = new ParticleEmitter(m_sprite_manager);
+                anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
                 anim->Set_Pos(col_object->m_pos_x + col_object->m_col_pos.m_x + 4, m_pos_y + (m_col_rect.m_h / 1.35f), true);
                 anim->Set_Direction_Range(140.0f, 100.0f);
             }
             else {
-                anim = new ParticleEmitter(m_sprite_manager);
+                anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
                 anim->Set_Pos(col_object->m_pos_x + col_object->m_col_pos.m_x + col_object->m_col_rect.m_w - 4, m_pos_y + (m_col_rect.m_h / 1.35f), true);
                 anim->Set_Direction_Range(320.0f, 100.0f);
             }
@@ -985,7 +989,8 @@ void ArmyBoss::Handle_Collision_Massive(ObjectCollision* collision)
             anim->Set_Speed(1.0f, 1.0f);
             anim->Set_Scale(0.5f, 0.4f);
             anim->Emit();
-            pActive_Animation_Manager->Add(anim);
+            if (m_sprite_manager)
+                m_sprite_manager->Add_Animation(std::move(anim));
         }
 
         // active object collision

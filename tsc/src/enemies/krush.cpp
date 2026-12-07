@@ -159,12 +159,13 @@ void Krush::DownGrade(bool force /* = false */)
                 Col_Move(0.0f, m_images[m_big_end].m_image->m_col_h - m_images[m_small_start].m_image->m_col_h, true, true);
 
             // animation
-            ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
-            Generate_Hit_Animation(anim);
+            auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
+            Generate_Hit_Animation(anim.get());
             anim->Set_Speed(3.5f, 0.6f);
             anim->Set_Fading_Alpha(true);
             anim->Emit();
-            pActive_Animation_Manager->Add(anim);
+            if (m_sprite_manager)
+                m_sprite_manager->Add_Animation(std::move(anim));
         }
         else if (m_state == STA_RUN) {
             Scripting::DowngradeEvent evt(2, 2);
@@ -174,12 +175,13 @@ void Krush::DownGrade(bool force /* = false */)
             Set_Dead(true);
 
             // animation
-            ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
-            Generate_Hit_Animation(anim);
+            auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
+            Generate_Hit_Animation(anim.get());
             anim->Set_Speed(4.5f, 1.6f);
             anim->Set_Scale(0.6f);
             anim->Emit();
-            pActive_Animation_Manager->Add(anim);
+            if (m_sprite_manager)
+                m_sprite_manager->Add_Animation(std::move(anim));
         }
     }
     // falling death

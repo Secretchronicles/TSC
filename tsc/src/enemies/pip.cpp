@@ -175,22 +175,24 @@ void Pip::DownGrade(bool force /* = false */)
             m_sprite_manager->Add(p_newpip);
 
             // animation
-            ParticleEmitter* p_anim = new ParticleEmitter(m_sprite_manager);
-            Generate_Hit_Animation(p_anim);
+            auto p_anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
+            Generate_Hit_Animation(p_anim.get());
             p_anim->Set_Speed(3.5f, 0.6f);
             p_anim->Set_Fading_Alpha(true);
             p_anim->Emit();
-            pActive_Animation_Manager->Add(p_anim);
+            if (m_sprite_manager)
+                m_sprite_manager->Add_Animation(std::move(p_anim));
         }
         else { // == STA_RUN
             Set_Scale_Directions(true, false, true, true);
             Set_Dead(true);
-            ParticleEmitter* p_anim = new ParticleEmitter(m_sprite_manager);
-            Generate_Hit_Animation(p_anim);
+            auto p_anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
+            Generate_Hit_Animation(p_anim.get());
             p_anim->Set_Speed(4.5f, 1.6f);
             p_anim->Set_Scale(0.6f);
             p_anim->Emit();
-            pActive_Animation_Manager->Add(p_anim);
+            if (m_sprite_manager)
+                m_sprite_manager->Add_Animation(std::move(p_anim));
         }
     }
 

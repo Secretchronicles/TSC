@@ -234,14 +234,15 @@ void Rokko::DownGrade(bool force /* = false */)
 
     if (!force) {
         // animation
-        ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
-        Generate_Hit_Animation(anim);
+        auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
+        Generate_Hit_Animation(anim.get());
 
         anim->Set_Quota(8);
         anim->Set_Speed(4, 1);
         anim->Set_Scale(0.9f);
         anim->Emit();
-        pActive_Animation_Manager->Add(anim);
+        if (m_sprite_manager)
+            m_sprite_manager->Add_Animation(std::move(anim));
     }
 }
 
@@ -430,10 +431,10 @@ GLRect Rokko::Get_Final_Distance_Rect(void) const
 
 void Rokko::Generate_Smoke(unsigned int amount /* = 10 */) const
 {
-    ParticleEmitter* anim = NULL;
+    std::unique_ptr<ParticleEmitter> anim;
 
     // moving smoke particle animation
-    anim = new ParticleEmitter(m_sprite_manager);
+    anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
 
     // not dead
     if (!m_dead) {
@@ -475,13 +476,14 @@ void Rokko::Generate_Smoke(unsigned int amount /* = 10 */) const
     anim->Set_Fading_Alpha(true);
 
     anim->Emit();
-    pActive_Animation_Manager->Add(anim);
+    if (m_sprite_manager)
+        m_sprite_manager->Add_Animation(std::move(anim));
 }
 
 void Rokko::Generate_Sparks(unsigned int amount /* = 5 */) const
 {
     // animation
-    ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+    auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
     anim->Set_Emitter_Rect(m_pos_x + m_col_rect.m_w * 0.2f, m_pos_y + m_rect.m_h * 0.2f, m_col_rect.m_w * 0.6f, m_rect.m_h * 0.6f);
     anim->Set_Pos_Z(m_pos_z + m_corrected_pos_z_delta);
     anim->Set_Quota(amount);
@@ -493,7 +495,8 @@ void Rokko::Generate_Sparks(unsigned int amount /* = 5 */) const
     anim->Set_Fading_Size(true);
     anim->Set_Fading_Alpha(false);
     anim->Emit();
-    pActive_Animation_Manager->Add(anim);
+    if (m_sprite_manager)
+        m_sprite_manager->Add_Animation(std::move(anim));
 }
 
 bool Rokko::Is_Draw_Valid(void)

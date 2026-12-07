@@ -175,13 +175,14 @@ void Eato::DownGrade(bool force /* = false */)
 
     if (!force) {
         // animation
-        ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
-        Generate_Hit_Animation(anim);
+        auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
+        Generate_Hit_Animation(anim.get());
 
         anim->Set_Scale(0.8f);
         anim->Set_Direction_Range(0.0f, 360.0f);
         anim->Emit();
-        pActive_Animation_Manager->Add(anim);
+        if (m_sprite_manager)
+            m_sprite_manager->Add_Animation(std::move(anim));
     }
     else {
         Set_Rotation_Z(180.0f);

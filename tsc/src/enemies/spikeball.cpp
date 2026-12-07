@@ -295,7 +295,7 @@ void Spikeball::Update(void)
 
         // create particles
         if (m_running_particle_counter > 1.0f) {
-            ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+            auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
             anim->Set_Emitter_Rect(m_col_rect.m_x, m_col_rect.m_y + m_col_rect.m_h - 2.0f, m_col_rect.m_w);
             anim->Set_Quota(static_cast<int>(m_running_particle_counter));
             anim->Set_Pos_Z(m_pos_z - m_pos_z_delta);
@@ -322,7 +322,8 @@ void Spikeball::Update(void)
             }
 
             anim->Emit();
-            pActive_Animation_Manager->Add(anim);
+            if (m_sprite_manager)
+                m_sprite_manager->Add_Animation(std::move(anim));
 
             m_running_particle_counter -= static_cast<int>(m_running_particle_counter);
         }

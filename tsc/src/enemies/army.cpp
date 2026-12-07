@@ -686,12 +686,13 @@ namespace TSC {
             }
 
             // animation
-            ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
-            Generate_Hit_Animation(anim);
+            auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
+            Generate_Hit_Animation(anim.get());
             anim->Set_Speed(4.0f, 0.8f);
             anim->Set_Scale(0.6f);
             anim->Emit();
-            pActive_Animation_Manager->Add(anim);
+            if (m_sprite_manager)
+                m_sprite_manager->Add_Animation(std::move(anim));
 
             DownGrade();
 
@@ -725,7 +726,7 @@ namespace TSC {
                 DownGrade();
                 Set_Shell_Player(*player);
 
-                ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+                auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
                 anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
             anim->Set_Quota(4);
             anim->Set_Pos_Z(m_pos_z + 0.0001f);
@@ -769,7 +770,8 @@ namespace TSC {
             }
 
             anim->Emit();
-            pActive_Animation_Manager->Add(anim);
+            if (m_sprite_manager)
+                m_sprite_manager->Add_Animation(std::move(anim));
             m_player_counter = speedfactor_fps * 0.13f;
         }
         else if (m_army_state == ARMY_SHELL_RUN) {
@@ -820,7 +822,7 @@ void Army::Handle_Collision_Enemy(ObjectCollision* collision)
 
         if (hit) {
             // create animation
-            ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+            auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
             anim->Set_Emitter_Rect(m_col_rect.m_x + (m_col_rect.m_w * 0.2f), m_col_rect.m_y + (m_col_rect.m_h * 0.2f), m_col_rect.m_w * 0.6f, m_col_rect.m_h * 0.8f);
             anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
             anim->Set_Quota(5);
@@ -839,7 +841,8 @@ void Army::Handle_Collision_Enemy(ObjectCollision* collision)
             }
 
             anim->Emit();
-            pActive_Animation_Manager->Add(anim);
+            if (m_sprite_manager)
+                m_sprite_manager->Add_Animation(std::move(anim));
         }
     }
     else if (m_army_state == ARMY_WALK) {
@@ -868,14 +871,14 @@ void Army::Handle_Collision_Massive(ObjectCollision* collision)
     else if (m_army_state == ARMY_SHELL_RUN) {
         if (collision->m_direction == DIR_RIGHT || collision->m_direction == DIR_LEFT) {
             // animation
-            ParticleEmitter* anim = NULL;
+            std::unique_ptr<ParticleEmitter> anim;
             if (collision->m_direction == DIR_RIGHT) {
-                anim = new ParticleEmitter(m_sprite_manager);
+                anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
                 anim->Set_Pos(col_object->m_pos_x + col_object->m_col_pos.m_x + 4.0f, m_pos_y + (m_col_rect.m_h / 1.35f), true);
                 anim->Set_Direction_Range(140.0f, 100.0f);
             }
             else {
-                anim = new ParticleEmitter(m_sprite_manager);
+                anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
                 anim->Set_Pos(col_object->m_pos_x + col_object->m_col_pos.m_x + col_object->m_col_rect.m_w - 4.0f, m_pos_y + (m_col_rect.m_h / 1.35f), true);
                 anim->Set_Direction_Range(320.0f, 100.0f);
             }
@@ -887,7 +890,8 @@ void Army::Handle_Collision_Massive(ObjectCollision* collision)
             anim->Set_Speed(1.0f, 1.0f);
             anim->Set_Scale(0.5f, 0.4f);
             anim->Emit();
-            pActive_Animation_Manager->Add(anim);
+            if (m_sprite_manager)
+                m_sprite_manager->Add_Animation(std::move(anim));
         }
 
         // active object collision

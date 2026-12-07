@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Play the remaining enemy-specific particle effects in the
+	  scene that owns the enemy.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Play common enemy hit effects and Furball and Larry effects
 	  in the scene that owns the enemy.
 		(by Lauri Ojansivu)
