@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Record checksums for level loads during replays and detect changed or
+	  divergent sublevel loads during playback.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Push and crush the actor contacted by moving terrain. A scene-managed
 	  player's death leaves the primary player's run intact.
 		(by Lauri Ojansivu)

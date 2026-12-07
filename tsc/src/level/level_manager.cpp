@@ -30,6 +30,7 @@
 #include "../level/level_editor.hpp"
 #include "../core/filesystem/resource_manager.hpp"
 #include "../input/mouse.hpp"
+#include "../input/replay.hpp"
 #include "../core/global_basic.hpp"
 #include "../gui/hud.hpp"
 #include "../gui/game_console.hpp"
@@ -141,9 +142,24 @@ Level* LevelManager::Load(std::string levelname , bool loading_sublevel /* = fal
         }
     }
 
-    Level* level = Level::Load_From_File(filename);
-    Add(level);
-    return level;
+    std::unique_ptr<Level> level;
+    try {
+        level.reset(Level::Load_From_File(filename));
+    }
+    catch (const InvalidLevelError& error) {
+        if (Get_Level_Replay().Enabled())
+            throw ReplayLevelError(error.what());
+        throw;
+    }
+    if (Get_Level_Replay().Enabled()) {
+        if (!level)
+            throw ReplayLevelError("Cannot load replay level: " + path_to_utf8(filename));
+        Get_Level_Replay().Check_Level_Load(path_to_utf8(filename), level->Get_Authored_Source());
+    }
+    auto* loaded = level.get();
+    Add(loaded);
+    level.release();
+    return loaded;
 }
 
 Level* LevelManager::Load_Snapshot(const std::string& filename, const std::string& source, bool user_level)

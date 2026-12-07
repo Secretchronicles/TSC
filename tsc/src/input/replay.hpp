@@ -3,6 +3,8 @@
 
 #include <boost/filesystem/fstream.hpp>
 #include <cstdint>
+#include <stdexcept>
+#include <string>
 #include <vector>
 
 #include "../core/global_game.hpp"
@@ -20,6 +22,11 @@ struct ReplayFrame {
     std::vector<ReplayInput> edges;
 };
 
+class ReplayLevelError : public std::runtime_error {
+public:
+    using std::runtime_error::runtime_error;
+};
+
 // A replay stores the initial native seed and normalized input for each fixed simulation step.
 class LevelReplay {
 public:
@@ -34,6 +41,7 @@ public:
     void Record_Input(InputIdentifier input, bool pressed, bool notify_script);
     void End_Record_Frame();
     bool Read_Frame(ReplayFrame& frame);
+    void Check_Level_Load(const std::string& filename, const std::string& source);
 
     void Open_Video(const boost::filesystem::path& filename);
     bool Exporting_Video() const { return m_video.is_open(); }
@@ -54,6 +62,8 @@ private:
     bool m_enabled = false;
     bool m_playing = false;
     bool m_recording_frame = false;
+    bool m_check_level_loads = true;
+    std::vector<std::uint64_t> m_frame_level_hashes;
     ReplayFrame m_recorded;
 };
 

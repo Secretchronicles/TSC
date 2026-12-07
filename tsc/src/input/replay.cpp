@@ -11,13 +11,14 @@
 namespace TSC {
 namespace {
 
-constexpr char replay_header[] = "TSC-LEVEL-REPLAY-1";
+constexpr char replay_header[] = "TSC-LEVEL-REPLAY-2";
+constexpr char legacy_replay_header[] = "TSC-LEVEL-REPLAY-1";
 constexpr unsigned int first_input = INP_UP;
 constexpr unsigned int last_input = INP_FLASHLIGHT;
 constexpr unsigned int valid_mask = (1u << (last_input + 1)) - (1u << first_input);
 constexpr std::size_t edge_limit = 1024;
 
-std::uint64_t Level_Hash(const boost::filesystem::path& level_file)
+std::uint64_t Level_File_Hash(const boost::filesystem::path& level_file)
 {
     boost::filesystem::ifstream source(level_file, std::ios::binary);
     if (!source)
@@ -42,7 +43,7 @@ LevelReplay& Get_Level_Replay()
 
 void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::filesystem::path& level_file, bool playback)
 {
-    m_level_hash = Level_Hash(level_file);
+    m_level_hash = Level_File_Hash(level_file);
     if (playback) {
         m_input.open(replay_file, std::ios::binary);
         m_input.imbue(std::locale::classic());
@@ -55,11 +56,13 @@ void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::
         std::uint64_t source_hash;
         unsigned int always_run;
         if (!(parser >> header >> source_hash >> m_seed >> always_run) ||
-            header != replay_header || always_run > 1 || !(parser >> std::ws).eof())
+            (header != replay_header && header != legacy_replay_header) ||
+            always_run > 1 || !(parser >> std::ws).eof())
             throw std::runtime_error("Invalid or unsupported replay header");
         if (source_hash != m_level_hash)
             throw std::runtime_error("The replay was recorded with a different level file");
         m_always_run = always_run != 0;
+        m_check_level_loads = header == replay_header;
     }
     else {
         if (boost::filesystem::exists(replay_file))
@@ -105,9 +108,48 @@ void LevelReplay::End_Record_Frame()
     for (const auto& edge : m_recorded.edges)
         m_output << ' ' << 4 * edge.input + 2 * edge.pressed + edge.notify_script;
     m_output << '\n';
+    // Playback reads the input first, then loads any levels triggered by that step.
+    for (const auto hash : m_frame_level_hashes)
+        m_output << "L " << hash << '\n';
+    m_frame_level_hashes.clear();
     m_output.flush();
     if (!m_output)
         throw std::runtime_error("Cannot write the replay frame");
+}
+
+void LevelReplay::Check_Level_Load(const std::string& filename, const std::string& source)
+{
+    if (!m_enabled || !m_check_level_loads)
+        return;
+
+    std::uint64_t hash = 14695981039346656037ull;
+    for (const unsigned char byte : source)
+        hash = (hash ^ byte) * 1099511628211ull;
+
+    if (!m_playing) {
+        if (m_recording_frame) {
+            m_frame_level_hashes.push_back(hash);
+        }
+        else {
+            m_output << "L " << hash << '\n';
+            if (!m_output.flush())
+                throw ReplayLevelError("Cannot write the replay's level checksum");
+        }
+        return;
+    }
+
+    std::array<char, 32> line{};
+    if (!m_input.getline(line.data(), line.size()) || m_input.eof())
+        throw ReplayLevelError("Missing or invalid replay checksum for level: " + filename);
+
+    std::istringstream parser(line.data());
+    parser.imbue(std::locale::classic());
+    std::string record;
+    std::uint64_t expected;
+    if (!(parser >> record >> expected) || record != "L" || !(parser >> std::ws).eof())
+        throw ReplayLevelError("Unexpected level load during replay: " + filename);
+    if (expected != hash)
+        throw ReplayLevelError("Level changed since the replay was recorded: " + filename);
 }
 
 bool LevelReplay::Read_Frame(ReplayFrame& frame)
@@ -123,6 +165,8 @@ bool LevelReplay::Read_Frame(ReplayFrame& frame)
         throw std::runtime_error("Truncated or oversized replay frame");
     }
 
+    if (m_check_level_loads && line[0] == 'L')
+        throw ReplayLevelError("A level recorded in the replay did not load");
     std::istringstream parser(line.data());
     parser.imbue(std::locale::classic());
     ReplayFrame parsed;

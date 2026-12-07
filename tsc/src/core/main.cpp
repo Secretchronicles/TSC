@@ -249,9 +249,7 @@ int main(int argc, char** argv)
         Game_Action_Data_End.add("screen_fadein_speed", "3");
 
         // game loop
-#ifndef _DEBUG
         try {
-#endif
             while (!game_exit and !game_reset) {
                 // update
                 Update_Game();
@@ -268,8 +266,13 @@ int main(int argc, char** argv)
                 // update speedfactor
                 pFramerate->Update();
             }
-#ifndef _DEBUG
         }
+        catch (const ReplayLevelError& error) {
+            std::cerr << error.what() << std::endl;
+            Exit_Game();
+            return EXIT_FAILURE;
+        }
+#ifndef _DEBUG
         catch (...) {
             /* Cleanup and exit with non-success status. This is done
              * only in release mode, because the try/catch statement
