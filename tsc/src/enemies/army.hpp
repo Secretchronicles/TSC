@@ -123,9 +123,10 @@ namespace TSC {
         // internal armadillo state
         ArmyState m_army_state;
 
+        bool Is_In_Kick_Cooldown() const { return m_army_state == ARMY_SHELL_RUN && m_player_counter > 0.0f; }
+
         /* If the player kicked the shell this counter is set.
-         * if this counter is higher than 0
-         * alex cannot get killed by the shell
+         * While it is positive the shell has time to clear the player.
          */
         float m_player_counter;
 

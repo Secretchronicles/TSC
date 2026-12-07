@@ -3735,7 +3735,9 @@ CollisionValidType LevelPlayer::Validate_Collision(Sprite* obj)
         }
 
         if (const auto* army = dynamic_cast<const Army*>(obj)) {
-            // Block if Alex is on top, otherwise let shells slide past during their player cooldown.
+            // A newly kicked shell must clear Alex even if he is above it.
+            if (army->Is_In_Kick_Cooldown())
+                return COL_VTYPE_NOT_VALID;
             if (m_vely >= 0.0f && Is_On_Top(obj))
                 return COL_VTYPE_BLOCKING;
             if (army->m_player_counter > 0.0f)
@@ -3847,6 +3849,11 @@ bool LevelPlayer::Try_Lemon_Hit(Enemy& enemy, ObjectDirection direction)
 {
     if (m_invincible_lemon <= 0.0f || m_alex_type == ALEX_DEAD || !m_active ||
         enemy.m_dead || direction == DIR_UNDEFINED)
+        return false;
+
+    // Forwarded or queued contacts can outlive the transition from held to kicked.
+    if (const auto* army = dynamic_cast<const Army*>(&enemy);
+        army && (army->m_state == STA_OBJ_LINKED || army->Is_In_Kick_Cooldown()))
         return false;
 
     switch (enemy.m_type) {

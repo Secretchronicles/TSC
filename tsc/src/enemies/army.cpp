@@ -556,12 +556,16 @@ namespace TSC {
         if (obj->m_massive_type == MASS_MASSIVE) {
             switch (obj->m_type) {
             case TYPE_PLAYER: {
-                // player is invincible
-                if (pLevel_Player->m_invincible) {
+                const auto* player = dynamic_cast<const LevelPlayer*>(obj);
+                // Ignore contact while the kicked shell clears the player.
+                if (!player || Is_In_Kick_Cooldown()) {
                     return COL_VTYPE_NOT_VALID;
                 }
-                // player counter is active
-                if (m_army_state == ARMY_SHELL_RUN && m_player_counter > 0.0f) {
+                // Lemon contact is lethal to the Army, while damage cooldown only protects Alex.
+                if (player->m_invincible_lemon > 0.0f) {
+                    return COL_VTYPE_INTERNAL;
+                }
+                if (player->m_invincible > 0.0f) {
                     return COL_VTYPE_NOT_VALID;
                 }
 
@@ -651,7 +655,8 @@ namespace TSC {
 
     void Army::Handle_Collision_Player(ObjectCollision* collision)
     {
-        if (collision->m_direction == DIR_UNDEFINED || (m_army_state == ARMY_SHELL_RUN && m_player_counter > 0.0f)) {
+        auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj);
+        if (!player || collision->m_direction == DIR_UNDEFINED || Is_In_Kick_Cooldown()) {
             return;
         }
 
@@ -663,12 +668,7 @@ namespace TSC {
             return;
         }
 
-        if (pLevel_Player->m_invincible) {
-            DownGrade(true);
-            return;
-        }
-
-        if (collision->m_direction == DIR_TOP && pLevel_Player->m_state != STA_FLY) {
+        if (collision->m_direction == DIR_TOP && player->m_state != STA_FLY) {
             if (m_army_state == ARMY_WALK) {
                 pAudio->Play_Sound("enemy/army/hit.ogg");
             }
@@ -692,7 +692,7 @@ namespace TSC {
             // if now running
             if (m_army_state == ARMY_SHELL_RUN) {
                 // if player is on the left side
-                if ((pLevel_Player->m_col_rect.m_w / 2) + pLevel_Player->m_pos_x < (m_col_rect.m_w / 2) + m_pos_x) {
+                if ((player->m_col_rect.m_w / 2) + player->m_pos_x < (m_col_rect.m_w / 2) + m_pos_x) {
                     Set_Direction(DIR_RIGHT);
                     m_velx = m_velx_max;
                 }
@@ -703,11 +703,11 @@ namespace TSC {
                 }
             }
 
-            pLevel_Player->Action_Jump(true);
+            player->Action_Jump(true);
         }
         else {
             if (m_army_state == ARMY_WALK) {
-                pLevel_Player->DownGrade_Player();
+                player->DownGrade_Player();
 
                 if (collision->m_direction == DIR_RIGHT || collision->m_direction == DIR_LEFT) {
                     Turn_Around(collision->m_direction);
@@ -744,7 +744,7 @@ namespace TSC {
                 anim->Set_Direction_Range(180.0f, 180.0f);
 
                 // if player is on the left side
-                if ((pLevel_Player->m_col_rect.m_w / 2) + pLevel_Player->m_pos_x < (m_col_rect.m_w / 2) + m_pos_x) {
+                if ((player->m_col_rect.m_w / 2) + player->m_pos_x < (m_col_rect.m_w / 2) + m_pos_x) {
                     Set_Direction(DIR_RIGHT);
                     m_velx = m_velx_max;
                 }
@@ -756,7 +756,7 @@ namespace TSC {
 
                 // small upwards kick
                 if (collision->m_direction == DIR_BOTTOM) {
-                    m_vely = -5.0f + (pLevel_Player->m_vely * 0.3f);
+                    m_vely = -5.0f + (player->m_vely * 0.3f);
                 }
             }
 
@@ -768,11 +768,11 @@ namespace TSC {
             // bottom kicks upwards
             if (collision->m_direction == DIR_BOTTOM) {
                 // small upwards kick
-                m_vely = -5.0f + (pLevel_Player->m_vely * 0.3f);
+                m_vely = -5.0f + (player->m_vely * 0.3f);
             }
             // other directions downgrade
             else {
-                pLevel_Player->DownGrade_Player();
+                player->DownGrade_Player();
 
                 if (collision->m_direction == DIR_RIGHT || collision->m_direction == DIR_LEFT) {
                     Turn_Around(collision->m_direction);
