@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Reuse loaded projectile animation frames when selecting the same
+	  form, avoiding duplicate file reads during a fireball burst.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Load fireball particle textures at startup to avoid uploading
 	  them during the first impact.
 		(by Lauri Ojansivu)

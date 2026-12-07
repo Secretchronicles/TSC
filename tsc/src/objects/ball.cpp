@@ -129,22 +129,37 @@ void Ball::Load_From_Savegame(SaveLevelObject* save_object)
 
 void Ball::Set_Ball_Type(BallEffect type)
 {
-    Clear_Images();
-
+    const char* image_set;
+    BallEffect ball_type;
     if (type == FIREBALL_DEFAULT || type == FIREBALL_EXPLOSION) {
-        Add_Image_Set("main", "animation/fireball/ball.imgset");
-        Set_Image_Set("main");
-        m_ball_type = FIREBALL_DEFAULT;
+        image_set = "animation/fireball/ball.imgset";
+        ball_type = FIREBALL_DEFAULT;
     }
     else if (type == ICEBALL_DEFAULT || type == ICEBALL_EXPLOSION) {
-        Add_Image_Set("main", "animation/iceball/ball.imgset");
-        Set_Image_Set("main");
-        m_ball_type = ICEBALL_DEFAULT;
+        image_set = "animation/iceball/ball.imgset";
+        ball_type = ICEBALL_DEFAULT;
     }
     else {
+        Clear_Images();
         cerr << "Warning : Ball unknown type " << type << endl;
         MovingSprite::Destroy();
+        return;
     }
+
+    if (m_named_ranges.count("main") && m_ball_type == ball_type) {
+        // The constructor already loaded this set for fire shots. Restart it
+        // without rereading the file, including the first frame's random draw.
+        for (auto& frame : m_images) {
+            frame.m_time = frame.m_info.m_time_min ? frame.m_info.m_time_min : m_anim_time_default;
+        }
+        m_curr_img = -1;
+    }
+    else {
+        Clear_Images();
+        Add_Image_Set("main", image_set);
+    }
+    Set_Image_Set("main");
+    m_ball_type = ball_type;
 }
 
 void Ball::Set_Origin(ArrayType origin_array, SpriteType origin_type)
