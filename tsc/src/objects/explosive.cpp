@@ -13,8 +13,6 @@
 #include "box.hpp"
 #include "crate.hpp"
 
-#include <algorithm>
-
 namespace TSC {
 
 namespace {
@@ -75,14 +73,8 @@ void Explosive::Update()
     if (!m_active || editor_enabled)
         return;
 
-    if (m_contact_trigger && !m_ignited) {
-        SpriteList contacts;
-        m_sprite_manager->Get_Colliding_Objects(contacts, m_col_rect, true, this);
-        if (std::any_of(contacts.begin(), contacts.end(), [this](Sprite* sprite) {
-            return Active_Player_In_Scene(sprite, m_sprite_manager) != nullptr;
-        }))
-            Ignite();
-    }
+    if (m_contact_trigger && !m_ignited && m_sprite_manager->Has_Living_Player_In(m_col_rect))
+        Ignite();
     if (!m_ignited)
         return;
 

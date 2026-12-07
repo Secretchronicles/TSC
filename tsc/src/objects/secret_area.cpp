@@ -16,7 +16,6 @@
 #include "../level/object_factory.hpp"
 #include "../core/global_game.hpp"
 #include "secret_area.hpp"
-#include "../level/level_player.hpp"
 #include "../core/game_core.hpp"
 #include "../core/i18n.hpp"
 #include "../core/xml_attributes.hpp"
@@ -126,12 +125,10 @@ void SecretArea::Update(void)
         }
     }
 
-    // Activate it if the player is inside and it's not activated
-    if (!m_activated && Is_In_Range()) {
-        if (pLevel_Player->m_col_rect.Intersects(m_col_rect)) {
-            Activate();
-        }
-    }
+    // Award this shared discovery once when any player in this level enters.
+    if (!m_activated && pActive_Level && pActive_Level->m_sprite_manager == m_sprite_manager &&
+        Is_In_Range() && m_sprite_manager->Has_Living_Player_In(m_col_rect))
+        Activate();
 }
 
 void SecretArea::Draw(SurfaceRequest* request /* = NULL */)

@@ -107,7 +107,7 @@ bool Has_Player_In(const SpriteManager& scene, const Region& region, bool includ
 
 bool Enemy::Has_Player_In_Region(const GLRect& region, bool include_ghosts) const
 {
-    return m_sprite_manager && Has_Player_In(*m_sprite_manager, region, include_ghosts);
+    return m_sprite_manager && m_sprite_manager->Has_Living_Player_In(region, include_ghosts);
 }
 
 bool Enemy::Has_Player_In_Region(const GLCircle& region, bool include_ghosts) const

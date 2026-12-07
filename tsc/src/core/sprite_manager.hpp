@@ -77,6 +77,8 @@ namespace TSC {
 
         // The active player has a separate owner but must belong to this scene.
         Sprite* Get_Scene_Player() const;
+        // Test a region against living players managed by this scene.
+        bool Has_Living_Player_In(const GLRect& region, bool include_ghosts = true) const;
 
         /* Get a sorted Objects Array
          * editor_sort : if set sorts from editor z pos

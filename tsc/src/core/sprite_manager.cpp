@@ -25,6 +25,8 @@
 #include "../core/global_basic.hpp"
 #include "../scripting/objects/mrb_uids.hpp"
 
+#include <algorithm>
+
 using namespace std;
 
 namespace TSC {
@@ -376,6 +378,22 @@ Sprite* SpriteManager::Get_Scene_Player() const
     if (pActive_Player && pActive_Player->m_sprite_manager == this && !pActive_Player->m_auto_destroy)
         return pActive_Player;
     return nullptr;
+}
+
+bool SpriteManager::Has_Living_Player_In(const GLRect& region, bool include_ghosts) const
+{
+    const auto overlaps = [&](const Sprite* sprite) {
+        const auto* player = dynamic_cast<const LevelPlayer*>(sprite);
+        return player && player->m_sprite_manager == this && player->m_active && !player->m_auto_destroy &&
+            player->m_alex_type != ALEX_DEAD && (include_ghosts || player->m_alex_type != ALEX_GHOST) &&
+            region.Intersects(player->m_col_rect);
+    };
+
+    if (overlaps(Get_Scene_Player()))
+        return true;
+    return std::any_of(objects.begin(), objects.end(), [&](const Sprite* sprite) {
+        return sprite->m_sprite_array == ARRAY_PLAYER && overlaps(sprite);
+    });
 }
 
 void SpriteManager::Get_Objects_sorted(SpriteList& new_objects, bool editor_sort /* = false */, bool with_player /* = false */) const
