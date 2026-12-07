@@ -122,21 +122,24 @@ void Lava::Draw(SurfaceRequest* p_request /* = NULL */)
 
 void Lava::Handle_Collision_Player(ObjectCollision* p_collision)
 {
-    if (pLevel_Player->m_omega_mode)
-        pLevel_Player->m_vely = -35.0f; // Same as in LevelPlayer::Handle_out_of_Level()
+    auto* player = dynamic_cast<LevelPlayer*>(p_collision->m_obj);
+    if (!player)
+        return;
+
+    if (player->m_omega_mode)
+        player->m_vely = -35.0f; // Same as in LevelPlayer::Handle_out_of_Level()
     else {
         // Lava collision means instant death, even for invincible Alex
         // (i.e. star or hurt short-term invincibility).
-        pLevel_Player->DownGrade_Player(true, true, true);
+        player->DownGrade_Player(true, true, true);
     }
 }
 
 void Lava::Handle_Collision_Enemy(ObjectCollision* p_collision)
 {
-    Enemy* p_enemy = static_cast<Enemy*>(p_collision->m_obj);
-
     // Lava collision means instant death.
-    p_enemy->DownGrade(true);
+    if (auto* enemy = dynamic_cast<Enemy*>(p_collision->m_obj))
+        enemy->DownGrade(true);
 }
 
 xmlpp::Element* Lava::Save_To_XML_Node(xmlpp::Element* p_element)
