@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Ignore ambiguous position matches when restoring old saves
+	  and keep authored state separate from spawned objects.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Use the common XML attribute container for saved object
 	  state and reuse it when restoring paths.
 		(by Lauri Ojansivu)

@@ -60,18 +60,16 @@ Sprite* SaveLevelObject::Find_Sprite(const SpriteManager& sprites, int posx, int
         return nullptr;
     }
 
-    if (!exists("authored_uid"))
-        return sprites.Get_from_Position(posx, posy, m_type);
-
-    const int uid = string_to_int(Get_Value("authored_uid"));
-    if (uid <= 0)
+    const bool has_uid = exists("authored_uid");
+    const int uid = has_uid ? string_to_int(Get_Value("authored_uid")) : 0;
+    if (has_uid && uid <= 0)
         return nullptr;
 
     Sprite* match = nullptr;
     Sprite* position_match = nullptr;
     bool duplicate_uid = false;
     for (auto* sprite : sprites.objects) {
-        if (sprite->m_spawned || sprite->m_type != m_type || sprite->m_authored_uid != uid)
+        if (sprite->m_spawned || sprite->m_type != m_type || (has_uid && sprite->m_authored_uid != uid))
             continue;
 
         duplicate_uid |= match != nullptr;
@@ -85,9 +83,8 @@ Sprite* SaveLevelObject::Find_Sprite(const SpriteManager& sprites, int posx, int
         }
     }
 
-    // Older authored levels can reuse a UID. Use position only among
-    // authored objects that share the requested UID and type.
-    return duplicate_uid ? position_match : match;
+    // Only legacy records without a unique UID need a position match.
+    return has_uid && !duplicate_uid ? match : position_match;
 }
 
 /* *** *** *** *** *** *** *** SaveLevel *** *** *** *** *** *** *** *** *** *** */
