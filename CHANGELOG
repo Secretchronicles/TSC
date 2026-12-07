@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Apply projectile and targeted enemy collision effects to the contacted player.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Check level engine versions and report unsupported files before playing them.
 		(by Lauri Ojansivu)
 

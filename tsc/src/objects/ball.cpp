@@ -365,25 +365,29 @@ void Ball::Handle_Collision(ObjectCollision* collision)
 
 void Ball::Handle_Collision_Player(ObjectCollision* collision)
 {
+    auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj);
+    if (!player)
+        return;
+
     // velocity hit
     if (collision->m_direction == DIR_LEFT) {
-        if (pLevel_Player->m_velx > 0.0f) {
-            pLevel_Player->m_velx *= 0.3f;
+        if (player->m_velx > 0.0f) {
+            player->m_velx *= 0.3f;
         }
     }
     else if (collision->m_direction == DIR_RIGHT) {
-        if (pLevel_Player->m_velx < 0.0f) {
-            pLevel_Player->m_velx *= 0.3f;
+        if (player->m_velx < 0.0f) {
+            player->m_velx *= 0.3f;
         }
     }
     else if (collision->m_direction == DIR_UP) {
-        if (pLevel_Player->m_vely > 0.0f) {
-            pLevel_Player->m_vely *= 0.2f;
+        if (player->m_vely > 0.0f) {
+            player->m_vely *= 0.2f;
         }
     }
     else if (collision->m_direction == DIR_DOWN) {
-        if (pLevel_Player->m_vely < 0.0f) {
-            pLevel_Player->m_vely *= 0.4f;
+        if (player->m_vely < 0.0f) {
+            player->m_vely *= 0.4f;
         }
     }
 

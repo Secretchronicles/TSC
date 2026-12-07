@@ -132,21 +132,22 @@ void FlyingBook::Handle_out_of_Level(ObjectDirection direction)
 
 void FlyingBook::Handle_Collision_Player(ObjectCollision* collision)
 {
-    if (collision->m_direction == DIR_UNDEFINED || m_dead)
+    auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj);
+    if (!player || collision->m_direction == DIR_UNDEFINED || m_dead)
         return;
 
-    if (pLevel_Player->m_invincible) {
+    if (player->m_invincible) {
         DownGrade(true);
     }
-    else if (collision->m_direction == DIR_TOP && pLevel_Player->m_state != STA_FLY) {
+    else if (collision->m_direction == DIR_TOP && player->m_state != STA_FLY) {
         DownGrade();
-        pLevel_Player->Action_Jump(true);
+        player->Action_Jump(true);
         pAudio->Play_Sound(m_kill_sound);
         gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y, "", white, true);
-        pLevel_Player->Add_Kill_Multiplier();
+        player->Add_Kill_Multiplier();
     }
     else if (m_phase == Phase::Diving) {
-        pLevel_Player->DownGrade_Player();
+        player->DownGrade_Player(player == pLevel_Player);
         Return_To_Perch();
     }
 }

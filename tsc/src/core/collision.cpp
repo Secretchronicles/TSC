@@ -120,8 +120,9 @@ bool ObjectCollision::Resolve_Target(SpriteManager* manager, Sprite* active_play
     if (!m_obj)
         return false;
 
-    if (m_array == ARRAY_PLAYER)
-        return active_player == m_obj && !active_player->m_auto_destroy;
+    // The primary player is managed separately. Other player actors can be scene objects.
+    if (m_array == ARRAY_PLAYER && active_player == m_obj)
+        return !active_player->m_auto_destroy && active_player->m_sprite_manager == manager;
     if (!manager)
         return false;
 
@@ -133,7 +134,8 @@ bool ObjectCollision::Resolve_Target(SpriteManager* manager, Sprite* active_play
         target = manager->Get_Pointer(m_number);
     }
 
-    return target->m_uid == m_target_uid && !target->m_auto_destroy;
+    return target->m_uid == m_target_uid && !target->m_auto_destroy &&
+        (m_array != ARRAY_PLAYER || target->m_sprite_array == ARRAY_PLAYER);
 }
 
 /* *** *** *** *** *** *** *** functions *** *** *** *** *** *** *** *** *** *** */

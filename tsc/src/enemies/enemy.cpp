@@ -736,9 +736,11 @@ void Enemy::Handle_Collision(ObjectCollision* collision)
         return;
     }
 
-    if (collision->m_array == ARRAY_PLAYER && pLevel_Player && collision->m_obj == pLevel_Player &&
-        pLevel_Player->Try_Lemon_Hit(*this, Get_Opposite_Direction(collision->m_direction)))
-        return;
+    if (collision->m_array == ARRAY_PLAYER) {
+        if (auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj);
+            player && player->Try_Lemon_Hit(*this, Get_Opposite_Direction(collision->m_direction)))
+            return;
+    }
 
     MovingSprite::Handle_Collision(collision);
 }
