@@ -50,6 +50,14 @@ SpriteManager::~SpriteManager(void)
     Delete_All();
 }
 
+void SpriteManager::Add_Animation(std::unique_ptr<Animation> animation)
+{
+    if (m_animation_manager) {
+        m_animation_manager->Add(animation.get());
+        animation.release();
+    }
+}
+
 void SpriteManager::Add(Sprite* sprite)
 {
     Add(sprite, true);

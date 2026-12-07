@@ -13,6 +13,7 @@
 #include "../../level/level_player.hpp"
 #include "../../core/framerate.hpp"
 #include "../../video/animation.hpp"
+#include "../../core/sprite_manager.hpp"
 #include "../../core/math/utilities.hpp"
 #include "../../core/i18n.hpp"
 
@@ -95,7 +96,7 @@ void FirePlant::Update(void)
     m_particle_counter += pFramerate->m_speed_factor * 0.8f;
 
     if (m_particle_counter > 1.0f) {
-        ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+        auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
         anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
         anim->Set_Emitter_Rect(m_col_rect.m_x, m_col_rect.m_y + 10, m_col_rect.m_w, m_col_rect.m_h * 0.5f);
         anim->Set_Quota(static_cast<int>(m_particle_counter));
@@ -107,7 +108,8 @@ void FirePlant::Update(void)
         anim->Set_Speed(0.2f, 0.1f);
         anim->Set_Blending(BLEND_ADD);
         anim->Emit();
-        pActive_Animation_Manager->Add(anim);
+        if (m_sprite_manager)
+            m_sprite_manager->Add_Animation(std::move(anim));
 
         m_particle_counter -= static_cast<int>(m_particle_counter);
     }

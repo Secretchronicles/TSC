@@ -12,6 +12,7 @@
 #include "../../level/level_player.hpp"
 #include "../../core/framerate.hpp"
 #include "../../video/animation.hpp"
+#include "../../core/sprite_manager.hpp"
 #include "../../core/math/utilities.hpp"
 #include "../../core/i18n.hpp"
 #include "../../gui/hud.hpp"
@@ -67,7 +68,7 @@ void Cookie::Apply_To_Player(LevelPlayer& player)
     gp_hud->Add_Points(4000, m_pos_x + (m_image ? m_image->m_w / 2 : 0), m_pos_y);
 
     // Particle burst on collection
-    ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+    auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
     anim->Set_Image(pVideo->Get_Surface("animation/particles/dirt.png"));
     anim->Set_Emitter_Rect(m_pos_x, m_pos_y, m_rect.m_w, m_rect.m_h);
     anim->Set_Quota(20);
@@ -77,7 +78,8 @@ void Cookie::Apply_To_Player(LevelPlayer& player)
     anim->Set_Time_to_Live(5.0f);
     anim->Set_Const_Rotation_Z(7.0f, 1.0f);
     anim->Emit();
-    pActive_Animation_Manager->Add(anim);
+    if (m_sprite_manager)
+        m_sprite_manager->Add_Animation(std::move(anim));
 
     // if spawned destroy
     if (m_spawned) {
@@ -99,7 +101,7 @@ void Cookie::Update(void)
 
     // particles
     if (m_particle_counter >= 1.0f) {
-        ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+        auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
         anim->Set_Image(pVideo->Get_Surface("animation/particles/dirt.png"));
         anim->Set_Emitter_Rect(m_pos_x, m_pos_y, m_rect.m_w, m_rect.m_h);
         anim->Set_Quota(static_cast<int>(m_particle_counter));
@@ -109,7 +111,8 @@ void Cookie::Update(void)
         anim->Set_Time_to_Live(2.5f);
         anim->Set_Const_Rotation_Z(5.0f, 1.0f);
         anim->Emit();
-        pActive_Animation_Manager->Add(anim);
+        if (m_sprite_manager)
+            m_sprite_manager->Add_Animation(std::move(anim));
 
         m_particle_counter -= static_cast<int>(m_particle_counter);
     }

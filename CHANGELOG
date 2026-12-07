@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep power-up particle effects in the level that owns the
+	  power-up, including pickups collected by scripted players.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Let level scripts give a power-up to a specific player in
 	  the same scene. Default to the scene's primary player.
 		(by Lauri Ojansivu)

@@ -20,8 +20,12 @@
 #include "../core/global_game.hpp"
 #include "../core/obj_manager.hpp"
 #include "../objects/movingsprite.hpp"
+#include <memory>
 
 namespace TSC {
+
+    class Animation;
+    class AnimationManager;
 
     namespace Scripting { class MRubyInterpreter; }
 
@@ -40,6 +44,10 @@ namespace TSC {
         void Add_Loaded(Sprite* sprite);
         bool Delete(size_t array_num, bool delete_data = true) override;
         bool Delete(Sprite* sprite, bool delete_data = true) override;
+
+        // A level owns the animation manager alongside its sprites.
+        void Set_Animation_Manager(AnimationManager* manager) { m_animation_manager = manager; }
+        void Add_Animation(std::unique_ptr<Animation> animation);
 
         void Set_Script_Interpreter(Scripting::MRubyInterpreter* interpreter) { m_script_interpreter = interpreter; }
         Scripting::MRubyInterpreter* Get_Script_Interpreter() const { return m_script_interpreter; }
@@ -200,6 +208,7 @@ namespace TSC {
         void Release_UID(Sprite* sprite);
         Scripting::MRubyInterpreter* m_script_interpreter = nullptr;
         Sprite* m_scene_player = nullptr;
+        AnimationManager* m_animation_manager = nullptr;
 
         void Add(Sprite* sprite, bool replace_destroyed);
         /* When multiple sprites of the same massivity are placed

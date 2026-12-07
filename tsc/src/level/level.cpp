@@ -118,6 +118,7 @@ Level::Level(void)
     m_sprite_manager = new SpriteManager();
     m_background_manager = new BackgroundManager();
     m_animation_manager = new AnimationManager();
+    m_sprite_manager->Set_Animation_Manager(m_animation_manager);
 
     // add default gradient layer
     Background* gradient_background = new Background(m_sprite_manager);
@@ -132,6 +133,7 @@ Level::~Level(void)
 
     // delete
     delete m_background_manager;
+    m_sprite_manager->Set_Animation_Manager(nullptr);
     delete m_animation_manager;
     delete m_sprite_manager;
 }

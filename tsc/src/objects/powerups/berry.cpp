@@ -12,6 +12,7 @@
 #include "../../level/level_player.hpp"
 #include "../../core/framerate.hpp"
 #include "../../video/animation.hpp"
+#include "../../core/sprite_manager.hpp"
 #include "../../video/renderer.hpp"
 
 #include <cmath>
@@ -40,7 +41,7 @@ void Sparkles(Berry& berry, float duration, Color color, Color variation,
     if (berry.m_counter <= 1.0f)
         return;
 
-    auto* effect = new ParticleEmitter(berry.m_sprite_manager);
+    auto effect = std::make_unique<ParticleEmitter>(berry.m_sprite_manager);
     effect->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
     effect->Set_Emitter_Rect(berry.m_col_rect.m_x, berry.m_col_rect.m_y,
         berry.m_col_rect.m_w, berry.m_col_rect.m_h);
@@ -53,7 +54,8 @@ void Sparkles(Berry& berry, float duration, Color color, Color variation,
     effect->Set_Speed(speed, speed_variation);
     effect->Set_Blending(blend);
     effect->Emit();
-    pActive_Animation_Manager->Add(effect);
+    if (berry.m_sprite_manager)
+        berry.m_sprite_manager->Add_Animation(std::move(effect));
     berry.m_counter -= static_cast<int>(berry.m_counter);
 }
 
@@ -106,7 +108,7 @@ public:
         berry.m_counter += pFramerate->m_speed_factor * 0.2f;
         if (berry.m_counter <= 1.0f)
             return;
-        auto* effect = new ParticleEmitter(berry.m_sprite_manager);
+        auto effect = std::make_unique<ParticleEmitter>(berry.m_sprite_manager);
         effect->Set_Emitter_Rect(berry.m_col_rect.m_x + berry.m_col_rect.m_w * 0.3f,
             berry.m_col_rect.m_y + berry.m_col_rect.m_h * 0.91f, berry.m_col_rect.m_w * 0.4f, 0);
         effect->Set_Quota(static_cast<int>(berry.m_counter));
@@ -119,7 +121,8 @@ public:
         effect->Set_Speed(0.0f, 0.0f);
         effect->Set_Image(pVideo->Get_Surface("animation/particles/slime_1.png"));
         effect->Emit();
-        pActive_Animation_Manager->Add(effect);
+        if (berry.m_sprite_manager)
+            berry.m_sprite_manager->Add_Animation(std::move(effect));
         berry.m_counter -= static_cast<int>(berry.m_counter);
     }
 };

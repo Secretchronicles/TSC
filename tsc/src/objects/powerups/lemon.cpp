@@ -20,6 +20,7 @@
 #include "../../level/level_player.hpp"
 #include "../../core/framerate.hpp"
 #include "../../video/animation.hpp"
+#include "../../core/sprite_manager.hpp"
 #include "../../core/i18n.hpp"
 #include "../../core/game_core.hpp"
 
@@ -174,7 +175,7 @@ void Lemon::Generate_Particles(float x /* = 0.0f */, float y /* = 0.0f */, bool 
     particle_color.blue += static_cast<uint8_t>(m_glim_counter / 1.5f);
 
     // create emitter
-    ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+    auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
     anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
     anim->Set_Pos_Z(m_pos_z + 0.0001f);
 
@@ -197,7 +198,8 @@ void Lemon::Generate_Particles(float x /* = 0.0f */, float y /* = 0.0f */, bool 
     anim->Set_Blending(BLEND_ADD);
     anim->Set_Const_Rotation_Z(-5, 10);
     anim->Emit();
-    pActive_Animation_Manager->Add(anim);
+    if (m_sprite_manager)
+        m_sprite_manager->Add_Animation(std::move(anim));
 }
 
 void Lemon::Handle_Collision_Massive(ObjectCollision* collision)
