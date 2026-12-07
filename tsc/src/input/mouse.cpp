@@ -244,11 +244,17 @@ bool MouseCursor::Handle_Mouse_Down(sf::Mouse::Button button)
 
 bool MouseCursor::Handle_Mouse_Wheel(float delta)
 {
-    // mouse wheel
-    if (CEGUI::System::getSingleton().getDefaultGUIContext().injectMouseWheelChange(delta))
+    auto& gui = CEGUI::System::getSingleton().getDefaultGUIContext();
+    if (gui.injectMouseWheelChange(delta))
         return true;
-    else
+
+    const auto* window = gui.getWindowContainingMouse();
+    if (Game_Mode != MODE_LEVEL || !editor_enabled || m_mover_mode || m_left ||
+        (window && !window->isMousePassThroughEnabled()))
         return false;
+
+    pActive_Camera->Zoom_Editor(delta, static_cast<float>(m_x), static_cast<float>(m_y));
+    return true;
 }
 
 bool MouseCursor::Handle_Mouse_Up(sf::Mouse::Button button)
@@ -432,7 +438,8 @@ void MouseCursor::Update_Position(void)
 
     if (editor_enabled) {
         if (!m_mover_mode) {
-            Set_Pos(m_x + pActive_Camera->m_x, m_y + pActive_Camera->m_y, true);
+            const auto world = pActive_Camera->Screen_To_World(m_x, m_y);
+            Set_Pos(world.m_x, world.m_y, true);
         }
 
         Update_Hovered_Object();
@@ -1324,8 +1331,8 @@ void MouseCursor::Draw_Object_Rects(void)
     Color obj_color = white;
 
     if (!m_left && m_hovering_object->m_obj) {
-        hover_rect.m_x = m_hovering_object->m_obj->m_start_rect.m_x - pActive_Camera->m_x;
-        hover_rect.m_y = m_hovering_object->m_obj->m_start_rect.m_y - pActive_Camera->m_y;
+        hover_rect.m_x = m_hovering_object->m_obj->m_start_rect.m_x;
+        hover_rect.m_y = m_hovering_object->m_obj->m_start_rect.m_y;
         hover_rect.m_w = m_hovering_object->m_obj->m_start_rect.m_w;
         hover_rect.m_h = m_hovering_object->m_obj->m_start_rect.m_h;
 
@@ -1334,6 +1341,7 @@ void MouseCursor::Draw_Object_Rects(void)
 
         // create request
         RectRequest* request = new RectRequest();
+        request->m_no_camera = false;
         pVideo->Draw_Rect(&hover_rect, 0.6f, &obj_color, request);
 
         if (m_fastcopy_mode) {
@@ -1363,8 +1371,8 @@ void MouseCursor::Draw_Object_Rects(void)
                 continue;
             }
 
-            hover_rect.m_x = object->m_start_rect.m_x - pActive_Camera->m_x;
-            hover_rect.m_y = object->m_start_rect.m_y - pActive_Camera->m_y;
+            hover_rect.m_x = object->m_start_rect.m_x;
+            hover_rect.m_y = object->m_start_rect.m_y;
             hover_rect.m_w = object->m_start_rect.m_w;
             hover_rect.m_h = object->m_start_rect.m_h;
 
@@ -1387,6 +1395,7 @@ void MouseCursor::Draw_Object_Rects(void)
 
             // create request
             RectRequest* rect_request = new RectRequest();
+            rect_request->m_no_camera = false;
             pVideo->Draw_Rect(&hover_rect, pos_z, &obj_color, rect_request);
 
             rect_request->m_line_width = 2.0f;
@@ -1405,7 +1414,8 @@ void MouseCursor::Draw_Object_Rects(void)
         // create request
         RectRequest* rect_request = new RectRequest();
         GLRect sel_rect = Get_Selected_Objects_Rect();
-        pVideo->Draw_Rect(sel_rect.m_x - pActive_Camera->m_x, sel_rect.m_y - pActive_Camera->m_y, sel_rect.m_w, sel_rect.m_h, 0.51f, &lightgrey, rect_request);
+        rect_request->m_no_camera = false;
+        pVideo->Draw_Rect(sel_rect.m_x, sel_rect.m_y, sel_rect.m_w, sel_rect.m_h, 0.51f, &lightgrey, rect_request);
 
         // not filled
         rect_request->m_filled = false;
@@ -1419,8 +1429,8 @@ void MouseCursor::Start_Selection(void)
 {
     Clear_Hovered_Object();
     m_selection_mode = true;
-    m_selection_rect.m_x = m_x + pActive_Camera->m_x;
-    m_selection_rect.m_y = m_y + pActive_Camera->m_y;
+    m_selection_rect.m_x = m_pos_x;
+    m_selection_rect.m_y = m_pos_y;
 }
 
 void MouseCursor::End_Selection(void)
@@ -1448,8 +1458,8 @@ void MouseCursor::Update_Selection(void)
         return;
     }
 
-    m_selection_rect.m_w = m_x - m_selection_rect.m_x + pActive_Camera->m_x;
-    m_selection_rect.m_h = m_y - m_selection_rect.m_y + pActive_Camera->m_y;
+    m_selection_rect.m_w = m_pos_x - m_selection_rect.m_x;
+    m_selection_rect.m_h = m_pos_y - m_selection_rect.m_y;
 
     // create collision checking rect
     GLRect rect = GLRect(m_selection_rect.m_x, m_selection_rect.m_y, 0.0f, 0.0f);
@@ -1512,7 +1522,9 @@ void MouseCursor::Update_Selection(void)
 
     // ## inner rect
     RectRequest* rect_request = new RectRequest();
-    pVideo->Draw_Rect(m_selection_rect.m_x - pActive_Camera->m_x + 0.5f, m_selection_rect.m_y - pActive_Camera->m_y + 0.5f, m_selection_rect.m_w, m_selection_rect.m_h, 0.509f, &white, rect_request);
+    rect_request->m_no_camera = false;
+    const float inset = 0.5f / pActive_Camera->Get_View_Zoom();
+    pVideo->Draw_Rect(m_selection_rect.m_x + inset, m_selection_rect.m_y + inset, m_selection_rect.m_w, m_selection_rect.m_h, 0.509f, &white, rect_request);
 
     // not filled
     rect_request->m_filled = false;
@@ -1525,7 +1537,8 @@ void MouseCursor::Update_Selection(void)
     // ## outer rect
     // create request
     rect_request = new RectRequest();
-    pVideo->Draw_Rect(m_selection_rect.m_x - pActive_Camera->m_x, m_selection_rect.m_y - pActive_Camera->m_y, m_selection_rect.m_w, m_selection_rect.m_h, 0.51f, &lightblue, rect_request);
+    rect_request->m_no_camera = false;
+    pVideo->Draw_Rect(m_selection_rect.m_x, m_selection_rect.m_y, m_selection_rect.m_w, m_selection_rect.m_h, 0.51f, &lightblue, rect_request);
 
     // not filled
     rect_request->m_filled = false;
@@ -1556,7 +1569,8 @@ void MouseCursor::Mover_Update(int move_x, int move_y)
     }
 
     // mouse moves the camera
-    pActive_Camera->Move(move_x - m_mover_center_x, move_y - m_mover_center_y);
+    const float zoom = pActive_Camera->Get_View_Zoom();
+    pActive_Camera->Move((move_x - m_mover_center_x) / zoom, (move_y - m_mover_center_y) / zoom);
 
     // keep mouse at it's position
     sf::Vector2i center(m_mover_center_x, m_mover_center_y);

@@ -110,6 +110,16 @@ void RenderRequestAdvanced::Render_Basic(void)
         glScalef(global_upscalex, global_upscaley, 1.0f);
     }
 
+    if (!m_no_camera) {
+        const float zoom = pActive_Camera->Get_View_Zoom();
+        if (zoom != 1.0f) {
+            const auto view = pActive_Camera->Get_View_Rect();
+            glScalef(zoom, zoom, 1.0f);
+            // Requests already subtract the camera's unzoomed position.
+            glTranslatef(pActive_Camera->m_x - view.m_x, pActive_Camera->m_y - view.m_y, 0.0f);
+        }
+    }
+
     // blend factor
     if (m_blend_sfactor != GL_SRC_ALPHA || m_blend_dfactor != GL_ONE_MINUS_SRC_ALPHA) {
         glBlendFunc(m_blend_sfactor, m_blend_dfactor);

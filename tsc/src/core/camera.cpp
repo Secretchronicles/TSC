@@ -27,6 +27,7 @@
 #include "../gui/menu.hpp"
 
 #include <algorithm>
+#include <cmath>
 
 namespace TSC {
 
@@ -249,6 +250,62 @@ float Camera::Get_Center_Pos_Y(void) const
 GLRect Camera::Get_Rect(void) const
 {
     return GLRect(m_x, m_y, static_cast<float>(game_res_w), static_cast<float>(game_res_h));
+}
+
+float Camera::Get_View_Zoom() const
+{
+    if (Game_Mode != MODE_LEVEL)
+        return 1.0f;
+    if (editor_enabled)
+        return m_editor_zoom;
+    if (!pActive_Level)
+        return 1.0f;
+
+    const float minimum = std::min(1.0f, std::max(
+        game_res_w / std::max(1.0f, m_limit_rect.m_w),
+        game_res_h / std::max(1.0f, -m_limit_rect.m_h)));
+    return std::max(pActive_Level->m_camera_zoom, minimum);
+}
+
+GLRect Camera::Get_View_Rect() const
+{
+    const float zoom = Get_View_Zoom();
+    if (zoom == 1.0f)
+        return Get_Rect();
+
+    const float width = game_res_w / zoom;
+    const float height = game_res_h / zoom;
+    if (editor_enabled)
+        return GLRect(m_x + (game_res_w - width) * 0.5f,
+                      m_y + (game_res_h - height) * 0.5f, width, height);
+
+    const float left = m_limit_rect.m_x;
+    const float bottom = m_limit_rect.m_y;
+    const float top = bottom + m_limit_rect.m_h;
+    return GLRect(
+        std::clamp(m_x + (game_res_w - width) * 0.5f, left,
+                   std::max(left, left + m_limit_rect.m_w - width)),
+        std::clamp(m_y + (game_res_h - height) * 0.5f, top,
+                   std::max(top, bottom - height)),
+        width, height);
+}
+
+GLPoint Camera::Screen_To_World(float x, float y) const
+{
+    const auto view = Get_View_Rect();
+    const float zoom = Get_View_Zoom();
+    return GLPoint(view.m_x + x / zoom, view.m_y + y / zoom);
+}
+
+void Camera::Zoom_Editor(float wheel_delta, float screen_x, float screen_y)
+{
+    if (Game_Mode != MODE_LEVEL || !editor_enabled || !std::isfinite(wheel_delta))
+        return;
+
+    const auto before = Screen_To_World(screen_x, screen_y);
+    m_editor_zoom = std::clamp(m_editor_zoom * std::pow(1.25f, wheel_delta), 0.25f, 4.0f);
+    const auto after = Screen_To_World(screen_x, screen_y);
+    Set_Pos(m_x + before.m_x - after.m_x, m_y + before.m_y - after.m_y);
 }
 
 void Camera::Set_Limits(const GLRect& rect)

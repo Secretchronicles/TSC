@@ -1412,33 +1412,12 @@ bool Sprite::Is_On_Top(const Sprite* obj) const
 
 bool Sprite::Is_Visible_On_Screen(void) const
 {
-    // camera position
-    float cam_x = 0.0f;
-    float cam_y = 0.0f;
-
-    if (!m_no_camera) {
-        cam_x = pActive_Camera->m_x;
-        cam_y = pActive_Camera->m_y;
-    }
-
-    // not visible left
-    if (m_rect.m_x + m_rect.m_w < cam_x) {
-        return false;
-    }
-    // not visible right
-    else if (m_rect.m_x > cam_x + game_res_w) {
-        return false;
-    }
-    // not visible down
-    else if (m_rect.m_y + m_rect.m_h < cam_y) {
-        return false;
-    }
-    // not visible up
-    else if (m_rect.m_y > cam_y + game_res_h) {
-        return false;
-    }
-
-    return true;
+    const GLRect view = m_no_camera ? GLRect(0, 0, game_res_w, game_res_h)
+                                   : pActive_Camera->Get_View_Rect();
+    return m_rect.m_x + m_rect.m_w >= view.m_x &&
+           m_rect.m_x <= view.m_x + view.m_w &&
+           m_rect.m_y + m_rect.m_h >= view.m_y &&
+           m_rect.m_y <= view.m_y + view.m_h;
 }
 
 bool Sprite::Is_In_Range(void) const

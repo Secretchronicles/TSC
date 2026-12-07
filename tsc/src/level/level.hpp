@@ -229,6 +229,7 @@ namespace TSC {
         ObjectDirection m_player_start_direction;
         // camera
         GLRect m_camera_limits;
+        float m_camera_zoom = 1.0f;
         float m_fixed_camera_hor_vel;
         // Unload after exiting (for a sublevel used from the same level more than once)
         bool m_unload_after_exit;

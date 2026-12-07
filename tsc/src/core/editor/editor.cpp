@@ -462,6 +462,7 @@ bool Editor::Key_Down(const sf::Event& evt)
                                       "----- [colour='FFFFCF5F']General[colour='FFFFFFFF'] -----\n"
                                       " \n"
                                       "F1 - Toggle this Help Window\n"
+                                      "Mouse wheel - Zoom the level editor at the pointer\n"
                                       "F8 - Open/Close the Editor\n"
                                       "F10 - Toggle sound effects\n"
                                       "F11 - Toggle music play\n"

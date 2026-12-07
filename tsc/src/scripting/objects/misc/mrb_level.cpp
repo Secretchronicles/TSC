@@ -988,6 +988,26 @@ static mrb_value Hide_Boss_Health(mrb_state* p_state, mrb_value self)
     return mrb_nil_value();
 }
 
+/**
+ * Method: Level#camera_zoom=
+ *
+ *   camera_zoom=(scale)
+ *
+ * Set the scene's camera scale, from 0.5 (zoomed out) to 2.0
+ * (zoomed in). Use 1.0 to restore the normal view. Camera boundaries
+ * may limit how far the view can zoom out.
+ */
+static mrb_value Set_Camera_Zoom(mrb_state* state, mrb_value)
+{
+    mrb_float zoom;
+    mrb_get_args(state, "f", &zoom);
+    if (!std::isfinite(zoom) || zoom < 0.5 || zoom > 2.0)
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Camera zoom must be between 0.5 and 2.0");
+
+    static_cast<Level*>(state->ud)->m_camera_zoom = static_cast<float>(zoom);
+    return mrb_float_value(state, zoom);
+}
+
 void TSC::Scripting::Init_Level(mrb_state* p_state)
 {
     struct RClass* p_rcLevel = mrb_define_class(p_state, "LevelClass", p_state->object_class);
@@ -1015,6 +1035,7 @@ void TSC::Scripting::Init_Level(mrb_state* p_state)
     mrb_define_method(p_state, p_rcLevel, "clear_return", Clear_Return, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcLevel, "return_stack", Get_Return_Stack, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcLevel, "boundaries", Get_Boundaries, MRB_ARGS_NONE());
+    mrb_define_method(p_state, p_rcLevel, "camera_zoom=", Set_Camera_Zoom, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcLevel, "start_position", Get_Start_Position, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcLevel, "fixed_horizontal_velocity", Get_Fixed_Hor_Vel, MRB_ARGS_NONE());
 

@@ -69,6 +69,10 @@ namespace TSC {
         float Get_Center_Pos_Y(void) const;
         // get camera rect
         GLRect Get_Rect(void) const;
+        float Get_View_Zoom() const;
+        GLRect Get_View_Rect() const;
+        GLPoint Screen_To_World(float x, float y) const;
+        void Zoom_Editor(float wheel_delta, float screen_x, float screen_y);
 
         // reset limits
         inline void Reset_Limits(void)
@@ -120,6 +124,9 @@ namespace TSC {
 
         // default limits
         static const GLRect m_default_limits;
+
+    private:
+        float m_editor_zoom = 1.0f;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
