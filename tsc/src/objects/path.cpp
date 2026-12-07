@@ -36,6 +36,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <numeric>
 
 namespace TSC {
 
@@ -114,7 +115,7 @@ void PathState::Draw(void)
     pVideo->Draw_Rect(m_path->m_col_rect.m_x + m_pos_x - 4 - pActive_Camera->m_x, m_path->m_col_rect.m_y + m_pos_y - 4 - pActive_Camera->m_y, 8, 8, m_path->m_editor_pos_z + 0.00002f, &orange);
 }
 
-Path* PathState::Get_Path_Object(const std::string& identifier)
+Path* PathState::Get_Path_Object(const std::string& identifier) const
 {
     if (identifier.empty()) {
         return NULL;
@@ -489,6 +490,7 @@ Path::Path(XmlAttributes& attributes, SpriteManager* sprite_manager)
         obj.m_camera_sound = attributes.fetch<std::string>("segment_" + str_pos + "_camera_sound", "");
         obj.m_camera_actor_uid = std::max(-1, attributes.fetch<int>("segment_" + str_pos + "_camera_actor_uid", -1));
         obj.m_camera_actor_follows = attributes.fetch<bool>("segment_" + str_pos + "_camera_actor_follows", false);
+        obj.m_camera_actor_path = attributes.fetch<std::string>("segment_" + str_pos + "_camera_actor_path", "");
 
         m_segments.push_back(obj);
         count++;
@@ -573,6 +575,8 @@ xmlpp::Element* Path::Save_To_XML_Node(xmlpp::Element* p_element)
             Add_Property(p_node, "segment_" + str_pos + "_camera_actor_uid", m_segments[i].m_camera_actor_uid);
         if (m_segments[i].m_camera_actor_follows)
             Add_Property(p_node, "segment_" + str_pos + "_camera_actor_follows", true);
+        if (!m_segments[i].m_camera_actor_path.empty())
+            Add_Property(p_node, "segment_" + str_pos + "_camera_actor_path", m_segments[i].m_camera_actor_path);
     }
 
     return p_node;
@@ -871,7 +875,16 @@ void Path::Editor_Activate(void)
         m_segments[m_editor_selected_segment].m_camera_actor_follows = mp_camera_actor_follows->isSelected();
         return true;
     });
-    pLevel_Editor->Add_Config_Widget(UTF8_("Actor follows segment"), UTF8_("Move the selected object with the camera along this segment."), mp_camera_actor_follows);
+    pLevel_Editor->Add_Config_Widget(UTF8_("Actor follows segment"), UTF8_("Move the selected object while the camera crosses this segment."), mp_camera_actor_follows);
+
+    mp_camera_actor_path = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "path_segment_camera_actor_path"));
+    mp_camera_actor_path->setText(reinterpret_cast<const CEGUI::utf8*>(
+        m_segments[m_editor_selected_segment].m_camera_actor_path.c_str()));
+    mp_camera_actor_path->subscribeEvent(CEGUI::Editbox::EventTextChanged, [this](const CEGUI::EventArgs&) {
+        m_segments[m_editor_selected_segment].m_camera_actor_path = mp_camera_actor_path->getText().c_str();
+        return true;
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Actor path"), UTF8_("Identifier of a separate path for the actor. Leave empty to use this camera segment."), mp_camera_actor_path);
 
     // init
     Editor_Init();
@@ -891,6 +904,7 @@ void Path::Editor_Deactivate(void)
     mp_camera_sound = nullptr;
     mp_camera_actor = nullptr;
     mp_camera_actor_follows = nullptr;
+    mp_camera_actor_path = nullptr;
     mp_segment_box = NULL;
 }
 
@@ -922,6 +936,8 @@ void Path::Editor_State_Update(void)
         m_segments[m_editor_selected_segment].m_camera_sound.c_str()));
     mp_camera_actor->setCurrentValue(m_segments[m_editor_selected_segment].m_camera_actor_uid);
     mp_camera_actor_follows->setSelected(m_segments[m_editor_selected_segment].m_camera_actor_follows);
+    mp_camera_actor_path->setText(reinterpret_cast<const CEGUI::utf8*>(
+        m_segments[m_editor_selected_segment].m_camera_actor_path.c_str()));
 
     // do not allow to change the start point position
     if (m_editor_selected_segment == 0) {
@@ -997,6 +1013,7 @@ bool Path::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
     new_segment.m_camera_sound.clear();
     new_segment.m_camera_actor_uid = -1;
     new_segment.m_camera_actor_follows = false;
+    new_segment.m_camera_actor_path.clear();
     new_segment.Set_Pos(new_segment.m_x2, new_segment.m_y2, new_segment.m_x2 + 20, new_segment.m_y2 - 20);
     m_segments.insert(m_segments.begin() + m_editor_selected_segment + 1, new_segment);
 
@@ -1090,6 +1107,25 @@ void Path::Editor_Segment_Pos_Changed(void)
             obj->Move_From_Segment(m_editor_selected_segment);
         }
     }
+}
+
+GLPoint Path::Position_At_Progress(float progress) const
+{
+    if (m_segments.empty())
+        return GLPoint(0.0f, 0.0f);
+    if (progress <= 0.0f)
+        return GLPoint(m_segments.front().m_x1, m_segments.front().m_y1);
+    if (progress < 1.0f) {
+        const float total = std::accumulate(m_segments.begin(), m_segments.end(), 0.0f,
+            [](float distance, const PathSegment& segment) { return distance + segment.m_distance; });
+        float distance = total * progress;
+        for (const auto& segment : m_segments) {
+            if (distance < segment.m_distance)
+                return GLPoint(segment.m_x1 + segment.m_ux * distance, segment.m_y1 + segment.m_uy * distance);
+            distance -= segment.m_distance;
+        }
+    }
+    return GLPoint(m_segments.back().m_x2, m_segments.back().m_y2);
 }
 
 void Path::Add_Segment(PathSegment segment)

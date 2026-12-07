@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Allow a cinematic actor to use a separate path synchronized
+	  with the camera segment in the level editor.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Let level authors move an actor along a cinematic camera segment
 	  on the same timing as the camera.
 		(by Lauri Ojansivu)

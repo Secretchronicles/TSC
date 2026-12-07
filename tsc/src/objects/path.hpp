@@ -51,7 +51,7 @@ namespace TSC {
         void Draw(void);
 
         // Get the level path object with the given identifier
-        Path* Get_Path_Object(const std::string& identifier);
+        Path* Get_Path_Object(const std::string& identifier) const;
 
         /* Set the parent path identifier
          * sets the position back to the start
@@ -146,6 +146,7 @@ namespace TSC {
         std::string m_camera_sound;
         int m_camera_actor_uid = -1;
         bool m_camera_actor_follows = false;
+        std::string m_camera_actor_path;
     };
 
     /* *** *** *** *** *** *** *** Path class *** *** *** *** *** *** *** *** *** *** */
@@ -191,6 +192,7 @@ namespace TSC {
         // and the copy will be used, so Path doesn't take control of
         // your memory management.
         void Add_Segment(PathSegment segment);
+        GLPoint Position_At_Progress(float progress) const;
 
         // update
         virtual void Update(void);
@@ -239,6 +241,7 @@ namespace TSC {
         CEGUI::Editbox* mp_camera_sound = nullptr;
         CEGUI::Spinner* mp_camera_actor = nullptr;
         CEGUI::ToggleButton* mp_camera_actor_follows = nullptr;
+        CEGUI::Editbox* mp_camera_actor_path = nullptr;
 
         // string identifier (so objects can link to us)
         std::string m_identifier;
