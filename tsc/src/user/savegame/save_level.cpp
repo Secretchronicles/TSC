@@ -41,45 +41,46 @@ SaveLevelObject::~SaveLevelObject(void)
     m_properties.clear();
 }
 
-bool SaveLevelObject::exists(const std::string& val_name)
+bool SaveLevelObject::exists(const std::string& val_name) const
 {
-    for (SaveLevelObjectPropertyList::iterator itr = m_properties.begin(); itr != m_properties.end(); ++itr) {
-        SaveLevelObjectProperty obj = (*itr);
-        if (obj.m_name.compare(val_name) == 0) {
-            // found
+    for (const auto& property : m_properties) {
+        if (property.m_name == val_name)
             return true;
-        }
     }
-    // not found
     return false;
 }
 
-std::string SaveLevelObject::Get_Value(const std::string& val_name)
+std::string SaveLevelObject::Get_Value(const std::string& val_name) const
 {
-    for (SaveLevelObjectPropertyList::iterator itr = m_properties.begin(); itr != m_properties.end(); ++itr) {
-        SaveLevelObjectProperty obj = (*itr);
-        if (obj.m_name.compare(val_name) == 0) {
-            // found
-            return obj.m_value;
-        }
+    for (const auto& property : m_properties) {
+        if (property.m_name == val_name)
+            return property.m_value;
     }
-    // not found
-    return "";
+    return {};
 }
 
-Sprite* SaveLevelObject::Find_Sprite(const SpriteManager& sprites, int posx, int posy, bool has_authored_source)
+AuthoredObjectIndex TSC::Index_Authored_Objects(const SpriteManager& sprites)
 {
-    if (has_authored_source && exists("authored_tag")) {
+    AuthoredObjectIndex index;
+    for (auto* sprite : sprites.objects) {
+        if (sprite->m_spawned || sprite->m_authored_tag <= 0 || sprite->m_authored_part <= 0)
+            continue;
+        const auto key = std::make_pair(sprite->m_authored_tag, sprite->m_authored_part);
+        const auto [entry, inserted] = index.emplace(key, sprite);
+        if (!inserted)
+            entry->second = nullptr;
+    }
+    return index;
+}
+
+Sprite* SaveLevelObject::Find_Sprite(const SpriteManager& sprites, int posx, int posy, const AuthoredObjectIndex* authored) const
+{
+    if (authored && exists("authored_tag")) {
         const int tag = string_to_int(Get_Value("authored_tag"));
         const int part = string_to_int(Get_Value("authored_part"));
-        if (tag <= 0 || part <= 0)
-            return nullptr;
-
-        for (auto* sprite : sprites.objects) {
-            if (!sprite->m_spawned && sprite->m_type == m_type &&
-                sprite->m_authored_tag == tag && sprite->m_authored_part == part)
-                return sprite;
-        }
+        const auto found = authored->find({tag, part});
+        if (found != authored->end() && found->second && found->second->m_type == m_type)
+            return found->second;
         return nullptr;
     }
 

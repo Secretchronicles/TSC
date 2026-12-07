@@ -555,6 +555,10 @@ int Save::Load_Game(unsigned int save_slot)
 
             spawned.clear();
 
+            std::optional<AuthoredObjectIndex> authored;
+            if (!save_level->m_authored_source.empty())
+                authored = Index_Authored_Objects(sprites);
+
             // Restore path definitions before applying follower state.
             std::vector<std::pair<Sprite*, SaveLevelObject*>> object_states;
             for (const auto& object : save_level->m_level_objects) {
@@ -571,7 +575,7 @@ int Save::Load_Game(unsigned int save_slot)
                         level_object = found->second;
                 }
                 else {
-                    level_object = save_object->Find_Sprite(sprites, posx, posy, !save_level->m_authored_source.empty());
+                    level_object = save_object->Find_Sprite(sprites, posx, posy, authored ? &*authored : nullptr);
                 }
 
                 // if not anymore available

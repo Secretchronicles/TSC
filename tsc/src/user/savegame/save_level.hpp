@@ -19,6 +19,7 @@
 #include "../../objects/sprite.hpp"
 #include "../../core/xml_attributes.hpp"
 #include "../../scripting/scripting.hpp"
+#include <map>
 #include <memory>
 #include <optional>
 
@@ -45,26 +46,19 @@ namespace TSC {
     typedef vector<SaveLevelObjectProperty> SaveLevelObjectPropertyList;
 
     /* *** *** *** *** *** *** *** SaveLevelObject *** *** *** *** *** *** *** *** *** *** */
-    /**
-     * Legacy class for loading regular level objects from diffs.
-     * The old save system stored only diffs in the savegame files for
-     * the level objects that can be loaded from the XML, but due to
-     * backward compatibility we can’t get rid of this class currently,
-     * because using a newer format that saves regular level objects just
-     * like spawned objects we’d have to change the level save format.
-     *
-     * This class is only used for level loading still, level saving uses
-     * a newer mechanism already that doesn’t need it.
-     */
+    using AuthoredObjectIndex = std::map<std::pair<int, int>, Sprite*>;
+    AuthoredObjectIndex Index_Authored_Objects(const SpriteManager& sprites);
+
+    // Saved runtime properties applied after an object has been constructed.
     class SaveLevelObject {
     public:
         SaveLevelObject(void);
         ~SaveLevelObject(void);
         // Check if property exists
-        bool exists(const std::string& val_name);
+        bool exists(const std::string& val_name) const;
         // Returns the value
-        std::string Get_Value(const std::string& val_name);
-        Sprite* Find_Sprite(const SpriteManager& sprites, int posx, int posy, bool has_authored_source);
+        std::string Get_Value(const std::string& val_name) const;
+        Sprite* Find_Sprite(const SpriteManager& sprites, int posx, int posy, const AuthoredObjectIndex* authored) const;
         SpriteType m_type;
         // object properties
         SaveLevelObjectPropertyList m_properties;
