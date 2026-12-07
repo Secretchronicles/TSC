@@ -269,6 +269,7 @@ namespace TSC {
         void Request_Rescue_Item();
         void Update_Oriented_Movement(float horizontal);
         std::optional<unsigned int> m_control_override;
+        std::shared_ptr<const Ball::PlayerOwner> m_projectile_owner = std::make_shared<Ball::PlayerOwner>();
         void Notify_Type_Change(AlexType previous);
         bool m_notifying_type_change = false;
         bool Try_Activate_Level_Exit(ObjectDirection direction);

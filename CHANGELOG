@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep fireball and iceball cleanup tied to the player who shot
+	  them, and retire shots after their player is removed.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Accept independent input for scene-managed players. Keep the
 	  live keyboard, joystick and level transitions on the primary player.
 		(by Lauri Ojansivu)

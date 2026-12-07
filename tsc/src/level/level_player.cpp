@@ -133,10 +133,7 @@ LevelPlayer::LevelPlayer(SpriteManager* sprite_manager)
     Set_Pos(m_default_pos_x, m_default_pos_y, true);
 }
 
-LevelPlayer::~LevelPlayer(void)
-{
-    Ball_Clear();
-}
+LevelPlayer::~LevelPlayer(void) = default;
 
 LevelPlayer* LevelPlayer::Create_Copy() const
 {
@@ -292,6 +289,7 @@ void LevelPlayer::DownGrade_Player(bool delayed, bool force, bool ignore_invinci
     Set_Type(ALEX_DEAD, false, false);
     if (this != pLevel_Player) {
         // A scene-managed actor can die without ending the primary player's run.
+        Ball_Clear();
         Set_Image_Num(ALEX_IMG_DEAD);
         Set_Massive_Type(MASS_PASSIVE);
         Set_Active(false);
@@ -3583,7 +3581,7 @@ bool LevelPlayer::Ball_Add(BallEffect effect_type /* = FIREBALL_DEFAULT */, floa
             // add ball
             Ball* ball = new Ball(m_sprite_manager);
             ball->Set_Pos(ball_posx, m_rect.m_y + (m_rect.m_h * 0.7f) - 20, true);
-            ball->Set_Origin(m_sprite_array, m_type);
+            ball->Set_Player_Origin(m_projectile_owner);
             ball->Set_Ball_Type(effect_type);
             m_sprite_manager->Add(ball);
 
@@ -3620,7 +3618,7 @@ bool LevelPlayer::Ball_Add(BallEffect effect_type /* = FIREBALL_DEFAULT */, floa
             // add ball
             Ball* ball = new Ball(m_sprite_manager);
             ball->Set_Pos(m_pos_x + m_col_rect.m_w / 2, m_pos_y + m_col_rect.m_h / 2, true);
-            ball->Set_Origin(m_sprite_array, m_type);
+            ball->Set_Player_Origin(m_projectile_owner);
             ball->Set_Ball_Type(effect_type);
             ball->Set_Velocity_From_Angle(ball_angle, 15);
             if (ball->m_velx > 0.0f) {
@@ -3670,11 +3668,13 @@ bool LevelPlayer::Ball_Add(BallEffect effect_type /* = FIREBALL_DEFAULT */, floa
 
 void LevelPlayer::Ball_Clear(void) const
 {
-    // destroy all fireballs from the player
-    for (SpriteList::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
-        Sprite* obj = (*itr);
+    if (!m_sprite_manager)
+        return;
 
-        if (auto* ball = dynamic_cast<Ball*>(obj); ball && ball->m_origin_type == TYPE_PLAYER)
+    // Unowned player projectiles in old content still belong to the primary player's cleanup.
+    for (auto* object : m_sprite_manager->objects) {
+        if (auto* ball = dynamic_cast<Ball*>(object);
+            ball && ball->Belongs_To_Player(m_projectile_owner, this == pLevel_Player))
             ball->Destroy();
     }
 }

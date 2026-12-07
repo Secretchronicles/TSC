@@ -97,6 +97,7 @@ Ball* Ball::Create_Copy() const
     Ball* ball = new Ball(m_sprite_manager);
     ball->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     ball->Set_Origin(m_origin_array, m_origin_type);
+    ball->m_player_owner = m_player_owner;
     ball->Set_Ball_Type(m_ball_type);
     return ball;
 }
@@ -150,6 +151,24 @@ void Ball::Set_Origin(ArrayType origin_array, SpriteType origin_type)
 {
     m_origin_array = origin_array;
     m_origin_type = origin_type;
+    m_player_owner.reset();
+}
+
+void Ball::Set_Player_Origin(const std::shared_ptr<const PlayerOwner>& owner)
+{
+    Set_Origin(ARRAY_PLAYER, TYPE_PLAYER);
+    m_player_owner = owner;
+}
+
+bool Ball::Belongs_To_Player(const std::shared_ptr<const PlayerOwner>& owner, bool include_unowned) const
+{
+    return m_origin_type == TYPE_PLAYER &&
+        (m_player_owner ? m_player_owner->lock() == owner : include_unowned);
+}
+
+bool Ball::Has_Lost_Player_Owner() const
+{
+    return m_player_owner && m_player_owner->expired();
 }
 
 void Ball::Destroy_Ball(bool with_sound /* = false */)
@@ -186,6 +205,11 @@ void Ball::Destroy(void)
 
 void Ball::Update(void)
 {
+    if (Has_Lost_Player_Owner()) {
+        // The player can disappear during scene cleanup. Do not start a hit animation.
+        MovingSprite::Destroy();
+        return;
+    }
     if (!m_valid_update) {
         return;
     }
@@ -309,6 +333,9 @@ void Ball::Generate_Particles(ParticleEmitter* anim /* = NULL */) const
 
 CollisionValidType Ball::Validate_Collision(Sprite* obj)
 {
+    if (Has_Lost_Player_Owner())
+        return COL_VTYPE_NOT_VALID;
+
     if (auto* explosive = dynamic_cast<Explosive*>(obj); explosive && explosive->m_active && m_ball_type == FIREBALL_DEFAULT)
         return COL_VTYPE_INTERNAL;
 
@@ -355,8 +382,8 @@ CollisionValidType Ball::Validate_Collision(Sprite* obj)
 
 void Ball::Handle_Collision(ObjectCollision* collision)
 {
-    // already destroyed
-    if (m_auto_destroy) {
+    // Ignore destroyed projectiles and shots whose player has disappeared.
+    if (m_auto_destroy || Has_Lost_Player_Owner()) {
         return;
     }
 

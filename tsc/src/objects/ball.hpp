@@ -17,6 +17,9 @@
 #ifndef TSC_BALL_HPP
 #define TSC_BALL_HPP
 
+#include <memory>
+#include <optional>
+
 #include "../video/video.hpp"
 #include "../objects/movingsprite.hpp"
 
@@ -26,6 +29,9 @@ namespace TSC {
 
     class Ball : public MovingSprite {
     public:
+        // Projectiles can recognize their shooter without holding a player pointer.
+        struct PlayerOwner {};
+
         // constructor
         Ball(SpriteManager* sprite_manager);
         // create from stream
@@ -51,6 +57,8 @@ namespace TSC {
         void Set_Ball_Type(BallEffect type);
         // set origin
         void Set_Origin(ArrayType origin_array, SpriteType origin_type);
+        void Set_Player_Origin(const std::shared_ptr<const PlayerOwner>& owner);
+        bool Belongs_To_Player(const std::shared_ptr<const PlayerOwner>& owner, bool include_unowned) const;
         // like Destroy but with sound option
         void Destroy_Ball(bool with_sound = false);
 
@@ -106,6 +114,10 @@ namespace TSC {
 
     protected:
         virtual std::string Get_XML_Type_Name();
+
+    private:
+        bool Has_Lost_Player_Owner() const;
+        std::optional<std::weak_ptr<const PlayerOwner>> m_player_owner;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
