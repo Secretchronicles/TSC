@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Upgrade the earliest level formats and unversioned levels,
+	  preserving the player spawn offsets and particle lifetimes.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Upgrade formats 21 and 22, preserving the old terrain offsets
 	  and global particle emission interval.
 		(by Lauri Ojansivu)

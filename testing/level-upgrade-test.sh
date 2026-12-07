@@ -162,10 +162,27 @@ grep -q 'pipes/grey/ver_1.png".*name="posx" value="20".*name="posy" value="-206"
 grep -q 'hills/green_1/head.settings".*name="posy" value="-200' "$scratch/new-offset.tsclvl"
 grep -q 'name="emitter_iteration_interval" value="0.064' "$scratch/new-offset.tsclvl"
 
-sed 's/value="40"/value="20"/' "$scratch/original" > "$scratch/too-old.smclvl"
-if "$tsc" --upgrade-level "$scratch/too-old.smclvl" > "$scratch/refused" 2>"$scratch/error"; then
-    echo "Unexpected conversion of an unsupported legacy format" >&2
+cat > "$scratch/old-spawn.smclvl" <<'XML'
+<level>
+  <information><property name="save_time" value="123"/></information>
+  <player><property name="posy" value="601.25"/></player>
+  <global_effect><property name="lifetime_mod" value="30"/></global_effect>
+</level>
+XML
+"$tsc" --upgrade-level "$scratch/old-spawn.smclvl" > "$scratch/new-spawn.tsclvl"
+"$tsc" --check-level "$scratch/new-spawn.tsclvl" | grep -q 'engine version 48'
+grep -q '<information><property name="save_time" value="123"/><property name="engine_version" value="48"/></information>' "$scratch/new-spawn.tsclvl"
+grep -q '<player><property name="posy" value="59.25"' "$scratch/new-spawn.tsclvl"
+grep -q 'name="time_to_live" value="9.000000"' "$scratch/new-spawn.tsclvl"
+
+sed 's/<property name="save_time" value="123"\/>/<property name="engine_version" value="1.1"\/>/' "$scratch/old-spawn.smclvl" > "$scratch/old-spawn-11.smclvl"
+"$tsc" --upgrade-level "$scratch/old-spawn-11.smclvl" > "$scratch/new-spawn-11.tsclvl"
+grep -q '<player><property name="posy" value="-46.75"' "$scratch/new-spawn-11.tsclvl"
+
+sed 's/value="40"/value="-1"/' "$scratch/original" > "$scratch/invalid-version.smclvl"
+if "$tsc" --upgrade-level "$scratch/invalid-version.smclvl" > "$scratch/refused" 2>"$scratch/error"; then
+    echo "Unexpected conversion of an invalid engine version" >&2
     exit 1
 fi
 test ! -s "$scratch/refused"
-grep -q 'requires engine version 21 or newer' "$scratch/error"
+grep -q 'Invalid level engine version' "$scratch/error"

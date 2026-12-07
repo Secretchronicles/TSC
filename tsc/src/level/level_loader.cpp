@@ -118,6 +118,17 @@ void Upgrade_Enemy_Properties(XmlAttributes& attributes, int engine_version)
     }
 }
 
+float Upgrade_Player_Start_Y(float y, int engine_version)
+{
+    y = XmlAttributes::Upgrade_Level_Y(y, engine_version);
+    // Early releases also used player-specific spawn offsets.
+    if (engine_version <= 10)
+        y += 58.0f;
+    else if (engine_version <= 20)
+        y -= 48.0f;
+    return y;
+}
+
 std::string Serialize_Level_Position(float position)
 {
     std::ostringstream result;
@@ -218,18 +229,14 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
     const auto source = Read_Source(filename);
     if (source.engine_version > target_version)
         throw InvalidLevelError("Level conversion supports through engine version 48");
-    // Earlier formats also use a different player spawn offset.
-    if (source.engine_version < 21)
-        throw InvalidLevelError("Level conversion requires engine version 21 or newer");
 
     xmlpp::DomParser parser;
     parser.parse_memory(source.xml);
     auto* document = parser.get_document();
     auto* root = document->get_root_node();
     const auto versions = root->find("information/*[(self::property or self::Property) and @name='engine_version']");
-    if (versions.size() != 1)
-        throw InvalidLevelError("Expected exactly one engine version property in the level information");
-    auto* version = static_cast<xmlpp::Element*>(versions.front());
+    if (versions.size() > 1)
+        throw InvalidLevelError("Expected at most one engine version property in the level information");
 
     if (source.engine_version < 35) {
         for (auto* node : root->find("settings")) {
@@ -240,7 +247,7 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
         for (auto* node : root->find("player")) {
             Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
                 const auto y = attributes.fetch<float>("posy", LevelPlayer::m_default_pos_y);
-                attributes["posy"] = Serialize_Level_Position(XmlAttributes::Upgrade_Level_Y(y, source.engine_version));
+                attributes["posy"] = Serialize_Level_Position(Upgrade_Player_Start_Y(y, source.engine_version));
             });
         }
         // Only these object factories use the old level origin.
@@ -375,7 +382,24 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
         }
     }
 
-    version->set_attribute("value", int_to_string(target_version));
+    if (versions.empty()) {
+        auto sections = root->find("information");
+        xmlpp::Element* information;
+        if (sections.empty()) {
+#ifdef USE_LIBXMLPP3
+            information = root->add_child_element("information");
+#else
+            information = root->add_child("information");
+#endif
+        }
+        else {
+            information = static_cast<xmlpp::Element*>(sections.front());
+        }
+        Add_Property(information, "engine_version", target_version);
+    }
+    else {
+        static_cast<xmlpp::Element*>(versions.front())->set_attribute("value", int_to_string(target_version));
+    }
     return document->write_to_string();
 }
 
@@ -566,14 +590,7 @@ void LevelLoader::Parse_Tag_Player()
     if (m_current_properties.count("posy"))
         start.m_y = string_to_float(m_current_properties["posy"]);
 
-    // If V1.9 and lower: Move Y coordinate bottom to 0
-    start.m_y = XmlAttributes::Upgrade_Level_Y(start.m_y, mp_level->Get_Engine_Version());
-
-    // Adjust with Y offsets other versions had
-    if (mp_level->Get_Engine_Version() <= 10)
-        start.m_y += 58.0f;
-    else if (mp_level->Get_Engine_Version() <= 20)
-        start.m_y -= 48.0f;
+    start.m_y = Upgrade_Player_Start_Y(start.m_y, mp_level->Get_Engine_Version());
 
     // direction, set to default if invalid
     const auto direction = Get_Direction_Id(m_current_properties["direction"]);
