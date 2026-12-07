@@ -194,7 +194,7 @@ void Timer::Start()
 
     m_halt = false;
     m_stopped = false;
-    m_simulation_clock = Get_Level_Replay().Uses_Simulation_Timers();
+    m_simulation_clock = Get_Level_Replay().Uses_Deterministic_Scripts();
     if (m_simulation_clock)
         m_replay_elapsed = 0;
     else

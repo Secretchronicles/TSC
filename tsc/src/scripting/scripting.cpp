@@ -94,12 +94,54 @@ namespace TSC {
 
 namespace Scripting {
 
+namespace {
+
+constexpr mrb_int script_seed_bound = 1 << 29;
+
+mrb_value Replay_Random_Seed(mrb_state* state, mrb_value random)
+{
+    mrb_value seed = mrb_nil_value();
+    mrb_get_args(state, "|o", &seed);
+    if (mrb_nil_p(seed)) {
+        // The bundled mruby normally adds the wall clock on an unseeded srand.
+        seed = mrb_funcall(state, random, "rand", 1, mrb_fixnum_value(script_seed_bound));
+    }
+    return mrb_funcall(state, random, "__tsc_original_srand", 1, seed);
+}
+
+mrb_value Replay_Default_Seed(mrb_state* state, mrb_value)
+{
+    const auto random_class = mrb_obj_value(mrb_class_get(state, "Random"));
+    const auto random = mrb_const_get(state, random_class, mrb_intern_cstr(state, "DEFAULT"));
+    return Replay_Random_Seed(state, random);
+}
+
+void Seed_Replay_Scripts(mrb_state* state, const Level& level, std::uint32_t replay_seed)
+{
+    // Mix in authored content rather than a machine-specific absolute path.
+    std::uint32_t seed = 2166136261u ^ replay_seed;
+    for (const unsigned char byte : level.Get_Authored_Source())
+        seed = (seed ^ byte) * 16777619u;
+
+    auto* random = mrb_class_get(state, "Random");
+    mrb_funcall(state, mrb_obj_value(random), "srand", 1, mrb_fixnum_value(seed % script_seed_bound));
+    mrb_define_alias(state, random, "__tsc_original_srand", "srand");
+    mrb_define_method(state, random, "srand", Replay_Random_Seed, MRB_ARGS_OPT(1));
+    mrb_define_class_method(state, random, "srand", Replay_Default_Seed, MRB_ARGS_OPT(1));
+    mrb_define_method(state, state->kernel_module, "srand", Replay_Default_Seed, MRB_ARGS_OPT(1));
+}
+
+} // namespace
+
 MRubyInterpreter::MRubyInterpreter(Level* p_level)
 {
     // Set member variables
     mp_level = p_level;
     mp_mruby = mrb_open();
     mp_mruby->ud = p_level;
+    const auto& replay = Get_Level_Replay();
+    if (replay.Uses_Deterministic_Scripts())
+        Seed_Replay_Scripts(mp_mruby, *mp_level, replay.Seed());
 
     // Create console context (execution context for the game console)
     mp_console_ctx = mrbc_context_new(mp_mruby);
@@ -302,7 +344,7 @@ void MRubyInterpreter::Register_Callback(mrb_value callback)
 
 void MRubyInterpreter::Evaluate_Timer_Callbacks()
 {
-    if (Get_Level_Replay().Uses_Simulation_Timers())
+    if (Get_Level_Replay().Uses_Deterministic_Scripts())
         Advance_Replay_Timers(mp_mruby);
 
     // Note we need to lock the access to the list of callbacks

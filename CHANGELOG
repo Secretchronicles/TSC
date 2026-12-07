@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Seed Ruby random numbers for version 3 replays, including
+	  repeatable srand calls where the level script omits the seed.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Run scripted timers on the fixed simulation clock in version 3
 	  level replays so their callbacks occur on the recorded frames.
 		(by Lauri Ojansivu)
