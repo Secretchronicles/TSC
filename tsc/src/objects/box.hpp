@@ -24,6 +24,8 @@
 
 namespace TSC {
 
+    class LevelPlayer;
+
     /* *** *** *** *** *** *** *** *** Box invisible types *** *** *** *** *** *** *** *** *** */
 
     enum BoxInvisibleType {
@@ -69,7 +71,7 @@ namespace TSC {
         virtual void Set_Massive_Type(MassiveType type);
 
         // activates collision movement
-        void Activate_Collision(ObjectDirection col_direction);
+        void Activate_Collision(ObjectDirection col_direction, LevelPlayer* player = nullptr);
         // updates the collision movement
         void Update_Collision(void);
 
@@ -80,6 +82,7 @@ namespace TSC {
 
         // activate
         virtual void Activate(void);
+        virtual void Activate_For_Player(LevelPlayer& player);
 
         // update
         virtual void Update(void);

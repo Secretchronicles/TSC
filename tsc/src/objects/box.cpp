@@ -247,7 +247,7 @@ void BaseBox::Set_Invisible(BoxInvisibleType type)
     }
 }
 
-void BaseBox::Activate_Collision(ObjectDirection col_direction)
+void BaseBox::Activate_Collision(ObjectDirection col_direction, LevelPlayer* player)
 {
     // if already active ignore event
     if (m_move_col_dir != DIR_UNDEFINED) {
@@ -286,7 +286,10 @@ void BaseBox::Activate_Collision(ObjectDirection col_direction)
     Update_Valid_Update();
 
     Check_Collision(Get_Opposite_Direction(m_move_col_dir));
-    Activate();
+    if (player)
+        Activate_For_Player(*player);
+    else
+        Activate();
 }
 
 void BaseBox::Update_Collision(void)
@@ -392,6 +395,11 @@ void BaseBox::Activate(void)
     if (m_useable_count > 0) {
         Set_Useable_Count(m_useable_count - 1);
     }
+}
+
+void BaseBox::Activate_For_Player(LevelPlayer&)
+{
+    Activate();
 }
 
 void BaseBox::Update(void)
@@ -624,10 +632,11 @@ CollisionValidType BaseBox::Validate_Collision(Sprite* obj)
 
 void BaseBox::Handle_Collision_Player(ObjectCollision* collision)
 {
-    // if player jumps from below or flies against it
-    if (collision->m_direction == DIR_BOTTOM && pLevel_Player->m_state != STA_FLY) {
+    // Activate when the player jumps against the underside. Flight is handled by the player.
+    auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj);
+    if (player && collision->m_direction == DIR_BOTTOM && player->m_state != STA_FLY) {
         if (m_useable_count != 0) {
-            Activate_Collision(Get_Opposite_Direction(collision->m_direction));
+            Activate_Collision(Get_Opposite_Direction(collision->m_direction), player);
         }
         else {
             if (Is_Visible_On_Screen()) {

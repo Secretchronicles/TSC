@@ -140,7 +140,8 @@ xmlpp::Element* Crate::Save_To_XML_Node(xmlpp::Element* p_element)
 
 void Crate::Handle_Collision_Player(ObjectCollision* p_collision)
 {
-    if (m_crate_state == CRATE_DEAD)
+    auto* player = dynamic_cast<LevelPlayer*>(p_collision->m_obj);
+    if (!player || m_crate_state == CRATE_DEAD)
         return;
 
     if (p_collision->m_direction == DIR_LEFT)
@@ -150,7 +151,7 @@ void Crate::Handle_Collision_Player(ObjectCollision* p_collision)
     else if (p_collision->m_direction == DIR_BOTTOM) {
         // If the crate is moving down, it fell onto the player.
         if (m_vely > 0.5f)
-            pLevel_Player->DownGrade_Player();
+            player->DownGrade_Player();
         return;
     }
     else // unsupported direction

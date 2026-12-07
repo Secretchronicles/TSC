@@ -242,6 +242,12 @@ std::optional<DefaultColor> BonusBox::Get_Jewel_Color() const
 
 void BonusBox::Activate(void)
 {
+    if (pLevel_Player)
+        Activate_For_Player(*pLevel_Player);
+}
+
+void BonusBox::Activate_For_Player(LevelPlayer& player)
+{
     BaseBox::Activate();
 
     bool random = false;
@@ -272,13 +278,15 @@ void BonusBox::Activate(void)
     AlexType current_alex_type;
 
     // use original type
-    if (pLevel_Player->m_alex_type == ALEX_GHOST) {
-        current_alex_type = pLevel_Player->m_alex_type_temp_power;
+    if (player.m_alex_type == ALEX_GHOST) {
+        current_alex_type = player.m_alex_type_temp_power;
     }
     // already using original type
     else {
-        current_alex_type = pLevel_Player->m_alex_type;
+        current_alex_type = player.m_alex_type;
     }
+
+    const bool has_reserve = &player == pLevel_Player && gp_hud->Get_Item();
 
     // the item from this box
     MovingSprite* box_item = NULL;
@@ -289,7 +297,7 @@ void BonusBox::Activate(void)
     }
     // check if lower item should be used if no force best item
     else if (!m_force_best_item && (box_type == TYPE_FIREPLANT || box_type == TYPE_BERRY_ICE) &&
-             (current_alex_type == ALEX_SMALL || ((current_alex_type == ALEX_FIRE || current_alex_type == ALEX_ICE) && !gp_hud->Get_Item()))) {
+             (current_alex_type == ALEX_SMALL || ((current_alex_type == ALEX_FIRE || current_alex_type == ALEX_ICE) && !has_reserve))) {
         pAudio->Play_Sound("sprout_1.ogg");
 
         Berry* mushroom = new Berry(m_sprite_manager);

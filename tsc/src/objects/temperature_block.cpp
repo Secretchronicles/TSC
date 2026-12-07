@@ -77,8 +77,9 @@ void TemperatureBlock::Change_State()
 
 void TemperatureBlock::Handle_Collision_Player(ObjectCollision* collision)
 {
-    if (m_hot && !m_changed && m_active && collision->m_direction != DIR_UNDEFINED)
-        pLevel_Player->DownGrade_Player();
+    if (auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj);
+        player && m_hot && !m_changed && m_active && collision->m_direction != DIR_UNDEFINED)
+        player->DownGrade_Player();
 }
 
 } // namespace TSC

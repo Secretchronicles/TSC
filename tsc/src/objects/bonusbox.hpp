@@ -76,6 +76,7 @@ namespace TSC {
 
         // Activates the bonus item
         virtual void Activate(void);
+        void Activate_For_Player(LevelPlayer& player) override;
 
         // update
         virtual void Update(void);

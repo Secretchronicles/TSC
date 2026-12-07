@@ -4140,7 +4140,7 @@ void LevelPlayer::Handle_Collision_Massive(ObjectCollision* collision)
         else if (m_state == STA_FLY) {
             // box collision
             if (auto* box = dynamic_cast<BaseBox*>(col_obj); box && !dynamic_cast<TextBox*>(box))
-                box->Activate_Collision(collision->m_direction);
+                box->Activate_Collision(collision->m_direction, this);
 
             Stop_Flying();
         }
@@ -4156,7 +4156,7 @@ void LevelPlayer::Handle_Collision_Massive(ObjectCollision* collision)
         else if (m_state == STA_FLY) {
             // box collision
             if (auto* box = dynamic_cast<BaseBox*>(col_obj); box && !dynamic_cast<TextBox*>(box))
-                box->Activate_Collision(collision->m_direction);
+                box->Activate_Collision(collision->m_direction, this);
 
             Stop_Flying();
         }
