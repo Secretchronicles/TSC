@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Accept repeated spaces and tabs in sprite settings and image sets.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Rebuild only the two macOS 15 inputs required by a missing
 	  universal image, plus any other missing macOS builds.
 		(by Lauri Ojansivu)

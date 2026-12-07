@@ -14,12 +14,15 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <sstream>
+#include <vector>
+
 #include <boost/filesystem.hpp>
 #include <boost/filesystem/fstream.hpp>
 
 #include "../core/global_basic.hpp"
 #include "../core/file_parser.hpp"
-#include "../core/game_core.hpp"
+#include "../core/property_helper.hpp"
 
 using namespace std;
 
@@ -61,61 +64,21 @@ bool Fileparser::Parse(const fs::path& filename)
 
 bool Fileparser::Parse_Line(std::string str_line, int line_num)
 {
-    if (str_line.empty()) {
+    std::istringstream input(str_line);
+    std::string part;
+
+    // Ignore blank lines and lines whose first token starts a comment.
+    if (!(input >> part) || part.front() == '#') {
         return true;
     }
 
-    // linux support
-    string_erase_all(str_line, '\r');
-    // no tabs
-    string_replace_all(str_line, "\t", " ");
-    // remove beginning spaces
-    string_trim_from_begin(str_line, ' ');
-    // remove trailing spaces
-    string_trim_from_end(str_line, ' ');
-
-    // ignore empty lines and comments
-    if (str_line.empty() || *str_line.begin() == '#') {
-        // no error
-        return true;
+    // Treat consecutive spaces and tabs as a single parameter separator.
+    std::vector<std::string> parts{part};
+    while (input >> part) {
+        parts.push_back(part);
     }
 
-    std::string tempstr = str_line;
-    int count = 1;
-
-    // count spaces
-    while (tempstr.find(' ') != std::string::npos) {
-        tempstr.erase(tempstr.find(' ') , 1);
-        count++;
-    }
-
-    tempstr = str_line;
-
-    std::string* parts = new std::string[ count + 1 ];
-
-    std::string::size_type len;
-    int part_count = 0;
-
-    while (count > 0) {
-        // get length of the part
-        len = tempstr.find_first_of(' ');
-        // create part
-        parts[part_count] = tempstr.substr(0, len);
-        // remove part from temp string
-        tempstr.erase(0, len + 1);
-
-        part_count++;
-        count--;
-    }
-
-    parts[part_count] = tempstr;
-
-    // Message handler
-    bool success = HandleMessage(parts, part_count, line_num);
-
-    delete []parts;
-
-    return success;
+    return HandleMessage(parts.data(), parts.size(), line_num);
 }
 
 bool Fileparser::HandleMessage(const std::string* parts, unsigned int count, unsigned int line)
