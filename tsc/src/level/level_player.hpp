@@ -17,6 +17,7 @@
 #ifndef TSC_LEVEL_PLAYER_HPP
 #define TSC_LEVEL_PLAYER_HPP
 
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <optional>
@@ -196,6 +197,8 @@ namespace TSC {
                                   std::function<void(std::uint16_t, std::uint16_t, unsigned int)> rumble = {});
         // Bind a separate joystick slot to an additional player.
         bool Set_Actor_Joystick(unsigned int index);
+        using ActorKeys = std::array<sf::Keyboard::Key, INP_ACTION - INP_UP + 1>;
+        bool Set_Actor_Keyboard(const ActorKeys& keys);
 
         // Draw
         virtual void Draw(SurfaceRequest* request = NULL);
@@ -279,6 +282,7 @@ namespace TSC {
         std::optional<unsigned int> m_control_override;
         std::function<unsigned int()> m_actor_controls;
         std::optional<unsigned int> m_actor_joystick;
+        std::optional<ActorKeys> m_actor_keys;
         std::function<void(std::uint16_t, std::uint16_t, unsigned int)> m_actor_rumble;
         void Rumble_Controller(std::uint16_t low, std::uint16_t high, unsigned int milliseconds) const;
         friend class Army;

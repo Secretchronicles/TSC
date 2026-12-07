@@ -30,6 +30,9 @@
 #include "../mrb_uids.hpp"
 #include "mrb_level.hpp"
 
+#include <mruby/hash.h>
+#include <mruby/string.h>
+
 /**
  * Class: LevelClass
  *
@@ -1130,31 +1133,69 @@ static mrb_value Set_Sun_Light(mrb_state* state, mrb_value self)
     return self;
 }
 
+static LevelPlayer::ActorKeys Read_Player_Keys(mrb_state* state, mrb_value input)
+{
+    static constexpr const char* actions[] = {"up", "down", "left", "right", "jump", "shoot", "action"};
+    LevelPlayer::ActorKeys keys;
+    keys.fill(sf::Keyboard::Key::Unknown);
+    mrb_int assigned = 0;
+    for (std::size_t index = 0; index < keys.size(); ++index) {
+        const auto name = mrb_symbol_value(mrb_intern_cstr(state, actions[index]));
+        const auto value = mrb_hash_get(state, input, name);
+        if (mrb_nil_p(value))
+            continue;
+        if (!mrb_string_p(value))
+            mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Bindings must use key names as strings");
+        const std::string_view binding(RSTRING_PTR(value), RSTRING_LEN(value));
+        for (int code = 0; code < static_cast<int>(sf::Keyboard::KeyCount); ++code) {
+            const auto key = static_cast<sf::Keyboard::Key>(code);
+            if (Get_SFML_Key_Name(key) == binding) {
+                keys[index] = key;
+                break;
+            }
+        }
+        if (keys[index] == sf::Keyboard::Key::Unknown)
+            mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Unknown keyboard key");
+        ++assigned;
+    }
+    if (assigned == 0 || assigned != mrb_hash_size(state, input))
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Use nonempty bindings for up, down, left, right, jump, shoot or action");
+    return keys;
+}
+
 /**
  * Method: LevelClass#spawn_player
  *
- *   spawn_player(x, y, joystick) -> a_level_player
+ *   spawn_player(x, y, controls) -> a_level_player
  *
- * Add a player to the level owning this script. Joystick is the zero-based
- * device slot, distinct from the primary player's controller and other
- * players' slots. Call this from the level script setup to recreate the
- * player on load. The additional player's live state is not saved.
+ * Add a player to the level owning this script. Controls can be a zero-based
+ * joystick slot or a hash of actions to keyboard key names, for example
+ * C<{left: "j", right: "k", jump: "u", shoot: "i"}>. Bindings must be distinct
+ * from those of the primary player and other players in this level.
+ * Call this from level setup to recreate the player on load. The additional
+ * player's live state is not saved.
  */
 static mrb_value Spawn_Player(mrb_state* state, mrb_value)
 {
     mrb_float x, y;
-    mrb_int joystick;
-    mrb_get_args(state, "ffi", &x, &y, &joystick);
+    mrb_value input;
+    mrb_get_args(state, "ffo", &x, &y, &input);
     const auto max_position = std::numeric_limits<float>::max();
     if (!std::isfinite(x) || !std::isfinite(y) || std::abs(x) > max_position || std::abs(y) > max_position)
         mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Player coordinates must be finite");
+    if (!mrb_fixnum_p(input) && !mrb_hash_p(input))
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Controls must be a joystick slot or a keyboard bindings hash");
+    const auto joystick = mrb_fixnum_p(input) ? mrb_fixnum(input) : 0;
     if (joystick < 0 || joystick >= sf::Joystick::Count)
         mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Invalid joystick slot");
+    const auto keys = mrb_hash_p(input) ? Read_Player_Keys(state, input) : LevelPlayer::ActorKeys{};
 
     auto* player = new LevelPlayer(Get_Script_Sprite_Manager(state));
-    if (!player->Set_Actor_Joystick(static_cast<unsigned int>(joystick))) {
+    const bool bound = mrb_hash_p(input) ? player->Set_Actor_Keyboard(keys)
+        : player->Set_Actor_Joystick(static_cast<unsigned int>(joystick));
+    if (!bound) {
         delete player;
-        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Joystick slot is already in use or unavailable");
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Controls are already in use or unavailable");
     }
     player->Init();
     player->Set_Image_Num(player->Get_Image() + player->m_direction, true);

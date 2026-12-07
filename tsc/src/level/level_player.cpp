@@ -2120,6 +2120,7 @@ void LevelPlayer::Set_Actor_Controller(std::function<unsigned int()> read_contro
     Set_Actor_Controls(0);
     m_actor_controls = std::move(read_controls);
     m_actor_joystick.reset();
+    m_actor_keys.reset();
     m_actor_rumble = std::move(rumble);
 }
 
@@ -2137,6 +2138,62 @@ bool LevelPlayer::Set_Actor_Joystick(unsigned int index)
 
     Set_Actor_Controller([index] { return pJoystick ? pJoystick->Read_Actor_Controls(index) : 0u; });
     m_actor_joystick = index;
+    return true;
+}
+
+namespace {
+
+bool Is_Primary_Game_Key(sf::Keyboard::Key key)
+{
+    if (!pPreferences)
+        return true;
+    using Key = sf::Keyboard::Key;
+    if (key == Key::Escape || key == Key::L || key == Key::F2 || key == Key::F3 ||
+        key == Key::F4 || key == Key::F7 || key == Key::F8 || key == pPreferences->m_key_screenshot)
+        return true;
+    return key == pPreferences->m_key_up || key == pPreferences->m_key_down ||
+        key == pPreferences->m_key_left || key == pPreferences->m_key_right ||
+        key == pPreferences->m_key_jump || key == pPreferences->m_key_shoot ||
+        key == pPreferences->m_key_action || key == pPreferences->m_key_item;
+}
+
+} // namespace
+
+bool LevelPlayer::Set_Actor_Keyboard(const ActorKeys& keys)
+{
+    if (this == pLevel_Player || !m_sprite_manager)
+        return false;
+
+    bool any_key = false;
+    for (auto entry = keys.begin(); entry != keys.end(); ++entry) {
+        const auto key = *entry;
+        if (key == sf::Keyboard::Key::Unknown)
+            continue;
+        any_key = true;
+        if (static_cast<unsigned int>(key) >= sf::Keyboard::KeyCount || Is_Primary_Game_Key(key) ||
+            std::find(keys.begin(), entry, key) != entry)
+            return false;
+
+        for (const auto* sprite : m_sprite_manager->objects) {
+            const auto* actor = dynamic_cast<const LevelPlayer*>(sprite);
+            if (actor && actor != this && !actor->m_auto_destroy && actor->m_actor_keys &&
+                std::find(actor->m_actor_keys->begin(), actor->m_actor_keys->end(), key) != actor->m_actor_keys->end())
+                return false;
+        }
+    }
+    if (!any_key)
+        return false;
+
+    Set_Actor_Controller([keys] {
+        unsigned int mask = 0;
+        for (std::size_t index = 0; index < keys.size(); ++index) {
+            const auto key = keys[index];
+            if (key != sf::Keyboard::Key::Unknown && !Is_Primary_Game_Key(key) && sf::Keyboard::isKeyPressed(key))
+                mask |= 1u << (INP_UP + index);
+        }
+        return mask;
+    });
+    m_actor_keys = keys;
     return true;
 }
 
