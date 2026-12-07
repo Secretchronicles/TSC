@@ -16,6 +16,9 @@
 
 #include "../level/object_factory.hpp"
 #include "../enemies/thromp.hpp"
+#include "spikeball.hpp"
+#include "../objects/ball.hpp"
+#include "../objects/crate.hpp"
 #include "../core/game_core.hpp"
 #include "../video/animation.hpp"
 #include "../level/level_player.hpp"
@@ -580,14 +583,18 @@ CollisionValidType Thromp::Validate_Collision(Sprite* obj)
 
 void Thromp::Handle_Collision_Player(ObjectCollision* collision)
 {
-    if (pLevel_Player->m_invincible) {
+    auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj);
+    if (!player)
+        return;
+
+    if (player->m_invincible) {
         DownGrade(true);
         return;
     }
 
     // front
     if (collision->m_direction == m_direction) {
-        pLevel_Player->DownGrade_Player();
+        player->DownGrade_Player();
 
         if (Move_Back()) {
             pAudio->Play_Sound("enemy/thromp/hit.ogg");
@@ -611,7 +618,7 @@ void Thromp::Handle_Collision_Enemy(ObjectCollision* collision)
                 return;
 
             // enemies that only hit us
-            if (enemy->m_type == TYPE_SPIKEBALL) {
+            if (dynamic_cast<Spikeball*>(enemy)) {
                 // hits us
                 DownGrade(true);
             }
@@ -637,16 +644,14 @@ void Thromp::Handle_Collision_Massive(ObjectCollision* collision)
 {
     Send_Collision(collision);
 
-    Sprite* col_obj = m_sprite_manager->Get_Pointer(collision->m_number);
-
-    // ignore ball
-    if (col_obj->m_type == TYPE_BALL) {
+    // Ignore balls.
+    if (dynamic_cast<Ball*>(collision->m_obj))
         return;
-    }
-    else if (col_obj->m_type == TYPE_CRATE && collision->m_direction == DIR_TOP) {
-        // Ouch. Crate from above
+
+    if (auto* crate = dynamic_cast<Crate*>(collision->m_obj); crate && collision->m_direction == DIR_TOP) {
+        // Ouch. Crate from above.
         DownGrade(true);
-        static_cast<MovingSprite*>(col_obj)->Reset_On_Ground();
+        crate->Reset_On_Ground();
     }
 
     if (Move_Back()) {

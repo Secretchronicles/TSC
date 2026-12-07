@@ -1,5 +1,12 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Make Thromp impacts use the struck player’s damage and
+	  invincibility state and recognize crates, balls and spikeballs
+	  by their C++ classes.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Validate player and enemy riders on moving platforms and
 	  Thromps by their C++ classes.
 		(by Lauri Ojansivu)
