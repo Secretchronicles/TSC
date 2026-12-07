@@ -119,11 +119,10 @@ Path* PathState::Get_Path_Object(const std::string& identifier)
     for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
         Sprite* obj = (*itr);
 
-        if (obj->m_type != TYPE_PATH || obj->m_auto_destroy) {
+        auto* path = dynamic_cast<Path*>(obj);
+        if (!path || path->m_auto_destroy) {
             continue;
         }
-
-        Path* path = static_cast<Path*>(obj);
 
         // found
         if (path->m_identifier.compare(identifier) == 0) {

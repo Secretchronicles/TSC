@@ -120,8 +120,9 @@ bool EditorLevel::Key_Down(const sf::Event& evt)
         std::vector<LevelExit*> level_exits;
         for (cSprite_List::iterator itr = mp_edited_sprite_manager->objects.begin(); itr != mp_edited_sprite_manager->objects.end(); ++itr) {
             Sprite* obj = (*itr);
-            if (obj->m_sprite_array == ARRAY_ACTIVE && obj->m_type == TYPE_LEVEL_EXIT) {
-                level_exits.push_back(static_cast<LevelExit*>(obj));
+            if (obj->m_sprite_array == ARRAY_ACTIVE) {
+                if (auto* exit = dynamic_cast<LevelExit*>(obj))
+                    level_exits.push_back(exit);
             }
         }
 

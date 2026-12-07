@@ -264,17 +264,15 @@ void Larry::Handle_Collision_Massive(ObjectCollision* p_collision)
     // get colliding object
     Sprite* p_collidor = m_sprite_manager->Get_Pointer(p_collision->m_number);
 
-    if (p_collidor->m_type == TYPE_BALL) {
-        Ball* p_ball = static_cast<Ball*>(p_collidor);
-
+    if (const auto* p_ball = dynamic_cast<const Ball*>(p_collidor)) {
         // Immediately explode if hit by a fireball
         if (p_ball->m_ball_type == FIREBALL_DEFAULT)
             DownGrade(true);
     }
-    else if (p_collidor->m_type == TYPE_CRATE && p_collision->m_direction == DIR_TOP) {
+    else if (auto* crate = dynamic_cast<Crate*>(p_collidor); crate && p_collision->m_direction == DIR_TOP) {
         // Immediately explode if a crate falls onto it
         DownGrade(true);
-        static_cast<MovingSprite*>(p_collidor)->Reset_On_Ground();
+        crate->Reset_On_Ground();
     }
 
     if (p_collision->m_direction == DIR_RIGHT || p_collision->m_direction == DIR_LEFT)
@@ -393,7 +391,7 @@ void Larry::Kill_Objects_in_Explosion_Range()
         BaseBox* p_box = NULL;
         Crate* p_crate = NULL;
 
-        if (p_obj->m_type == TYPE_PLAYER) // This means p_obj == pLevel_Player
+        if (p_obj == pLevel_Player)
             pLevel_Player->DownGrade_Player(true, false);
         else if ((p_enemy = dynamic_cast<Enemy*>(p_obj)))
             p_enemy->DownGrade(true);

@@ -522,8 +522,7 @@ void MenuCore::Enter(const GameMode old_mode /* = MODE_NOTHING */)
         for (cSprite_List::iterator itr = m_handler->m_level->m_sprite_manager->objects.begin(); itr != m_handler->m_level->m_sprite_manager->objects.end(); ++itr) {
             Sprite* obj = (*itr);
 
-            if (obj->m_type == TYPE_PARTICLE_EMITTER) {
-                ParticleEmitter* emitter = static_cast<ParticleEmitter*>(obj);
+            if (auto* emitter = dynamic_cast<ParticleEmitter*>(obj)) {
                 emitter->Pre_Update();
             }
         }
@@ -531,8 +530,7 @@ void MenuCore::Enter(const GameMode old_mode /* = MODE_NOTHING */)
         for (AnimationManager::cAnimation_List::iterator itr = m_animation_manager->objects.begin(); itr != m_animation_manager->objects.end(); ++itr) {
             Animation* obj = (*itr);
 
-            if (obj->m_type == TYPE_PARTICLE_EMITTER) {
-                ParticleEmitter* emitter = static_cast<ParticleEmitter*>(obj);
+            if (auto* emitter = dynamic_cast<ParticleEmitter*>(obj)) {
                 emitter->Pre_Update();
             }
         }

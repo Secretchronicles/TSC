@@ -686,8 +686,7 @@ void Level::Init(bool apply_pending_script_state)
     for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
         Sprite* obj = (*itr);
 
-        if (obj->m_type == TYPE_PARTICLE_EMITTER) {
-            ParticleEmitter* emitter = static_cast<ParticleEmitter*>(obj);
+        if (auto* emitter = dynamic_cast<ParticleEmitter*>(obj)) {
             emitter->Pre_Update();
         }
     }
@@ -853,8 +852,8 @@ void Level::Update(void)
         for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
             Sprite* obj = (*itr);
 
-            if (obj->m_type == TYPE_PARTICLE_EMITTER) {
-                obj->Update();
+            if (auto* emitter = dynamic_cast<ParticleEmitter*>(obj)) {
+                emitter->Update();
             }
         }
     }
@@ -1360,11 +1359,10 @@ LevelEntry* Level::Get_Entry(const std::string& name)
     for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
         Sprite* obj = (*itr);
 
-        if (obj->m_type != TYPE_LEVEL_ENTRY || obj->m_auto_destroy) {
+        auto* level_entry = dynamic_cast<LevelEntry*>(obj);
+        if (!level_entry || level_entry->m_auto_destroy) {
             continue;
         }
-
-        LevelEntry* level_entry = static_cast<LevelEntry*>(obj);
 
         // found
         if (level_entry->m_entry_name.compare(name) == 0) {

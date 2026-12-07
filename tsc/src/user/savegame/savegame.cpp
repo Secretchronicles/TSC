@@ -392,14 +392,10 @@ bool Savegame::Save_Game(unsigned int save_slot, std::string description)
         // Waypoints
         for (cSprite_List::iterator wp_itr = overworld->m_sprite_manager->objects.begin(); wp_itr != overworld->m_sprite_manager->objects.end(); ++wp_itr) {
             // get waypoint
-            Sprite* obj = static_cast<Sprite*>(*wp_itr);
-
-            if (obj->m_type != TYPE_OW_WAYPOINT) {
+            const auto* waypoint = dynamic_cast<const Waypoint*>(*wp_itr);
+            if (!waypoint) {
                 continue;
             }
-
-            // get waypoint
-            Waypoint* waypoint = static_cast<Waypoint*>(obj);
 
             // create savegame waypoint
             SaveOverworldWaypoint* save_waypoint = new SaveOverworldWaypoint();

@@ -458,10 +458,10 @@ Waypoint* Waypoint::Get_Direct_Target(const WaypointExit& exit) const
 {
     if (exit.target_waypoint_uid < 0 || !m_sprite_manager)
         return nullptr;
-    auto* target = m_sprite_manager->Get_by_UID(exit.target_waypoint_uid);
-    if (!target || target == this || target->m_type != TYPE_OW_WAYPOINT || target->m_auto_destroy)
+    auto* target = dynamic_cast<Waypoint*>(m_sprite_manager->Get_by_UID(exit.target_waypoint_uid));
+    if (!target || target == this || target->m_auto_destroy)
         return nullptr;
-    return static_cast<Waypoint*>(target);
+    return target;
 }
 
 ObjectDirection Waypoint::Get_Exit_Direction(const WaypointExit& exit) const

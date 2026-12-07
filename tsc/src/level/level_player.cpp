@@ -25,6 +25,8 @@
 #include "../core/framerate.hpp"
 #include "../audio/audio.hpp"
 #include "../enemies/army.hpp"
+#include "../enemies/shell.hpp"
+#include "../objects/text_box.hpp"
 #include "../enemies/wraith.hpp"
 #include "../enemies/snappy.hpp"
 #include "../overworld/overworld.hpp"
@@ -32,6 +34,7 @@
 #include "../gui/menu.hpp"
 #include "../objects/level_exit.hpp"
 #include "../objects/box.hpp"
+#include "../objects/crate.hpp"
 #include "../objects/quicksand.hpp"
 #include "../objects/water.hpp"
 #include "../objects/npc.hpp"
@@ -1527,21 +1530,9 @@ void LevelPlayer::Update_Item(void)
 
             // enemy item
             if (col->m_array == ARRAY_ENEMY) {
-                if (col->m_obj->m_type == TYPE_ARMY) {
-                    Enemy* enemy = static_cast<Enemy*>(col->m_obj);
-
-                    if (enemy->m_state == STA_STAY) {
-                        Get_Item(TYPE_ARMY, false, enemy);
-                        break;
-                    }
-                }
-                else if (col->m_obj->m_type == TYPE_SHELL) {
-                    Enemy* enemy = static_cast<Enemy*>(col->m_obj);
-
-                    if (enemy->m_state == STA_STAY) {
-                        Get_Item(TYPE_SHELL, false, enemy);
-                        break;
-                    }
+                if (auto* army = dynamic_cast<Army*>(col->m_obj); army && army->m_state == STA_STAY) {
+                    Get_Item(dynamic_cast<Shell*>(army) ? TYPE_SHELL : TYPE_ARMY, false, army);
+                    break;
                 }
             }
             // other items here...
@@ -3115,11 +3106,12 @@ void LevelPlayer::Action_Jump(bool enemy_jump /* = false */)
 bool LevelPlayer::Try_Activate_Level_Exit(ObjectDirection direction)
 {
     for (Sprite* obj : m_sprite_manager->objects) {
-        if (obj->m_type != TYPE_LEVEL_EXIT || obj->m_auto_destroy || !m_col_rect.Intersects(obj->m_col_rect)) {
+        if (obj->m_auto_destroy || !m_col_rect.Intersects(obj->m_col_rect))
             continue;
-        }
 
-        auto* level_exit = static_cast<LevelExit*>(obj);
+        auto* level_exit = dynamic_cast<LevelExit*>(obj);
+        if (!level_exit)
+            continue;
         if (level_exit->m_direction != direction) {
             continue;
         }
@@ -3490,14 +3482,8 @@ void LevelPlayer::Ball_Clear(void) const
     for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
         Sprite* obj = (*itr);
 
-        if (obj->m_type == TYPE_BALL) {
-            Ball* ball = static_cast<Ball*>(obj);
-
-            // if from player
-            if (ball->m_origin_type == TYPE_PLAYER) {
-                obj->Destroy();
-            }
-        }
+        if (auto* ball = dynamic_cast<Ball*>(obj); ball && ball->m_origin_type == TYPE_PLAYER)
+            ball->Destroy();
     }
 }
 
@@ -3536,14 +3522,12 @@ Col_Valid_Type LevelPlayer::Validate_Collision(Sprite* obj)
         return COL_VTYPE_NOT_VALID;
     }
 
-    if (obj->m_type == TYPE_SNAPPY) {
-        const auto* fish = static_cast<const Snappy*>(obj);
+    if (const auto* fish = dynamic_cast<const Snappy*>(obj)) {
         return Is_Swimming() && fish->In_Water() && !fish->m_dead
             ? COL_VTYPE_INTERNAL : COL_VTYPE_NOT_VALID;
     }
 
-    if (obj->m_type == TYPE_WRAITH) {
-        const auto* wraith = static_cast<const Wraith*>(obj);
+    if (const auto* wraith = dynamic_cast<const Wraith*>(obj)) {
         return wraith->Can_Interact(*this) ? COL_VTYPE_INTERNAL : COL_VTYPE_NOT_VALID;
     }
 
@@ -3607,54 +3591,28 @@ Col_Valid_Type LevelPlayer::Validate_Collision(Sprite* obj)
 
             return COL_VTYPE_BLOCKING;
         }
-        case TYPE_ARMY: {
-            // block if on top
-            if (m_vely >= 0.0f && Is_On_Top(obj)) {
-                return COL_VTYPE_BLOCKING;
-            }
-            // if not on top
-            else {
-                Army* army = static_cast<Army*>(obj);
-
-                // if player counter active
-                if (army->m_player_counter > 0.0f) {
-                    // let shell slide through us
-                    return COL_VTYPE_NOT_VALID;
-                }
-            }
-
-            if (m_invincible_lemon > 0.0f) {
-                return COL_VTYPE_INTERNAL;
-            }
-
-            return COL_VTYPE_BLOCKING;
-        }
-        case TYPE_BALL: {
-            Ball* ball = static_cast<Ball*>(obj);
-
-            if (ball->m_origin_type != TYPE_PLAYER) {
-                return COL_VTYPE_INTERNAL;
-            }
-
-            return COL_VTYPE_NOT_VALID;
-        }
-        case TYPE_BONUS_BOX:
-        case TYPE_SPIN_BOX: {
-            BaseBox* box = static_cast<BaseBox*>(obj);
-
-            // ghost
-            if (box->m_box_invisible == BOX_GHOST) {
-                // alex is not ghost
-                if (m_alex_type != ALEX_GHOST) {
-                    return COL_VTYPE_NOT_VALID;
-                }
-            }
-
-            return COL_VTYPE_BLOCKING;
-        }
         default: {
             break;
         }
+        }
+
+        if (const auto* army = dynamic_cast<const Army*>(obj)) {
+            // Block if Alex is on top, otherwise let shells slide past during their player cooldown.
+            if (m_vely >= 0.0f && Is_On_Top(obj))
+                return COL_VTYPE_BLOCKING;
+            if (army->m_player_counter > 0.0f)
+                return COL_VTYPE_NOT_VALID;
+            return m_invincible_lemon > 0.0f ? COL_VTYPE_INTERNAL : COL_VTYPE_BLOCKING;
+        }
+
+        if (const auto* ball = dynamic_cast<const Ball*>(obj))
+            return ball->m_origin_type != TYPE_PLAYER ? COL_VTYPE_INTERNAL : COL_VTYPE_NOT_VALID;
+
+        if (const auto* box = dynamic_cast<const BaseBox*>(obj); box && !dynamic_cast<const TextBox*>(box)) {
+            // Only ghost Alex collides with ghost boxes.
+            if (box->m_box_invisible == BOX_GHOST && m_alex_type != ALEX_GHOST)
+                return COL_VTYPE_NOT_VALID;
+            return COL_VTYPE_BLOCKING;
         }
 
         // temporarily disabled
@@ -3694,25 +3652,14 @@ Col_Valid_Type LevelPlayer::Validate_Collision(Sprite* obj)
         return COL_VTYPE_INTERNAL;
     }
     else if (obj->m_massive_type == MASS_PASSIVE) {
-        switch (obj->m_type) {
-        case TYPE_BONUS_BOX:
-        case TYPE_SPIN_BOX:
-        case TYPE_TEXT_BOX: {
-            BaseBox* box = static_cast<BaseBox*>(obj);
-
-            // invisible semi massive
-            if (box->m_box_invisible == BOX_INVISIBLE_SEMI_MASSIVE) {
-                // if moving upwards and the object is on top
-                if (m_vely <= 0.0f && obj->Is_On_Top(this)) {
-                    return COL_VTYPE_BLOCKING;
-                }
-            }
-
+        if (const auto* box = dynamic_cast<const BaseBox*>(obj)) {
+            // Invisible semi-massive boxes only block Alex from below.
+            if (box->m_box_invisible == BOX_INVISIBLE_SEMI_MASSIVE && m_vely <= 0.0f && obj->Is_On_Top(this))
+                return COL_VTYPE_BLOCKING;
             return COL_VTYPE_NOT_VALID;
         }
-        case TYPE_LEVEL_EXIT: {
-            LevelExit* levelexit = static_cast<LevelExit*>(obj);
 
+        if (const auto* levelexit = dynamic_cast<const LevelExit*>(obj)) {
             // Detect held keyboard or controller input as the player reaches the exit.
             switch (levelexit->m_direction) {
             case DIR_UP:
@@ -3739,6 +3686,7 @@ Col_Valid_Type LevelPlayer::Validate_Collision(Sprite* obj)
 
             return COL_VTYPE_NOT_VALID;
         }
+        switch (obj->m_type) {
         case TYPE_FIREPLANT:
         case TYPE_JEWEL:
         case TYPE_COOKIE: {
@@ -3898,12 +3846,12 @@ void LevelPlayer::Handle_Collision_Massive(ObjectCollision* collision)
     }
 
     // ignore ball
-    if (col_obj->m_type == TYPE_BALL) {
+    if (dynamic_cast<Ball*>(col_obj)) {
         return;
     }
 
     // send back if crate
-    if (col_obj->m_type == TYPE_CRATE) {
+    if (dynamic_cast<Crate*>(col_obj)) {
         Send_Collision(collision);
         return;
     }
@@ -4000,10 +3948,8 @@ void LevelPlayer::Handle_Collision_Massive(ObjectCollision* collision)
         // flying
         else if (m_state == STA_FLY) {
             // box collision
-            if (col_obj->m_type == TYPE_BONUS_BOX || col_obj->m_type == TYPE_SPIN_BOX) {
-                BaseBox* box = static_cast<BaseBox*>(col_obj);
+            if (auto* box = dynamic_cast<BaseBox*>(col_obj); box && !dynamic_cast<TextBox*>(box))
                 box->Activate_Collision(collision->m_direction);
-            }
 
             Stop_Flying();
         }
@@ -4018,10 +3964,8 @@ void LevelPlayer::Handle_Collision_Massive(ObjectCollision* collision)
         // flying
         else if (m_state == STA_FLY) {
             // box collision
-            if (col_obj->m_type == TYPE_BONUS_BOX || col_obj->m_type == TYPE_SPIN_BOX) {
-                BaseBox* box = static_cast<BaseBox*>(col_obj);
+            if (auto* box = dynamic_cast<BaseBox*>(col_obj); box && !dynamic_cast<TextBox*>(box))
                 box->Activate_Collision(collision->m_direction);
-            }
 
             Stop_Flying();
         }

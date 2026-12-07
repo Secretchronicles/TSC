@@ -18,7 +18,9 @@
 #include "../core/game_core.hpp"
 #include "../level/level_player.hpp"
 #include "../input/mouse.hpp"
+#include "../overworld/world_layer.hpp"
 #include "../overworld/world_player.hpp"
+#include "../video/animation.hpp"
 #include "../enemies/enemy.hpp"
 #include "../core/global_basic.hpp"
 
@@ -133,13 +135,10 @@ void SpriteManager::Ensure_Different_Z(Sprite* sprite)
      * containing pipe (given that the flyon sprite was added after
      * the pipe sprite). */
     if (dynamic_cast<Enemy*>(sprite) ||
-        sprite->m_type == TYPE_ANIMATION ||
-        sprite->m_type == TYPE_PARTICLE_EMITTER ||
-        sprite->m_type == TYPE_OW_WAYPOINT ||
-        sprite->m_type == TYPE_OW_LINE_START ||
-        sprite->m_type == TYPE_OW_LINE_END)
+        dynamic_cast<ParticleEmitter*>(sprite) ||
+        dynamic_cast<Waypoint*>(sprite) ||
+        dynamic_cast<LayerLinePoint*>(sprite))
         return;
-    // TODO: Replace that with dynamic_cast<> alltogether? See issue #44.
 
     // set new Z position if not higher than a prior Z of
     // the same massivity.

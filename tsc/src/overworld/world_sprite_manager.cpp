@@ -43,12 +43,12 @@ void WorldSpriteManager::Add(Sprite* sprite)
     SpriteManager::Add(sprite);
 
     // Add to Waypoints array
-    if (sprite->m_type == TYPE_OW_WAYPOINT) {
-        m_overworld->m_waypoints.push_back(static_cast<Waypoint*>(sprite));
+    if (auto* waypoint = dynamic_cast<Waypoint*>(sprite)) {
+        m_overworld->m_waypoints.push_back(waypoint);
     }
     // Add layer line point start to the world layer
-    else if (sprite->m_type == TYPE_OW_LINE_START) {
-        m_overworld->m_layer->Add(static_cast<LayerLinePointStart*>(sprite));
+    else if (auto* start = dynamic_cast<LayerLinePointStart*>(sprite)) {
+        m_overworld->m_layer->Add(start);
     }
 }
 

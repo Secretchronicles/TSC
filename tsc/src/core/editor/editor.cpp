@@ -836,8 +836,7 @@ bool Editor::Mouse_Up(sf::Mouse::Button button)
                 SelectedObject* object = (*itr);
 
                 // pre-update to keep particles on the correct position
-                if (object->m_obj->m_type == TYPE_PARTICLE_EMITTER) {
-                    ParticleEmitter* emitter = static_cast<ParticleEmitter*>(object->m_obj);
+                if (auto* emitter = dynamic_cast<ParticleEmitter*>(object->m_obj)) {
                     emitter->Pre_Update();
                 }
             }
@@ -1640,8 +1639,7 @@ void Editor::update_status_bar()
                  static_cast<int>(pMouseCursor->m_hovering_object->m_obj->m_start_pos_y));
 
         // Special info about level exits/entries
-        if (pMouseCursor->m_hovering_object->m_obj->m_type == TYPE_LEVEL_EXIT) {
-            LevelExit* p_exit = static_cast<LevelExit*>(pMouseCursor->m_hovering_object->m_obj);
+        if (auto* p_exit = dynamic_cast<LevelExit*>(pMouseCursor->m_hovering_object->m_obj)) {
             ltarget_color       = p_exit->m_editor_color;
             ltarget_color.alpha = 255;
 
@@ -1663,8 +1661,7 @@ void Editor::update_status_bar()
                 target_level = p_exit->m_dest_level;
             }
         }
-        else if (pMouseCursor->m_hovering_object->m_obj->m_type == TYPE_LEVEL_ENTRY) {
-            LevelEntry* p_entry = static_cast<LevelEntry*>(pMouseCursor->m_hovering_object->m_obj);
+        else if (auto* p_entry = dynamic_cast<LevelEntry*>(pMouseCursor->m_hovering_object->m_obj)) {
             ltarget_color         = p_entry->m_editor_color;
             ltarget_color.alpha   = 255;
             levele                = p_entry->m_entry_name;

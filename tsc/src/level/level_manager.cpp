@@ -263,10 +263,9 @@ void LevelManager::Preload_Nearby_Exit()
     const std::string* nearest = nullptr;
 
     for (const auto* sprite : pActive_Level->m_sprite_manager->objects) {
-        if (sprite->m_type != TYPE_LEVEL_EXIT || sprite->m_auto_destroy)
+        const auto* exit = dynamic_cast<const LevelExit*>(sprite);
+        if (!exit || exit->m_auto_destroy)
             continue;
-
-        const auto* exit = static_cast<const LevelExit*>(sprite);
         const auto* destination = &exit->m_dest_level;
         if (destination->empty() && exit->m_dest_entry.empty() && !returns.empty())
             destination = &returns.back().level;
@@ -523,8 +522,7 @@ void LevelManager::Goto_Sub_Level(std::string str_level, const std::string& str_
                             for (cSprite_List::iterator itr = pActive_Level->m_sprite_manager->objects.begin(); itr != pActive_Level->m_sprite_manager->objects.end(); ++itr) {
                                 Sprite* obj = (*itr);
 
-                                if (obj->m_type == TYPE_PARTICLE_EMITTER) {
-                                    ParticleEmitter* emitter = static_cast<ParticleEmitter*>(obj);
+                                if (auto* emitter = dynamic_cast<ParticleEmitter*>(obj)) {
                                     emitter->Update_Position();
                                 }
                             }

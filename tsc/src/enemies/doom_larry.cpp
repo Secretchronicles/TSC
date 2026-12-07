@@ -112,7 +112,7 @@ void DoomLarry::Kill_Objects_in_Explosion_Range()
         BaseBox* p_box = NULL;
         Crate* p_crate = NULL;
 
-        if (p_obj->m_type == TYPE_PLAYER) // This means p_obj == pLevel_Player
+        if (p_obj == pLevel_Player)
             pLevel_Player->DownGrade_Player(true, true);
         else if ((p_enemy = dynamic_cast<Enemy*>(p_obj)))
             p_enemy->DownGrade(true);
