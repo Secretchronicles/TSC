@@ -259,8 +259,9 @@ void CameraPathTrigger::Editor_Activate()
     auto* duration = windows.createWindow("TSCLook256/StaticText", "camera_trigger_duration");
     auto* timeline = static_cast<CEGUI::MultiColumnList*>(
         windows.createWindow("TSCLook256/MultiColumnList", "camera_trigger_timeline"));
-    timeline->addColumn(UTF8_("Waypoint"), 0, CEGUI::UDim(0.5f, 0));
-    timeline->addColumn(UTF8_("Time (s)"), 1, CEGUI::UDim(0.45f, 0));
+    timeline->addColumn(UTF8_("Waypoint"), 0, CEGUI::UDim(0.24f, 0));
+    timeline->addColumn(UTF8_("Time (s)"), 1, CEGUI::UDim(0.20f, 0));
+    timeline->addColumn(UTF8_("Cues"), 2, CEGUI::UDim(0.51f, 0));
     timeline->setUserSortControlEnabled(false);
     timeline->setUserColumnDraggingEnabled(false);
     timeline->setSelectionMode(CEGUI::MultiColumnList::RowSingle);
@@ -277,12 +278,29 @@ void CameraPathTrigger::Editor_Activate()
             const double speed = m_speed * speedfactor_fps * (segment.m_camera_speed_percent / 100.0);
             seconds += segment.m_distance / speed;
             const auto row = timeline->addRow();
-            auto* waypoint = new CEGUI::ListboxTextItem(uint_to_string(row + 1));
-            auto* time = new CEGUI::ListboxTextItem(float_to_string(seconds, 2));
-            waypoint->setSelectionBrushImage("TSCLook256/ListboxSelectionBrush");
-            time->setSelectionBrushImage("TSCLook256/ListboxSelectionBrush");
-            timeline->setItem(waypoint, 0, row);
-            timeline->setItem(time, 1, row);
+            const auto set_cell = [timeline, row](unsigned int column, const CEGUI::String& text) {
+                auto* item = new CEGUI::ListboxTextItem(text);
+                item->setSelectionBrushImage("TSCLook256/ListboxSelectionBrush");
+                timeline->setItem(item, column, row);
+            };
+            set_cell(0, uint_to_string(row + 1));
+            set_cell(1, float_to_string(seconds, 2));
+
+            CEGUI::String cues;
+            const auto add_cue = [&cues](const CEGUI::String& cue) {
+                if (!cues.empty())
+                    cues += ", ";
+                cues += cue;
+            };
+            if (segment.m_camera_actor_uid >= 0)
+                add_cue(UTF8_("Actor"));
+            if (!segment.m_camera_caption.empty())
+                add_cue(UTF8_("Caption"));
+            if (!segment.m_camera_sound.empty() && segment.m_camera_sound_percent > 0)
+                add_cue(UTF8_("Sound"));
+            if (segment.m_camera_pause_seconds > 0.0f)
+                add_cue(UTF8_("Pause"));
+            set_cell(2, cues.empty() ? CEGUI::String("-") : cues);
             seconds += segment.m_camera_pause_seconds;
         }
         const auto value = float_to_string(seconds + m_hold_seconds, 2) + " " + _("s");
@@ -385,7 +403,11 @@ void CameraPathTrigger::Editor_Activate()
     });
     pLevel_Editor->Add_Config_Widget(UTF8_("Finish level"), UTF8_("Finish the level once the camera shot and hold have completed."), finish);
     pLevel_Editor->Add_Config_Widget(UTF8_("Timeline"),
-        UTF8_("Estimated arrival times. Double-click a waypoint to edit its segment."), timeline, 140.0f);
+        UTF8_("Estimated arrival times and authored cues. Double-click a waypoint to edit its segment."), timeline, 140.0f);
+    // Span the panel beneath the label so cue text has room beside the timing columns.
+    timeline->setXPosition(CEGUI::UDim(0, 0));
+    timeline->setYPosition(timeline->getYPosition() + CEGUI::UDim(0, 28.0f * global_upscaley));
+    timeline->setWidth(CEGUI::UDim(1, 0));
     Editor_Init();
 }
 
