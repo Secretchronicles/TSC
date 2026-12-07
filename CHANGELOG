@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep runtime collision-mode changes on authored sprites
+	  when restoring a saved level.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep a plain sprite's runtime visibility, position and
 	  replacement artwork when loading a saved level.
 		(by Lauri Ojansivu)

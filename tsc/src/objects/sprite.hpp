@@ -538,6 +538,7 @@ namespace TSC {
         ArrayType m_sprite_array;
         /// massive collision type
         MassiveType m_massive_type;
+        MassiveType m_start_massive_type = MASS_PASSIVE;
 
         /// sprite editor tags. Only populated and used in relation
         /// with the editor's object menu. See

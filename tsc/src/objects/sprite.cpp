@@ -337,6 +337,7 @@ Sprite::Sprite(XmlAttributes& attributes, SpriteManager* sprite_manager, const s
     // Massivity.
     // FIXME: Should be separate "massivity" attribute or so.
     Set_Massive_Type(Get_Massive_Type_Id(attributes["type"]));
+    m_start_massive_type = m_massive_type;
     const float conveyor_speed = attributes.fetch<float>("conveyor_speed", 0.0f);
     if (std::isfinite(conveyor_speed))
         m_conveyor_speed = std::clamp(conveyor_speed, -12.0f, 12.0f);
@@ -481,6 +482,7 @@ Sprite* Sprite::Create_Copy() const
     basic_sprite->m_type = m_type;
     basic_sprite->m_sprite_array = m_sprite_array;
     basic_sprite->Set_Massive_Type(m_massive_type);
+    basic_sprite->m_start_massive_type = m_massive_type;
     basic_sprite->m_can_be_ground = m_can_be_ground;
     basic_sprite->Set_Rotation_Affects_Rect(m_rotation_affects_rect);
     basic_sprite->Set_Scale_Affects_Rect(m_scale_affects_rect);
@@ -559,6 +561,13 @@ void Sprite::Load_From_Savegame(SaveLevelObject* save)
     if (!Is_Basic_Sprite())
         return;
 
+    const auto collision_mode = save->Get_Value("sprite_massivity");
+    if (!collision_mode.empty()) {
+        const auto massivity = Get_Massive_Type_Id(collision_mode);
+        if (Get_Massive_Type_Name(massivity) == collision_mode && massivity != m_massive_type)
+            Set_Massive_Type(massivity);
+    }
+
     const auto image_path = save->Get_Value("sprite_image");
     if (!image_path.empty()) {
         if (auto* image = pVideo->Get_Surface(utf8_to_path(image_path), false))
@@ -604,7 +613,11 @@ bool Sprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
             path = fs::relative(path, pResource_Manager->Get_Game_Pixmaps_Directory());
         Add_Property(p_element, "sprite_image", path.generic_string());
     }
-    return moved || !m_active || replaced_image;
+    // Spawned sprite definitions already contain their current collision mode.
+    const bool changed_collision = !m_spawned && m_massive_type != m_start_massive_type;
+    if (changed_collision)
+        Add_Property(p_element, "sprite_massivity", Get_Massive_Type_Name(m_massive_type));
+    return moved || !m_active || replaced_image || changed_collision;
 }
 
 /**
