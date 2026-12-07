@@ -935,7 +935,7 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
                 auto base_png = settings->m_base;
                 if (base_png.extension() == ".settings")
                     base_png.replace_extension(".png");
-                source_png = fs::absolute(base_png, filename.parent_path());
+                source_png = fs::absolute(base_png, settings->m_base_dir);
                 if (!fs::is_regular_file(source_png)) {
                     source_png = fs::absolute(base_png, pResource_Manager->Get_Game_Pixmaps_Directory());
                 }

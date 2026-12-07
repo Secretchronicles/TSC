@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Resolve inherited sprite artwork from the directory of the
+	  settings file that declares it.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep a custom sprite usable when its base image cannot load.
 	  Resolve inherited PNGs and omit image-less editor entries.
 		(by Lauri Ojansivu)

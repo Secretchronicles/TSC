@@ -222,6 +222,7 @@ void ImageSettingsData::Apply_Base(const ImageSettingsData* base_settings_data)
 {
     if (!base_settings_data->m_base.empty()) {
         m_base = base_settings_data->m_base;
+        m_base_dir = base_settings_data->m_base_dir;
         m_base_settings = base_settings_data->m_base_settings;
     }
 
@@ -287,11 +288,12 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
         }
 
         m_settings_temp->m_base = utf8_to_path(parts[1]);
+        m_settings_temp->m_base_dir = fs::absolute(data_file).parent_path();
         if (count == 3 && string_to_int(parts[2])) {
             m_settings_temp->m_base_settings = true;
 
             if (m_load_base) {
-                fs::path settings_file = data_file.parent_path() / m_settings_temp->m_base;
+                fs::path settings_file = fs::absolute(m_settings_temp->m_base, m_settings_temp->m_base_dir);
                 settings_file.replace_extension(".settings");
 
                 boost::system::error_code error;

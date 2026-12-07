@@ -39,8 +39,9 @@ namespace TSC {
         // Apply base settings
         void Apply_Base(const ImageSettingsData* base_settings_data);
 
-        // base image/settings path
+        // Base image/settings path and the directory that declared it.
         boost::filesystem::path m_base;
+        boost::filesystem::path m_base_dir;
         // inherit base settings
         bool m_base_settings;
 
