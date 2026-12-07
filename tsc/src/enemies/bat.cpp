@@ -77,14 +77,11 @@ void Bat::Update()
     constexpr float swoop_speed = 5.2f;
     constexpr float patrol_speed = 2.8f;
     if (m_flight == Flight::Hanging) {
-        if (!pLevel_Player || !pLevel_Player->m_active)
+        const auto target = Player_Target(m_wake_range, m_wake_range, TargetAnchor::Center);
+        if (!target)
             return;
-        const float dx = pLevel_Player->m_col_rect.m_x + pLevel_Player->m_col_rect.m_w * 0.5f -
-            (m_col_rect.m_x + m_col_rect.m_w * 0.5f);
-        const float dy = pLevel_Player->m_col_rect.m_y + pLevel_Player->m_col_rect.m_h * 0.5f -
-            (m_col_rect.m_y + m_col_rect.m_h * 0.5f);
-        if (std::abs(dx) > m_wake_range || std::abs(dy) > m_wake_range)
-            return;
+        const float dx = target->m_x;
+        const float dy = target->m_y;
 
         const float distance = std::hypot(dx, dy);
         m_velx = distance > 0.0f ? dx * swoop_speed / distance : swoop_speed;

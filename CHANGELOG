@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Share player proximity checks between the Bat, Snapping Book and Spikepot.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Add left- and right-rising one-way terrain slopes to the level editor.
 		(by Lauri Ojansivu)
 

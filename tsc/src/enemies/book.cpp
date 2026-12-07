@@ -45,16 +45,13 @@ void Book::Update()
 
     switch (m_phase) {
     case Phase::Resting: {
-        if (m_wait > 0.0f || !m_ground_object || !pLevel_Player || !pLevel_Player->m_active)
+        if (m_wait > 0.0f || !m_ground_object)
             return;
-        const float dx = pLevel_Player->m_col_rect.m_x + pLevel_Player->m_col_rect.m_w * 0.5f -
-            (m_col_rect.m_x + m_col_rect.m_w * 0.5f);
-        const float dy = pLevel_Player->m_col_rect.m_y + pLevel_Player->m_col_rect.m_h -
-            (m_col_rect.m_y + m_col_rect.m_h);
-        if (std::abs(dx) > 125.0f || std::abs(dy) > 45.0f)
+        const auto target = Player_Target(125.0f, 45.0f, TargetAnchor::Feet);
+        if (!target)
             return;
 
-        Set_Direction(dx < 0.0f ? DIR_LEFT : DIR_RIGHT);
+        Set_Direction(target->m_x < 0.0f ? DIR_LEFT : DIR_RIGHT);
         Update_Rotation_Hor();
         Set_Image_Set("open");
         m_phase = Phase::Opening;

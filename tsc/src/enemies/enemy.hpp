@@ -23,6 +23,7 @@
 #include "../scripting/objects/enemies/mrb_enemy.hpp"
 #include "../objects/ball.hpp"
 #include <memory>
+#include <optional>
 
 namespace TSC {
 
@@ -78,6 +79,11 @@ namespace TSC {
         // default collision handler
         virtual void Handle_Collision(ObjectCollision* collision);
     protected:
+        enum class TargetAnchor { Center, Feet };
+
+        // Return the offset to an active player within inclusive horizontal and vertical ranges.
+        std::optional<GLPoint> Player_Target(float horizontal_range, float vertical_range, TargetAnchor anchor) const;
+
         // collision with massive
         virtual void Handle_Collision_Massive(ObjectCollision* collision);
         // collision with lava

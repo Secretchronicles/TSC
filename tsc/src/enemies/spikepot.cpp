@@ -47,12 +47,7 @@ void Spikepot::Update()
 
     switch (m_phase) {
     case Phase::Resting: {
-        if (!pLevel_Player || !pLevel_Player->m_active)
-            return;
-        const auto& player = pLevel_Player->m_col_rect;
-        const float dx = player.m_x + player.m_w * 0.5f - (m_col_rect.m_x + m_col_rect.m_w * 0.5f);
-        const float dy = player.m_y + player.m_h - (m_col_rect.m_y + m_col_rect.m_h);
-        if (std::abs(dx) > 100.0f || std::abs(dy) > 65.0f)
+        if (!Player_Target(100.0f, 65.0f, TargetAnchor::Feet))
             return;
         m_phase = Phase::Warning;
         m_wait = 18.0f;

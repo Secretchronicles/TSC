@@ -40,6 +40,22 @@ namespace TSC {
 
 /* *** *** *** *** *** *** Enemy *** *** *** *** *** *** *** *** *** *** *** */
 
+std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertical_range, TargetAnchor anchor) const
+{
+    if (!pLevel_Player || !pLevel_Player->m_active)
+        return std::nullopt;
+
+    const auto& player = pLevel_Player->m_col_rect;
+    const float vertical_anchor = anchor == TargetAnchor::Feet ? 1.0f : 0.5f;
+    const float dx = player.m_x + player.m_w * 0.5f - (m_col_rect.m_x + m_col_rect.m_w * 0.5f);
+    const float dy = player.m_y + player.m_h * vertical_anchor -
+        (m_col_rect.m_y + m_col_rect.m_h * vertical_anchor);
+    if (std::abs(dx) > horizontal_range || std::abs(dy) > vertical_range)
+        return std::nullopt;
+
+    return GLPoint(dx, dy);
+}
+
 Enemy::Enemy(SpriteManager* sprite_manager)
     : MovingSprite(sprite_manager, "enemy")
 {
