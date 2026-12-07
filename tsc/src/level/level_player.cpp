@@ -243,7 +243,7 @@ void LevelPlayer::DownGrade_Player(bool delayed, bool force, bool ignore_invinci
         m_invincible_mod = 0.0f;
         pAudio->Play_Sound("player/powerdown.ogg", RID_ALEX_POWERDOWN);
         Scripting::DowngradeEvent evt(1, 2);
-        evt.Fire(pActive_Level->m_mruby, this);
+        evt.Fire(*this);
         return;
     }
 
@@ -262,7 +262,7 @@ void LevelPlayer::DownGrade_Player(bool delayed, bool force, bool ignore_invinci
 
         // Issue the Downgrade event
         Scripting::DowngradeEvent evt(1, 2); // downgrades = 1, max. downgrades = 2
-        evt.Fire(pActive_Level->m_mruby, this);
+        evt.Fire(*this);
 
         return;
     }
@@ -273,7 +273,7 @@ void LevelPlayer::DownGrade_Player(bool delayed, bool force, bool ignore_invinci
          * inside the event handler. */
         m_veto_die = false;
         Scripting::DieEvent evt;
-        evt.Fire(pActive_Level->m_mruby, this);
+        evt.Fire(*this);
 
         if (m_veto_die) {
             m_veto_die = false;
@@ -1382,7 +1382,7 @@ void LevelPlayer::Start_Jump(float deaccel /* = 0.08f */)
 
         // Issue jump event
         Scripting::JumpEvent evt;
-        evt.Fire(pActive_Level->m_mruby, this);
+        evt.Fire(*this);
 
         m_vely = -m_next_jump_power;
         Set_Moving_State(STA_JUMP);
@@ -3308,7 +3308,7 @@ void LevelPlayer::Action_Jump(bool enemy_jump /* = false */)
         if (!enemy_jump)
             pAudio->Play_Sound(m_alex_type == ALEX_SMALL ? "player/jump_small.ogg" : "player/jump_big.ogg", RID_ALEX_JUMP);
         Scripting::JumpEvent evt;
-        evt.Fire(pActive_Level->m_mruby, this);
+        evt.Fire(*this);
         return;
     }
     if (m_swimming) {
@@ -3580,7 +3580,7 @@ void LevelPlayer::Action_Shoot(void)
 
         // Issue shoot event
         Scripting::ShootEvent evt(ball_type == ICEBALL_DEFAULT ? "ice" : "fire");
-        evt.Fire(pActive_Level->m_mruby, this);
+        evt.Fire(*this);
     }
 
 }

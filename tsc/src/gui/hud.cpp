@@ -247,7 +247,7 @@ void Hud::Set_Jewels(int jewels)
 
         // Fire the Gold100 event
         Scripting::Gold100Event evt;
-        evt.Fire(pActive_Level->m_mruby, pLevel_Player);
+        evt.Fire(*pLevel_Player);
     }
 
     mp_jewels_label->setText(string_format("%02d", m_jewels));

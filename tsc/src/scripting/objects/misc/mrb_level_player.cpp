@@ -28,13 +28,9 @@ using namespace std;
  * Class: LevelPlayer
  * Parent: L<MovingSprite>
  *
- * The sole instance of this class, the singleton C<Player>, represents
- * Alex himself. Naturally you can’t instanciate this class (TSC isn’t a
- * multiplayer game), but otherwise this class is your interface to doing
- * all kinds of evil things with Alex. You should, however, be careful,
- * because the powerful methods exposed by this class allow you to
- * control nearly every aspect of Alex--if you exaggerate, the player
- * will get annoyed, probably stopping to play your level.
+ * The constant C<Player> represents the primary Alex. Additional player
+ * objects can be created with C<Level.spawn_player>. This class lets
+ * scripts inspect and control each player object.
  *
  * This class’ documentation uses two words that you’re better off not
  * mixing up:
@@ -155,10 +151,11 @@ static mrb_value Jump(mrb_state* p_state,  mrb_value self)
     mrb_int deaccel = -1;
     mrb_get_args(p_state, "|i", &deaccel);
 
+    auto* player = Get_Data_Ptr<LevelPlayer>(p_state, self);
     if (deaccel > 0)
-        pLevel_Player->Start_Jump(deaccel);
+        player->Start_Jump(deaccel);
     else
-        pLevel_Player->Start_Jump();
+        player->Start_Jump();
 
     return mrb_nil_value();
 }
@@ -211,12 +208,12 @@ private:
 
 void LevelPlayer::Notify_Type_Change(AlexType previous)
 {
-    if (!pActive_Level || previous == m_alex_type || m_notifying_type_change)
+    if (previous == m_alex_type || m_notifying_type_change)
         return;
 
     m_notifying_type_change = true;
     PlayerTypeChangeEvent event(previous, m_alex_type);
-    event.Fire(pActive_Level->m_mruby, this);
+    event.Fire(*this);
     m_notifying_type_change = false;
 }
 
@@ -229,9 +226,9 @@ void LevelPlayer::Notify_Type_Change(AlexType previous)
  * possible symbols to be returned. Returns nil if Alex’s state can’t
  * be detected for some reason (and prints a warning on stderr).
  */
-static mrb_value Get_Type(mrb_state* state, mrb_value)
+static mrb_value Get_Type(mrb_state* state, mrb_value self)
 {
-    return Type_Symbol(state, pLevel_Player->m_alex_type);
+    return Type_Symbol(state, Get_Data_Ptr<LevelPlayer>(state, self)->m_alex_type);
 }
 
 /**
@@ -305,7 +302,7 @@ static mrb_value Set_Type(mrb_state* p_state,  mrb_value self)
         return mrb_nil_value();
     }
 
-    pLevel_Player->Set_Type(type);
+    Get_Data_Ptr<LevelPlayer>(p_state, self)->Set_Type(type);
     return mrb_symbol_value(sym);
 }
 
@@ -382,7 +379,7 @@ static mrb_value Add_Points(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Kill(mrb_state* p_state, mrb_value self)
 {
-    pLevel_Player->DownGrade_Player(true, true);
+    Get_Data_Ptr<LevelPlayer>(p_state, self)->DownGrade_Player(true, true);
     return mrb_nil_value();
 }
 
@@ -397,7 +394,7 @@ static mrb_value Kill(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Forced_Kill(mrb_state* p_state, mrb_value self)
 {
-    pLevel_Player->DownGrade_Player(true, true, true);
+    Get_Data_Ptr<LevelPlayer>(p_state, self)->DownGrade_Player(true, true, true);
     return mrb_nil_value();
 }
 
@@ -563,7 +560,7 @@ static mrb_value Add_Lives(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Is_Invincible(mrb_state* p_state, mrb_value self)
 {
-    if (pLevel_Player->m_invincible >= 0.1f)
+    if (Get_Data_Ptr<LevelPlayer>(p_state, self)->m_invincible >= 0.1f)
         return mrb_true_value();
     else
         return mrb_false_value();
@@ -579,7 +576,7 @@ static mrb_value Is_Invincible(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Release_Item(mrb_state* p_state, mrb_value self)
 {
-    pLevel_Player->Release_Item();
+    Get_Data_Ptr<LevelPlayer>(p_state, self)->Release_Item();
     return mrb_nil_value();
 }
 
@@ -598,7 +595,7 @@ static mrb_value Release_Item(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Veto_Death(mrb_state* p_state, mrb_value self)
 {
-    pLevel_Player->m_veto_die = true;
+    Get_Data_Ptr<LevelPlayer>(p_state, self)->m_veto_die = true;
     return mrb_nil_value();
 }
 
@@ -611,10 +608,10 @@ void TSC::Scripting::Init_Level_Player(mrb_state* p_state)
     struct RClass* p_rcLevel_Player = mrb_define_class(p_state, "LevelPlayer", mrb_class_get(p_state, "MovingSprite"));
     MRB_SET_INSTANCE_TT(p_rcLevel_Player, MRB_TT_DATA);
 
-    // Make the Player global the only instance of LevelPlayer
+    // Expose the primary player through the familiar Player constant.
     mrb_define_const(p_state, p_state->object_class, "Player", pLevel_Player->Create_MRuby_Object(p_state));
 
-    // Forbid creating new instances of LevelPlayer
+    // New player objects are created through Level.spawn_player.
     mrb_undef_class_method(p_state, p_rcLevel_Player, "new");
 
     // Normal methods
@@ -632,8 +629,8 @@ void TSC::Scripting::Init_Level_Player(mrb_state* p_state)
     mrb_define_method(p_state, p_rcLevel_Player, "lives", Get_Lives, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcLevel_Player, "lives=", Set_Lives, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcLevel_Player, "add_lives", Add_Lives, MRB_ARGS_REQ(1));
-    mrb_define_method(p_state, p_rcLevel_Player, "swimming?", [](mrb_state*, mrb_value) {
-        return mrb_bool_value(pLevel_Player->Is_Swimming());
+    mrb_define_method(p_state, p_rcLevel_Player, "swimming?", [](mrb_state* state, mrb_value self) {
+        return mrb_bool_value(Get_Data_Ptr<LevelPlayer>(state, self)->Is_Swimming());
     }, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcLevel_Player, "invincible?", Is_Invincible, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcLevel_Player, "release_item", Release_Item, MRB_ARGS_NONE());
