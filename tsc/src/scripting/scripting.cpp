@@ -53,7 +53,7 @@
 #include "objects/enemies/mrb_static.hpp"
 #include "objects/enemies/mrb_thromp.hpp"
 #include "objects/enemies/mrb_armadillo.hpp"
-#include "objects/enemies/mrb_turtle_boss.hpp"
+#include "objects/enemies/mrb_army_boss.hpp"
 #include "objects/enemies/mrb_pip.hpp"
 #include "objects/enemies/mrb_larry.hpp"
 #include "objects/enemies/mrb_doom_larry.hpp"
@@ -401,7 +401,7 @@ void MRubyInterpreter::Load_Wrappers()
     Init_StaticEnemy(mp_mruby);
     Init_Thromp(mp_mruby);
     Init_Armadillo(mp_mruby);
-    Init_TurtleBoss(mp_mruby);
+    Init_ArmyBoss(mp_mruby);
     Init_Larry(mp_mruby);
     Init_DoomLarry(mp_mruby);
     Init_Powerup(mp_mruby);

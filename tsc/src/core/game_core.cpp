@@ -484,7 +484,7 @@ void Preload_Sounds(bool draw_gui /* = false */)
     sound_files.push_back(utf8_to_path("enemy/army/hit.ogg"));
     sound_files.push_back(utf8_to_path("enemy/army/shell/hit.ogg"));
     sound_files.push_back(utf8_to_path("enemy/army/stand_up.wav"));
-    // turtle boss
+    // army boss
     sound_files.push_back(utf8_to_path("enemy/boss/turtle/big_hit.ogg"));
     sound_files.push_back(utf8_to_path("enemy/boss/turtle/shell_attack.ogg"));
     sound_files.push_back(utf8_to_path("enemy/boss/turtle/power_up.ogg"));

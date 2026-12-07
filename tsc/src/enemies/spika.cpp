@@ -24,7 +24,7 @@
 #include "../core/sprite_manager.hpp"
 #include "../core/i18n.hpp"
 #include "../core/xml_attributes.hpp"
-#include "../enemies/bosses/turtle_boss.hpp"
+#include "../enemies/bosses/army_boss.hpp"
 #include "../core/global_basic.hpp"
 #include "../core/sprite_manager.hpp"
 #include "../level/level.hpp"
@@ -261,7 +261,7 @@ CollisionValidType Spika::Validate_Collision(Sprite* obj)
         case TYPE_GEE: {
             return COL_VTYPE_NOT_VALID;
         }
-        case TYPE_TURTLE_BOSS: {
+        case TYPE_ARMY_BOSS: {
             return COL_VTYPE_NOT_VALID;
         }
         case TYPE_FURBALL_BOSS: {
@@ -340,14 +340,14 @@ void Spika::Handle_Collision_Enemy(ObjectCollision* collision)
         }
     }
 
-    // state change for turtle boss
-    if (enemy->m_type == TYPE_TURTLE_BOSS) {
+    // state change for army boss
+    if (enemy->m_type == TYPE_ARMY_BOSS) {
         // todo : remove hackiness and implement a better generic downgrade handler
-        TurtleBoss* turtle_boss = static_cast<TurtleBoss*>(enemy);
+        ArmyBoss* army_boss = static_cast<ArmyBoss*>(enemy);
 
         // downgrade until state change
-        for (int i = turtle_boss->m_hits; i < turtle_boss->m_max_hits; i++) {
-            turtle_boss->DownGrade();
+        for (int i = army_boss->m_hits; i < army_boss->m_max_hits; i++) {
+            army_boss->DownGrade();
         }
 
         // boss kills spika

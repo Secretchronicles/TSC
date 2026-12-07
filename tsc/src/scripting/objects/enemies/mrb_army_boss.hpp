@@ -1,5 +1,5 @@
 /***************************************************************************
- * mrb_turtle_boss.hpp
+ * mrb_army_boss.hpp
  *
  * Copyright © 2012-2020 The TSC Contributors
  ***************************************************************************
@@ -12,13 +12,13 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef TSC_SCRIPTING_TURTLE_BOSS_HPP
-#define TSC_SCRIPTING_TURTLE_BOSS_HPP
+#ifndef TSC_SCRIPTING_ARMY_BOSS_HPP
+#define TSC_SCRIPTING_ARMY_BOSS_HPP
 #include "../../scripting.hpp"
 
 namespace TSC {
     namespace Scripting {
-        void Init_TurtleBoss(mrb_state* p_state);
+        void Init_ArmyBoss(mrb_state* p_state);
     }
 }
 #endif

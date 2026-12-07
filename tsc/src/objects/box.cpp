@@ -27,7 +27,7 @@
 #include "../core/math/utilities.hpp"
 #include "../core/i18n.hpp"
 #include "../enemies/army.hpp"
-#include "../enemies/bosses/turtle_boss.hpp"
+#include "../enemies/bosses/army_boss.hpp"
 #include "../gui/hud.hpp"
 #include "../scripting/events/activate_event.hpp"
 #include "../level/level.hpp"
@@ -649,11 +649,11 @@ void BaseBox::Handle_Collision_Enemy(ObjectCollision* collision)
             return;
         }
     }
-    // if turtle boss
-    else if (auto* turtleboss = dynamic_cast<TurtleBoss*>(enemy)) {
+    // if army boss
+    else if (auto* armyboss = dynamic_cast<ArmyBoss*>(enemy)) {
 
         // if not shell
-        if (turtleboss->m_turtle_state != TURTLEBOSS_SHELL_RUN && turtleboss->m_turtle_state != TURTLEBOSS_SHELL_STAND) {
+        if (armyboss->m_boss_state != ARMYBOSS_SHELL_RUN && armyboss->m_boss_state != ARMYBOSS_SHELL_STAND) {
             return;
         }
     }

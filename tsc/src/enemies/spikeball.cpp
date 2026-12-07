@@ -388,7 +388,7 @@ CollisionValidType Spikeball::Validate_Collision(Sprite* obj)
         case TYPE_STATIC_ENEMY: {
             return COL_VTYPE_NOT_VALID;
         }
-        case TYPE_TURTLE_BOSS: {
+        case TYPE_ARMY_BOSS: {
             return COL_VTYPE_NOT_VALID;
         }
         case TYPE_FURBALL_BOSS: {

@@ -45,7 +45,7 @@
 #include "../overworld/overworld.hpp"
 #include "../enemies/army.hpp"
 #include "../enemies/bat.hpp"
-#include "../enemies/bosses/turtle_boss.hpp"
+#include "../enemies/bosses/army_boss.hpp"
 #include "../enemies/rokko.hpp"
 #include "../enemies/krush.hpp"
 #include "../enemies/furball.hpp"

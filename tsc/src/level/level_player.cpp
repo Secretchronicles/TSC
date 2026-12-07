@@ -3742,7 +3742,7 @@ bool LevelPlayer::Try_Lemon_Hit(Enemy& enemy, ObjectDirection direction)
 
     switch (enemy.m_type) {
     case TYPE_ROKKO:
-    case TYPE_TURTLE_BOSS:
+    case TYPE_ARMY_BOSS:
     case TYPE_FURBALL_BOSS:
         return false;
     case TYPE_SPIKA:

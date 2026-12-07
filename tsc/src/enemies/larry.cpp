@@ -238,7 +238,7 @@ CollisionValidType Larry::Validate_Collision(Sprite* p_sprite)
         case TYPE_GEE:
         case TYPE_SPIKA:
         case TYPE_STATIC_ENEMY:
-        case TYPE_TURTLE_BOSS:
+        case TYPE_ARMY_BOSS:
             return COL_VTYPE_NOT_VALID;
         default:
             return COL_VTYPE_BLOCKING;

@@ -1,5 +1,5 @@
 /***************************************************************************
- * turtle_boss.h
+ * army_boss.hpp
  *
  * Copyright © 2003 - 2011 Florian Richter
  * Copyright © 2012-2020 The TSC Contributors
@@ -14,47 +14,47 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef TSC_TURTLEBOSS_HPP
-#define TSC_TURTLEBOSS_HPP
+#ifndef TSC_ARMYBOSS_HPP
+#define TSC_ARMYBOSS_HPP
 
 #include "../../enemies/enemy.hpp"
-#include "../../scripting/objects/enemies/mrb_turtle_boss.hpp"
+#include "../../scripting/objects/enemies/mrb_army_boss.hpp"
 
 namespace TSC {
 
-    /* *** *** *** *** *** *** *** *** Turtle Boss state *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** *** Army Boss state *** *** *** *** *** *** *** *** *** */
 
-    enum TurtleBossState {
-        TURTLEBOSS_DEAD     = 0,
-        TURTLEBOSS_WALK     = 1,
-        TURTLEBOSS_SHELL_STAND  = 2,
-        TURTLEBOSS_SHELL_RUN    = 3,
-        TURTLEBOSS_STAND_ANGRY = 4
+    enum ArmyBossState {
+        ARMYBOSS_DEAD     = 0,
+        ARMYBOSS_WALK     = 1,
+        ARMYBOSS_SHELL_STAND  = 2,
+        ARMYBOSS_SHELL_RUN    = 3,
+        ARMYBOSS_STAND_ANGRY = 4
     };
 
-    /* *** *** *** *** *** *** *** *** Turtle Boss *** *** *** *** *** *** *** *** *** */
-    /* The uber-evolved walking Turtle
+    /* *** *** *** *** *** *** *** *** Army Boss *** *** *** *** *** *** *** *** *** */
+    /* The larger, armored Army boss
      * Likes to play roller coaster with alex and bursts out in fire if he gets mad.
     */
-    class TurtleBoss : public Enemy {
+    class ArmyBoss : public Enemy {
     public:
         // constructor
-        TurtleBoss(SpriteManager* sprite_manager);
+        ArmyBoss(SpriteManager* sprite_manager);
         // create from stream
-        TurtleBoss(XmlAttributes& attributes, SpriteManager* sprite_manager);
+        ArmyBoss(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
-        virtual ~TurtleBoss(void);
+        virtual ~ArmyBoss(void);
 
         // init defaults
         void Init(void);
 
         // copy
-        TurtleBoss* Create_Copy() const override;
+        ArmyBoss* Create_Copy() const override;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
         {
-            return mrb_obj_value(Data_Wrap_Struct(p_state, mrb_class_get(p_state, "TurtleBoss"), &Scripting::rtTSC_Scriptable, this));
+            return mrb_obj_value(Data_Wrap_Struct(p_state, mrb_class_get(p_state, "ArmyBoss"), &Scripting::rtTSC_Scriptable, this));
         }
 
         // maximum hits until downgrade
@@ -84,8 +84,8 @@ namespace TSC {
         virtual void Update_Normal_Dying(void);
         virtual void Update_Instant_Dying(void);
 
-        // set the turtle moving state
-        void Set_Turtle_Moving_State(TurtleBossState new_state);
+        // set the armadillo moving state
+        void Set_Boss_Moving_State(ArmyBossState new_state);
 
         // update
         virtual void Update(void);
@@ -132,8 +132,8 @@ namespace TSC {
         // editor level ends if killed option selected event
         bool Editor_Level_Ends_If_Killed(const CEGUI::EventArgs& event);
 
-        // internal turtle state
-        TurtleBossState m_turtle_state;
+        // internal armadillo state
+        ArmyBossState m_boss_state;
 
         // times hit since the start or downgrade
         int m_hits;

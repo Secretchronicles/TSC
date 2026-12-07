@@ -224,7 +224,7 @@ namespace TSC {
         TYPE_FURBALL = 10,
         TYPE_FURBALL_BOSS = 62,
         TYPE_ARMY = 19,
-        TYPE_TURTLE_BOSS = 56,
+        TYPE_ARMY_BOSS = 56,
         TYPE_FLYON = 29,
         TYPE_ROKKO = 30,
         TYPE_KRUSH = 36,

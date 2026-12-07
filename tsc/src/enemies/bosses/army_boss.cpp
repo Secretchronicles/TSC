@@ -1,5 +1,5 @@
 /***************************************************************************
- * turtle_boss.cpp  -  turtle boss enemy class
+ * army_boss.cpp  -  army boss enemy class
  *
  * Copyright © 2003 - 2011 Florian Richter
  * Copyright © 2012-2020 The TSC Contributors
@@ -15,7 +15,7 @@
 */
 
 #include "../../level/object_factory.hpp"
-#include "../../enemies/bosses/turtle_boss.hpp"
+#include "../../enemies/bosses/army_boss.hpp"
 #include "../../core/game_core.hpp"
 #include "../../objects/box.hpp"
 #include "../../video/animation.hpp"
@@ -38,18 +38,18 @@ using namespace std;
 
 namespace TSC {
 
-/* *** *** *** *** *** *** TurtleBoss *** *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** ArmyBoss *** *** *** *** *** *** *** *** *** *** *** */
 
-TurtleBoss::TurtleBoss(SpriteManager* sprite_manager)
+ArmyBoss::ArmyBoss(SpriteManager* sprite_manager)
     : Enemy(sprite_manager)
 {
-    TurtleBoss::Init();
+    ArmyBoss::Init();
 }
 
-TurtleBoss::TurtleBoss(XmlAttributes& attributes, SpriteManager* sprite_manager)
+ArmyBoss::ArmyBoss(XmlAttributes& attributes, SpriteManager* sprite_manager)
     : Enemy(sprite_manager)
 {
-    TurtleBoss::Init();
+    ArmyBoss::Init();
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
@@ -74,15 +74,15 @@ TurtleBoss::TurtleBoss(XmlAttributes& attributes, SpriteManager* sprite_manager)
 }
 
 
-TurtleBoss::~TurtleBoss(void)
+ArmyBoss::~ArmyBoss(void)
 {
     //
 }
 
-void TurtleBoss::Init(void)
+void ArmyBoss::Init(void)
 {
-    m_type = TYPE_TURTLE_BOSS;
-    m_name = "Turtle Boss";
+    m_type = TYPE_ARMY_BOSS;
+    m_name = _("Army Boss");
     m_pos_z = 0.092f;
     m_gravity_max = 19.0f;
 
@@ -105,31 +105,31 @@ void TurtleBoss::Init(void)
     m_color_type = COL_DEFAULT;
     Set_Color(COL_RED); // Load images before calling set moving state
 
-    m_turtle_state = TURTLEBOSS_DEAD;
-    Set_Turtle_Moving_State(TURTLEBOSS_WALK);
+    m_boss_state = ARMYBOSS_DEAD;
+    Set_Boss_Moving_State(ARMYBOSS_WALK);
 
     Set_Direction(DIR_RIGHT, true);
 }
 
-TurtleBoss* TurtleBoss::Create_Copy() const
+ArmyBoss* ArmyBoss::Create_Copy() const
 {
-    TurtleBoss* turtle = new TurtleBoss(m_sprite_manager);
-    turtle->Set_Pos(m_start_pos_x, m_start_pos_y, true);
-    turtle->Set_Direction(m_start_direction, true);
-    turtle->Set_Color(m_color_type);
-    turtle->Set_Max_Hits(m_max_hits);
-    turtle->Set_Max_Downgrade_Counts(m_max_downgrade_count);
-    turtle->Set_Shell_Time(m_shell_time);
-    turtle->Set_Level_Ends_If_Killed(m_level_ends_if_killed);
-    return turtle;
+    ArmyBoss* boss = new ArmyBoss(m_sprite_manager);
+    boss->Set_Pos(m_start_pos_x, m_start_pos_y, true);
+    boss->Set_Direction(m_start_direction, true);
+    boss->Set_Color(m_color_type);
+    boss->Set_Max_Hits(m_max_hits);
+    boss->Set_Max_Downgrade_Counts(m_max_downgrade_count);
+    boss->Set_Shell_Time(m_shell_time);
+    boss->Set_Level_Ends_If_Killed(m_level_ends_if_killed);
+    return boss;
 }
 
-std::string TurtleBoss::Get_XML_Type_Name()
+std::string ArmyBoss::Get_XML_Type_Name()
 {
-    return "turtleboss";
+    return "armyboss";
 }
 
-xmlpp::Element* TurtleBoss::Save_To_XML_Node(xmlpp::Element* p_element)
+xmlpp::Element* ArmyBoss::Save_To_XML_Node(xmlpp::Element* p_element)
 {
     xmlpp::Element* p_node = Enemy::Save_To_XML_Node(p_element);
 
@@ -143,7 +143,7 @@ xmlpp::Element* TurtleBoss::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
-void TurtleBoss::Set_Max_Hits(int nmax_hits)
+void ArmyBoss::Set_Max_Hits(int nmax_hits)
 {
     m_max_hits = nmax_hits;
 
@@ -152,7 +152,7 @@ void TurtleBoss::Set_Max_Hits(int nmax_hits)
     }
 }
 
-void TurtleBoss::Set_Max_Downgrade_Counts(int nmax_downgrade_counts)
+void ArmyBoss::Set_Max_Downgrade_Counts(int nmax_downgrade_counts)
 {
     m_max_downgrade_count = nmax_downgrade_counts;
 
@@ -161,7 +161,7 @@ void TurtleBoss::Set_Max_Downgrade_Counts(int nmax_downgrade_counts)
     }
 }
 
-void TurtleBoss::Set_Shell_Time(float nmax_downgrade_time)
+void ArmyBoss::Set_Shell_Time(float nmax_downgrade_time)
 {
     m_shell_time = nmax_downgrade_time;
 
@@ -170,10 +170,10 @@ void TurtleBoss::Set_Shell_Time(float nmax_downgrade_time)
     }
 }
 
-void TurtleBoss::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = false */)
+void ArmyBoss::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = false */)
 {
     if (dir != DIR_RIGHT && dir != DIR_LEFT) {
-        cerr << "Warning : Unknown Turtle Boss direction set " << Get_Direction_Name(dir) << endl;
+        cerr << "Warning : Unknown Army Boss direction set " << Get_Direction_Name(dir) << endl;
         return;
     }
 
@@ -181,7 +181,7 @@ void TurtleBoss::Set_Direction(const ObjectDirection dir, bool new_start_directi
     Update_Rotation_Hor(new_start_direction);
 }
 
-void TurtleBoss::Set_Color(DefaultColor col)
+void ArmyBoss::Set_Color(DefaultColor col)
 {
     // already set
     if (m_color_type == col) {
@@ -195,6 +195,7 @@ void TurtleBoss::Set_Color(DefaultColor col)
     Clear_Images();
 
     if (m_color_type == COL_RED) {
+        // Keep the installed asset paths used by older levels and scripts.
         Add_Image_Set("still", "enemy/bosses/turtle/still.imgset");
         Add_Image_Set("walk", "enemy/bosses/turtle/walk.imgset", 0, &m_walk_start);
         Add_Image_Set("turn", "enemy/bosses/turtle/turn.imgset", 0, &m_turn_start, &m_turn_end);
@@ -207,22 +208,22 @@ void TurtleBoss::Set_Color(DefaultColor col)
     }
     // unknown color
     else {
-        cerr << "Error : Unknown Turtle Boss color : " << m_color_type << endl;
+        cerr << "Error : Unknown Army Boss color : " << m_color_type << endl;
     }
 
     Set_Image_Set("still", true);
 }
 
-void TurtleBoss::Set_Level_Ends_If_Killed(bool level_ends_if_killed)
+void ArmyBoss::Set_Level_Ends_If_Killed(bool level_ends_if_killed)
 {
     m_level_ends_if_killed = level_ends_if_killed;
 }
 
-void TurtleBoss::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
+void ArmyBoss::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
 {
     Enemy::Turn_Around(col_dir);
 
-    if (m_turtle_state == TURTLEBOSS_WALK) {
+    if (m_boss_state == ARMYBOSS_WALK) {
         m_velx *= 0.5f;
         // hack : disable turn image
         // Set_Image_Set("turn");
@@ -231,11 +232,11 @@ void TurtleBoss::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
     Update_Rotation_Hor();
 }
 
-void TurtleBoss::DownGrade(bool force /* = false */)
+void ArmyBoss::DownGrade(bool force /* = false */)
 {
     if (!force) {
         // normal walking
-        if (m_turtle_state == TURTLEBOSS_WALK) {
+        if (m_boss_state == ARMYBOSS_WALK) {
             m_hits++;
 
             // state change
@@ -254,14 +255,14 @@ void TurtleBoss::DownGrade(bool force /* = false */)
                 }
                 // downgrade
                 else {
-                    Set_Turtle_Moving_State(TURTLEBOSS_STAND_ANGRY);
+                    Set_Boss_Moving_State(ARMYBOSS_STAND_ANGRY);
                     m_velx *= 0.5f;
                 }
             }
         }
         // staying
-        else if (m_turtle_state == TURTLEBOSS_SHELL_STAND) {
-            Set_Turtle_Moving_State(TURTLEBOSS_SHELL_RUN);
+        else if (m_boss_state == ARMYBOSS_SHELL_STAND) {
+            Set_Boss_Moving_State(ARMYBOSS_SHELL_RUN);
         }
     }
     // falling death
@@ -269,7 +270,7 @@ void TurtleBoss::DownGrade(bool force /* = false */)
         // die
         Set_Dead(true);
 
-        if (m_turtle_state == TURTLEBOSS_WALK) {
+        if (m_boss_state == ARMYBOSS_WALK) {
             if(m_walk_start >= 0 && m_shell_stand_start >= 0)
                 Move(0.0f, m_images[m_walk_start].m_image->m_h - m_images[m_shell_stand_start].m_image->m_h, true);
         }
@@ -296,7 +297,7 @@ void TurtleBoss::DownGrade(bool force /* = false */)
     }
 }
 
-void TurtleBoss::Update_Normal_Dying()
+void ArmyBoss::Update_Normal_Dying()
 {
     if (m_scale_x > 0.1f) {
         float speed_x = pFramerate->m_speed_factor * 10.0f;
@@ -317,7 +318,7 @@ void TurtleBoss::Update_Normal_Dying()
         // finished scale out animation
         if (m_scale_x <= 0.1f) {
             // sound
-            pAudio->Play_Sound("enemy/turtle/shell/hit.ogg");
+            pAudio->Play_Sound("enemy/army/shell/hit.ogg");
 
             // star explosion animation
             Generate_Stars(30);
@@ -333,7 +334,7 @@ void TurtleBoss::Update_Normal_Dying()
         // wait some time
         if (m_dying_counter > 20.0f) {
             Set_Active(false);
-            m_turtle_state = TURTLEBOSS_DEAD;
+            m_boss_state = ARMYBOSS_DEAD;
 
             if (m_level_ends_if_killed) {
                 // exit level
@@ -346,18 +347,18 @@ void TurtleBoss::Update_Normal_Dying()
     }
 }
 
-void TurtleBoss::Update_Instant_Dying()
+void ArmyBoss::Update_Instant_Dying()
 {
     Update_Normal_Dying();
 }
 
-void TurtleBoss::Set_Turtle_Moving_State(TurtleBossState new_state)
+void ArmyBoss::Set_Boss_Moving_State(ArmyBossState new_state)
 {
-    if (new_state == m_turtle_state) {
+    if (new_state == m_boss_state) {
         return;
     }
 
-    if (new_state == TURTLEBOSS_WALK) {
+    if (new_state == ARMYBOSS_WALK) {
         m_state = STA_WALK;
         m_camera_range = 1500;
 
@@ -368,18 +369,18 @@ void TurtleBoss::Set_Turtle_Moving_State(TurtleBossState new_state)
         Set_Animation_Speed(speed);
         Set_Image_Set("walk");
     }
-    else if (new_state == TURTLEBOSS_STAND_ANGRY) {
+    else if (new_state == ARMYBOSS_STAND_ANGRY) {
         m_state = STA_STAY;
 
         Set_Animation(false);
     }
-    else if (new_state == TURTLEBOSS_SHELL_STAND) {
+    else if (new_state == ARMYBOSS_SHELL_STAND) {
         m_state = STA_STAY;
         m_camera_range = 2000;
 
         Set_Image_Set("shell_stand");
     }
-    else if (new_state == TURTLEBOSS_SHELL_RUN) {
+    else if (new_state == ARMYBOSS_SHELL_RUN) {
         m_counter = 0.0f;
         m_state = STA_RUN;
         m_camera_range = 5000;
@@ -392,14 +393,14 @@ void TurtleBoss::Set_Turtle_Moving_State(TurtleBossState new_state)
         Set_Image_Set("shell_run");
     }
 
-    m_turtle_state = new_state;
+    m_boss_state = new_state;
 
     Update_Velocity_Max();
     // if in the first part of the turn around animation
     Update_Rotation_Hor();
 }
 
-void TurtleBoss::Update(void)
+void ArmyBoss::Update(void)
 {
     Enemy::Update();
 
@@ -411,7 +412,7 @@ void TurtleBoss::Update(void)
 
 
     // walking
-    if (m_turtle_state == TURTLEBOSS_WALK) {
+    if (m_boss_state == ARMYBOSS_WALK) {
         m_anim_counter += pFramerate->m_elapsed_ticks;
 
         // if turn around image
@@ -431,7 +432,7 @@ void TurtleBoss::Update(void)
         }
     }
     // standing shell
-    else if (m_turtle_state == TURTLEBOSS_SHELL_STAND) {
+    else if (m_boss_state == ARMYBOSS_SHELL_STAND) {
         m_counter += pFramerate->m_speed_factor;
 
         // stop waiting
@@ -462,7 +463,7 @@ void TurtleBoss::Update(void)
         }
     }
     // moving shell
-    else if (m_turtle_state == TURTLEBOSS_SHELL_RUN) {
+    else if (m_boss_state == ARMYBOSS_SHELL_RUN) {
         m_run_time_counter += pFramerate->m_speed_factor;
         // time = seconds since start
         float time = m_run_time_counter / speedfactor_fps;
@@ -489,7 +490,7 @@ void TurtleBoss::Update(void)
             }
         }
     }
-    else if (m_turtle_state == TURTLEBOSS_STAND_ANGRY) {
+    else if (m_boss_state == ARMYBOSS_STAND_ANGRY) {
         m_counter += pFramerate->m_speed_factor;
 
         // angry
@@ -529,7 +530,7 @@ void TurtleBoss::Update(void)
             // shell attack sound
             pAudio->Play_Sound("enemy/boss/turtle/shell_attack.ogg");
 
-            Set_Turtle_Moving_State(TURTLEBOSS_SHELL_RUN);
+            Set_Boss_Moving_State(ARMYBOSS_SHELL_RUN);
             if(m_walk_start >= 0 && m_shell_stand_start >= 0)
                 Col_Move(0.0f, m_images[m_walk_start].m_image->m_col_h - m_images[m_shell_stand_start].m_image->m_col_h, true, true);
 
@@ -546,9 +547,9 @@ void TurtleBoss::Update(void)
     }
 }
 
-void TurtleBoss::Stand_Up(void)
+void ArmyBoss::Stand_Up(void)
 {
-    if (m_turtle_state != TURTLEBOSS_SHELL_STAND && m_turtle_state != TURTLEBOSS_SHELL_RUN) {
+    if (m_boss_state != ARMYBOSS_SHELL_STAND && m_boss_state != ARMYBOSS_SHELL_RUN) {
         return;
     }
 
@@ -567,10 +568,10 @@ void TurtleBoss::Stand_Up(void)
 
     pAudio->Play_Sound("enemy/boss/turtle/power_up.ogg");
     Col_Move(0.0f, move_y, true, true);
-    Set_Turtle_Moving_State(TURTLEBOSS_WALK);
+    Set_Boss_Moving_State(ARMYBOSS_WALK);
 }
 
-bool TurtleBoss::Hit_Enemy(Enemy* enemy) const
+bool ArmyBoss::Hit_Enemy(Enemy* enemy) const
 {
     // invalid
     if (!enemy) {
@@ -591,7 +592,7 @@ bool TurtleBoss::Hit_Enemy(Enemy* enemy) const
     return true;
 }
 
-void TurtleBoss::Throw_Fireballs(unsigned int amount /* = 6 */)
+void ArmyBoss::Throw_Fireballs(unsigned int amount /* = 6 */)
 {
     // start angle
     float ball_angle = -180.0f;
@@ -624,7 +625,7 @@ void TurtleBoss::Throw_Fireballs(unsigned int amount /* = 6 */)
     pActive_Animation_Manager->Add(anim);
 }
 
-void TurtleBoss::Generate_Stars(unsigned int amount /* = 1 */, float particle_scale /* = 0.4f */) const
+void ArmyBoss::Generate_Stars(unsigned int amount /* = 1 */, float particle_scale /* = 0.4f */) const
 {
     // animation
     ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
@@ -642,30 +643,30 @@ void TurtleBoss::Generate_Stars(unsigned int amount /* = 1 */, float particle_sc
     pActive_Animation_Manager->Add(anim);
 }
 
-void TurtleBoss::Update_Velocity_Max(void)
+void ArmyBoss::Update_Velocity_Max(void)
 {
     if (m_color_type == COL_RED) {
-        if (m_turtle_state == TURTLEBOSS_WALK) {
+        if (m_boss_state == ARMYBOSS_WALK) {
             const int speed_up = m_hits + (m_downgrade_count * m_max_hits);
             m_velx_max = 3.6f + (speed_up * 1.8f);
             m_velx_gain = 0.5f + (speed_up * 0.15f);
         }
-        else if (m_turtle_state == TURTLEBOSS_SHELL_STAND) {
+        else if (m_boss_state == ARMYBOSS_SHELL_STAND) {
             m_velx_max = 0.0f;
             m_velx_gain = 0.0f;
         }
-        else if (m_turtle_state == TURTLEBOSS_SHELL_RUN) {
+        else if (m_boss_state == ARMYBOSS_SHELL_RUN) {
             m_velx_max = 14.0f + (m_downgrade_count * 3.0f);
             m_velx_gain = 0.8f + (m_downgrade_count * 0.18f);
         }
-        else if (m_turtle_state == TURTLEBOSS_STAND_ANGRY) {
+        else if (m_boss_state == ARMYBOSS_STAND_ANGRY) {
             m_velx_max = 0.0f;
             m_velx_gain = 0.0f;
         }
     }
 }
 
-CollisionValidType TurtleBoss::Validate_Collision(Sprite* obj)
+CollisionValidType ArmyBoss::Validate_Collision(Sprite* obj)
 {
     // basic validation checking
     CollisionValidType basic_valid = Validate_Collision_Ghost(obj);
@@ -683,7 +684,7 @@ CollisionValidType TurtleBoss::Validate_Collision(Sprite* obj)
                 return COL_VTYPE_NOT_VALID;
             }
             // player counter is active
-            if (m_turtle_state == TURTLEBOSS_SHELL_RUN && m_player_counter > 0.0f) {
+            if (m_boss_state == ARMYBOSS_SHELL_RUN && m_player_counter > 0.0f) {
                 return COL_VTYPE_NOT_VALID;
             }
 
@@ -691,11 +692,11 @@ CollisionValidType TurtleBoss::Validate_Collision(Sprite* obj)
         }
         case TYPE_FLYON: {
             // if walking
-            if (m_turtle_state == TURTLEBOSS_WALK) {
+            if (m_boss_state == ARMYBOSS_WALK) {
                 return COL_VTYPE_NOT_VALID;
             }
             // shell
-            if (m_turtle_state == TURTLEBOSS_SHELL_STAND || m_turtle_state == TURTLEBOSS_SHELL_RUN) {
+            if (m_boss_state == ARMYBOSS_SHELL_STAND || m_boss_state == ARMYBOSS_SHELL_RUN) {
                 return COL_VTYPE_INTERNAL;
             }
 
@@ -705,7 +706,7 @@ CollisionValidType TurtleBoss::Validate_Collision(Sprite* obj)
             return COL_VTYPE_NOT_VALID;
         }
         case TYPE_GEE: {
-            if (m_turtle_state == TURTLEBOSS_SHELL_STAND || m_turtle_state == TURTLEBOSS_SHELL_RUN) {
+            if (m_boss_state == ARMYBOSS_SHELL_STAND || m_boss_state == ARMYBOSS_SHELL_RUN) {
                 return COL_VTYPE_INTERNAL;
             }
 
@@ -715,7 +716,7 @@ CollisionValidType TurtleBoss::Validate_Collision(Sprite* obj)
             return COL_VTYPE_NOT_VALID;
         }
         case TYPE_SPIKEBALL: {
-            if (m_turtle_state == TURTLEBOSS_SHELL_STAND || m_turtle_state == TURTLEBOSS_SHELL_RUN) {
+            if (m_boss_state == ARMYBOSS_SHELL_STAND || m_boss_state == ARMYBOSS_SHELL_RUN) {
                 return COL_VTYPE_INTERNAL;
             }
 
@@ -731,7 +732,7 @@ CollisionValidType TurtleBoss::Validate_Collision(Sprite* obj)
 
         if (obj->m_sprite_array == ARRAY_ENEMY) {
             // if moving shell don't collide with enemies
-            if (m_turtle_state == TURTLEBOSS_SHELL_RUN) {
+            if (m_boss_state == ARMYBOSS_SHELL_RUN) {
                 return COL_VTYPE_INTERNAL;
             }
         }
@@ -747,7 +748,7 @@ CollisionValidType TurtleBoss::Validate_Collision(Sprite* obj)
     else if (obj->m_massive_type == MASS_PASSIVE) {
         switch (obj->m_type) {
         case TYPE_ENEMY_STOPPER: {
-            if (m_turtle_state == TURTLEBOSS_WALK) {
+            if (m_boss_state == ARMYBOSS_WALK) {
                 return COL_VTYPE_BLOCKING;
             }
 
@@ -762,14 +763,14 @@ CollisionValidType TurtleBoss::Validate_Collision(Sprite* obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-void TurtleBoss::Handle_Collision_Player(ObjectCollision* collision)
+void ArmyBoss::Handle_Collision_Player(ObjectCollision* collision)
 {
-    if (collision->m_direction == DIR_UNDEFINED || (m_turtle_state == TURTLEBOSS_SHELL_RUN && m_player_counter > 0.0f) || m_state == STA_OBJ_LINKED) {
+    if (collision->m_direction == DIR_UNDEFINED || (m_boss_state == ARMYBOSS_SHELL_RUN && m_player_counter > 0.0f) || m_state == STA_OBJ_LINKED) {
         return;
     }
 
     if (collision->m_direction == DIR_TOP && pLevel_Player->m_state != STA_FLY) {
-        if (m_turtle_state == TURTLEBOSS_WALK) {
+        if (m_boss_state == ARMYBOSS_WALK) {
             gp_hud->Add_Points(250, pLevel_Player->m_pos_x, pLevel_Player->m_pos_y);
 
             if (m_hits + 1 == m_max_hits) {
@@ -779,13 +780,13 @@ void TurtleBoss::Handle_Collision_Player(ObjectCollision* collision)
                 pAudio->Play_Sound("enemy/boss/turtle/hit.ogg");
             }
         }
-        else if (m_turtle_state == TURTLEBOSS_SHELL_STAND) {
+        else if (m_boss_state == ARMYBOSS_SHELL_STAND) {
             gp_hud->Add_Points(100, pLevel_Player->m_pos_x, pLevel_Player->m_pos_y);
-            pAudio->Play_Sound("enemy/turtle/shell/hit.ogg");
+            pAudio->Play_Sound("enemy/army/shell/hit.ogg");
         }
-        else if (m_turtle_state == TURTLEBOSS_SHELL_RUN) {
+        else if (m_boss_state == ARMYBOSS_SHELL_RUN) {
             gp_hud->Add_Points(50, pLevel_Player->m_pos_x, pLevel_Player->m_pos_y);
-            pAudio->Play_Sound("enemy/turtle/shell/hit.ogg");
+            pAudio->Play_Sound("enemy/army/shell/hit.ogg");
         }
 
         // animation
@@ -801,7 +802,7 @@ void TurtleBoss::Handle_Collision_Player(ObjectCollision* collision)
         DownGrade();
 
         // if now running
-        if (m_turtle_state == TURTLEBOSS_SHELL_RUN) {
+        if (m_boss_state == ARMYBOSS_SHELL_RUN) {
             // if player is on the left side
             if ((pLevel_Player->m_col_rect.m_w / 2) + pLevel_Player->m_pos_x < (m_col_rect.m_w / 2) + m_pos_x) {
                 Set_Direction(DIR_RIGHT);
@@ -817,12 +818,12 @@ void TurtleBoss::Handle_Collision_Player(ObjectCollision* collision)
         pLevel_Player->Action_Jump(true);
     }
     else {
-        if (m_turtle_state == TURTLEBOSS_WALK) {
+        if (m_boss_state == ARMYBOSS_WALK) {
             pLevel_Player->DownGrade_Player();
             Turn_Around(collision->m_direction);
         }
-        else if (m_turtle_state == TURTLEBOSS_SHELL_STAND) {
-            pAudio->Play_Sound("enemy/turtle/shell/hit.ogg");
+        else if (m_boss_state == ARMYBOSS_SHELL_STAND) {
+            pAudio->Play_Sound("enemy/army/shell/hit.ogg");
             DownGrade();
 
             ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
@@ -870,7 +871,7 @@ void TurtleBoss::Handle_Collision_Player(ObjectCollision* collision)
             pActive_Animation_Manager->Add(anim);
             m_player_counter = speedfactor_fps * 0.13f;
         }
-        else if (m_turtle_state == TURTLEBOSS_SHELL_RUN) {
+        else if (m_boss_state == ARMYBOSS_SHELL_RUN) {
             // bottom kicks upwards
             if (collision->m_direction == DIR_BOTTOM) {
                 // small upwards kick
@@ -888,21 +889,21 @@ void TurtleBoss::Handle_Collision_Player(ObjectCollision* collision)
     }
 }
 
-void TurtleBoss::Handle_Collision_Enemy(ObjectCollision* collision)
+void ArmyBoss::Handle_Collision_Enemy(ObjectCollision* collision)
 {
     Enemy* enemy = static_cast<Enemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
 
-    if (m_turtle_state == TURTLEBOSS_SHELL_STAND) {
+    if (m_boss_state == ARMYBOSS_SHELL_STAND) {
         // if able to collide
         if (m_vely < -5.0f) {
             Hit_Enemy(enemy);
         }
     }
-    else if (m_turtle_state == TURTLEBOSS_SHELL_RUN) {
+    else if (m_boss_state == ARMYBOSS_SHELL_RUN) {
         Hit_Enemy(enemy);
     }
-    else if (m_turtle_state == TURTLEBOSS_WALK) {
-        // turtle shell
+    else if (m_boss_state == ARMYBOSS_WALK) {
+        // armadillo shell
         if (enemy->m_type == TYPE_ARMY && enemy->m_state == STA_RUN) {
             Hit_Enemy(enemy);
         }
@@ -916,12 +917,12 @@ void TurtleBoss::Handle_Collision_Enemy(ObjectCollision* collision)
     }
 }
 
-void TurtleBoss::Handle_Collision_Massive(ObjectCollision* collision)
+void ArmyBoss::Handle_Collision_Massive(ObjectCollision* collision)
 {
-    if (m_turtle_state == TURTLEBOSS_WALK) {
+    if (m_boss_state == ARMYBOSS_WALK) {
         Send_Collision(collision);
     }
-    else if (m_turtle_state == TURTLEBOSS_SHELL_RUN) {
+    else if (m_boss_state == ARMYBOSS_SHELL_RUN) {
         if (collision->m_direction == DIR_RIGHT || collision->m_direction == DIR_LEFT) {
             Sprite* col_object = m_sprite_manager->Get_Pointer(collision->m_number);
 
@@ -953,7 +954,7 @@ void TurtleBoss::Handle_Collision_Massive(ObjectCollision* collision)
             Send_Collision(collision);
         }
     }
-    else if (m_turtle_state == TURTLEBOSS_SHELL_STAND) {
+    else if (m_boss_state == ARMYBOSS_SHELL_STAND) {
         // if able to collide
         if (m_vely < -5.0f) {
             // active object box collision
@@ -991,47 +992,47 @@ void TurtleBoss::Handle_Collision_Massive(ObjectCollision* collision)
     }
 }
 
-void TurtleBoss::Editor_Activate(void)
+void ArmyBoss::Editor_Activate(void)
 {
     // get window manager
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
 
     // direction
-    CEGUI::Combobox* combobox = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "editor_turtle_boss_direction"));
+    CEGUI::Combobox* combobox = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "editor_army_boss_direction"));
 
     combobox->addItem(new CEGUI::ListboxTextItem("left"));
     combobox->addItem(new CEGUI::ListboxTextItem("right"));
 
     combobox->setText(Get_Direction_Name(m_start_direction));
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&TurtleBoss::Editor_Direction_Select, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&ArmyBoss::Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Starting direction."), combobox);
 
     // max hits
-    CEGUI::Editbox* editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_turtle_boss_max_hits"));
+    CEGUI::Editbox* editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_army_boss_max_hits"));
     pLevel_Editor->Add_Config_Widget(UTF8_("Hits"), UTF8_("Hits until a downgrade"), editbox);
 
     // editbox->setValidationString("^[+]?\\d*$");
     editbox->setText(int_to_string(m_max_hits));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&TurtleBoss::Editor_Max_Hits_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&ArmyBoss::Editor_Max_Hits_Text_Changed, this));
 
     // max downgrades
-    editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_turtle_boss_max_downgrade_count"));
+    editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_army_boss_max_downgrade_count"));
     pLevel_Editor->Add_Config_Widget(UTF8_("Downgrades"), UTF8_("Downgrades until death"), editbox);
 
     // editbox->setValidationString("^[+]?\\d*$");
     editbox->setText(int_to_string(m_max_downgrade_count));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&TurtleBoss::Editor_Max_Downgrade_Counts_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&ArmyBoss::Editor_Max_Downgrade_Counts_Text_Changed, this));
 
     // max shell time
-    editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_turtle_boss_max_shell_time"));
+    editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_army_boss_max_shell_time"));
     pLevel_Editor->Add_Config_Widget(UTF8_("Shell Time"), UTF8_("Time running as shell to rise again"), editbox);
 
     // editbox->setValidationString("[+]?[0-9]*\\.?[0-9]*");
     editbox->setText(float_to_string(m_shell_time, 6, false));
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&TurtleBoss::Editor_Shell_Time_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&ArmyBoss::Editor_Shell_Time_Text_Changed, this));
 
     // level ends if killed
-    combobox = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "editor_turtle_boss_level_ends_if_killed"));
+    combobox = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "editor_army_boss_level_ends_if_killed"));
 
     combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("Enabled")));
     combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("Disabled")));
@@ -1042,14 +1043,14 @@ void TurtleBoss::Editor_Activate(void)
     else {
         combobox->setText(UTF8_("Disabled"));
     }
-    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&TurtleBoss::Editor_Level_Ends_If_Killed, this));
+    combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&ArmyBoss::Editor_Level_Ends_If_Killed, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("End Level"), UTF8_("End the level if it is killed."), combobox);
 
     // init
     Editor_Init();
 }
 
-bool TurtleBoss::Editor_Direction_Select(const CEGUI::EventArgs& event)
+bool ArmyBoss::Editor_Direction_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -1059,7 +1060,7 @@ bool TurtleBoss::Editor_Direction_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool TurtleBoss::Editor_Max_Hits_Text_Changed(const CEGUI::EventArgs& event)
+bool ArmyBoss::Editor_Max_Hits_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -1069,7 +1070,7 @@ bool TurtleBoss::Editor_Max_Hits_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool TurtleBoss::Editor_Max_Downgrade_Counts_Text_Changed(const CEGUI::EventArgs& event)
+bool ArmyBoss::Editor_Max_Downgrade_Counts_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -1079,7 +1080,7 @@ bool TurtleBoss::Editor_Max_Downgrade_Counts_Text_Changed(const CEGUI::EventArgs
     return true;
 }
 
-bool TurtleBoss::Editor_Shell_Time_Text_Changed(const CEGUI::EventArgs& event)
+bool ArmyBoss::Editor_Shell_Time_Text_Changed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
@@ -1089,7 +1090,7 @@ bool TurtleBoss::Editor_Shell_Time_Text_Changed(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool TurtleBoss::Editor_Level_Ends_If_Killed(const CEGUI::EventArgs& event)
+bool ArmyBoss::Editor_Level_Ends_If_Killed(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
@@ -1104,7 +1105,7 @@ bool TurtleBoss::Editor_Level_Ends_If_Killed(const CEGUI::EventArgs& event)
     return true;
 }
 
-std::string TurtleBoss::Create_Name(void) const
+std::string ArmyBoss::Create_Name(void) const
 {
     std::string name = m_name; // dup
     name += " " + Get_Direction_Name(m_start_direction);
@@ -1113,22 +1114,22 @@ std::string TurtleBoss::Create_Name(void) const
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-int TurtleBoss::Get_Downgrade_Count()
+int ArmyBoss::Get_Downgrade_Count()
 {
     return m_downgrade_count;
 }
 
-int TurtleBoss::Get_Max_Downgrade_Count()
+int ArmyBoss::Get_Max_Downgrade_Count()
 {
     return m_max_downgrade_count;
 }
 
-float TurtleBoss::Get_Shell_Time()
+float ArmyBoss::Get_Shell_Time()
 {
     return m_shell_time;
 }
 
-bool TurtleBoss::Get_Level_Ends_If_Killed()
+bool ArmyBoss::Get_Level_Ends_If_Killed()
 {
     return m_level_ends_if_killed;
 }
@@ -1138,14 +1139,18 @@ bool TurtleBoss::Get_Level_Ends_If_Killed()
 namespace TSC {
 namespace {
 
-const bool registered_turtleboss = Register_Level_Object("enemy", "turtleboss",
-    [](XmlAttributes& attributes, int engine_version, SpriteManager* manager) -> std::vector<Sprite*> {
-        if (engine_version < 27 && attributes.exists("max_downgrade_time")) {
-            attributes["shell_time"] = attributes["max_downgrade_time"];
-            attributes.erase("max_downgrade_time");
-        }
-        return {new TurtleBoss(attributes, manager)};
-    });
+std::vector<Sprite*> Create_Army_Boss(XmlAttributes& attributes, int engine_version, SpriteManager* manager)
+{
+    if (engine_version < 27 && attributes.exists("max_downgrade_time")) {
+        attributes["shell_time"] = attributes["max_downgrade_time"];
+        attributes.erase("max_downgrade_time");
+    }
+    return {new ArmyBoss(attributes, manager)};
+}
+
+const bool registered_army_boss = Register_Level_Object("enemy", "armyboss", Create_Army_Boss);
+// Older levels use the original XML type name.
+const bool registered_legacy_boss = Register_Level_Object("enemy", "turtleboss", Create_Army_Boss);
 
 } // namespace
 } // namespace TSC
