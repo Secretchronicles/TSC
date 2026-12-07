@@ -166,6 +166,32 @@ bool Ball::Belongs_To_Player(const std::shared_ptr<const PlayerOwner>& owner, bo
         (m_player_owner ? m_player_owner->lock() == owner : include_unowned);
 }
 
+LevelPlayer* Ball::Get_Player_Origin() const
+{
+    if (!m_sprite_manager || m_origin_type != TYPE_PLAYER)
+        return nullptr;
+
+    const auto belongs_to = [&](const LevelPlayer* player, bool include_unowned) {
+        return player && player->m_sprite_manager == m_sprite_manager && !player->m_auto_destroy &&
+            Belongs_To_Player(player->m_projectile_owner, include_unowned);
+    };
+    // Retain credit for the primary player from older player-tagged balls.
+    if (belongs_to(pLevel_Player, true))
+        return pLevel_Player;
+
+    if (!m_player_owner || Has_Lost_Player_Owner())
+        return nullptr;
+
+    // Locate the current scene actor after hit callbacks may have changed the scene.
+    for (auto* object : m_sprite_manager->objects) {
+        if (object->m_sprite_array != ARRAY_PLAYER)
+            continue;
+        if (auto* player = dynamic_cast<LevelPlayer*>(object); belongs_to(player, false))
+            return player;
+    }
+    return nullptr;
+}
+
 bool Ball::Has_Lost_Player_Owner() const
 {
     return m_player_owner && m_player_owner->expired();

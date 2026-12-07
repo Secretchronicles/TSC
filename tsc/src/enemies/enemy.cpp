@@ -856,7 +856,8 @@ void Enemy::Handle_Ball_Hit(const Ball& ball, const ObjectCollision* p_collision
 
         Set_Active(false);
         DownGrade(true);
-        pLevel_Player->Add_Kill_Multiplier();
+        if (auto* player = ball.Get_Player_Origin())
+            player->Add_Kill_Multiplier();
     }
     else if (ball.m_ball_type == ICEBALL_DEFAULT) {
         Freeze();

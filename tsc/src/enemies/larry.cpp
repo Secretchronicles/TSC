@@ -321,7 +321,8 @@ void Larry::Handle_Ball_Hit(const Ball& ball, const ObjectCollision* p_collision
     Ball_Destroy_Animation(ball);
     DownGrade(true);
     gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
-    pLevel_Player->Add_Kill_Multiplier();
+    if (auto* player = ball.Get_Player_Origin())
+        player->Add_Kill_Multiplier();
 }
 
 void Larry::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)

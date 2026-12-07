@@ -25,6 +25,8 @@
 
 namespace TSC {
 
+    class LevelPlayer;
+
     /* *** *** *** *** *** *** *** Ball class *** *** *** *** *** *** *** *** *** *** */
 
     class Ball : public MovingSprite {
@@ -59,6 +61,7 @@ namespace TSC {
         void Set_Origin(ArrayType origin_array, SpriteType origin_type);
         void Set_Player_Origin(const std::shared_ptr<const PlayerOwner>& owner);
         bool Belongs_To_Player(const std::shared_ptr<const PlayerOwner>& owner, bool include_unowned) const;
+        LevelPlayer* Get_Player_Origin() const;
         // like Destroy but with sound option
         void Destroy_Ball(bool with_sound = false);
 
