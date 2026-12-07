@@ -26,6 +26,7 @@
 
 #include "../core/errors.hpp"
 #include "../enemies/enemy.hpp"
+#include "../enemies/thromp.hpp"
 #include "level_loader.hpp"
 #include "object_factory.hpp"
 #include "level_player.hpp"
@@ -217,9 +218,9 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
     const auto source = Read_Source(filename);
     if (source.engine_version > target_version)
         throw InvalidLevelError("Level conversion supports through engine version 48");
-    // Earlier formats also adjust the distance Thromp enemies can travel.
-    if (source.engine_version < 25)
-        throw InvalidLevelError("Level conversion requires engine version 25 or newer");
+    // Earlier formats also shift the positions of terrain sprites.
+    if (source.engine_version < 23)
+        throw InvalidLevelError("Level conversion requires engine version 23 or newer");
 
     xmlpp::DomParser parser;
     parser.parse_memory(source.xml);
@@ -315,6 +316,12 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
         for (auto* node : root->find("enemy")) {
             Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
                 Upgrade_Enemy_Properties(attributes, source.engine_version);
+                if (source.engine_version < 25 && attributes.fetch<std::string>("type", "") == "thromp") {
+                    const auto distance = Thromp::Upgrade_Legacy_Max_Distance(attributes);
+                    if (static_cast<double>(distance) > std::numeric_limits<int>::max())
+                        throw InvalidLevelError("Legacy Thromp distance exceeds the current integer range");
+                    attributes["max_distance"] = int_to_string(static_cast<int>(distance));
+                }
             });
         }
     }

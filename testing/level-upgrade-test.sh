@@ -130,10 +130,28 @@ if grep -q 'max_downgrade_time' "$scratch/new-enemies.tsclvl"; then
     exit 1
 fi
 
-sed 's/value="40"/value="24"/' "$scratch/original" > "$scratch/too-old.smclvl"
+cat > "$scratch/old-thromps.smclvl" <<'XML'
+<level>
+  <information><property name="engine_version" value="23"/></information>
+  <enemy><property name="type" value="thromp"/></enemy>
+  <enemy><property name="type" value="thromp"/><property name="max_distance" value="-8"/></enemy>
+  <enemy><property name="type" value="thromp"/><property name="max_distance" value="145"/></enemy>
+  <sprite><property name="image" value="ground/jungle_1/tree_type_1.png"/></sprite>
+  <sprite><property name="image" value="ground/yoshi_1/rope_1_leftright.png"/></sprite>
+</level>
+XML
+"$tsc" --upgrade-level "$scratch/old-thromps.smclvl" > "$scratch/new-thromps.tsclvl"
+"$tsc" --check-level "$scratch/new-thromps.tsclvl" | grep -q 'engine version 48'
+grep -q 'name="max_distance" value="236"' "$scratch/new-thromps.tsclvl"
+grep -q 'name="max_distance" value="36"' "$scratch/new-thromps.tsclvl"
+grep -q 'name="max_distance" value="181"' "$scratch/new-thromps.tsclvl"
+grep -q 'ground/jungle_1/tree/1.png' "$scratch/new-thromps.tsclvl"
+grep -q 'ground/jungle_2/rope_1_hor.png' "$scratch/new-thromps.tsclvl"
+
+sed 's/value="40"/value="22"/' "$scratch/original" > "$scratch/too-old.smclvl"
 if "$tsc" --upgrade-level "$scratch/too-old.smclvl" > "$scratch/refused" 2>"$scratch/error"; then
     echo "Unexpected conversion of an unsupported legacy format" >&2
     exit 1
 fi
 test ! -s "$scratch/refused"
-grep -q 'requires engine version 25 or newer' "$scratch/error"
+grep -q 'requires engine version 23 or newer' "$scratch/error"

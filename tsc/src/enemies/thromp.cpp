@@ -40,6 +40,10 @@ using namespace std;
 
 namespace TSC {
 
+namespace {
+constexpr int default_max_distance = 200;
+}
+
 /* *** *** *** *** *** *** Thromp *** *** *** *** *** *** *** *** *** *** *** */
 
 Thromp::Thromp(SpriteManager* sprite_manager)
@@ -91,7 +95,7 @@ void Thromp::Init(void)
     m_img_dir = utf8_to_path("enemy/thromp/");
     Set_Direction(DIR_DOWN);
     Set_Speed(7);
-    Set_Max_Distance(200);
+    Set_Max_Distance(default_max_distance);
 
     m_kill_sound = "enemy/thromp/die.ogg";
     m_kill_points = 200;
@@ -182,6 +186,12 @@ void Thromp::Set_Direction(const ObjectDirection dir, bool initial /* = true */)
     Update_Distance_Rect();
     Update_Dest_Vel();
     Update_Images();
+}
+
+float Thromp::Upgrade_Legacy_Max_Distance(XmlAttributes& attributes)
+{
+    const auto distance = attributes.fetch<int>("max_distance", default_max_distance);
+    return static_cast<float>(std::max(0, distance)) + 36.0f;
 }
 
 void Thromp::Set_Max_Distance(float nmax_distance)
@@ -777,7 +787,7 @@ const bool registered_thromp = Register_Level_Object("enemy", "thromp",
     [](XmlAttributes& attributes, int engine_version, SpriteManager* manager) -> std::vector<Sprite*> {
         auto* thromp = new Thromp(attributes, manager);
         if (engine_version < 25)
-            thromp->Set_Max_Distance(thromp->m_max_distance + 36);
+            thromp->Set_Max_Distance(Thromp::Upgrade_Legacy_Max_Distance(attributes));
         return {thromp};
     });
 

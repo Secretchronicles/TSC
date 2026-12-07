@@ -55,6 +55,8 @@ namespace TSC {
         void Set_Image_Dir(boost::filesystem::path dir);
         // Set Direction
         virtual void Set_Direction(const ObjectDirection dir, bool initial = true);
+        // Formats before 25 allowed additional travel after clamping the authored distance.
+        static float Upgrade_Legacy_Max_Distance(XmlAttributes& attributes);
         // Set Max Distance
         void Set_Max_Distance(float nmax_distance);
         // Set the Speed
