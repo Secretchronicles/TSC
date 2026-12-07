@@ -25,7 +25,8 @@ CameraPathTrigger::CameraPathTrigger(XmlAttributes& attributes, SpriteManager* m
       m_speed(attributes.fetch<float>("speed", 6.0f)),
       m_hold_seconds(attributes.fetch<float>("hold_seconds", 0.0f)),
       m_delay_seconds(attributes.fetch<float>("delay_seconds", 0.0f)),
-      m_finish_level(attributes.fetch<bool>("finish_level", false))
+      m_finish_level(attributes.fetch<bool>("finish_level", false)),
+      m_script_only(attributes.fetch<bool>("script_only", false))
 {
     if (!std::isfinite(m_speed))
         m_speed = 6.0f;
@@ -52,6 +53,7 @@ CameraPathTrigger* CameraPathTrigger::Create_Copy() const
     attributes["hold_seconds"] = float_to_string(m_hold_seconds);
     attributes["delay_seconds"] = float_to_string(m_delay_seconds);
     attributes["finish_level"] = bool_to_string(m_finish_level);
+    attributes["script_only"] = bool_to_string(m_script_only);
     return new CameraPathTrigger(attributes, m_sprite_manager);
 }
 
@@ -66,15 +68,24 @@ xmlpp::Element* CameraPathTrigger::Save_To_XML_Node(xmlpp::Element* parent)
         Add_Property(node, "delay_seconds", m_delay_seconds);
     if (m_finish_level)
         Add_Property(node, "finish_level", true);
+    if (m_script_only)
+        Add_Property(node, "script_only", true);
     return node;
+}
+
+bool CameraPathTrigger::Can_Play() const
+{
+    return Game_Mode == MODE_LEVEL && !editor_enabled && !m_played && !m_path.empty() &&
+           m_active && !m_auto_destroy && pActive_Camera && pActive_Level &&
+           pActive_Level->m_sprite_manager == m_sprite_manager && pLevel_Player &&
+           pLevel_Player->m_active && pLevel_Player->m_alex_type != ALEX_DEAD;
 }
 
 void CameraPathTrigger::Update()
 {
-    if (Game_Mode != MODE_LEVEL || editor_enabled || m_played || m_path.empty())
+    if (m_script_only || editor_enabled || m_played || m_path.empty())
         return;
-    if (!pActive_Camera || !pActive_Level || pActive_Level->m_sprite_manager != m_sprite_manager ||
-        !pLevel_Player || !pLevel_Player->m_active || pLevel_Player->m_alex_type == ALEX_DEAD) {
+    if (!Can_Play()) {
         m_delay_remaining.reset();
         return;
     }
@@ -91,6 +102,15 @@ void CameraPathTrigger::Update()
     if (*m_delay_remaining > 0.0f)
         return;
 
+    if (!Play() && (m_delay_seconds == 0.0f || !m_col_rect.Intersects(pLevel_Player->m_col_rect)))
+        m_delay_remaining.reset();
+}
+
+bool CameraPathTrigger::Play()
+{
+    if (!Can_Play())
+        return false;
+
     const auto find_trigger = [source = this, manager = m_sprite_manager, uid = m_uid]() -> CameraPathTrigger* {
         if (!pActive_Level || pActive_Level->m_sprite_manager != manager)
             return nullptr;
@@ -106,10 +126,12 @@ void CameraPathTrigger::Update()
             if (auto* trigger = find_trigger())
                 trigger->Reached_Waypoint(waypoint);
         });
-    if (m_played)
-        Started();
-    else if (m_delay_seconds == 0.0f || !m_col_rect.Intersects(pLevel_Player->m_col_rect))
-        m_delay_remaining.reset();
+    if (!m_played)
+        return false;
+
+    m_delay_remaining.reset();
+    Started();
+    return true;
 }
 
 namespace {
@@ -173,11 +195,18 @@ mrb_value CameraPathTrigger::Create_MRuby_Object(mrb_state* state)
                                          &Scripting::rtTSC_Scriptable, this));
 }
 
+// Start immediately, independently of the editor's touch delay.
+static mrb_value Camera_Path_Trigger_Play(mrb_state* state, mrb_value self)
+{
+    return mrb_bool_value(Scripting::Get_Data_Ptr<CameraPathTrigger>(state, self)->Play());
+}
+
 void Scripting::Init_Camera_Path_Trigger(mrb_state* state)
 {
     auto* klass = mrb_define_class(state, "CameraPathTrigger", mrb_class_get(state, "Sprite"));
     MRB_SET_INSTANCE_TT(klass, MRB_TT_DATA);
     mrb_undef_class_method(state, klass, "new");
+    mrb_define_method(state, klass, "play", Camera_Path_Trigger_Play, MRB_ARGS_NONE());
     mrb_define_method(state, klass, "on_start", MRUBY_EVENT_HANDLER(start), MRB_ARGS_BLOCK());
     mrb_define_method(state, klass, "on_waypoint", MRUBY_EVENT_HANDLER(waypoint), MRB_ARGS_BLOCK());
     mrb_define_method(state, klass, "on_complete", MRUBY_EVENT_HANDLER(complete), MRB_ARGS_BLOCK());
@@ -199,7 +228,7 @@ void CameraPathTrigger::Editor_Activate()
             m_path = path->getText().c_str();
             return true;
         });
-    pLevel_Editor->Add_Config_Widget(UTF8_("Camera path"), UTF8_("Identifier of the path the camera follows when Alex enters the trigger."), path);
+    pLevel_Editor->Add_Config_Widget(UTF8_("Camera path"), UTF8_("Identifier of the path the camera follows during this scene."), path);
 
     auto* speed = static_cast<CEGUI::Spinner*>(windows.createWindow("TSCLook256/Spinner", "camera_trigger_speed"));
     speed->setTextInputMode(CEGUI::Spinner::FloatingPoint);
@@ -224,6 +253,15 @@ void CameraPathTrigger::Editor_Activate()
         return true;
     });
     pLevel_Editor->Add_Config_Widget(UTF8_("Start delay"), UTF8_("Seconds to wait after Alex enters the trigger."), delay);
+
+    auto* script_only = static_cast<CEGUI::ToggleButton*>(windows.createWindow("TSCLook256/Checkbox", "camera_trigger_script_only"));
+    script_only->setSelected(m_script_only);
+    script_only->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged,
+        [this, script_only](const CEGUI::EventArgs&) {
+            m_script_only = script_only->isSelected();
+            return true;
+        });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Script only"), UTF8_("Start this scene only when a level script calls play on the trigger."), script_only);
 
     auto* hold = static_cast<CEGUI::Spinner*>(windows.createWindow("TSCLook256/Spinner", "camera_trigger_hold"));
     hold->setTextInputMode(CEGUI::Spinner::FloatingPoint);

@@ -15,6 +15,7 @@ class CameraPathTrigger final : public Sprite {
 public:
     CameraPathTrigger(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
+    bool Play();
     mrb_value Create_MRuby_Object(mrb_state* state) override;
     void Draw(SurfaceRequest* request = nullptr) override;
     void Editor_Activate() override;
@@ -26,6 +27,7 @@ protected:
 
 private:
     std::string m_path;
+    bool Can_Play() const;
     void Started();
     void Reached_Waypoint(unsigned int waypoint);
     void Complete();
@@ -35,6 +37,7 @@ private:
     float m_delay_seconds;
     std::optional<float> m_delay_remaining;
     bool m_finish_level;
+    bool m_script_only;
     bool m_played = false;
 };
 
