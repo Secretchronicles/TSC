@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve powerups that are still emerging from bonus boxes
+	  when saving and restoring a level.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep enemy death progress when loading a saved level
 	  without replaying the Ruby death event.
 		(by Lauri Ojansivu)

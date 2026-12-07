@@ -40,6 +40,12 @@
 #include "../core/editor/editor.hpp"
 #include "../level/level_editor.hpp"
 
+#include "../user/savegame/save_level.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <memory>
+
 using namespace std;
 
 namespace TSC {
@@ -117,6 +123,79 @@ xmlpp::Element* BonusBox::Save_To_XML_Node(xmlpp::Element* p_element)
         Add_Property(p_node, "gold_color", Get_Color_Name(m_jewel->color));
 
     return p_node;
+}
+
+void BonusBox::Load_From_Savegame(SaveLevelObject* save)
+{
+    BaseBox::Load_From_Savegame(save);
+
+    for (auto* item : m_active_items)
+        delete item;
+    m_active_items.clear();
+
+    // Emerging prizes belong to the box until they reach the level's sprite manager.
+    for (std::size_t index = 0;; ++index) {
+        const auto key = "prize_" + std::to_string(index);
+        if (!save->exists(key + "_type"))
+            break;
+
+        const auto type = static_cast<SpriteType>(string_to_int(save->Get_Value(key + "_type")));
+        const float x = string_to_float(save->Get_Value(key + "_x"));
+        const float start_y = string_to_float(save->Get_Value(key + "_start_y"));
+        const float y = string_to_float(save->Get_Value(key + "_y"));
+        if (!std::isfinite(x) || !std::isfinite(start_y) || !std::isfinite(y))
+            continue;
+
+        std::unique_ptr<PowerUp> item;
+        switch (type) {
+        case TYPE_FIREPLANT:
+            item = std::make_unique<FirePlant>(m_sprite_manager);
+            break;
+        case TYPE_BERRY_GROWTH:
+        case TYPE_BERRY_LIFE:
+        case TYPE_BERRY_POISON:
+        case TYPE_BERRY_ICE:
+        case TYPE_BERRY_GHOST: {
+            auto berry = std::make_unique<Berry>(m_sprite_manager);
+            berry->Set_Type(type);
+            item = std::move(berry);
+            break;
+        }
+        default:
+            continue;
+        }
+
+        item->Set_Pos(x, start_y, true);
+        item->Set_Pos_Y(y);
+        const float elapsed = string_to_float(save->Get_Value(key + "_elapsed"));
+        item->m_counter = std::isfinite(elapsed) ? std::max(0.0f, elapsed) : 0.0f;
+        item->m_pos_z = m_pos_z - m_pos_z_delta;
+        item->Set_Spawned(true);
+        m_active_items.push_back(item.get());
+        item.release();
+    }
+
+    Update_Valid_Update();
+}
+
+bool BonusBox::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
+{
+    if (!BaseBox::Save_To_Savegame_XML_Node(element))
+        return false;
+
+    std::size_t index = 0;
+    for (const auto* sprite : m_active_items) {
+        const auto* item = static_cast<const PowerUp*>(sprite);
+        if (!item->m_active)
+            continue;
+        const auto key = "prize_" + std::to_string(index++);
+        Add_Property(element, key + "_type", item->m_type);
+        Add_Property(element, key + "_x", item->m_pos_x);
+        Add_Property(element, key + "_start_y", item->m_start_pos_y);
+        Add_Property(element, key + "_y", item->m_pos_y);
+        Add_Property(element, key + "_elapsed", item->m_counter);
+    }
+    return true;
 }
 
 void BonusBox::Set_Useable_Count(int count, bool new_startcount /* = false */)

@@ -44,7 +44,8 @@ namespace TSC {
         // copy
         BonusBox* Create_Copy() const override;
 
-        // load from stream
+        void Load_From_Savegame(SaveLevelObject* save) override;
+        bool Save_To_Savegame_XML_Node(xmlpp::Element* element) const override;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
