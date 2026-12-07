@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Upgrade formats 25 through 28 with the loader’s legacy enemy
+	  properties and pipe connection artwork.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Upgrade formats 29 and 30, preserving the legacy jungle slopes,
 	  their collision geometry and object identifiers.
 		(by Lauri Ojansivu)

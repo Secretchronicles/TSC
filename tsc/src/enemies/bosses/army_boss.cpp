@@ -1173,18 +1173,9 @@ bool ArmyBoss::Get_Level_Ends_If_Killed()
 namespace TSC {
 namespace {
 
-std::vector<Sprite*> Create_Army_Boss(XmlAttributes& attributes, int engine_version, SpriteManager* manager)
-{
-    if (engine_version < 27 && attributes.exists("max_downgrade_time")) {
-        attributes["shell_time"] = attributes["max_downgrade_time"];
-        attributes.erase("max_downgrade_time");
-    }
-    return {new ArmyBoss(attributes, manager)};
-}
-
-const bool registered_army_boss = Register_Level_Object("enemy", "armyboss", Create_Army_Boss);
+const bool registered_army_boss = Register_Level_Object<ArmyBoss>("enemy", "armyboss");
 // Older levels use the original XML type name.
-const bool registered_legacy_boss = Register_Level_Object("enemy", "turtleboss", Create_Army_Boss);
+const bool registered_legacy_boss = Register_Level_Object<ArmyBoss>("enemy", "turtleboss");
 
 } // namespace
 } // namespace TSC

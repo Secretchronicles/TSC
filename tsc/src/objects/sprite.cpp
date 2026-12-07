@@ -1706,6 +1706,14 @@ void Sprite::Upgrade_Artwork_Paths(XmlAttributes& attributes, int engine_version
     if (engine_version < 32)
         attributes.Upgrade_Grey_Slider_Artwork(false);
 
+    // V1.5 and lower: change pipe connection image paths
+    if (engine_version < 28) {
+        attributes.relocate_image("blocks/pipe/connection_left_down.png", "blocks/pipe/connection/plastic_1/orange/right_up.png");
+        attributes.relocate_image("blocks/pipe/connection_left_up.png", "blocks/pipe/connection/plastic_1/orange/right_down.png");
+        attributes.relocate_image("blocks/pipe/connection_right_down.png", "blocks/pipe/connection/plastic_1/orange/left_up.png");
+        attributes.relocate_image("blocks/pipe/connection_right_up.png", "blocks/pipe/connection/plastic_1/orange/left_down.png");
+        attributes.relocate_image("blocks/pipe/metal_connector.png", "blocks/pipe/connection/metal_1/grey/middle.png");
+    }
     // V1.7 and lower: change yoshi_1 hill_up to jungle_1 slider image paths
     if (engine_version < 31) {
         attributes.relocate_image("ground/yoshi_1/hill_up_1.png", "ground/jungle_1/slider/2_green_left.png");
@@ -1853,14 +1861,6 @@ std::vector<Sprite*> Create_Sprites_From_XML(XmlAttributes& attributes, int engi
         attributes.relocate_image("ground/yoshi_1/extra_1_red.png", "ground/jungle_2/hedge/1_red.png");
         attributes.relocate_image("ground/yoshi_1/extra_1_yellow.png", "ground/jungle_2/hedge/1_yellow.png");
         attributes.relocate_image("ground/yoshi_1/rope_1_leftright.png", "ground/jungle_2/rope_1_hor.png");
-    }
-    // V1.5 and lower: change pipe connection image paths
-    if (engine_version < 28) {
-        attributes.relocate_image("blocks/pipe/connection_left_down.png", "blocks/pipe/connection/plastic_1/orange/right_up.png");
-        attributes.relocate_image("blocks/pipe/connection_left_up.png", "blocks/pipe/connection/plastic_1/orange/right_down.png");
-        attributes.relocate_image("blocks/pipe/connection_right_down.png", "blocks/pipe/connection/plastic_1/orange/left_up.png");
-        attributes.relocate_image("blocks/pipe/connection_right_up.png", "blocks/pipe/connection/plastic_1/orange/left_down.png");
-        attributes.relocate_image("blocks/pipe/metal_connector.png", "blocks/pipe/connection/metal_1/grey/middle.png");
     }
     // V1.9 and lower: move y coordinate bottom to 0
     attributes.Upgrade_Level_Y_Property(engine_version);

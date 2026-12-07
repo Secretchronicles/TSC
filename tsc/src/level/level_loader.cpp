@@ -68,6 +68,55 @@ int Read_Engine_Version(const XmlAttributes& properties, const fs::path& filenam
     return static_cast<int>(version);
 }
 
+void Upgrade_Enemy_Properties(XmlAttributes& attributes, int engine_version)
+{
+    const auto type = attributes.fetch<std::string>("type", "");
+
+    // if V.1.5 and lower
+    if (engine_version < 26) {
+        // change gumba to furball
+        if (type == "gumba") {
+            attributes["type"] = "furball";
+            // fix color : red was used in pre 1.0 but later became blue
+            if (attributes.exists("color") && attributes["color"] == "red")
+                attributes["color"] = "blue";
+        }
+
+        // change rex to krush
+        else if (type == "rex") {
+            attributes["type"] = "krush";
+        }
+    } // engine_version < 26
+
+    // if V.1.7 and lower
+    if (engine_version < 29) {
+        if (type == "jpiranha") {
+            attributes["type"] = "flyon";
+
+            // change image dir
+            if (attributes.exists("image_dir")) {
+                std::string img_dir = attributes["image_dir"];
+                std::string::size_type pos = img_dir.find("jpiranha");
+
+                // change if found
+                if (pos != std::string::npos) {
+                    img_dir.replace(pos, 8, "flyon");
+                    attributes["image_dir"] = img_dir;
+                }
+            }
+        }
+    } // engine_version < 29
+
+    // Before format 27, Army Boss used the old name for its shell duration.
+    if (engine_version < 27 && (type == "armyboss" || type == "turtleboss")) {
+        const auto duration = attributes.find("max_downgrade_time");
+        if (duration != attributes.end()) {
+            attributes["shell_time"] = duration->second;
+            attributes.erase(duration);
+        }
+    }
+}
+
 std::string Serialize_Level_Position(float position)
 {
     std::ostringstream result;
@@ -168,9 +217,9 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
     const auto source = Read_Source(filename);
     if (source.engine_version > target_version)
         throw InvalidLevelError("Level conversion supports through engine version 48");
-    // Earlier formats also remap the legacy level background layers.
-    if (source.engine_version < 29)
-        throw InvalidLevelError("Level conversion requires engine version 29 or newer");
+    // Earlier formats also adjust the distance Thromp enemies can travel.
+    if (source.engine_version < 25)
+        throw InvalidLevelError("Level conversion requires engine version 25 or newer");
 
     xmlpp::DomParser parser;
     parser.parse_memory(source.xml);
@@ -259,6 +308,14 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
                 xmlUnlinkNode(tile->cobj());
                 xmlAddPrevSibling(node->cobj(), tile->cobj());
             }
+        }
+    }
+
+    if (source.engine_version < 29) {
+        for (auto* node : root->find("enemy")) {
+            Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
+                Upgrade_Enemy_Properties(attributes, source.engine_version);
+            });
         }
     }
 
@@ -580,55 +637,6 @@ void Normalize_Box(XmlAttributes& attributes, int engine_version)
     }
 }
 
-void Normalize_Enemy(XmlAttributes& attributes, int engine_version)
-{
-    std::string type = attributes["type"];
-
-    // if V.1.5 and lower
-    if (engine_version < 26) {
-        // change gumba to furball
-        if (type == "gumba") {
-            // change type
-            type = "furball";
-            attributes["type"] = "furball";
-            // fix color : red was used in pre 1.0 but later became blue
-            if (attributes.exists("color") && attributes["color"] == "red")
-                attributes["color"] = "blue";
-        }
-
-        // change rex to krush
-        else if (type == "rex") {
-            // change type
-            type = "krush";
-            attributes["type"] = "krush";
-        }
-    } // engine_version < 26
-
-    // if V.1.7 and lower
-    if (engine_version < 29) {
-        if (type == "jpiranha") {
-            // change type
-            type = "flyon";
-            attributes["type"] = "flyon";
-
-            // change image dir
-            if (attributes.exists("image_dir")) {
-                std::string img_dir = attributes["image_dir"];
-                std::string::size_type pos = img_dir.find("jpiranha");
-
-                // change if found
-                if (pos != std::string::npos) {
-                    img_dir.replace(pos, 8, "flyon");
-                    attributes["image_dir"] = img_dir;
-                }
-            }
-        }
-    } // engine_version < 29
-
-    // if V.1.9 and lower : move y coordinate bottom to 0
-    attributes.Upgrade_Level_Y_Property(engine_version);
-}
-
 void Normalize_Item(XmlAttributes& attributes, int engine_version)
 {
     // if V.1.9 and lower : move y coordinate bottom to 0
@@ -666,8 +674,11 @@ std::vector<Sprite*> LevelLoader::Create_Level_Objects_From_XML_Tag(const std::s
     // Normalize old typed elements before looking up the current object class.
     if (tag == "box")
         Normalize_Box(attributes, engine_version);
-    else if (tag == "enemy")
-        Normalize_Enemy(attributes, engine_version);
+    else if (tag == "enemy") {
+        Upgrade_Enemy_Properties(attributes, engine_version);
+        // V1.9 and lower used a different vertical origin.
+        attributes.Upgrade_Level_Y_Property(engine_version);
+    }
     else if (tag == "item")
         Normalize_Item(attributes, engine_version);
 

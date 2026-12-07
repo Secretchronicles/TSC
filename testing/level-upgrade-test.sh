@@ -108,10 +108,32 @@ test "$(grep -o '2_blue_middle.png' "$scratch/new-slope.tsclvl" | wc -l)" -eq 4
 grep -q '<sprite><property name="image" value="ground/jungle_1/slider/2_blue_middle.png"/><property name="posx" value="122.03125"/><property name="uid" value="41"/></sprite>' "$scratch/new-slope.tsclvl"
 grep -q '2_blue_right.png"/><property name="posx" value="210.03125"' "$scratch/new-slope.tsclvl"
 
-sed 's/value="40"/value="28"/' "$scratch/original" > "$scratch/too-old.smclvl"
+cat > "$scratch/old-enemies.smclvl" <<'XML'
+<level>
+  <information><property name="engine_version" value="25"/></information>
+  <enemy><property name="type" value="jpiranha"/><property name="image_dir" value="enemy/jpiranha/blue/"/></enemy>
+  <enemy><property name="type" value="gumba"/><property name="color" value="red"/></enemy>
+  <enemy><property name="type" value="rex"/></enemy>
+  <enemy><property name="type" value="turtleboss"/><property name="max_downgrade_time" value="125.5"/></enemy>
+  <sprite><property name="image" value="blocks/pipe/connection_left_down.png"/></sprite>
+</level>
+XML
+"$tsc" --upgrade-level "$scratch/old-enemies.smclvl" > "$scratch/new-enemies.tsclvl"
+"$tsc" --check-level "$scratch/new-enemies.tsclvl" | grep -q 'engine version 48'
+grep -q 'name="type" value="flyon".*name="image_dir" value="enemy/flyon/blue/"' "$scratch/new-enemies.tsclvl"
+grep -q 'name="type" value="furball".*name="color" value="blue"' "$scratch/new-enemies.tsclvl"
+grep -q 'name="type" value="krush"' "$scratch/new-enemies.tsclvl"
+grep -q 'name="shell_time" value="125.5"' "$scratch/new-enemies.tsclvl"
+grep -q 'blocks/pipe/connection/plastic_1/orange/right_up.png' "$scratch/new-enemies.tsclvl"
+if grep -q 'max_downgrade_time' "$scratch/new-enemies.tsclvl"; then
+    echo "Legacy shell time key was retained in the converted file" >&2
+    exit 1
+fi
+
+sed 's/value="40"/value="24"/' "$scratch/original" > "$scratch/too-old.smclvl"
 if "$tsc" --upgrade-level "$scratch/too-old.smclvl" > "$scratch/refused" 2>"$scratch/error"; then
     echo "Unexpected conversion of an unsupported legacy format" >&2
     exit 1
 fi
 test ! -s "$scratch/refused"
-grep -q 'requires engine version 29 or newer' "$scratch/error"
+grep -q 'requires engine version 25 or newer' "$scratch/error"
