@@ -39,12 +39,10 @@ IV. Installing from Git
 
 V. Upgrade notices
 
-VI. Compiling on Windows with msys2
-  1. Installing and updating msys2
-  2. Installing the dependencies
-  3. Optional dependencies
-    3.1 CMake GUI Qt requirement workaround
-  4. Building TSC
+VI. Compiling on Windows with MSYS2
+  1. Prepare MSYS2
+  2. Install the build dependencies
+  3. Build and run TSC
 
 VII. Building on macOS
 
@@ -387,62 +385,62 @@ $ make install
 
 
 
-VI. Compiling on Windows with msys2
------------------------------------------
+VI. Compiling on Windows with MSYS2
+-----------------------------------
 
-TSC can be compiled on Windows using msys2. The msys2 suite provides a convenient Bash shell for Windows, along with an expanding
-repository of prebuilt packages.
+### 1. Prepare MSYS2
 
+Install [MSYS2][3], open **MSYS2 UCRT64**, and update it:
 
-### 1. Installing and updating msys2 ###
+```sh
+pacman -Syu
+```
 
-To begin, download and install msys2 from the [official website][3].
+If the update asks you to close the terminal, reopen **MSYS2 UCRT64**
+and repeat the command. Use this same shell for the remaining steps.
+UCRT64 builds 64-bit Windows executables with the MinGW-w64 compiler.
 
-After it's installed, using `MSYS2 MinGW 64-bit`, execute:
+### 2. Install the build dependencies
 
-    $ pacman -Syuu
+```sh
+pacman -S --needed git patch bison gperf \
+  mingw-w64-ucrt-x86_64-{toolchain,cmake,ninja,pkgconf,ruby,sfml,libxml2,glibmm,boost,glew,glm,freetype,expat,libpng,gettext-runtime,gettext-tools,nsis}
 
-If the base system components are updated, you will be prompted to close the bash windows manually, go ahead and do so.
+pacman -U --needed \
+  'https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libxml++2.6-2.42.3-5-any.pkg.tar.zst'
+pkg-config --modversion sfml-graphics libxml++-2.6
+```
 
+TSC builds the included CEGUI, mruby and pod-parser sources. The
+`libxml++ 2.6` package is installed from the MSYS2 archive because it
+has been removed from the current UCRT64 package index. TSC uses the
+2.6 API and requires SFML 3.
 
-Now run update again:
+### 3. Build and run TSC
 
-    $ pacman -Syuu
+```sh
+git clone --recurse-submodules --branch devel https://github.com/Secretchronicles/TSC.git
+cd TSC
+cmake -S tsc -B tsc/build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake --build tsc/build --parallel
+cmake --install tsc/build --prefix "$PWD/tsc/stage"
+./tsc/stage/bin/tsc.exe
+```
 
+Run the installed copy from `tsc/stage`, where the game can find its data
+and runtime libraries. For a release installer, configure a separate
+build directory and use CPack:
 
-### 2. Installing the dependencies ###
+```sh
+cmake -S tsc -B tsc/build-release -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build tsc/build-release --parallel
+(cd tsc/build-release && cpack -G NSIS)
+```
 
-Once it's finished, using `MSYS2 MinGW 64-bit`, install the dependencies for 64bit and 32bit builds. This downloads about 1 GB of files.
-
-    $ pacman -S --needed git base-devel bison ruby mingw-w64-x86_64-{toolchain,extra-cmake-modules,ruby,cegui,sfml,libxml++2.6,gperf,doxygen,graphviz,nsis,qt5} mingw-w64-i686-{toolchain,extra-cmake-modules,ruby,cegui,sfml,libxml++2.6,gperf,doxygen,graphviz,nsis,minizip-git}
-
-Press Enter about 3 times to accept and start installing dependencies.
-
-
-### 3. Building TSC ###
-
-From the same shell, that you installed packages for, run:
-
-    $ git clone --recursive git://github.com/Secretchronicles/TSC.git
-
-
-Now, run either the `MSYS2 MinGW 64-bit` or the `MSYS2 MinGW 32-bit`, depending on which version you are going to build.
-
-Debug build:
-
-    $ rm -rf TSC/tsc/build && mkdir TSC/tsc/build && cd TSC/tsc/build && cmake -DCMAKE_BUILD_TYPE=Debug -G "MSYS Makefiles" .. && make -j$(nproc) && make package
-
-Release build:
-
-    $ rm -rf TSC/tsc/build && mkdir TSC/tsc/build && cd TSC/tsc/build && cmake -DCMAKE_BUILD_TYPE=Release -G "MSYS Makefiles" .. && make -j$(nproc) && make package
-
-This will pack the game with the CPack generators that you chose in the CMake command line.
-
-After building, installer .exe package is at TSC/tsc/build directory.
-
-Optionally, at build directory you can install directly:
-
-    $ make install
+The installer is written to `tsc/build-release`. The [Windows CI
+workflow](.github/workflows/Windows.yml) also documents the separate
+32-bit MinGW build, which requires a mirror for MSYS2's retired i686
+library packages.
 
 [1]: http://cmake.org
 [2]: http://mxe.cc

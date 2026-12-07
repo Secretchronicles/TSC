@@ -2,18 +2,11 @@ name: Windows
 
 # Build TSC for Windows and attach the installers to the newest TSC release.
 #
-# ISSUE #709 - "cegui dependency not available for building Windows version" -
-# is answered by what this workflow does NOT install. INSTALL.md's pacman line
-# asks MSYS2 for mingw-w64-x86_64-cegui, and there is no such package: CEGUI was
-# dropped from MSYS2, which is exactly what the report ran into. Nothing needs to
-# replace it, because TSC has not needed a system CEGUI since 2024-10-04 - it
-# compiles CEGUI itself, statically, from the cegui submodule
-# (tsc/cmake/modules/ProvideCEGUI.cmake, USE_SYSTEM_CEGUI defaults to OFF), and
-# applies cegui-cpp11.patch and cegui-cmake-policy.patch on the way. mruby and
-# pod-parser are the same. So the dependency list below is the one TSC actually
-# needs, with cegui and mruby left out on purpose.
+# MSYS2 dropped its CEGUI package (#709). TSC builds the included CEGUI
+# statically using ProvideCEGUI.cmake and also builds its own mruby and
+# pod-parser. INSTALL.md uses the same native UCRT64 dependencies as this job.
 #
-# 64-BIT is the build that works. MSYS2's UCRT64 environment has SFML 3.0.2,
+# The 64-bit build uses MSYS2's UCRT64 environment, which ships SFML 3,
 # which is what TSC needs since the SFML 3 port (#729). Its libxml++ 2.6 has
 # since been delisted from ucrt64.db as well ("target not found:
 # mingw-w64-ucrt-x86_64-libxml++2.6"), while the package itself is still served
@@ -167,7 +160,8 @@ jobs:
               mingw-w64-ucrt-x86_64-freetype
               mingw-w64-ucrt-x86_64-expat
               mingw-w64-ucrt-x86_64-libpng
-              mingw-w64-ucrt-x86_64-gettext
+              mingw-w64-ucrt-x86_64-gettext-runtime
+              mingw-w64-ucrt-x86_64-gettext-tools
               mingw-w64-ucrt-x86_64-nsis
           - name: win32
             msystem: MINGW32
