@@ -24,6 +24,9 @@
 #include "../../objects/level_entry.hpp"
 #include "../errors.hpp"
 #include "editor.hpp"
+#include <CEGUI/BasicImage.h>
+#include <CEGUI/Texture.h>
+#include <filesystem>
 #include <functional>
 
 #define TABPANE_OUT_OF_SIGHT_X -0.19f
@@ -1247,27 +1250,35 @@ std::string Editor::load_cegui_image(boost::filesystem::path path)
     std::string escaped_path(path_to_utf8(path));
     string_replace_all(escaped_path, "/", "+"); // CEGUI doesn't like / in ImageManager image names
 
-    /* CEGUI only knows about image sets, not about single images.
-     * Thus we effectively add one-image imagesets here to have CEGUI
-     * display our image. Note CEGUI also caches these images and will
-     * throw a CEGUI::AlreadyExsitsException in addFromImageFile() if
-     * an image is added multiple times (like multiple loads of the
-     * editor or just the same item being added to multiple menus).
-     * Thus we have to check if the item graphic has been cached before,
-     * and only if that isn't the case, load the file from disk in the
-     * way described. */
-    if (!CEGUI::ImageManager::getSingleton().isDefined(escaped_path)) {
-        try {
-            // An unregistered group lets the default provider use the full path.
-            // A custom image and the game data can be on different Windows drives.
-            CEGUI::ImageManager::getSingleton().addFromImageFile(escaped_path, path_to_utf8(path), "editor-absolute-images");
-        }
-        catch (const CEGUI::Exception& error) {
-            std::cerr << "Could not load editor thumbnail " << path_to_utf8(path)
-                      << ": " << error.what() << std::endl;
-            const fs::path placeholder = pResource_Manager->Get_Game_Pixmap("game/image_not_found.png");
-            return path == placeholder ? std::string() : load_cegui_image(placeholder);
-        }
+    auto& images = CEGUI::ImageManager::getSingleton();
+    if (images.isDefined(escaped_path))
+        return escaped_path;
+
+    const auto placeholder = pResource_Manager->Get_Game_Pixmap("game/image_not_found.png");
+    // Match the native-path decoder used by game sprites, including Unicode
+    // paths on Windows and PNG variants that CEGUI's file codec cannot read.
+    sf::Image source;
+    if (!source.loadFromFile(std::filesystem::path(path.native())))
+        return path == placeholder ? std::string() : load_cegui_image(placeholder);
+
+    auto& renderer = *CEGUI::System::getSingleton().getRenderer();
+    CEGUI::Texture* texture = nullptr;
+    try {
+        texture = &renderer.createTexture(escaped_path);
+        const auto size = source.getSize();
+        const CEGUI::Sizef dimensions(static_cast<float>(size.x), static_cast<float>(size.y));
+        texture->loadFromMemory(source.getPixelsPtr(), dimensions, CEGUI::Texture::PF_RGBA);
+
+        auto& image = static_cast<CEGUI::BasicImage&>(images.create("BasicImage", escaped_path));
+        image.setTexture(texture);
+        image.setArea(CEGUI::Rectf(CEGUI::Vector2f(0.0f, 0.0f), dimensions));
+    }
+    catch (const CEGUI::Exception& error) {
+        if (texture)
+            renderer.destroyTexture(*texture);
+        std::cerr << "Could not load editor thumbnail " << path_to_utf8(path)
+                  << ": " << error.what() << std::endl;
+        return path == placeholder ? std::string() : load_cegui_image(placeholder);
     }
 
     return escaped_path;
