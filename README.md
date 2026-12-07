@@ -50,6 +50,12 @@ please consider the following:
   causes GitHub to automatically close the corresponding ticket if
   we merge your changes.
 
+Historical artwork sources are preserved in the
+[last TSC revision containing the drafts](https://github.com/Secretchronicles/TSC/tree/cf2e2d99aebd6bd788348425e2f6e478a4e4a028/drafts).
+The archive contains editable artwork and other reference files. Keep those
+sources in the [Drafts repository](https://github.com/Secretchronicles/Drafts)
+and place the exported assets under `tsc/data/`.
+
 Custom local configurations are provided for Emacs and ViM. In order for local
 ViM configurations to work, you will need the localvimrc plugin, which can be
 installed with the following command on most Bourne-compatible shells:
