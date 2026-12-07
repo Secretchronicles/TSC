@@ -254,15 +254,19 @@ static mrb_value Set_Jewel_Color(mrb_state* p_state, mrb_value self)
 /**
  * Method: BonusBox#goldcolor
  *
- *   goldcolor() → a_symbol
+ *   goldcolor() → a_symbol or nil
  *
- * Returns the color for jewels in this box. See
- * L<#goldcolor=> for possible return values.
+ * Returns the color for jewels in this box, or C<nil> when the box
+ * contains another item. See L<#goldcolor=> for possible colors.
  */
 static mrb_value Get_Jewel_Color(mrb_state* p_state, mrb_value self)
 {
     BonusBox* p_box = Get_Data_Ptr<BonusBox>(p_state, self);
-    switch (p_box->m_jewel_color) {
+    const auto color = p_box->Get_Jewel_Color();
+    if (!color)
+        return mrb_nil_value();
+
+    switch (*color) {
     case COL_DEFAULT:
         return str2sym(p_state, "default");
     case COL_BLUE:

@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep jewel color and rewards separate from power-up box contents.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Reuse parsed level data when restarting or reloading an unchanged level.
 		(by Lauri Ojansivu)
 	* Preload level data near sublevel exits and at accessible map waypoints.

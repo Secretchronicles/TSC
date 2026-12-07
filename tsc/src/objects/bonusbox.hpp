@@ -17,6 +17,8 @@
 #ifndef TSC_BONUSBOX_HPP
 #define TSC_BONUSBOX_HPP
 
+#include <optional>
+
 #include "../core/global_basic.hpp"
 #include "../core/xml_attributes.hpp"
 #include "../objects/box.hpp"
@@ -68,8 +70,9 @@ namespace TSC {
          * and not to use lower items automatically
         */
         void Set_Force_Best_Item(bool enable);
-        // Set the gold color
+        // Change the color of jewel contents.
         void Set_Jewel_Color(DefaultColor new_color);
+        std::optional<DefaultColor> Get_Jewel_Color() const;
 
         // Activates the bonus item
         virtual void Activate(void);
@@ -109,14 +112,21 @@ namespace TSC {
         */
         typedef vector<MovingSprite*> MovingSpriteList;
         MovingSpriteList m_active_items;
-        // Jewel color
-        DefaultColor m_jewel_color;
 
         // Save to node
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);
 
-    protected:
-        // typename inherited
+    private:
+        // Ruby and the editor can change a box's contents without replacing the box.
+        struct JewelContents {
+            DefaultColor color = COL_BLUE;
+
+            GLSurface* Image() const;
+            const char* Name() const;
+            void Spawn(const BonusBox& box) const;
+        };
+
+        std::optional<JewelContents> m_jewel;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

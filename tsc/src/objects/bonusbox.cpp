@@ -62,7 +62,7 @@ BonusBox::BonusBox(XmlAttributes& attributes, SpriteManager* sprite_manager)
     Set_Force_Best_Item(string_to_int(attributes["force_best_item"]));
     // gold color
     if (box_type == TYPE_JEWEL)
-        Set_Jewel_Color(Get_Color_Id(attributes.fetch("gold_color", Get_Color_Name(m_jewel_color))));
+        Set_Jewel_Color(Get_Color_Id(attributes.fetch("gold_color", "blue")));
 }
 
 BonusBox::~BonusBox(void)
@@ -83,7 +83,7 @@ void BonusBox::Init(void)
 
     Set_Animation_Type("Bonus");
     box_type = TYPE_UNDEFINED;
-    m_jewel_color = COL_BLUE;
+    m_jewel.reset();
     m_name = _("Bonusbox Empty");
 
     mp_force_best_item_box = NULL;
@@ -98,7 +98,8 @@ BonusBox* BonusBox::Create_Copy() const
     bonusbox->Set_Bonus_Type(box_type);
     bonusbox->Set_Invisible(m_box_invisible);
     bonusbox->Set_Force_Best_Item(m_force_best_item);
-    bonusbox->Set_Jewel_Color(m_jewel_color);
+    if (m_jewel)
+        bonusbox->Set_Jewel_Color(m_jewel->color);
     bonusbox->Set_Useable_Count(m_start_useable_count, true);
     return bonusbox;
 }
@@ -109,9 +110,9 @@ xmlpp::Element* BonusBox::Save_To_XML_Node(xmlpp::Element* p_element)
 
     // force best possible item
     Add_Property(p_node, "force_best_item", m_force_best_item);
-    // gold color
-    if (box_type == TYPE_JEWEL)
-        Add_Property(p_node, "gold_color", Get_Color_Name(m_jewel_color));
+    // Keep the legacy XML property for jewel boxes.
+    if (m_jewel)
+        Add_Property(p_node, "gold_color", Get_Color_Name(m_jewel->color));
 
     return p_node;
 }
@@ -140,6 +141,7 @@ void BonusBox::Set_Bonus_Type(SpriteType bonus_type)
     }
 
     box_type = bonus_type;
+    m_jewel.reset();
 
     // set item image
     if (box_type == TYPE_UNDEFINED) {
@@ -176,7 +178,8 @@ void BonusBox::Set_Bonus_Type(SpriteType bonus_type)
         m_name = _("Bonusbox Lemon");
     }
     else if (box_type == TYPE_JEWEL) {
-        Set_Jewel_Color(m_jewel_color);
+        m_jewel.emplace();
+        Set_Jewel_Color(m_jewel->color);
     }
     else if (box_type == TYPE_BERRY_POISON) {
         m_item_image = ImageSet::Fetch_Single_Image("game/items/berry_poison.imgset");
@@ -198,22 +201,41 @@ void BonusBox::Set_Force_Best_Item(bool enable)
     m_force_best_item = enable;
 }
 
+GLSurface* BonusBox::JewelContents::Image() const
+{
+    return ImageSet::Fetch_Single_Image(color == COL_RED ? "game/items/goldpiece/red/jewel.imgset"
+                                                        : "game/items/goldpiece/yellow/jewel.imgset");
+}
+
+const char* BonusBox::JewelContents::Name() const
+{
+    return color == COL_RED ? _("Bonusbox Red Jewel") : _("Bonusbox Jewel");
+}
+
+void BonusBox::JewelContents::Spawn(const BonusBox& box) const
+{
+    pAudio->Play_Sound("item/jewel_1.ogg");
+    auto* jewel = new JumpingJewel(box.m_sprite_manager, color);
+    const float x = box.m_start_pos_x - ((box.m_item_image->m_w - box.m_rect.m_w) / 2);
+    jewel->Set_Pos(x, box.m_pos_y, true);
+    box.m_sprite_manager->Add(jewel);
+}
+
 void BonusBox::Set_Jewel_Color(DefaultColor new_color)
 {
-    m_jewel_color = new_color == COL_RED ? COL_RED : COL_BLUE;
-
-    if (box_type != TYPE_JEWEL) {
+    if (!m_jewel)
         return;
-    }
 
-    if (m_jewel_color == COL_BLUE) {
-        m_item_image = ImageSet::Fetch_Single_Image("game/items/goldpiece/yellow/jewel.imgset");
-        m_name = _("Bonusbox Jewel");
-    }
-    else {
-        m_item_image = ImageSet::Fetch_Single_Image("game/items/goldpiece/red/jewel.imgset");
-        m_name = _("Bonusbox Red Jewel");
-    }
+    m_jewel->color = new_color == COL_RED ? COL_RED : COL_BLUE;
+    m_item_image = m_jewel->Image();
+    m_name = m_jewel->Name();
+}
+
+std::optional<DefaultColor> BonusBox::Get_Jewel_Color() const
+{
+    if (!m_jewel)
+        return std::nullopt;
+    return m_jewel->color;
 }
 
 void BonusBox::Activate(void)
@@ -294,13 +316,8 @@ void BonusBox::Activate(void)
         // add to global objects
         m_sprite_manager->Add(lemon);
     }
-    else if (box_type == TYPE_JEWEL) {
-        pAudio->Play_Sound("item/jewel_1.ogg");
-
-        JumpingJewel* jewel = new JumpingJewel(m_sprite_manager, m_jewel_color);
-        jewel->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_pos_y, true);
-        // add to global objects
-        m_sprite_manager->Add(jewel);
+    else if (m_jewel) {
+        m_jewel->Spawn(*this);
     }
     else {
         cerr << "Error : Unknown bonusbox item type " << box_type << endl;
@@ -488,7 +505,6 @@ void BonusBox::Editor_Activate(void)
 
     mp_jewel_color_box->addItem(new CEGUI::ListboxTextItem("blue"));
     mp_jewel_color_box->addItem(new CEGUI::ListboxTextItem("red"));
-    mp_jewel_color_box->setText(Get_Color_Name(m_jewel_color));
 
     mp_jewel_color_box->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&BonusBox::Editor_Jewel_Color_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Jewel color"), UTF8_("Jewel color if the item is a jewel"), mp_jewel_color_box);
@@ -517,13 +533,10 @@ void BonusBox::Editor_State_Update(void)
         mp_force_best_item_box->setEnabled(true);
     }
 
-    // gold color
-    if (box_type != TYPE_JEWEL) {
-        mp_jewel_color_box->setEnabled(false);
-    }
-    else {
-        mp_jewel_color_box->setEnabled(true);
-    }
+    // Only jewel contents have a color to edit.
+    mp_jewel_color_box->setEnabled(m_jewel.has_value());
+    mp_jewel_color_box->setText(m_jewel ? Get_Color_Name(m_jewel->color) : "");
+
 }
 
 bool BonusBox::Editor_Animation_Select(const CEGUI::EventArgs& event)
