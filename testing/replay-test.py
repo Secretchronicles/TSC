@@ -45,12 +45,14 @@ def level_hash(path):
     return checksum
 
 
-def check_video(path):
+def check_video(path, expected_size=None):
     with path.open("rb") as stream:
         header = stream.readline().split()
         assert header[0] == b"YUV4MPEG2" and b"F32:1" in header and b"C444" in header, header
         width = int(next(token[1:] for token in header if token.startswith(b"W")))
         height = int(next(token[1:] for token in header if token.startswith(b"H")))
+        if expected_size is not None:
+            assert (width, height) == expected_size, (width, height)
         size = width * height * 3
         assert size > 0
         for _ in range(4):
@@ -83,6 +85,15 @@ def test_replays(tsc, directory):
     assert records[-1] == "E 4", records
     run("Europe/Helsinki", "--play-replay", replay, level, "--video", video)
     check_video(video)
+
+    sized_video = directory / "clock-801x601.y4m"
+    run("UTC", "--play-replay", replay, level, "--video", sized_video, "--video-size", "801x601")
+    check_video(sized_video, (801, 601))
+
+    rejected_video = directory / "invalid.y4m"
+    run("UTC", "--play-replay", replay, level, "--video", rejected_video, "--video-size", "8192x0",
+        error="Video size must be WIDTHxHEIGHT")
+    assert not rejected_video.exists()
 
     corrupt = directory / "corrupt.replay"
     corrupt.write_text("\n".join([*records[:-1], "E 5"]) + "\n", encoding="utf-8")

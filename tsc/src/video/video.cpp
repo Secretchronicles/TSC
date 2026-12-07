@@ -238,7 +238,11 @@ void Video::Init_Video(bool reload_textures_from_file /* = false */, bool use_pr
             videomode.size.y = desktopmode.size.y;
     }
 
-    const bool fullscreen = pPreferences->m_video_fullscreen;
+    const auto& replay = Get_Level_Replay();
+    const auto video_size = replay.Requested_Video_Size();
+    if (video_size)
+        videomode.size = *video_size;
+    const bool fullscreen = !video_size && pPreferences->m_video_fullscreen;
     // A window can have dimensions that are unavailable as a fullscreen display mode.
     if (fullscreen && !videomode.isValid()) {
         cerr << "Warning : Video Resolution " << videomode.size.x << "x" << videomode.size.y << " is not supported" << endl;
@@ -256,7 +260,7 @@ void Video::Init_Video(bool reload_textures_from_file /* = false */, bool use_pr
         }
     }
 
-    uint32_t style = sf::Style::Default;
+    const uint32_t style = replay.Exporting_Video() ? sf::Style::Titlebar | sf::Style::Close : sf::Style::Default;
     sf::State state = fullscreen ? sf::State::Fullscreen : sf::State::Windowed;
 
     mp_window->create(videomode, CAPTION, style, state);

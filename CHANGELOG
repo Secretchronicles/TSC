@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Support an explicit fixed resolution for replay video exports.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Pause replay playback with Space and advance one simulation
 	  step at a time with Right Arrow.
 		(by Lauri Ojansivu)

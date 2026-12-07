@@ -35,12 +35,14 @@ Use relative image paths when upgrading legacy artwork references.
 Play a custom level from a level file and record its input to a new replay file.
 Close the window to stop recording.
 .TP
-\fB\-\-play-replay\fR \fIFILE LEVEL\fR [\fB\-\-video\fR \fIVIDEO.y4m\fR]
+\fB\-\-play-replay\fR \fIFILE LEVEL\fR [\fB\-\-video\fR \fIVIDEO.y4m\fR [\fB\-\-video-size\fR \fIWIDTHxHEIGHT\fR]]
 Replay the recorded input against the same level file. Keep the same game
 version and level dependencies for playback. During playback, Space pauses or
 resumes and Right Arrow advances one simulation step while paused. The optional
 video export runs without spectator controls and writes one frame per
-simulation step to a new YUV4MPEG2 file without audio.
+simulation step to a new YUV4MPEG2 file without audio. Set the export resolution
+with the optional video-size argument. It opens a fixed-size window for that
+export and leaves the saved display settings intact.
 .TP
 \fB\-h\fR, \fB\-\-help\fR
 display the help message and exit

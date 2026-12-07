@@ -2,6 +2,7 @@
 
 #include <boost/filesystem/operations.hpp>
 #include <array>
+#include <charconv>
 #include <ctime>
 #include <locale>
 #include <sstream>
@@ -254,10 +255,25 @@ bool LevelReplay::Read_Frame(ReplayFrame& frame)
     return true;
 }
 
-void LevelReplay::Open_Video(const boost::filesystem::path& filename)
+void LevelReplay::Open_Video(const boost::filesystem::path& filename, std::optional<std::string> size)
 {
     if (!m_playing)
         throw std::runtime_error("Video export requires replay playback");
+    if (size) {
+        const auto separator = size->find('x');
+        const auto* begin = size->data();
+        const auto* end = begin + size->size();
+        sf::Vector2u requested;
+        const auto parse_dimension = [](const char* start, const char* stop, unsigned int& value) {
+            const auto result = std::from_chars(start, stop, value);
+            return result.ec == std::errc{} && result.ptr == stop && value > 0 && value <= 4096;
+        };
+        if (separator == std::string::npos ||
+            !parse_dimension(begin, begin + separator, requested.x) ||
+            !parse_dimension(begin + separator + 1, end, requested.y))
+            throw std::runtime_error("Video size must be WIDTHxHEIGHT with dimensions from 1 to 4096");
+        m_requested_video_size = requested;
+    }
     if (boost::filesystem::exists(filename))
         throw std::runtime_error("The video output file already exists");
     m_video.open(filename, std::ios::binary);
@@ -270,15 +286,17 @@ void LevelReplay::Write_Video_Frame(unsigned int width, unsigned int height, con
 {
     m_video_frame_pending = false;
     if (width == 0 || height == 0)
-        throw std::runtime_error("Cannot export an empty replay frame");
+        throw ReplayLevelError("Cannot export an empty replay frame");
     if (m_video_width == 0) {
+        if (m_requested_video_size && *m_requested_video_size != sf::Vector2u(width, height))
+            throw ReplayLevelError("The window could not provide the requested replay video size");
         m_video_width = width;
         m_video_height = height;
         m_video << "YUV4MPEG2 W" << width << " H" << height << " F" << speedfactor_fps
                 << ":1 Ip A1:1 C444 XCOLORRANGE=LIMITED\n";
     }
     else if (width != m_video_width || height != m_video_height) {
-        throw std::runtime_error("Window size changed during replay video export");
+        throw ReplayLevelError("Window size changed during replay video export");
     }
 
     // YUV4MPEG2 stores top-down planar Y, Cb and Cr. OpenGL returns bottom-up interleaved RGB.
@@ -300,7 +318,7 @@ void LevelReplay::Write_Video_Frame(unsigned int width, unsigned int height, con
     m_video << "FRAME\n";
     m_video.write(reinterpret_cast<const char*>(planes.data()), static_cast<std::streamsize>(planes.size()));
     if (!m_video)
-        throw std::runtime_error("Cannot write the replay video");
+        throw ReplayLevelError("Cannot write the replay video");
 }
 
 } // namespace TSC

@@ -1,7 +1,9 @@
 #ifndef TSC_REPLAY_HPP
 #define TSC_REPLAY_HPP
 
+#include <SFML/System/Vector2.hpp>
 #include <boost/filesystem/fstream.hpp>
+#include <optional>
 #include <cstdint>
 #include <stdexcept>
 #include <string>
@@ -53,7 +55,8 @@ public:
     void Verify_End();
     void Check_Level_Load(const std::string& filename, const std::string& source);
 
-    void Open_Video(const boost::filesystem::path& filename);
+    void Open_Video(const boost::filesystem::path& filename, std::optional<std::string> size = std::nullopt);
+    std::optional<sf::Vector2u> Requested_Video_Size() const { return m_requested_video_size; }
     bool Exporting_Video() const { return m_video.is_open(); }
     void Mark_Video_Frame() { m_video_frame_pending = Exporting_Video(); }
     bool Has_Video_Frame() const { return m_video_frame_pending; }
@@ -63,6 +66,7 @@ private:
     boost::filesystem::ifstream m_input;
     boost::filesystem::ofstream m_output;
     boost::filesystem::ofstream m_video;
+    std::optional<sf::Vector2u> m_requested_video_size;
     unsigned int m_video_width = 0;
     unsigned int m_video_height = 0;
     bool m_video_frame_pending = false;
