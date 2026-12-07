@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep libxml++ headers, libraries and pkg-config targets specific to the
+	  selected ABI when reusing an existing CMake build directory.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Apply projectile and targeted enemy collision effects to the contacted player.
 		(by Lauri Ojansivu)
 
