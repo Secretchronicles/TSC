@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Start a cinematic camera preview at the segment selected
+	  in the trigger timeline.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Step to the preceding or following waypoint in the path
 	  editor and center the view on the newly selected endpoint.
 		(by Lauri Ojansivu)

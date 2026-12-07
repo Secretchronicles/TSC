@@ -69,8 +69,8 @@ namespace TSC {
         void Update(void);
         bool Play_Path(const std::string& identifier, float speed, float hold_ticks = 0.0f,
                        std::function<void()> completed = {},
-                       std::function<void(unsigned int)> waypoint = {});
-        bool Toggle_Editor_Path_Preview(const std::string& path, float speed, float hold_ticks);
+                       std::function<void(unsigned int)> waypoint = {}, unsigned int start_segment = 0);
+        bool Toggle_Editor_Path_Preview(const std::string& path, float speed, float hold_ticks, unsigned int start_segment);
         void Stop_Editor_Path_Preview();
 
         // center on the player with the given direction ( DIR_HORIZONTAL, DIR_VERTICAL and DIR_ALL )

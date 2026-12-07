@@ -355,7 +355,8 @@ void Camera::Update_Limit_Y(float& y) const
 }
 
 bool Camera::Play_Path(const std::string& identifier, float speed, float hold_ticks,
-                       std::function<void()> completed, std::function<void(unsigned int)> waypoint)
+                       std::function<void()> completed, std::function<void(unsigned int)> waypoint,
+                       unsigned int start_segment)
 {
     if (m_path || !m_sprite_manager || !std::isfinite(speed) || speed <= 0.0f ||
         !std::isfinite(hold_ticks) || hold_ticks < 0.0f)
@@ -363,9 +364,10 @@ bool Camera::Play_Path(const std::string& identifier, float speed, float hold_ti
 
     auto path = std::make_unique<PathState>(m_sprite_manager);
     path->Set_Path_Identifier(identifier);
-    if (!path->m_path || path->m_path->m_segments.empty())
+    if (!path->m_path || start_segment >= path->m_path->m_segments.size())
         return false;
 
+    path->Move_From_Segment(start_segment);
     m_path = std::move(path);
     m_path_speed = speed;
     m_path_hold_ticks = hold_ticks;
@@ -380,7 +382,7 @@ bool Camera::Play_Path(const std::string& identifier, float speed, float hold_ti
     return true;
 }
 
-bool Camera::Toggle_Editor_Path_Preview(const std::string& path, float speed, float hold_ticks)
+bool Camera::Toggle_Editor_Path_Preview(const std::string& path, float speed, float hold_ticks, unsigned int start_segment)
 {
     if (m_editor_preview_origin) {
         Stop_Editor_Path_Preview();
@@ -391,7 +393,7 @@ bool Camera::Toggle_Editor_Path_Preview(const std::string& path, float speed, fl
 
     const GLPoint origin(m_x, m_y);
     const float offset = m_x_offset;
-    if (!Play_Path(path, speed, hold_ticks))
+    if (!Play_Path(path, speed, hold_ticks, {}, {}, start_segment))
         return false;
 
     m_editor_preview_origin = origin;
