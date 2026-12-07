@@ -152,6 +152,7 @@ namespace TSC {
         bool m_camera_actor_follows = false;
         std::string m_camera_actor_path;
         std::optional<float> m_camera_actor_rotation;
+        std::optional<float> m_camera_actor_scale;
     };
 
     /* *** *** *** *** *** *** *** Path class *** *** *** *** *** *** *** *** *** *** */
@@ -251,6 +252,7 @@ namespace TSC {
         CEGUI::ToggleButton* mp_camera_actor_follows = nullptr;
         CEGUI::Editbox* mp_camera_actor_path = nullptr;
         CEGUI::Editbox* mp_camera_actor_rotation = nullptr;
+        CEGUI::Editbox* mp_camera_actor_scale = nullptr;
 
         // string identifier (so objects can link to us)
         std::string m_identifier;

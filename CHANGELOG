@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Add cinematic actor scale keyframes to the path editor.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Add cinematic actor rotation keyframes to the path editor.
 		(by Lauri Ojansivu)
 

@@ -505,6 +505,9 @@ Path::Path(XmlAttributes& attributes, SpriteManager* sprite_manager)
             std::numeric_limits<float>::quiet_NaN());
         if (std::isfinite(rotation))
             obj.m_camera_actor_rotation = std::fmod(rotation, 360.0f);
+        const float scale = attributes.fetch<float>("segment_" + str_pos + "_camera_actor_scale", 0.0f);
+        if (std::isfinite(scale) && scale > 0.0f)
+            obj.m_camera_actor_scale = scale;
 
         m_segments.push_back(obj);
         count++;
@@ -599,6 +602,8 @@ xmlpp::Element* Path::Save_To_XML_Node(xmlpp::Element* p_element)
             Add_Property(p_node, "segment_" + str_pos + "_camera_actor_path", m_segments[i].m_camera_actor_path);
         if (m_segments[i].m_camera_actor_rotation)
             Add_Property(p_node, "segment_" + str_pos + "_camera_actor_rotation", *m_segments[i].m_camera_actor_rotation);
+        if (m_segments[i].m_camera_actor_scale)
+            Add_Property(p_node, "segment_" + str_pos + "_camera_actor_scale", *m_segments[i].m_camera_actor_scale);
     }
 
     return p_node;
@@ -957,6 +962,24 @@ void Path::Editor_Activate(void)
     });
     pLevel_Editor->Add_Config_Widget(UTF8_("Actor rotation"), UTF8_("Degrees of rotation at this waypoint. Leave empty to keep the actor's current rotation."), mp_camera_actor_rotation);
 
+    mp_camera_actor_scale = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "path_segment_camera_actor_scale"));
+    const auto scale = m_segments[m_editor_selected_segment].m_camera_actor_scale;
+    mp_camera_actor_scale->setText(scale ? float_to_string(*scale, 6, false) : "");
+    mp_camera_actor_scale->subscribeEvent(CEGUI::Editbox::EventTextChanged, [this](const CEGUI::EventArgs&) {
+        auto& scale = m_segments[m_editor_selected_segment].m_camera_actor_scale;
+        const std::string text = mp_camera_actor_scale->getText().c_str();
+        if (text.empty()) {
+            scale.reset();
+        }
+        else if (Is_Valid_Number(text)) {
+            const float value = string_to_float(text);
+            if (std::isfinite(value) && value > 0.0f)
+                scale = value;
+        }
+        return true;
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Actor scale"), UTF8_("Size multiplier at this waypoint. Leave empty to keep the actor's current scale."), mp_camera_actor_scale);
+
     // init
     Editor_Init();
 }
@@ -980,6 +1003,7 @@ void Path::Editor_Deactivate(void)
     mp_camera_actor_follows = nullptr;
     mp_camera_actor_path = nullptr;
     mp_camera_actor_rotation = nullptr;
+    mp_camera_actor_scale = nullptr;
     mp_segment_box = NULL;
 }
 
@@ -1018,6 +1042,8 @@ void Path::Editor_State_Update(void)
         m_segments[m_editor_selected_segment].m_camera_actor_path.c_str()));
     const auto rotation = m_segments[m_editor_selected_segment].m_camera_actor_rotation;
     mp_camera_actor_rotation->setText(rotation ? float_to_string(*rotation, 6, false) : "");
+    const auto scale = m_segments[m_editor_selected_segment].m_camera_actor_scale;
+    mp_camera_actor_scale->setText(scale ? float_to_string(*scale, 6, false) : "");
 
     // do not allow to change the start point position
     if (m_editor_selected_segment == 0) {
@@ -1098,6 +1124,7 @@ bool Path::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
     new_segment.m_camera_actor_follows = false;
     new_segment.m_camera_actor_path.clear();
     new_segment.m_camera_actor_rotation.reset();
+    new_segment.m_camera_actor_scale.reset();
     new_segment.Set_Pos(new_segment.m_x2, new_segment.m_y2, new_segment.m_x2 + 20, new_segment.m_y2 - 20);
     m_segments.insert(m_segments.begin() + m_editor_selected_segment + 1, new_segment);
 
