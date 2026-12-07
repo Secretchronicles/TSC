@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Allow contact mines and blasts to affect additional players in
+	  the same level.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Allow level scripts to spawn an additional player on a separate
 	  joystick with Level.spawn_player.
 		(by Lauri Ojansivu)

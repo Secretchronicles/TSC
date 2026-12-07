@@ -13,7 +13,21 @@
 #include "box.hpp"
 #include "crate.hpp"
 
+#include <algorithm>
+
 namespace TSC {
+
+namespace {
+
+LevelPlayer* Active_Player_In_Scene(Sprite* sprite, const SpriteManager* manager)
+{
+    auto* player = dynamic_cast<LevelPlayer*>(sprite);
+    if (!player || player->m_sprite_manager != manager || !player->m_active || player->m_alex_type == ALEX_DEAD)
+        return nullptr;
+    return player;
+}
+
+} // namespace
 
 Explosive::Explosive(XmlAttributes& attributes, SpriteManager* manager)
     : Sprite(manager, "explosive"), m_contact_trigger(attributes.fetch<bool>("contact_trigger", false))
@@ -61,10 +75,14 @@ void Explosive::Update()
     if (!m_active || editor_enabled)
         return;
 
-    if (m_contact_trigger && pLevel_Player && pLevel_Player->m_active &&
-        pLevel_Player->m_sprite_manager == m_sprite_manager &&
-        pLevel_Player->m_alex_type != ALEX_DEAD && m_col_rect.Intersects(pLevel_Player->m_col_rect))
-        Ignite();
+    if (m_contact_trigger && !m_ignited) {
+        SpriteList contacts;
+        m_sprite_manager->Get_Colliding_Objects(contacts, m_col_rect, true, this);
+        if (std::any_of(contacts.begin(), contacts.end(), [this](Sprite* sprite) {
+            return Active_Player_In_Scene(sprite, m_sprite_manager) != nullptr;
+        }))
+            Ignite();
+    }
     if (!m_ignited)
         return;
 
@@ -90,8 +108,8 @@ void Explosive::Apply_Blast(Sprite& source, float radius, bool fatal_to_player)
     SpriteList objects;
     source.m_sprite_manager->Get_Colliding_Objects(objects, bounds, true, &source);
     for (Sprite* object : objects) {
-        if (object == pLevel_Player)
-            pLevel_Player->DownGrade_Player(true, fatal_to_player);
+        if (auto* player = Active_Player_In_Scene(object, source.m_sprite_manager))
+            player->DownGrade_Player(true, fatal_to_player);
         else if (auto* explosive = dynamic_cast<Explosive*>(object))
             explosive->Ignite();
         else if (auto* enemy = dynamic_cast<Enemy*>(object)) {
