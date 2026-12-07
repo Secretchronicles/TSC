@@ -214,16 +214,17 @@ void Ball::Destroy(void)
         return;
     }
 
-    if (m_ball_type == FIREBALL_DEFAULT) {
-        pActive_Animation_Manager->Add(new AnimationFireball(m_sprite_manager, m_pos_x + m_col_rect.m_w / 2, m_pos_y + m_col_rect.m_h / 2));
+    if (m_sprite_manager && m_ball_type == FIREBALL_DEFAULT) {
+        m_sprite_manager->Add_Animation(std::make_unique<AnimationFireball>(
+            m_sprite_manager, m_pos_x + m_col_rect.m_w / 2, m_pos_y + m_col_rect.m_h / 2));
     }
-    else if (m_ball_type == ICEBALL_DEFAULT) {
+    else if (m_sprite_manager && m_ball_type == ICEBALL_DEFAULT) {
         // create animation
-        ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
-        Generate_Particles(anim);
+        auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
+        Generate_Particles(anim.get());
         anim->Set_Quota(15);
         anim->Emit();
-        pActive_Animation_Manager->Add(anim);
+        m_sprite_manager->Add_Animation(std::move(anim));
     }
 
     MovingSprite::Destroy();
@@ -318,12 +319,13 @@ void Ball::Draw(SurfaceRequest* request /* = NULL */)
 
 void Ball::Generate_Particles(ParticleEmitter* anim /* = NULL */) const
 {
-    bool create_anim = false;
-
+    std::unique_ptr<ParticleEmitter> trail;
     if (!anim) {
-        create_anim = true;
-        // create animation
-        anim = new ParticleEmitter(m_sprite_manager);
+        if (!m_sprite_manager)
+            return;
+        // Create an emitter for the trail when the caller did not provide one.
+        trail = std::make_unique<ParticleEmitter>(m_sprite_manager);
+        anim = trail.get();
     }
 
     anim->Set_Emitter_Rect(m_col_rect);
@@ -355,9 +357,9 @@ void Ball::Generate_Particles(ParticleEmitter* anim /* = NULL */) const
     anim->Set_Speed(0.35f, 0.3f);
     anim->Set_Scale(0.4f, 0.2f);
 
-    if (create_anim) {
-        anim->Emit();
-        pActive_Animation_Manager->Add(anim);
+    if (trail) {
+        trail->Emit();
+        m_sprite_manager->Add_Animation(std::move(trail));
     }
 }
 
@@ -497,15 +499,17 @@ void Ball::Handle_Collision_Massive(ObjectCollision* collision)
             m_vely = -10.0f;
 
             // create animation
-            AnimationFireball* anim = new AnimationFireball(m_sprite_manager, m_pos_x + m_col_rect.m_w / 2, m_pos_y + m_col_rect.m_h / 2);
+            auto anim = std::make_unique<AnimationFireball>(
+                m_sprite_manager, m_pos_x + m_col_rect.m_w / 2, m_pos_y + m_col_rect.m_h / 2);
             anim->Set_Fading_Speed(3.0f);
-            pActive_Animation_Manager->Add(anim);
+            if (m_sprite_manager)
+                m_sprite_manager->Add_Animation(std::move(anim));
         }
         else if (m_ball_type == ICEBALL_DEFAULT) {
             m_vely = -5.0f;
 
             // create animation
-            ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+            auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
             anim->Set_Pos(m_pos_x + m_col_rect.m_w / 2, m_pos_y + m_col_rect.m_h / 2, true);
             anim->Set_Image(pVideo->Get_Surface("animation/particles/cloud.png"));
             anim->Set_Direction_Range(0, 180);
@@ -517,7 +521,8 @@ void Ball::Handle_Collision_Massive(ObjectCollision* collision)
             anim->Set_Speed(0.5f, 0.4f);
             anim->Set_Scale(0.3f, 0.4f);
             anim->Emit();
-            pActive_Animation_Manager->Add(anim);
+            if (m_sprite_manager)
+                m_sprite_manager->Add_Animation(std::move(anim));
         }
     }
     // other directions
