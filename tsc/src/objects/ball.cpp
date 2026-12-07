@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "explosive.hpp"
 #include "../level/object_factory.hpp"
 #include "../objects/ball.hpp"
 #include "temperature_block.hpp"
@@ -307,6 +308,9 @@ void Ball::Generate_Particles(ParticleEmitter* anim /* = NULL */) const
 
 CollisionValidType Ball::Validate_Collision(Sprite* obj)
 {
+    if (auto* explosive = dynamic_cast<Explosive*>(obj); explosive && explosive->m_active && m_ball_type == FIREBALL_DEFAULT)
+        return COL_VTYPE_INTERNAL;
+
     // basic validation checking
     CollisionValidType basic_valid = Validate_Collision_Ghost(obj);
 
@@ -404,6 +408,13 @@ void Ball::Handle_Collision_Enemy(ObjectCollision* collision)
 
 void Ball::Handle_Collision_Massive(ObjectCollision* collision)
 {
+    if (auto* explosive = dynamic_cast<Explosive*>(collision->m_obj);
+        explosive && explosive->m_active && m_ball_type == FIREBALL_DEFAULT) {
+        explosive->Ignite();
+        Destroy_Ball(true);
+        return;
+    }
+
     if (auto* block = dynamic_cast<TemperatureBlock*>(collision->m_obj)) {
         if (block->React_To_Projectile(m_ball_type == FIREBALL_DEFAULT)) {
             Destroy_Ball(true);

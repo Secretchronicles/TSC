@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Add contact mines and blast crates that can trigger chain reactions with Larry.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Add ghost variants of Larry and Pip, with configurable appearance, flight and paths for enemies.
 		(by Lauri Ojansivu)
 

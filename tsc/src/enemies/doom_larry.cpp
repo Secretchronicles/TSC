@@ -13,6 +13,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../objects/explosive.hpp"
 #include "../level/object_factory.hpp"
 #include "doom_larry.hpp"
 #include "../core/xml_attributes.hpp"
@@ -99,34 +100,7 @@ std::string DoomLarry::Get_XML_Type_Name()
 
 void DoomLarry::Kill_Objects_in_Explosion_Range()
 {
-    GLCircle explosion_radius(m_pos_x + m_rect.m_w / 2.0,
-                               m_pos_y + m_rect.m_h / 2.0,
-                               200.0f);
-
-    // Find all objects we can destroy (note that if another
-    // Larry is inside this radius, he will explode likewise
-    // and check himself for further destructions in his radius)
-    SpriteList objects;
-    pActive_Level->m_sprite_manager->Get_Colliding_Objects(objects, explosion_radius, true, this);
-
-    // DESTROY ’EM ALL.
-    // Alex WILL be killed instantly.
-    SpriteList::iterator iter;
-    for (iter=objects.begin(); iter != objects.end(); iter++) {
-        Sprite* p_obj = *iter;
-        Enemy* p_enemy = NULL;
-        BaseBox* p_box = NULL;
-        Crate* p_crate = NULL;
-
-        if (p_obj == pLevel_Player)
-            pLevel_Player->DownGrade_Player(true, true);
-        else if ((p_enemy = dynamic_cast<Enemy*>(p_obj)))
-            p_enemy->DownGrade(true);
-        else if ((p_box = dynamic_cast<BaseBox*>(p_obj)))
-            p_box->Activate();
-        else if ((p_crate = dynamic_cast<Crate*>(p_obj)))
-            p_crate->Smash();
-    }
+    Explosive::Apply_Blast(*this, 200.0f, true);
 }
 
 MegaLarry::MegaLarry(SpriteManager* manager) : DoomLarry(manager)

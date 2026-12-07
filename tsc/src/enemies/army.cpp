@@ -14,6 +14,7 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../objects/explosive.hpp"
 #include "../level/object_factory.hpp"
 #include "../enemies/army.hpp"
 #include "../core/game_core.hpp"
@@ -541,6 +542,9 @@ namespace TSC {
 
     CollisionValidType Army::Validate_Collision(Sprite* obj)
     {
+        if (auto* explosive = dynamic_cast<Explosive*>(obj); explosive && explosive->m_active && m_army_state == ARMY_SHELL_RUN)
+            return COL_VTYPE_INTERNAL;
+
         // basic validation checking
         CollisionValidType basic_valid = Validate_Collision_Ghost(obj);
 
@@ -840,6 +844,12 @@ void Army::Handle_Collision_Enemy(ObjectCollision* collision)
 
 void Army::Handle_Collision_Massive(ObjectCollision* collision)
 {
+    if (auto* explosive = dynamic_cast<Explosive*>(collision->m_obj);
+        explosive && explosive->m_active && m_army_state == ARMY_SHELL_RUN) {
+        explosive->Ignite();
+        return;
+    }
+
     // get colliding object
     Sprite* col_object = m_sprite_manager->Get_Pointer(collision->m_number);
 
