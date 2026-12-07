@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Resize textures to the exact output dimensions so custom sprite
+	  settings cannot overrun the texture or image cache buffer.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Seed Ruby random numbers for version 3 replays, including
 	  repeatable srand calls where the level script omits the seed.
 		(by Lauri Ojansivu)

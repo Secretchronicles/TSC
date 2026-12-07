@@ -185,12 +185,9 @@ namespace TSC {
         // scale the size down if the width or height is bigger than the maximum supported texture size
         void Apply_Max_Texture_Size(int& width, int& height) const;
 
-        /* Downscale an image
-         * Can be used for creating MIPmaps
-         * The incoming image should have a power-of-two size
-        */
-        bool Downscale_Image(const unsigned char* orig, int width, int height, unsigned char* resampled,
-                             int block_size_x, int block_size_y) const;
+        // Resize straight RGBA pixels into a buffer sized for the requested dimensions.
+        bool Resize_Image(const unsigned char* orig, int width, int height, unsigned char* resampled,
+                          int target_width, int target_height) const;
 
         // Save an image of the current screen
         void Save_Screenshot(void);

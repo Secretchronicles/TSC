@@ -652,17 +652,12 @@ void Video::Init_Image_Cache(bool recreate /* = false */)
             continue;
         }
 
-        // calculate block reduction
-        int reduce_block_x = p_sf_image->getSize().x / new_width;
-        int reduce_block_y = p_sf_image->getSize().y / new_height;
-
-        // create downsampled image
         // SFML returns four one-byte channels per pixel, in RGBA order.
-        constexpr unsigned int image_bpp = 4;
-        unsigned char* image_downsampled = new unsigned char[new_width * new_height * image_bpp];
-        bool downsampled = Downscale_Image(p_sf_image->getPixelsPtr(), p_sf_image->getSize().x,
-                                          p_sf_image->getSize().y, image_downsampled,
-                                          reduce_block_x, reduce_block_y);
+        constexpr std::size_t image_bpp = 4;
+        std::vector<unsigned char> image_downsampled(static_cast<std::size_t>(new_width) * new_height * image_bpp);
+        bool downsampled = Resize_Image(p_sf_image->getPixelsPtr(), p_sf_image->getSize().x,
+                                        p_sf_image->getSize().y, image_downsampled.data(),
+                                        new_width, new_height);
 
         delete p_sf_image;
 
@@ -674,10 +669,8 @@ void Video::Init_Image_Cache(bool recreate /* = false */)
             }
 
             // save image
-            Save_Surface(cache_filename, image_downsampled, new_width, new_height, image_bpp);
+            Save_Surface(cache_filename, image_downsampled.data(), new_width, new_height, image_bpp);
         }
-
-        delete[] image_downsampled;
 
         // count files
         loaded_files++;
@@ -1127,22 +1120,17 @@ GLSurface* Video::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = false *
 
     // scale to new size
     if (texture_width != p_sf_image->getSize().x || texture_height != p_sf_image->getSize().y) {
-        int reduce_block_x = p_sf_image->getSize().x / texture_width;
-        int reduce_block_y = p_sf_image->getSize().y / texture_height;
-
         // SFML stores four one-byte channels per pixel.
-        constexpr int rgba_channels = 4;
-        unsigned char* new_pixels = static_cast<unsigned char*>(malloc(texture_width * texture_height * rgba_channels));
-        Downscale_Image(p_sf_image->getPixelsPtr(), p_sf_image->getSize().x, p_sf_image->getSize().y,
-                        new_pixels, reduce_block_x, reduce_block_y);
+        constexpr std::size_t rgba_channels = 4;
+        std::vector<unsigned char> new_pixels(static_cast<std::size_t>(texture_width) * texture_height * rgba_channels);
+        Resize_Image(p_sf_image->getPixelsPtr(), p_sf_image->getSize().x, p_sf_image->getSize().y,
+                     new_pixels.data(), texture_width, texture_height);
 
         sf::Image* p_new_image = new sf::Image();
-        p_new_image->resize(sf::Vector2u(texture_width, texture_height), static_cast<const uint8_t*>(new_pixels));
+        p_new_image->resize(sf::Vector2u(texture_width, texture_height), new_pixels.data());
 
         delete p_sf_image;
         p_sf_image = p_new_image;
-
-        free(new_pixels);
 
         if (!cache_path.empty()) {
             boost::system::error_code error;
@@ -1466,27 +1454,26 @@ void Video::Apply_Max_Texture_Size(int& width, int& height) const
     }
 }
 
-/* function from Jonathan Dummer
- * from image helper functions
- * MIT license
-*/
-bool Video::Downscale_Image(const unsigned char* orig, int width, int height, unsigned char* resampled,
-                            int block_size_x, int block_size_y) const
+/* Adapted from Jonathan Dummer's image helper functions (MIT license). */
+bool Video::Resize_Image(const unsigned char* orig, int width, int height, unsigned char* resampled,
+                         int target_width, int target_height) const
 {
-    if (!orig || !resampled || width <= 0 || height <= 0 || block_size_x <= 0 || block_size_y <= 0) {
+    if (!orig || !resampled || width <= 0 || height <= 0 || target_width <= 0 || target_height <= 0) {
         return false;
     }
 
-    const int mip_width = std::max(1, width / block_size_x);
-    const int mip_height = std::max(1, height / block_size_y);
     constexpr std::size_t channels = 4;
 
-    for (int y = 0; y < mip_height; ++y) {
-        for (int x = 0; x < mip_width; ++x) {
-            const int first_x = x * block_size_x;
-            const int first_y = y * block_size_y;
-            const int block_width = std::min(block_size_x, width - first_x);
-            const int block_height = std::min(block_size_y, height - first_y);
+    for (int y = 0; y < target_height; ++y) {
+        const int first_y = static_cast<std::int64_t>(y) * height / target_height;
+        const int end_y = static_cast<std::int64_t>(y + 1) * height / target_height;
+        const int block_height = std::max(1, end_y - first_y);
+        for (int x = 0; x < target_width; ++x) {
+            // Partition the source by the requested output dimensions. When
+            // enlarging an axis, repeat the source pixel for an empty interval.
+            const int first_x = static_cast<std::int64_t>(x) * width / target_width;
+            const int end_x = static_cast<std::int64_t>(x + 1) * width / target_width;
+            const int block_width = std::max(1, end_x - first_x);
             const auto area = static_cast<std::uint64_t>(block_width) * block_height;
             std::uint64_t alpha_sum = 0;
             std::uint64_t color_sum[3]{};
@@ -1502,7 +1489,7 @@ bool Video::Downscale_Image(const unsigned char* orig, int width, int height, un
                 }
             }
 
-            auto* output = resampled + (static_cast<std::size_t>(y) * mip_width + x) * channels;
+            auto* output = resampled + (static_cast<std::size_t>(y) * target_width + x) * channels;
             for (int c = 0; c < 3; ++c)
                 output[c] = alpha_sum ? (color_sum[c] + alpha_sum / 2) / alpha_sum : 0;
             output[3] = (alpha_sum + area / 2) / area;
