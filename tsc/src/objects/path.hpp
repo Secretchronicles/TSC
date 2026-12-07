@@ -20,6 +20,7 @@
 #include "../core/global_basic.hpp"
 #include "../objects/sprite.hpp"
 #include "../scripting/objects/specials/mrb_path.hpp"
+#include <optional>
 
 namespace TSC {
 
@@ -150,6 +151,7 @@ namespace TSC {
         int m_camera_actor_uid = -1;
         bool m_camera_actor_follows = false;
         std::string m_camera_actor_path;
+        std::optional<float> m_camera_actor_rotation;
     };
 
     /* *** *** *** *** *** *** *** Path class *** *** *** *** *** *** *** *** *** *** */
@@ -248,6 +250,7 @@ namespace TSC {
         CEGUI::Spinner* mp_camera_actor = nullptr;
         CEGUI::ToggleButton* mp_camera_actor_follows = nullptr;
         CEGUI::Editbox* mp_camera_actor_path = nullptr;
+        CEGUI::Editbox* mp_camera_actor_rotation = nullptr;
 
         // string identifier (so objects can link to us)
         std::string m_identifier;

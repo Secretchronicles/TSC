@@ -501,6 +501,11 @@ Path::Path(XmlAttributes& attributes, SpriteManager* sprite_manager)
         obj.m_camera_actor_follows = attributes.fetch<bool>("segment_" + str_pos + "_camera_actor_follows", false);
         obj.m_camera_actor_path = attributes.fetch<std::string>("segment_" + str_pos + "_camera_actor_path", "");
 
+        const float rotation = attributes.fetch<float>("segment_" + str_pos + "_camera_actor_rotation",
+            std::numeric_limits<float>::quiet_NaN());
+        if (std::isfinite(rotation))
+            obj.m_camera_actor_rotation = std::fmod(rotation, 360.0f);
+
         m_segments.push_back(obj);
         count++;
     }
@@ -592,6 +597,8 @@ xmlpp::Element* Path::Save_To_XML_Node(xmlpp::Element* p_element)
             Add_Property(p_node, "segment_" + str_pos + "_camera_actor_follows", true);
         if (!m_segments[i].m_camera_actor_path.empty())
             Add_Property(p_node, "segment_" + str_pos + "_camera_actor_path", m_segments[i].m_camera_actor_path);
+        if (m_segments[i].m_camera_actor_rotation)
+            Add_Property(p_node, "segment_" + str_pos + "_camera_actor_rotation", *m_segments[i].m_camera_actor_rotation);
     }
 
     return p_node;
@@ -932,6 +939,24 @@ void Path::Editor_Activate(void)
     });
     pLevel_Editor->Add_Config_Widget(UTF8_("Actor path"), UTF8_("Identifier of a separate path for the actor. Leave empty to use this camera segment."), mp_camera_actor_path);
 
+    mp_camera_actor_rotation = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "path_segment_camera_actor_rotation"));
+    const auto rotation = m_segments[m_editor_selected_segment].m_camera_actor_rotation;
+    mp_camera_actor_rotation->setText(rotation ? float_to_string(*rotation, 6, false) : "");
+    mp_camera_actor_rotation->subscribeEvent(CEGUI::Editbox::EventTextChanged, [this](const CEGUI::EventArgs&) {
+        auto& rotation = m_segments[m_editor_selected_segment].m_camera_actor_rotation;
+        const std::string text = mp_camera_actor_rotation->getText().c_str();
+        if (text.empty()) {
+            rotation.reset();
+        }
+        else if (Is_Valid_Number(text)) {
+            const float value = string_to_float(text);
+            if (std::isfinite(value))
+                rotation = std::fmod(value, 360.0f);
+        }
+        return true;
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Actor rotation"), UTF8_("Degrees of rotation at this waypoint. Leave empty to keep the actor's current rotation."), mp_camera_actor_rotation);
+
     // init
     Editor_Init();
 }
@@ -954,6 +979,7 @@ void Path::Editor_Deactivate(void)
     mp_camera_actor = nullptr;
     mp_camera_actor_follows = nullptr;
     mp_camera_actor_path = nullptr;
+    mp_camera_actor_rotation = nullptr;
     mp_segment_box = NULL;
 }
 
@@ -990,6 +1016,8 @@ void Path::Editor_State_Update(void)
     mp_camera_actor_follows->setSelected(m_segments[m_editor_selected_segment].m_camera_actor_follows);
     mp_camera_actor_path->setText(reinterpret_cast<const CEGUI::utf8*>(
         m_segments[m_editor_selected_segment].m_camera_actor_path.c_str()));
+    const auto rotation = m_segments[m_editor_selected_segment].m_camera_actor_rotation;
+    mp_camera_actor_rotation->setText(rotation ? float_to_string(*rotation, 6, false) : "");
 
     // do not allow to change the start point position
     if (m_editor_selected_segment == 0) {
@@ -1069,6 +1097,7 @@ bool Path::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
     new_segment.m_camera_actor_uid = -1;
     new_segment.m_camera_actor_follows = false;
     new_segment.m_camera_actor_path.clear();
+    new_segment.m_camera_actor_rotation.reset();
     new_segment.Set_Pos(new_segment.m_x2, new_segment.m_y2, new_segment.m_x2 + 20, new_segment.m_y2 - 20);
     m_segments.insert(m_segments.begin() + m_editor_selected_segment + 1, new_segment);
 
