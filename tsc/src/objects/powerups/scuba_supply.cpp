@@ -1,3 +1,4 @@
+#include "../../level/object_factory.hpp"
 #include "scuba_supply.hpp"
 #include "../../audio/audio.hpp"
 
@@ -48,4 +49,14 @@ void ScubaSupply::Activate()
         Set_Active(false);
 }
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_scuba_gear = Register_Level_Object<ScubaSupply>("item", "scuba_gear");
+
+const bool registered_air_bottle = Register_Level_Object<ScubaSupply>("item", "air_bottle");
+
+} // namespace
 } // namespace TSC

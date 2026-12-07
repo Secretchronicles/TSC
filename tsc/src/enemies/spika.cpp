@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../enemies/spika.hpp"
 #include "../core/game_core.hpp"
 #include "../level/level_player.hpp"
@@ -437,4 +438,12 @@ void Spika::Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_spika = Register_Level_Object<Spika>("enemy", "spika");
+
+} // namespace
 } // namespace TSC

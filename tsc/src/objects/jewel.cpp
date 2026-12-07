@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../level/collection_records.hpp"
 #include "../level/level_manager.hpp"
 #include "../objects/jewel.hpp"
@@ -423,4 +424,14 @@ void FallingJewel::Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_jewel = Register_Level_Object<Jewel>("item", "jewel");
+
+const bool registered_goldpiece = Register_Level_Object<Jewel>("item", "goldpiece");
+
+} // namespace
 } // namespace TSC

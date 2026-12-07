@@ -14,6 +14,7 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../enemies/army.hpp"
 #include "../core/game_core.hpp"
 #include "../objects/box.hpp"
@@ -971,4 +972,14 @@ bool Army::Editor_Direction_Select(const CEGUI::EventArgs& event)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_turtle = Register_Level_Object<Army>("enemy", "turtle");
+
+const bool registered_army = Register_Level_Object<Army>("enemy", "army");
+
+} // namespace
 } // namespace TSC

@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../objects/bonusbox.hpp"
 #include "../objects/powerups/berry.hpp"
 #include "../objects/powerups/fireplant.hpp"
@@ -617,4 +618,12 @@ bool BonusBox::Editor_Jewel_Color_Select(const CEGUI::EventArgs& event)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_bonus = Register_Level_Object<BonusBox>("box", "bonus");
+
+} // namespace
 } // namespace TSC

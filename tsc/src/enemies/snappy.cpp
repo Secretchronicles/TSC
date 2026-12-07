@@ -1,3 +1,4 @@
+#include "../level/object_factory.hpp"
 #include "snappy.hpp"
 
 #include "../core/collision.hpp"
@@ -141,4 +142,12 @@ void Snappy::Handle_Collision_Player(ObjectCollision* collision)
         pLevel_Player->DownGrade_Player();
 }
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_snappy = Register_Level_Object<Snappy>("enemy", "snappy");
+
+} // namespace
 } // namespace TSC

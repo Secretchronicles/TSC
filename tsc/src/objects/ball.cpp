@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../objects/ball.hpp"
 #include "temperature_block.hpp"
 #include "../core/game_core.hpp"
@@ -473,4 +474,12 @@ void Ball::Handle_out_of_Level(ObjectDirection dir)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_ball = Register_Level_Object<Ball>("ball");
+
+} // namespace
 } // namespace TSC

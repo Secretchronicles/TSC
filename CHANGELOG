@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Register level XML objects in their implementation files and keep legacy level conversions.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Use explicit sprite mirroring while preserving authored particle rotations.
 		(by Lauri Ojansivu)
 

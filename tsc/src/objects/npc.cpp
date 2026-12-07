@@ -1,3 +1,4 @@
+#include "../level/object_factory.hpp"
 #include "npc.hpp"
 
 #include "text_box.hpp"
@@ -59,4 +60,12 @@ void NPC::Editor_Activate()
     Editor_Init();
 }
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_npc = Register_Level_Object<NPC>("npc");
+
+} // namespace
 } // namespace TSC

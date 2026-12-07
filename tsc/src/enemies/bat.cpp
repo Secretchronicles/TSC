@@ -1,3 +1,4 @@
+#include "../level/object_factory.hpp"
 #include "bat.hpp"
 
 #include "../core/framerate.hpp"
@@ -126,4 +127,12 @@ void Bat::Handle_Collision_Player(ObjectCollision* collision)
     }
 }
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_bat = Register_Level_Object<Bat>("enemy", "bat");
+
+} // namespace
 } // namespace TSC

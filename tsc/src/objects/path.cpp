@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../objects/path.hpp"
 #include "../core/game_core.hpp"
 #include "../core/i18n.hpp"
@@ -1010,4 +1011,24 @@ void Path::Add_Segment(PathSegment segment)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+std::vector<Sprite*> Create_Paths_From_XML(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
+{
+    std::vector<Sprite*> result;
+
+    // if V.1.9 and lower : move y coordinate bottom to 0
+    if (engine_version < 35 && attributes.exists("posy"))
+        attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
+
+    result.push_back(new Path(attributes, p_sprite_manager));
+    return result;
+}
+
+const bool registered_path = Register_Level_Object("path", "", Create_Paths_From_XML);
+
+} // namespace
 } // namespace TSC

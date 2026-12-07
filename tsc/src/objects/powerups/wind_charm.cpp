@@ -1,3 +1,4 @@
+#include "../../level/object_factory.hpp"
 #include "wind_charm.hpp"
 
 #include "../../audio/audio.hpp"
@@ -42,4 +43,12 @@ void WindCharm::Activate()
         Set_Active(false);
 }
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_wind_charm = Register_Level_Object<WindCharm>("item", "wind_charm");
+
+} // namespace
 } // namespace TSC

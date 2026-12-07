@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../objects/level_exit.hpp"
 #include "../level/level_player.hpp"
 #include "../core/game_core.hpp"
@@ -757,4 +758,30 @@ void LevelExit::Set_Massive_Type(MassiveType type)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+std::vector<Sprite*> Create_Level_Exits_From_XML(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
+{
+    std::vector<Sprite*> result;
+
+    // If V1.9 and lower: Move Y coordinate bottom to 0
+    if (engine_version < 35 && attributes.count("posy") > 0)
+        attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
+
+    // If V1.9.x and lower: change "motion" to "camera_motion"
+    if (engine_version < 36 && attributes.count("motion") > 0) {
+        attributes["camera_motion"] = int_to_string(string_to_int(attributes["motion"]) + 1);
+        attributes.erase("motion");
+    }
+
+    result.push_back(new LevelExit(attributes, p_sprite_manager));
+    return result;
+}
+
+const bool registered_levelexit = Register_Level_Object("levelexit", "", Create_Level_Exits_From_XML);
+
+} // namespace
 } // namespace TSC

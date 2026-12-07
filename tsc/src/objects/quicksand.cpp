@@ -1,3 +1,4 @@
+#include "../level/object_factory.hpp"
 #include "quicksand.hpp"
 
 #include "../core/framerate.hpp"
@@ -96,4 +97,12 @@ void Quicksand::Update()
     }
 }
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_quicksand = Register_Level_Object<Quicksand>("quicksand");
+
+} // namespace
 } // namespace TSC

@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../enemies/krush.hpp"
 #include "../core/game_core.hpp"
 #include "../video/animation.hpp"
@@ -432,4 +433,12 @@ bool Krush::Editor_Start_Small_Changed(const CEGUI::EventArgs& event)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_krush = Register_Level_Object<Krush>("enemy", "krush");
+
+} // namespace
 } // namespace TSC

@@ -13,6 +13,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "beetle_barrage.hpp"
 #include "../core/errors.hpp"
 #include "../core/xml_attributes.hpp"
@@ -401,3 +402,11 @@ bool BeetleBarrage::Editor_Spit_Count_Text_Changed(const CEGUI::EventArgs& event
     Set_Beetle_Spit_Count(string_to_int(str_text));
     return true;
 }
+
+namespace TSC {
+namespace {
+
+const bool registered_beetle_barrage = Register_Level_Object<BeetleBarrage>("enemy", "beetle_barrage");
+
+} // namespace
+} // namespace TSC

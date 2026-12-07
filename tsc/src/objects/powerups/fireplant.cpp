@@ -5,6 +5,7 @@
  * Copyright © 2012-2020 The TSC Contributors
  ***************************************************************************/
 
+#include "../../level/object_factory.hpp"
 #include "fireplant.hpp"
 #include "../../gui/hud.hpp"
 #include "../../video/gl_surface.hpp"
@@ -119,4 +120,12 @@ void FirePlant::Update(void)
     }
 }
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_fireplant = Register_Level_Object<FirePlant>("item", "fireplant");
+
+} // namespace
 } // namespace TSC

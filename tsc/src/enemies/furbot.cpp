@@ -1,3 +1,4 @@
+#include "../level/object_factory.hpp"
 #include "furbot.hpp"
 
 #include "../core/collision.hpp"
@@ -143,4 +144,12 @@ void Furbot::Handle_Ball_Hit(const Ball& ball, const ObjectCollision* collision)
     DownGrade();
 }
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_furbot = Register_Level_Object<Furbot>("enemy", "furbot");
+
+} // namespace
 } // namespace TSC

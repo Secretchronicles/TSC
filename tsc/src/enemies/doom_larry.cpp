@@ -13,6 +13,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "doom_larry.hpp"
 #include "../core/xml_attributes.hpp"
 #include "../core/game_core.hpp"
@@ -121,3 +122,11 @@ void DoomLarry::Kill_Objects_in_Explosion_Range()
             p_crate->Smash();
     }
 }
+
+namespace TSC {
+namespace {
+
+const bool registered_doom_larry = Register_Level_Object<DoomLarry>("enemy", "doom_larry");
+
+} // namespace
+} // namespace TSC

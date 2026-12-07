@@ -1,3 +1,4 @@
+#include "../level/object_factory.hpp"
 #include "temperature_block.hpp"
 
 #include "../core/collision.hpp"
@@ -80,4 +81,12 @@ void TemperatureBlock::Handle_Collision_Player(ObjectCollision* collision)
         pLevel_Player->DownGrade_Player();
 }
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_temperature_block = Register_Level_Object<TemperatureBlock>("temperature_block");
+
+} // namespace
 } // namespace TSC

@@ -13,6 +13,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../core/global_game.hpp"
 #include "../core/game_core.hpp"
 #include "../core/errors.hpp"
@@ -380,3 +381,11 @@ bool Pip::Editor_Direction_Select(const CEGUI::EventArgs& event)
     Set_Direction(Get_Direction_Id(p_item->getText().c_str()));
     return true;
 }
+
+namespace TSC {
+namespace {
+
+const bool registered_pip = Register_Level_Object<Pip>("enemy", "pip");
+
+} // namespace
+} // namespace TSC

@@ -13,6 +13,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "crate.hpp"
 #include "../core/xml_attributes.hpp"
 #include "../core/sprite_manager.hpp"
@@ -211,3 +212,11 @@ void Crate::Smash_Animation()
     p_em->Emit();
     pActive_Animation_Manager->Add(p_em);
 }
+
+namespace TSC {
+namespace {
+
+const bool registered_crate = Register_Level_Object<Crate>("crate");
+
+} // namespace
+} // namespace TSC

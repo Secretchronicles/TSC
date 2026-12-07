@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../objects/enemystopper.hpp"
 #include "../level/level_settings.hpp"
 #include "../core/sprite_manager.hpp"
@@ -97,4 +98,24 @@ bool EnemyStopper::Is_Draw_Valid(void)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+std::vector<Sprite*> Create_Enemy_Stoppers_From_XML(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
+{
+    std::vector<Sprite*> result;
+
+    // If V1.9 and lower: Move Y coordinate bottom to 0
+    if (engine_version < 35 && attributes.count("posy") > 0)
+        attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
+
+    result.push_back(new EnemyStopper(attributes, p_sprite_manager));
+    return result;
+}
+
+const bool registered_enemystopper = Register_Level_Object("enemystopper", "", Create_Enemy_Stoppers_From_XML);
+
+} // namespace
 } // namespace TSC

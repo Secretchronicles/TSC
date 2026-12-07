@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../enemies/rokko.hpp"
 #include "../core/game_core.hpp"
 #include "../level/level_player.hpp"
@@ -646,4 +647,12 @@ bool Rokko::Get_Manual()
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_rokko = Register_Level_Object<Rokko>("enemy", "rokko");
+
+} // namespace
 } // namespace TSC

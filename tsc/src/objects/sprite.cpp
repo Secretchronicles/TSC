@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../objects/sprite.hpp"
 #include <algorithm>
 #include <cmath>
@@ -1676,4 +1677,286 @@ std::string Sprite::Create_Name() const
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+std::vector<Sprite*> Create_Sprites_From_XML(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
+{
+    std::vector<Sprite*> result;
+
+    // V1.4 and lower: change some image paths
+    if (engine_version < 25) {
+        attributes.relocate_image("game/box/stone8.png", "blocks/metal/stone_2_violet.png");
+        attributes.relocate_image("ground/jungle_1/tree_type_1.png", "ground/jungle_1/tree/1.png");
+        attributes.relocate_image("ground/jungle_1/tree_type_1_front.png", "ground/jungle_1/tree/1_front.png");
+        attributes.relocate_image("ground/jungle_1/tree_type_2.png", "ground/jungle_1/tree/2.png");
+        attributes.relocate_image("ground/yoshi_1/extra_1_blue.png", "ground/jungle_2/hedge/1_blue.png");
+        attributes.relocate_image("ground/yoshi_1/extra_1_green.png", "ground/jungle_2/hedge/1_green.png");
+        attributes.relocate_image("ground/yoshi_1/extra_1_red.png", "ground/jungle_2/hedge/1_red.png");
+        attributes.relocate_image("ground/yoshi_1/extra_1_yellow.png", "ground/jungle_2/hedge/1_yellow.png");
+        attributes.relocate_image("ground/yoshi_1/rope_1_leftright.png", "ground/jungle_2/rope_1_hor.png");
+    }
+    // V1.5 and lower: change pipe connection image paths
+    if (engine_version < 28) {
+        attributes.relocate_image("blocks/pipe/connection_left_down.png", "blocks/pipe/connection/plastic_1/orange/right_up.png");
+        attributes.relocate_image("blocks/pipe/connection_left_up.png", "blocks/pipe/connection/plastic_1/orange/right_down.png");
+        attributes.relocate_image("blocks/pipe/connection_right_down.png", "blocks/pipe/connection/plastic_1/orange/left_up.png");
+        attributes.relocate_image("blocks/pipe/connection_right_up.png", "blocks/pipe/connection/plastic_1/orange/left_down.png");
+        attributes.relocate_image("blocks/pipe/metal_connector.png", "blocks/pipe/connection/metal_1/grey/middle.png");
+    }
+    // V1.7 and lower: change yoshi_1 hill_up to jungle_1 slider image paths
+    if (engine_version < 31) {
+        attributes.relocate_image("ground/yoshi_1/hill_up_1.png", "ground/jungle_1/slider/2_green_left.png");
+        attributes.relocate_image("ground/yoshi_1/hill_up_2.png", "ground/jungle_1/slider/2_blue_left.png");
+        attributes.relocate_image("ground/yoshi_1/hill_up_3.png", "ground/jungle_1/slider/2_brown_left.png");
+    }
+    // V.1.7 and lower : change slider grey_1 to green_1 brown slider image paths
+    if (engine_version < 32) {
+        attributes.relocate_image("slider/grey_1/slider_left.png", "ground/green_1/slider/1/brown/left.png");
+        attributes.relocate_image("slider/grey_1/slider_middle.png", "ground/green_1/slider/1/brown/middle.png");
+        attributes.relocate_image("slider/grey_1/slider_right.png", "ground/green_1/slider/1/brown/right.png");
+    }
+    // V1.7.x and lower: change green_1 ground to green_3 ground image paths
+    if (engine_version < 34) {
+        // normal
+        attributes.relocate_image("ground/green_1/ground/left_up.png", "ground/green_3/ground/top/left.png");
+        attributes.relocate_image("ground/green_1/ground/left_down.png", "ground/green_3/ground/bottom/left.png");
+        attributes.relocate_image("ground/green_1/ground/right_up.png", "ground/green_3/ground/top/right.png");
+        attributes.relocate_image("ground/green_1/ground/right_down.png", "ground/green_3/ground/bottom/right.png");
+        attributes.relocate_image("ground/green_1/ground/up.png", "ground/green_3/ground/top/1.png");
+        attributes.relocate_image("ground/green_1/ground/down.png", "ground/green_3/ground/bottom/1.png");
+        attributes.relocate_image("ground/green_1/ground/right.png", "ground/green_3/ground/middle/right.png");
+        attributes.relocate_image("ground/green_1/ground/left.png", "ground/green_3/ground/middle/left.png");
+        attributes.relocate_image("ground/green_1/ground/middle.png", "ground/green_3/ground/middle/1.png");
+
+        // hill (not available)
+        //attributes.relocate_image( "ground/green_1/ground/hill_left_up.png", "ground/green_3/ground/" );
+        //attributes.relocate_image( "ground/green_1/ground/hill_right_up.png", "ground/green_3/ground/" );
+        //attributes.relocate_image( "ground/green_1/ground/hill_right.png", "ground/green_3/ground/" );
+        //attributes.relocate_image( "ground/green_1/ground/hill_left.png", "ground/green_3/ground/" );
+    }
+    // V1.9 and lower: move y coordinate bottom to 0
+    if (engine_version < 35) {
+        if (attributes.count("posy") > 0)
+            attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
+    }
+    // V1.9.x and lower: change fire-1 animation to particles
+    if (engine_version < 37) {
+        attributes.relocate_image("animation/fire_1/1.png", "animation/particles/fire_1.png");
+        attributes.relocate_image("animation/fire_1/2.png", "animation/particles/fire_2.png");
+        attributes.relocate_image("animation/fire_1/3.png", "animation/particles/fire_3.png");
+        attributes.relocate_image("animation/fire_1/4.png", "animation/particles/fire_4.png");
+    }
+    // V2.0.0-beta6 and lower: green pipes have been removed, change to grey pipes.
+    if (engine_version < 41) {
+        attributes.relocate_image("pipes/green/ver.png", "pipes/grey/ver.png");
+        attributes.relocate_image("pipes/green/hor.png", "pipes/grey/hor.png");
+        attributes.relocate_image("pipes/green/up.png", "pipes/grey/up.png");
+        attributes.relocate_image("pipes/green/left.png", "pipes/grey/left.png");
+        attributes.relocate_image("pipes/green/right.png", "pipes/grey/right.png");
+        attributes.relocate_image("pipes/green/down.png", "pipes/grey/down.png");
+    }
+    // V2.0.0-beta6 and lower: ver.png was renamed to ver_1.png. Note this
+    // builds upon the previous line for green pipes. hor.png was renamed to hor_1.png.
+    if (engine_version < 42) {
+        attributes.relocate_image("pipes/blue/ver.png", "pipes/blue/ver_1.png");
+        attributes.relocate_image("pipes/blue/hor.png", "pipes/blue/hor_1.png");
+        attributes.relocate_image("pipes/grey/ver.png", "pipes/grey/ver_1.png");
+        attributes.relocate_image("pipes/grey/hor.png", "pipes/grey/hor_1.png");
+        attributes.relocate_image("pipes/orange/ver.png", "pipes/orange/ver_1.png");
+        attributes.relocate_image("pipes/orange/hor.png", "pipes/orange/hor_1.png");
+        attributes.relocate_image("pipes/yellow/ver.png", "pipes/yellow/ver_1.png");
+        attributes.relocate_image("pipes/yellow/hor.png", "pipes/yellow/hor_1.png");
+        // green was removed (see above)
+    }
+    // V2.0.0-beta6 and lower: up.png was renamed to up_1.png (same for left, down, right).
+    // Note this builds upon the previous line for green pipes.
+    if (engine_version < 43) {
+        attributes.relocate_image("pipes/blue/up.png",    "pipes/blue/up_1.png");
+        attributes.relocate_image("pipes/blue/left.png",  "pipes/blue/left_1.png");
+        attributes.relocate_image("pipes/blue/right.png", "pipes/blue/right_1.png");
+        attributes.relocate_image("pipes/blue/down.png",  "pipes/blue/down_1.png");
+        attributes.relocate_image("pipes/grey/up.png",    "pipes/grey/up_1.png");
+        attributes.relocate_image("pipes/grey/left.png",  "pipes/grey/left_1.png");
+        attributes.relocate_image("pipes/grey/right.png", "pipes/grey/right_1.png");
+        attributes.relocate_image("pipes/grey/down.png",  "pipes/grey/down_1.png");
+        attributes.relocate_image("pipes/orange/up.png",    "pipes/orange/up_1.png");
+        attributes.relocate_image("pipes/orange/left.png",  "pipes/orange/left_1.png");
+        attributes.relocate_image("pipes/orange/right.png", "pipes/orange/right_1.png");
+        attributes.relocate_image("pipes/orange/down.png",  "pipes/orange/down_1.png");
+        attributes.relocate_image("pipes/red/up.png",    "pipes/red/up_1.png");
+        attributes.relocate_image("pipes/red/left.png",  "pipes/red/left_1.png");
+        attributes.relocate_image("pipes/red/right.png", "pipes/red/right_1.png");
+        attributes.relocate_image("pipes/red/down.png",  "pipes/red/down_1.png");
+        attributes.relocate_image("pipes/yellow/up.png",    "pipes/yellow/up_1.png");
+        attributes.relocate_image("pipes/yellow/left.png",  "pipes/yellow/left_1.png");
+        attributes.relocate_image("pipes/yellow/right.png", "pipes/yellow/right_1.png");
+        attributes.relocate_image("pipes/yellow/down.png",  "pipes/yellow/down_1.png");
+    }
+    // V2.0.0-beta6 and lower: green small pipes were replaced with grey small pipes.
+    // Thus any image with a green/small directory must be replaced with a grey/small directory.
+    if (engine_version < 44) {
+        attributes.relocate_image("pipes/green/small/up.png",    "pipes/grey/small/up.png");
+        attributes.relocate_image("pipes/green/small/left.png",  "pipes/grey/small/left.png");
+        attributes.relocate_image("pipes/green/small/right.png", "pipes/grey/small/right.png");
+        attributes.relocate_image("pipes/green/small/down.png", "pipes/grey/small/down.png");
+        attributes.relocate_image("pipes/green/small/ver.png",   "pipes/grey/small/ver.png");
+        attributes.relocate_image("pipes/green/small/hor.png",   "pipes/grey/small/hor.png");
+    }
+    // V2.0.0-beta7 and lower: for statue background objects, fireplant.png was renamed to fireberry.png,
+    // and mushroom.png was renamed to berry.png
+    if (engine_version < 45) {
+        attributes.relocate_image("ground/castle_1/statue/objects/fireplant.png", "ground/castle_1/statue/objects/fireberry.png");
+        attributes.relocate_image("ground/castle_1/statue/objects/mushroom.png",  "ground/castle_1/statue/objects/berry.png");
+    }
+    // V2.0.0-beta7 and lower: the star was replaced with a lemon
+    if (engine_version < 46) {
+        attributes.relocate_image("game/items/star.png", "game/items/lemon_1.png");
+    }
+    // V2.1.0-dev (commit af6a5af5fa0e539c766f8c4565a1d60d80a70976) and lower:
+    // Pow button was replaced with proper switch
+    if (engine_version < 47) {
+        attributes.relocate_image("ground/underground/pow/blue.png", "ground/underground/switch/blue.png");
+        attributes.relocate_image("ground/underground/pow/green.png", "ground/underground/switch/green.png");
+        attributes.relocate_image("ground/underground/pow/red.png", "ground/underground/switch/red.png");
+        attributes.relocate_image("ground/underground/pow/blue_active.png", "ground/underground/switch/blue_active.png");
+        attributes.relocate_image("ground/underground/pow/green_active.png", "ground/underground/switch/green_active.png");
+        attributes.relocate_image("ground/underground/pow/red_active.png", "ground/underground/switch/red_active.png");
+    }
+
+    // always: fix sprite with undefined massive-type
+    if (attributes.count("type") > 0 && attributes["type"] == "undefined") {
+        cerr << "Warning: Fixing type 'undefined' by forcing it to 'passive'" << endl;
+        attributes["type"] = "passive"; // So it doesn’t hinder gameplay
+    }
+
+    Sprite* p_sprite = new Sprite(attributes, p_sprite_manager);
+
+    // If image not available display placeholder
+    if (!p_sprite->m_start_image) {
+        // Get_Surface() returns the surface the image manager owns and hands to every caller, so the
+        // sprite must NOT take ownership of it (the third argument, del_img): each sprite with a
+        // missing image would delete the one shared placeholder, and the second delete - and the
+        // image manager's own at shutdown - read freed memory (#725).
+        p_sprite->Set_Image(pVideo->Get_Surface(utf8_to_path("game/image_not_found.png")), true);
+        p_sprite->Set_Massive_Type(MASS_PASSIVE); // It sholdn't hinder gameplay
+        p_sprite->Set_Active(false); // only display it in the editor
+    }
+
+    // needs image
+    if (p_sprite->m_image) {
+        // If V1.2 and lower: change pipe position
+        if (engine_version < 22) {
+            if (p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/green/up.png")) == 0 ||
+                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/green/ver.png")) == 0 ||
+                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/green/down.png")) == 0 ||
+                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/blue/up.png")) == 0 ||
+                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/blue/ver.png")) == 0 ||
+                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/blue/down.png")) == 0 ||
+                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/yellow/up.png")) == 0 ||
+                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/yellow/ver.png")) == 0 ||
+                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/yellow/down.png")) == 0 ||
+                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/grey/up.png")) == 0 ||
+                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/grey/ver.png")) == 0 ||
+                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/grey/down.png")) == 0) {
+                p_sprite->Move(-6, 0, true);
+                p_sprite->m_start_pos_x = p_sprite->m_pos_x;
+            }
+            else if (p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/green/right.png")) == 0 ||
+                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/green/hor.png")) == 0 ||
+                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/green/left.png")) == 0 ||
+                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/blue/right.png")) == 0 ||
+                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/blue/hor.png")) == 0 ||
+                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/blue/left.png")) == 0 ||
+                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/yellow/right.png")) == 0 ||
+                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/yellow/hor.png")) == 0 ||
+                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/yellow/left.png")) == 0 ||
+                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/grey/right.png")) == 0 ||
+                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/grey/hor.png")) == 0 ||
+                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/grey/left.png")) == 0) {
+                p_sprite->Move(0, -6, true);
+                p_sprite->m_start_pos_y = p_sprite->m_pos_y;
+            }
+        } // engine_version < 22
+
+        // If V1.2.x and lower: change some hill positions
+        if (engine_version < 23) {
+            if (p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("hills/green_1/head.png")) ||
+                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("hills/light_blue_1/head.png")) == 0) {
+                p_sprite->Move(0, -6, true);
+                p_sprite->m_start_pos_y = p_sprite->m_pos_y;
+            }
+        } // engine_version < 23
+
+        // If V1.7 and lower: change yoshi_1 hill_up to jungle_1 slider image paths
+        if (engine_version < 31) {
+            // This is one of the XML tags that explodes into multiple sprites.
+            // image filename is already changed but we need to add the middle and right tiles
+            if (p_sprite_manager && (p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("ground/jungle_1/slider/2_green_left.png")) == 0 ||
+                                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("ground/jungle_1/slider/2_blue_left.png")) == 0 ||
+                                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("ground/jungle_1/slider/2_brown_left.png")) == 0)) {
+                std::string color;
+                // green
+                if (p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("ground/jungle_1/slider/2_green_left.png")) == 0)
+                    color = "green";
+                // blue
+                else if (p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("ground/jungle_1/slider/2_blue_left.png")) == 0)
+                    color = "blue";
+                // brown
+                else
+                    color = "brown";
+
+                Sprite* p_copy = p_sprite;
+
+                // add middle tiles
+                for (unsigned int i = 0; i < 4; i++) {
+                    p_copy = p_copy->Copy();
+                    p_copy->Set_Image(pVideo->Get_Surface(utf8_to_path("ground/jungle_1/slider/2_" + color + "_middle.png")), true);
+                    p_copy->Set_Pos_X(p_copy->m_start_pos_x + 22, true);
+                    //p_sprite_manager->Add( p_copy );
+                    result.push_back(p_copy);
+                }
+
+                // add end tile
+                p_copy = p_copy->Copy();
+                p_copy->Set_Image(pVideo->Get_Surface(utf8_to_path("ground/jungle_1/slider/2_" + color + "_right.png")), true);
+                p_copy->Set_Pos_X(p_copy->m_start_pos_x + 22, true);
+                //p_sprite_manager->Add( p_copy );
+                result.push_back(p_copy);
+            }
+        } // engine_version < 31
+
+        // If V1.7 and lower: change slider grey_1 to green_1 brown slider image paths
+        if (engine_version < 32) {
+            // image filename is already changed but we need to add an additional middle tile for left and right
+            if (p_sprite_manager && (p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("ground/green_1/slider/1/brown/left.png")) == 0 ||
+                                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("ground/green_1/slider/1/brown/right.png")) == 0)) {
+                // add middle tile
+                Sprite* p_copy = p_sprite->Copy();
+                p_copy->Set_Image(pVideo->Get_Surface(utf8_to_path("ground/green_1/slider/1/brown/middle.png")), true);
+
+                // if from left tile it must be moved
+                if (p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("ground/green_1/slider/1/brown/left.png")) == 0)
+                    p_copy->Set_Pos_X(p_copy->m_start_pos_x + 18, true);
+
+                //p_sprite_manager->Add( p_copy );
+                result.push_back(p_copy);
+            }
+            // move right tile
+            if (p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("ground/green_1/slider/1/brown/right.png")) == 0) {
+                p_sprite->Move(18, 0, true);
+                p_sprite->m_start_pos_x = p_sprite->m_pos_x;
+            }
+        } // engine_version < 32
+    } // p_sprite->m_image
+
+    result.push_back(p_sprite);
+    return result;
+}
+
+const bool registered_sprite = Register_Level_Object("sprite", "", Create_Sprites_From_XML);
+
+} // namespace
 } // namespace TSC

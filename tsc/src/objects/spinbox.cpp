@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../objects/spinbox.hpp"
 #include "../core/framerate.hpp"
 #include "../core/game_core.hpp"
@@ -265,4 +266,12 @@ bool SpinBox::Is_Update_Valid(void)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_spin = Register_Level_Object<SpinBox>("box", "spin");
+
+} // namespace
 } // namespace TSC

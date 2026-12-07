@@ -13,6 +13,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "shell.hpp"
 #include "../video/gl_surface.hpp"
 #include "../level/level_player.hpp"
@@ -149,3 +150,11 @@ std::string Shell::Create_Name() const
 {
     return m_name + " " + _(Get_Color_Name(m_color_type).c_str()) + " " + _(Get_Direction_Name(m_start_direction).c_str());
 }
+
+namespace TSC {
+namespace {
+
+const bool registered_shell = Register_Level_Object<Shell>("enemy", "shell");
+
+} // namespace
+} // namespace TSC

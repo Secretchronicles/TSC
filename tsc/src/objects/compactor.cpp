@@ -1,3 +1,4 @@
+#include "../level/object_factory.hpp"
 #include "compactor.hpp"
 
 #include "crate.hpp"
@@ -117,4 +118,12 @@ void Compactor::Draw(SurfaceRequest* request)
     Sprite::Draw(request);
 }
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_compactor = Register_Level_Object<Compactor>("compactor");
+
+} // namespace
 } // namespace TSC

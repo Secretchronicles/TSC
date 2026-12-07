@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../enemies/thromp.hpp"
 #include "../core/game_core.hpp"
 #include "../video/animation.hpp"
@@ -765,4 +766,18 @@ std::string Thromp::Create_Name(void) const
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_thromp = Register_Level_Object("enemy", "thromp",
+    [](XmlAttributes& attributes, int engine_version, SpriteManager* manager) -> std::vector<Sprite*> {
+        auto* thromp = new Thromp(attributes, manager);
+        if (engine_version < 25)
+            thromp->Set_Max_Distance(thromp->m_max_distance + 36);
+        return {thromp};
+    });
+
+} // namespace
 } // namespace TSC

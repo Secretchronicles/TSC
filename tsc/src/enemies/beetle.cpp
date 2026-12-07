@@ -13,6 +13,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "beetle.hpp"
 #include "../core/errors.hpp"
 #include "../core/xml_attributes.hpp"
@@ -315,3 +316,11 @@ void Beetle::Do_Beetle_Barrage_Generation(float distance)
     m_vely = -2.0f;
     m_velx = 0.0f;
 }
+
+namespace TSC {
+namespace {
+
+const bool registered_beetle = Register_Level_Object<Beetle>("enemy", "beetle");
+
+} // namespace
+} // namespace TSC

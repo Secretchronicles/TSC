@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../enemies/spikeball.hpp"
 #include "../core/game_core.hpp"
 #include "../level/level_player.hpp"
@@ -530,4 +531,12 @@ bool Spikeball::Editor_Direction_Select(const CEGUI::EventArgs& event)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_spikeball = Register_Level_Object<Spikeball>("enemy", "spikeball");
+
+} // namespace
 } // namespace TSC

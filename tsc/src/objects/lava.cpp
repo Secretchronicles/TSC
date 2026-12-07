@@ -13,6 +13,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../video/renderer.hpp"
 #include "lava.hpp"
 #include "../level/level_player.hpp"
@@ -159,3 +160,11 @@ void Lava::Set_Massive_Type(MassiveType type)
 {
     // Ignore to prevent "m" toggling in level editor
 }
+
+namespace TSC {
+namespace {
+
+const bool registered_lava = Register_Level_Object<Lava>("lava");
+
+} // namespace
+} // namespace TSC

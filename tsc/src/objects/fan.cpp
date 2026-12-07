@@ -1,3 +1,4 @@
+#include "../level/object_factory.hpp"
 #include "fan.hpp"
 
 #include "../core/game_core.hpp"
@@ -97,4 +98,12 @@ void Fan::Update()
         apply(pLevel_Player);
 }
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_fan = Register_Level_Object<Fan>("fan");
+
+} // namespace
 } // namespace TSC

@@ -5,6 +5,7 @@
  * Copyright © 2012-2020 The TSC Contributors
  ***************************************************************************/
 
+#include "../../level/object_factory.hpp"
 #include "berry.hpp"
 #include "../../gui/hud.hpp"
 #include "../../core/game_core.hpp"
@@ -323,4 +324,14 @@ void Berry::Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2)
     Reset_On_Ground();
 }
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_berry = Register_Level_Object<Berry>("item", "berry");
+
+const bool registered_mushroom = Register_Level_Object<Berry>("item", "mushroom");
+
+} // namespace
 } // namespace TSC

@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../video/animation.hpp"
 #include "../core/framerate.hpp"
 #include "../core/game_core.hpp"
@@ -2215,4 +2216,129 @@ AnimationManager* pActive_Animation_Manager = NULL;
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+std::vector<Sprite*> Create_Particle_Emitters_From_XML(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
+{
+    std::vector<Sprite*> result;
+
+    // Note : If you relocate images don't forget the global effect
+
+    //Fix old emitter definitions
+    if (attributes.exists("pos_x"))
+        attributes["posx"] =  attributes["pos_x"];
+    if (attributes.exists("pos_y"))
+        attributes["posy"] =  attributes["pos_y"];
+    if (attributes.exists("size_x"))
+        attributes["sizex"] =  attributes["size_x"];
+    if (attributes.exists("size_y"))
+        attributes["sizey"] =  attributes["size_y"];
+
+    // if V.1.9 and lower : move y coordinate bottom to 0
+    if (engine_version < 35 && attributes.exists("posy"))
+        attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
+
+    // if V.1.9 and lower : change fire_1 animation to particles
+    if (engine_version < 37) {
+        attributes.relocate_image("animation/fire_1/1.png", "animation/particles/fire_1.png", "file");
+        attributes.relocate_image("animation/fire_1/2.png", "animation/particles/fire_2.png", "file");
+        attributes.relocate_image("animation/fire_1/3.png", "animation/particles/fire_3.png", "file");
+        attributes.relocate_image("animation/fire_1/4.png", "animation/particles/fire_4.png", "file");
+    }
+
+    // if V.1.9 and lower : change file to image
+    if (engine_version < 38 && attributes.exists("file")) {
+        attributes["image"] = attributes["file"];
+        attributes.erase("file");
+    }
+
+    if (attributes.exists("image") && !attributes.exists("particle_image")) {
+        attributes["particle_image"] = attributes["image"] ;
+        attributes.erase("image");
+    }
+
+    ParticleEmitter* p_emitter = new ParticleEmitter(attributes, p_sprite_manager);
+    // set to not spawned
+    p_emitter->Set_Spawned(false);
+
+    result.push_back(p_emitter);
+
+    return result;
+}
+
+const bool registered_particle_emitter = Register_Level_Object("particle_emitter", "", Create_Particle_Emitters_From_XML);
+
+// if V.1.9 and lower : convert global effect to an advanced particle emitter
+std::vector<Sprite*> Create_Global_Effects_From_XML(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
+{
+    std::vector<Sprite*> result;
+
+    // if V.0.99.4 and lower : change lieftime mod to time to live
+    if (engine_version < 21 && !attributes.exists("time_to_live")) {
+        attributes["time_to_live"] = float_to_string(attributes.fetch<float>("lifetime_mod", 20.0f) * 0.3f);
+        attributes.erase("lifetime_mod");
+    }
+
+    // if V.0.99.7 and lower : change creation speed to emitter iteration interval
+    if (engine_version < 22 && !attributes.exists("emitter_iteration_interval")) {
+        attributes["emitter_iteration_interval"] = float_to_string((1.0f / attributes.fetch<float>("creation_speed", 0.3f)) * 0.032f);
+        attributes.erase("creation_speed");
+    }
+
+    if (attributes.exists("image") && !attributes.exists("particle_image")) {
+        attributes["particle_image"] = attributes["image"] ;
+        attributes.erase("image");
+    }
+
+    // if V.1.9 and lower : change fire_1 animation to particles
+    if (engine_version < 37) {
+        attributes.relocate_image("animation/fire_1/1.png", "animation/particles/fire_1.png", "particle_image");
+        attributes.relocate_image("animation/fire_1/2.png", "animation/particles/fire_2.png", "particle_image");
+        attributes.relocate_image("animation/fire_1/3.png", "animation/particles/fire_3.png", "particle_image");
+        attributes.relocate_image("animation/fire_1/4.png", "animation/particles/fire_4.png", "particle_image");
+    }
+
+    // change disabled type to quota 0
+    if (attributes.exists("type") && attributes["type"] == "0") {
+        attributes["quota"] = "0";
+        attributes.erase("type");
+    }
+
+    // rename attributes
+    attributes["posx"]         = int_to_string(attributes.fetch<int>("rect_x", 0));
+    attributes["posy"]         = int_to_string(attributes.fetch<int>("rect_y", 0) - 600);
+    attributes["sizex"]        = int_to_string(attributes.fetch<int>("rect_w", game_res_w));
+    attributes["sizey"]        = int_to_string(attributes.fetch<int>("rect_h", 0));
+    attributes["pos_z"]         = float_to_string(attributes.fetch<float>("z", 0.12f));
+    attributes["pos_z_rand"]    = float_to_string(attributes.fetch<float>("z_rand", 0.0f));
+    attributes["emitter_time_to_live"] = "-1.0";
+    if (!attributes.exists("time_to_live"))
+        attributes["time_to_live"] = "0.7";
+    attributes["emitter_interval"]  = float_to_string(attributes.fetch<float>("emitter_iteration_interval", 0.3f));
+    attributes["size_scale"]        = float_to_string(attributes.fetch<float>("scale", 0.2f));
+    attributes["size_scale_rand"]   = float_to_string(attributes.fetch<float>("scale_rand", 0.2f));
+    attributes["vel"]               = float_to_string(attributes.fetch<float>("speed", 0.2f));
+    attributes["vel_rand"]          = float_to_string(attributes.fetch<float>("speed_rand", 8.0f));
+    attributes["angle_start"]       = float_to_string(attributes.fetch<float>("dir_range_start", 0.0f));
+    attributes["angle_range"]       = float_to_string(attributes.fetch<float>("dir_range_size", 90.0f));
+    attributes["const_rot_z"]       = float_to_string(attributes.fetch<float>("const_rotz", -5.0f));
+    attributes["const_rot_z_rand"]  = float_to_string(attributes.fetch<float>("const_rotz_rand", 10.0f));
+
+    ParticleEmitter* p_emitter = new ParticleEmitter(attributes, p_sprite_manager);
+    p_emitter->Set_Spawned(false);
+
+    // clip to the camera
+    p_emitter->Set_Clip_Rect(GLRect(0.0f, 0.0f, static_cast<float>(game_res_w), static_cast<float>(game_res_h) + (attributes.fetch<int>("rect_y", 0) * -1)));
+    p_emitter->Set_Based_On_Camera_Pos(true);
+
+    result.push_back(p_emitter);
+    return result;
+}
+
+const bool registered_global_effect = Register_Level_Object("global_effect", "", Create_Global_Effects_From_XML);
+
+} // namespace
 } // namespace TSC

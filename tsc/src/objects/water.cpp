@@ -1,3 +1,4 @@
+#include "../level/object_factory.hpp"
 #include "water.hpp"
 
 #include "movingsprite.hpp"
@@ -112,4 +113,12 @@ void Water::Editor_Activate()
     Editor_Init();
 }
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_water = Register_Level_Object<Water>("water");
+
+} // namespace
 } // namespace TSC

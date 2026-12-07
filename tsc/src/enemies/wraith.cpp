@@ -1,3 +1,4 @@
+#include "../level/object_factory.hpp"
 #include "wraith.hpp"
 
 #include "../core/collision.hpp"
@@ -118,4 +119,12 @@ void Wraith::Handle_Collision_Player(ObjectCollision* collision)
     }
 }
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_wraith = Register_Level_Object<Wraith>("enemy", "wraith");
+
+} // namespace
 } // namespace TSC

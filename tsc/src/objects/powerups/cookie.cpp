@@ -5,6 +5,7 @@
  * Copyright © 2012-2020 The TSC Contributors
  ***************************************************************************/
 
+#include "../../level/object_factory.hpp"
 #include "cookie.hpp"
 #include "../../video/gl_surface.hpp"
 #include "../../core/game_core.hpp"
@@ -119,4 +120,14 @@ void Cookie::Update(void)
     }
 }
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_cookie = Register_Level_Object<Cookie>("item", "cookie");
+
+const bool registered_moon = Register_Level_Object<Cookie>("item", "moon");
+
+} // namespace
 } // namespace TSC

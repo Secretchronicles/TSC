@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../../level/object_factory.hpp"
 #include "../../enemies/bosses/turtle_boss.hpp"
 #include "../../core/game_core.hpp"
 #include "../../objects/box.hpp"
@@ -1132,4 +1133,19 @@ bool TurtleBoss::Get_Level_Ends_If_Killed()
     return m_level_ends_if_killed;
 }
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_turtleboss = Register_Level_Object("enemy", "turtleboss",
+    [](XmlAttributes& attributes, int engine_version, SpriteManager* manager) -> std::vector<Sprite*> {
+        if (engine_version < 27 && attributes.exists("max_downgrade_time")) {
+            attributes["shell_time"] = attributes["max_downgrade_time"];
+            attributes.erase("max_downgrade_time");
+        }
+        return {new TurtleBoss(attributes, manager)};
+    });
+
+} // namespace
 } // namespace TSC

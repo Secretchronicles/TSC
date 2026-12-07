@@ -15,7 +15,6 @@
 
 #ifndef TSC_LEVEL_LOADER_HPP
 #define TSC_LEVEL_LOADER_HPP
-#include <unordered_map>
 #include <functional>
 #include "../core/global_game.hpp"
 #include "../core/xml_attributes.hpp"
@@ -72,27 +71,6 @@ namespace TSC {
         virtual void on_characters(const Glib::ustring& text);
 
     private:
-        using Object_Factory = std::vector<Sprite*> (*)(const std::string&, XmlAttributes&, int, SpriteManager*);
-        static const std::unordered_map<std::string, Object_Factory>& Object_Factories();
-
-        static std::vector<Sprite*> Create_Sprites_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
-        static std::vector<Sprite*> Create_Enemy_Stoppers_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
-        static std::vector<Sprite*> Create_Level_Exits_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
-        static std::vector<Sprite*> Create_Level_Entries_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
-        static std::vector<Sprite*> Create_Secret_Areas_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
-        static std::vector<Sprite*> Create_Boxes_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
-        static std::vector<Sprite*> Create_Items_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
-        static std::vector<Sprite*> Create_Moving_Platforms_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
-        static std::vector<Sprite*> Create_Falling_Platforms_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
-        static std::vector<Sprite*> Create_Enemies_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
-        static std::vector<Sprite*> Create_Sounds_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
-        static std::vector<Sprite*> Create_Particle_Emitters_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
-        static std::vector<Sprite*> Create_Paths_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
-        static std::vector<Sprite*> Create_Global_Effects_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
-        static std::vector<Sprite*> Create_Balls_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
-        static std::vector<Sprite*> Create_Lavas_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
-        static std::vector<Sprite*> Create_Crates_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
-
         void Apply_Tag(const std::string& name);
         void Parse_Tag_Information();
         void Parse_Tag_Settings();

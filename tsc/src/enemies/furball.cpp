@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../enemies/furball.hpp"
 #include "../user/savegame/save_level.hpp"
 #include <algorithm>
@@ -853,4 +854,12 @@ std::string Furball::Create_Name(void) const
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_furball = Register_Level_Object<Furball>("enemy", "furball");
+
+} // namespace
 } // namespace TSC

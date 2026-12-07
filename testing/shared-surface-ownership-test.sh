@@ -66,7 +66,7 @@ PY
 bad="$(scan $(grep -rl 'Set_Image(' "$src" --include='*.cpp' 2>/dev/null))"
 if [ -z "$bad" ]; then ok "no sprite is told to delete a surface that came from Get_Surface()"; else echo "$bad"; fail "a sprite takes ownership of a managed surface"; fi
 
-grep -q 'Set_Image(pVideo->Get_Surface(utf8_to_path("game/image_not_found.png")), true);' "$src/level/level_loader.cpp" \
+grep -q 'Set_Image(pVideo->Get_Surface(utf8_to_path("game/image_not_found.png")), true);' "$src/objects/sprite.cpp" \
     && ok "the placeholder for a missing image is set without ownership" || fail "the placeholder is not set without ownership"
 
 # negative: the checker does catch the old line

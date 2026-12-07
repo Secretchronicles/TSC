@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../../level/object_factory.hpp"
 #include "lemon.hpp"
 #include "../../core/xml_attributes.hpp"
 #include "../../level/level_player.hpp"
@@ -226,4 +227,14 @@ void Lemon::Handle_Collision_Massive(ObjectCollision* collision)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_lemon = Register_Level_Object<Lemon>("item", "lemon");
+
+const bool registered_jstar = Register_Level_Object<Lemon>("item", "jstar");
+
+} // namespace
 } // namespace TSC

@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../objects/text_box.hpp"
 #include "../core/framerate.hpp"
 #include "../core/game_core.hpp"
@@ -378,4 +379,12 @@ bool TextBox::Editor_Text_Text_Changed(const CEGUI::EventArgs& event)
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_text = Register_Level_Object<TextBox>("box", "text");
+
+} // namespace
 } // namespace TSC

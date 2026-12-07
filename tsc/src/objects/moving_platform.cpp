@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../objects/moving_platform.hpp"
 #include "../core/camera.hpp"
 #include "../core/game_core.hpp"
@@ -1239,4 +1240,87 @@ std::string MovingPlatform::Create_Name(void) const
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+std::vector<Sprite*> Create_Moving_Platforms_From_XML(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
+{
+    std::vector<Sprite*> result;
+
+    // if V.1.7 and lower : change slider grey_1 to green_1 brown slider image paths
+    if (engine_version < 32) {
+        attributes.relocate_image("slider/grey_1/slider_left.png", "ground/green_1/slider/1/brown/left.png", "image_top_left");
+        attributes.relocate_image("slider/grey_1/slider_middle.png", "ground/green_1/slider/1/brown/middle.png", "image_top_middle");
+        attributes.relocate_image("slider/grey_1/slider_right.png", "ground/green_1/slider/1/brown/right.png", "image_top_right");
+    }
+    // if V.1.9 and lower : move y coordinate bottom to 0
+    if (engine_version < 35 && attributes.exists("posy"))
+        attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
+
+    MovingPlatform* p_moving_platform = new MovingPlatform(attributes, p_sprite_manager);
+
+    // if V.1.7 and lower : change new slider middle count because start and end image is now half the width
+    if (engine_version < 32) {
+        if ( !(p_moving_platform->m_left_filename.empty() && p_moving_platform->m_middle_filename.empty() && p_moving_platform->m_right_filename.empty())) {
+            if (p_moving_platform->m_left_filename.compare(pResource_Manager->Get_Game_Pixmap("ground/green_1/slider/1/brown/left.png")) == 0)
+                p_moving_platform->Set_Middle_Count(p_moving_platform->m_middle_count + 1);
+            else if (p_moving_platform->m_left_filename.compare(pResource_Manager->Get_Game_Pixmap("ground/green_1/slider/1/brown/right.png")) == 0)
+                p_moving_platform->Set_Middle_Count(p_moving_platform->m_middle_count + 1);
+        }
+    }
+
+    result.push_back(p_moving_platform);
+    return result;
+}
+
+const bool registered_moving_platform = Register_Level_Object("moving_platform", "", Create_Moving_Platforms_From_XML);
+
+std::vector<Sprite*> Create_Falling_Platforms_From_XML(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
+{
+    std::vector<Sprite*> result;
+
+    // it's not moving
+    attributes["speed"] = "0";
+
+    // renamed time_fall to touch_time and change to the new value
+    if (attributes.exists("time_fall")) {
+        attributes["touch_time"] = float_to_string(string_to_float(attributes["time_fall"]) * speedfactor_fps);
+        attributes.erase("time_fall");
+    }
+    else
+        attributes["touch_time"] = "48";
+
+    // enable falling
+    attributes["shake_time"] = "12";
+
+    // if V.1.7 and lower : change slider grey_1 to green_1 brown slider image paths
+    if (engine_version < 32) {
+        attributes.relocate_image("slider/grey_1/slider_left.png", "ground/green_1/slider/1/brown/left.png", "image_top_left");
+        attributes.relocate_image("slider/grey_1/slider_middle.png", "ground/green_1/slider/1/brown/middle.png", "image_top_middle");
+        attributes.relocate_image("slider/grey_1/slider_right.png", "ground/green_1/slider/1/brown/right.png", "image_top_right");
+    }
+
+    // if V.1.9 and lower : move y coordinate bottom to 0
+    if (engine_version < 35 && attributes.exists("posy"))
+        attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
+
+    MovingPlatform* p_moving_platform = new MovingPlatform(attributes, p_sprite_manager);
+
+    // if V.1.7 and lower : change new slider middle count because start and end image is now half the width
+    if (engine_version < 32) {
+        if (p_moving_platform->m_left_filename.compare(pResource_Manager->Get_Game_Pixmap("ground/green_1/slider/1/brown/left.png")) == 0)
+            p_moving_platform->Set_Middle_Count(p_moving_platform->m_middle_count + 1);
+        else if (p_moving_platform->m_left_filename.compare(pResource_Manager->Get_Game_Pixmap("ground/green_1/slider/1/brown/right.png")) == 0)
+            p_moving_platform->Set_Middle_Count(p_moving_platform->m_middle_count + 1);
+    }
+
+    result.push_back(p_moving_platform);
+    return result;
+}
+
+const bool registered_falling_platform = Register_Level_Object("falling_platform", "", Create_Falling_Platforms_From_XML);
+
+} // namespace
 } // namespace TSC

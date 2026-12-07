@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../audio/random_sound.hpp"
 #include "../core/game_core.hpp"
 #include "../core/framerate.hpp"
@@ -593,4 +594,25 @@ bool RandomSound::Editor_Volume_Reduction_End_Text_Changed(const CEGUI::EventArg
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+std::vector<Sprite*> Create_Sounds_From_XML(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
+{
+    std::vector<Sprite*> result;
+
+    // if V.1.9 and lower : move y coordinate bottom to 0
+    if (engine_version < 35 && attributes.exists("posy"))
+        attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
+
+    result.push_back(new RandomSound(attributes, p_sprite_manager));
+
+    return result;
+}
+
+const bool registered_sound = Register_Level_Object("sound", "", Create_Sounds_From_XML);
+
+} // namespace
 } // namespace TSC

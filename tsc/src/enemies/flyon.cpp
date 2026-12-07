@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../enemies/flyon.hpp"
 #include "../core/game_core.hpp"
 #include "../level/level_player.hpp"
@@ -645,4 +646,12 @@ std::string Flyon::Create_Name(void) const
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_flyon = Register_Level_Object<Flyon>("enemy", "flyon");
+
+} // namespace
 } // namespace TSC

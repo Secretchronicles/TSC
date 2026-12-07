@@ -13,6 +13,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "larry.hpp"
 #include "../video/renderer.hpp"
 #include <cmath>
@@ -471,3 +472,11 @@ bool Larry::On_Editor_Direction_Select(const CEGUI::EventArgs& event)
 
     return true;
 }
+
+namespace TSC {
+namespace {
+
+const bool registered_larry = Register_Level_Object<Larry>("enemy", "larry");
+
+} // namespace
+} // namespace TSC

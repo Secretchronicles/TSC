@@ -13,6 +13,7 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../core/global_game.hpp"
 #include "secret_area.hpp"
 #include "../level/level_player.hpp"
@@ -233,3 +234,11 @@ void SecretArea::Set_Massive_Type(MassiveType type)
 {
     // Ignore to prevent "m" toggling in level editor
 }
+
+namespace TSC {
+namespace {
+
+const bool registered_secretarea = Register_Level_Object<SecretArea>("secretarea");
+
+} // namespace
+} // namespace TSC

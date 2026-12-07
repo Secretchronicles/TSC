@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../level/object_factory.hpp"
 #include "../enemies/gee.hpp"
 #include "../core/game_core.hpp"
 #include "../video/animation.hpp"
@@ -699,4 +700,12 @@ std::string Gee::Create_Name(void) const
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
+} // namespace TSC
+
+namespace TSC {
+namespace {
+
+const bool registered_gee = Register_Level_Object<Gee>("enemy", "gee");
+
+} // namespace
 } // namespace TSC
