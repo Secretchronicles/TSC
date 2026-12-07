@@ -315,7 +315,9 @@ else()
 endif()
 
 if (WIN32)
-  target_link_libraries(tsc iconv intl ws2_32)
+  find_package(Iconv REQUIRED)
+  find_package(LibIntl REQUIRED)
+  target_link_libraries(tsc LibIntl::LibIntl Iconv::Iconv ws2_32)
 else()
   target_link_libraries(tsc
     ${X11_LIBRARIES}
@@ -367,7 +369,7 @@ else()
     endif()
     find_package(Iconv REQUIRED)
     find_package(LibIntl REQUIRED)
-    target_link_libraries(tsc ${Iconv_LIBRARIES} ${LIBINTL_LIBRARIES})
+    target_link_libraries(tsc LibIntl::LibIntl Iconv::Iconv)
   endif()
 endif()
 

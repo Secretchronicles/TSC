@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Resolve the Windows gettext and iconv headers and libraries through CMake.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Add a Wings option for power-ups that hover where placed.
 		(by Lauri Ojansivu)
 
