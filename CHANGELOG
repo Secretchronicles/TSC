@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Let level authors pick Alex or a level object as the actor
+	  for a cinematic segment.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Let level authors choose a named path for a cinematic actor
 	  from the segment editor.
 		(by Lauri Ojansivu)

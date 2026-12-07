@@ -989,16 +989,55 @@ void Path::Editor_Activate(void)
     });
     pLevel_Editor->Add_Config_Widget(UTF8_("Camera sound volume"), UTF8_("Percentage of the player's sound volume. Zero skips the sound."), mp_camera_sound_percent);
 
+    auto* actor_choice = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "path_segment_actor_choice"));
+    actor_choice->setReadOnly(true);
+    // Offset item IDs so that "No actor" (-1) and Alex (0) both have unsigned IDs.
+    actor_choice->addItem(new CEGUI::ListboxTextItem(UTF8_("No actor"), 0));
+    actor_choice->addItem(new CEGUI::ListboxTextItem(UTF8_("Alex"), 1));
+    std::set<int> listed_actors;
+    for (const auto* sprite : m_sprite_manager->objects) {
+        if (sprite == this || sprite->m_auto_destroy || sprite->m_spawned || sprite->m_uid <= 0 ||
+            !listed_actors.insert(sprite->m_uid).second)
+            continue;
+        const auto name = sprite->Create_Name();
+        const auto label = (name.empty() ? sprite->m_type_name : name) +
+                           " (#" + int_to_string(sprite->m_uid) + ")";
+        actor_choice->addItem(new CEGUI::ListboxTextItem(
+            reinterpret_cast<const CEGUI::utf8*>(label.c_str()), static_cast<unsigned int>(sprite->m_uid) + 1));
+    }
+    const auto refresh_actor_choice = [actor_choice](int uid) {
+        const auto id = static_cast<unsigned int>(uid + 1LL);
+        for (size_t index = 0; index < actor_choice->getItemCount(); ++index) {
+            auto* item = actor_choice->getListboxItemFromIndex(index);
+            if (item->getID() == id) {
+                actor_choice->setItemSelectState(item, true);
+                actor_choice->setText(item->getText());
+                return;
+            }
+        }
+        actor_choice->getDropList()->clearAllSelections();
+        actor_choice->setText(int_to_string(uid));
+    };
+    actor_choice->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, [this, actor_choice](const CEGUI::EventArgs&) {
+        if (const auto* item = actor_choice->getSelectedItem())
+            mp_camera_actor->setCurrentValue(static_cast<double>(item->getID()) - 1);
+        return true;
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Actor"), UTF8_("Choose which level object moves in this segment."), actor_choice);
+
     mp_camera_actor = static_cast<CEGUI::Spinner*>(wmgr.createWindow("TSCLook256/Spinner", "path_segment_camera_actor"));
     mp_camera_actor->setTextInputMode(CEGUI::Spinner::Integer);
     mp_camera_actor->setMinimumValue(-1);
     mp_camera_actor->setMaximumValue(std::numeric_limits<int>::max());
     mp_camera_actor->setCurrentValue(m_segments[m_editor_selected_segment].m_camera_actor_uid);
-    mp_camera_actor->subscribeEvent(CEGUI::Spinner::EventValueChanged, [this](const CEGUI::EventArgs&) {
-        m_segments[m_editor_selected_segment].m_camera_actor_uid = static_cast<int>(mp_camera_actor->getCurrentValue());
+    refresh_actor_choice(m_segments[m_editor_selected_segment].m_camera_actor_uid);
+    mp_camera_actor->subscribeEvent(CEGUI::Spinner::EventValueChanged, [this, refresh_actor_choice](const CEGUI::EventArgs&) {
+        const int uid = static_cast<int>(mp_camera_actor->getCurrentValue());
+        m_segments[m_editor_selected_segment].m_camera_actor_uid = uid;
+        refresh_actor_choice(uid);
         return true;
     });
-    pLevel_Editor->Add_Config_Widget(UTF8_("Place actor at waypoint"), UTF8_("Object UID to place at the end of this segment. Use 0 for Alex or -1 to leave actors in place."), mp_camera_actor);
+    pLevel_Editor->Add_Config_Widget(UTF8_("Actor UID"), UTF8_("Enter an object UID directly. Use 0 for Alex or -1 to leave actors in place."), mp_camera_actor);
 
     mp_camera_actor_follows = static_cast<CEGUI::ToggleButton*>(wmgr.createWindow("TSCLook256/Checkbox", "path_segment_camera_actor_follows"));
     mp_camera_actor_follows->setSelected(m_segments[m_editor_selected_segment].m_camera_actor_follows);
