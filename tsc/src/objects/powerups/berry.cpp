@@ -100,7 +100,9 @@ public:
     {
         if (!berry.m_ground_object)
             return;
-        berry.m_counter += pFramerate->m_speed_factor * 0.7f;
+        // Slime stays in place for over a second, so a sparse trail is
+        // visible without allocating a new emitter on most frames.
+        berry.m_counter += pFramerate->m_speed_factor * 0.2f;
         if (berry.m_counter <= 1.0f)
             return;
         auto* effect = new ParticleEmitter(berry.m_sprite_manager);
