@@ -153,7 +153,7 @@ void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
     }
 #endif
 
-    // The regular objects.
+    // The runtime state of authored and saved spawned objects.
     // <objects_data>
 #ifdef USE_LIBXMLPP3
     xmlpp::Element* p_objects_data_node = p_node->add_child_element("objects_data");
@@ -171,7 +171,9 @@ void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
          * no saving shall be done, the created XML node is ignored and not
          * used. If the method returns true, we add in the created node. */
         if (p_sprite->Save_To_Savegame_XML_Node(p_object_node)) {
-            if (p_sprite->m_authored_uid > 0 && !p_sprite->m_spawned)
+            if (p_sprite->m_spawned)
+                Add_Property(p_object_node, "spawned_uid", p_sprite->m_uid);
+            else if (p_sprite->m_authored_uid > 0)
                 Add_Property(p_object_node, "authored_uid", p_sprite->m_authored_uid);
             p_objects_data_node->import_node(p_object_node);
         }

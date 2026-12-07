@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Restore each saved spawned object's state using its saved UID.
+	  Do not write state for spawned objects excluded from the save.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Release only the actors supported by a smashed crate, including
 	  riders with sideways gravity.
 		(by Lauri Ojansivu)

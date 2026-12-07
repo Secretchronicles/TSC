@@ -294,7 +294,13 @@ void SavegameLoader::handle_level_object()
 
 void SavegameLoader::handle_level_spawned_object(const Glib::ustring& name)
 {
+    const auto saved_uid = m_current_properties.fetch<int>("uid", 0);
     std::vector<Sprite*> sprites = LevelLoader::Create_Level_Objects_From_XML_Tag(name, m_current_properties, mp_save->m_level_engine_version, pActive_Level->m_sprite_manager);
+    m_current_properties.erase("uid");
+
+    // A saved UID identifies the one object described by this element.
+    if (sprites.size() == 1)
+        sprites.front()->m_uid = saved_uid;
 
     // add objects for later handling in handle_level()
     std::vector<Sprite*>::iterator iter;
