@@ -255,7 +255,7 @@ void Rokko::Update_Normal_Dying(void)
 
     Move(m_velx, m_vely);
 
-    if (m_rot_z - m_start_rot_z < 90) {
+    if (m_rotation - m_start_rotation < 90) {
         Add_Rotation_Z(pFramerate->m_speed_factor);
     }
 
@@ -269,7 +269,7 @@ void Rokko::Update_Normal_Dying(void)
 
     // below ground
     if (m_col_rect.m_y - 200.0f > pActive_Camera->m_limit_rect.m_y + game_res_h) {
-        m_rot_z = 0.0f;
+        m_rotation = 0.0f;
         m_massive_type = MASS_PASSIVE;
         Set_Active(false);
         m_velx = 0.0f;

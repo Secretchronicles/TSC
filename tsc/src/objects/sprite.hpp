@@ -257,7 +257,7 @@ namespace TSC {
         inline void Update_Rect_Rotation_X(void)
         {
             // mirror
-            if (m_rot_x >= 180.0f) {
+            if (Get_Rotation_X() >= 180.0f) {
                 m_col_pos.m_y = m_rect.m_h - (m_col_rect.m_h + m_col_pos.m_y);
             }
         };
@@ -265,12 +265,26 @@ namespace TSC {
         inline void Update_Rect_Rotation_Y(void)
         {
             // mirror
-            if (m_rot_y >= 180.0f) {
+            if (Get_Rotation_Y() >= 180.0f) {
                 m_col_pos.m_x = m_rect.m_w - (m_col_rect.m_w + m_col_pos.m_x);
             }
         }
         // Set the Z rect rotation
         void Update_Rect_Rotation_Z(void);
+
+        float Get_Rotation_X() const { return m_vertical_axis.Degrees(); }
+        float Get_Rotation_Y() const { return m_horizontal_axis.Degrees(); }
+        float Get_Start_Rotation_X() const { return m_start_vertical_axis.Degrees(); }
+        float Get_Start_Rotation_Y() const { return m_start_horizontal_axis.Degrees(); }
+        bool Is_Mirrored_Horizontally() const { return m_horizontal_axis.mirrored; }
+        void Set_Mirrored_Horizontally(bool mirror, bool new_start_rot = false)
+        {
+            Set_Rotation_Y(mirror ? 180.0f : 0.0f, new_start_rot);
+        }
+        void Set_Mirrored_Vertically(bool mirror, bool new_start_rot = false)
+        {
+            Set_Rotation_X(mirror ? 180.0f : 0.0f, new_start_rot);
+        }
 
         // Set the X rotation
         void Set_Rotation_X(float rot, bool new_start_rot = false);
@@ -291,24 +305,24 @@ namespace TSC {
         // Add X rotation
         inline void Add_Rotation_X(float rot)
         {
-            Set_Rotation_X(m_rot_x + rot);
+            Set_Rotation_X(Get_Rotation_X() + rot);
         };
         // Add Y rotation
         inline void Add_Rotation_Y(float rot)
         {
-            Set_Rotation_Y(m_rot_y + rot);
+            Set_Rotation_Y(Get_Rotation_Y() + rot);
         };
         // Add Z rotation
         inline void Add_Rotation_Z(float rot)
         {
-            Set_Rotation_Z(m_rot_z + rot);
+            Set_Rotation_Z(m_rotation + rot);
         };
         // Add rotation
         inline void Add_Rotation(float x, float y, float z)
         {
-            Set_Rotation_X(m_rot_x + x);
-            Set_Rotation_Y(m_rot_y + y);
-            Set_Rotation_Z(m_rot_z + z);
+            Set_Rotation_X(Get_Rotation_X() + x);
+            Set_Rotation_Y(Get_Rotation_Y() + y);
+            Set_Rotation_Z(m_rotation + z);
         };
 
         /**
@@ -484,20 +498,9 @@ namespace TSC {
 
         /// if set rotation not only affects the image but also the rectangle
         bool m_rotation_affects_rect;
-        /// editor and start rotation
-        float m_start_rot_x;
-        float m_start_rot_y;
-        float m_start_rot_z;
-        /// X rotation. Can only be "0" (no rotation) or "180" (mirror on X axis).
-        float m_rot_x;
-        /// Y rotation. Can only be "0" (no rotation) or "180" (mirror on Y axis).
-        float m_rot_y;
-        /// Z rotation. The real rotation on the Z axis, which is what one would
-        /// expect to be the "rotation". Can be anything 0 <= r <= 360.
-        float m_rot_z;
-        // FIXME: m_rot_x and m_rot_y should probably be renamed
-        // to m_mirror_x and m_mirror_y, m_rot_z should be renamed
-        // to m_rot(ation).
+        /// Initial editor rotation and current rotation around the screen-normal axis.
+        float m_start_rotation;
+        float m_rotation;
 
         /// if set scale not only affects the image but also the rectangle
         bool m_scale_affects_rect;
@@ -602,8 +605,27 @@ namespace TSC {
         /// XML type property.
         virtual std::string Get_XML_Type_Name();
 
+    protected:
+        // Facing updates are applied before the next collision rectangle update.
+        void Set_Facing_Mirror(bool mirror) { m_horizontal_axis = {mirror, 0.0f}; }
+        void Remember_Facing() { m_start_horizontal_axis = m_horizontal_axis; }
+
     private:
         friend class MouseCursor;
+
+        struct AxisRotation {
+            bool mirrored = false;
+            float tilt = 0.0f;
+
+            float Degrees() const { return mirrored ? 180.0f : tilt; }
+            static AxisRotation From_Degrees(float degrees);
+        };
+
+        AxisRotation m_vertical_axis;
+        AxisRotation m_horizontal_axis;
+        AxisRotation m_start_vertical_axis;
+        AxisRotation m_start_horizontal_axis;
+
         void Set_Tile_Rotation(int degrees);
         void Update_Tile_Bounds();
 

@@ -117,10 +117,10 @@ void Lemon::Update(void)
     }
     // rotate back to 0 if falling
     else {
-        if (m_rot_z > 5.0f && m_rot_z <= 175.0f) {
+        if (m_rotation > 5.0f && m_rotation <= 175.0f) {
             Add_Rotation_Z((5 - (m_vely / 1.2f)) * pFramerate->m_speed_factor);
         }
-        else if (m_rot_z < 355 && m_rot_z > 185) {
+        else if (m_rotation < 355 && m_rotation > 185) {
             Add_Rotation_Z((-5 + (m_vely / 1.2f)) * pFramerate->m_speed_factor);
         }
     }

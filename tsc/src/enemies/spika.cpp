@@ -235,10 +235,10 @@ void Spika::Update(void)
     }
 
     // play walking sound based on speed
-    if (m_walk_count < m_rot_z - 30.0f || m_walk_count > m_rot_z + 30.0f) {
+    if (m_walk_count < m_rotation - 30.0f || m_walk_count > m_rotation + 30.0f) {
         pAudio->Play_Sound("enemy/spika/move.ogg");
 
-        m_walk_count = m_rot_z;
+        m_walk_count = m_rotation;
     }
 }
 

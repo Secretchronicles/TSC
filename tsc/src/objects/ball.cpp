@@ -196,11 +196,11 @@ void Ball::Update(void)
 
     // right
     if (m_velx > 0.0f) {
-        m_rot_z += pFramerate->m_speed_factor * 40;
+        m_rotation += pFramerate->m_speed_factor * 40;
     }
     // left
     else {
-        m_rot_z -= pFramerate->m_speed_factor * 40;
+        m_rotation -= pFramerate->m_speed_factor * 40;
     }
 
     if (m_vely < m_gravity_max) {

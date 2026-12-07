@@ -282,7 +282,7 @@ namespace TSC {
         // if below disable
         else {
             Set_Active(false);
-            m_rot_z = 0.0f;
+            m_rotation = 0.0f;
             m_state = STA_STAY;
             m_army_state = ARMY_DEAD;
         }

@@ -1856,7 +1856,7 @@ void LevelPlayer::Set_Moving_State(MovingSpriteState new_state)
         Set_Image_Num(ALEX_IMG_FALL + m_direction);
 
         // reset flying rotation
-        m_rot_z = 0.0f;
+        m_rotation = 0.0f;
     }
     // was jumping
     else if (m_state == STA_JUMP) {

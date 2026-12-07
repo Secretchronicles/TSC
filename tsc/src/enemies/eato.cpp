@@ -139,14 +139,14 @@ void Eato::Set_Direction(const ObjectDirection dir)
     Set_Rotation(0.0f, 0.0f, 0.0f, true);
 
     if (m_start_direction == DIR_UP_LEFT) {
-        Set_Rotation_Y(180.0f, true);
+        Set_Mirrored_Horizontally(true, true);
     }
     else if (m_start_direction == DIR_UP_RIGHT) {
         // default
     }
     else if (m_start_direction == DIR_LEFT_UP) {
         Set_Rotation_Z(90.0f, true);
-        Set_Rotation_X(180.0f, true);
+        Set_Mirrored_Vertically(true, true);
     }
     else if (m_start_direction == DIR_LEFT_DOWN) {
         Set_Rotation_Z(90.0f, true);
@@ -156,10 +156,10 @@ void Eato::Set_Direction(const ObjectDirection dir)
     }
     else if (m_start_direction == DIR_RIGHT_DOWN) {
         Set_Rotation_Z(270.0f, true);
-        Set_Rotation_X(180.0f, true);
+        Set_Mirrored_Vertically(true, true);
     }
     else if (m_start_direction == DIR_DOWN_LEFT) {
-        Set_Rotation_X(180.0f, true);
+        Set_Mirrored_Vertically(true, true);
     }
     else if (m_start_direction == DIR_DOWN_RIGHT) {
         Set_Rotation_Z(180.0f, true);

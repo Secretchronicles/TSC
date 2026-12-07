@@ -139,7 +139,7 @@ void Enemy::Update_Dying()
     // By convention, enemies’ DownGrade(true) implementation
     // turns them upside down.
     // FIXME: Use a proper boolean for this.
-    if (Is_Float_Equal(m_rot_z, 180.0f))
+    if (Is_Float_Equal(m_rotation, 180.0f))
         Update_Instant_Dying();
     else
         Update_Normal_Dying();
@@ -168,7 +168,7 @@ void Enemy::Update_Instant_Dying()
         Move(0.0f, 20.0f);
     // if below disable
     else {
-        m_rot_z = 0.0f;
+        m_rotation = 0.0f;
         Set_Active(false);
     }
 }

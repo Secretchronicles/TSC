@@ -91,9 +91,9 @@ CEGUI::Quaternion Thumbnail_Rotation(const Sprite& sprite)
         sprite.Draw_Image_Editor(&appearance);
     }
     else {
-        appearance.m_rot_x = sprite.m_start_rot_x;
-        appearance.m_rot_y = sprite.m_start_rot_y;
-        appearance.m_rot_z = sprite.m_start_rot_z;
+        appearance.m_rot_x = sprite.Get_Start_Rotation_X();
+        appearance.m_rot_y = sprite.Get_Start_Rotation_Y();
+        appearance.m_rot_z = sprite.m_start_rotation;
     }
 
     using CEGUI::Quaternion;

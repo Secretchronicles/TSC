@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Use explicit sprite mirroring while preserving authored particle rotations.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Use the world metadata API in map links, menus, and saved games.
 		(by Lauri Ojansivu)
 	* Use the level metadata API in the editor, loader, Ruby bindings, and savegame code.

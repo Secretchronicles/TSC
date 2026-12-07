@@ -1043,40 +1043,40 @@ void MovingSprite::Update_Rotation_Hor(bool start_rotation /* = false */)
 {
     switch (m_direction) {
     case DIR_LEFT: {
-        m_rot_y = 0.0f;
+        Set_Facing_Mirror(false);
         break;
     }
     case DIR_RIGHT: {
-        m_rot_y = 180.0f;
+        Set_Facing_Mirror(true);
         break;
     }
     case DIR_UP: {
-        m_rot_y = 0.0f;
+        Set_Facing_Mirror(false);
         break;
     }
     case DIR_DOWN: {
-        m_rot_y = 180.0f;
+        Set_Facing_Mirror(true);
         break;
     }
     case DIR_HORIZONTAL: {
         // left
         if (m_velx < 0.0f) {
-            m_rot_y = 0.0f;
+            Set_Facing_Mirror(false);
         }
         // right
         else if (m_velx > 0.0f) {
-            m_rot_y = 180.0f;
+            Set_Facing_Mirror(true);
         }
         break;
     }
     case DIR_VERTICAL: {
         // up
         if (m_vely < 0.0f) {
-            m_rot_y = 0.0f;
+            Set_Facing_Mirror(false);
         }
         // down
         else if (m_vely > 0.0f) {
-            m_rot_y = 180.0f;
+            Set_Facing_Mirror(true);
         }
         break;
     }
@@ -1087,7 +1087,7 @@ void MovingSprite::Update_Rotation_Hor(bool start_rotation /* = false */)
     }
 
     if (start_rotation) {
-        m_start_rot_y = m_rot_y;
+        Remember_Facing();
     }
 }
 

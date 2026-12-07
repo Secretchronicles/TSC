@@ -413,12 +413,12 @@ void Sprite::Init(void)
 
     // rotation
     m_rotation_affects_rect = false;
-    m_start_rot_x = 0.0f;
-    m_start_rot_y = 0.0f;
-    m_start_rot_z = 0.0f;
-    m_rot_x = 0.0f;
-    m_rot_y = 0.0f;
-    m_rot_z = 0.0f;
+    m_start_vertical_axis = {};
+    m_start_horizontal_axis = {};
+    m_start_rotation = 0.0f;
+    m_vertical_axis = {};
+    m_horizontal_axis = {};
+    m_rotation = 0.0f;
     // scale
     m_scale_affects_rect = false;
     m_scale_up = false;
@@ -773,7 +773,7 @@ void Sprite::Set_Color_Combine(const float red, const float green, const float b
 void Sprite::Update_Rect_Rotation_Z(void)
 {
     // rotate 270°
-    if (m_rot_z >= 270.0f) {
+    if (m_rotation >= 270.0f) {
         // rotate collision position
         float orig_x = m_col_pos.m_x;
         m_col_pos.m_x = m_col_pos.m_y;
@@ -789,12 +789,12 @@ void Sprite::Update_Rect_Rotation_Z(void)
         m_col_rect.m_h = orig_col_w;
     }
     // mirror
-    else if (m_rot_z >= 180.0f) {
+    else if (m_rotation >= 180.0f) {
         m_col_pos.m_x = m_rect.m_w - (m_col_rect.m_w + m_col_pos.m_x);
         m_col_pos.m_y = m_rect.m_h - (m_col_rect.m_h + m_col_pos.m_y);
     }
     // rotate 90°
-    else if (m_rot_z >= 0.00001f) {
+    else if (m_rotation >= 0.00001f) {
         // rotate collision position
         float orig_x = m_col_pos.m_x;
         m_col_pos.m_x = m_rect.m_h - (m_col_rect.m_h + m_col_pos.m_y);
@@ -811,12 +811,20 @@ void Sprite::Update_Rect_Rotation_Z(void)
     }
 }
 
+Sprite::AxisRotation Sprite::AxisRotation::From_Degrees(float degrees)
+{
+    const float angle = std::fmod(degrees, 360.0f);
+    if (angle == 180.0f)
+        return {true, 0.0f};
+    return {false, angle};
+}
+
 void Sprite::Set_Rotation_X(float rot, bool new_start_rot /* = false */)
 {
-    m_rot_x = fmod(rot, 360.0f);
+    m_vertical_axis = AxisRotation::From_Degrees(rot);
 
     if (new_start_rot) {
-        m_start_rot_x = m_rot_x;
+        m_start_vertical_axis = m_vertical_axis;
     }
 
     if (m_rotation_affects_rect) {
@@ -826,10 +834,10 @@ void Sprite::Set_Rotation_X(float rot, bool new_start_rot /* = false */)
 
 void Sprite::Set_Rotation_Y(float rot, bool new_start_rot /* = false */)
 {
-    m_rot_y = fmod(rot, 360.0f);
+    m_horizontal_axis = AxisRotation::From_Degrees(rot);
 
     if (new_start_rot) {
-        m_start_rot_y = m_rot_y;
+        m_start_horizontal_axis = m_horizontal_axis;
     }
 
     if (m_rotation_affects_rect) {
@@ -839,10 +847,10 @@ void Sprite::Set_Rotation_Y(float rot, bool new_start_rot /* = false */)
 
 void Sprite::Set_Rotation_Z(float rot, bool new_start_rot /* = false */)
 {
-    m_rot_z = fmod(rot, 360.0f);
+    m_rotation = fmod(rot, 360.0f);
 
     if (new_start_rot) {
-        m_start_rot_z = m_rot_z;
+        m_start_rotation = m_rotation;
     }
 
     if (m_rotation_affects_rect) {
@@ -1175,9 +1183,9 @@ void Sprite::Draw_Image_Normal(SurfaceRequest* request /* = NULL */) const
 
     // rotation
     request->m_tile_rotation = m_tile_rotation;
-    request->m_rot_x += m_rot_x + m_image->m_base_rot_x;
-    request->m_rot_y += m_rot_y + m_image->m_base_rot_y;
-    request->m_rot_z += m_rot_z + m_image->m_base_rot_z;
+    request->m_rot_x += Get_Rotation_X() + m_image->m_base_rot_x;
+    request->m_rot_y += Get_Rotation_Y() + m_image->m_base_rot_y;
+    request->m_rot_z += m_rotation + m_image->m_base_rot_z;
 
     // position x and
     // scalex
@@ -1268,9 +1276,9 @@ void Sprite::Draw_Image_Editor(SurfaceRequest* request /* = NULL */) const
 
     // rotation
     request->m_tile_rotation = m_tile_rotation;
-    request->m_rot_x += m_start_rot_x + m_start_image->m_base_rot_x;
-    request->m_rot_y += m_start_rot_y + m_start_image->m_base_rot_y;
-    request->m_rot_z += m_start_rot_z + m_start_image->m_base_rot_z;
+    request->m_rot_x += Get_Start_Rotation_X() + m_start_image->m_base_rot_x;
+    request->m_rot_y += Get_Start_Rotation_Y() + m_start_image->m_base_rot_y;
+    request->m_rot_z += m_start_rotation + m_start_image->m_base_rot_z;
 
     // position x and
     // scalex

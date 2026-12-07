@@ -526,9 +526,9 @@ ParticleEmitter::ParticleEmitter(XmlAttributes& attributes, SpriteManager* sprit
               attributes.fetch<float>("vel_rand", m_vel_rand));
 
     // start rotation
-    Set_Rotation(attributes.fetch<float>("rot_x", m_start_rot_x),
-                 attributes.fetch<float>("rot_y", m_start_rot_y),
-                 attributes.fetch<float>("rot_z", m_start_rot_z),
+    Set_Rotation(attributes.fetch<float>("rot_x", Get_Start_Rotation_X()),
+                 attributes.fetch<float>("rot_y", Get_Start_Rotation_Y()),
+                 attributes.fetch<float>("rot_z", m_start_rotation),
                  true);
 
     Set_Start_Rot_Z_Uses_Direction(attributes.fetch<bool>("start_rot_z_uses_direction", m_start_rot_z_uses_direction));
@@ -650,7 +650,7 @@ ParticleEmitter* ParticleEmitter::Create_Copy() const
     particle_animation->Set_Quota(m_emitter_quota);
     particle_animation->Set_Time_to_Live(m_time_to_live, m_time_to_live_rand);
     particle_animation->Set_Speed(m_vel, m_vel_rand);
-    particle_animation->Set_Rotation(m_start_rot_x, m_start_rot_y, m_start_rot_z, true);
+    particle_animation->Set_Rotation(Get_Start_Rotation_X(), Get_Start_Rotation_Y(), m_start_rotation, true);
     particle_animation->Set_Start_Rot_Z_Uses_Direction(m_start_rot_z_uses_direction);
     particle_animation->Set_Const_Rotation_X(m_const_rot_x, m_const_rot_x_rand);
     particle_animation->Set_Const_Rotation_Y(m_const_rot_y, m_const_rot_y_rand);
@@ -699,9 +699,9 @@ xmlpp::Element* ParticleEmitter::Save_To_XML_Node(xmlpp::Element* p_element)
     Add_Property(p_node, "vel", m_vel);
     Add_Property(p_node, "vel_rand", m_vel_rand);
     // start rotation
-    Add_Property(p_node, "rot_x", m_start_rot_x);
-    Add_Property(p_node, "rot_y", m_start_rot_y);
-    Add_Property(p_node, "rot_z", m_start_rot_z);
+    Add_Property(p_node, "rot_x", Get_Start_Rotation_X());
+    Add_Property(p_node, "rot_y", Get_Start_Rotation_Y());
+    Add_Property(p_node, "rot_z", m_start_rotation);
     Add_Property(p_node, "start_rot_z_uses_direction", m_start_rot_z_uses_direction);
     // constant rotation x
     Add_Property(p_node, "const_rot_x", m_const_rot_x);
@@ -846,13 +846,13 @@ void ParticleEmitter::Emit(void)
         particle->Set_Velocity_From_Angle(dir_angle, speed, true);
 
         // Start rotation
-        particle->m_rot_x = m_start_rot_x;
-        particle->m_rot_y = m_start_rot_y;
-        particle->m_rot_z = m_start_rot_z;
+        particle->Set_Rotation_X(Get_Start_Rotation_X());
+        particle->Set_Rotation_Y(Get_Start_Rotation_Y());
+        particle->m_rotation = m_start_rotation;
 
         // Start direction is added to the z rotation
         if (m_start_rot_z_uses_direction) {
-            particle->m_rot_z += dir_angle;
+            particle->m_rotation += dir_angle;
         }
 
         // Constant rotation
@@ -1561,7 +1561,7 @@ void ParticleEmitter::Editor_Activate(void)
     p_editor->Add_Config_Widget(UTF8_("Rotation z"), UTF8_("Initial rotation z"), editbox);
 
     // editbox->setValidationString("[+-]?[0-9]*\\.?[0-9]*");
-    editbox->setText(float_to_string(m_start_rot_z, 6, false));
+    editbox->setText(float_to_string(m_start_rotation, 6, false));
     editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&ParticleEmitter::Editor_Rotation_Z_Base_Text_Changed, this));
 
     // start direction is added to the z rotation

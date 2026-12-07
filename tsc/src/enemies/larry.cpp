@@ -424,7 +424,7 @@ void Larry::Explosion_Animation()
     emit_smoke("animation/particles/cloud.png", 4, 0.02f, 3.0f, 1.7f, 1.0f);
 
     const std::string variant = m_type == TYPE_DOOM_LARRY ? "red" : "grey";
-    const bool mirrored = m_rot_y == 180.0f;
+    const bool mirrored = Is_Mirrored_Horizontally();
     const float angles[] = {225.0f, 315.0f, 135.0f, 45.0f};
     for (unsigned int piece = 0; piece < 4; ++piece) {
         const unsigned int position = mirrored ? piece ^ 1U : piece;
@@ -437,7 +437,7 @@ void Larry::Explosion_Animation()
         shard->Set_Direction_Range(angles[position]);
         shard->Set_Speed(7.0f, 0.0f);
         shard->Set_Vertical_Gravity(1.0f);
-        shard->Set_Rotation_Y(mirrored ? 180.0f : 0.0f, true);
+        shard->Set_Mirrored_Horizontally(mirrored, true);
         shard->Set_Const_Rotation_Z(position % 2 == 0 ? -7.0f : 7.0f);
         shard->Set_Time_to_Live(0.7f);
         shard->Set_Fading_Alpha(true);
