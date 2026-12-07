@@ -223,6 +223,10 @@ namespace TSC {
         virtual bool Set_On_Ground(Sprite* obj, bool set_on_top = true);
         // Check if the Object is onground and sets the state to onground
         virtual void Check_on_Ground(void);
+        bool Is_Supported_By(const Sprite& support) const
+        {
+            return m_ground_object == &support;
+        }
         // object looses onground state
         inline void Reset_On_Ground(void)
         {

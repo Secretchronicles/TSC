@@ -186,11 +186,15 @@ void Crate::Smash()
     pAudio->Play_Sound("stomp_1.ogg");
     Smash_Animation();
 
-    // Any objects standing on this crate need to fall down now.
-    ObjectCollisionType* col_list = Collision_Check_Relative(0.0f, -1.0, 0.0f, 1.0f, COLLIDE_ONLY_BLOCKING);
-    for(ObjectCollision* p_col: col_list->objects) {
-        static_cast<MovingSprite*>(p_col->m_obj)->Reset_On_Ground();
-    }
+    // Release actors supported by this crate, including those with sideways gravity.
+    auto release_rider = [this](Sprite* sprite) {
+        if (auto* rider = dynamic_cast<MovingSprite*>(sprite); rider && rider->Is_Supported_By(*this))
+            rider->Reset_On_Ground();
+    };
+
+    for (auto* sprite : m_sprite_manager->objects)
+        release_rider(sprite);
+    release_rider(m_sprite_manager->Get_Scene_Player());
 }
 
 void Crate::Smash_Animation()

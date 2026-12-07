@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Release only the actors supported by a smashed crate, including
+	  riders with sideways gravity.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Award shell kills to the player carrying or most recently
 	  kicking the shell.
 		(by Lauri Ojansivu)
