@@ -6,8 +6,7 @@
 #include "../core/property_helper.hpp"
 #include "../core/sprite_manager.hpp"
 #include "../core/xml_attributes.hpp"
-#include "../level/level.hpp"
-#include "../level/level_player.hpp"
+#include "movingsprite.hpp"
 
 namespace TSC {
 
@@ -80,22 +79,16 @@ void Fan::Update()
         break;
     }
 
-    const auto apply = [&](Sprite* target) {
-        if (!target || target == this || !target->m_active || !target->m_blowable ||
-            !air.Intersects(target->m_col_rect))
-            return;
+    SpriteList targets;
+    m_sprite_manager->Get_Colliding_Objects(targets, air, true, this);
+    for (auto* target : targets) {
+        if (!target->m_active || !target->m_blowable)
+            continue;
         if (auto* moving = dynamic_cast<MovingSprite*>(target))
             moving->Col_Move(dx, dy);
         else
             target->Move(dx, dy);
-    };
-
-    for (auto* target : m_sprite_manager->objects) {
-        if (target != pLevel_Player)
-            apply(target);
     }
-    if (pActive_Level && pActive_Level->m_sprite_manager == m_sprite_manager)
-        apply(pLevel_Player);
 }
 
 } // namespace TSC

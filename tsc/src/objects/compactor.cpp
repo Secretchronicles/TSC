@@ -8,7 +8,6 @@
 #include "../core/sprite_manager.hpp"
 #include "../core/xml_attributes.hpp"
 #include "../enemies/enemy.hpp"
-#include "../level/level.hpp"
 #include "../level/level_player.hpp"
 #include "../user/savegame/save_level.hpp"
 #include "../video/renderer.hpp"
@@ -87,9 +86,7 @@ void Compactor::Update()
     GLRect sweep = m_col_rect;
     sweep.m_h += travel;
     SpriteList targets;
-    const bool include_player = pActive_Level &&
-        pActive_Level->m_sprite_manager == m_sprite_manager && pActive_Player;
-    m_sprite_manager->Get_Colliding_Objects(targets, sweep, include_player, this);
+    m_sprite_manager->Get_Colliding_Objects(targets, sweep, true, this);
 
     const float bottom = m_col_rect.m_y + m_col_rect.m_h;
     // Solid scenery stops the head. Crates and living targets do not.

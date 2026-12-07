@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Resolve fan and compactor contacts in their own scene,
+	  including the player attached to that scene.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Pass the correct player to Ruby touch callbacks and let
 	  Sprite#player? recognise players created by level scripts.
 		(by Lauri Ojansivu)
