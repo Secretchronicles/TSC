@@ -296,7 +296,7 @@ void Thromp::Update(void)
         GLRect final_distance = Get_Final_Distance_Rect();
 
         // if player is in front then activate
-        if (pLevel_Player->m_alex_type != ALEX_GHOST && pLevel_Player->m_col_rect.Intersects(final_distance)) {
+        if (Has_Player_In_Region(final_distance)) {
             Activate();
         }
     }

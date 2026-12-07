@@ -130,7 +130,7 @@ void BeetleBarrage::Update()
 
     // Check if the player is in our range
     Calculate_Active_Area(m_pos_x, m_pos_y);
-    if (m_active_area.Intersects(pLevel_Player->m_col_rect)) {
+    if (Has_Player_In_Region(m_active_area, true)) {
         // Step through the action interval
         m_beetle_interval_counter += pFramerate->m_speed_factor;
 

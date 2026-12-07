@@ -63,7 +63,41 @@ bool Intersects_Sight_Line(const GLRect& rect, const GLPoint& from, const GLPoin
         clip_axis(from.m_y, to.m_y - from.m_y, rect.m_y, rect.m_y + rect.m_h);
 }
 
+const LevelPlayer* Living_Player_In_Scene(const Sprite* sprite, const SpriteManager& scene)
+{
+    const auto* player = dynamic_cast<const LevelPlayer*>(sprite);
+    if (!player || !player->m_active || player->m_auto_destroy || player->m_alex_type == ALEX_DEAD ||
+        player->m_sprite_manager != &scene)
+        return nullptr;
+    return player;
+}
+
+template <typename Region>
+bool Has_Player_In(const SpriteManager& scene, const Region& region, bool include_ghosts)
+{
+    const auto overlaps = [&](const Sprite* sprite) {
+        const auto* player = Living_Player_In_Scene(sprite, scene);
+        return player && (include_ghosts || player->m_alex_type != ALEX_GHOST) &&
+            region.Intersects(player->m_col_rect);
+    };
+
+    const auto* active_player = scene.Get_Scene_Player();
+    return overlaps(active_player) || std::any_of(scene.objects.begin(), scene.objects.end(), [&](const Sprite* sprite) {
+        return sprite != active_player && sprite->m_sprite_array == ARRAY_PLAYER && overlaps(sprite);
+    });
+}
+
 } // namespace
+
+bool Enemy::Has_Player_In_Region(const GLRect& region, bool include_ghosts) const
+{
+    return m_sprite_manager && Has_Player_In(*m_sprite_manager, region, include_ghosts);
+}
+
+bool Enemy::Has_Player_In_Region(const GLCircle& region, bool include_ghosts) const
+{
+    return m_sprite_manager && Has_Player_In(*m_sprite_manager, region, include_ghosts);
+}
 
 std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertical_range, TargetAnchor anchor,
                                            float min_horizontal_range) const
@@ -77,9 +111,8 @@ std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertic
     float best_distance = 0.0f;
     SpriteList objects;
     const auto consider = [&](const Sprite* sprite) {
-        const auto* player = dynamic_cast<const LevelPlayer*>(sprite);
-        if (!player || !player->m_active || player->m_auto_destroy || player->m_alex_type == ALEX_DEAD ||
-            player->m_sprite_manager != m_sprite_manager)
+        const auto* player = Living_Player_In_Scene(sprite, *m_sprite_manager);
+        if (!player)
             return;
 
         const auto& rect = player->m_col_rect;

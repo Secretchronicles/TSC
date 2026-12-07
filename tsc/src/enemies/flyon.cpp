@@ -320,7 +320,7 @@ void Flyon::Update(void)
             }
 
             // if player is in front: wait again
-            if (pLevel_Player->m_alex_type != ALEX_GHOST && pLevel_Player->m_col_rect.Intersects(rect1)) {
+            if (Has_Player_In_Region(rect1)) {
                 m_wait_time = speedfactor_fps * 2;
             }
             // if not: jump out

@@ -294,18 +294,10 @@ void Rokko::Update(void)
 
     // if not active
     if (m_state != STA_FLY) {
-        // Do not self-activate when manual triggering is enabled
-        if (m_manual)
+        // Wait for a non-ghost player in range unless the launch is manual.
+        if (m_manual || !Has_Player_In_Region(Get_Final_Distance_Rect()))
             return;
-        // Do not activate if Alex is a ghost
-        else if (pLevel_Player->m_alex_type == ALEX_GHOST)
-            return;
-        // if player is in front then activate
-        else if (pLevel_Player->m_col_rect.Intersects(Get_Final_Distance_Rect()))
-            Activate();
-        // Do not activate if Alex is not near by
-        else
-            return;
+        Activate();
     }
 
     Update_Animation();

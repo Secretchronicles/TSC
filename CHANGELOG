@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Make the Thromp, Rokko, Flyon and Beetle Barrage check all
+	  living players in their attack or waiting areas.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Let ambush enemies target the nearest visible player in their
 	  scene, including scene-managed players.
 		(by Lauri Ojansivu)
