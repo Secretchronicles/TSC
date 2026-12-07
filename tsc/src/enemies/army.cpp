@@ -403,19 +403,17 @@ namespace TSC {
             }
         }
 
-        if (m_player_counter > 0.0f) {
-            m_player_counter -= pFramerate->m_speed_factor;
+        Update_Kick_Cooldown();
+    }
 
-            if (m_player_counter <= 0.0f) {
-                // do not start collision detection if colliding with alex
-                if (pLevel_Player->m_col_rect.Intersects(m_col_rect)) {
-                    m_player_counter = 5.0f;
-                }
-                else {
-                    m_player_counter = 0.0f;
-                }
-            }
-        }
+    void Army::Update_Kick_Cooldown()
+    {
+        if (m_player_counter <= 0.0f)
+            return;
+
+        m_player_counter -= pFramerate->m_speed_factor;
+        if (m_player_counter <= 0.0f)
+            m_player_counter = Has_Player_In_Region(m_col_rect, true) ? 5.0f : 0.0f;
     }
 
     void Army::Stand_Up(void)

@@ -113,19 +113,7 @@ void Shell::Update()
             Add_Rotation_Z((m_velx / (m_image->m_w * 0.009f)) * pFramerate->m_speed_factor);
     }
 
-    if (m_player_counter > 0.0f) {
-        m_player_counter -= pFramerate->m_speed_factor;
-
-        if (m_player_counter <= 0.0f) {
-            // do not start collision detection if colliding with alex
-            if (pLevel_Player->m_col_rect.Intersects(m_col_rect)) {
-                m_player_counter = 5.0f;
-            }
-            else {
-                m_player_counter = 0.0f;
-            }
-        }
-    }
+    Update_Kick_Cooldown();
 }
 
 void Shell::Stand_Up()

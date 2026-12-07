@@ -106,6 +106,8 @@ namespace TSC {
         */
         virtual CollisionValidType Validate_Collision(Sprite* obj);
     protected:
+        // Keep kick protection until the shell clears the nearby players.
+        void Update_Kick_Cooldown();
         // collision from player
         virtual void Handle_Collision_Player(ObjectCollision* collision);
         // collision from an enemy
@@ -126,7 +128,7 @@ namespace TSC {
         bool Is_In_Kick_Cooldown() const { return m_army_state == ARMY_SHELL_RUN && m_player_counter > 0.0f; }
 
         /* If the player kicked the shell this counter is set.
-         * While it is positive the shell has time to clear the player.
+         * While it is positive the shell has time to clear nearby players.
          */
         float m_player_counter;
 

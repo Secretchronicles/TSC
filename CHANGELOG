@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep kicked shells protected until they clear overlapping
+	  players in their level.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Award the kill multiplier for a fireball kill to its shooter.
 	  Keep older player-tagged shots compatible with the primary player.
 		(by Lauri Ojansivu)
