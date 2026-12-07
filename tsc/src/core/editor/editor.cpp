@@ -886,8 +886,8 @@ bool Editor::Mouse_Move(const sf::Event& evt)
  *
  * \param p_settings Pointer to the parsed content of the settings file.
  *
- * \returns false if the item was not added because the master tag
- * was missing, true otherwise.
+ * \returns false if the master tag is missing or the artwork cannot load,
+ * true otherwise.
  */
 bool Editor::Try_Add_Image_Item(boost::filesystem::path settings_path, const ImageSettingsData* p_settings)
 {
@@ -904,8 +904,9 @@ bool Editor::Try_Add_Image_Item(boost::filesystem::path settings_path, const Ima
 
     // Use the same resolved PNG for the thumbnail and the placed sprite.
     auto* image = pVideo->Get_Surface(settings_path);
-    const auto pixmap_path = image ? image->Get_Real_PNG_Path()
-                                 : pResource_Manager->Get_Game_Pixmap("game/image_not_found.png");
+    if (!image)
+        return false;
+    const auto pixmap_path = image->Get_Real_PNG_Path();
     auto* p_template_sprite = new Sprite(&m_sprite_manager);
     p_template_sprite->Set_Image(image, true);
     p_template_sprite->Set_Massive_Type(p_settings->m_massive_type);

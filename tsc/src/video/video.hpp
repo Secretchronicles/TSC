@@ -118,6 +118,7 @@ namespace TSC {
 
             sf::Image* m_sf_image;
             ImageSettingsData* m_settings;
+            bool m_used_fallback = false; /// The sprite's own PNG replaced an unreadable base.
             boost::filesystem::path m_real_png_path; /// The fully resolved path to the loaded PNG image file.
         };
 

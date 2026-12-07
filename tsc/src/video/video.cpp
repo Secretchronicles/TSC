@@ -662,7 +662,7 @@ void Video::Init_Image_Cache(bool recreate /* = false */)
         delete p_sf_image;
 
         // if image is available
-        if (downsampled) {
+        if (downsampled && !software_image.m_used_fallback) {
             // save as png
             if (settings_file) {
                 cache_filename.replace_extension(".png");
@@ -932,9 +932,12 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
         if (fs::is_regular_file(settings_file)) {
             settings = pSettingsParser->Get(settings_file);
             if (!settings->m_base.empty()) {
-                source_png = filename.parent_path() / settings->m_base;
+                auto base_png = settings->m_base;
+                if (base_png.extension() == ".settings")
+                    base_png.replace_extension(".png");
+                source_png = fs::absolute(base_png, filename.parent_path());
                 if (!fs::is_regular_file(source_png)) {
-                    source_png = fs::absolute(settings->m_base, pResource_Manager->Get_Game_Pixmaps_Directory());
+                    source_png = fs::absolute(base_png, pResource_Manager->Get_Game_Pixmaps_Directory());
                 }
             }
 
@@ -963,6 +966,15 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
         successfully_loaded = p_sf_image->loadFromFile(std::filesystem::path(source_png.native()));
         if (successfully_loaded)
             final_png_path = source_png;
+    }
+
+    // Keep the sprite's own artwork and settings if the optional base cannot be decoded.
+    if (!successfully_loaded && source_png != filename && fs::is_regular_file(filename)) {
+        successfully_loaded = p_sf_image->loadFromFile(std::filesystem::path(filename.native()));
+        if (successfully_loaded) {
+            final_png_path = filename;
+            software_image.m_used_fallback = true;
+        }
     }
 
     if (!successfully_loaded) {
@@ -1009,7 +1021,8 @@ GLSurface* Video::Load_GL_Surface(boost::filesystem::path filename, bool use_set
         fs::path cache_path;
         // Very low quality may shrink textures further. Preserve the cache
         // at the standard size so other quality settings can reuse it.
-        if (settings->m_width > 0 && settings->m_height > 0 && m_texture_quality >= 0.25f) {
+        if (!software_image.m_used_fallback && settings->m_width > 0 &&
+            settings->m_height > 0 && m_texture_quality >= 0.25f) {
             cache_path = Image_Cache_Path(filename);
             if (software_image.m_real_png_path == cache_path)
                 cache_path.clear();
