@@ -879,15 +879,41 @@ void Path::Editor_Activate(void)
 
     auto* focus = static_cast<CEGUI::PushButton*>(wmgr.createWindow("TSCLook256/Button", "path_focus_waypoint"));
     focus->setText(UTF8_("Go to waypoint"));
-    focus->subscribeEvent(CEGUI::PushButton::EventClicked, [this](const CEGUI::EventArgs&) {
+    const auto focus_waypoint = [this] {
         if (!pActive_Camera || m_editor_selected_segment >= m_segments.size())
             return false;
         const auto& segment = m_segments[m_editor_selected_segment];
         pActive_Camera->Set_Pos(m_col_rect.m_x + segment.m_x2 - game_res_w * 0.5f,
                                 m_col_rect.m_y + segment.m_y2 - game_res_h * 0.5f);
         return true;
+    };
+    focus->subscribeEvent(CEGUI::PushButton::EventClicked, [focus_waypoint](const CEGUI::EventArgs&) {
+        return focus_waypoint();
     });
     pLevel_Editor->Add_Config_Widget("-", UTF8_("Center the editor view on the selected segment's endpoint."), focus);
+
+    const auto select_and_focus = [this, focus_waypoint](unsigned int segment) {
+        if (!Select_Editor_Segment(segment))
+            return false;
+        Editor_State_Update();
+        focus_waypoint();
+        return true;
+    };
+    mp_previous_waypoint = static_cast<CEGUI::PushButton*>(wmgr.createWindow("TSCLook256/Button", "path_previous_waypoint"));
+    mp_previous_waypoint->setText(UTF8_("Previous waypoint"));
+    mp_previous_waypoint->setEnabled(m_editor_selected_segment > 0);
+    mp_previous_waypoint->subscribeEvent(CEGUI::PushButton::EventClicked, [this, select_and_focus](const CEGUI::EventArgs&) {
+        return m_editor_selected_segment > 0 && select_and_focus(m_editor_selected_segment - 1);
+    });
+    pLevel_Editor->Add_Config_Widget("-", UTF8_("Edit and center the preceding waypoint."), mp_previous_waypoint);
+
+    mp_next_waypoint = static_cast<CEGUI::PushButton*>(wmgr.createWindow("TSCLook256/Button", "path_next_waypoint"));
+    mp_next_waypoint->setText(UTF8_("Next waypoint"));
+    mp_next_waypoint->setEnabled(m_editor_selected_segment + 1 < m_segments.size());
+    mp_next_waypoint->subscribeEvent(CEGUI::PushButton::EventClicked, [this, select_and_focus](const CEGUI::EventArgs&) {
+        return select_and_focus(m_editor_selected_segment + 1);
+    });
+    pLevel_Editor->Add_Config_Widget("-", UTF8_("Edit and center the following waypoint."), mp_next_waypoint);
 
     // button add
     CEGUI::PushButton* pushbutton = static_cast<CEGUI::PushButton*>(wmgr.createWindow("TSCLook256/Button", "path_segment_add"));
@@ -1153,6 +1179,8 @@ void Path::Editor_Deactivate(void)
     mp_camera_actor_rotation = nullptr;
     mp_camera_actor_scale = nullptr;
     mp_camera_actor_opacity = nullptr;
+    mp_previous_waypoint = nullptr;
+    mp_next_waypoint = nullptr;
     mp_segment_box = NULL;
 }
 
@@ -1166,6 +1194,8 @@ void Path::Editor_State_Update(void)
     }
 
     mp_segment_box->setText(int_to_string(m_editor_selected_segment));
+    mp_previous_waypoint->setEnabled(m_editor_selected_segment > 0);
+    mp_next_waypoint->setEnabled(m_editor_selected_segment + 1 < m_segments.size());
 
     // Refresh the coordinates without treating selection as a geometry edit.
     const auto refresh_coordinate = [](CEGUI::Editbox* field, float value) {

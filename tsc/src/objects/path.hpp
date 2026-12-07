@@ -247,6 +247,8 @@ namespace TSC {
         void Editor_Segment_Pos_Changed(void);
 
         CEGUI::Combobox* mp_segment_box;
+        CEGUI::PushButton* mp_previous_waypoint = nullptr;
+        CEGUI::PushButton* mp_next_waypoint = nullptr;
         CEGUI::Editbox* mp_x1_box;
         CEGUI::Editbox* mp_x2_box;
         CEGUI::Editbox* mp_y1_box;
