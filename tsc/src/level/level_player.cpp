@@ -29,6 +29,7 @@
 #include "../enemies/army.hpp"
 #include "../enemies/shell.hpp"
 #include "../objects/powerups/powerup.hpp"
+#include "../objects/rescue_item.hpp"
 #include "../objects/text_box.hpp"
 #include "../enemies/wraith.hpp"
 #include "../enemies/snappy.hpp"
@@ -262,7 +263,7 @@ void LevelPlayer::DownGrade_Player(bool delayed, bool force, bool ignore_invinci
         m_invincible = speedfactor_fps * 2.5f;
         m_invincible_mod = 0.0f;
 
-        gp_hud->Request_Item();
+        Request_Rescue_Item();
 
         // Issue the Downgrade event
         Scripting::DowngradeEvent evt(1, 2); // downgrades = 1, max. downgrades = 2
@@ -3277,6 +3278,27 @@ bool LevelPlayer::Try_Activate_Level_Exit(ObjectDirection direction)
     return false;
 }
 
+void LevelPlayer::Request_Rescue_Item()
+{
+    // The reserve belongs to the primary player's HUD and drops into that player's scene.
+    if (this != pLevel_Player || Game_Mode != MODE_LEVEL || !m_sprite_manager || !pActive_Camera)
+        return;
+
+    const auto type = gp_hud->Get_Item();
+    if (type == TYPE_UNDEFINED)
+        return;
+
+    auto item = std::make_unique<RescueItem>(m_sprite_manager);
+    item->Set_Item_Type(type);
+    const auto view = pActive_Camera->Get_View_Rect();
+    item->Set_Pos(view.m_x + (view.m_w - item->m_rect.m_w) * 0.5f, view.m_y);
+    m_sprite_manager->Add(item.get());
+    item.release();
+
+    pAudio->Play_Sound("itembox_get.ogg");
+    gp_hud->Reset_Item();
+}
+
 void LevelPlayer::Action_Interact(InputIdentifier key_type)
 {
     if (key_type == INP_UP) {
@@ -3381,7 +3403,7 @@ void LevelPlayer::Action_Interact(InputIdentifier key_type)
     }
     // Request Item
     else if (key_type == INP_ITEM) {
-        gp_hud->Request_Item();
+        Request_Rescue_Item();
     }
     // Exit
     else if (key_type == INP_EXIT) {

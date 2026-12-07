@@ -26,7 +26,6 @@ namespace TSC {
         void Set_Item_Type(SpriteType type);
 
         virtual void Draw(SurfaceRequest* request = NULL);
-        virtual void Activate(void);
 
         virtual bool Is_Update_Valid(void);
         virtual CollisionValidType Validate_Collision(Sprite* obj);

@@ -11,7 +11,6 @@
 #include "../level/level.hpp"
 #include "../level/level_player.hpp"
 #include "../objects/powerups/powerup.hpp"
-#include "../objects/rescue_item.hpp"
 #include "../scripting/events/gold_100_event.hpp"
 #include "../core/property_helper.hpp"
 #include "../core/framerate.hpp"
@@ -343,31 +342,6 @@ void Hud::Set_Item(SpriteType item_type, bool sound /* = true */)
     }
 
     mp_item_image->show();
-}
-
-void Hud::Request_Item(void)
-{
-    if (Game_Mode != MODE_LEVEL)
-        throw(std::runtime_error("Hud::Reqeust_Item() may only be called in level mode!"));
-
-    // Currently no rescue item
-    if (m_rescue_item_type == TYPE_UNDEFINED)
-        return;
-
-    GLRect cam_rect = pLevel_Manager->m_camera->Get_Rect();
-
-    // Spawn rescue item
-    RescueItem* p_item = new RescueItem(pActive_Level->m_sprite_manager);
-    p_item->Set_Item_Type(m_rescue_item_type);
-    p_item->Set_Pos(cam_rect.m_x + (cam_rect.m_w / 2.0f) - (BERRY_WIDTH / 2.0f),
-                    cam_rect.m_y);
-    pActive_Level->m_sprite_manager->Add(p_item);
-
-    pAudio->Play_Sound("itembox_get.ogg");
-
-    // Clear rescue item
-    m_rescue_item_type = TYPE_UNDEFINED;
-    mp_item_image->hide();
 }
 
 void Hud::Reset_Item(void)

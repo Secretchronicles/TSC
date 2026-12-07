@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Drop and collect the HUD reserve through the primary player's scene,
+	  so damage to another actor cannot expend it.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Use the same Ruby object for sprite constructors and UID lookups.
 	  Register script-created sprites with the interpreter's own level.
 		(by Lauri Ojansivu)

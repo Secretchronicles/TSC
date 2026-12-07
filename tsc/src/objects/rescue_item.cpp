@@ -73,14 +73,8 @@ bool RescueItem::Is_Update_Valid(void)
     return true;
 }
 
-void RescueItem::Activate()
-{
-    pLevel_Player->Get_Item(m_type);
-    Destroy();
-}
-
 /**
- * A RescueItem can only collide with the player, nothing else.
+ * A reserve item can only be collected by the primary player.
  */
 CollisionValidType RescueItem::Validate_Collision(Sprite* obj)
 {
@@ -92,8 +86,8 @@ CollisionValidType RescueItem::Validate_Collision(Sprite* obj)
         return basic_valid;
     }
 
-    // Can only collide with the player.
-    if (obj->m_type == TYPE_PLAYER)
+    // The HUD reserve is available only to its owner in this scene.
+    if (obj == pLevel_Player && obj->m_sprite_manager == m_sprite_manager)
         return COL_VTYPE_INTERNAL;
     else
         return COL_VTYPE_NOT_VALID;
@@ -107,7 +101,12 @@ void RescueItem::Handle_out_of_Level(ObjectDirection dir)
 
 void RescueItem::Handle_Collision_Player(ObjectCollision* collision)
 {
-    Activate();
+    if (m_auto_destroy || !pLevel_Player || collision->m_obj != pLevel_Player ||
+        pLevel_Player->m_sprite_manager != m_sprite_manager)
+        return;
+
+    pLevel_Player->Get_Item(m_type);
+    Destroy();
 }
 
 void RescueItem::Set_Item_Type(SpriteType type)

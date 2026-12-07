@@ -264,6 +264,7 @@ namespace TSC {
         bool Try_Lemon_Hit(Enemy& enemy, ObjectDirection direction);
 
     protected:
+        void Request_Rescue_Item();
         void Update_Oriented_Movement(float horizontal);
         std::optional<unsigned int> m_replay_controls;
         void Notify_Type_Change(AlexType previous);
