@@ -1836,6 +1836,16 @@ void Sprite::Upgrade_Artwork_Paths(XmlAttributes& attributes, int engine_version
     }
 }
 
+float Sprite::Legacy_Terrain_Y_Offset(const fs::path& image)
+{
+    // The historical comparison shifted every loaded image except this hill.
+    const std::string green_hill = "hills/green_1/head.png";
+    if (image == utf8_to_path(green_hill) ||
+        (pResource_Manager && image == pResource_Manager->Get_Game_Pixmap(green_hill)))
+        return 0.0f;
+    return -6.0f;
+}
+
 std::vector<std::pair<std::string, float>> Sprite::Legacy_Jungle_Slope_Tiles(const fs::path& image, float x)
 {
     for (const auto* color : {"green", "blue", "brown"}) {
@@ -1921,14 +1931,14 @@ std::vector<Sprite*> Create_Sprites_From_XML(XmlAttributes& attributes, int engi
             }
         } // engine_version < 22
 
-        // If V1.2.x and lower: change some hill positions
+        // Preserve the terrain offset used by the V1.2.x and older loader.
         if (engine_version < 23) {
-            if (p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("hills/green_1/head.png")) ||
-                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("hills/light_blue_1/head.png")) == 0) {
-                p_sprite->Move(0, -6, true);
+            const auto offset = Sprite::Legacy_Terrain_Y_Offset(p_sprite->m_image->m_path);
+            if (offset != 0.0f) {
+                p_sprite->Move(0, offset, true);
                 p_sprite->m_start_pos_y = p_sprite->m_pos_y;
             }
-        } // engine_version < 23
+        }
 
         // A pre-31 jungle slope expands into multiple sprites before the original left tile.
         if (engine_version < 31 && p_sprite_manager) {

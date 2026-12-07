@@ -218,9 +218,9 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
     const auto source = Read_Source(filename);
     if (source.engine_version > target_version)
         throw InvalidLevelError("Level conversion supports through engine version 48");
-    // Earlier formats also shift the positions of terrain sprites.
-    if (source.engine_version < 23)
-        throw InvalidLevelError("Level conversion requires engine version 23 or newer");
+    // Earlier formats also use a different player spawn offset.
+    if (source.engine_version < 21)
+        throw InvalidLevelError("Level conversion requires engine version 21 or newer");
 
     xmlpp::DomParser parser;
     parser.parse_memory(source.xml);
@@ -263,7 +263,17 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
                 if (source.engine_version >= 32)
                     return;
 
-                const auto image = attributes.fetch<std::string>("image", "");
+                auto artwork = utf8_to_path(attributes.fetch<std::string>("image", ""));
+                if (artwork.extension() == ".settings")
+                    artwork.replace_extension(".png");
+                if (source.engine_version < 23) {
+                    const auto offset = Sprite::Legacy_Terrain_Y_Offset(artwork);
+                    if (offset != 0.0f) {
+                        const auto y = attributes.fetch<float>("posy", 0.0f);
+                        attributes["posy"] = Serialize_Level_Position(y + offset);
+                    }
+                }
+                const auto image = path_to_utf8(artwork);
                 const auto x = attributes.fetch<float>("posx", 0.0f);
                 const bool left = image == "ground/green_1/slider/1/brown/left.png";
                 const bool right = image == "ground/green_1/slider/1/brown/right.png";
@@ -275,7 +285,7 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
                         attributes["posx"] = Serialize_Level_Position(x + 18.0f);
                 }
                 else if (source.engine_version < 31) {
-                    for (const auto& [tile, position] : Sprite::Legacy_Jungle_Slope_Tiles(utf8_to_path(image), x)) {
+                    for (const auto& [tile, position] : Sprite::Legacy_Jungle_Slope_Tiles(artwork, x)) {
                         copies.emplace_back();
                         copies.back()["image"] = tile;
                         copies.back()["posx"] = Serialize_Level_Position(position);
@@ -350,6 +360,8 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
                         Check_Relative_Artwork_Path(attributes.fetch<std::string>("file", ""));
                     }
                 }
+                if (global_effect)
+                    ParticleEmitter::Upgrade_Global_Effect_Timing(attributes, source.engine_version);
                 ParticleEmitter::Upgrade_Artwork_Paths(attributes, source.engine_version, global_effect);
             });
         }

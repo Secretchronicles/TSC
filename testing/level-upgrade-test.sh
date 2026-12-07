@@ -148,10 +148,24 @@ grep -q 'name="max_distance" value="181"' "$scratch/new-thromps.tsclvl"
 grep -q 'ground/jungle_1/tree/1.png' "$scratch/new-thromps.tsclvl"
 grep -q 'ground/jungle_2/rope_1_hor.png' "$scratch/new-thromps.tsclvl"
 
-sed 's/value="40"/value="22"/' "$scratch/original" > "$scratch/too-old.smclvl"
+cat > "$scratch/old-offset.smclvl" <<'XML'
+<level>
+  <information><property name="engine_version" value="21"/></information>
+  <sprite><property name="image" value="pipes/green/ver.png"/><property name="posx" value="20"/><property name="posy" value="400"/></sprite>
+  <sprite><property name="image" value="hills/green_1/head.settings"/><property name="posy" value="400"/></sprite>
+  <global_effect><property name="creation_speed" value="0.5"/></global_effect>
+</level>
+XML
+"$tsc" --upgrade-level "$scratch/old-offset.smclvl" > "$scratch/new-offset.tsclvl"
+"$tsc" --check-level "$scratch/new-offset.tsclvl" | grep -q 'engine version 48'
+grep -q 'pipes/grey/ver_1.png".*name="posx" value="20".*name="posy" value="-206"' "$scratch/new-offset.tsclvl"
+grep -q 'hills/green_1/head.settings".*name="posy" value="-200' "$scratch/new-offset.tsclvl"
+grep -q 'name="emitter_iteration_interval" value="0.064' "$scratch/new-offset.tsclvl"
+
+sed 's/value="40"/value="20"/' "$scratch/original" > "$scratch/too-old.smclvl"
 if "$tsc" --upgrade-level "$scratch/too-old.smclvl" > "$scratch/refused" 2>"$scratch/error"; then
     echo "Unexpected conversion of an unsupported legacy format" >&2
     exit 1
 fi
 test ! -s "$scratch/refused"
-grep -q 'requires engine version 23 or newer' "$scratch/error"
+grep -q 'requires engine version 21 or newer' "$scratch/error"

@@ -2191,6 +2191,21 @@ AnimationManager* pActive_Animation_Manager = NULL;
 } // namespace TSC
 
 namespace TSC {
+void ParticleEmitter::Upgrade_Global_Effect_Timing(XmlAttributes& attributes, int engine_version)
+{
+    // if V.0.99.4 and lower : change lifetime mod to time to live
+    if (engine_version < 21 && !attributes.exists("time_to_live")) {
+        attributes["time_to_live"] = float_to_string(attributes.fetch<float>("lifetime_mod", 20.0f) * 0.3f);
+        attributes.erase("lifetime_mod");
+    }
+
+    // if V.0.99.7 and lower : change creation speed to emitter iteration interval
+    if (engine_version < 22 && !attributes.exists("emitter_iteration_interval")) {
+        attributes["emitter_iteration_interval"] = float_to_string((1.0f / attributes.fetch<float>("creation_speed", 0.3f)) * 0.032f);
+        attributes.erase("creation_speed");
+    }
+}
+
 void ParticleEmitter::Upgrade_Artwork_Paths(XmlAttributes& attributes, int engine_version, bool global_effect)
 {
     const auto rename_image = [&attributes] {
@@ -2260,18 +2275,7 @@ std::vector<Sprite*> Create_Global_Effects_From_XML(XmlAttributes& attributes, i
 {
     std::vector<Sprite*> result;
 
-    // if V.0.99.4 and lower : change lieftime mod to time to live
-    if (engine_version < 21 && !attributes.exists("time_to_live")) {
-        attributes["time_to_live"] = float_to_string(attributes.fetch<float>("lifetime_mod", 20.0f) * 0.3f);
-        attributes.erase("lifetime_mod");
-    }
-
-    // if V.0.99.7 and lower : change creation speed to emitter iteration interval
-    if (engine_version < 22 && !attributes.exists("emitter_iteration_interval")) {
-        attributes["emitter_iteration_interval"] = float_to_string((1.0f / attributes.fetch<float>("creation_speed", 0.3f)) * 0.032f);
-        attributes.erase("creation_speed");
-    }
-
+    ParticleEmitter::Upgrade_Global_Effect_Timing(attributes, engine_version);
     ParticleEmitter::Upgrade_Artwork_Paths(attributes, engine_version, true);
 
     // change disabled type to quota 0
