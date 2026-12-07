@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Edit the selected cinematic waypoint's pause in the timeline
+	  and refresh arrival times without clearing the selection.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Give cinematic waypoints optional named script cues, shown
 	  in the timeline and dispatched through Ruby's on_cue.
 		(by Lauri Ojansivu)
