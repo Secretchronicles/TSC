@@ -79,6 +79,25 @@ echo "$caught" | grep -q 'hands a managed surface' && ok "negative: the old line
 grep -q 'pImage_Manager->Get_Pointer' "$src/video/video.cpp" && grep -q 'pImage_Manager->Add(image)' "$src/video/video.cpp" \
     && ok "Get_Surface() still returns the image manager's surface, so the rule above still holds" || fail "Get_Surface() no longer caches in the image manager"
 
+# Mountain Trials used retired green pipe paths beyond the legacy conversion's version range.
+if python3 - "$src/../data/levels/mountain_trials.tsclvl" <<'PYTEST'
+import sys
+import xml.etree.ElementTree as ET
+
+level = ET.parse(sys.argv[1])
+retired = {"pipes/green/hor.png", "pipes/green/ver.png"}
+remaining = retired.intersection(
+    node.get("value") for node in level.findall("./sprite/property[@name='image']")
+)
+if remaining:
+    sys.exit("Mountain Trials references retired pipe artwork: " + ", ".join(sorted(remaining)))
+PYTEST
+then
+    ok "Mountain Trials does not reference the retired straight green pipe images"
+else
+    fail "Mountain Trials still references retired straight green pipe images"
+fi
+
 echo
 if [ "$failed" -eq 0 ]; then echo "===== surface ownership: $passed passed, 0 failed"; else echo "===== surface ownership: $passed passed, $failed failed"; fi
 exit "$failed"

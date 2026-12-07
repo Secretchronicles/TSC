@@ -24370,7 +24370,7 @@
   </sprite>
   <script>
   #Welcome message
-  shown_greeting = false
+  $shown_greeting = false
   GREETING = Std::Message.new("Welcome to Mountain Trials!
 
   There are seven objectives around this mountain. Each is described by a textbox, and is completed by collecting a moon.
@@ -24470,7 +24470,7 @@
   #Handling for all jewels happens for #7
   def collectRedJewel()
     $red_jewels += 1
-    if ($red_jewels &gt;= 8)
+    if ($red_jewels == 8)
       EXIT_4_MOON.enable()
       Level.display_info_message("Objective #4 Complete!")
     end
@@ -24494,19 +24494,23 @@
   #Objective 7 (100 jewels)
 
   $total_jewels = 0
+  $objective7_reward_spawned = false
   FLOAT_RED_JEWELS = UIDS[1131, 1918, 1928, 1964, 1990, 1992]
   FLOAT_JEWELS = UIDS[*2999..3023, 3028, 3030, 3032, *3035..3046, *3049..3051]
   BOX_RED_JEWELS = UIDS[1132, 1821]
   BOX_JEWELS = UIDS[1816, 3024, 3025]
 
-  def check100Jewels
-    if ($total_jewels &gt;= 100)
-      Level.display_info_message("Objective #7 Complete!")
-      EXIT_7_MOON = Moon.new()
-      EXIT_7_MOON.start_at(Player.x, Player.y - 50)
-      prepareMoon(EXIT_7_MOON, false)
-      EXIT_7_MOON.show()
-    end
+  def check100Jewels(show_message = true)
+    return if $total_jewels &lt; 100 || $objective7_reward_spawned
+
+    Level.display_info_message("Objective #7 Complete!") if show_message
+    reward = Cookie.new
+    reward.start_at(Player.x, Player.y - 50)
+    # Recreate the reward and its finish callback from the saved objective progress.
+    reward.suppress_save = true
+    prepareMoon(reward, false)
+    reward.show
+    $objective7_reward_spawned = true
   end
 
   def collectJewel(red)
@@ -24574,9 +24578,9 @@
 
   #Player movement handling; saves us registering events for each block
   Player.on_touch do |object|
-    if (!shown_greeting &amp;&amp; object.uid == 265) 
+    if (!$shown_greeting &amp;&amp; object.uid == 265)
       GREETING.activate()
-      shown_greeting = true
+      $shown_greeting = true
     elsif (BOSS_ACTIVATE_UIDS.include?(object.uid))
       activateBoss()
     elsif (!$lift_activated &amp;&amp; object.uid == LIFT_UID)
@@ -24598,10 +24602,14 @@
       store["total_jewels"]  = $total_jewels
       store["greeting"]  = $shown_greeting
     else
-      $shown_greeting = store["greeting"]
-      $red_jewels = store["red_jewels"]
-      $total_jewels = store["total_jewels"]
-      check100Jewels()
+      $shown_greeting = store["greeting"] == true
+      # Legacy saves might not contain objective counters.
+      red_jewels = store["red_jewels"]
+      total_jewels = store["total_jewels"]
+      $red_jewels = red_jewels.is_a?(Integer) &amp;&amp; red_jewels &gt;= 0 ? red_jewels : 0
+      $total_jewels = total_jewels.is_a?(Integer) &amp;&amp; total_jewels &gt;= 0 ? total_jewels : 0
+      EXIT_4_MOON.enable() if $red_jewels &gt;= 8
+      check100Jewels(false)
     end
   end
 </script>
