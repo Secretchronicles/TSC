@@ -603,12 +603,13 @@ void LevelPlayer::Generate_Feet_Clouds(ParticleEmitter* anim /* = NULL */)
         return;
     }
 
-    bool create_anim = false;
-
+    std::unique_ptr<ParticleEmitter> feet_clouds;
     if (!anim) {
-        create_anim = true;
-        // create animation
-        anim = new ParticleEmitter(m_sprite_manager);
+        if (!m_sprite_manager)
+            return;
+        // Create an emitter when the caller has not supplied one.
+        feet_clouds = std::make_unique<ParticleEmitter>(m_sprite_manager);
+        anim = feet_clouds.get();
     }
 
     anim->Set_Emitter_Rect(m_col_rect.m_x, m_col_rect.m_y + m_col_rect.m_h - 2.0f, m_col_rect.m_w);
@@ -678,9 +679,9 @@ void LevelPlayer::Generate_Feet_Clouds(ParticleEmitter* anim /* = NULL */)
         anim->Set_Direction_Range(270.0f, 90.0f);
     }
 
-    if (create_anim) {
-        anim->Emit();
-        pActive_Animation_Manager->Add(anim);
+    if (feet_clouds) {
+        feet_clouds->Emit();
+        m_sprite_manager->Add_Animation(std::move(feet_clouds));
     }
 }
 
@@ -762,7 +763,7 @@ void LevelPlayer::Update_Running(void)
         // start on high velocity
         if (vel > 17.0f) {
             // light particles
-            ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+            auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
             anim->Set_Emitter_Rect(m_col_rect.m_x + m_col_rect.m_w * 0.25f, m_col_rect.m_y + m_col_rect.m_h * 0.1f, m_col_rect.m_w * 0.5f, m_col_rect.m_h * 0.8f);
             anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
             anim->Set_Pos_Z(m_pos_z + m_pos_z_delta);
@@ -782,7 +783,8 @@ void LevelPlayer::Update_Running(void)
 
             anim->Set_Blending(BLEND_ADD);
             anim->Emit();
-            pActive_Animation_Manager->Add(anim);
+            if (m_sprite_manager)
+                m_sprite_manager->Add_Animation(std::move(anim));
         }
 
         // smoke clouds under foots
@@ -1028,8 +1030,8 @@ bool LevelPlayer::Update_Swimming(float horizontal, float vertical)
         const float previous_air = m_water_submerged;
         m_water_submerged += pFramerate->m_speed_factor;
         if (m_water_submerged >= air_time) {
-            if (previous_air < air_time && pActive_Animation_Manager) {
-                auto* bubbles = new ParticleEmitter(m_sprite_manager);
+            if (previous_air < air_time && m_sprite_manager) {
+                auto bubbles = std::make_unique<ParticleEmitter>(m_sprite_manager);
                 bubbles->Set_Emitter_Rect(center_x - 8, head_y + 7, 16, 5);
                 bubbles->Set_Image(pVideo->Get_Surface("game/water/bubble.png"));
                 bubbles->Set_Quota(8);
@@ -1039,7 +1041,7 @@ bool LevelPlayer::Update_Swimming(float horizontal, float vertical)
                 bubbles->Set_Time_to_Live(0.8f, 0.3f);
                 bubbles->Set_Fading_Alpha(true);
                 bubbles->Emit();
-                pActive_Animation_Manager->Add(bubbles);
+                m_sprite_manager->Add_Animation(std::move(bubbles));
             }
             DownGrade_Player(true, true, true, true);
         }
@@ -1192,7 +1194,7 @@ void LevelPlayer::Update_Ducking(void)
 
         if (m_ducked_animation_counter > 1.0f) {
             // create particle
-            ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+            auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
             anim->Set_Emitter_Rect(m_col_rect.m_x, m_col_rect.m_y + (m_col_rect.m_h * 0.8f), m_col_rect.m_w * 0.9f, m_col_rect.m_h * 0.1f);
             anim->Set_Quota(static_cast<int>(m_ducked_animation_counter));
             anim->Set_Image(pVideo->Get_Surface("animation/particles/star_2.png"));
@@ -1207,7 +1209,8 @@ void LevelPlayer::Update_Ducking(void)
             anim->Set_Color(whitealpha128);
             anim->Set_Blending(BLEND_ADD);
             anim->Emit();
-            pActive_Animation_Manager->Add(anim);
+            if (m_sprite_manager)
+                m_sprite_manager->Add_Animation(std::move(anim));
 
             m_ducked_animation_counter -= static_cast<int>(m_ducked_animation_counter);
         }
@@ -2373,7 +2376,7 @@ void LevelPlayer::Update(void)
                 particle_color.blue += static_cast<uint8_t>(m_invincible_mod / 1.5f);
 
                 // create particle
-                ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+                auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
                 anim->Set_Emitter_Rect(m_col_rect.m_x + m_col_rect.m_w * 0.1f, m_col_rect.m_y + m_col_rect.m_h * 0.1f, m_col_rect.m_w * 0.8f, m_col_rect.m_h * 0.8f);
                 anim->Set_Quota(static_cast<int>(m_invincibility_particle_counter));
                 anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
@@ -2399,7 +2402,8 @@ void LevelPlayer::Update(void)
 
                 anim->Set_Blending(BLEND_ADD);
                 anim->Emit();
-                pActive_Animation_Manager->Add(anim);
+                if (m_sprite_manager)
+                    m_sprite_manager->Add_Animation(std::move(anim));
 
                 m_invincibility_particle_counter -= static_cast<int>(m_invincibility_particle_counter);
             }
@@ -3737,15 +3741,17 @@ bool LevelPlayer::Ball_Add(BallEffect effect_type /* = FIREBALL_DEFAULT */, floa
 
         // explosion animation and sound
         if (effect_type == FIREBALL_EXPLOSION) {
-            AnimationFireball* anim = new AnimationFireball(m_sprite_manager, m_pos_x + (m_col_rect.m_w / 2), m_pos_y + (m_col_rect.m_h / 3), 10);
+            auto anim = std::make_unique<AnimationFireball>(
+                m_sprite_manager, m_pos_x + (m_col_rect.m_w / 2), m_pos_y + (m_col_rect.m_h / 3), 10);
             anim->Set_Fading_Speed(0.3f);
-            pActive_Animation_Manager->Add(anim);
+            if (m_sprite_manager)
+                m_sprite_manager->Add_Animation(std::move(anim));
 
             pAudio->Play_Sound("item/fireball_explosion.wav", RID_ALEX_BALL);
         }
         else {
             // create animation
-            ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+            auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
             anim->Set_Pos(m_pos_x + (m_col_rect.m_w * 0.5f), m_pos_y + (m_col_rect.m_h * 0.5f));
             anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
             anim->Set_Quota(10);
@@ -3756,7 +3762,8 @@ bool LevelPlayer::Ball_Add(BallEffect effect_type /* = FIREBALL_DEFAULT */, floa
             anim->Set_Speed(0.8f, 0.7f);
             anim->Set_Scale(0.4f, 0.2f);
             anim->Emit();
-            pActive_Animation_Manager->Add(anim);
+            if (m_sprite_manager)
+                m_sprite_manager->Add_Animation(std::move(anim));
 
             pAudio->Play_Sound("item/iceball_explosion.wav", RID_ALEX_BALL);
         }
@@ -4098,7 +4105,7 @@ void LevelPlayer::Handle_Collision_Enemy(ObjectCollision* collision)
     // enemy is frozen
     if (enemy->m_freeze_counter) {
         // animation
-        ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+        auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
         anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
         anim->Set_Time_to_Live(0.6f, 0.4f);
         anim->Set_Color(Color(static_cast<uint8_t>(160), 160, 240), Color(static_cast<uint8_t>(Presentation_Random(80)), Presentation_Random(80), Presentation_Random(10), 0));
@@ -4115,7 +4122,8 @@ void LevelPlayer::Handle_Collision_Enemy(ObjectCollision* collision)
             }
         }
 
-        pActive_Animation_Manager->Add(anim);
+        if (m_sprite_manager)
+            m_sprite_manager->Add_Animation(std::move(anim));
 
         // ice sound
         pAudio->Play_Sound("item/ice_kill.wav");
@@ -4236,7 +4244,7 @@ void LevelPlayer::Handle_Collision_Massive(ObjectCollision* collision)
                     pAudio->Play_Sound("wall_hit.wav", RID_ALEX_WALL_HIT);
 
                     // create animation
-                    ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+                    auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
                     anim->Set_Emitter_Rect(m_col_rect.m_x, m_col_rect.m_y + 6, m_col_rect.m_w);
                     anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
                     anim->Set_Quota(4);
@@ -4249,7 +4257,8 @@ void LevelPlayer::Handle_Collision_Massive(ObjectCollision* collision)
                     anim->Set_Fading_Alpha(true);
                     anim->Set_Fading_Size(true);
                     anim->Emit();
-                    pActive_Animation_Manager->Add(anim);
+                    if (m_sprite_manager)
+                        m_sprite_manager->Add_Animation(std::move(anim));
                 }
             }
         }
