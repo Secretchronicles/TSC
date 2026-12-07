@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Edit the selected cinematic segment's speed percentage
+	  directly from the trigger timeline.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Edit the selected cinematic waypoint's pause in the timeline
 	  and refresh arrival times without clearing the selection.
 		(by Lauri Ojansivu)

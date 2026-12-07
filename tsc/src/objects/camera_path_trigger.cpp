@@ -17,6 +17,7 @@
 #include "../scripting/events/event.hpp"
 #include "../user/savegame/save_level.hpp"
 
+#include <type_traits>
 #include <algorithm>
 #include <cmath>
 
@@ -349,13 +350,6 @@ void CameraPathTrigger::Editor_Activate()
         const auto value = float_to_string(seconds + m_hold_seconds, 2) + " " + _("s");
         duration->setText(reinterpret_cast<const CEGUI::utf8*>(value.c_str()));
     };
-    auto* waypoint_pause = static_cast<CEGUI::Spinner*>(
-        windows.createWindow("TSCLook256/Spinner", "camera_trigger_waypoint_pause"));
-    waypoint_pause->setTextInputMode(CEGUI::Spinner::FloatingPoint);
-    waypoint_pause->setMinimumValue(0.0f);
-    waypoint_pause->setMaximumValue(60.0f);
-    waypoint_pause->setStepSize(0.25f);
-    waypoint_pause->setEnabled(false);
     const auto selected_segment = [find_path, timeline]() -> PathSegment* {
         auto* route = find_path();
         const auto* item = timeline->getFirstSelectedItem();
@@ -364,24 +358,40 @@ void CameraPathTrigger::Editor_Activate()
         const auto row = timeline->getItemRowIndex(item);
         return row < route->m_segments.size() ? &route->m_segments[row] : nullptr;
     };
-    timeline->subscribeEvent(CEGUI::MultiColumnList::EventSelectionChanged,
-        [selected_segment, waypoint_pause](const CEGUI::EventArgs&) {
-            const auto* segment = selected_segment();
-            waypoint_pause->setMutedState(true);
-            waypoint_pause->setCurrentValue(segment ? segment->m_camera_pause_seconds : 0.0f);
-            waypoint_pause->setMutedState(false);
-            waypoint_pause->setEnabled(segment != nullptr);
-            return true;
-        });
-    waypoint_pause->subscribeEvent(CEGUI::Spinner::EventValueChanged,
-        [selected_segment, waypoint_pause, update_timing](const CEGUI::EventArgs&) {
-            auto* segment = selected_segment();
-            if (!segment)
-                return false;
-            segment->m_camera_pause_seconds = static_cast<float>(waypoint_pause->getCurrentValue());
-            update_timing();
-            return true;
-        });
+    const auto timing_control = [&windows, timeline, selected_segment, update_timing]
+        (const char* name, CEGUI::Spinner::TextInputMode mode, double minimum, double maximum,
+         double step, auto setting) {
+        auto* field = static_cast<CEGUI::Spinner*>(windows.createWindow("TSCLook256/Spinner", name));
+        field->setTextInputMode(mode);
+        field->setMinimumValue(minimum);
+        field->setMaximumValue(maximum);
+        field->setStepSize(step);
+        field->setEnabled(false);
+        timeline->subscribeEvent(CEGUI::MultiColumnList::EventSelectionChanged,
+            [selected_segment, field, setting, minimum](const CEGUI::EventArgs&) {
+                const auto* segment = selected_segment();
+                field->setMutedState(true);
+                field->setCurrentValue(segment ? segment->*setting : minimum);
+                field->setMutedState(false);
+                field->setEnabled(segment != nullptr);
+                return true;
+            });
+        field->subscribeEvent(CEGUI::Spinner::EventValueChanged,
+            [selected_segment, field, setting, update_timing](const CEGUI::EventArgs&) {
+                auto* segment = selected_segment();
+                if (!segment)
+                    return false;
+                using Value = std::remove_reference_t<decltype(segment->*setting)>;
+                segment->*setting = static_cast<Value>(field->getCurrentValue());
+                update_timing();
+                return true;
+            });
+        return field;
+    };
+    auto* waypoint_pause = timing_control("camera_trigger_waypoint_pause",
+        CEGUI::Spinner::FloatingPoint, 0, 60, 0.25, &PathSegment::m_camera_pause_seconds);
+    auto* waypoint_speed = timing_control("camera_trigger_waypoint_speed",
+        CEGUI::Spinner::Integer, 10, 500, 10, &PathSegment::m_camera_speed_percent);
 
     edit_path->setEnabled(find_path() != nullptr);
     const auto open_path = [find_path, timeline](const CEGUI::EventArgs&) {
@@ -482,6 +492,8 @@ void CameraPathTrigger::Editor_Activate()
         return true;
     });
     pLevel_Editor->Add_Config_Widget(UTF8_("Finish level"), UTF8_("Finish the level once the camera shot and hold have completed."), finish);
+    pLevel_Editor->Add_Config_Widget(UTF8_("Segment speed (%)"),
+        UTF8_("Select a waypoint below to set the speed of the segment ending there as a percentage of the trigger speed."), waypoint_speed);
     pLevel_Editor->Add_Config_Widget(UTF8_("Waypoint pause"),
         UTF8_("Select a waypoint below to set how long the camera waits there in seconds."), waypoint_pause);
     pLevel_Editor->Add_Config_Widget(UTF8_("Timeline"),
