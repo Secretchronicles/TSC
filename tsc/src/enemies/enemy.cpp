@@ -18,7 +18,7 @@
 #include <cmath>
 #include "../core/camera.hpp"
 #include "../video/animation.hpp"
-#include "../user/savegame/savegame.hpp"
+#include "../user/savegame/save.hpp"
 #include "../core/game_core.hpp"
 #include "../core/i18n.hpp"
 #include "../level/level_player.hpp"

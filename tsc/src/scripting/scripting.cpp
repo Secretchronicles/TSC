@@ -20,7 +20,7 @@
 #include "../core/filesystem/resource_manager.hpp"
 #include "../core/i18n.hpp"
 #include "../audio/audio.hpp"
-#include "../user/savegame/savegame.hpp"
+#include "../user/savegame/save.hpp"
 #include "../input/keyboard.hpp"
 #include "../gui/game_console.hpp"
 

@@ -35,7 +35,7 @@
 #include "../overworld/overworld.hpp"
 #include "../campaign/campaign_manager.hpp"
 #include "../input/mouse.hpp"
-#include "../user/savegame/savegame.hpp"
+#include "../user/savegame/save.hpp"
 #include "../input/keyboard.hpp"
 #include "../video/renderer.hpp"
 #include "../video/loading_screen.hpp"
@@ -325,7 +325,7 @@ void Init_Game(void)
     pOverworld_Player->Set_Overworld(pOverworld_Manager->Get("World 1"));
     pOverworld_Manager->Set_Active("World 1");
     pMenuCore = new MenuCore();
-    pSavegame = new Savegame();
+    pSavegame = new Save();
 
     // Level assets and alternate player forms load through the image cache
     // when the level loader or the active form first requests them.

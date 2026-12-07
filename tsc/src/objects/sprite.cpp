@@ -39,7 +39,7 @@
 #include "../core/filesystem/resource_manager.hpp"
 #include "../core/xml_attributes.hpp"
 #include "../core/global_basic.hpp"
-#include "../user/savegame/savegame.hpp"
+#include "../user/savegame/save.hpp"
 
 using namespace std;
 

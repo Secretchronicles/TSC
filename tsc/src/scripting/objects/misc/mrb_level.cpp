@@ -21,7 +21,7 @@
 #include "../../../level/level.hpp"
 #include "../../../level/level_manager.hpp"
 #include "../../../level/level_player.hpp"
-#include "../../../user/savegame/savegame.hpp"
+#include "../../../user/savegame/save.hpp"
 #include "../../../gui/hud.hpp"
 #include "../../../core/property_helper.hpp"
 #include "../../../core/game_core.hpp"

@@ -28,7 +28,7 @@
 #include "../level/level.hpp"
 #include "../overworld/overworld.hpp"
 #include "../user/preferences.hpp"
-#include "../user/savegame/savegame.hpp"
+#include "../user/savegame/save.hpp"
 #include "../user/savegame/save.hpp"
 #include <memory>
 #include "../input/keyboard.hpp"

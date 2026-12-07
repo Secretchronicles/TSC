@@ -19,7 +19,7 @@
 #include "../core/game_core.hpp"
 #include "../level/level_player.hpp"
 #include "../video/animation.hpp"
-#include "../user/savegame/savegame.hpp"
+#include "../user/savegame/save.hpp"
 #include "../core/math/utilities.hpp"
 #include "../core/filesystem/resource_manager.hpp"
 #include "../input/mouse.hpp"

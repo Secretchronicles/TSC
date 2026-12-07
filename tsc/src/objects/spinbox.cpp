@@ -21,7 +21,7 @@
 #include "../core/i18n.hpp"
 #include "../audio/audio.hpp"
 #include "../video/animation.hpp"
-#include "../user/savegame/savegame.hpp"
+#include "../user/savegame/save.hpp"
 
 namespace TSC {
 

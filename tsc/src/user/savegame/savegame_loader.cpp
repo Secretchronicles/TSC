@@ -22,7 +22,7 @@
 #include "savegame_loader.hpp"
 #include <cmath>
 #include <sstream>
-#include "savegame.hpp"
+#include "save.hpp"
 #include "../../core/global_basic.hpp"
 #include "../../level/level_player.hpp"
 

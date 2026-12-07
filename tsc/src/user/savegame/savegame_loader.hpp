@@ -17,7 +17,7 @@
 #define TSC_SAVEGAME_LOADER_HPP
 #include "../../core/global_game.hpp"
 #include "../../core/xml_attributes.hpp"
-#include "savegame.hpp"
+#include "save.hpp"
 
 namespace TSC {
 

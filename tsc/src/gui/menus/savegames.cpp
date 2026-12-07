@@ -23,7 +23,7 @@
 #include "../../overworld/overworld.hpp"
 #include "../../user/preferences.hpp"
 #include "../../core/framerate.hpp"
-#include "../../user/savegame/savegame.hpp"
+#include "../../user/savegame/save.hpp"
 #include "../../level/level.hpp"
 #include "../../input/keyboard.hpp"
 #include "../../core/i18n.hpp"

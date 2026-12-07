@@ -25,7 +25,7 @@
 #include "../video/gl_surface.hpp"
 #include "../gui/hud.hpp"
 #include "../level/level_player.hpp"
-#include "../user/savegame/savegame.hpp"
+#include "../user/savegame/save.hpp"
 #include "../core/sprite_manager.hpp"
 #include "../level/level.hpp"
 #include "../level/level_settings.hpp"

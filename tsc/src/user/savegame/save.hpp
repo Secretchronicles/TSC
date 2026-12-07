@@ -17,6 +17,7 @@
 #ifndef TSC_SAVEGAME_SAVE_HPP
 #define TSC_SAVEGAME_SAVE_HPP
 #include "../../core/global_basic.hpp"
+#include "../../scripting/scriptable_object.hpp"
 #include "save_level.hpp"
 #include "save_overworld.hpp"
 
@@ -24,6 +25,9 @@
 #include "../../level/game_values.hpp"
 
 namespace TSC {
+
+#define SAVEGAME_VERSION 12
+#define SAVEGAME_VERSION_UNSUPPORTED 5
 
     /* *** *** *** *** *** SavePlayerReturnEntry *** *** *** *** *** *** *** *** */
     class SavePlayerReturnEntry {
@@ -35,14 +39,49 @@ namespace TSC {
     };
 
     /* *** *** *** *** *** *** *** Save *** *** *** *** *** *** *** *** *** *** */
-    class Save {
+    class Save: public Scripting::ScriptableObject {
     public:
         /// Load a savegame from the given file. The returned Save
         /// instance must be freed by you.
         static Save* Load_From_File(boost::filesystem::path filepath);
 
         Save(void);
-        ~Save(void);
+        ~Save(void) override;
+        Save(const Save&) = delete;
+        Save& operator=(const Save&) = delete;
+
+        /* Load a save
+        * Previous progress should be reset before.
+        * Returns:
+        * 0 if failed
+        * 1 if level save
+        * 2 if overworld save
+        */
+        int Load_Game(unsigned int save_slot);
+        // Save the game with the given description
+        bool Save_Game(unsigned int save_slot, std::string description);
+
+        /**
+         * \brief Load a Save
+         *
+         * The returned object should be deleted if not used anymore.
+         * Raises xmlpp exceptions or Errors::InvalidSavegameError when
+         * something is wrong with the savegame file.
+         */
+        Save* Load(unsigned int save_slot);
+
+        // Create the MRuby object for this
+        mrb_value Create_MRuby_Object(mrb_state* p_state);
+
+        /**
+         * \brief Returns only the Savegame description.
+         *
+         * Raises the same exceptions as Load().
+         */
+        std::string Get_Description(unsigned int save_slot, bool only_description = false);
+
+        // Returns true if the Savegame is valid
+        bool Is_Valid(unsigned int save_slot) const;
 
         // Initialize data to empty values
         void Init(void);
@@ -108,6 +147,9 @@ namespace TSC {
         // overworld data
         Save_OverworldList m_overworlds;
     };
+
+    // The persistent receiver for Ruby save and load callbacks.
+    extern Save* pSavegame;
 
 }
 
