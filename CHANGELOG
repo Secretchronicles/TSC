@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep the remaining delay of an armed cinematic trigger
+	  when saving and restoring a level.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep a sprite's current artwork if a Ruby script requests
 	  a missing or unreadable replacement image.
 		(by Lauri Ojansivu)

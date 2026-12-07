@@ -79,21 +79,29 @@ xmlpp::Element* CameraPathTrigger::Save_To_XML_Node(xmlpp::Element* parent)
 
 bool CameraPathTrigger::Save_To_Savegame_XML_Node(xmlpp::Element* node) const
 {
-    // An interrupted shot can be started again after loading.
-    if (!m_completed)
+    // Keep an armed countdown. A shot already in motion can be started again.
+    if (!m_completed && !m_delay_remaining)
         return false;
 
     Sprite::Save_To_Savegame_XML_Node(node);
-    Add_Property(node, "camera_trigger_completed", true);
+    if (m_completed)
+        Add_Property(node, "camera_trigger_completed", true);
+    else
+        Add_Property(node, "camera_trigger_delay_ticks", std::max(0.0f, *m_delay_remaining));
     return true;
 }
 
 void CameraPathTrigger::Load_From_Savegame(SaveLevelObject* saved)
 {
+    m_delay_remaining.reset();
     if (saved->Get_Value("camera_trigger_completed") == "1") {
         m_completed = true;
         m_played = true;
-        m_delay_remaining.reset();
+    }
+    else if (!m_script_only && saved->exists("camera_trigger_delay_ticks")) {
+        const float delay = string_to_float(saved->Get_Value("camera_trigger_delay_ticks"));
+        if (std::isfinite(delay))
+            m_delay_remaining = std::clamp(delay, 0.0f, m_delay_seconds * speedfactor_fps);
     }
 }
 
