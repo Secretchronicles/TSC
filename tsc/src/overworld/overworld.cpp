@@ -276,7 +276,7 @@ void Overworld::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     // set animation manager
     pActive_Animation_Manager = m_animation_manager;
 
-    pMouseCursor->Set_Sprite_Manager(m_sprite_manager);
+    pMouseCursor->Set_Editor_Sprite_Manager(m_sprite_manager);
     gp_debug_window->Set_Sprite_Manager(m_sprite_manager);
 
     // if player start waypoint not set

@@ -76,7 +76,7 @@ void Scene::Enter(const GameMode old_mode)
 {
     TSC_DEBUG_LOG("Entering scene\n");
 
-    pMouseCursor->Set_Sprite_Manager(mp_sprite_manager);
+    pMouseCursor->Set_Editor_Sprite_Manager(mp_sprite_manager);
     pMouseCursor->Set_Active(false);
     gp_hud->Hide();
     gp_game_console->Hide();

@@ -742,7 +742,7 @@ std::string Level::Get_Level_Name() const
 
 void Level::Set_Sprite_Manager(void)
 {
-    pMouseCursor->Set_Sprite_Manager(m_sprite_manager);
+    pMouseCursor->Set_Editor_Sprite_Manager(m_sprite_manager);
     gp_debug_window->Set_Sprite_Manager(m_sprite_manager);
     pLevel_Editor->Set_Level(this);
     // camera

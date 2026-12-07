@@ -464,7 +464,7 @@ void MenuCore::Load(const MenuID menu /* = MENU_MAIN */, const GameMode exit_gam
         if (exit_gamemode == MODE_NOTHING && m_handler->Refresh_Background()) {
             auto* sprites = m_handler->m_level->m_sprite_manager;
             if (pActive_Camera == m_handler->m_camera) {
-                pMouseCursor->Set_Sprite_Manager(sprites);
+                pMouseCursor->Set_Editor_Sprite_Manager(sprites);
                 gp_debug_window->Set_Sprite_Manager(sprites);
             }
         }
@@ -506,7 +506,7 @@ void MenuCore::Enter(const GameMode old_mode /* = MODE_NOTHING */)
 
     editor_enabled = false;
 
-    pMouseCursor->Set_Sprite_Manager(m_handler->m_level->m_sprite_manager);
+    pMouseCursor->Set_Editor_Sprite_Manager(m_handler->m_level->m_sprite_manager);
     gp_debug_window->Set_Sprite_Manager(m_handler->m_level->m_sprite_manager);
     // show mouse
     pMouseCursor->Set_Active(true);

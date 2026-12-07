@@ -73,6 +73,9 @@ namespace TSC {
         MouseCursor(SpriteManager* sprite_manager);
         virtual ~MouseCursor(void);
 
+        // Bind editor hit-testing and edits to the current scene.
+        void Set_Editor_Sprite_Manager(SpriteManager* sprites);
+
         // Set active/visible
         virtual void Set_Active(bool enabled);
         // resets editor features
@@ -109,16 +112,8 @@ namespace TSC {
          */
         void Set_Drag_Mode(DragMode mode);
 
-        /* Get the first object colliding with the mouse which is valid for the editor
-         * returns the collision if an object was found else NULL
-         * The collision data should be deleted if not used anymore
-        */
-        ObjectCollision* Get_First_Editor_Collsion(float px = 0.0f, float py = 0.0f);
-        /* Get the first object colliding with the mouse
-         * returns the collision if an object was found else NULL
-         * The collision data should be deleted if not used anymore
-        */
-        ObjectCollision* Get_First_Mouse_Collision(const GLRect& mouse_rect);
+        // Find an editable sprite at the cursor or the supplied position.
+        Sprite* Get_Editor_Sprite_Under_Cursor(float px = 0.0f, float py = 0.0f);
 
         // Update
         virtual void Update(void);
@@ -308,6 +303,8 @@ namespace TSC {
 
     private:
         void Update_Position(sf::Vector2i window_position);
+        Sprite* Find_Editor_Sprite(const GLRect& mouse_rect);
+        SpriteManager* m_editor_sprites;
 
         enum class EditKind { Move, Delete, Add, Rotate, MassiveType, Artwork };
 

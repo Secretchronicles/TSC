@@ -1405,12 +1405,8 @@ void Editor::Process_Input(void)
 
     // Drag Delete
     if (pKeyboard->Is_Ctrl_Down() && pMouseCursor->m_right) {
-        ObjectCollision* col = pMouseCursor->Get_First_Editor_Collsion();
-
-        if (col) {
-            pMouseCursor->Delete(col->m_obj);
-            delete col;
-        }
+        if (auto* sprite = pMouseCursor->Get_Editor_Sprite_Under_Cursor())
+            pMouseCursor->Delete(sprite);
     }
 
     // Camera Movement

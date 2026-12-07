@@ -79,7 +79,7 @@ CopyObject::~CopyObject(void)
 /* *** *** *** *** *** MouseCursor *** *** *** *** *** *** *** *** *** *** *** *** */
 
 MouseCursor::MouseCursor(SpriteManager* sprite_manager)
-    : MovingSprite(sprite_manager)
+    : MovingSprite(nullptr), m_editor_sprites(sprite_manager)
 {
     m_type = TYPE_MOUSECURSOR;
 
@@ -112,6 +112,11 @@ MouseCursor::~MouseCursor(void)
     Clear_Copy_Objects();
     Clear_Selected_Objects();
     delete m_hovering_object;
+}
+
+void MouseCursor::Set_Editor_Sprite_Manager(SpriteManager* sprites)
+{
+    m_editor_sprites = sprites;
 }
 
 void MouseCursor::Set_Active(bool enabled)
@@ -358,7 +363,7 @@ bool MouseCursor::Handle_Mouse_Move(const sf::Event& evt)
     return false;
 }
 
-ObjectCollision* MouseCursor::Get_First_Editor_Collsion(float px /* = 0.0f */, float py /* = 0.0f */)
+Sprite* MouseCursor::Get_Editor_Sprite_Under_Cursor(float px /* = 0.0f */, float py /* = 0.0f */)
 {
     if (m_mover_mode) {
         return NULL;
@@ -394,14 +399,13 @@ ObjectCollision* MouseCursor::Get_First_Editor_Collsion(float px /* = 0.0f */, f
     mouse_rect.m_w = 1.0f;
     mouse_rect.m_h = 1.0f;
 
-    // no collisions
-    return Get_First_Mouse_Collision(mouse_rect);
+    return Find_Editor_Sprite(mouse_rect);
 }
 
-ObjectCollision* MouseCursor::Get_First_Mouse_Collision(const GLRect& mouse_rect)
+Sprite* MouseCursor::Find_Editor_Sprite(const GLRect& mouse_rect)
 {
     SpriteList sprite_objects;
-    m_sprite_manager->Get_Objects_sorted(sprite_objects, true, true);
+    m_editor_sprites->Get_Objects_sorted(sprite_objects, true, true);
 
     // check objects
     for (SpriteList::reverse_iterator itr = sprite_objects.rbegin(); itr != sprite_objects.rend(); ++itr) {
@@ -416,7 +420,7 @@ ObjectCollision* MouseCursor::Get_First_Mouse_Collision(const GLRect& mouse_rect
         // current rect), because that is where the object is drawn in
         // the editor and placed on initial level start.
         if (mouse_rect.Intersects(obj->m_start_rect)) {
-            return Create_Collision_Object(this, obj, COL_VTYPE_INTERNAL);
+            return obj;
         }
     }
 
@@ -557,7 +561,7 @@ void MouseCursor::Paint_Cell(sf::Vector2i cell)
 
     // Tiles may meet at their edges or overlap artwork on another layer.
     constexpr float tolerance = 0.001f;
-    for (const Sprite* sprite : m_sprite_manager->objects) {
+    for (const Sprite* sprite : m_editor_sprites->objects) {
         if (sprite->m_auto_destroy || sprite->m_spawned ||
             sprite->m_massive_type != brush.m_massive_type || typeid(*sprite) != typeid(Sprite))
             continue;
@@ -595,18 +599,14 @@ void MouseCursor::Left_Click_Down(void)
     if (!m_hovering_object->m_obj) {
         // if shift is pressed
         if (pKeyboard->Is_Shift_Down() && !pKeyboard->Is_Ctrl_Down()) {
-            ObjectCollision* col = Get_First_Editor_Collsion();
+            auto* sprite = Get_Editor_Sprite_Under_Cursor();
 
-            // collision with an object
-            if (col) {
-                // add object
-                if (!Add_Selected_Object(col->m_obj, true)) {
-                    // if already added remove it
-                    for (auto* member : Editor_Group_Members(col->m_obj))
+            if (sprite) {
+                // Toggle the sprite and its group in the selection.
+                if (!Add_Selected_Object(sprite, true)) {
+                    for (auto* member : Editor_Group_Members(sprite))
                         Remove_Selected_Object(member);
                 }
-
-                delete col;
             }
         }
 
@@ -845,11 +845,11 @@ SpriteList MouseCursor::Editor_Group_Members(Sprite* sprite) const
 {
     if (!sprite)
         return {};
-    if (sprite->m_editor_group <= 0 || !m_sprite_manager)
+    if (sprite->m_editor_group <= 0 || !m_editor_sprites)
         return {sprite};
 
     SpriteList members;
-    for (auto* candidate : m_sprite_manager->objects) {
+    for (auto* candidate : m_editor_sprites->objects) {
         if (candidate->m_editor_group == sprite->m_editor_group && !candidate->m_auto_destroy)
             members.push_back(candidate);
     }
@@ -859,7 +859,7 @@ SpriteList MouseCursor::Editor_Group_Members(Sprite* sprite) const
 int MouseCursor::Next_Editor_Group() const
 {
     std::unordered_set<int> occupied;
-    for (auto* candidate : m_sprite_manager->objects) {
+    for (auto* candidate : m_editor_sprites->objects) {
         if (candidate->m_editor_group > 0)
             occupied.insert(candidate->m_editor_group);
     }
@@ -1131,7 +1131,7 @@ bool MouseCursor::Get_Snap_Pos(GLPoint& new_pos, float snap, SelectedObject* src
     Sprite* snap_obj = NULL;
 
     // check objects for overlap
-    for (SpriteList::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
+    for (SpriteList::iterator itr = m_editor_sprites->objects.begin(); itr != m_editor_sprites->objects.end(); ++itr) {
         Sprite* obj = (*itr);
 
         // don't check selected objects
@@ -1357,11 +1357,11 @@ Sprite* MouseCursor::Copy(const Sprite* copy_object, float px, float py) const
     }
 
     // set sprite manager
-    new_sprite->Set_Sprite_Manager(m_sprite_manager);
+    new_sprite->Set_Sprite_Manager(m_editor_sprites);
     // set position
     new_sprite->Set_Pos(px, py, true);
     // add it
-    m_sprite_manager->Add(new_sprite);
+    m_editor_sprites->Add(new_sprite);
 
     return new_sprite;
 }
@@ -1489,7 +1489,7 @@ void MouseCursor::Cycle_Selected_Massive_Type()
     default: return;
     }
 
-    auto& objects = m_sprite_manager->objects;
+    auto& objects = m_editor_sprites->objects;
     const auto object_order = [&objects](const Sprite* sprite) {
         return static_cast<std::size_t>(std::find(objects.begin(), objects.end(), sprite) - objects.begin());
     };
@@ -1568,7 +1568,7 @@ void MouseCursor::Replace_Artwork(const SpriteList& sprites, const fs::path& fil
 
 bool MouseCursor::Is_Edit_Object_Present(const ObjectEdit& position) const
 {
-    const auto& objects = m_sprite_manager->objects;
+    const auto& objects = m_editor_sprites->objects;
     if (position.sprite != pActive_Player &&
         std::find(objects.begin(), objects.end(), position.sprite) == objects.end())
         return false;
@@ -1680,7 +1680,7 @@ bool MouseCursor::Undo_Object_Edit()
             sprite->m_editor_pos_z = state.editor_depth;
             sprite->m_can_be_ground = state.can_be_ground;
             // Each type change can move a sprite to the back during the edit.
-            auto& objects = m_sprite_manager->objects;
+            auto& objects = m_editor_sprites->objects;
             const auto current = std::find(objects.begin(), objects.end(), sprite);
             if (current != objects.end()) {
                 objects.erase(current);
@@ -1836,9 +1836,9 @@ void MouseCursor::End_Selection(void)
 
         if (m_dragmode == DRAGMODE_SECRETAREA && Game_Mode == MODE_LEVEL) {
             // Insert secret area into the level
-            SecretArea* secarea = new SecretArea(pActive_Level->m_sprite_manager);
+            SecretArea* secarea = new SecretArea(m_editor_sprites);
             secarea->Set_Rect(m_normalized_selection_rect);
-            pActive_Level->m_sprite_manager->Add(secarea);
+            m_editor_sprites->Add(secarea);
             Record_Added_Objects({secarea});
 
             // Attach it to the cursor for positioning
@@ -1896,7 +1896,7 @@ void MouseCursor::Update_Selection(void)
         }
 
         // add selected objects
-        for (SpriteList::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
+        for (SpriteList::iterator itr = m_editor_sprites->objects.begin(); itr != m_editor_sprites->objects.end(); ++itr) {
             Sprite* obj = (*itr);
 
             // don't check spawned/destroyed objects
@@ -2002,10 +2002,10 @@ void MouseCursor::Editor_Update(void)
         return;
     }
 
-    ObjectCollision* col = Get_First_Editor_Collsion();
+    auto* sprite = Get_Editor_Sprite_Under_Cursor();
 
-    // if no collision
-    if (!col) {
+    // The cursor is over empty space.
+    if (!sprite) {
         if (!m_left) {
             if (m_hovering_object->m_obj) {
                 Clear_Hovered_Object();
@@ -2027,14 +2027,9 @@ void MouseCursor::Editor_Update(void)
         return;
     }
 
-    // set object data
-    if (col->m_obj) {
-        if ((!m_left || !m_hovering_object->m_obj) && !(pKeyboard->Is_Shift_Down() && !pKeyboard->Is_Ctrl_Down())) {
-            Set_Hovered_Object(col->m_obj);
-        }
+    if ((!m_left || !m_hovering_object->m_obj) && !(pKeyboard->Is_Shift_Down() && !pKeyboard->Is_Ctrl_Down())) {
+        Set_Hovered_Object(sprite);
     }
-
-    delete col;
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
