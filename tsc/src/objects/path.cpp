@@ -64,6 +64,12 @@ PathState::~PathState(void)
 
 void PathState::Load_From_Savegame(SaveLevelObject* save_object)
 {
+    if (save_object->exists("path_state_identifier")) {
+        const auto identifier = save_object->Get_Value("path_state_identifier");
+        if (identifier != m_path_identifier || !m_path)
+            Set_Path_Identifier(identifier);
+    }
+
     // path position
     if (save_object->exists("new_pos_x")) {
         m_pos_x = string_to_float(save_object->Get_Value("new_pos_x"));
@@ -89,6 +95,9 @@ void PathState::Load_From_Savegame(SaveLevelObject* save_object)
 
 bool PathState::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 {
+    // Store empty identifiers too, so a script can detach a follower.
+    Add_Property(p_element, "path_state_identifier", m_path_identifier);
+
     // path position
     Add_Property(p_element, "new_pos_x", float_to_string(m_pos_x));
     Add_Property(p_element, "new_pos_y", float_to_string(m_pos_y));
