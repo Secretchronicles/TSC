@@ -523,6 +523,10 @@ int Save::Load_Game(unsigned int save_slot)
             for (auto* sprite : needs_uid)
                 sprites.Add(sprite);
 
+            // Resolve links in the restored scene before applying saved progress.
+            for (auto* sprite : save_level->m_spawned_objects)
+                sprite->Init_Links();
+
             save_level->m_spawned_objects.clear();
 
             // objects data

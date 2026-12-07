@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Reconnect spawned objects to paths in the restored level before
+	  applying their saved movement progress.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve falling platform rotation and support state on load.
 		(by Lauri Ojansivu)
 
