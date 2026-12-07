@@ -17,6 +17,8 @@
 #include "../core/global_basic.hpp"
 #include "../video/renderer.hpp"
 #include "../core/game_core.hpp"
+#include <SFML/Graphics/Shader.hpp>
+#include <cmath>
 #include "../core/global_basic.hpp"
 
 using namespace std;
@@ -691,6 +693,169 @@ void RenderQueue::Add(RenderRequest* obj)
         // Add to render queue
         m_render_data.push_back(obj);
     }
+}
+
+namespace {
+
+sf::Shader* Particle_Shader()
+{
+    static const auto shader = []() -> std::unique_ptr<sf::Shader> {
+        if (!sf::Shader::isAvailable())
+            return {};
+        auto result = std::make_unique<sf::Shader>();
+        if (!result->loadFromMemory(R"(
+            uniform float texture_width;
+            uniform float depth_stride;
+            uniform float center_z;
+            void main()
+            {
+                // SFML vertices have no Z component. Pack depth and the U
+                // edge into the first texture coordinate.
+                float packed_u = gl_MultiTexCoord0.x;
+                float z = center_z + (abs(packed_u) - depth_stride);
+                float u = packed_u < 0.0 ? 0.0 : texture_width;
+                gl_TexCoord[0] = gl_TextureMatrix[0] *
+                    vec4(u, gl_MultiTexCoord0.y, 0.0, 1.0);
+                gl_FrontColor = gl_Color;
+                gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;
+                gl_Position.z = -z * gl_Position.w;
+            }
+        )", R"(
+            uniform sampler2D image;
+            void main()
+            {
+                vec4 pixel = gl_Color * texture2D(image, gl_TexCoord[0].xy);
+                if (pixel.a <= 0.01)
+                    discard;
+                gl_FragColor = pixel;
+            }
+        )"))
+            return {};
+        result->setUniform("image", sf::Shader::CurrentTexture);
+        return result;
+    }();
+    return shader.get();
+}
+
+}
+
+ParticleBatchRequest::ParticleBatchRequest(const SurfaceRequest& sample, std::shared_ptr<const sf::Texture> texture)
+    : m_texture(std::move(texture)), m_source(sample.m_texture_id),
+      m_no_camera(sample.m_no_camera), m_global_scale(sample.m_global_scale),
+      m_source_blend(sample.m_blend_sfactor),
+      m_destination_blend(sample.m_blend_dfactor)
+{
+    m_type = REND_PARTICLE_BATCH;
+    m_pos_z = sample.m_pos_z;
+}
+
+bool ParticleBatchRequest::Can_Draw(const SurfaceRequest& request)
+{
+    const bool alpha_blend = request.m_blend_sfactor == GL_SRC_ALPHA &&
+                             (request.m_blend_dfactor == GL_ONE || request.m_blend_dfactor == GL_ONE_MINUS_SRC_ALPHA);
+    const bool drive_blend = request.m_blend_sfactor == GL_SRC_COLOR && request.m_blend_dfactor == GL_DST_ALPHA;
+    return std::isfinite(request.m_pos_z) &&
+           request.m_tile_rotation == 0 &&
+           request.m_combine_type == 0 && request.m_shadow_pos == 0.0f &&
+           (alpha_blend || drive_blend) &&
+           Particle_Shader();
+}
+
+bool ParticleBatchRequest::Add(const SurfaceRequest& request)
+{
+    if (!Can_Draw(request) || request.m_texture_id != m_source || request.m_pos_z != m_pos_z ||
+        request.m_no_camera != m_no_camera || request.m_global_scale != m_global_scale ||
+        request.m_blend_sfactor != m_source_blend || request.m_blend_dfactor != m_destination_blend)
+        return false;
+
+    const float half_w = request.m_w * 0.5f;
+    const float half_h = request.m_h * 0.5f;
+    const float cx = request.m_pos_x + half_w * request.m_scale_x;
+    const float cy = request.m_pos_y + half_h * request.m_scale_y;
+    constexpr float radians = static_cast<float>(M_PI / 180.0);
+    const auto sin_rotation = [radians](float angle) {
+        return angle == 0.0f || angle == 180.0f ? 0.0f : std::sin(angle * radians);
+    };
+    const float sin_x = sin_rotation(request.m_rot_x);
+    const float sin_y = sin_rotation(request.m_rot_y);
+    const float sin_z = std::sin(request.m_rot_z * radians);
+    const float cos_x = std::cos(request.m_rot_x * radians);
+    const float cos_y = std::cos(request.m_rot_y * radians);
+    const float cos_z = std::cos(request.m_rot_z * radians);
+    const float depth_x = request.m_scale_z * (sin_x * sin_z - cos_x * sin_y * cos_z);
+    const float depth_y = request.m_scale_z * (sin_x * cos_z + cos_x * sin_y * sin_z);
+    // Start a new batch if this quad needs more room in the signed U encoding.
+    const float depth_extent = std::abs(depth_x * half_w) + std::abs(depth_y * half_h);
+    if (m_vertices.getVertexCount() == 0)
+        m_depth_stride = std::max(1.0f, 2.0f * depth_extent);
+    if (!std::isfinite(m_depth_stride) || !(depth_extent < m_depth_stride))
+        return false;
+
+    const auto size = m_texture->getSize();
+    const sf::Color color(request.m_color.red, request.m_color.green, request.m_color.blue, request.m_color.alpha);
+    const auto vertex = [&](float x, float y, float u_edge, float v) {
+        const float rotated_x = x * cos_z - y * sin_z;
+        const float rotated_y = x * sin_z + y * cos_z;
+        const float depth_offset = x * depth_x + y * depth_y;
+        return sf::Vertex{{cx + rotated_x * cos_y * request.m_scale_x,
+                           cy + (rotated_y * cos_x + rotated_x * sin_x * sin_y) * request.m_scale_y},
+                          color, {u_edge * (m_depth_stride + depth_offset), v * size.y}};
+    };
+    const auto add_quad = [&](float top, float bottom, float texture_top, float texture_bottom) {
+        const auto tl = vertex(-half_w, top, -1, texture_top);
+        const auto tr = vertex(half_w, top, 1, texture_top);
+        const auto bl = vertex(-half_w, bottom, -1, texture_bottom);
+        const auto br = vertex(half_w, bottom, 1, texture_bottom);
+        for (const auto& point : {tl, tr, br, tl, br, bl})
+            m_vertices.append(point);
+    };
+    if (request.m_mirror_texture_vertically) {
+        add_quad(-half_h, 0.0f, request.m_texture_top, request.m_texture_bottom);
+        add_quad(0.0f, half_h, request.m_texture_bottom, request.m_texture_top);
+    }
+    else {
+        add_quad(-half_h, half_h, request.m_texture_top, request.m_texture_bottom);
+    }
+    return true;
+}
+
+void ParticleBatchRequest::Draw()
+{
+    auto& window = *pVideo->mp_window;
+    auto* shader = Particle_Shader();
+    const auto size = window.getSize();
+    sf::RenderStates states(shader);
+    states.texture = m_texture.get();
+    using Factor = sf::BlendMode::Factor;
+    if (m_source_blend == GL_SRC_COLOR) {
+        states.blendMode = sf::BlendMode(Factor::SrcColor, Factor::DstAlpha);
+    }
+    else {
+        const auto destination = m_destination_blend == GL_ONE ? Factor::One : Factor::OneMinusSrcAlpha;
+        states.blendMode = sf::BlendMode(Factor::SrcAlpha, destination);
+    }
+    if (m_global_scale)
+        states.transform.scale({global_upscalex, global_upscaley});
+    if (!m_no_camera) {
+        const auto view = pActive_Camera->Get_View_Rect();
+        const float zoom = pActive_Camera->Get_View_Zoom();
+        states.transform.scale({zoom, zoom});
+        states.transform.translate({-view.m_x, -view.m_y});
+    }
+
+    const auto previous_view = window.getView();
+    window.pushGLStates();
+    window.setView(sf::View(sf::FloatRect({0, 0}, sf::Vector2f(size))));
+    glEnable(GL_DEPTH_TEST);
+    glDepthMask(GL_TRUE);
+    glDepthFunc(GL_LEQUAL);
+    shader->setUniform("depth_stride", m_depth_stride);
+    shader->setUniform("center_z", m_pos_z);
+    shader->setUniform("texture_width", static_cast<float>(m_texture->getSize().x));
+    window.draw(m_vertices, states);
+    window.popGLStates();
+    window.setView(previous_view);
+    last_bind_texture = 0;
 }
 
 /**

@@ -89,6 +89,7 @@ GLSurface* GLSurface::Copy(void) const
 void GLSurface::Copy_Image_Data(const GLSurface& source)
 {
     // data
+    m_particle_texture.reset();
     m_image = source.m_image;
     m_int_x = source.m_int_x;
     m_int_y = source.m_int_y;
@@ -199,6 +200,36 @@ bool GLSurface::Is_Texture_Use_Multiple(void) const
     return false;
 }
 
+std::shared_ptr<const sf::Texture> GLSurface::Get_Particle_Texture()
+{
+    if (m_particle_texture && m_particle_texture_source == m_image)
+        return m_particle_texture;
+    if (!m_image || !m_tex_w || !m_tex_h)
+        return {};
+
+    // Share an SFML texture across batches for this surface. Restore the
+    // old GL binding because the rest of the renderer still uses it.
+    GLint previous_binding = 0;
+    glGetIntegerv(GL_TEXTURE_BINDING_2D, &previous_binding);
+    glBindTexture(GL_TEXTURE_2D, m_image);
+    GLint min_filter = 0;
+    glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, &min_filter);
+    std::vector<std::uint8_t> pixels(static_cast<std::size_t>(m_tex_w) * m_tex_h * 4);
+    glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+    glBindTexture(GL_TEXTURE_2D, previous_binding);
+
+    auto texture = std::make_shared<sf::Texture>();
+    if (!texture->resize({m_tex_w, m_tex_h}))
+        return {};
+    texture->update(pixels.data());
+    texture->setSmooth(true);
+    if (min_filter == GL_LINEAR_MIPMAP_LINEAR)
+        (void)texture->generateMipmap();
+    m_particle_texture_source = m_image;
+    m_particle_texture = texture;
+    return m_particle_texture;
+}
+
 SavedTexture* GLSurface::Get_Software_Texture(bool only_filename /* = false */)
 {
     SavedTexture* soft_tex = new SavedTexture();
@@ -248,6 +279,8 @@ void GLSurface::Load_Software_Texture(SavedTexture* soft_tex)
     if (!soft_tex) {
         return;
     }
+
+    m_particle_texture.reset();
 
     // software texture
     if (soft_tex->m_pixels) {

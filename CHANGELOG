@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Draw compatible particle emitters in SFML vertex batches.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Give Alex a breath-holding pose and sinking animation when air runs out.
 		(by Lauri Ojansivu)
 

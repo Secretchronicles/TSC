@@ -19,6 +19,8 @@
 
 #include "../core/global_basic.hpp"
 #include "../core/math/point.hpp"
+#include <SFML/Graphics/Texture.hpp>
+#include <memory>
 
 namespace TSC {
 
@@ -35,6 +37,7 @@ namespace TSC {
         void Blit(float x, float y, float z, SurfaceRequest* request = NULL) const;
         // Blit only the surface data on the given request
         void Blit_Data(SurfaceRequest* request) const;
+        std::shared_ptr<const sf::Texture> Get_Particle_Texture();
 
         // Copy GLSurface and return it
         GLSurface* Copy(void) const;
@@ -113,6 +116,8 @@ namespace TSC {
         GroundType m_ground_type;
     private:
         void Copy_Image_Data(const GLSurface& source);
+        std::shared_ptr<const sf::Texture> m_particle_texture;
+        GLuint m_particle_texture_source = 0;
         // function called on destruction
         void (*destruction_function)(GLSurface*);
     };

@@ -20,6 +20,8 @@
 #include "../video/video.hpp"
 #include "../core/math/line.hpp"
 #include "../core/math/rect.hpp"
+#include <SFML/Graphics/VertexArray.hpp>
+#include <memory>
 
 namespace TSC {
 
@@ -33,7 +35,8 @@ namespace TSC {
         REND_SURFACE = 4,
         REND_TEXT = 5,
         REND_LINE = 6,
-        REND_CIRCLE = 7
+        REND_CIRCLE = 7,
+        REND_PARTICLE_BATCH = 8
     };
 
     /* *** *** *** *** *** *** RenderRequest *** *** *** *** *** *** *** *** *** *** *** */
@@ -225,6 +228,24 @@ namespace TSC {
 
         // delete texture after request finished
         bool m_delete_texture;
+    };
+
+    class ParticleBatchRequest final : public RenderRequest {
+    public:
+        ParticleBatchRequest(const SurfaceRequest& sample, std::shared_ptr<const sf::Texture> texture);
+        static bool Can_Draw(const SurfaceRequest& request);
+        bool Add(const SurfaceRequest& request);
+        void Draw() override;
+
+    private:
+        std::shared_ptr<const sf::Texture> m_texture;
+        sf::VertexArray m_vertices{sf::PrimitiveType::Triangles};
+        float m_depth_stride = 1.0f;
+        GLuint m_source;
+        bool m_no_camera;
+        bool m_global_scale;
+        GLenum m_source_blend;
+        GLenum m_destination_blend;
     };
 
     /* *** *** *** *** *** *** RenderQueue *** *** *** *** *** *** *** *** *** *** *** */

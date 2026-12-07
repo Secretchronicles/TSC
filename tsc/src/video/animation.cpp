@@ -991,9 +991,32 @@ void ParticleEmitter::Draw(SurfaceRequest* request /* = NULL */)
         return;
     }
 
+    std::unique_ptr<ParticleBatchRequest> batch;
     for (const auto& particle : m_objects) {
-        particle->Draw();
+        if (!particle->m_image)
+            continue;
+        SurfaceRequest surface;
+        particle->Draw(&surface);
+        if (batch && batch->Add(surface))
+            continue;
+
+        if (batch)
+            pRenderer->Add(batch.release());
+
+        if (ParticleBatchRequest::Can_Draw(surface)) {
+            pVideo->Render_Finish();
+            if (auto texture = particle->m_image->Get_Particle_Texture()) {
+                auto candidate = std::make_unique<ParticleBatchRequest>(surface, std::move(texture));
+                if (candidate->Add(surface)) {
+                    batch = std::move(candidate);
+                    continue;
+                }
+            }
+        }
+        pRenderer->Add(new SurfaceRequest(surface));
     }
+    if (batch)
+        pRenderer->Add(batch.release());
 
     if (!editor_enabled || m_spawned) {
         return;
