@@ -50,11 +50,29 @@ xmlpp::Element* Bat::Save_To_XML_Node(xmlpp::Element* parent)
     return node;
 }
 
+void Bat::Set_Flashlight_Exposure(bool illuminated)
+{
+    if (illuminated && !m_in_flashlight && !m_dead && m_active)
+        m_light_stun = speedfactor_fps * 0.65f;
+    m_in_flashlight = illuminated;
+}
+
+void Bat::Collide_Move()
+{
+    if (m_light_stun <= 0.0f || m_dead)
+        Enemy::Collide_Move();
+}
+
 void Bat::Update()
 {
     Enemy::Update();
     if (m_dead || !m_active || !Can_Update_In_Range())
         return;
+
+    if (m_light_stun > 0.0f) {
+        m_light_stun -= pFramerate->m_speed_factor;
+        return;
+    }
 
     constexpr float swoop_speed = 5.2f;
     constexpr float patrol_speed = 2.8f;

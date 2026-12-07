@@ -913,8 +913,15 @@ void ParticleBatchRequest::Draw()
     last_bind_texture = 0;
 }
 
-LevelLightingRequest::LevelLightingRequest(const GLRect& view, float ambient, const LevelLights& lights)
-    : m_view(view), m_ambient(ambient), m_lights(lights)
+bool FlashlightBeam::Contains(float target_x, float target_y) const
+{
+    const float forward = (target_x - x) * direction;
+    return forward >= 0.0f && forward < range && std::abs(target_y - y) < 12.0f + forward * 0.36f;
+}
+
+LevelLightingRequest::LevelLightingRequest(const GLRect& view, float ambient, const LevelLights& lights,
+    FlashlightBeam beam)
+    : m_view(view), m_ambient(ambient), m_lights(lights), m_flashlight(beam)
 {
     m_type = REND_LEVEL_LIGHTING;
     m_pos_z = 0.5f;
@@ -940,6 +947,7 @@ void LevelLightingRequest::Draw()
             uniform float ambient;
             uniform int light_count;
             uniform vec4 lights[16];
+            uniform vec4 flashlight;
             varying vec2 world;
             void main() {
                 float brightness = ambient;
@@ -947,6 +955,12 @@ void LevelLightingRequest::Draw()
                     vec4 light = lights[i];
                     float distance_to_light = distance(world, light.xy);
                     brightness += light.w * (1.0 - smoothstep(0.0, light.z, distance_to_light));
+                }
+                float forward = (world.x - flashlight.x) * flashlight.w;
+                if (forward >= 0.0 && forward < flashlight.z) {
+                    float half_width = 12.0 + forward * 0.36;
+                    float edge = 1.0 - smoothstep(half_width * 0.72, half_width, abs(world.y - flashlight.y));
+                    brightness += edge * (1.0 - smoothstep(flashlight.z * 0.58, flashlight.z, forward));
                 }
                 gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0 - clamp(brightness, 0.0, 1.0));
             }
@@ -965,6 +979,8 @@ void LevelLightingRequest::Draw()
     }
     shader->setUniform("view", sf::Glsl::Vec4(m_view.m_x, m_view.m_y, m_view.m_w, m_view.m_h));
     shader->setUniform("ambient", m_ambient);
+    shader->setUniform("flashlight", sf::Glsl::Vec4(m_flashlight.x, m_flashlight.y,
+        m_flashlight.range, m_flashlight.direction));
     shader->setUniform("light_count", static_cast<int>(count));
     if (count)
         shader->setUniformArray("lights", uniforms.data(), count);

@@ -77,15 +77,26 @@ namespace TSC {
         float strength = 0.0f;
     };
 
+    struct FlashlightBeam {
+        float x = 0.0f;
+        float y = 0.0f;
+        float range = 0.0f;
+        float direction = 1.0f;
+
+        bool Contains(float target_x, float target_y) const;
+    };
+
     class LevelLightingRequest final : public RenderRequest {
     public:
-        LevelLightingRequest(const GLRect& view, float ambient, const LevelLights& lights);
+        LevelLightingRequest(const GLRect& view, float ambient, const LevelLights& lights,
+            FlashlightBeam beam = {});
         void Draw() override;
 
     private:
         GLRect m_view;
         float m_ambient;
         LevelLights m_lights;
+        FlashlightBeam m_flashlight;
     };
 
     /* *** *** *** *** *** *** ClearRequest *** *** *** *** *** *** *** *** *** *** *** */

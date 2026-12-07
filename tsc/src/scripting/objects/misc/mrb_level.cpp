@@ -1088,6 +1088,28 @@ static mrb_value Set_Light(mrb_state* state, mrb_value self)
 }
 
 /**
+ * Method: Level#enable_flashlight
+ *
+ *   enable_flashlight(seconds, [range])
+ *
+ * Give Alex a flashlight in this scene. The player toggles it with L.
+ * Seconds measure charge while the light is on. The default range is
+ * 240 world pixels. Choose ambient darkness with ambient_light=.
+ */
+static mrb_value Enable_Flashlight(mrb_state* state, mrb_value self)
+{
+    mrb_float seconds;
+    mrb_float range = 240.0;
+    mrb_get_args(state, "f|f", &seconds, &range);
+    if (!std::isfinite(seconds) || seconds < 0.001 || seconds > 3600 ||
+        !std::isfinite(range) || range < 1 || range > 4096)
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Flashlight charge or range is out of bounds");
+
+    static_cast<Level*>(state->ud)->Enable_Flashlight(static_cast<float>(seconds), static_cast<float>(range));
+    return self;
+}
+
+/**
  * Method: Level#set_sun_light
  *
  *   set_sun_light(angle, strength)
@@ -1140,6 +1162,7 @@ void TSC::Scripting::Init_Level(mrb_state* p_state)
     mrb_define_method(p_state, p_rcLevel, "ambient_light=", Set_Ambient_Light, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcLevel, "set_light", Set_Light, MRB_ARGS_ARG(4, 1));
     mrb_define_method(p_state, p_rcLevel, "set_sun_light", Set_Sun_Light, MRB_ARGS_REQ(2));
+    mrb_define_method(p_state, p_rcLevel, "enable_flashlight", Enable_Flashlight, MRB_ARGS_ARG(1, 1));
     mrb_define_method(p_state, p_rcLevel, "start_position", Get_Start_Position, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcLevel, "fixed_horizontal_velocity", Get_Fixed_Hor_Vel, MRB_ARGS_NONE());
 

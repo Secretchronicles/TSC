@@ -106,6 +106,7 @@ namespace TSC {
         void Set_Player_Start(const GLPoint& position, ObjectDirection direction);
         const GLRect& Get_Camera_Limits() const { return m_camera_limits; }
         void Set_Camera_Limits(const GLRect& limits) { m_camera_limits = limits; }
+        void Enable_Flashlight(float seconds, float range);
         float Get_Ambient_Light() const { return m_ambient_light; }
         void Set_Authored_Ambient_Light(float brightness);
         SunLight Get_Authored_Sun_Light() const { return m_authored_sun; }
@@ -269,6 +270,13 @@ namespace TSC {
         float m_ambient_light = 1.0f;
         LevelLights Get_Visible_Lights(const GLRect& view) const;
         LevelLights m_lights{};
+        FlashlightBeam Get_Flashlight_Beam() const;
+        void Update_Flashlight();
+        std::int64_t Get_Flashlight_Battery() const;
+        std::int64_t m_flashlight_capacity = 0;
+        float m_flashlight_range = 240.0f;
+        bool m_flashlight_on = false;
+        bool m_flashlight_key_held = false;
 
         CourseClearThresholds m_course_clear_thresholds = no_course_clear_thresholds;
 

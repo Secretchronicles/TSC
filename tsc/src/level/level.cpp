@@ -43,6 +43,7 @@
 #include "../overworld/world_manager.hpp"
 #include "../overworld/overworld.hpp"
 #include "../enemies/army.hpp"
+#include "../enemies/bat.hpp"
 #include "../enemies/bosses/turtle_boss.hpp"
 #include "../enemies/rokko.hpp"
 #include "../enemies/krush.hpp"
@@ -439,6 +440,9 @@ void Level::Unload(bool delayed /* = false */)
     m_scene_values.clear();
     m_ambient_light = 1.0f;
     m_lights = {};
+    m_flashlight_capacity = 0;
+    m_flashlight_on = false;
+    m_flashlight_key_held = false;
     m_gravity_scale = 1.0f;
     m_camera_zoom = 1.0f;
 
@@ -829,6 +833,61 @@ void Level::Leave(const GameMode next_mode /* = MODE_NOTHING */)
     gp_hud->Hide();
 }
 
+namespace {
+constexpr char flashlight_battery_key[] = "tsc:flashlight_battery_us";
+}
+
+void Level::Enable_Flashlight(float seconds, float range)
+{
+    m_flashlight_capacity = static_cast<std::int64_t>(seconds * 1000000.0);
+    m_flashlight_range = range;
+    m_scene_values.try_emplace(flashlight_battery_key, m_flashlight_capacity);
+}
+
+std::int64_t Level::Get_Flashlight_Battery() const
+{
+    const auto battery = m_scene_values.find(flashlight_battery_key);
+    return battery == m_scene_values.end() ? m_flashlight_capacity
+        : std::clamp(battery->second, std::int64_t{0}, m_flashlight_capacity);
+}
+
+FlashlightBeam Level::Get_Flashlight_Beam() const
+{
+    if (!m_flashlight_on || Get_Flashlight_Battery() == 0 || !pLevel_Player || !pLevel_Player->m_active ||
+        pLevel_Player->m_alex_type == ALEX_DEAD || pLevel_Player->Get_Warping())
+        return {};
+    const auto& player = pLevel_Player->m_col_rect;
+    return {player.m_x + player.m_w * 0.5f, player.m_y + player.m_h * 0.35f,
+        m_flashlight_range, pLevel_Player->m_direction == DIR_LEFT ? -1.0f : 1.0f};
+}
+
+void Level::Update_Flashlight()
+{
+    if (m_flashlight_capacity <= 0)
+        return;
+
+    auto beam = Get_Flashlight_Beam();
+    if (beam.range > 0) {
+        const auto elapsed = static_cast<std::int64_t>(
+            pFramerate->m_speed_factor * (1000000.0 / speedfactor_fps));
+        const auto remaining = std::max(std::int64_t{0}, Get_Flashlight_Battery() - elapsed);
+        m_scene_values[flashlight_battery_key] = remaining;
+        if (remaining == 0) {
+            m_flashlight_on = false;
+            beam = {};
+            gp_hud->Set_Text(_("Flashlight battery empty"));
+        }
+    }
+
+    for (auto* object : m_sprite_manager->objects) {
+        if (auto* bat = dynamic_cast<Bat*>(object)) {
+            const auto& bounds = bat->m_col_rect;
+            bat->Set_Flashlight_Exposure(beam.Contains(bounds.m_x + bounds.m_w * 0.5f,
+                bounds.m_y + bounds.m_h * 0.5f));
+        }
+    }
+}
+
 void Level::Update(void)
 {
     if (m_delayed_unload) {
@@ -849,6 +908,8 @@ void Level::Update(void)
         for (vector<Background*>::iterator itr = m_background_manager->objects.begin(); itr != m_background_manager->objects.end(); ++itr) {
             (*itr)->Update();
         }
+
+        Update_Flashlight();
 
         // objects
         m_sprite_manager->Update_Items();
@@ -980,7 +1041,17 @@ void Level::Draw_Layer_2(LevelDrawType type /* = LVL_DRAW */)
     if (Game_Mode == MODE_LEVEL && !editor_enabled) {
         if (m_ambient_light < 1.0f) {
             const auto view = pActive_Camera->Get_View_Rect();
-            pRenderer->Add(new LevelLightingRequest(view, m_ambient_light, Get_Visible_Lights(view)));
+            pRenderer->Add(new LevelLightingRequest(view, m_ambient_light, Get_Visible_Lights(view),
+                Get_Flashlight_Beam()));
+        }
+        if (m_flashlight_capacity > 0) {
+            const float width = 72.0f;
+            const float charge = static_cast<float>(Get_Flashlight_Battery()) / m_flashlight_capacity;
+            const Color outline(0.15f, 0.15f, 0.15f, 0.9f);
+            const Color battery(0.95f, 0.78f, 0.24f, 0.95f);
+            pVideo->Draw_Rect(12, game_res_h - 18, width + 4, 10, 0.75f, &outline);
+            if (charge > 0)
+                pVideo->Draw_Rect(14, game_res_h - 16, width * charge, 6, 0.751f, &battery);
         }
         for (const auto& [slot, drawing] : m_script_drawings) {
             const float z = 0.6f + slot * 0.001f;
@@ -1054,6 +1125,13 @@ bool Level::Key_Down(const sf::Event& evt)
 {
     const sf::Event::KeyPressed* keyPressed = evt.getIf<sf::Event::KeyPressed>();
     assert(keyPressed); // Caller in Handle_Input_Global() ensures this is a KeyPressed event
+
+    if (keyPressed->code == sf::Keyboard::Key::L && !editor_enabled && m_flashlight_capacity > 0) {
+        if (!m_flashlight_key_held && Get_Flashlight_Battery() > 0)
+            m_flashlight_on = !m_flashlight_on;
+        m_flashlight_key_held = true;
+        return true;
+    }
 
     // debug key F2
     if (keyPressed->code == sf::Keyboard::Key::F2 && game_debug && !editor_level_enabled) {
@@ -1156,6 +1234,10 @@ bool Level::Key_Up(const sf::Event& evt)
 {
     const sf::Event::KeyReleased* keyReleased = evt.getIf<sf::Event::KeyReleased>();
     assert(keyReleased); // Caller in Handle_Input_Global() ensures this is a KeyReleased event
+    if (keyReleased->code == sf::Keyboard::Key::L && m_flashlight_key_held) {
+        m_flashlight_key_held = false;
+        return true;
+    }
 
     // only if not in Editor
     if (editor_level_enabled) {
@@ -1543,6 +1625,9 @@ void Level::Reinitialize_MRuby_Interpreter()
     m_ambient_light = m_authored_ambient_light;
     m_sun = m_authored_sun;
     m_lights = {};
+    m_flashlight_capacity = 0;
+    m_flashlight_on = false;
+    m_flashlight_key_held = false;
     if (Game_Mode == MODE_LEVEL && pActive_Level == this && gp_hud)
         gp_hud->Set_Boss_Health(std::nullopt);
 
