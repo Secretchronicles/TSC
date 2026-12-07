@@ -16,6 +16,7 @@
 
 #include "../core/camera.hpp"
 #include "../core/game_core.hpp"
+#include "../core/filesystem/resource_manager.hpp"
 #include "../level/level_player.hpp"
 #include "../core/framerate.hpp"
 #include "../input/mouse.hpp"
@@ -402,10 +403,16 @@ void Camera::Update(void)
                         const auto* path = m_path.get();
                         const auto* route = path->m_path;
                         for (const auto waypoint : waypoints) {
-                            if (gp_hud && waypoint <= route->m_segments.size()) {
-                                const auto& caption = route->m_segments[waypoint - 1].m_camera_caption;
-                                if (!caption.empty())
-                                    gp_hud->Set_Text(caption);
+                            if (waypoint <= route->m_segments.size()) {
+                                const auto& segment = route->m_segments[waypoint - 1];
+                                if (gp_hud && !segment.m_camera_caption.empty())
+                                    gp_hud->Set_Text(segment.m_camera_caption);
+                                if (pAudio && !segment.m_camera_sound.empty()) {
+                                    const auto sound = utf8_to_path(segment.m_camera_sound);
+                                    if (!sound.has_root_path() &&
+                                        std::find(sound.begin(), sound.end(), fs::path("..")) == sound.end())
+                                        pAudio->Play_Sound(pResource_Manager->Get_Game_Sounds_Directory() / sound);
+                                }
                             }
                             if (notify)
                                 notify(waypoint);
