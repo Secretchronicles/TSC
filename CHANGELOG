@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Save moving-platform speed, movement type and width changed
+	  by scripts, and keep the collision width in sync.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Save path edits made by level scripts and restore the route
 	  before loading progress for its followers.
 		(by Lauri Ojansivu)

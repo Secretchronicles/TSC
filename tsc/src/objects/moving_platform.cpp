@@ -238,6 +238,22 @@ void MovingPlatform::Set_Sprite_Manager(SpriteManager* sprite_manager)
 
 void MovingPlatform::Load_From_Savegame(SaveLevelObject* save_object)
 {
+    if (save_object->exists("platform_move_type")) {
+        const int type = string_to_int(save_object->Get_Value("platform_move_type"));
+        if (type >= MOVING_PLATFORM_TYPE_LINE && type <= MOVING_PLATFORM_TYPE_PATH_BACKWARDS)
+            Set_Move_Type(static_cast<MovingPlatformType>(type));
+    }
+    if (save_object->exists("platform_speed")) {
+        const float speed = string_to_float(save_object->Get_Value("platform_speed"));
+        if (std::isfinite(speed))
+            Set_Speed(speed);
+    }
+    if (save_object->exists("platform_middle_count")) {
+        const int count = string_to_int(save_object->Get_Value("platform_middle_count"));
+        if (count >= 0)
+            Set_Middle_Count(count);
+    }
+
     MovingSprite::Load_From_Savegame(save_object);
 
     // platform state
@@ -283,6 +299,16 @@ void MovingPlatform::Load_From_Savegame(SaveLevelObject* save_object)
 bool MovingPlatform::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 {
     MovingSprite::Save_To_Savegame_XML_Node(p_element);
+
+    Add_Property(p_element, "platform_move_type", static_cast<int>(m_move_type));
+    Add_Property(p_element, "platform_speed", m_speed);
+    Add_Property(p_element, "platform_middle_count", m_middle_count);
+
+    // Applying speed on load may set velocity even when the platform was stopped.
+    if (Is_Float_Equal(m_velx, 0.0f) && Is_Float_Equal(m_vely, 0.0f)) {
+        Add_Property(p_element, "velx", m_velx);
+        Add_Property(p_element, "vely", m_vely);
+    }
 
     // platform state
     Add_Property(p_element, "platform_state", int_to_string(m_platform_state));
@@ -427,6 +453,7 @@ void MovingPlatform::Set_Middle_Count(const unsigned int val)
     if (m_middle_count > 128) {
         m_middle_count = 128;
     }
+    Update_Rect();
 }
 
 void MovingPlatform::Set_Image_Top_Left(const fs::path& path)
