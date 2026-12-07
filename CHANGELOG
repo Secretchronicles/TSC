@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Show estimated waypoint arrival times in the cinematic
+	  trigger editor and jump to a segment from its timeline row.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Show the estimated duration of a cinematic camera shot in
 	  the trigger editor, including waypoint holds and start delay.
 		(by Lauri Ojansivu)

@@ -226,6 +226,7 @@ namespace TSC {
         bool Editor_Show_Line_Select(const CEGUI::EventArgs& event);
         // editor move type option selected event
         bool Editor_Move_Type_Select(const CEGUI::EventArgs& event);
+        bool Select_Editor_Segment(unsigned int segment);
         // editor selected segment option selected event
         bool Editor_Selected_Segment_Select(const CEGUI::EventArgs& event);
         // button add segment clicked event

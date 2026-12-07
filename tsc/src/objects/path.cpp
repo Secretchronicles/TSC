@@ -1179,19 +1179,21 @@ bool Path::Editor_Move_Type_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
+bool Path::Select_Editor_Segment(unsigned int segment)
+{
+    if (segment >= m_segments.size())
+        return false;
+    m_editor_selected_segment = segment;
+    return true;
+}
+
 bool Path::Editor_Selected_Segment_Select(const CEGUI::EventArgs& event)
 {
-    const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
-    CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
-    m_editor_selected_segment = string_to_int(item->getText().c_str());
-
-    // invalid selected segment
-    if (m_editor_selected_segment >= m_segments.size()) {
-        m_editor_selected_segment = m_segments.size() - 1;
-    }
-
+    const auto& window_event = static_cast<const CEGUI::WindowEventArgs&>(event);
+    const auto* item = static_cast<CEGUI::Combobox*>(window_event.window)->getSelectedItem();
+    if (!item || !Select_Editor_Segment(string_to_uint(item->getText().c_str())))
+        return false;
     Editor_State_Update();
-
     return true;
 }
 

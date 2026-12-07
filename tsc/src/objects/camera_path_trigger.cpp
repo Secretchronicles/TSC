@@ -265,36 +265,59 @@ void CameraPathTrigger::Editor_Activate()
         return route && !route->m_spawned ? route : nullptr;
     };
     auto* duration = windows.createWindow("TSCLook256/StaticText", "camera_trigger_duration");
-    const auto update_duration = [this, duration, find_path] {
+    auto* timeline = static_cast<CEGUI::MultiColumnList*>(
+        windows.createWindow("TSCLook256/MultiColumnList", "camera_trigger_timeline"));
+    timeline->addColumn(UTF8_("Waypoint"), 0, CEGUI::UDim(0.5f, 0));
+    timeline->addColumn(UTF8_("Time (s)"), 1, CEGUI::UDim(0.45f, 0));
+    timeline->setUserSortControlEnabled(false);
+    timeline->setUserColumnDraggingEnabled(false);
+    timeline->setSelectionMode(CEGUI::MultiColumnList::RowSingle);
+    const auto update_timing = [this, duration, timeline, find_path] {
+        timeline->resetList();
         const auto* route = find_path();
         if (!route || route->m_segments.empty()) {
             duration->setText("-");
             return;
         }
 
-        double seconds = m_hold_seconds + (m_script_only ? 0.0f : m_delay_seconds);
+        double seconds = m_script_only ? 0.0f : m_delay_seconds;
         for (const auto& segment : route->m_segments) {
             const double speed = m_speed * speedfactor_fps * (segment.m_camera_speed_percent / 100.0);
-            seconds += segment.m_distance / speed + segment.m_camera_pause_seconds;
+            seconds += segment.m_distance / speed;
+            const auto row = timeline->addRow();
+            auto* waypoint = new CEGUI::ListboxTextItem(uint_to_string(row + 1));
+            auto* time = new CEGUI::ListboxTextItem(float_to_string(seconds, 2));
+            waypoint->setSelectionBrushImage("TSCLook256/ListboxSelectionBrush");
+            time->setSelectionBrushImage("TSCLook256/ListboxSelectionBrush");
+            timeline->setItem(waypoint, 0, row);
+            timeline->setItem(time, 1, row);
+            seconds += segment.m_camera_pause_seconds;
         }
-        const auto value = float_to_string(seconds, 2) + " " + _("s");
+        const auto value = float_to_string(seconds + m_hold_seconds, 2) + " " + _("s");
         duration->setText(reinterpret_cast<const CEGUI::utf8*>(value.c_str()));
     };
     edit_path->setEnabled(find_path() != nullptr);
-    edit_path->subscribeEvent(CEGUI::PushButton::EventClicked, [find_path](const CEGUI::EventArgs&) {
-        if (auto* route = find_path()) {
-            pMouseCursor->Set_Active_Object(route);
-            return true;
-        }
-        return false;
-    });
+    const auto open_path = [find_path, timeline](const CEGUI::EventArgs&) {
+        auto* route = find_path();
+        if (!route)
+            return false;
+        if (const auto* item = timeline->getFirstSelectedItem())
+            route->Select_Editor_Segment(timeline->getItemRowIndex(item));
+        pMouseCursor->Set_Active_Object(route);
+        return true;
+    };
+    edit_path->subscribeEvent(CEGUI::PushButton::EventClicked, open_path);
+    timeline->subscribeEvent(CEGUI::MultiColumnList::EventMouseDoubleClick,
+        [timeline, open_path](const CEGUI::EventArgs& event) {
+            return timeline->getFirstSelectedItem() && open_path(event);
+        });
 
     auto* editbox = path->getEditbox();
     editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged,
-        [this, editbox, edit_path, find_path, update_duration](const CEGUI::EventArgs&) {
+        [this, editbox, edit_path, find_path, update_timing](const CEGUI::EventArgs&) {
             m_path = editbox->getText().c_str();
             edit_path->setEnabled(find_path() != nullptr);
-            update_duration();
+            update_timing();
             return true;
         });
     pLevel_Editor->Add_Config_Widget(UTF8_("Camera path"), UTF8_("Identifier of the path the camera follows during this scene."), path);
@@ -307,9 +330,9 @@ void CameraPathTrigger::Editor_Activate()
     speed->setStepSize(0.5f);
     speed->setCurrentValue(m_speed);
     speed->subscribeEvent(CEGUI::Spinner::EventValueChanged,
-        [this, speed, update_duration](const CEGUI::EventArgs&) {
+        [this, speed, update_timing](const CEGUI::EventArgs&) {
             m_speed = static_cast<float>(speed->getCurrentValue());
-            update_duration();
+            update_timing();
             return true;
         });
     pLevel_Editor->Add_Config_Widget(UTF8_("Camera speed"), UTF8_("Distance the camera travels per game tick."), speed);
@@ -319,9 +342,9 @@ void CameraPathTrigger::Editor_Activate()
     delay->setMaximumValue(60.0f);
     delay->setStepSize(0.25f);
     delay->setCurrentValue(m_delay_seconds);
-    delay->subscribeEvent(CEGUI::Spinner::EventValueChanged, [this, delay, update_duration](const CEGUI::EventArgs&) {
+    delay->subscribeEvent(CEGUI::Spinner::EventValueChanged, [this, delay, update_timing](const CEGUI::EventArgs&) {
         m_delay_seconds = static_cast<float>(delay->getCurrentValue());
-        update_duration();
+        update_timing();
         return true;
     });
     pLevel_Editor->Add_Config_Widget(UTF8_("Start delay"), UTF8_("Seconds to wait after Alex enters the trigger."), delay);
@@ -329,9 +352,9 @@ void CameraPathTrigger::Editor_Activate()
     auto* script_only = static_cast<CEGUI::ToggleButton*>(windows.createWindow("TSCLook256/Checkbox", "camera_trigger_script_only"));
     script_only->setSelected(m_script_only);
     script_only->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged,
-        [this, script_only, update_duration](const CEGUI::EventArgs&) {
+        [this, script_only, update_timing](const CEGUI::EventArgs&) {
             m_script_only = script_only->isSelected();
-            update_duration();
+            update_timing();
             return true;
         });
     pLevel_Editor->Add_Config_Widget(UTF8_("Script only"), UTF8_("Start this scene only when a level script calls play on the trigger."), script_only);
@@ -342,16 +365,16 @@ void CameraPathTrigger::Editor_Activate()
     hold->setMaximumValue(60.0f);
     hold->setStepSize(0.25f);
     hold->setCurrentValue(m_hold_seconds);
-    hold->subscribeEvent(CEGUI::Spinner::EventValueChanged, [this, hold, update_duration](const CEGUI::EventArgs&) {
+    hold->subscribeEvent(CEGUI::Spinner::EventValueChanged, [this, hold, update_timing](const CEGUI::EventArgs&) {
         m_hold_seconds = static_cast<float>(hold->getCurrentValue());
-        update_duration();
+        update_timing();
         return true;
     });
     pLevel_Editor->Add_Config_Widget(UTF8_("Hold at end"), UTF8_("Seconds to hold the final shot before releasing the camera."), hold);
 
     pLevel_Editor->Add_Config_Widget(UTF8_("Estimated duration"),
         UTF8_("Includes movement and holds. Automatic scenes also include the start delay."), duration);
-    update_duration();
+    update_timing();
 
     auto* finish = static_cast<CEGUI::ToggleButton*>(windows.createWindow("TSCLook256/Checkbox", "camera_trigger_finish"));
     finish->setSelected(m_finish_level);
@@ -360,6 +383,8 @@ void CameraPathTrigger::Editor_Activate()
         return true;
     });
     pLevel_Editor->Add_Config_Widget(UTF8_("Finish level"), UTF8_("Finish the level once the camera shot and hold have completed."), finish);
+    pLevel_Editor->Add_Config_Widget(UTF8_("Timeline"),
+        UTF8_("Estimated arrival times. Double-click a waypoint to edit its segment."), timeline, 140.0f);
     Editor_Init();
 }
 
