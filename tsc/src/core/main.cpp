@@ -14,6 +14,8 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <charconv>
+
 #include "math/random.hpp"
 #include "../core/global_basic.hpp"
 #include "../core/game_core.hpp"
@@ -110,16 +112,31 @@ int main(int argc, char** argv)
     if (playback || recording) {
         const bool has_video_size = argc == 8 && arguments[6] == "--video-size";
         const bool export_video = playback && (argc == 6 || has_video_size) && arguments[4] == "--video";
-        if (argc != 4 && !export_video) {
+        const bool has_seed = recording && argc == 6 && arguments[4] == "--seed";
+        if (argc != 4 && !export_video && !has_seed) {
             cerr << arguments[1] << " requires a replay file and a level file";
             if (playback)
                 cerr << " [--video FILE.y4m [--video-size WIDTHxHEIGHT]]";
+            else
+                cerr << " [--seed UINT32]";
             cerr << endl;
             return EXIT_FAILURE;
         }
+        std::optional<std::uint32_t> seed;
+        if (has_seed) {
+            const auto& text = arguments[5];
+            const char* end = text.data() + text.size();
+            std::uint32_t value;
+            const auto parsed = std::from_chars(text.data(), end, value);
+            if (parsed.ec != std::errc{} || parsed.ptr != end) {
+                cerr << "Replay seed must be an unsigned 32-bit decimal integer" << endl;
+                return EXIT_FAILURE;
+            }
+            seed = value;
+        }
         try {
             arguments[3] = path_to_utf8(boost::filesystem::absolute(utf8_to_path(arguments[3])));
-            replay.Open(utf8_to_path(arguments[2]), utf8_to_path(arguments[3]), playback);
+            replay.Open(utf8_to_path(arguments[2]), utf8_to_path(arguments[3]), playback, seed);
             if (export_video)
                 replay.Open_Video(utf8_to_path(arguments[5]), has_video_size ? std::optional(arguments[7]) : std::nullopt);
         }
@@ -142,7 +159,7 @@ int main(int argc, char** argv)
                 cout << "    --check-level LEVEL...\tCheck engine compatibility of level files" << endl;
                 cout << "    --upgrade-level LEVEL\tWrite upgraded level XML to standard output" << endl;
                 cout << "-w, --world\tLoad the given world" << endl;
-                cout << "    --record-replay FILE LEVEL\tRecord inputs for a custom level" << endl;
+                cout << "    --record-replay FILE LEVEL [--seed UINT32]\tRecord inputs for a custom level" << endl;
                 cout << "    --play-replay FILE LEVEL [--video FILE.y4m [--video-size WIDTHxHEIGHT]]\tPlay recorded inputs and optionally export video" << endl;
                 cout << "    --print-paths\tShow where the game looks for its files, and exit" << endl;
                 return EXIT_SUCCESS;

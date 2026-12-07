@@ -31,9 +31,10 @@ The command writes XML to standard output and preserves
 scripts and unrecognized XML. Redirect the output to a separate file.
 Use relative image paths when upgrading legacy artwork references.
 .TP
-\fB\-\-record-replay\fR \fIFILE LEVEL\fR
+\fB\-\-record-replay\fR \fIFILE LEVEL\fR [\fB\-\-seed\fR \fIUINT32\fR]
 Play a custom level from a level file and record its input to a new replay file.
-Close the window to stop recording.
+Close the window to stop recording. Supply a decimal seed from 0 to
+4294967295 to repeat the same initial gameplay and script random state.
 .TP
 \fB\-\-play-replay\fR \fIFILE LEVEL\fR [\fB\-\-video\fR \fIVIDEO.y4m\fR [\fB\-\-video-size\fR \fIWIDTHxHEIGHT\fR]]
 Replay the recorded input against the same level file. Keep the same game

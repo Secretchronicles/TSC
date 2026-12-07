@@ -86,6 +86,21 @@ def test_replays(tsc, directory):
     run("Europe/Helsinki", "--play-replay", replay, level, "--video", video)
     check_video(video)
 
+    for seed in ("0", "4294967295"):
+        seeded = directory / f"seed-{seed}.replay"
+        duplicate = directory / f"seed-{seed}-again.replay"
+        run("UTC", "--record-replay", seeded, level, "--seed", seed)
+        run("Pacific/Honolulu", "--record-replay", duplicate, level, "--seed", seed)
+        assert seeded.read_bytes() == duplicate.read_bytes()
+        assert seeded.read_text(encoding="utf-8").splitlines()[0].split()[2] == seed
+        run("Europe/Helsinki", "--play-replay", seeded, level)
+
+    rejected_replay = directory / "invalid-seed.replay"
+    for seed in ("-1", "4294967296", "4x", ""):
+        run("UTC", "--record-replay", rejected_replay, level, "--seed", seed,
+            error="Replay seed must be an unsigned 32-bit decimal integer")
+        assert not rejected_replay.exists()
+
     sized_video = directory / "clock-801x601.y4m"
     run("UTC", "--play-replay", replay, level, "--video", sized_video, "--video-size", "801x601")
     check_video(sized_video, (801, 601))

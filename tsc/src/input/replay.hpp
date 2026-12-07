@@ -43,7 +43,8 @@ public:
     void Step_Playback();
     bool Take_Playback_Step();
 
-    void Open(const boost::filesystem::path& replay_file, const boost::filesystem::path& level_file, bool playback);
+    void Open(const boost::filesystem::path& replay_file, const boost::filesystem::path& level_file, bool playback,
+              std::optional<std::uint32_t> seed = std::nullopt);
     std::uint32_t Seed() const { return m_seed; }
     bool Always_Run() const { return m_always_run; }
     void Start_Recording(bool always_run);

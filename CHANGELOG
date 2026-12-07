@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Allow an explicit seed when recording a custom-level replay.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Validate all bytes in replay records, including data after
 	  embedded null characters.
 		(by Lauri Ojansivu)

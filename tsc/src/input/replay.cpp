@@ -75,7 +75,8 @@ bool LevelReplay::Take_Playback_Step()
     return true;
 }
 
-void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::filesystem::path& level_file, bool playback)
+void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::filesystem::path& level_file, bool playback,
+                       std::optional<std::uint32_t> seed)
 {
     m_level_hash = Level_File_Hash(level_file);
     if (playback) {
@@ -107,7 +108,7 @@ void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::
         if (!m_output)
             throw std::runtime_error("Cannot open the replay output file");
         m_output.imbue(std::locale::classic());
-        m_seed = static_cast<std::uint32_t>(std::time(nullptr));
+        m_seed = seed ? *seed : static_cast<std::uint32_t>(std::time(nullptr));
     }
     m_playing = playback;
     m_enabled = true;
