@@ -341,6 +341,9 @@ void SavegameLoader::handle_player()
     const int gravity = m_current_properties.fetch<int>("player_gravity", DIR_UNDEFINED);
     if (gravity == DIR_DOWN || gravity == DIR_UP || gravity == DIR_LEFT || gravity == DIR_RIGHT)
         mp_save->m_player_gravity = static_cast<ObjectDirection>(gravity);
+    const int direction = m_current_properties.fetch<int>("player_direction", DIR_UNDEFINED);
+    if (direction == DIR_LEFT || direction == DIR_RIGHT)
+        mp_save->m_player_direction = static_cast<ObjectDirection>(direction);
     mp_save->m_itembox_item             = m_current_properties.retrieve<int>("itembox_item");
 
     // New in V.11

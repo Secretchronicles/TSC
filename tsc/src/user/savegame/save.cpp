@@ -184,6 +184,8 @@ void Save::Write_To_File(fs::path filepath)
         }
         if (m_player_gravity)
             Add_Property(p_node, "player_gravity", static_cast<int>(*m_player_gravity));
+        if (m_player_direction)
+            Add_Property(p_node, "player_direction", static_cast<int>(*m_player_direction));
     }
     Add_Property(p_node, "overworld_active", m_overworld_active);
     Add_Property(p_node, "overworld_current_waypoint", m_overworld_current_waypoint);
@@ -596,6 +598,8 @@ int Save::Load_Game(unsigned int save_slot)
         }
         if (save_type == 1 && savegame->m_player_gravity)
             pLevel_Player->Set_Gravity_Direction(*savegame->m_player_gravity);
+        if (save_type == 1 && savegame->m_player_direction)
+            pLevel_Player->Set_Direction(*savegame->m_player_direction);
         pLevel_Player -> Set_Moving_State(static_cast<MovingSpriteState>(savegame->m_player_state));
         if (save_type == 1 && savegame->m_player_velocity) {
             pLevel_Player->m_velx = savegame->m_player_velocity->m_x;
@@ -682,6 +686,7 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
     savegame->m_player_state = pLevel_Player->m_state;
     savegame->m_player_velocity = GLPoint(pLevel_Player->m_velx, pLevel_Player->m_vely);
     savegame->m_player_gravity = pLevel_Player->Get_Gravity_Direction();
+    savegame->m_player_direction = pLevel_Player->m_direction;
     savegame->m_itembox_item = gp_hud->Get_Item();
 
     // player return stack

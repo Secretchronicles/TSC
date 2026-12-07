@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve the player's facing direction in level saves,
+	  including where the restored flashlight points.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve the flashlight switch alongside its battery charge
 	  when saving and restoring a level.
 		(by Lauri Ojansivu)
