@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Restore a dropped reserve power-up as a collectible when
+	  loading a level save.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Match saved authored objects to their original XML entries
 	  even when multiple objects share an initial position.
 		(by Lauri Ojansivu)

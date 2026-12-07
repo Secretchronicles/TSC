@@ -16,11 +16,15 @@
 #ifndef TSC_RESCUE_ITEM_HPP
 #define TSC_RESCUE_ITEM_HPP
 
+#include "movingsprite.hpp"
+
 namespace TSC {
 
     class RescueItem: public MovingSprite {
     public:
         RescueItem(SpriteManager* sprite_manager);
+        RescueItem(XmlAttributes& attributes, SpriteManager* sprite_manager);
+        xmlpp::Element* Save_To_XML_Node(xmlpp::Element* parent) override;
         virtual ~RescueItem();
 
         void Set_Item_Type(SpriteType type);

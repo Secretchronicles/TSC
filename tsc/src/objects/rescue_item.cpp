@@ -24,6 +24,8 @@
 #include "../core/math/utilities.hpp"
 #include "../core/i18n.hpp"
 #include "../level/level.hpp"
+#include "../level/object_factory.hpp"
+#include "../core/xml_attributes.hpp"
 #include "../scripting/events/activate_event.hpp"
 #include "../core/global_basic.hpp"
 #include "rescue_item.hpp"
@@ -34,7 +36,7 @@
 using namespace TSC;
 
 RescueItem::RescueItem(SpriteManager* p_sprite_manager)
-    : MovingSprite(p_sprite_manager)
+    : MovingSprite(p_sprite_manager, "rescue_item")
 {
     m_sprite_array = ARRAY_ACTIVE;
     m_massive_type = MASS_PASSIVE;
@@ -45,6 +47,21 @@ RescueItem::RescueItem(SpriteManager* p_sprite_manager)
     m_color.alpha = 150;
 
     Set_Spawned(true); // These are always spawned
+}
+
+RescueItem::RescueItem(XmlAttributes& attributes, SpriteManager* manager)
+    : RescueItem(manager)
+{
+    const auto item = attributes.fetch<int>("reserve_type", TYPE_BERRY_GROWTH);
+    Set_Item_Type(static_cast<SpriteType>(item));
+    Set_Pos(attributes.fetch<float>("posx", 0), attributes.fetch<float>("posy", 0), true);
+}
+
+xmlpp::Element* RescueItem::Save_To_XML_Node(xmlpp::Element* parent)
+{
+    auto* node = MovingSprite::Save_To_XML_Node(parent);
+    Add_Property(node, "reserve_type", static_cast<int>(m_type));
+    return node;
 }
 
 RescueItem::~RescueItem()
@@ -134,3 +151,9 @@ void RescueItem::Set_Item_Type(SpriteType type)
     m_type = type;
     Set_Image_Set("main", true);
 }
+
+namespace {
+
+const bool registered_rescue_item = Register_Level_Object<RescueItem>("rescue_item");
+
+} // namespace
