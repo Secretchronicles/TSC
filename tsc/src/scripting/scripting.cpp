@@ -22,6 +22,7 @@
 #include "../audio/audio.hpp"
 #include "../user/savegame/save.hpp"
 #include "../input/keyboard.hpp"
+#include "../input/replay.hpp"
 #include "../gui/game_console.hpp"
 
 #include "objects/mrb_tsc.hpp"
@@ -301,6 +302,9 @@ void MRubyInterpreter::Register_Callback(mrb_value callback)
 
 void MRubyInterpreter::Evaluate_Timer_Callbacks()
 {
+    if (Get_Level_Replay().Uses_Simulation_Timers())
+        Advance_Replay_Timers(mp_mruby);
+
     // Note we need to lock the access to the list of callbacks
     // to prevent race conditions.
     boost::lock_guard<boost::mutex> _lock(m_callback_mutex);

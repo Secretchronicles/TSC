@@ -32,6 +32,7 @@ class LevelReplay {
 public:
     bool Enabled() const { return m_enabled; }
     bool Playing() const { return m_playing; }
+    bool Uses_Simulation_Timers() const { return m_enabled && m_require_end; }
 
     void Open(const boost::filesystem::path& replay_file, const boost::filesystem::path& level_file, bool playback);
     std::uint32_t Seed() const { return m_seed; }

@@ -16,6 +16,9 @@
 #define TSC_SCRIPTING_TIMER_HPP
 #include "../../scripting.hpp"
 
+#include <atomic>
+#include <cstdint>
+
 namespace TSC {
     namespace Scripting {
 
@@ -36,6 +39,7 @@ namespace TSC {
             // periodic timers as well). Does nothing if the
             // timer is already running.
             void Start();
+            void Advance_Replay_Frame();
             // Returns true if the timer shall stop
             // as soon as possible. This is a private API,
             // don't use this.
@@ -91,15 +95,18 @@ namespace TSC {
             // The MRuby instance we’re attaching the callbacks to.
             MRubyInterpreter* mp_mruby;
             // If set, stops the timer as soon as possible.
-            bool m_halt;
+            std::atomic_bool m_halt{false};
             // If set, the auxiliary thread is not running.
-            bool m_stopped;
+            std::atomic_bool m_stopped{true};
             // If set the timer has started, but is not ticking.
-            bool m_paused;
+            std::atomic_bool m_paused{false};
+            bool m_simulation_clock = false;
+            std::uint64_t m_replay_elapsed = 0;
         };
 
         // Usual function for initialising the binding
         void Init_Timer(mrb_state* p_state);
+        void Advance_Replay_Timers(mrb_state* state);
     }
 }
 

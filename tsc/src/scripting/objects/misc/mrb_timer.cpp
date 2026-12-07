@@ -13,6 +13,8 @@
  */
 
 #include "../../../core/string_format.hpp"
+#include "../../../input/replay.hpp"
+#include <algorithm>
 #include "../../../level/level.hpp"
 #include "mrb_timer.hpp"
 
@@ -187,17 +189,43 @@ Timer::~Timer()
 
 void Timer::Start()
 {
-    if (mp_thread)
+    if (mp_thread || !m_stopped)
         return;
 
     m_halt = false;
     m_stopped = false;
+    m_simulation_clock = Get_Level_Replay().Uses_Simulation_Timers();
+    if (m_simulation_clock)
+        m_replay_elapsed = 0;
+    else
+        mp_thread = new boost::thread(Threading_Function, this);
+}
 
-    mp_thread = new boost::thread(Threading_Function, this);
+void Timer::Advance_Replay_Frame()
+{
+    if (!m_simulation_clock || m_stopped || m_paused)
+        return;
+
+    // Count in units of 1 / speedfactor_fps milliseconds so a 31.25 ms
+    // simulation tick does not accumulate any floating-point error.
+    m_replay_elapsed += 1000;
+    const auto interval = std::uint64_t(std::max(1u, m_interval)) * speedfactor_fps;
+    while (m_replay_elapsed >= interval) {
+        mp_mruby->Register_Callback(m_callback);
+        if (!m_is_periodic) {
+            m_stopped = true;
+            return;
+        }
+        m_replay_elapsed -= interval;
+    }
 }
 
 void Timer::Stop()
 {
+    if (m_simulation_clock) {
+        m_stopped = true;
+        return;
+    }
     if (!mp_thread)
         return;
 
@@ -328,11 +356,8 @@ static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
     mrb_value block;
     mrb_get_args(p_state, "i|o&", &interval, &is_periodic, &block);
 
-    // The Timer constructor needs the currently active MRubyInterpreter
-    // instance which is not reachable via the mrb_state*, hence we retrieve
-    // it from the currently active level which at this point is always the
-    // same MRuby instance as `p_state'.
-    Timer* p_timer = new Timer(pActive_Level->m_mruby, interval, block, mrb_test(is_periodic));
+    // Bind the timer to the level that owns its Ruby interpreter.
+    Timer* p_timer = new Timer(static_cast<Level*>(p_state->ud)->m_mruby, interval, block, mrb_test(is_periodic));
     DATA_PTR(self) = p_timer;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -375,7 +400,7 @@ static mrb_value Every(mrb_state* p_state,  mrb_value self)
     mrb_value block;
     mrb_get_args(p_state, "i&", &interval, &block);
 
-    Timer* p_timer = new Timer(pActive_Level->m_mruby, interval, block, true);
+    Timer* p_timer = new Timer(static_cast<Level*>(p_state->ud)->m_mruby, interval, block, true);
 
     mrb_value instance = mrb_obj_value(Data_Wrap_Struct(p_state, mrb_class_get(p_state, "Timer"), &rtTSC_Scriptable, p_timer));
 
@@ -416,7 +441,7 @@ static mrb_value After(mrb_state* p_state,  mrb_value self)
     mrb_value block;
     mrb_get_args(p_state, "i&", &millisecs, &block);
 
-    Timer* p_timer = new Timer(pActive_Level->m_mruby, millisecs, block);
+    Timer* p_timer = new Timer(static_cast<Level*>(p_state->ud)->m_mruby, millisecs, block);
     mrb_value instance = mrb_obj_value(Data_Wrap_Struct(p_state, mrb_class_get(p_state, "Timer"), &rtTSC_Scriptable, p_timer));
 
     // Prevent mruby timer from getting out of scope
@@ -528,6 +553,15 @@ static mrb_value Get_Interval(mrb_state* p_state,  mrb_value self)
     return mrb_fixnum_value(p_timer->Get_Interval());
 }
 
+
+void TSC::Scripting::Advance_Replay_Timers(mrb_state* state)
+{
+    const auto klass = mrb_obj_value(mrb_class_get(state, "Timer"));
+    const auto timers = mrb_iv_get(state, klass, mrb_intern_cstr(state, "instances"));
+    const auto count = RARRAY_LEN(timers);
+    for (mrb_int index = 0; index < count; ++index)
+        Get_Data_Ptr<Timer>(state, mrb_ary_ref(state, timers, index))->Advance_Replay_Frame();
+}
 
 void TSC::Scripting::Init_Timer(mrb_state* p_state)
 {
