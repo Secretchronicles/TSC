@@ -195,6 +195,7 @@ void Video::Init_CEGUI(void)
 
     // Have CEGUI draw a mouse cursor
     CEGUI::GUIContext& gui_context = CEGUI::System::getSingleton().getDefaultGUIContext();
+    gui_context.setDefaultFont("Ubuntu");
     gui_context.getMouseCursor().setDefaultImage("TSCLook256/MouseArrow");
 
     // set initial mouse position

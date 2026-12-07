@@ -212,7 +212,7 @@ int DialogBoxQuestion::Enter(std::string text, bool with_cancel /* = false */)
     box_text->setText(reinterpret_cast<const CEGUI::utf8*>(text.c_str()));
 
     // align text
-    CEGUI::Font* font = &CEGUI::FontManager::getSingleton().get("DejaVuSans");
+    const CEGUI::Font* font = box_text->getFont();
     // fixme : Can't handle multiple lines of text
     float text_width = pVideo->Window_To_Game_Width(font->getTextExtent(text));
 
@@ -359,7 +359,7 @@ void Draw_Static_Text(const std::string& text, const Color* color_text /* = &whi
     text_default->setText(gui_text);
 
     // align text
-    CEGUI::Font* font = &CEGUI::FontManager::getSingleton().get("DejaVuSans");
+    const CEGUI::Font* font = text_default->getFont();
     float text_width = pVideo->Window_To_Game_Width(font->getTextExtent(gui_text));
 
     text_default->setWidth(CEGUI::UDim(0, (text_width + 15) * global_upscalex));

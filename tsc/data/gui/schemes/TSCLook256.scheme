@@ -1,5 +1,10 @@
 <GUIScheme name="TSCLook256" version="5">
 	<Imageset filename="TSCLook256.imageset"/>
+    <Font filename="Ubuntu-Regular.font"/>
+    <Font filename="Ubuntu-Regular.large.font"/>
+    <Font filename="Ubuntu-Regular.small.font"/>
+    <Font filename="Ubuntu-Regular.small.bold.font"/>
+    <Font filename="Ubuntu-Bold.font"/>
     <Font filename="DejaVuSans-Regular.font"/>
     <Font filename="DejaVuSans-Regular.large.font"/>
     <Font filename="DejaVuSans-Regular.small.font"/>

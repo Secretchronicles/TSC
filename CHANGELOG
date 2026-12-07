@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Use Ubuntu for the game interface while retaining the existing story and script editor fonts.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Refine the invincibility lemon's eyes, smile, peel texture and animated glow.
 		(by Lauri Ojansivu)
 

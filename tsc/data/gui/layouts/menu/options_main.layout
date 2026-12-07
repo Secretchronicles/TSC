@@ -8,7 +8,7 @@
     <Window type="TSCLook256/FrameWindow" name="window_options">
       <Property name="Alpha" value="0.5"/>
       <Property name="FrameEnabled" value="False"/>
-      <Property name="TitlebarFont" value="DejaVuSans"/>
+      <Property name="TitlebarFont" value="Ubuntu"/>
       <Property name="SizingEnabled" value="False"/>
       <Property name="MaxSize" value="{{1,0},{1,0}}"/>
       <Property name="TitlebarEnabled" value="False"/>

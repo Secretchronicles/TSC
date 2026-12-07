@@ -3,7 +3,7 @@
 <GUILayout version="4">
   <Window type="TSCLook256/StaticText" name="warning_banner">
     <Property name="Area" value="{{0.2,0},{0.015,0},{0.8,0},{0.11,0}}"/>
-    <Property name="Font" value="DejaVuSans-Small"/>
+    <Property name="Font" value="Ubuntu-Small"/>
     <Property name="HorzFormatting" value="WordWrapCentreAligned"/>
     <Property name="AlwaysOnTop" value="True"/>
     <Property name="MousePassThroughEnabled" value="True"/>

@@ -10,7 +10,7 @@
       <Property name="Text" value="Points 00000000"/>
       <Property name="HorzFormatting" value="Left"/>
       <Property name="VertFormatting" value="Top"/>
-      <Property name="Font" value="DejaVuSans-Bold"/>
+      <Property name="Font" value="Ubuntu-Bold"/>
     </Window>
 
     <Window type="TSCLook256/StaticImage" name="jewel_image">
@@ -25,7 +25,7 @@
       <Property name="Text" value="00"/>
       <Property name="HorzFormatting" value="Left"/>
       <Property name="VertFormatting" value="Top"/>
-      <Property name="Font" value="DejaVuSans-Bold"/>
+      <Property name="Font" value="Ubuntu-Bold"/>
     </Window>
 
     <Window type="TSCLook256/StaticImage" name="itembox_image">
@@ -46,7 +46,7 @@
       <Property name="Area" value="{{0,0},{0.05,0},{1,0},{1,0}}"/>
       <Property name="Text" value="lvl_1"/>
       <Property name="VertFormatting" value="Top"/>
-      <Property name="Font" value="DejaVuSans-Bold"/>
+      <Property name="Font" value="Ubuntu-Bold"/>
     </Window>
 
     <Window type="TSCLook256/Label" name="time">
@@ -54,7 +54,7 @@
       <Property name="Text" value="Time 00:00"/>
       <Property name="HorzFormatting" value="Left"/>
       <Property name="VertFormatting" value="Top"/>
-      <Property name="Font" value="DejaVuSans-Bold"/>
+      <Property name="Font" value="Ubuntu-Bold"/>
     </Window>
 
     <Window type="TSCLook256/Label" name="world_name">
@@ -62,7 +62,7 @@
       <Property name="Text" value="No world"/>
       <Property name="HorzFormatting" value="Left"/>
       <Property name="VertFormatting" value="Top"/>
-      <Property name="Font" value="DejaVuSans-Bold"/>
+      <Property name="Font" value="Ubuntu-Bold"/>
     </Window>
 
     <Window type="TSCLook256/Label" name="lives">
@@ -70,7 +70,7 @@
       <Property name="Text" value="[colour='FF00FF00']3 x"/>
       <Property name="HorzFormatting" value="Left"/>
       <Property name="VertFormatting" value="Top"/>
-      <Property name="Font" value="DejaVuSans-Bold"/>
+      <Property name="Font" value="Ubuntu-Bold"/>
     </Window>
 
     <Window type="TSCLook256/StaticImage" name="alex_image">
@@ -89,7 +89,7 @@
     <Window type="TSCLook256/StaticText" name="message">
       <Property name="Area" value="{{0.1,0},{0.3,0},{0.9,0},{0.5,0}}"/>
       <Property name="Text" value="Testtext"/>
-      <Property name="Font" value="DejaVuSans"/>
+      <Property name="Font" value="Ubuntu"/>
       <Property name="HorzFormatting" value="Centre"/>
     </Window>
 
