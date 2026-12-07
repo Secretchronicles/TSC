@@ -104,6 +104,7 @@ void Framerate::Init(const float target_fps /* = speedfactor_fps */)
 
 void Framerate::Update(void)
 {
+    ++m_update_serial;
     const uint32_t current_ticks = TSC_GetTicks();
 
     // if speed factor is forced

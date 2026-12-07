@@ -152,7 +152,7 @@ ImageSet::ImageSet()
     m_anim_img_end = 0;
     m_anim_time_default = 1000;
     m_anim_counter = 0;
-    m_anim_last_ticks = pFramerate->m_last_ticks - 1;
+    m_anim_last_update = pFramerate->m_update_serial - 1;
     m_anim_mod = 1.0f;
 }
 
@@ -325,10 +325,10 @@ void ImageSet::Clear_Images(bool reset_image/*=false*/, bool reset_startimage/*=
 void ImageSet::Update_Animation(void)
 {
     // prevent calling twice within the same update cycle
-    if (m_anim_last_ticks == pFramerate->m_last_ticks) {
+    if (m_anim_last_update == pFramerate->m_update_serial) {
         return;
     }
-    m_anim_last_ticks = pFramerate->m_last_ticks;
+    m_anim_last_update = pFramerate->m_update_serial;
 
     // if not valid
     if (!m_anim_enabled || m_anim_paused || m_anim_img_end == 0) {

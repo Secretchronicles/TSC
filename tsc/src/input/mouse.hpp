@@ -336,7 +336,7 @@ namespace TSC {
             int first_frame;
             int last_frame;
             uint32_t animation_counter;
-            uint32_t animation_ticks;
+            uint32_t animation_update;
             bool animated;
         };
 

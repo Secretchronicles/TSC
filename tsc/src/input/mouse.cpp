@@ -1517,7 +1517,7 @@ MouseCursor::ArtworkState::ArtworkState(const Sprite& sprite)
       filename(sprite.m_image_filename), name(sprite.m_name), editor_tags(sprite.m_editor_tags),
       current_frame(sprite.m_curr_img), first_frame(sprite.m_anim_img_start),
       last_frame(sprite.m_anim_img_end), animation_counter(sprite.m_anim_counter),
-      animation_ticks(sprite.m_anim_last_ticks), animated(sprite.m_anim_enabled)
+      animation_update(sprite.m_anim_last_update), animated(sprite.m_anim_enabled)
 {
 }
 
@@ -1538,7 +1538,7 @@ void MouseCursor::ArtworkState::Restore(Sprite& sprite) &&
     sprite.m_curr_img = current_frame;
     sprite.Set_Animation_Image_Range(first_frame, last_frame);
     sprite.m_anim_counter = animation_counter;
-    sprite.m_anim_last_ticks = animation_ticks;
+    sprite.m_anim_last_update = animation_update;
     sprite.Set_Animation(animated);
 }
 

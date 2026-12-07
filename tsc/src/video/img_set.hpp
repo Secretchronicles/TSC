@@ -164,7 +164,7 @@ namespace TSC {
         uint32_t m_anim_time_default;
         // animation counter
         uint32_t m_anim_counter;
-        uint32_t m_anim_last_ticks;
+        uint32_t m_anim_last_update;
         // animation speed modifier
         float m_anim_mod;
     

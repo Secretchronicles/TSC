@@ -84,6 +84,9 @@ namespace TSC {
         // amount of frames counted
         unsigned int m_frames_counted;
 
+        // Distinguish simulation updates even when the wall clock has not advanced.
+        uint32_t m_update_serial = 0;
+
         /* last update ticks
          * used for speed factor calculation
          */

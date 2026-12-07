@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Advance sprite animations once per simulation update even when
+	  consecutive replay steps occur in the same millisecond.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Save current rotation and scripted movement settings for static
 	  enemies.
 		(by Lauri Ojansivu)
