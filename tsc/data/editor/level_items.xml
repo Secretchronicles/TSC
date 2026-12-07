@@ -786,6 +786,16 @@ by selecting it from the editor's menu.
 		<property name="object_tags" value="level;special" />
 	</item>
 	<item>
+		<property name="object_name" value="slope" />
+		<property name="object_tags" value="level;special" />
+		<property name="rise" value="left" />
+	</item>
+	<item>
+		<property name="object_name" value="slope" />
+		<property name="object_tags" value="level;special" />
+		<property name="rise" value="right" />
+	</item>
+	<item>
 		<property name="object_name" value="quicksand" />
 		<property name="object_tags" value="level;sand;special" />
 		<property name="deadly" value="1" />

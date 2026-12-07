@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="96" viewBox="0 0 192 96">
+  <!-- Grassy slope by Lauri Ojansivu, CC BY 4.0. Mirror the terrain group for a slope rising left. -->
+  <defs>
+    <linearGradient id="earth" x2=".17" y2="1">
+      <stop stop-color="#b37b44"/><stop offset="1" stop-color="#6c4a36"/>
+    </linearGradient>
+    <linearGradient id="grass" x2=".11" y2="1">
+      <stop stop-color="#a8bf62"/><stop offset="1" stop-color="#678843"/>
+    </linearGradient>
+  </defs>
+  <g id="terrain">
+    <path d="M0 96 192 0v96Z" fill="url(#earth)"/>
+    <path d="M0 96 192 0v12L27 96Z" fill="url(#grass)"/>
+    <path d="m31 95 19-9 7 1 36-19 6 1 34-18 7 1 28-14 8 1 16-8"
+          fill="none" stroke="#573d33" stroke-width="2" opacity=".58"/>
+    <path d="m91 89 9-4 5 1 25-11 13-1 35-17 M139 92l18-8 9 1 17-8"
+          fill="none" stroke="#573d33" stroke-width="2" opacity=".45"/>
+    <path d="M6 95 192 2" fill="none" stroke="#d4d983" stroke-width="2"/>
+  </g>
+</svg>

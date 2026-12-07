@@ -25,13 +25,45 @@
 #include "../level/level_player.hpp"
 #include "../enemies/army.hpp"
 #include "../objects/box.hpp"
+#include "slope.hpp"
 #include "../video/renderer.hpp"
 #include "../video/gl_surface.hpp"
 #include "../core/sprite_manager.hpp"
 
+#include <algorithm>
 #include <limits>
 
 namespace TSC {
+
+namespace {
+
+// Leave a small gap just as with rectangular floors. Game rectangles count
+// shared edges as intersections, while the slope contact test needs tolerance.
+constexpr float slope_gap = 0.01f;
+constexpr float slope_contact = 0.06f;
+
+struct SlopeSurface {
+    Slope* slope = nullptr;
+    float height = 0.0f;
+};
+
+SlopeSurface Find_Slope_Surface(const SpriteList& objects, float left, float width, float top, float bottom)
+{
+    SlopeSurface nearest;
+    for (auto* object : objects) {
+        if (object->m_type != TYPE_SLOPE || object->m_auto_destroy || !object->m_active)
+            continue;
+        auto* slope = dynamic_cast<Slope*>(object);
+        if (!slope)
+            continue;
+        const auto height = slope->Support_Height(left, left + width);
+        if (height && *height >= top && *height <= bottom && (!nearest.slope || *height < nearest.height))
+            nearest = {slope, *height};
+    }
+    return nearest;
+}
+
+} // namespace
 
 /* *** *** *** *** *** *** *** MovingSprite *** *** *** *** *** *** *** *** *** *** */
 
@@ -243,6 +275,16 @@ ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y,
     bool move_x_valid = true;
     bool move_y_valid = true;
 
+    SpriteList slopes;
+    if (m_can_be_on_ground && !m_passthrough_terrain && move_y >= 0.0f) {
+        for (auto* sprite : sprite_list) {
+            if (sprite->m_type == TYPE_SLOPE)
+                slopes.push_back(sprite);
+        }
+    }
+    if (!slopes.empty())
+        step_size_x = std::clamp(step_size_x, -1.0f, 1.0f);
+
     /* Checks in both directions simultaneously
      * if a collision occurs it saves the direction
     */
@@ -254,8 +296,31 @@ ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y,
                 continue;
             }
 
-            // collision check
-            ObjectCollisionType* col_list_temp = Collision_Check_Relative(step_size_x, 0.0f, 0.0f, 0.0f, COLLIDE_COMPLETE, &sprite_list);
+            float slope_shift = 0.0f;
+            float x_step = step_size_x;
+            if (!slopes.empty()) {
+                const float remaining = final_pos_x - m_pos_x;
+                x_step = std::clamp(step_size_x, std::min(0.0f, remaining), std::max(0.0f, remaining));
+                const float feet = m_col_rect.m_y + m_col_rect.m_h;
+                const auto current = Find_Slope_Surface(slopes, m_col_rect.m_x, m_col_rect.m_w,
+                                                        feet - slope_contact, feet + slope_contact);
+                if (current.slope || m_ground_object) {
+                    const float reach = std::abs(x_step) + slope_contact;
+                    const auto next = Find_Slope_Surface(slopes, m_col_rect.m_x + x_step, m_col_rect.m_w,
+                                                         feet - reach, feet + reach);
+                    if (next.slope)
+                        slope_shift = next.height - slope_gap - feet;
+                }
+            }
+
+            // Test ordinary obstacles at the proposed height before following a slope.
+            ObjectCollisionType* col_list_temp = Collision_Check_Relative(x_step, slope_shift, 0.0f, 0.0f, COLLIDE_COMPLETE, &sprite_list);
+            if (slope_shift > 0.0f && col_list_temp->Is_Included(COL_VTYPE_BLOCKING)) {
+                // A flat floor can still support the trailing edge at a seam.
+                delete col_list_temp;
+                slope_shift = 0.0f;
+                col_list_temp = Collision_Check_Relative(x_step, 0.0f, 0.0f, 0.0f, COLLIDE_COMPLETE, &sprite_list);
+            }
 
             bool collision_found = false;
 
@@ -306,7 +371,9 @@ ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y,
             delete col_list_temp;
 
             if (!collision_found) {
-                m_pos_x += step_size_x;
+                m_pos_x += x_step;
+                m_pos_y += slope_shift;
+                final_pos_y += slope_shift;
 
                 if ((step_size_x > 0.0f && final_pos_x <= m_pos_x) || (step_size_x < 0.0f && final_pos_x >= m_pos_x)) {
                     m_pos_x = final_pos_x;
@@ -331,8 +398,19 @@ ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y,
                 continue;
             }
 
+            float y_step = step_size_y;
+            SlopeSurface landing;
+            if (!slopes.empty() && step_size_y > 0.0f) {
+                const float feet = m_col_rect.m_y + m_col_rect.m_h;
+                y_step = std::min(step_size_y, std::max(0.0f, final_pos_y - m_pos_y));
+                landing = Find_Slope_Surface(slopes, m_col_rect.m_x, m_col_rect.m_w,
+                                             feet - slope_contact, feet + y_step + slope_gap);
+                if (landing.slope)
+                    y_step = landing.height - slope_gap - feet;
+            }
+
             // collision check
-            ObjectCollisionType* col_list_temp = Collision_Check_Relative(0.0f, step_size_y, 0.0f, 0.0f, COLLIDE_COMPLETE, &sprite_list);
+            ObjectCollisionType* col_list_temp = Collision_Check_Relative(0.0f, y_step, 0.0f, 0.0f, COLLIDE_COMPLETE, &sprite_list);
 
             bool collision_found = false;
 
@@ -383,9 +461,13 @@ ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y,
             delete col_list_temp;
 
             if (!collision_found) {
-                m_pos_y += step_size_y;
+                m_pos_y += y_step;
 
-                if ((step_size_y > 0.0f && final_pos_y <= m_pos_y) || (step_size_y < 0.0f && final_pos_y >= m_pos_y)) {
+                if (landing.slope) {
+                    move_y_valid = false;
+                    step_size_y = 0.0f;
+                }
+                else if ((step_size_y > 0.0f && final_pos_y <= m_pos_y) || (step_size_y < 0.0f && final_pos_y >= m_pos_y)) {
                     m_pos_y = final_pos_y;
                     move_y_valid = false;
                     step_size_y = 0.0f;
@@ -444,6 +526,12 @@ void MovingSprite::Col_Move(float move_x, float move_y, bool real /* = false */,
             complete_rect.m_h -= move_y;
         }
 
+        // A diagonal surface can raise or lower the mover during a horizontal step.
+        if (m_can_be_on_ground && !m_passthrough_terrain && move_y >= 0.0f && move_x != 0.0f) {
+            const float reach = std::abs(move_x);
+            complete_rect.m_y -= reach;
+            complete_rect.m_h += reach * 2.0f;
+        }
         SpriteList sprite_list;
         m_sprite_manager->Get_Colliding_Objects(sprite_list, complete_rect, true, this);
 
@@ -769,7 +857,8 @@ ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const
         Sprite* level_object = (*itr);
 
         // Ignore the mover, destroyed objects and terrain this sprite can pass through.
-        if (this == level_object || level_object->m_auto_destroy || Ignores_Terrain(level_object)) {
+        if (this == level_object || level_object->m_auto_destroy || level_object->m_type == TYPE_SLOPE ||
+            Ignores_Terrain(level_object)) {
             continue;
         }
 
@@ -903,7 +992,7 @@ void MovingSprite::Check_on_Ground(void)
     }
 
     // if ground object
-    if (m_ground_object) {
+    if (m_ground_object && m_ground_object->m_type != TYPE_SLOPE) {
         GLRect rect2(m_col_rect.m_x, m_col_rect.m_y + m_col_rect.m_h, m_col_rect.m_w, 1.0f);
 
         // if on ground object
@@ -911,6 +1000,19 @@ void MovingSprite::Check_on_Ground(void)
             return;
         }
     }
+
+    // A slope's bounding box is not its supporting surface.
+    if (m_vely >= 0.0f && !m_passthrough_terrain && m_state != STA_FLY && m_state != STA_OBJ_LINKED) {
+        const float feet = m_col_rect.m_y + m_col_rect.m_h;
+        const auto surface = Find_Slope_Surface(m_sprite_manager->objects, m_col_rect.m_x, m_col_rect.m_w,
+                                                feet - slope_contact, feet + slope_contact);
+        if (surface.slope && Set_On_Ground(surface.slope, false)) {
+            m_vely = 0.0f;
+            return;
+        }
+    }
+    if (m_ground_object && m_ground_object->m_type == TYPE_SLOPE)
+        Reset_On_Ground();
 
     // don't check if flying or linked
     if (m_state == STA_FLY || m_state == STA_OBJ_LINKED) {

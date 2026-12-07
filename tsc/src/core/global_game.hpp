@@ -258,6 +258,7 @@ namespace TSC {
         TYPE_BOOK = 90,
         TYPE_SPIKEPOT = 91,
         TYPE_CAMERA_PATH_TRIGGER = 92,
+        TYPE_SLOPE = 93,
         // items
         TYPE_POWERUP = 23,
         TYPE_BERRY_GROWTH = 25,
