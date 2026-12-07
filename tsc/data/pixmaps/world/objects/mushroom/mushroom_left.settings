@@ -1,6 +1,6 @@
-base mushroom.png 1
 editor_tags world;special
-name Mushroom_Left
+name Red_Mushroom_Left
 width 45
 height 45
-author Manuel_Föllmi
+author Lauri_Ojansivu
+license CC-BY_4.0
