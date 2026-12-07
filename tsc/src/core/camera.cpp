@@ -451,11 +451,13 @@ void Camera::Update(void)
                                 place_actor(segment, 1.0f, segment.m_x2, segment.m_y2);
                                 if (gp_hud && !segment.m_camera_caption.empty())
                                     gp_hud->Set_Text(segment.m_camera_caption);
-                                if (pAudio && !segment.m_camera_sound.empty()) {
+                                if (pAudio && !segment.m_camera_sound.empty() && segment.m_camera_sound_percent > 0) {
                                     const auto sound = utf8_to_path(segment.m_camera_sound);
                                     if (!sound.has_root_path() &&
-                                        std::find(sound.begin(), sound.end(), fs::path("..")) == sound.end())
-                                        pAudio->Play_Sound(pResource_Manager->Get_Game_Sounds_Directory() / sound);
+                                        std::find(sound.begin(), sound.end(), fs::path("..")) == sound.end()) {
+                                        const int volume = (pAudio->m_sound_volume * segment.m_camera_sound_percent + 50) / 100;
+                                        pAudio->Play_Sound(pResource_Manager->Get_Game_Sounds_Directory() / sound, -1, volume);
+                                    }
                                 }
                             }
                             if (notify)

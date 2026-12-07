@@ -489,6 +489,7 @@ Path::Path(XmlAttributes& attributes, SpriteManager* sprite_manager)
         obj.m_camera_smooth = attributes.fetch<bool>("segment_" + str_pos + "_camera_smooth", false);
         obj.m_camera_caption = attributes.fetch<std::string>("segment_" + str_pos + "_camera_caption", "");
         obj.m_camera_sound = attributes.fetch<std::string>("segment_" + str_pos + "_camera_sound", "");
+        obj.m_camera_sound_percent = std::clamp(attributes.fetch<int>("segment_" + str_pos + "_camera_sound_percent", 100), 0, 100);
         obj.m_camera_actor_uid = std::max(-1, attributes.fetch<int>("segment_" + str_pos + "_camera_actor_uid", -1));
         obj.m_camera_actor_follows = attributes.fetch<bool>("segment_" + str_pos + "_camera_actor_follows", false);
         obj.m_camera_actor_path = attributes.fetch<std::string>("segment_" + str_pos + "_camera_actor_path", "");
@@ -574,6 +575,8 @@ xmlpp::Element* Path::Save_To_XML_Node(xmlpp::Element* p_element)
             Add_Property(p_node, "segment_" + str_pos + "_camera_caption", m_segments[i].m_camera_caption);
         if (!m_segments[i].m_camera_sound.empty())
             Add_Property(p_node, "segment_" + str_pos + "_camera_sound", m_segments[i].m_camera_sound);
+        if (m_segments[i].m_camera_sound_percent != 100)
+            Add_Property(p_node, "segment_" + str_pos + "_camera_sound_percent", m_segments[i].m_camera_sound_percent);
         if (m_segments[i].m_camera_actor_uid >= 0)
             Add_Property(p_node, "segment_" + str_pos + "_camera_actor_uid", m_segments[i].m_camera_actor_uid);
         if (m_segments[i].m_camera_actor_follows)
@@ -869,6 +872,17 @@ void Path::Editor_Activate(void)
     });
     pLevel_Editor->Add_Config_Widget(UTF8_("Camera sound"), UTF8_("Sound file relative to the sounds directory, played at the end of this segment."), mp_camera_sound);
 
+    mp_camera_sound_percent = static_cast<CEGUI::Spinner*>(wmgr.createWindow("TSCLook256/Spinner", "path_segment_camera_sound_percent"));
+    mp_camera_sound_percent->setTextInputMode(CEGUI::Spinner::Integer);
+    mp_camera_sound_percent->setMinimumValue(0);
+    mp_camera_sound_percent->setMaximumValue(100);
+    mp_camera_sound_percent->setCurrentValue(m_segments[m_editor_selected_segment].m_camera_sound_percent);
+    mp_camera_sound_percent->subscribeEvent(CEGUI::Spinner::EventValueChanged, [this](const CEGUI::EventArgs&) {
+        m_segments[m_editor_selected_segment].m_camera_sound_percent = static_cast<int>(mp_camera_sound_percent->getCurrentValue());
+        return true;
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Camera sound volume"), UTF8_("Percentage of the player's sound volume. Zero skips the sound."), mp_camera_sound_percent);
+
     mp_camera_actor = static_cast<CEGUI::Spinner*>(wmgr.createWindow("TSCLook256/Spinner", "path_segment_camera_actor"));
     mp_camera_actor->setTextInputMode(CEGUI::Spinner::Integer);
     mp_camera_actor->setMinimumValue(-1);
@@ -914,6 +928,7 @@ void Path::Editor_Deactivate(void)
     mp_camera_smooth = nullptr;
     mp_camera_caption = nullptr;
     mp_camera_sound = nullptr;
+    mp_camera_sound_percent = nullptr;
     mp_camera_actor = nullptr;
     mp_camera_actor_follows = nullptr;
     mp_camera_actor_path = nullptr;
@@ -947,6 +962,7 @@ void Path::Editor_State_Update(void)
         m_segments[m_editor_selected_segment].m_camera_caption.c_str()));
     mp_camera_sound->setText(reinterpret_cast<const CEGUI::utf8*>(
         m_segments[m_editor_selected_segment].m_camera_sound.c_str()));
+    mp_camera_sound_percent->setCurrentValue(m_segments[m_editor_selected_segment].m_camera_sound_percent);
     mp_camera_actor->setCurrentValue(m_segments[m_editor_selected_segment].m_camera_actor_uid);
     mp_camera_actor_follows->setSelected(m_segments[m_editor_selected_segment].m_camera_actor_follows);
     mp_camera_actor_path->setText(reinterpret_cast<const CEGUI::utf8*>(
@@ -1025,6 +1041,7 @@ bool Path::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
     new_segment.m_camera_smooth = false;
     new_segment.m_camera_caption.clear();
     new_segment.m_camera_sound.clear();
+    new_segment.m_camera_sound_percent = 100;
     new_segment.m_camera_actor_uid = -1;
     new_segment.m_camera_actor_follows = false;
     new_segment.m_camera_actor_path.clear();
