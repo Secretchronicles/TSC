@@ -22,6 +22,7 @@
 #include "../user/preferences.hpp"
 #include "controller_rumble.hpp"
 #include <array>
+#include <utility>
 
 namespace TSC {
 
@@ -29,7 +30,10 @@ namespace TSC {
 
     class Joystick {
     private:
-        std::array<float, sf::Joystick::AxisCount> m_axis_positions{};
+        using AxisPositions = std::array<float, sf::Joystick::AxisCount>;
+        AxisPositions m_axis_positions{};
+        static AxisPositions Read_Axes(unsigned int index);
+        static std::pair<int, int> Read_Directions(const AxisPositions& positions);
         void Refresh_Directions();
         ControllerRumble m_rumble;
 
@@ -61,6 +65,7 @@ namespace TSC {
         // Handles the Joystick motion
         void Handle_Motion(const sf::Event& evt);
         void Poll_Directions();
+        unsigned int Read_Actor_Controls(unsigned int index) const;
         void Rumble(std::uint16_t low, std::uint16_t high, unsigned int milliseconds);
         void Stop_Rumble();
         // Handle Joystick Button down event

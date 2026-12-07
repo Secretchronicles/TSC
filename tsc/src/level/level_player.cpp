@@ -2122,6 +2122,16 @@ void LevelPlayer::Set_Actor_Controller(std::function<unsigned int()> read_contro
     m_actor_rumble = std::move(rumble);
 }
 
+bool LevelPlayer::Set_Actor_Joystick(unsigned int index)
+{
+    if (this == pLevel_Player || !pJoystick || index >= sf::Joystick::Count ||
+        index == pJoystick->m_current_joystick)
+        return false;
+
+    Set_Actor_Controller([index] { return pJoystick ? pJoystick->Read_Actor_Controls(index) : 0u; });
+    return true;
+}
+
 void LevelPlayer::Rumble_Controller(std::uint16_t low, std::uint16_t high, unsigned int milliseconds) const
 {
     if (this == pLevel_Player) {

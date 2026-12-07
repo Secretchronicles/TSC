@@ -194,6 +194,8 @@ namespace TSC {
         // Bind input and feedback for an additional player without claiming the primary controller.
         void Set_Actor_Controller(std::function<unsigned int()> read_controls,
                                   std::function<void(std::uint16_t, std::uint16_t, unsigned int)> rumble = {});
+        // Bind a separate joystick slot to an additional player.
+        bool Set_Actor_Joystick(unsigned int index);
 
         // Draw
         virtual void Draw(SurfaceRequest* request = NULL);

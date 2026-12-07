@@ -208,23 +208,30 @@ void Joystick::Poll_Directions()
 
     // SFML filters small changes out of its event stream. Read the cached
     // positions too so crossing the gameplay dead zone cannot miss a release.
-    for (std::size_t i = 0; i < m_axis_positions.size(); ++i) {
-        const auto axis = static_cast<sf::Joystick::Axis>(i);
-        m_axis_positions[i] = sf::Joystick::hasAxis(m_current_joystick, axis)
-            ? sf::Joystick::getAxisPosition(m_current_joystick, axis) : 0.0f;
-    }
+    m_axis_positions = Read_Axes(m_current_joystick);
     Refresh_Directions();
 }
 
-void Joystick::Refresh_Directions()
+Joystick::AxisPositions Joystick::Read_Axes(unsigned int index)
+{
+    AxisPositions positions{};
+    for (std::size_t i = 0; i < positions.size(); ++i) {
+        const auto axis = static_cast<sf::Joystick::Axis>(i);
+        if (sf::Joystick::hasAxis(index, axis))
+            positions[i] = sf::Joystick::getAxisPosition(index, axis);
+    }
+    return positions;
+}
+
+std::pair<int, int> Joystick::Read_Directions(const AxisPositions& positions)
 {
     auto read_direction = [&](sf::Joystick::Axis axis, [[maybe_unused]] bool vertical) {
         const auto index = static_cast<std::size_t>(axis);
-        if (index >= m_axis_positions.size()) {
+        if (index >= positions.size()) {
             return 0;
         }
 
-        float position = m_axis_positions[index];
+        float position = positions[index];
 #ifdef _WIN32
         if (vertical && axis == sf::Joystick::Axis::PovY) {
             position = -position;
@@ -241,29 +248,56 @@ void Joystick::Refresh_Directions()
         return 0;
     };
 
-    // Record the old "net" state of the axes
-    bool wasRight = m_right;
-    bool wasLeft = m_left;
-    bool wasUp = m_up;
-    bool wasDown = m_down;
-
-    m_right = m_left = m_up = m_down = false;
+    int horizontal = 0;
+    int vertical = 0;
 
     /* Go backwards so as to give the axis number listed first the highest priority
      * Currently that means giving the joystick priority over the directional pad. */
     for (int i = Preferences::NUM_JOYSTICK_AXIS_TYPES - 1; i >= 0; i--) {
-        const int horizontal = read_direction(pPreferences->m_joy_axis_hor[i], false);
-        if (horizontal != 0) {
-            m_left = horizontal < 0;
-            m_right = horizontal > 0;
-        }
-
-        const int vertical = read_direction(pPreferences->m_joy_axis_ver[i], true);
-        if (vertical != 0) {
-            m_up = vertical < 0;
-            m_down = vertical > 0;
-        }
+        if (const int value = read_direction(pPreferences->m_joy_axis_hor[i], false))
+            horizontal = value;
+        if (const int value = read_direction(pPreferences->m_joy_axis_ver[i], true))
+            vertical = value;
     }
+    return {horizontal, vertical};
+}
+
+unsigned int Joystick::Read_Actor_Controls(unsigned int index) const
+{
+    if (!pPreferences->m_joy_enabled || index == m_current_joystick ||
+        index >= sf::Joystick::Count || !sf::Joystick::isConnected(index))
+        return 0;
+
+    const auto [horizontal, vertical] = Read_Directions(Read_Axes(index));
+    unsigned int mask = 0;
+    if (horizontal != 0)
+        mask |= 1u << (horizontal < 0 ? INP_LEFT : INP_RIGHT);
+    if (vertical != 0)
+        mask |= 1u << (vertical < 0 ? INP_UP : INP_DOWN);
+
+    const auto button_count = sf::Joystick::getButtonCount(index);
+    const auto add_button = [&](unsigned int button, InputIdentifier input) {
+        if (button < button_count && sf::Joystick::isButtonPressed(index, button))
+            mask |= 1u << input;
+    };
+    add_button(pPreferences->m_joy_button_jump, INP_JUMP);
+    add_button(pPreferences->m_joy_button_shoot, INP_SHOOT);
+    add_button(pPreferences->m_joy_button_action, INP_ACTION);
+    return mask;
+}
+
+void Joystick::Refresh_Directions()
+{
+    // Record the old "net" state of the axes
+    const bool wasRight = m_right;
+    const bool wasLeft = m_left;
+    const bool wasUp = m_up;
+    const bool wasDown = m_down;
+    const auto [horizontal, vertical] = Read_Directions(m_axis_positions);
+    m_right = horizontal > 0;
+    m_left = horizontal < 0;
+    m_up = vertical < 0;
+    m_down = vertical > 0;
 
     if (m_right != wasRight) {
         Dispatch_Direction(INP_RIGHT, m_right, pPreferences->m_key_right);
