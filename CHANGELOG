@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep saved state on the matching authored object when a level
+	  reuses object IDs or an expected object is missing.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Restore each saved spawned object's state using its saved UID.
 	  Do not write state for spawned objects excluded from the save.
 		(by Lauri Ojansivu)

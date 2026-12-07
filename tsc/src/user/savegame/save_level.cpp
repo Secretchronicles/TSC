@@ -68,23 +68,34 @@ std::string SaveLevelObject::Get_Value(const std::string& val_name)
 
 Sprite* SaveLevelObject::Find_Sprite(const SpriteManager& sprites, int posx, int posy)
 {
-    if (exists("authored_uid")) {
-        const int uid = string_to_int(Get_Value("authored_uid"));
-        Sprite* match = nullptr;
-        if (uid > 0) {
-            for (auto* sprite : sprites.objects) {
-                if (sprite->m_spawned || sprite->m_type != m_type || sprite->m_authored_uid != uid)
-                    continue;
-                if (match)
-                    return sprites.Get_from_Position(posx, posy, m_type);
-                match = sprite;
-            }
+    if (!exists("authored_uid"))
+        return sprites.Get_from_Position(posx, posy, m_type);
+
+    const int uid = string_to_int(Get_Value("authored_uid"));
+    if (uid <= 0)
+        return nullptr;
+
+    Sprite* match = nullptr;
+    Sprite* position_match = nullptr;
+    bool duplicate_uid = false;
+    for (auto* sprite : sprites.objects) {
+        if (sprite->m_spawned || sprite->m_type != m_type || sprite->m_authored_uid != uid)
+            continue;
+
+        duplicate_uid |= match != nullptr;
+        match = sprite;
+
+        if (static_cast<int>(sprite->m_start_pos_x) == posx &&
+            static_cast<int>(sprite->m_start_pos_y) == posy) {
+            if (position_match)
+                return nullptr;
+            position_match = sprite;
         }
-        if (match)
-            return match;
     }
 
-    return sprites.Get_from_Position(posx, posy, m_type);
+    // Older authored levels can reuse a UID. Use position only among
+    // authored objects that share the requested UID and type.
+    return duplicate_uid ? position_match : match;
 }
 
 /* *** *** *** *** *** *** *** SaveLevel *** *** *** *** *** *** *** *** *** *** */
