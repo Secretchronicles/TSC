@@ -645,7 +645,7 @@ static mrb_value Get_Suppress_Save(mrb_state* p_state, mrb_value self)
  *
  *   player?() → a_boolean
  *
- * Checks whether this sprite is the player.
+ * Checks whether this sprite is a player, including players added by scripts.
  *
  * =head4 Return value
  *
@@ -656,10 +656,7 @@ static mrb_value Is_Player(mrb_state* p_state,  mrb_value self)
 {
     Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
 
-    if (p_sprite == pLevel_Player)
-        return mrb_true_value();
-    else
-        return mrb_false_value();
+    return mrb_bool_value(dynamic_cast<LevelPlayer*>(p_sprite) != nullptr);
 }
 
 /**

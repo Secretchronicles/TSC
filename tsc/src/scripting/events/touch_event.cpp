@@ -15,6 +15,8 @@
 #include "touch_event.hpp"
 #include "../objects/mrb_uids.hpp"
 #include "../../objects/sprite.hpp"
+#include "../../core/sprite_manager.hpp"
+#include "../../level/level.hpp"
 
 using namespace TSC;
 using namespace TSC::Scripting;
@@ -38,13 +40,16 @@ void TouchEvent::Run_MRuby_Callback(MRubyInterpreter* p_mruby, mrb_value callbac
 {
     mrb_state* p_state = p_mruby->Get_MRuby_State();
 
-    // Look the UID of the colliding sprite up in the UIDS table
-    // and grab the MRuby object representing it.
+    // The scene player has the reserved Ruby UID 0 even if its native UID differs.
+    auto* level = p_mruby->Get_Level();
+    const auto uid = level && level->m_sprite_manager->Get_Scene_Player() == mp_collided
+        ? 0 : mp_collided->m_uid;
+    // Use the UIDS cache to keep the colliding sprite's Ruby identity.
     mrb_value rcollided = mrb_funcall(p_state,
                                       mrb_obj_value(mrb_module_get(p_mruby->Get_MRuby_State(), "UIDS")),
                                       "[]",
                                       1,
-                                      mrb_fixnum_value(mp_collided->m_uid));
+                                      mrb_fixnum_value(uid));
     // Pass it to the callback
     mrb_funcall(p_state, callback, "call", 1, rcollided);
 }
