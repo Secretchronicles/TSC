@@ -235,8 +235,7 @@ public:
                 return;
             }
             if (const auto* resized = event->getIf<sf::Event::Resized>()) {
-                CEGUI::System::getSingleton().notifyDisplaySizeChanged(
-                    CEGUI::Sizef(static_cast<float>(resized->size.x), static_cast<float>(resized->size.y)));
+                pVideo->Window_Resized(resized->size);
             }
         }
 

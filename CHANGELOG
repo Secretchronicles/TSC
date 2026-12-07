@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep mouse positions, rendering and GUI aligned when the window size changes.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Let particle emitters share and reuse allocation blocks.
 		(by Lauri Ojansivu)
 	* Add smoke and sparkle effects to the standard scripting library and let one-shot emitters expire off-screen.

@@ -230,8 +230,9 @@ void Video::Init_Video(bool reload_textures_from_file /* = false */, bool use_pr
             videomode.size.y = desktopmode.size.y;
     }
 
-    // test screen mode
-    if (!videomode.isValid()) {
+    const bool fullscreen = pPreferences->m_video_fullscreen;
+    // A window can have dimensions that are unavailable as a fullscreen display mode.
+    if (fullscreen && !videomode.isValid()) {
         cerr << "Warning : Video Resolution " << videomode.size.x << "x" << videomode.size.y << " is not supported" << endl;
         cerr << "Falling back to lowest available settings." << endl;
 
@@ -248,7 +249,7 @@ void Video::Init_Video(bool reload_textures_from_file /* = false */, bool use_pr
     }
 
     uint32_t style = sf::Style::Default;
-    sf::State state = pPreferences->m_video_fullscreen ? sf::State::Fullscreen : sf::State::Windowed;
+    sf::State state = fullscreen ? sf::State::Fullscreen : sf::State::Windowed;
 
     mp_window->create(videomode, CAPTION, style, state);
     mp_window->setMouseCursorVisible(false);
@@ -299,8 +300,10 @@ void Video::Init_Video(bool reload_textures_from_file /* = false */, bool use_pr
         */
         mp_cegui_renderer->restoreTextures();
 
-        // send new size to CEGUI
-        CEGUI::System::getSingleton().notifyDisplaySizeChanged(CEGUI::Sizef(static_cast<float>(videomode.size.x), static_cast<float>(videomode.size.y)));
+        // Send the actual content size to CEGUI, including window-manager adjustments.
+        const auto size = mp_window->getSize();
+        CEGUI::System::getSingleton().notifyDisplaySizeChanged(
+            CEGUI::Sizef(static_cast<float>(size.x), static_cast<float>(size.y)));
 
         Loading_Screen_Init();
 
@@ -359,20 +362,7 @@ void Video::Init_Video(bool reload_textures_from_file /* = false */, bool use_pr
 
 void Video::Init_OpenGL(void)
 {
-    // viewport should cover the whole screen
-    glViewport(0, 0, pPreferences->m_video_screen_w, pPreferences->m_video_screen_h);
-
-    // select the projection matrix
-    glMatrixMode(GL_PROJECTION);
-    // clear it
-    glLoadIdentity();
-    // Set up the orthographic projection matrix
-    glOrtho(0, static_cast<float>(pPreferences->m_video_screen_w), static_cast<float>(pPreferences->m_video_screen_h), 0, -1, 1);
-
-    // select the orthographic projection matrix
-    glMatrixMode(GL_MODELVIEW);
-    // clear it
-    glLoadIdentity();
+    Update_Render_Size(mp_window->getSize());
 
     // set the smooth shading model
     glShadeModel(GL_SMOOTH);
@@ -402,8 +392,6 @@ void Video::Init_OpenGL(void)
     Init_Geometry();
     // texture detail
     Init_Texture_Detail();
-    // Resolution Scale
-    Init_Resolution_Scale();
 
     // clear screen
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -468,14 +456,41 @@ void Video::Init_Texture_Detail(void)
     }
 }
 
-void Video::Init_Resolution_Scale(void)
+void Video::Update_Render_Size(sf::Vector2u size)
 {
-    // up scale
-    global_upscalex = static_cast<float>(pPreferences->m_video_screen_w) / static_cast<float>(game_res_w);
-    global_upscaley = static_cast<float>(pPreferences->m_video_screen_h) / static_cast<float>(game_res_h);
-    // down scale
-    m_window_to_game_scale.x = static_cast<float>(game_res_w) / static_cast<float>(pPreferences->m_video_screen_w);
-    m_window_to_game_scale.y = static_cast<float>(game_res_h) / static_cast<float>(pPreferences->m_video_screen_h);
+    // viewport should cover the whole screen
+    glViewport(0, 0, size.x, size.y);
+
+    // select the projection matrix
+    glMatrixMode(GL_PROJECTION);
+    // clear it
+    glLoadIdentity();
+    // Set up the orthographic projection matrix
+    glOrtho(0, static_cast<float>(size.x), static_cast<float>(size.y), 0, -1, 1);
+
+    // select the model-view matrix
+    glMatrixMode(GL_MODELVIEW);
+    // clear it
+    glLoadIdentity();
+
+    // Use the same dimensions for rendering and window-relative input.
+    global_upscalex = static_cast<float>(size.x) / game_res_w;
+    global_upscaley = static_cast<float>(size.y) / game_res_h;
+    m_window_to_game_scale.x = static_cast<float>(game_res_w) / size.x;
+    m_window_to_game_scale.y = static_cast<float>(game_res_h) / size.y;
+}
+
+void Video::Window_Resized(sf::Vector2u size)
+{
+    if (size.x == 0 || size.y == 0)
+        return;
+
+    Render_Finish();
+    Update_Render_Size(size);
+    CEGUI::System::getSingleton().notifyDisplaySizeChanged(
+        CEGUI::Sizef(static_cast<float>(size.x), static_cast<float>(size.y)));
+    if (gp_hud)
+        gp_hud->Screen_Size_Changed();
 }
 
 sf::Vector2f Video::Window_To_Game(sf::Vector2f position) const

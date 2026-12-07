@@ -199,6 +199,7 @@ namespace TSC {
         /* A wrapper over mp_window->pollEvent that prevents important events (e.g. joystick
         * events).
         */
+        void Window_Resized(sf::Vector2u size);
         std::optional<sf::Event> PollEvent();
         // Same as above, but for waitEvent.
         std::optional<sf::Event> WaitEvent();
@@ -256,13 +257,12 @@ namespace TSC {
         void Init_Geometry(void);
         // Initialize Texture detail settings
         void Init_Texture_Detail(void);
-        // initialize the up/down scaling value for the current resolution ( image/mouse scale )
-        void Init_Resolution_Scale(void);
 
         // if set video is initialized successfully
         bool m_initialised;
 
     private:
+        void Update_Render_Size(sf::Vector2u size);
         boost::filesystem::path Image_Cache_Path(const boost::filesystem::path& filename) const;
         sf::Vector2f m_window_to_game_scale{1.0f, 1.0f};
     };

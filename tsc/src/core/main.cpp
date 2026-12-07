@@ -477,7 +477,7 @@ bool Handle_Input_Global(const sf::Event& ev)
         return false;
     }
     else if (const sf::Event::Resized* resized = ev.getIf<sf::Event::Resized>()) {
-        CEGUI::System::getSingleton().notifyDisplaySizeChanged(CEGUI::Sizef(static_cast<float>(resized->size.x), static_cast<float>(resized->size.y)));
+        pVideo->Window_Resized(resized->size);
     }
     else if (ev.is<sf::Event::TextEntered>()) {
         if (pKeyboard->Text_Entered(ev)) {
