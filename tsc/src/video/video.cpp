@@ -36,6 +36,7 @@
 
 #include <CEGUI/Logger.h>
 #include <boost/filesystem/fstream.hpp>
+#include <filesystem>
 #include <iostream>
 
 
@@ -880,14 +881,14 @@ GLSurface* Video::Get_Surface(fs::path filename, bool print_errors /* = true */)
     }
 
     // check if already loaded
-    GLSurface* image = pImage_Manager->Get_Pointer(path_to_utf8(filename));
+    GLSurface* image = pImage_Manager->Get_Pointer(filename);
     // already loaded
     if (image) {
         return image;
     }
 
     // load new image
-    image = Load_GL_Surface(path_to_utf8(filename), true, print_errors);
+    image = Load_GL_Surface(filename, true, print_errors);
     // add new image
     if (image) {
         pImage_Manager->Add(image);
@@ -947,7 +948,7 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
                 if (!cache_error && !source_error && !settings_error &&
                     cached_time >= source_time && cached_time >= settings_time &&
                     fs::is_regular_file(cached_png)) {
-                    successfully_loaded = p_sf_image->loadFromFile(path_to_utf8(cached_png));
+                    successfully_loaded = p_sf_image->loadFromFile(std::filesystem::path(cached_png.native()));
                     if (successfully_loaded)
                         final_png_path = cached_png;
                 }
@@ -957,7 +958,7 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
 
     // A missing, outdated or unreadable cache entry must not hide valid artwork.
     if (!successfully_loaded && fs::is_regular_file(source_png)) {
-        successfully_loaded = p_sf_image->loadFromFile(path_to_utf8(source_png));
+        successfully_loaded = p_sf_image->loadFromFile(std::filesystem::path(source_png.native()));
         if (successfully_loaded)
             final_png_path = source_png;
     }
@@ -1142,7 +1143,7 @@ GLSurface* Video::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = false *
                 // partially written entry.
                 const auto temporary = cache_path.parent_path() / fs::unique_path("texture-%%%%%%%%.png", error);
                 if (!error) {
-                    if (p_sf_image->saveToFile(path_to_utf8(temporary)))
+                    if (p_sf_image->saveToFile(std::filesystem::path(temporary.native())))
                         fs::rename(temporary, cache_path, error);
                     fs::remove(temporary, error);
                 }
