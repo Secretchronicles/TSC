@@ -122,6 +122,7 @@ namespace TSC {
 
         // Update the Mouse Position
         void Update_Position(void);
+        void Refresh_Position_From_Last_Input();
         // Update the Double Click event
         void Update_Doubleclick(void);
 
@@ -303,6 +304,7 @@ namespace TSC {
 
     private:
         void Update_Position(sf::Vector2i window_position);
+        sf::Vector2i m_last_window_position;
         Sprite* Find_Editor_Sprite(const GLRect& mouse_rect);
         SpriteManager* m_editor_sprites;
 

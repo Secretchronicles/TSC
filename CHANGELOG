@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep editor picking aligned with the mouse event when the
+	  camera moves or zooms.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve fractional mouse coordinates for menu hit testing
 	  and editor picking when the game window is scaled.
 		(by Lauri Ojansivu)

@@ -615,8 +615,9 @@ void Camera::Update(void)
 
 void Camera::Update_Position(void) const
 {
-    // mouse
-    pMouseCursor->Update_Position();
+    // Reproject the last pointer sample when the camera moves, including
+    // during a queued mouse-wheel event whose coordinates are already known.
+    pMouseCursor->Refresh_Position_From_Last_Input();
 
     if (Game_Mode == MODE_LEVEL || Game_Mode == MODE_OVERWORLD) {
         // update player

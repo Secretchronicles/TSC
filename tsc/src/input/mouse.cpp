@@ -460,8 +460,14 @@ void MouseCursor::Update_Position(void)
     Update_Position(sf::Mouse::getPosition(*pVideo->mp_window));
 }
 
+void MouseCursor::Refresh_Position_From_Last_Input()
+{
+    Update_Position(m_last_window_position);
+}
+
 void MouseCursor::Update_Position(sf::Vector2i window_position)
 {
+    m_last_window_position = window_position;
     if (!m_mover_mode) {
         const auto position = pVideo->Window_To_Game(sf::Vector2f(window_position));
         m_x = position.x;
