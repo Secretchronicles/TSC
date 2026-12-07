@@ -118,6 +118,8 @@ module Std
         opts[:x] ||= 0
         opts[:y] ||= 0
         @sprite = Sprite.new("ground/underground/switch/#{@color}.png")
+        # This constructor recreates the sprite when the level script runs on load.
+        @sprite.suppress_save = true if opts[:save]
         @sprite.massive_type = :massive
         @sprite.start_at(opts[:x], opts[:y])
         @sprite.show
@@ -142,9 +144,12 @@ module Std
 
         Level.on_save_load do |store, is_save|
           if is_save
-            store["__std_switch_#{@sprite.uid}"] = @activated
+            # Each save_load callback has its own storage, so no UID is needed.
+            store["activated"] = @activated
           else
-            if store["__std_switch_#{@sprite.uid}"]
+            activated = store["activated"]
+            activated = store["__std_switch_#{@sprite.uid}"] if activated.nil?
+            if activated
               @sprite.image = "ground/underground/switch/#{@color}_active.png"
               @activated = true
               @callback.call if @callback_on_load
