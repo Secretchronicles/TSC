@@ -387,14 +387,18 @@ void Camera::Update(void)
         if (!editor_enabled) {
             if (m_path && m_path->m_path && !m_path->m_path->m_auto_destroy &&
                 pLevel_Player->m_alex_type != ALEX_DEAD) {
+                // Spend only the remaining hold time before continuing this update.
+                float ticks = pFramerate->m_speed_factor;
                 if (m_path_segment_hold_ticks > 0.0f) {
-                    m_path_segment_hold_ticks -= pFramerate->m_speed_factor;
+                    const float held = std::min(ticks, m_path_segment_hold_ticks);
+                    m_path_segment_hold_ticks -= held;
+                    ticks -= held;
                 }
-                else if (!m_path_at_end) {
+                if (ticks > 0.0f && !m_path_at_end) {
                     const auto& origin = m_path->m_path->m_col_rect;
                     float waypoint_pause;
                     std::vector<unsigned int> waypoints;
-                    m_path_at_end = !m_path->Path_Move(m_path_speed * pFramerate->m_speed_factor,
+                    m_path_at_end = !m_path->Path_Move(m_path_speed * ticks,
                         &waypoint_pause, &waypoints);
                     m_path_segment_hold_ticks = waypoint_pause * speedfactor_fps;
                     const auto* path = m_path.get();
@@ -479,8 +483,8 @@ void Camera::Update(void)
                             place_actor(segment, progress, x, y);
                     }
                 }
-                else {
-                    m_path_hold_ticks -= pFramerate->m_speed_factor;
+                else if (m_path_at_end) {
+                    m_path_hold_ticks -= ticks;
                 }
 
                 if (m_path_at_end && m_path_segment_hold_ticks <= 0.0f && m_path_hold_ticks <= 0.0f) {
