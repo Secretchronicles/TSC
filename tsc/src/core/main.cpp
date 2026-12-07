@@ -684,23 +684,7 @@ void Update_Game(void)
         Correct_Frame_Time(pPreferences->m_video_fps_limit);
     }
 
-    if (Game_Action != GA_NONE) {
-        pVideo->Render_Finish();
-    }
-
-    // ## game events
-    Handle_Game_Events();
-
     auto& replay = Get_Level_Replay();
-    static bool replay_level_seen = false;
-    const bool replay_frame = replay.Enabled() && Game_Mode == MODE_LEVEL;
-    if (replay.Enabled() && replay_level_seen && !replay_frame) {
-        if (replay.Playing())
-            replay.Verify_End();
-        game_exit = true;
-        return;
-    }
-    replay_level_seen |= replay_frame;
     if (replay.Playing()) {
         // Playback only accepts window events and spectator controls.
         while (std::optional<sf::Event> event = pVideo->PollEvent()) {
@@ -718,13 +702,30 @@ void Update_Game(void)
         }
         if (game_exit)
             return;
-        if (replay_frame && !replay.Take_Playback_Step()) {
+        // Game actions queued by the previous frame are part of the next step.
+        if (Game_Mode == MODE_LEVEL && !replay.Take_Playback_Step()) {
             pAudio->Pause_Music();
             sf::sleep(sf::milliseconds(8));
             return;
         }
     }
 
+    if (Game_Action != GA_NONE) {
+        pVideo->Render_Finish();
+    }
+
+    // ## game events
+    Handle_Game_Events();
+
+    static bool replay_level_seen = false;
+    const bool replay_frame = replay.Enabled() && Game_Mode == MODE_LEVEL;
+    if (replay.Enabled() && replay_level_seen && !replay_frame) {
+        if (replay.Playing())
+            replay.Verify_End();
+        game_exit = true;
+        return;
+    }
+    replay_level_seen |= replay_frame;
     if (replay_frame) {
         pFramerate->Set_Fixed_Speedfacor(1.0f);
         pFramerate->Update();
