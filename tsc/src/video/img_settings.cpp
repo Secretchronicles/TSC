@@ -22,6 +22,7 @@
 #include "../core/filesystem/filesystem.hpp"
 #include "../core/global_basic.hpp"
 
+#include <charconv>
 #include <memory>
 
 using namespace std;
@@ -275,6 +276,20 @@ ImageSettingsData* ImageSettingsParser::Get(const boost::filesystem::path& filen
 
 bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int count, unsigned int line)
 {
+    auto read_integer = [&](unsigned int index, int& value) {
+        const auto& text = parts[index];
+        const char* end = text.data() + text.size();
+        int parsed;
+        const auto result = std::from_chars(text.data(), end, parsed);
+        if (result.ec != std::errc{} || result.ptr != end) {
+            cerr << path_to_utf8(data_file) << " : line " << line
+                 << " Error : " << text << " is not a valid integer value" << endl;
+            return false;
+        }
+        value = parsed;
+        return true;
+    };
+
     if (parts[0].compare("base") == 0) {
         if (count < 2 || count > 3) {
             cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error :" << endl;
@@ -282,15 +297,14 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
             return false;
         }
 
-        if (count == 3 && !Is_Valid_Number(parts[2])) {
-            cerr << path_to_utf8(data_file) << " : line " << line
-                 << " Error : " << parts[2] << " is not a valid integer value" << endl;
+        int inherit = 0;
+        if (count == 3 && !read_integer(2, inherit)) {
             return false;
         }
 
         m_settings_temp->m_base = utf8_to_path(parts[1]);
         m_settings_temp->m_base_dir = fs::absolute(data_file).parent_path();
-        if (count == 3 && string_to_int(parts[2])) {
+        if (inherit) {
             m_settings_temp->m_base_settings = true;
 
             if (m_load_base) {
@@ -331,13 +345,7 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
             return false;
         }
 
-        if (!Is_Valid_Number(parts[1])) {
-            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";
-            cerr << parts[1] << " is not a valid integer value" << endl;
-            return false;
-        }
-
-        m_settings_temp->m_int_x = string_to_int(parts[1]);
+        return read_integer(1, m_settings_temp->m_int_x);
     }
     else if (parts[0].compare("int_y") == 0) {
         if (count != 2) {
@@ -346,13 +354,7 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
             return false;
         }
 
-        if (!Is_Valid_Number(parts[1])) {
-            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";
-            cerr << parts[1] << " is not a valid integer value" << endl;
-            return false;
-        }
-
-        m_settings_temp->m_int_y = string_to_int(parts[1]);
+        return read_integer(1, m_settings_temp->m_int_y);
     }
     else if (parts[0].compare("col_rect") == 0) {
         if (count != 5) {
@@ -361,16 +363,16 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
             return false;
         }
 
-        for (unsigned int i = 1; i < 5; i++) {
-            if (!Is_Valid_Number(parts[i])) {
-                cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";
-                cerr << parts[1] << " is not a valid integer value" << endl;
+        int values[4];
+        for (unsigned int i = 0; i < 4; ++i) {
+            if (!read_integer(i + 1, values[i])) {
                 return false;
             }
         }
 
-        // position and dimension
-        m_settings_temp->m_col_rect = GLRect(static_cast<float>(string_to_int(parts[1])), static_cast<float>(string_to_int(parts[2])), static_cast<float>(string_to_int(parts[3])), static_cast<float>(string_to_int(parts[4])));
+        // Position and dimensions.
+        m_settings_temp->m_col_rect = GLRect(static_cast<float>(values[0]), static_cast<float>(values[1]),
+                                             static_cast<float>(values[2]), static_cast<float>(values[3]));
     }
     else if (parts[0].compare("width") == 0) {
         if (count != 2) {
@@ -379,13 +381,7 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
             return false;
         }
 
-        if (!Is_Valid_Number(parts[1])) {
-            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";
-            cerr << parts[1] << " is not a valid integer value" << endl;
-            return false;
-        }
-
-        m_settings_temp->m_width = string_to_int(parts[1]);
+        return read_integer(1, m_settings_temp->m_width);
     }
     else if (parts[0].compare("height") == 0) {
         if (count != 2) {
@@ -394,13 +390,7 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
             return false;
         }
 
-        if (!Is_Valid_Number(parts[1])) {
-            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";
-            cerr << parts[1] << " is not a valid integer value" << endl;
-            return false;
-        }
-
-        m_settings_temp->m_height = string_to_int(parts[1]);
+        return read_integer(1, m_settings_temp->m_height);
     }
     else if (parts[0].compare("rotation") == 0) {
         if (count < 2 || count > 5) {
@@ -409,35 +399,17 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
             return false;
         }
 
-        if (!Is_Valid_Number(parts[1])) {
-            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";
-            cerr << parts[1] << " is not a valid integer value" << endl;
+        int x = m_settings_temp->m_rotation_x;
+        int y = m_settings_temp->m_rotation_y;
+        int z = m_settings_temp->m_rotation_z;
+        if (!read_integer(1, x) || (count > 2 && !read_integer(2, y)) ||
+            (count > 3 && !read_integer(3, z))) {
             return false;
         }
 
-        // x
-        m_settings_temp->m_rotation_x = string_to_int(parts[1]);
-
-        // y
-        if (count > 2) {
-            if (!Is_Valid_Number(parts[2])) {
-                cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";
-                cerr << parts[2] << " is not a valid integer value" << endl;
-                return false; // error
-            }
-
-            m_settings_temp->m_rotation_y = string_to_int(parts[2]);
-        }
-        // z
-        if (count > 3) {
-            if (!Is_Valid_Number(parts[3])) {
-                cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";
-                cerr << parts[3] << " is not a valid integer value" << endl;
-                return false;
-            }
-
-            m_settings_temp->m_rotation_z = string_to_int(parts[3]);
-        }
+        m_settings_temp->m_rotation_x = x;
+        m_settings_temp->m_rotation_y = y;
+        m_settings_temp->m_rotation_z = z;
     }
     else if (parts[0].compare("mipmap") == 0) {
         if (count != 2) {
@@ -446,14 +418,13 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
             return false;
         }
 
-        if (!Is_Valid_Number(parts[1])) {
-            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";
-            cerr << parts[1] << " is not a valid integer value" << endl;
+        int enabled;
+        if (!read_integer(1, enabled)) {
             return false;
         }
 
-        // if mipmaps enabled
-        if (string_to_int(parts[1])) {
+        // Enable mipmaps.
+        if (enabled) {
             m_settings_temp->m_mipmap = true;
         }
     }
@@ -516,14 +487,13 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
             return false;
         }
 
-        if (!Is_Valid_Number(parts[1])) {
-            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";
-            cerr << parts[1] << " is not a valid integer value" << endl;
-            return false; // error
+        int enabled;
+        if (!read_integer(1, enabled)) {
+            return false;
         }
 
-        // if tagged obsolete
-        if (string_to_int(parts[1])) {
+        // Mark the image obsolete.
+        if (enabled) {
             m_settings_temp->m_obsolete = true;
         }
     }

@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Ignore malformed and out-of-range integers in sprite settings
+	  while retaining the last valid settings.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Accept repeated spaces and tabs in sprite settings and image sets.
 		(by Lauri Ojansivu)
 
