@@ -81,8 +81,9 @@ namespace TSC {
     protected:
         enum class TargetAnchor { Center, Feet };
 
-        // Find a visible player in this scene within inclusive horizontal and vertical ranges.
-        std::optional<GLPoint> Player_Target(float horizontal_range, float vertical_range, TargetAnchor anchor) const;
+        // Find the nearest visible player in this scene within the inclusive ranges.
+        std::optional<GLPoint> Player_Target(float horizontal_range, float vertical_range, TargetAnchor anchor,
+                                            float min_horizontal_range = 0.0f) const;
 
         // collision with massive
         virtual void Handle_Collision_Massive(ObjectCollision* collision);

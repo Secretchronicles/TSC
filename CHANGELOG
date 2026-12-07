@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Let ambush enemies target the nearest visible player in their
+	  scene, including scene-managed players.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep player collision and editor sprite queries within their
 	  own scene and count a scene-managed player only once.
 		(by Lauri Ojansivu)

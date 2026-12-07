@@ -65,36 +65,59 @@ bool Intersects_Sight_Line(const GLRect& rect, const GLPoint& from, const GLPoin
 
 } // namespace
 
-std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertical_range, TargetAnchor anchor) const
+std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertical_range, TargetAnchor anchor,
+                                           float min_horizontal_range) const
 {
-    if (!pLevel_Player || !pLevel_Player->m_active || pLevel_Player->m_alex_type == ALEX_DEAD ||
-        pLevel_Player->m_sprite_manager != m_sprite_manager)
+    if (!m_sprite_manager)
         return std::nullopt;
 
-    const auto& player = pLevel_Player->m_col_rect;
     const float vertical_anchor = anchor == TargetAnchor::Feet ? 1.0f : 0.5f;
-    const float dx = player.m_x + player.m_w * 0.5f - (m_col_rect.m_x + m_col_rect.m_w * 0.5f);
-    const float dy = player.m_y + player.m_h * vertical_anchor -
-        (m_col_rect.m_y + m_col_rect.m_h * vertical_anchor);
-    if (std::abs(dx) > horizontal_range || std::abs(dy) > vertical_range)
-        return std::nullopt;
-
-    // Range may be measured at the feet, but visibility is checked between the bodies.
     const auto from = m_col_rect.Get_pos_middle();
-    const auto to = player.Get_pos_middle();
-    const GLRect bounds(std::min(from.m_x, to.m_x), std::min(from.m_y, to.m_y),
-                        std::abs(to.m_x - from.m_x), std::abs(to.m_y - from.m_y));
+    std::optional<GLPoint> target;
+    float best_distance = 0.0f;
     SpriteList objects;
-    m_sprite_manager->Get_Colliding_Objects(objects, bounds, false, this);
-    for (const auto* object : objects) {
-        // One-way platforms and slopes have no solid rectangular volume.
-        if (object->m_active && object->m_massive_type == MASS_MASSIVE && object->m_type != TYPE_SLOPE &&
-            (object->m_sprite_array == ARRAY_MASSIVE || object->m_sprite_array == ARRAY_ACTIVE) &&
-            Intersects_Sight_Line(object->m_col_rect, from, to))
-            return std::nullopt;
+    const auto consider = [&](const Sprite* sprite) {
+        const auto* player = dynamic_cast<const LevelPlayer*>(sprite);
+        if (!player || !player->m_active || player->m_auto_destroy || player->m_alex_type == ALEX_DEAD ||
+            player->m_sprite_manager != m_sprite_manager)
+            return;
+
+        const auto& rect = player->m_col_rect;
+        const float dx = rect.m_x + rect.m_w * 0.5f - from.m_x;
+        const float dy = rect.m_y + rect.m_h * vertical_anchor - (m_col_rect.m_y + m_col_rect.m_h * vertical_anchor);
+        if (std::abs(dx) < min_horizontal_range || std::abs(dx) > horizontal_range || std::abs(dy) > vertical_range)
+            return;
+        const float distance = dx * dx + dy * dy;
+        if (target && distance >= best_distance)
+            return;
+
+        // Range may be measured at the feet, but visibility is checked between the bodies.
+        const auto to = rect.Get_pos_middle();
+        const GLRect bounds(std::min(from.m_x, to.m_x), std::min(from.m_y, to.m_y),
+                            std::abs(to.m_x - from.m_x), std::abs(to.m_y - from.m_y));
+        objects.clear();
+        m_sprite_manager->Get_Colliding_Objects(objects, bounds, false, this);
+        for (const auto* object : objects) {
+            // One-way platforms and slopes have no solid rectangular volume.
+            if (object->m_active && object->m_massive_type == MASS_MASSIVE && object->m_type != TYPE_SLOPE &&
+                (object->m_sprite_array == ARRAY_MASSIVE || object->m_sprite_array == ARRAY_ACTIVE) &&
+                Intersects_Sight_Line(object->m_col_rect, from, to))
+                return;
+        }
+
+        target = GLPoint(dx, dy);
+        best_distance = distance;
+    };
+
+    // Prefer the active player at equal distance.
+    const auto* active_player = m_sprite_manager->Get_Scene_Player();
+    consider(active_player);
+    for (const auto* sprite : m_sprite_manager->objects) {
+        if (sprite != active_player && sprite->m_sprite_array == ARRAY_PLAYER)
+            consider(sprite);
     }
 
-    return GLPoint(dx, dy);
+    return target;
 }
 
 Enemy::Enemy(SpriteManager* sprite_manager)

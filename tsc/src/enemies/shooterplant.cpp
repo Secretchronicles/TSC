@@ -54,9 +54,8 @@ void Shooterplant::Update()
     if (m_wait > 0.0f)
         return;
 
-    const auto target = Player_Target(210.0f, 35.0f, TargetAnchor::Feet);
-    const auto direction = target && std::abs(target->m_x) >= 35.0f
-        ? (target->m_x < 0.0f ? DIR_LEFT : DIR_RIGHT) : DIR_UNDEFINED;
+    const auto target = Player_Target(210.0f, 35.0f, TargetAnchor::Feet, 35.0f);
+    const auto direction = target ? (target->m_x < 0.0f ? DIR_LEFT : DIR_RIGHT) : DIR_UNDEFINED;
     if (m_aiming) {
         // Only release the shot if the player is still visible on the aimed side.
         if (direction == m_direction) {
