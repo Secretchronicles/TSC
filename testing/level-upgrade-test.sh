@@ -95,10 +95,23 @@ grep -q '<sprite><property name="image" value="ground/green_1/slider/1/brown/mid
 grep -q 'name="image_top_left" value="ground/green_1/slider/1/brown/left.png"' "$scratch/new-slider.tsclvl"
 grep -q 'name="image_top_right" value="ground/green_1/slider/1/brown/right.png"' "$scratch/new-slider.tsclvl"
 
-sed 's/value="40"/value="30"/' "$scratch/original" > "$scratch/too-old.smclvl"
+cat > "$scratch/old-slope.smclvl" <<'XML'
+<level>
+  <information><property name="engine_version" value="29"/></information>
+  <sprite><property name="image" value="ground/yoshi_1/hill_up_2.png"/><property name="posx" value="100.03125"/><property name="uid" value="41"/></sprite>
+</level>
+XML
+"$tsc" --upgrade-level "$scratch/old-slope.smclvl" > "$scratch/new-slope.tsclvl"
+"$tsc" --check-level "$scratch/new-slope.tsclvl" | grep -q 'engine version 48'
+test "$(grep -o '<sprite>' "$scratch/new-slope.tsclvl" | wc -l)" -eq 6
+test "$(grep -o '2_blue_middle.png' "$scratch/new-slope.tsclvl" | wc -l)" -eq 4
+grep -q '<sprite><property name="image" value="ground/jungle_1/slider/2_blue_middle.png"/><property name="posx" value="122.03125"/><property name="uid" value="41"/></sprite>' "$scratch/new-slope.tsclvl"
+grep -q '2_blue_right.png"/><property name="posx" value="210.03125"' "$scratch/new-slope.tsclvl"
+
+sed 's/value="40"/value="28"/' "$scratch/original" > "$scratch/too-old.smclvl"
 if "$tsc" --upgrade-level "$scratch/too-old.smclvl" > "$scratch/refused" 2>"$scratch/error"; then
     echo "Unexpected conversion of an unsupported legacy format" >&2
     exit 1
 fi
 test ! -s "$scratch/refused"
-grep -q 'requires engine version 31 or newer' "$scratch/error"
+grep -q 'requires engine version 29 or newer' "$scratch/error"

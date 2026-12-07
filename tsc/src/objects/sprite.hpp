@@ -129,6 +129,8 @@ namespace TSC {
         // create from stream
         Sprite(XmlAttributes& attributes, SpriteManager* sprite_manager, const std::string type_name = "sprite");
         static void Upgrade_Artwork_Paths(XmlAttributes& attributes, int engine_version);
+        // The extra pieces of a pre-31 jungle slope, in loader insertion order.
+        static std::vector<std::pair<std::string, float>> Legacy_Jungle_Slope_Tiles(const fs::path& image, float x);
         // destructor
         virtual ~Sprite(void);
 

@@ -168,9 +168,9 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
     const auto source = Read_Source(filename);
     if (source.engine_version > target_version)
         throw InvalidLevelError("Level conversion supports through engine version 48");
-    // Earlier formats also expand old jungle slopes into six tiles.
-    if (source.engine_version < 31)
-        throw InvalidLevelError("Level conversion requires engine version 31 or newer");
+    // Earlier formats also remap the legacy level background layers.
+    if (source.engine_version < 29)
+        throw InvalidLevelError("Level conversion requires engine version 29 or newer");
 
     xmlpp::DomParser parser;
     parser.parse_memory(source.xml);
@@ -206,7 +206,7 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
 
     if (source.engine_version < 47) {
         for (auto* node : root->find("sprite")) {
-            XmlAttributes middle;
+            std::vector<XmlAttributes> copies;
             Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
                 Check_Relative_Artwork_Path(attributes.fetch<std::string>("image", ""));
                 Sprite::Upgrade_Artwork_Paths(attributes, source.engine_version);
@@ -214,32 +214,47 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
                     return;
 
                 const auto image = attributes.fetch<std::string>("image", "");
+                const auto x = attributes.fetch<float>("posx", 0.0f);
                 const bool left = image == "ground/green_1/slider/1/brown/left.png";
                 const bool right = image == "ground/green_1/slider/1/brown/right.png";
-                if (!left && !right)
+                if (left || right) {
+                    copies.emplace_back();
+                    copies.back()["image"] = "ground/green_1/slider/1/brown/middle.png";
+                    copies.back()["posx"] = Serialize_Level_Position(left ? x + 18.0f : x);
+                    if (right)
+                        attributes["posx"] = Serialize_Level_Position(x + 18.0f);
+                }
+                else if (source.engine_version < 31) {
+                    for (const auto& [tile, position] : Sprite::Legacy_Jungle_Slope_Tiles(utf8_to_path(image), x)) {
+                        copies.emplace_back();
+                        copies.back()["image"] = tile;
+                        copies.back()["posx"] = Serialize_Level_Position(position);
+                    }
+                }
+                if (copies.empty())
                     return;
 
-                // Match the loader's copy, including the authored UID on the first tile.
-                for (const auto* key : {"posx", "posy", "type", "conveyor_speed", "tile_rotation", "uid"}) {
-                    const auto value = attributes.find(key);
-                    if (value != attributes.end())
-                        middle.emplace(key, value->second);
+                // Match the loader's copies, including the authored UID on the first tile.
+                for (auto& copy : copies) {
+                    for (const auto* key : {"posy", "type", "conveyor_speed", "tile_rotation"}) {
+                        const auto value = attributes.find(key);
+                        if (value != attributes.end())
+                            copy.emplace(key, value->second);
+                    }
                 }
-                attributes.erase("uid");
-                middle["image"] = "ground/green_1/slider/1/brown/middle.png";
-                const auto shifted_x = Serialize_Level_Position(attributes.fetch<float>("posx", 0.0f) + 18.0f);
-                if (left)
-                    middle["posx"] = shifted_x;
-                else
-                    attributes["posx"] = shifted_x;
+                const auto uid = attributes.find("uid");
+                if (uid != attributes.end()) {
+                    copies.front().emplace(*uid);
+                    attributes.erase(uid);
+                }
             });
-            if (!middle.empty()) {
+            for (const auto& copy : copies) {
 #ifdef USE_LIBXMLPP3
                 auto* tile = root->add_child_element("sprite");
 #else
                 auto* tile = root->add_child("sprite");
 #endif
-                for (const auto& [name, value] : middle)
+                for (const auto& [name, value] : copy)
                     Add_Property(tile, name, value);
                 xmlUnlinkNode(tile->cobj());
                 xmlAddPrevSibling(node->cobj(), tile->cobj());

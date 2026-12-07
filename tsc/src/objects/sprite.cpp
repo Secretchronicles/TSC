@@ -1706,6 +1706,12 @@ void Sprite::Upgrade_Artwork_Paths(XmlAttributes& attributes, int engine_version
     if (engine_version < 32)
         attributes.Upgrade_Grey_Slider_Artwork(false);
 
+    // V1.7 and lower: change yoshi_1 hill_up to jungle_1 slider image paths
+    if (engine_version < 31) {
+        attributes.relocate_image("ground/yoshi_1/hill_up_1.png", "ground/jungle_1/slider/2_green_left.png");
+        attributes.relocate_image("ground/yoshi_1/hill_up_2.png", "ground/jungle_1/slider/2_blue_left.png");
+        attributes.relocate_image("ground/yoshi_1/hill_up_3.png", "ground/jungle_1/slider/2_brown_left.png");
+    }
     // V1.7.x and lower: change green_1 ground to green_3 ground image paths
     if (engine_version < 34) {
         // normal
@@ -1810,6 +1816,26 @@ void Sprite::Upgrade_Artwork_Paths(XmlAttributes& attributes, int engine_version
     }
 }
 
+std::vector<std::pair<std::string, float>> Sprite::Legacy_Jungle_Slope_Tiles(const fs::path& image, float x)
+{
+    for (const auto* color : {"green", "blue", "brown"}) {
+        const auto prefix = std::string("ground/jungle_1/slider/2_") + color;
+        const auto left = prefix + "_left.png";
+        if (image != utf8_to_path(left) &&
+            (!pResource_Manager || image != pResource_Manager->Get_Game_Pixmap(left)))
+            continue;
+
+        std::vector<std::pair<std::string, float>> tiles;
+        // The old left image covered four middle tiles and the right tile.
+        for (int i = 0; i < 5; ++i) {
+            x += 22.0f;
+            tiles.emplace_back(prefix + (i == 4 ? "_right.png" : "_middle.png"), x);
+        }
+        return tiles;
+    }
+    return {};
+}
+
 namespace {
 
 std::vector<Sprite*> Create_Sprites_From_XML(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
@@ -1835,12 +1861,6 @@ std::vector<Sprite*> Create_Sprites_From_XML(XmlAttributes& attributes, int engi
         attributes.relocate_image("blocks/pipe/connection_right_down.png", "blocks/pipe/connection/plastic_1/orange/left_up.png");
         attributes.relocate_image("blocks/pipe/connection_right_up.png", "blocks/pipe/connection/plastic_1/orange/left_down.png");
         attributes.relocate_image("blocks/pipe/metal_connector.png", "blocks/pipe/connection/metal_1/grey/middle.png");
-    }
-    // V1.7 and lower: change yoshi_1 hill_up to jungle_1 slider image paths
-    if (engine_version < 31) {
-        attributes.relocate_image("ground/yoshi_1/hill_up_1.png", "ground/jungle_1/slider/2_green_left.png");
-        attributes.relocate_image("ground/yoshi_1/hill_up_2.png", "ground/jungle_1/slider/2_blue_left.png");
-        attributes.relocate_image("ground/yoshi_1/hill_up_3.png", "ground/jungle_1/slider/2_brown_left.png");
     }
     // V1.9 and lower: move y coordinate bottom to 0
     attributes.Upgrade_Level_Y_Property(engine_version);
@@ -1910,43 +1930,16 @@ std::vector<Sprite*> Create_Sprites_From_XML(XmlAttributes& attributes, int engi
             }
         } // engine_version < 23
 
-        // If V1.7 and lower: change yoshi_1 hill_up to jungle_1 slider image paths
-        if (engine_version < 31) {
-            // This is one of the XML tags that explodes into multiple sprites.
-            // image filename is already changed but we need to add the middle and right tiles
-            if (p_sprite_manager && (p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("ground/jungle_1/slider/2_green_left.png")) == 0 ||
-                                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("ground/jungle_1/slider/2_blue_left.png")) == 0 ||
-                                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("ground/jungle_1/slider/2_brown_left.png")) == 0)) {
-                std::string color;
-                // green
-                if (p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("ground/jungle_1/slider/2_green_left.png")) == 0)
-                    color = "green";
-                // blue
-                else if (p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("ground/jungle_1/slider/2_blue_left.png")) == 0)
-                    color = "blue";
-                // brown
-                else
-                    color = "brown";
-
-                Sprite* p_copy = p_sprite;
-
-                // add middle tiles
-                for (unsigned int i = 0; i < 4; i++) {
-                    p_copy = p_copy->Copy();
-                    p_copy->Set_Image(pVideo->Get_Surface(utf8_to_path("ground/jungle_1/slider/2_" + color + "_middle.png")), true);
-                    p_copy->Set_Pos_X(p_copy->m_start_pos_x + 22, true);
-                    //p_sprite_manager->Add( p_copy );
-                    result.push_back(p_copy);
-                }
-
-                // add end tile
+        // A pre-31 jungle slope expands into multiple sprites before the original left tile.
+        if (engine_version < 31 && p_sprite_manager) {
+            Sprite* p_copy = p_sprite;
+            for (const auto& [image, x] : Sprite::Legacy_Jungle_Slope_Tiles(p_sprite->m_image->m_path, p_sprite->m_start_pos_x)) {
                 p_copy = p_copy->Copy();
-                p_copy->Set_Image(pVideo->Get_Surface(utf8_to_path("ground/jungle_1/slider/2_" + color + "_right.png")), true);
-                p_copy->Set_Pos_X(p_copy->m_start_pos_x + 22, true);
-                //p_sprite_manager->Add( p_copy );
+                p_copy->Set_Image(pVideo->Get_Surface(utf8_to_path(image)), true);
+                p_copy->Set_Pos_X(x, true);
                 result.push_back(p_copy);
             }
-        } // engine_version < 31
+        }
 
         // If V1.7 and lower: change slider grey_1 to green_1 brown slider image paths
         if (engine_version < 32) {
