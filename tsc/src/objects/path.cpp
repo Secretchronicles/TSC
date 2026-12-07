@@ -78,6 +78,10 @@ void PathState::Load_From_Savegame(SaveLevelObject* save_object)
     if (save_object->exists("current_segment_pos")) {
         m_current_segment_pos = string_to_float(save_object->Get_Value("current_segment_pos"));
     }
+    else if (save_object->exists("current_segmant_pos")) {
+        // Older saves used this spelling for the same offset.
+        m_current_segment_pos = string_to_float(save_object->Get_Value("current_segmant_pos"));
+    }
     if (save_object->exists("forward")) {
         m_forward = string_to_int(save_object->Get_Value("forward")) > 0;
     }
@@ -93,7 +97,7 @@ bool PathState::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     Add_Property(p_element, "current_segment", int_to_string(m_current_segment));
 
     // current segment position
-    Add_Property(p_element, "current_segmant_pos", float_to_string(m_current_segment_pos));
+    Add_Property(p_element, "current_segment_pos", float_to_string(m_current_segment_pos));
 
     // forward
     Add_Property(p_element, "forward", int_to_string(static_cast<int>(m_forward)));
