@@ -129,6 +129,21 @@ void Flyon::Load_From_Savegame(SaveLevelObject* save_object)
 {
     Enemy::Load_From_Savegame(save_object);
 
+    // Select the restored state's images without resetting the saved velocity.
+    if (!m_dead) {
+        if (m_state == STA_STAY) {
+            Set_Image_Set("still");
+            if (save_object->exists("flyon_wait")) {
+                const float wait = string_to_float(save_object->Get_Value("flyon_wait"));
+                if (std::isfinite(wait))
+                    m_wait_time = std::max(0.0f, wait);
+            }
+        }
+        else if (m_state == STA_FLY) {
+            Set_Image_Set("fly");
+        }
+    }
+
     // move_back
     if (save_object->exists("move_back")) {
         m_move_back = string_to_int(save_object->Get_Value("move_back")) > 0;
@@ -137,7 +152,11 @@ void Flyon::Load_From_Savegame(SaveLevelObject* save_object)
 
 bool Flyon::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 {
-    Enemy::Save_To_Savegame_XML_Node(p_element);
+    if (!Enemy::Save_To_Savegame_XML_Node(p_element))
+        return false;
+
+    if (!m_dead && m_state == STA_STAY)
+        Add_Property(p_element, "flyon_wait", m_wait_time);
 
     // move_back ( only save if needed )
     if (m_move_back) {
