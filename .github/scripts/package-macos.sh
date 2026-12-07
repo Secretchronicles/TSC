@@ -14,6 +14,10 @@ version="$(awk '/^#define TSC_VERSION_MAJOR / {major=$3}
                END {print major "." minor "." patch}' "$config")"
 postfix="$(awk -F '"' '/^#define TSC_VERSION_POSTFIX / {print $2}' "$config")"
 arch="$(lipo -archs "$binary")"
+case "$arch" in
+    arm64|x86_64) ;;
+    *) printf 'Expected a single macOS architecture, got %s\n' "$arch" >&2; exit 1 ;;
+esac
 
 # The local build script sets TMPDIR to the workspace scratch directory.
 stage="$(mktemp -d "${TMPDIR%/}/tsc-mac-package.XXXXXX")"
@@ -49,12 +53,12 @@ done
 iconutil -c icns -o "$contents/Resources/TSC.icns" "$iconset"
 
 library_paths() {
-    otool -l "$1" | awk '$1 == "cmd" {rpath = ($2 == "LC_RPATH")}
+    otool -arch "$arch" -l "$1" | awk '$1 == "cmd" {rpath = ($2 == "LC_RPATH")}
         rpath && $1 == "path" {sub(/^[[:space:]]*path /, ""); sub(/ \(offset [0-9]+\)$/, ""); print}'
 }
 
 minimum_os() {
-    otool -l "$1" | awk '$1 == "minos" {print $2; exit}
+    otool -arch "$arch" -l "$1" | awk '$1 == "minos" {print $2; exit}
        $1 == "cmd" && $2 == "LC_VERSION_MIN_MACOSX" {legacy=1}
        legacy && $1 == "version" {print $2; exit}'
 }
@@ -89,12 +93,12 @@ bundle_dependencies() {
     local source="$1" target="$2" location="$3"
     local dependency resolved name existing paths
     local install_id
-    install_id="$(otool -D "$source" | sed -n '2p')"
+    install_id="$(otool -arch "$arch" -D "$source" | sed -n '2p')"
     chmod u+w "$target"
 
     # Read the original load commands. The first entry in otool -L for a
     # dylib is its own ID, not a dependency.
-    paths="$(otool -L "$source" | sed -n '2,$s/^[[:space:]]*\(.*\) (compatibility version .*$/\1/p')"
+    paths="$(otool -arch "$arch" -L "$source" | sed -n '2,$s/^[[:space:]]*\(.*\) (compatibility version .*$/\1/p')"
     while IFS= read -r dependency; do
         [[ -n "$dependency" && "$dependency" != "$install_id" ]] || continue
         case "$dependency" in /usr/lib/*|/System/Library/*) continue ;; esac
@@ -108,7 +112,14 @@ bundle_dependencies() {
             fi
         else
             printf '%s\n' "$resolved" > "$stage/sources/$name"
-            cp "$resolved" "$frameworks/$name"
+            # Keep only the executable's slice so load commands and deployment
+            # targets from another architecture cannot affect this package.
+            lipo -verify_arch "$arch" "$resolved"
+            if [[ "$(lipo -archs "$resolved")" == "$arch" ]]; then
+                cp "$resolved" "$frameworks/$name"
+            else
+                lipo -thin "$arch" "$resolved" -output "$frameworks/$name"
+            fi
             bundle_dependencies "$resolved" "$frameworks/$name" '@loader_path'
             install_name_tool -id "@rpath/$name" "$frameworks/$name"
         fi
