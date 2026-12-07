@@ -864,8 +864,8 @@ bool Editor::Mouse_Move(const sf::Event& evt)
         return false;
 
     if (pMouseCursor->m_mover_mode) {
-        sf::Vector2i pos = sf::Mouse::getPosition(*pVideo->mp_window);
-        pMouseCursor->Mover_Update(pos.x, pos.y);
+        if (const auto* move = evt.getIf<sf::Event::MouseMoved>())
+            pMouseCursor->Mover_Update(move->position.x, move->position.y);
     }
 
     return false; // Bubble up

@@ -307,6 +307,8 @@ namespace TSC {
         DragMode m_dragmode;
 
     private:
+        void Update_Position(sf::Vector2i window_position);
+
         enum class EditKind { Move, Delete, Add, Rotate, MassiveType, Artwork };
 
         struct CollisionState {

@@ -418,8 +418,9 @@ bool MenuCore::Joy_Button_Up(unsigned int button)
 
 bool MenuCore::Mouse_Down(sf::Mouse::Button button)
 {
-    // nothing yet
     if (button == sf::Mouse::Button::Left) {
+        // The click may arrive without a preceding mouse move over this item.
+        m_handler->Update_Mouse();
         sf::FloatRect itemrect = m_handler->Get_Active_Item_Rect();
 
         if (itemrect.contains(sf::Vector2f(static_cast<float>(pMouseCursor->m_x), static_cast<float>(pMouseCursor->m_y)))) {

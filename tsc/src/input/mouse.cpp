@@ -161,32 +161,29 @@ void MouseCursor::Reset(bool clear_copy_buffer /* = true */)
 
 bool MouseCursor::Handle_Event(const sf::Event& ev)
 {
-    if (const auto* mouseMoved = ev.getIf<sf::Event::MouseMoved>()) {
-        CEGUI::System::getSingleton().getDefaultGUIContext().injectMousePosition(static_cast<float>(mouseMoved->position.x), static_cast<float>(mouseMoved->position.y));
-        Update_Position();
+    // CEGUI and the game must use the same window-relative point for each event.
+    const auto update_event_position = [this](sf::Vector2i position) {
+        CEGUI::System::getSingleton().getDefaultGUIContext().injectMousePosition(
+            static_cast<float>(position.x), static_cast<float>(position.y));
+        Update_Position(position);
+    };
 
-        if (Handle_Mouse_Move(ev)) {
-            // processed
-            return true;
-        }
+    if (const auto* mouseMoved = ev.getIf<sf::Event::MouseMoved>()) {
+        update_event_position(mouseMoved->position);
+        return Handle_Mouse_Move(ev);
     }
     else if (const auto* mouseButtonReleased = ev.getIf<sf::Event::MouseButtonReleased>()) {
-        if (Handle_Mouse_Up(mouseButtonReleased->button)) {
-            // processed
-            return true;
-        }
+        update_event_position(mouseButtonReleased->position);
+        return Handle_Mouse_Up(mouseButtonReleased->button);
     }
     else if (const auto* mouseButtonPressed = ev.getIf<sf::Event::MouseButtonPressed>()) {
-        if (Handle_Mouse_Down(mouseButtonPressed->button)) {
-            // processed
-            return true;
-        }
+        update_event_position(mouseButtonPressed->position);
+        return Handle_Mouse_Down(mouseButtonPressed->button);
     }
     else if (const auto* mouseWheelScrolled = ev.getIf<sf::Event::MouseWheelScrolled>()) {
-        if (mouseWheelScrolled->wheel == sf::Mouse::Wheel::Vertical &&
-            Handle_Mouse_Wheel(mouseWheelScrolled->delta)) {
-            // processed
-            return true;
+        if (mouseWheelScrolled->wheel == sf::Mouse::Wheel::Vertical) {
+            update_event_position(mouseWheelScrolled->position);
+            return Handle_Mouse_Wheel(mouseWheelScrolled->delta);
         }
     }
 
@@ -229,7 +226,7 @@ bool MouseCursor::Handle_Mouse_Down(sf::Mouse::Button button)
     if (button == sf::Mouse::Button::Left && editor_enabled && m_paint_brush && !m_mover_mode) {
         m_painting = true;
         m_has_paint_cell = false;
-        Update_Position();
+        Paint_To_Cursor();
         return true;
     }
 
@@ -456,8 +453,13 @@ void MouseCursor::Draw(void)
 
 void MouseCursor::Update_Position(void)
 {
+    Update_Position(sf::Mouse::getPosition(*pVideo->mp_window));
+}
+
+void MouseCursor::Update_Position(sf::Vector2i window_position)
+{
     if (!m_mover_mode) {
-        auto position = pVideo->Window_To_Game(sf::Vector2f(sf::Mouse::getPosition(*pVideo->mp_window)));
+        const auto position = pVideo->Window_To_Game(sf::Vector2f(window_position));
         m_x = static_cast<int>(position.x);
         m_y = static_cast<int>(position.y);
     }
