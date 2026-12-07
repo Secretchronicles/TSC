@@ -1055,15 +1055,18 @@ void Path::Editor_State_Update(void)
 
     mp_segment_box->setText(int_to_string(m_editor_selected_segment));
 
-    // Set selected segment values
-    // x1
-    mp_x1_box->setText(float_to_string(m_segments[m_editor_selected_segment].m_x1, 6, false));
-    // y1
-    mp_y1_box->setText(float_to_string(m_segments[m_editor_selected_segment].m_y1, 6, false));
-    // x2
-    mp_x2_box->setText(float_to_string(m_segments[m_editor_selected_segment].m_x2, 6, false));
-    // y2
-    mp_y2_box->setText(float_to_string(m_segments[m_editor_selected_segment].m_y2, 6, false));
+    // Refresh the coordinates without treating selection as a geometry edit.
+    const auto refresh_coordinate = [](CEGUI::Editbox* field, float value) {
+        const bool muted = field->isMuted();
+        field->setMutedState(true);
+        field->setText(float_to_string(value, 6, false));
+        field->setMutedState(muted);
+    };
+    const auto& segment = m_segments[m_editor_selected_segment];
+    refresh_coordinate(mp_x1_box, segment.m_x1);
+    refresh_coordinate(mp_y1_box, segment.m_y1);
+    refresh_coordinate(mp_x2_box, segment.m_x2);
+    refresh_coordinate(mp_y2_box, segment.m_y2);
 
     mp_camera_pause->setCurrentValue(m_segments[m_editor_selected_segment].m_camera_pause_seconds);
     mp_camera_speed_percent->setCurrentValue(m_segments[m_editor_selected_segment].m_camera_speed_percent);
@@ -1176,26 +1179,24 @@ bool Path::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
 
 bool Path::Editor_Button_Delete_Segment_Clicked(const CEGUI::EventArgs& event)
 {
-    // always keep one
-    if (m_segments.size() == 1) {
+    // Always keep one segment and leave the nearest surviving segment selected.
+    const auto deleted = m_editor_selected_segment;
+    if (m_segments.size() <= 1 || deleted >= m_segments.size())
         return true;
-    }
 
-    m_segments.erase(m_segments.begin() + m_editor_selected_segment);
+    m_segments.erase(m_segments.begin() + deleted);
+    m_editor_selected_segment = deleted > 0 ? deleted - 1 : 0;
 
-    for (PathStateList::iterator itr = m_linked_path_states.begin(); itr != m_linked_path_states.end(); ++itr) {
-        PathState* obj = (*itr);
-
-        if (m_editor_selected_segment == obj->m_current_segment) {
-            if (obj->m_current_segment > 0) {
-                obj->m_current_segment--;
-            }
-
-            obj->Move_From_Segment(obj->m_current_segment);
+    for (auto* state : m_linked_path_states) {
+        if (state->m_current_segment == deleted) {
+            state->Move_From_Segment(m_editor_selected_segment);
+        }
+        else if (state->m_current_segment > deleted) {
+            // The same segment moved one index earlier. Keep its progress.
+            --state->m_current_segment;
         }
     }
 
-    m_editor_selected_segment--;
     Editor_State_Update();
 
     return true;
