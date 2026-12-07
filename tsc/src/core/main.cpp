@@ -638,6 +638,9 @@ bool Handle_Input_Global(const sf::Event& ev)
             if (focusin_event->is<sf::Event::FocusGained>()) {
                 break;
             }
+            else if (const auto* resized = focusin_event->getIf<sf::Event::Resized>()) {
+                pVideo->Window_Resized(resized->size);
+            }
             else if (focusin_event->is<sf::Event::Closed>()) {
                 // Window was closed while it didn't have the focus; exit game now
                 game_exit = true;
