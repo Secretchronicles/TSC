@@ -494,23 +494,34 @@ int Save::Load_Game(unsigned int save_slot)
                 save_type = 1;
             }
 
-            // Keep the saved UID available for state restoration without assuming it
-            // is still free in the live scene.
+            // Match runtime state by the saved UID even if a collision requires a new live UID.
             std::map<int, Sprite*> spawned_by_saved_uid;
-            // spawned objects
-            for (SpriteList::iterator itr = save_level->m_spawned_objects.begin(); itr != save_level->m_spawned_objects.end(); ++itr) {
-                Sprite* sprite = (*itr);
-
-                if (sprite->m_uid > 0) {
-                    const auto [entry, inserted] = spawned_by_saved_uid.emplace(sprite->m_uid, sprite);
-                    if (!inserted)
-                        entry->second = nullptr;
-                    sprite->m_uid = 0;
-                }
-                sprite->Set_Sprite_Manager(level->m_sprite_manager);
-                sprite->Set_Spawned(true);
-                level->m_sprite_manager->Add(sprite);
+            for (auto* sprite : save_level->m_spawned_objects) {
+                if (sprite->m_uid <= 0)
+                    continue;
+                const auto [entry, inserted] = spawned_by_saved_uid.emplace(sprite->m_uid, sprite);
+                if (!inserted)
+                    entry->second = nullptr;
             }
+
+            // Register sprites with unambiguous, free UIDs before allocating IDs for
+            // the others. Script references can then resolve the original IDs.
+            SpriteList needs_uid;
+            auto& sprites = *level->m_sprite_manager;
+            for (auto* sprite : save_level->m_spawned_objects) {
+                sprite->Set_Sprite_Manager(&sprites);
+                sprite->Set_Spawned(true);
+                if (sprite->m_uid > 0 && spawned_by_saved_uid.at(sprite->m_uid) == sprite &&
+                    !sprites.Get_by_UID(sprite->m_uid)) {
+                    sprites.Add(sprite);
+                }
+                else {
+                    sprite->m_uid = 0;
+                    needs_uid.push_back(sprite);
+                }
+            }
+            for (auto* sprite : needs_uid)
+                sprites.Add(sprite);
 
             save_level->m_spawned_objects.clear();
 
