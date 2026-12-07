@@ -863,8 +863,8 @@ void ParticleBatchRequest::Draw()
  */
 void RenderQueue::Render(bool clear /* = true */)
 {
-    // z position sort
-    std::sort(m_render_data.begin(), m_render_data.end(), ZposSort());
+    // Sort by depth, keeping equal-depth overlays in submission order.
+    std::stable_sort(m_render_data.begin(), m_render_data.end(), ZposSort());
     // reset last texture
     last_bind_texture = 0;
 
