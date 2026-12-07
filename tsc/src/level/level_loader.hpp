@@ -112,6 +112,7 @@ namespace TSC {
         // `value' attribute. on_end_element() must clear this at its end.
         XmlAttributes m_current_properties;
         // True if we’re currently parsing a <script> tag.
+        std::string m_script;
         bool m_in_script_tag;
     };
 

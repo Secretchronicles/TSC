@@ -101,8 +101,7 @@ void OverworldManager::Load_Dir(const fs::path& dir, bool user_dir /* = false */
     for (const auto& [id, path] : worlds) {
         try {
             if (auto* existing = Get_from_Path(id)) {
-                if (existing->m_description->m_user != static_cast<int>(user_dir))
-                    existing->m_description->m_user = 2;
+                existing->Note_Source(user_dir);
                 continue;
             }
 
@@ -178,7 +177,7 @@ Overworld* OverworldManager::Get_from_Path(const fs::path& path)
     for (vector<Overworld*>::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         Overworld* obj = (*itr);
 
-        if (obj->m_description->m_path == path || obj->m_description->m_path.filename() == path) {
+        if (obj->Get_Path() == path || obj->Get_Path().filename() == path) {
             return obj;
         }
     }
@@ -191,7 +190,7 @@ Overworld* OverworldManager::Get_from_Name(const std::string& name)
     for (vector<Overworld*>::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         Overworld* obj = (*itr);
 
-        if (obj->m_description->m_name.compare(name) == 0) {
+        if (obj->Get_Name().compare(name) == 0) {
             return obj;
         }
     }
@@ -202,7 +201,7 @@ Overworld* OverworldManager::Get_from_Name(const std::string& name)
 int OverworldManager::Get_Array_Num(const std::string& path) const
 {
     for (unsigned int i = 0; i < objects.size(); i++) {
-        if (objects[i]->m_description->m_path.compare(path) == 0) {
+        if (objects[i]->Get_Path().compare(path) == 0) {
             return i;
         }
     }

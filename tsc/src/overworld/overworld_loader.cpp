@@ -92,9 +92,9 @@ void OverworldLoader::on_end_element(const Glib::ustring& name)
 
     if (name == "description") {
         m_has_description = true;
-        auto& description = *m_overworld.m_description;
-        description.m_name = m_current_properties.fetch("name", description.m_name);
-        description.m_visible = m_current_properties.fetch<bool>("visible", true);
+        auto& description = m_overworld.m_description;
+        description.Set_Name(m_current_properties.fetch("name", description.Get_Name()));
+        description.Set_Visible(m_current_properties.fetch<bool>("visible", true));
     }
     else if (name == "layer") {
         m_inside_layer = false;

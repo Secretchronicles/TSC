@@ -117,7 +117,7 @@ void LevelLoader::Load_Source(boost::filesystem::path filename, const Source& so
         m_current_properties = tag.properties;
         Apply_Tag(tag.name);
     }
-    mp_level->m_script = source.script;
+    m_script = source.script;
     on_end_document();
 }
 
@@ -128,6 +128,7 @@ void LevelLoader::on_start_document()
 
     if (!m_source_only)
         mp_level = std::make_unique<Level>();
+    m_script.clear();
     m_in_script_tag = false;
 }
 
@@ -136,14 +137,15 @@ void LevelLoader::on_end_document()
     if (m_source_only)
         return;
 
-    mp_level->m_level_filename = m_levelfile;
+    mp_level->Set_Resolved_Filename(m_levelfile);
     if (m_recorded_source) {
-        m_recorded_source->script = mp_level->m_script;
+        m_recorded_source->script = m_script;
     }
+    mp_level->Set_Script(std::move(m_script));
 
     // engine version entry not set
-    if (mp_level->m_engine_version < 0)
-        mp_level->m_engine_version = 0;
+    if (mp_level->Get_Engine_Version() < 0)
+        mp_level->Set_File_Information(0, mp_level->Get_Last_Saved());
 }
 
 void LevelLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
@@ -236,7 +238,7 @@ void LevelLoader::on_characters(const Glib::ustring& text)
             m_recorded_source->script.append(text);
             return;
         }
-        mp_level->m_script.append(text);
+        m_script.append(text);
         if (m_progress) {
             m_progress();
         }
@@ -256,14 +258,13 @@ void LevelLoader::Parse_Tag_Information()
     if (engine_version_float < 3)
         engine_version_float *= 10; // change to new format
 
-    mp_level->m_engine_version = static_cast<int>(engine_version_float);
-    mp_level->m_last_saved     = string_to_int64(m_current_properties["save_time"]);
+    mp_level->Set_File_Information(static_cast<int>(engine_version_float), string_to_int64(m_current_properties["save_time"]));
 }
 
 void LevelLoader::Parse_Tag_Settings()
 {
     // If V1.9 and lower: Move Y coordinate bottom to 0
-    if (mp_level->m_engine_version < 35 && m_current_properties.count("cam_limit_h") > 0) {
+    if (mp_level->Get_Engine_Version() < 35 && m_current_properties.count("cam_limit_h") > 0) {
         float y = string_to_float(m_current_properties["cam_limit_h"]);
         m_current_properties["cam_limit_h"] = float_to_string(y - 600.0f);
     }
@@ -280,18 +281,18 @@ void LevelLoader::Parse_Tag_Settings()
         parsed_volume.ec == std::errc{} && parsed_volume.ptr == volume.data() + volume.size() ? percent : 100);
     mp_level->Set_Land_Type(Get_Level_Land_Type_Id(m_current_properties["lvl_land_type"]));
 
-    mp_level->m_fixed_camera_hor_vel = string_to_float(m_current_properties["cam_fixed_hor_vel"]);
+    mp_level->Set_Fixed_Camera_Horizontal_Velocity(string_to_float(m_current_properties["cam_fixed_hor_vel"]));
 
-    mp_level->m_camera_limits = GLRect(string_to_float(m_current_properties["cam_limit_x"]),
-                                        string_to_float(m_current_properties["cam_limit_y"]),
-                                        string_to_float(m_current_properties["cam_limit_w"]),
-                                        string_to_float(m_current_properties["cam_limit_h"]));
+    mp_level->Set_Camera_Limits(GLRect(string_to_float(m_current_properties["cam_limit_x"]),
+                                      string_to_float(m_current_properties["cam_limit_y"]),
+                                      string_to_float(m_current_properties["cam_limit_w"]),
+                                      string_to_float(m_current_properties["cam_limit_h"])));
 
     for (std::size_t i = 0; i < course_clear_ranks.size(); ++i) {
         const int threshold = m_current_properties.fetch<int>(Course_Clear_Threshold_Key(i), -1);
-        mp_level->m_course_clear_thresholds[i] = threshold < 0 ? -1 : threshold;
+        mp_level->Set_Course_Clear_Threshold(i, threshold);
     }
-    mp_level->m_unload_after_exit = static_cast<bool>(string_to_int(m_current_properties["unload_after_exit"]));
+    mp_level->Set_Unload_After_Exit(static_cast<bool>(string_to_int(m_current_properties["unload_after_exit"])));
 }
 
 void LevelLoader::Parse_Tag_Background()
@@ -308,34 +309,32 @@ void LevelLoader::Parse_Tag_Background()
 void LevelLoader::Parse_Tag_Player()
 {
     // Defaults
-    mp_level->m_player_start_pos_x = LevelPlayer::m_default_pos_x;
-    mp_level->m_player_start_pos_y = LevelPlayer::m_default_pos_y;
+    GLPoint start(LevelPlayer::m_default_pos_x, LevelPlayer::m_default_pos_y);
 
     if (m_current_properties.count("posx"))
-        mp_level->m_player_start_pos_x = string_to_float(m_current_properties["posx"]);
+        start.m_x = string_to_float(m_current_properties["posx"]);
     if (m_current_properties.count("posy"))
-        mp_level->m_player_start_pos_y = string_to_float(m_current_properties["posy"]);
+        start.m_y = string_to_float(m_current_properties["posy"]);
 
     // If V1.9 and lower: Move Y coordinate bottom to 0
-    if (mp_level->m_engine_version < 35)
-        mp_level->m_player_start_pos_y -= 600.0f;
+    if (mp_level->Get_Engine_Version() < 35)
+        start.m_y -= 600.0f;
 
     // Adjust with Y offsets other versions had
-    if (mp_level->m_engine_version <= 10)
-        mp_level->m_player_start_pos_y += 58.0f;
-    else if (mp_level->m_engine_version <= 20)
-        mp_level->m_player_start_pos_y -= 48.0f;
+    if (mp_level->Get_Engine_Version() <= 10)
+        start.m_y += 58.0f;
+    else if (mp_level->Get_Engine_Version() <= 20)
+        start.m_y -= 48.0f;
 
     // direction, set to default if invalid
-    mp_level->m_player_start_direction = Get_Direction_Id(m_current_properties["direction"]);
-    if (mp_level->m_player_start_direction != DIR_LEFT && mp_level->m_player_start_direction != DIR_RIGHT)
-        mp_level->m_player_start_direction = DIR_RIGHT;
+    const auto direction = Get_Direction_Id(m_current_properties["direction"]);
+    mp_level->Set_Player_Start(start, direction == DIR_LEFT ? DIR_LEFT : DIR_RIGHT);
 }
 
 void LevelLoader::Parse_Level_Object_Tag(const std::string& name)
 {
     // create sprite
-    std::vector<Sprite*> sprites = Create_Level_Objects_From_XML_Tag(name, m_current_properties, mp_level->m_engine_version, mp_level->m_sprite_manager);
+    std::vector<Sprite*> sprites = Create_Level_Objects_From_XML_Tag(name, m_current_properties, mp_level->Get_Engine_Version(), mp_level->m_sprite_manager);
 
     // valid
     if (sprites.size() > 0) {

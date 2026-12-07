@@ -124,7 +124,7 @@ void DebugWindow::Update()
         break;
     case MODE_OVERWORLD:
         snprintf(buf, 4096, _("Overworld: %s"),
-                 pActive_Overworld->m_description->m_name.c_str());
+                 pActive_Overworld->Get_Name().c_str());
         break;
     case MODE_MENU:
         snprintf(buf, 4096, _("<Menu Active>"));

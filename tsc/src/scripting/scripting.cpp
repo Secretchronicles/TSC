@@ -116,7 +116,7 @@ MRubyInterpreter::~MRubyInterpreter()
     /* When the mruby interpreter gets deleted, all remaining mruby objects
      * (mrb_value instances) are invalidated. Therefore, we wipe all the
      * existing event callbacks here. */
-    std::string levelname = path_to_utf8(pActive_Level->m_level_filename.stem());
+    std::string levelname = path_to_utf8(pActive_Level->Get_Filename().stem());
     cSprite_List::iterator iter;
     for (iter = mp_level->m_sprite_manager->objects.begin(); iter != mp_level->m_sprite_manager->objects.end(); iter++) {
         Sprite* p_sprite = *iter;

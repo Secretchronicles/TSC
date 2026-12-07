@@ -60,9 +60,10 @@ Overworlddescription::~Overworlddescription(void)
     //
 }
 
-fs::path Overworlddescription::Get_Path()
+void Overworlddescription::Note_Source(bool user_dir)
 {
-    return m_path;
+    if (m_user != static_cast<int>(user_dir))
+        m_user = 2;
 }
 
 /* *** *** *** *** *** *** *** *** Overworld *** *** *** *** *** *** *** *** *** */
@@ -72,7 +73,7 @@ Overworld::Overworld(const std::string& name)
     : Overworld(utf8_to_path(name), 0)
 {
     // The default name for a new world is its path.
-    m_description->m_name = name;
+    m_description.Set_Name(name);
     m_background_color = Color(0.2f, 0.5f, 0.1f);
     m_engine_version = world_engine_version;
 }
@@ -94,7 +95,7 @@ Overworld* Overworld::Load_From_Path(const fs::path& path, int user_dir)
 
     // Legacy directories can store the description and layer in separate files.
     if (!loader.Has_Description()) {
-        OverworldDescriptionLoader descloader(*overworld->m_description);
+        OverworldDescriptionLoader descloader(overworld->m_description);
         descloader.parse_file(path / "description.xml");
     }
     if (!loader.Has_Layer()) {
@@ -114,15 +115,14 @@ Overworld::~Overworld(void)
 
     delete m_sprite_manager;
     delete m_animation_manager;
-    delete m_description;
     delete m_layer;
 }
 
 Overworld::Overworld(const fs::path& directory, int user_dir)
+    : m_description(directory, user_dir)
 {
     m_sprite_manager = new WorldSpriteManager(this);
     m_animation_manager = new AnimationManager();
-    m_description = new Overworlddescription(directory, user_dir);
     m_layer = new Layer(this);
 
     m_engine_version = -1;
@@ -164,7 +164,7 @@ void Overworld::Save(void)
     // Ensure we save in the user world dir (the user may take a game world to edit
     // and then save; in that case we want to save in the user dir, because the game
     // dir most likely is not writable at all.
-    fs::path filename = pResource_Manager->Get_User_World(path_to_utf8(m_description->m_path.filename()));
+    fs::path filename = pResource_Manager->Get_User_World(path_to_utf8(Get_Path().filename()));
     filename += ".xml";
 
     try {
@@ -177,7 +177,7 @@ void Overworld::Save(void)
         return;
     }
 
-    gp_hud->Set_Text(_("World ") + m_description->m_name + _(" saved"));
+    gp_hud->Set_Text(_("World ") + Get_Name() + _(" saved"));
 }
 
 void Overworld::Save_To_File(const fs::path& path)
@@ -229,8 +229,8 @@ void Overworld::Save_To_File(const fs::path& path)
 #else
     auto* description = p_root->add_child("description");
 #endif
-    Add_Property(description, "name", m_description->m_name);
-    Add_Property(description, "visible", m_description->m_visible);
+    Add_Property(description, "name", Get_Name());
+    Add_Property(description, "visible", Is_Visible());
 
     cSprite_List::const_iterator iter;
     for (iter = m_sprite_manager->objects.begin(); iter != m_sprite_manager->objects.end(); iter++) {
@@ -330,7 +330,7 @@ void Overworld::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     pFramerate->Reset();
 
     // Show HUD with updated world name
-    gp_hud->Set_World_Name(m_description->m_name);
+    gp_hud->Set_World_Name(Get_Name());
     gp_hud->Show();
 }
 

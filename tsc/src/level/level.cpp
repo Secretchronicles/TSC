@@ -702,7 +702,7 @@ void Level::Init(void)
     }
 }
 
-std::string Level::Get_Level_Name()
+std::string Level::Get_Level_Name() const
 {
     return path_to_utf8(Trim_Filename(m_level_filename, false, false));
 }
@@ -1285,6 +1285,29 @@ void Level::Set_Filename(fs::path filename, bool rename_old /* = true */)
     }
 
     m_level_filename = filename;
+}
+
+void Level::Set_File_Information(int engine_version, time_t saved_at)
+{
+    m_engine_version = engine_version;
+    m_last_saved = saved_at;
+}
+
+void Level::Set_Script(std::string script)
+{
+    m_script = std::move(script);
+}
+
+void Level::Set_Player_Start(const GLPoint& position, ObjectDirection direction)
+{
+    m_player_start_pos_x = position.m_x;
+    m_player_start_pos_y = position.m_y;
+    m_player_start_direction = direction;
+}
+
+void Level::Set_Course_Clear_Threshold(std::size_t rank, int threshold)
+{
+    m_course_clear_thresholds.at(rank) = threshold < 0 ? -1 : threshold;
 }
 
 void Level::Set_Author(const std::string& name)

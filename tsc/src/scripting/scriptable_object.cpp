@@ -125,5 +125,5 @@ std::vector<mrb_value>::iterator ScriptableObject::event_handlers_end(const std:
 
 std::string ScriptableObject::get_active_level_name()
 {
-    return path_to_utf8(pActive_Level->m_level_filename.stem());
+    return path_to_utf8(pActive_Level->Get_Filename().stem());
 }

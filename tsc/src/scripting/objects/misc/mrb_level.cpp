@@ -274,7 +274,7 @@ static mrb_value Set_Data(mrb_state* state, mrb_value)
  */
 static mrb_value Get_Author(mrb_state* p_state,  mrb_value self)
 {
-    return mrb_str_new_cstr(p_state, pActive_Level->m_author.c_str());
+    return mrb_str_new_cstr(p_state, pActive_Level->Get_Author().c_str());
 }
 
 /**
@@ -286,7 +286,7 @@ static mrb_value Get_Author(mrb_state* p_state,  mrb_value self)
  */
 static mrb_value Get_Description(mrb_state* p_state, mrb_value self)
 {
-    return mrb_str_new_cstr(p_state, pActive_Level->m_description.c_str());
+    return mrb_str_new_cstr(p_state, pActive_Level->Get_Description().c_str());
 }
 
 /**
@@ -300,7 +300,7 @@ static mrb_value Get_Description(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Difficulty(mrb_state* p_state, mrb_value self)
 {
-    return mrb_fixnum_value(pActive_Level->m_difficulty);
+    return mrb_fixnum_value(pActive_Level->Get_Difficulty());
 }
 
 /**
@@ -312,7 +312,7 @@ static mrb_value Get_Difficulty(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Engine_Version(mrb_state* p_state, mrb_value self)
 {
-    return mrb_fixnum_value(pActive_Level->m_engine_version);
+    return mrb_fixnum_value(pActive_Level->Get_Engine_Version());
 }
 
 /**
@@ -324,7 +324,7 @@ static mrb_value Get_Engine_Version(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Filename(mrb_state* p_state, mrb_value self)
 {
-    return mrb_str_new_cstr(p_state, path_to_utf8(pActive_Level->m_level_filename).c_str());
+    return mrb_str_new_cstr(p_state, path_to_utf8(pActive_Level->Get_Filename()).c_str());
 }
 
 /**
@@ -349,7 +349,7 @@ static mrb_value Get_Music_Filename(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Script(mrb_state* p_state, mrb_value self)
 {
-    return mrb_str_new_cstr(p_state, pActive_Level->m_script.c_str());
+    return mrb_str_new_cstr(p_state, pActive_Level->Get_Script().c_str());
 }
 
 /**
@@ -363,7 +363,7 @@ static mrb_value Get_Script(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Next_Level_Filename(mrb_state* p_state, mrb_value self)
 {
-    return mrb_str_new_cstr(p_state, path_to_utf8(pActive_Level->m_next_level_filename).c_str());
+    return mrb_str_new_cstr(p_state, path_to_utf8(pActive_Level->Get_Next_Level_Filename()).c_str());
 }
 
 /**
@@ -572,10 +572,10 @@ static mrb_value Get_Boundaries(mrb_state* p_state, mrb_value self)
     struct RClass* p_class = mrb_class_get(p_state, "Rect");
 
     mrb_value args[4];
-    args[0] = mrb_float_value(p_state, pActive_Level->m_camera_limits.m_x);
-    args[1] = mrb_float_value(p_state, pActive_Level->m_camera_limits.m_y);
-    args[2] = mrb_float_value(p_state, pActive_Level->m_camera_limits.m_w);
-    args[3] = mrb_float_value(p_state, pActive_Level->m_camera_limits.m_h);
+    args[0] = mrb_float_value(p_state, pActive_Level->Get_Camera_Limits().m_x);
+    args[1] = mrb_float_value(p_state, pActive_Level->Get_Camera_Limits().m_y);
+    args[2] = mrb_float_value(p_state, pActive_Level->Get_Camera_Limits().m_w);
+    args[3] = mrb_float_value(p_state, pActive_Level->Get_Camera_Limits().m_h);
 
     return mrb_obj_new(p_state, p_class, 4, args);
 }
@@ -594,8 +594,8 @@ static mrb_value Get_Start_Position(mrb_state* p_state, mrb_value self)
     struct RClass* p_class = mrb_class_get(p_state, "Point");
 
     mrb_value args[2];
-    args[0] = mrb_float_value(p_state, pActive_Level->m_player_start_pos_x);
-    args[1] = mrb_float_value(p_state, pActive_Level->m_player_start_pos_y);
+    args[0] = mrb_float_value(p_state, pActive_Level->Get_Player_Start_Position().m_x);
+    args[1] = mrb_float_value(p_state, pActive_Level->Get_Player_Start_Position().m_y);
 
     return mrb_obj_new(p_state, p_class, 2, args);
 }
@@ -612,7 +612,7 @@ static mrb_value Get_Start_Position(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Get_Fixed_Hor_Vel(mrb_state* p_state, mrb_value self)
 {
-    return mrb_float_value(p_state, pActive_Level->m_fixed_camera_hor_vel);
+    return mrb_float_value(p_state, pActive_Level->Get_Fixed_Camera_Horizontal_Velocity());
 }
 
 /********************* StackEntry ********************/
@@ -1004,7 +1004,7 @@ static mrb_value Set_Camera_Zoom(mrb_state* state, mrb_value)
     if (!std::isfinite(zoom) || zoom < 0.5 || zoom > 2.0)
         mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Camera zoom must be between 0.5 and 2.0");
 
-    static_cast<Level*>(state->ud)->m_camera_zoom = static_cast<float>(zoom);
+    static_cast<Level*>(state->ud)->Set_Camera_Zoom(static_cast<float>(zoom));
     return mrb_float_value(state, zoom);
 }
 

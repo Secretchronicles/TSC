@@ -79,6 +79,6 @@ void OverworldDescriptionLoader::on_end_element(const Glib::ustring& name)
 
 void OverworldDescriptionLoader::handle_world()
 {
-    m_description.m_name = m_current_properties.fetch("name", m_description.m_name);
-    m_description.m_visible = m_current_properties.fetch<bool>("visible", true);
+    m_description.Set_Name(m_current_properties.fetch("name", m_description.Get_Name()));
+    m_description.Set_Visible(m_current_properties.fetch<bool>("visible", true));
 }

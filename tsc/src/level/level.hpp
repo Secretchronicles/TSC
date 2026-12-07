@@ -83,10 +83,36 @@ namespace TSC {
         // Leave level mode (e.g. for showing the menu), level not necessarily unloaded
         void Leave(const GameMode next_mode = MODE_NOTHING);
 
-        // Return the level’s name, derived from the filename.
-        // If you don’t need the full absolute path of the level file,
-        // use this method rather than accessing m_level_filename.
-        std::string Get_Level_Name();
+        // Return the level’s name, derived from the filename without its directory or extension.
+        std::string Get_Level_Name() const;
+        const boost::filesystem::path& Get_Filename() const { return m_level_filename; }
+        const boost::filesystem::path& Get_Next_Level_Filename() const { return m_next_level_filename; }
+        // Associate an existing path without renaming or normalizing it.
+        void Set_Resolved_Filename(const boost::filesystem::path& filename) { m_level_filename = filename; }
+
+        const std::string& Get_Author() const { return m_author; }
+        const std::string& Get_Version() const { return m_version; }
+        const std::string& Get_Description() const { return m_description; }
+        uint8_t Get_Difficulty() const { return m_difficulty; }
+        LevelLandType Get_Land_Type() const { return m_land_type; }
+        int Get_Engine_Version() const { return m_engine_version; }
+        time_t Get_Last_Saved() const { return m_last_saved; }
+        void Set_File_Information(int engine_version, time_t saved_at);
+
+        const std::string& Get_Script() const { return m_script; }
+        void Set_Script(std::string script);
+        GLPoint Get_Player_Start_Position() const { return GLPoint(m_player_start_pos_x, m_player_start_pos_y); }
+        void Set_Player_Start(const GLPoint& position, ObjectDirection direction);
+        const GLRect& Get_Camera_Limits() const { return m_camera_limits; }
+        void Set_Camera_Limits(const GLRect& limits) { m_camera_limits = limits; }
+        float Get_Camera_Zoom() const { return m_camera_zoom; }
+        void Set_Camera_Zoom(float zoom) { m_camera_zoom = zoom; }
+        float Get_Fixed_Camera_Horizontal_Velocity() const { return m_fixed_camera_hor_vel; }
+        void Set_Fixed_Camera_Horizontal_Velocity(float velocity) { m_fixed_camera_hor_vel = velocity; }
+        bool Unloads_After_Exit() const { return m_unload_after_exit; }
+        void Set_Unload_After_Exit(bool unload) { m_unload_after_exit = unload; }
+        const Course_Clear_Thresholds& Get_Course_Clear_Thresholds() const { return m_course_clear_thresholds; }
+        void Set_Course_Clear_Threshold(std::size_t rank, int threshold);
 
         // update level
         void Update(void);
@@ -173,13 +199,6 @@ namespace TSC {
 
         static bool Is_Level_Object_Element(const CEGUI::String& element);
 
-        // level filename
-        boost::filesystem::path m_level_filename;
-        // if a new level should be loaded this is the next level filename
-        boost::filesystem::path  m_next_level_filename;
-        // MRuby script code associated with this level
-        std::string m_script;
-
         // unload the level on the next update
         bool m_delayed_unload;
 
@@ -196,6 +215,25 @@ namespace TSC {
 
         /* *** *** *** Settings *** *** *** *** */
 
+        std::optional<float> m_boss_health;
+        Level_Values m_scene_values;
+
+        struct ScriptDrawing {
+            std::variant<GLRect, GLLine> shape;
+            Color color;
+            bool world_coordinates;
+        };
+        std::map<int, ScriptDrawing> m_script_drawings;
+        float m_cheat_counter;
+
+    private:
+        // level filename
+        boost::filesystem::path m_level_filename;
+        // if a new level should be loaded this is the next level filename
+        boost::filesystem::path  m_next_level_filename;
+        // MRuby script code associated with this level
+        std::string m_script;
+
         // level engine version
         int m_engine_version;
         // last save time
@@ -209,25 +247,15 @@ namespace TSC {
         // valid music to play
         bool m_valid_music;
         int m_music_volume_percent = 100;
-        std::optional<float> m_boss_health;
-        Level_Values m_scene_values;
 
         Course_Clear_Thresholds m_course_clear_thresholds = no_course_clear_thresholds;
 
-        struct ScriptDrawing {
-            std::variant<GLRect, GLLine> shape;
-            Color color;
-            bool world_coordinates;
-        };
-        std::map<int, ScriptDrawing> m_script_drawings;
         // description
         std::string m_description;
         // difficulty ( 0 = undefined, 1 = dead easy and 100 = ultimate challenge )
         uint8_t m_difficulty;
         // land type
         LevelLandType m_land_type;
-
-        float m_cheat_counter;
 
         // player
         float m_player_start_pos_x;

@@ -467,28 +467,28 @@ void MenuStart::Update_Lists(void)
 
     // overworld names
     for (vector<Overworld*>::const_iterator itr = pOverworld_Manager->objects.begin(); itr != pOverworld_Manager->objects.end(); ++itr) {
-        const Overworlddescription* world = (*itr)->m_description;
+        const Overworld* world = *itr;
 
-        if (!world->m_visible) {
+        if (!world->Is_Visible()) {
 #ifdef _DEBUG
             // show all worlds in debug builds
-            cout << "Showing invisible world '" << world->m_name << "' because this is a debug build." << endl;
+            cout << "Showing invisible world '" << world->Get_Name() << "' because this is a debug build." << endl;
 #else
             continue;
 #endif
         }
 
-        CEGUI::ListboxTextItem* item = new CEGUI::ListboxTextItem(reinterpret_cast<const CEGUI::utf8*>(world->m_name.c_str()));
+        CEGUI::ListboxTextItem* item = new CEGUI::ListboxTextItem(reinterpret_cast<const CEGUI::utf8*>(world->Get_Name().c_str()));
         // is in game dir
-        if (world->m_user == 0) {
+        if (world->Get_Source() == 0) {
             item->setTextColours(CEGUI::Colour(1, 0.8f, 0.6f));
         }
         // is in user dir
-        else if (world->m_user == 1) {
+        else if (world->Get_Source() == 1) {
             item->setTextColours(CEGUI::Colour(0.8f, 1, 0.6f));
         }
         // is in both
-        else if (world->m_user == 2) {
+        else if (world->Get_Source() == 2) {
             // mix colors
             item->setTextColours(CEGUI::Colour(0.8f, 1, 0.6f), CEGUI::Colour(0.8f, 1, 0.6f), CEGUI::Colour(1, 0.8f, 0.6f), CEGUI::Colour(1, 0.8f, 0.6f));
         }
@@ -651,7 +651,7 @@ void MenuStart::Set_Campaign_Targets(unsigned int type, const std::string& selec
     std::set<std::string> names;
     if (type == CMP_TARGET_WORLD) {
         for (const auto* world : pOverworld_Manager->objects)
-            names.insert(world->m_description->m_name);
+            names.insert(world->Get_Name());
     }
     else if (type == CMP_TARGET_LEVEL) {
         auto* levels = static_cast<CEGUI::Listbox*>(
@@ -790,8 +790,8 @@ bool MenuStart::World_Select(const CEGUI::EventArgs& event)
     if (item) {
         // todo : should be from the path not name (more unique)
         const auto* world = pOverworld_Manager->Get_from_Name(item->getText().c_str());
-        std::string description = world->m_description->m_comment;
-        const auto prefix = Collection::World_Prefix(world->m_description->m_name);
+        std::string description = world->Get_Comment();
+        const auto prefix = Collection::World_Prefix(world->Get_Name());
         const auto& records = pLevel_Manager->m_game_values.global;
         const auto clears = Collection::Read(records, prefix + "levels_cleared");
         if (clears > 0) {

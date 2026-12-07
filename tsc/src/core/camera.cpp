@@ -264,7 +264,7 @@ float Camera::Get_View_Zoom() const
     const float minimum = std::min(1.0f, std::max(
         game_res_w / std::max(1.0f, m_limit_rect.m_w),
         game_res_h / std::max(1.0f, -m_limit_rect.m_h)));
-    return std::max(pActive_Level->m_camera_zoom, minimum);
+    return std::max(pActive_Level->Get_Camera_Zoom(), minimum);
 }
 
 GLRect Camera::Get_View_Rect() const

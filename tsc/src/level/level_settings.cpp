@@ -170,7 +170,7 @@ void LevelSettings::Init(void)
         field->setSize(CEGUI::USize(CEGUI::UDim(0.40f, 0), CEGUI::UDim(0.09f, 0)));
         field->setMaxTextLength(10);
         field->setValidationString("[0-9]{0,10}");
-        const int threshold = m_level->m_course_clear_thresholds[i];
+        const int threshold = m_level->Get_Course_Clear_Thresholds()[i];
         if (threshold >= 0)
             field->setText(std::to_string(threshold));
         course_clear_tab->addChild(field);
@@ -187,21 +187,21 @@ void LevelSettings::Init(void)
     editbox_level_filename->setText(m_level->Get_Level_Name().c_str());
     // author
     CEGUI::Editbox* editbox_author = static_cast<CEGUI::Editbox*>(m_tabcontrol->getChild("level_settings_tab_main/editbox_author"));
-    editbox_author->setText(reinterpret_cast<const CEGUI::utf8*>(m_level->m_author.c_str()));
+    editbox_author->setText(reinterpret_cast<const CEGUI::utf8*>(m_level->Get_Author().c_str()));
     // version
     CEGUI::Editbox* editbox_version = static_cast<CEGUI::Editbox*>(m_tabcontrol->getChild("level_settings_tab_main/editbox_version"));
-    editbox_version->setText(m_level->m_version.c_str());
+    editbox_version->setText(m_level->Get_Version().c_str());
     // difficulty
     m_spinner_difficulty = static_cast<CEGUI::Spinner*>(m_tabcontrol->getChild("level_settings_tab_main/spinner_difficulty"));
-    m_spinner_difficulty->setCurrentValue(static_cast<float>(m_level->m_difficulty));
+    m_spinner_difficulty->setCurrentValue(static_cast<float>(m_level->Get_Difficulty()));
     m_spinner_difficulty->subscribeEvent(CEGUI::Spinner::EventValueChanged, CEGUI::Event::Subscriber(&LevelSettings::Spinner_Difficulty_Changed, this));
 
     m_slider_difficulty = static_cast<CEGUI::Slider*>(m_tabcontrol->getChild("level_settings_tab_main/slider_difficulty"));
-    m_slider_difficulty->setCurrentValue(static_cast<float>(m_level->m_difficulty));
+    m_slider_difficulty->setCurrentValue(static_cast<float>(m_level->Get_Difficulty()));
     m_slider_difficulty->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&LevelSettings::Slider_Difficulty_Changed, this));
 
     m_text_difficulty_name = m_tabcontrol->getChild("level_settings_tab_main/text_difficulty_name");
-    m_text_difficulty_name->setText(Get_Difficulty_Name(m_level->m_difficulty));
+    m_text_difficulty_name->setText(Get_Difficulty_Name(m_level->Get_Difficulty()));
 
     // music filename
     CEGUI::Combobox* combo_music_filename = static_cast<CEGUI::Combobox*>(m_tabcontrol->getChild("level_settings_tab_main/combo_music_filename"));
@@ -244,28 +244,28 @@ void LevelSettings::Init(void)
     for (unsigned int i = 0; i < LLT_LAST; i++) {
         combo_land_type->addItem(new CEGUI::ListboxTextItem(Get_Level_Land_Type_Name(static_cast<LevelLandType>(i)), i));
     }
-    combo_land_type->setText(Get_Level_Land_Type_Name(m_level->m_land_type).c_str());
+    combo_land_type->setText(Get_Level_Land_Type_Name(m_level->Get_Land_Type()).c_str());
     // description
     CEGUI::MultiLineEditbox* multieditbox_description = static_cast<CEGUI::MultiLineEditbox*>(m_tabcontrol->getChild("level_settings_tab_main/multieditbox_description"));
-    multieditbox_description->setText(reinterpret_cast<const CEGUI::utf8*>(m_level->m_description.c_str()));
+    multieditbox_description->setText(reinterpret_cast<const CEGUI::utf8*>(m_level->Get_Description().c_str()));
 
     // camera limits
     CEGUI::Spinner* spinner = static_cast<CEGUI::Spinner*>(m_tabcontrol->getChild("level_settings_tab_main/spinner_camera_limit_w"));
-    spinner->setCurrentValue(m_level->m_camera_limits.m_w);
+    spinner->setCurrentValue(m_level->Get_Camera_Limits().m_w);
     spinner = static_cast<CEGUI::Spinner*>(m_tabcontrol->getChild("level_settings_tab_main/spinner_camera_limit_h"));
-    spinner->setCurrentValue(m_level->m_camera_limits.m_h);
+    spinner->setCurrentValue(m_level->Get_Camera_Limits().m_h);
     // fixed camera horizontal velocity
     spinner = static_cast<CEGUI::Spinner*>(m_tabcontrol->getChild("level_settings_tab_main/spinner_camera_hor_vel"));
-    spinner->setCurrentValue(m_level->m_fixed_camera_hor_vel);
+    spinner->setCurrentValue(m_level->Get_Fixed_Camera_Horizontal_Velocity());
     // last save time
     CEGUI::Editbox* editbox_save_time = static_cast<CEGUI::Editbox*>(m_tabcontrol->getChild("level_settings_tab_main/editbox_save_time"));
-    editbox_save_time->setText(Time_to_String(m_level->m_last_saved, "%Y-%m-%d  %H:%M:%S"));
+    editbox_save_time->setText(Time_to_String(m_level->Get_Last_Saved(), "%Y-%m-%d  %H:%M:%S"));
 
     // unload after exit
     CEGUI::Combobox* combo_unload_after_exit = static_cast<CEGUI::Combobox*>(m_tabcontrol->getChild("level_settings_tab_main/unload_after_exit"));
     combo_unload_after_exit->addItem(new CEGUI::ListboxTextItem("Do not unload", 0));
     combo_unload_after_exit->addItem(new CEGUI::ListboxTextItem("Unload", 1));
-    combo_unload_after_exit->setText(m_level->m_unload_after_exit ? "Unload" : "Do not unload");
+    combo_unload_after_exit->setText(m_level->Unloads_After_Exit() ? "Unload" : "Do not unload");
 
     //////////////////// Background ////////////////////
 
@@ -346,7 +346,7 @@ void LevelSettings::Init(void)
     //////////////////// Script ////////////////////
     // script edit field
     CEGUI::MultiLineEditbox* multieditbox_script = static_cast<CEGUI::MultiLineEditbox*>(m_tabcontrol->getChild("level_settings_tab_script/multieditbox_script"));
-    multieditbox_script->setText(reinterpret_cast<const CEGUI::utf8*>(m_level->m_script.c_str()));
+    multieditbox_script->setText(reinterpret_cast<const CEGUI::utf8*>(m_level->Get_Script().c_str()));
 
     CEGUI::Font& monofont = CEGUI::FontManager::getSingleton().get("DejaVuSansMono");
     multieditbox_script->setFont(&monofont);
@@ -485,13 +485,13 @@ void LevelSettings::Leave(void)
     for (std::size_t i = 0; i < course_clear_ranks.size(); ++i) {
         const std::string text = course_clear_tab->getChild(Course_Clear_Threshold_Key(i))->getText().c_str();
         if (text.empty()) {
-            m_level->m_course_clear_thresholds[i] = -1;
+            m_level->Set_Course_Clear_Threshold(i, -1);
         }
         else {
             int value;
             const auto result = std::from_chars(text.data(), text.data() + text.size(), value);
             if (result.ec == std::errc{} && result.ptr == text.data() + text.size() && value >= 0)
-                m_level->m_course_clear_thresholds[i] = value;
+                m_level->Set_Course_Clear_Threshold(i, value);
         }
     }
 
@@ -508,7 +508,7 @@ void LevelSettings::Leave(void)
 
     // filename
     fs::path level_filename = utf8_to_path(m_tabcontrol->getChild("level_settings_tab_main/editbox_level_filename")->getText().c_str());
-    if (!level_filename.empty() && Trim_Filename(m_level->m_level_filename, false, false).compare(level_filename) != 0) {
+    if (!level_filename.empty() && utf8_to_path(m_level->Get_Level_Name()) != level_filename) {
         m_level->Set_Filename(level_filename);
         if (Box_Question(_("Save ") + path_to_utf8(Trim_Filename(level_filename, false, false)) + " ?")) {
             m_level->Save();
@@ -528,14 +528,16 @@ void LevelSettings::Leave(void)
     // Camera Limits
     pLevel_Manager->m_camera->Set_Limit_W((static_cast<CEGUI::Spinner*>(m_tabcontrol->getChild("level_settings_tab_main/spinner_camera_limit_w")))->getCurrentValue());
     pLevel_Manager->m_camera->Set_Limit_H((static_cast<CEGUI::Spinner*>(m_tabcontrol->getChild("level_settings_tab_main/spinner_camera_limit_h")))->getCurrentValue());
-    m_level->m_camera_limits.m_w = pLevel_Manager->m_camera->m_limit_rect.m_w;
-    m_level->m_camera_limits.m_h = pLevel_Manager->m_camera->m_limit_rect.m_h;
+    auto limits = m_level->Get_Camera_Limits();
+    limits.m_w = pLevel_Manager->m_camera->m_limit_rect.m_w;
+    limits.m_h = pLevel_Manager->m_camera->m_limit_rect.m_h;
+    m_level->Set_Camera_Limits(limits);
     // fixed camera horizontal velocity
     pLevel_Manager->m_camera->m_fixed_hor_vel = (static_cast<CEGUI::Spinner*>(m_tabcontrol->getChild("level_settings_tab_main/spinner_camera_hor_vel")))->getCurrentValue();
-    m_level->m_fixed_camera_hor_vel = pLevel_Manager->m_camera->m_fixed_hor_vel;
+    m_level->Set_Fixed_Camera_Horizontal_Velocity(pLevel_Manager->m_camera->m_fixed_hor_vel);
 
     // Unload after exit
-    m_level->m_unload_after_exit = (static_cast<CEGUI::Combobox*>(m_tabcontrol->getChild("level_settings_tab_main/unload_after_exit")))->isItemSelected(1);
+    m_level->Set_Unload_After_Exit(static_cast<CEGUI::Combobox*>(m_tabcontrol->getChild("level_settings_tab_main/unload_after_exit"))->isItemSelected(1));
 
     // # Background Tab
     // Gradient
@@ -546,8 +548,8 @@ void LevelSettings::Leave(void)
     std::string new_code = static_cast<CEGUI::MultiLineEditbox*>(m_tabcontrol->getChild("level_settings_tab_script/multieditbox_script"))->getText().c_str();
 
     // Only force re-init when new code has been specified
-    if (m_level->m_script != new_code) {
-        m_level->m_script = new_code;
+    if (m_level->Get_Script() != new_code) {
+        m_level->Set_Script(std::move(new_code));
         /* Wipe out the existing mruby context. This is necessary, because
          * if we don’t do this, we either have to ignore that the script code
          * has changed (requiring the user to reload the level) or we would

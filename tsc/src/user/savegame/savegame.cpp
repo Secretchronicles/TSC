@@ -351,7 +351,7 @@ bool Savegame::Save_Game(unsigned int save_slot, std::string description)
             SaveLevel* save_level = new SaveLevel();
 
             // General info about the level
-            save_level->m_name = path_to_utf8(Trim_Filename(level->m_level_filename, false, false));
+            save_level->m_name = level->Get_Level_Name();
 
             // Special treatment of the active level
             if (pActive_Level == level) {
@@ -396,7 +396,7 @@ bool Savegame::Save_Game(unsigned int save_slot, std::string description)
 
         // create Overworld
         SaveOverworld* save_overworld = new SaveOverworld();
-        save_overworld->m_name = overworld->m_description->m_name;
+        save_overworld->m_name = overworld->Get_Name();
 
         // Waypoints
         for (cSprite_List::iterator wp_itr = overworld->m_sprite_manager->objects.begin(); wp_itr != overworld->m_sprite_manager->objects.end(); ++wp_itr) {
@@ -430,7 +430,7 @@ bool Savegame::Save_Game(unsigned int save_slot, std::string description)
     // if an overworld is active and not custom level mode
     if (pActive_Overworld && Game_Mode_Type != MODE_TYPE_LEVEL_CUSTOM) {
         // set overworld name
-        savegame->m_overworld_active = pActive_Overworld->m_description->m_name;
+        savegame->m_overworld_active = pActive_Overworld->Get_Name();
 
         // if valid waypoint
         if (pOverworld_Player->m_current_waypoint >= 0) {

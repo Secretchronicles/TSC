@@ -260,7 +260,7 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
 
         if (level) {
             pLevel_Manager->Set_Active(level);
-            pLevel_Manager->m_course_clear = {gp_hud->Get_Points(), level->m_course_clear_thresholds};
+            pLevel_Manager->m_course_clear = {gp_hud->Get_Points(), level->Get_Course_Clear_Thresholds()};
             level->Init();
         }
     }
@@ -273,7 +273,7 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
         if (level) {
             pLevel_Manager->Set_Active(level);
             if (!loading_sublevel)
-                pLevel_Manager->m_course_clear = {gp_hud->Get_Points(), level->m_course_clear_thresholds};
+                pLevel_Manager->m_course_clear = {gp_hud->Get_Points(), level->Get_Course_Clear_Thresholds()};
             level->Init();
 
             if (action_data.exists("load_level_entry")) {

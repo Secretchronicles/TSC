@@ -34,9 +34,16 @@ namespace TSC {
         Overworlddescription(const fs::path& directory, int user_dir);
         virtual ~Overworlddescription(void);
 
-        // World path without the XML extension (also the legacy directory path)
-        boost::filesystem::path Get_Path();
+        const fs::path& Get_Path() const { return m_path; }
+        const std::string& Get_Name() const { return m_name; }
+        void Set_Name(std::string name) { m_name = std::move(name); }
+        bool Is_Visible() const { return m_visible; }
+        void Set_Visible(bool visible) { m_visible = visible; }
+        int Get_Source() const { return m_user; }
+        void Note_Source(bool user_dir);
+        const std::string& Get_Comment() const { return m_comment; }
 
+    private:
         // World path without the XML extension (also the legacy directory path)
         // FIXME: This should really be in Overworld itself as it has
         // exactly NOTHING to do with the description stuff handled by
@@ -160,14 +167,19 @@ namespace TSC {
         // Return true if a world is loaded
         bool Is_Loaded(void) const;
 
+        const fs::path& Get_Path() const { return m_description.Get_Path(); }
+        const std::string& Get_Name() const { return m_description.Get_Name(); }
+        bool Is_Visible() const { return m_description.Is_Visible(); }
+        int Get_Source() const { return m_description.Get_Source(); }
+        void Note_Source(bool user_dir) { m_description.Note_Source(user_dir); }
+        const std::string& Get_Comment() const { return m_description.Get_Comment(); }
+
         // map objects
         WorldSpriteManager* m_sprite_manager;
         // animation manager
         AnimationManager* m_animation_manager;
         // waypoints
         WaypointList m_waypoints;
-        // description
-        Overworlddescription* m_description;
         // current Layer for collision checking
         Layer* m_layer;
 
@@ -198,6 +210,9 @@ namespace TSC {
         std::string m_exit_for_next_level;
 
     private:
+        friend class OverworldLoader;
+        Overworlddescription m_description;
+
         // Common initialization for new worlds and worlds loaded from disk.
         Overworld(const fs::path& path, int user_dir);
     };

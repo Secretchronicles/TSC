@@ -130,7 +130,7 @@ Level* LevelManager::Load(std::string levelname , bool loading_sublevel /* = fal
 
     const auto filename = Resolve_Level_Path(levelname);
     for (Level* level : objects) {
-        if (!filename.empty() && level->m_level_filename == filename) {
+        if (!filename.empty() && level->Get_Filename() == filename) {
             return level;
         }
         if (filename.empty() && level->Get_Level_Name() == levelname) {
@@ -285,7 +285,7 @@ void LevelManager::Preload_Nearby_Exit()
     if (!nearest)
         return;
     const auto target = Resolve_Level_Path(*nearest);
-    const auto is_loaded = [&target](const Level* level) { return level->m_level_filename == target; };
+    const auto is_loaded = [&target](const Level* level) { return level->Get_Filename() == target; };
     if (!target.empty() && std::none_of(objects.begin(), objects.end(), is_loaded))
         Level::Preload_Source(target);
 }
@@ -380,10 +380,10 @@ void LevelManager::Draw(void)
 
 void LevelManager::Finish_Level(bool win_music /* = false */, std::string taken_exit /* = "" */)
 {
-    if (m_course_clear.entry_points && pActive_Level && !pActive_Level->m_level_filename.empty()) {
+    if (m_course_clear.entry_points && pActive_Level && !pActive_Level->Get_Filename().empty()) {
         auto& records = m_game_values.global;
         const auto level_name = pActive_Level->Get_Level_Name();
-        const bool user_level = pActive_Level->m_level_filename.parent_path() == pResource_Manager->Get_User_Level_Directory();
+        const bool user_level = pActive_Level->Get_Filename().parent_path() == pResource_Manager->Get_User_Level_Directory();
         const auto level_prefix = Collection::Level_Prefix(level_name, user_level);
         const auto earned = m_course_clear.Earned_Points(gp_hud->Get_Points());
         const auto score = static_cast<std::int64_t>(
@@ -391,8 +391,8 @@ void LevelManager::Finish_Level(bool win_music /* = false */, std::string taken_
         Collection::Record_Level(records, level_prefix, score,
             Collection::Read(m_game_values.level, Collection::run_red_jewels), taken_exit);
 
-        if (Game_Mode_Type != MODE_TYPE_LEVEL_CUSTOM && pActive_Overworld && pActive_Overworld->m_description) {
-            const auto world_prefix = Collection::World_Prefix(pActive_Overworld->m_description->m_name);
+        if (Game_Mode_Type != MODE_TYPE_LEVEL_CUSTOM && pActive_Overworld) {
+            const auto world_prefix = Collection::World_Prefix(pActive_Overworld->Get_Name());
             if (Collection::Record_World(records, world_prefix, level_prefix, score)) {
                 gp_hud->Add_Lives(1);
                 gp_hud->Set_Text(_("Collection reward: extra life"));
@@ -427,7 +427,7 @@ void LevelManager::Return_From_Level(bool win_music)
         Game_Action = GA_ENTER_MENU;
         Game_Action_Data_Start.add("screen_fadeout_speed", "1.5");
         Game_Action_Data_Middle.add("load_menu", int_to_string(MENU_START));
-        Game_Action_Data_Middle.add("menu_start_current_level", path_to_utf8(pActive_Level->m_level_filename));
+        Game_Action_Data_Middle.add("menu_start_current_level", path_to_utf8(pActive_Level->Get_Filename()));
         Game_Action_Data_End.add("screen_fadein_speed", "1.5");
     }
     else {
@@ -449,11 +449,11 @@ void LevelManager::Goto_Sub_Level(std::string str_level, const std::string& str_
 {
     // if empty use same level
     if (str_level.empty()) {
-        str_level = path_to_utf8(Trim_Filename(pActive_Level->m_level_filename, false, false));
+        str_level = pActive_Level->Get_Level_Name();
     }
 
     // same level
-    if (str_level.compare(path_to_utf8(Trim_Filename(pActive_Level->m_level_filename, false, false))) == 0) {
+    if (str_level.compare(pActive_Level->Get_Level_Name()) == 0) {
         pLevel_Player->Release_Item(true, true);
         pLevel_Player->Reset(false);
 

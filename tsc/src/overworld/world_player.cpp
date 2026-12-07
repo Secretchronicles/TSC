@@ -319,7 +319,7 @@ void OverworldPlayer::Activate_Waypoint(void)
                 Game_Action_Data_Start.add("music_fadeout", "1500");
                 Game_Action_Data_Start.add("screen_fadeout", int_to_string(EFFECT_OUT_BLACK_TILED_RECTS));
                 Game_Action_Data_Middle.add("enter_world", str_world.c_str());
-                Game_Action_Data_Middle.add("world_player_waypoint", path_to_utf8(overworld_origin->m_description->m_path).c_str());
+                Game_Action_Data_Middle.add("world_player_waypoint", path_to_utf8(overworld_origin->Get_Path()).c_str());
                 Game_Action_Data_End.add("screen_fadein", int_to_string(EFFECT_IN_BLACK));
             }
             else {

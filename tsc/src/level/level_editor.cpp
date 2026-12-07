@@ -140,7 +140,7 @@ bool EditorLevel::Key_Down(const sf::Event& evt)
     }
     // Move camera to level top edge
     else if (keyPressed->code == sf::Keyboard::Key::PageUp && keyPressed->shift) {
-        pActive_Camera->Set_Pos(pActive_Camera->m_x, pActive_Level->m_camera_limits.m_h);
+        pActive_Camera->Set_Pos(pActive_Camera->m_x, pActive_Level->Get_Camera_Limits().m_h);
     }
     // Move camera to level bottom edge
     else if (keyPressed->code == sf::Keyboard::Key::PageDown && keyPressed->shift) {
@@ -152,7 +152,7 @@ bool EditorLevel::Key_Down(const sf::Event& evt)
     }
     // Move camera to level right edge
     else if (keyPressed->code == sf::Keyboard::Key::PageDown) {
-        pActive_Camera->Set_Pos(pActive_Level->m_camera_limits.m_w - static_cast<float>(game_res_w), pActive_Camera->m_y);
+        pActive_Camera->Set_Pos(pActive_Level->Get_Camera_Limits().m_w - static_cast<float>(game_res_w), pActive_Camera->m_y);
     }
     // Handle level-editor-specific commands
     else if (keyPressed->code == sf::Keyboard::Key::M) {
@@ -197,7 +197,7 @@ void EditorLevel::Remove_Backup(const fs::path& filename)
 
 bool EditorLevel::Offer_Backup_Recovery()
 {
-    const auto source = Get_Backup_Path(mp_level->m_level_filename);
+    const auto source = Get_Backup_Path(mp_level->Get_Filename());
     if (!File_Exists(source)) {
         return false;
     }
@@ -208,7 +208,7 @@ bool EditorLevel::Offer_Backup_Recovery()
         return false;
     }
     if (choice == 0) {
-        Remove_Backup(mp_level->m_level_filename);
+        Remove_Backup(mp_level->Get_Filename());
         return false;
     }
 
@@ -221,7 +221,7 @@ bool EditorLevel::Offer_Backup_Recovery()
         pending = directory / fs::unique_path("%%%%-%%%%-%%%%.tmp");
         fs::copy_file(source, pending);
         fs::rename(pending, copy);
-        Remove_Backup(mp_level->m_level_filename);
+        Remove_Backup(mp_level->Get_Filename());
 
         Game_Action = GA_ENTER_LEVEL;
         Game_Mode_Type = MODE_TYPE_LEVEL_CUSTOM;
@@ -243,7 +243,7 @@ bool EditorLevel::Offer_Backup_Recovery()
 
 void EditorLevel::Update_Backup()
 {
-    const auto path = Get_Backup_Path(mp_level->m_level_filename);
+    const auto path = Get_Backup_Path(mp_level->Get_Filename());
     fs::path pending;
     try {
         auto checkpoint = mp_level->Serialize_For_Backup();
@@ -367,7 +367,7 @@ void EditorLevel::Function_Save(bool with_dialog /* = false */)
         return;
     }
 
-    const auto original = pActive_Level->m_level_filename;
+    const auto original = pActive_Level->Get_Filename();
     if (pActive_Level->Save()) {
         Remove_Backup(original);
         m_backup_checkpoint.reset();
@@ -384,7 +384,7 @@ void EditorLevel::Function_Save_as(void)
         return;
     }
 
-    const auto original = pActive_Level->m_level_filename;
+    const auto original = pActive_Level->Get_Filename();
     pActive_Level->Set_Filename(levelname, false);
     if (pActive_Level->Save()) {
         Remove_Backup(original);
@@ -392,14 +392,14 @@ void EditorLevel::Function_Save_as(void)
         m_defer_backup = false;
     }
     else {
-        pActive_Level->m_level_filename = original;
+        pActive_Level->Set_Resolved_Filename(original);
     }
 }
 
 void EditorLevel::Function_Delete(void)
 {
     std::string levelname = pActive_Level->Get_Level_Name();
-    const fs::path filename = pActive_Level->m_level_filename;
+    const fs::path filename = pActive_Level->Get_Filename();
     if (filename.parent_path() != pResource_Manager->Get_User_Level_Directory()) {
         gp_hud->Show_Warning(_("Shipped levels cannot be deleted from the editor."));
         return;

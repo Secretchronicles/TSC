@@ -125,7 +125,7 @@ void EditorWorld::Function_Load(void)
 void EditorWorld::Function_Save(bool with_dialog /* = false */)
 {
     // if denied
-    if (with_dialog && !Box_Question(_("Save ") + mp_overworld->m_description->m_name + " ?")) {
+    if (with_dialog && !Box_Question(_("Save ") + mp_overworld->Get_Name() + " ?")) {
         return;
     }
 
@@ -152,7 +152,7 @@ std::vector<Sprite*> EditorWorld::Parse_Items_File()
 std::string EditorWorld::Status_Bar_Ident() const
 {
     if (mp_overworld)
-        return mp_overworld->m_description->m_name;
+        return mp_overworld->Get_Name();
     else
         return "--";
 }
