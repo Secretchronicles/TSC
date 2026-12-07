@@ -116,6 +116,8 @@ namespace TSC {
         {
             m_anim_enabled = enabled;
         };
+        void Set_Animation_Paused(bool paused) { m_anim_paused = paused; }
+        bool Is_Animation_Paused() const { return m_anim_paused; }
         // Reset animation back to the first image
         inline void Reset_Animation(void)
         {
@@ -153,6 +155,7 @@ namespace TSC {
         int m_curr_img;
         // if animation is enabled
         bool m_anim_enabled;
+        bool m_anim_paused = false;
         // animation start image
         int m_anim_img_start;
         // animation end image

@@ -253,6 +253,98 @@ static mrb_value Set_Scale(mrb_state* state, mrb_value self)
     return mrb_float_value(state, scale);
 }
 
+/**
+ * Method: Enemy#set_ghost_style
+ *
+ *   set_ghost_style(tint, [opacity, flicker])
+ *
+ * Choose :white, :blue or :original for the tint. Opacity ranges from
+ * zero to one and defaults to 0.65. Flicker defaults to true.
+ * Use set_ghost_style(:original, 1.0, false) to restore the normal look.
+ * This changes appearance only. Use gravity_scale to adjust gravity.
+ */
+static mrb_value Set_Ghost_Style(mrb_state* state, mrb_value self)
+{
+    mrb_sym color;
+    mrb_float opacity = 0.65;
+    mrb_bool flicker = true;
+    mrb_get_args(state, "n|fb", &color, &opacity, &flicker);
+
+    Enemy::GhostTint tint;
+    if (color == mrb_intern_lit(state, "original"))
+        tint = Enemy::GhostTint::Original;
+    else if (color == mrb_intern_lit(state, "white"))
+        tint = Enemy::GhostTint::White;
+    else if (color == mrb_intern_lit(state, "blue"))
+        tint = Enemy::GhostTint::Blue;
+    else
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Ghost tint must be :original, :white or :blue");
+
+    if (!Get_Data_Ptr<Enemy>(state, self)->Set_Ghost_Style(tint, static_cast<float>(opacity), flicker))
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Ghost opacity must be between zero and one");
+    return self;
+}
+
+/**
+ * Method: Enemy#set_ghost_motion
+ *
+ *   set_ghost_motion(ignore_gravity, pause_animation, [through_terrain])
+ *
+ * Independently disable falling acceleration and pause automatic image
+ * animation. The optional third flag lets the enemy cross solid and
+ * one-way terrain tiles. Player and object contacts still apply.
+ */
+static mrb_value Set_Ghost_Motion(mrb_state* state, mrb_value self)
+{
+    mrb_bool ignore_gravity;
+    mrb_bool pause_animation;
+    mrb_bool through_terrain = false;
+    mrb_get_args(state, "bb|b", &ignore_gravity, &pause_animation, &through_terrain);
+    Get_Data_Ptr<Enemy>(state, self)->Set_Ghost_Motion(ignore_gravity, pause_animation, through_terrain);
+    return self;
+}
+
+/**
+ * Method: Enemy#set_ghost_path
+ *
+ *   set_ghost_path(identifier, [speed])
+ *
+ * Fly along the named level path at the given speed. Pass an empty
+ * identifier to return to the enemy's usual movement.
+ */
+static mrb_value Set_Ghost_Path(mrb_state* state, mrb_value self)
+{
+    char* path;
+    mrb_float speed = 2.0f;
+    mrb_get_args(state, "z|f", &path, &speed);
+    if (!Get_Data_Ptr<Enemy>(state, self)->Set_Ghost_Path(path, static_cast<float>(speed)))
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Ghost path speed must be finite and positive");
+    return self;
+}
+
+/**
+ * Method: Enemy#set_ghost_flight
+ *
+ *   set_ghost_flight(speed, pursue, [wave_amplitude, wave_period])
+ *
+ * Fly horizontally in the current direction or pursue Alex at the given
+ * speed. An optional vertical wave uses the specified amplitude in pixels
+ * and period in seconds. Zero speed and amplitude restore normal movement.
+ * A named ghost path takes precedence when present.
+ */
+static mrb_value Set_Ghost_Flight(mrb_state* state, mrb_value self)
+{
+    mrb_float speed;
+    mrb_bool pursue;
+    mrb_float amplitude = 0;
+    mrb_float period = 1;
+    mrb_get_args(state, "fb|ff", &speed, &pursue, &amplitude, &period);
+    if (!Get_Data_Ptr<Enemy>(state, self)->Set_Ghost_Flight(static_cast<float>(speed), pursue,
+            static_cast<float>(amplitude), static_cast<float>(period)))
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Ghost flight needs non-negative speed and amplitude, and a positive period");
+    return self;
+}
+
 void TSC::Scripting::Init_Enemy(mrb_state* p_state)
 {
     struct RClass* p_rcEnemy = mrb_define_class(p_state, "Enemy", mrb_class_get(p_state, "MovingSprite"));
@@ -261,6 +353,10 @@ void TSC::Scripting::Init_Enemy(mrb_state* p_state)
     mrb_define_method(p_state, p_rcEnemy, "initialize", Initialize, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcEnemy, "scale", Get_Scale, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcEnemy, "scale=", Set_Scale, MRB_ARGS_REQ(1));
+    mrb_define_method(p_state, p_rcEnemy, "set_ghost_style", Set_Ghost_Style, MRB_ARGS_ARG(1, 2));
+    mrb_define_method(p_state, p_rcEnemy, "set_ghost_motion", Set_Ghost_Motion, MRB_ARGS_ARG(2, 1));
+    mrb_define_method(p_state, p_rcEnemy, "set_ghost_path", Set_Ghost_Path, MRB_ARGS_ARG(1, 1));
+    mrb_define_method(p_state, p_rcEnemy, "set_ghost_flight", Set_Ghost_Flight, MRB_ARGS_ARG(2, 2));
     mrb_define_method(p_state, p_rcEnemy, "kill_points", Get_Kill_Points, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcEnemy, "kill_points=", Set_Kill_Points, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcEnemy, "kill_sound", Get_Kill_Sound, MRB_ARGS_NONE());

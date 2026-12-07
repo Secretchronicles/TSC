@@ -25,6 +25,7 @@
 #include "../scene/scene.hpp"
 #include "../core/sprite_manager.hpp"
 #include "../level/level_editor.hpp"
+#include "../enemies/enemy.hpp"
 #include "../overworld/world_editor.hpp"
 #include "../overworld/overworld.hpp"
 #include "../gui/menu.hpp"
@@ -1309,6 +1310,8 @@ void MouseCursor::Set_Active_Object(Sprite* sprite)
 
     if (sprite) {
         m_active_object = sprite;
+        if (auto* enemy = dynamic_cast<Enemy*>(sprite); enemy && pLevel_Editor->m_enabled)
+            enemy->Add_Ghost_Controls();
         m_active_object->Editor_Activate();
     }
 }

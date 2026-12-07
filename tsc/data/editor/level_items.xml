@@ -537,6 +537,38 @@ by selecting it from the editor's menu.
 	<item>
 		<property name="object_name" value="enemy" />
 		<property name="object_tags" value="level;enemy" />
+		<property name="type" value="larry" />
+		<property name="direction" value="right" />
+		<property name="ghost_style" value="white" />
+		<property name="ghost_opacity" value="0.68" />
+		<property name="ghost_flicker" value="1" />
+		<property name="ghost_no_gravity" value="1" />
+		<property name="ghost_pause_animation" value="0" />
+		<property name="ghost_through_terrain" value="1" />
+		<property name="ghost_flight_speed" value="2" />
+		<property name="ghost_pursue" value="0" />
+		<property name="ghost_wave_height" value="12" />
+		<property name="ghost_wave_period" value="2" />
+	</item>
+	<item>
+		<property name="object_name" value="enemy" />
+		<property name="object_tags" value="level;enemy" />
+		<property name="type" value="pip" />
+		<property name="direction" value="right" />
+		<property name="ghost_style" value="blue" />
+		<property name="ghost_opacity" value="0.68" />
+		<property name="ghost_flicker" value="1" />
+		<property name="ghost_no_gravity" value="1" />
+		<property name="ghost_pause_animation" value="1" />
+		<property name="ghost_through_terrain" value="1" />
+		<property name="ghost_flight_speed" value="2" />
+		<property name="ghost_pursue" value="1" />
+		<property name="ghost_wave_height" value="12" />
+		<property name="ghost_wave_period" value="2" />
+	</item>
+	<item>
+		<property name="object_name" value="enemy" />
+		<property name="object_tags" value="level;enemy" />
 		<property name="type" value="doom_larry" />
 		<property name="direction" value="left" />
 	</item>

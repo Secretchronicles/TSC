@@ -22,10 +22,13 @@
 #include "../audio/audio.hpp"
 #include "../scripting/objects/enemies/mrb_enemy.hpp"
 #include "../objects/ball.hpp"
+#include <memory>
 
 namespace TSC {
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
+
+    class PathState;
 
     class Enemy : public MovingSprite {
     public:
@@ -93,6 +96,18 @@ namespace TSC {
         bool Set_Custom_Scale(float scale);
         float Get_Custom_Scale() const { return m_custom_scale; }
 
+        enum class GhostTint { Original, White, Blue };
+        bool Set_Ghost_Style(GhostTint tint, float opacity, bool flicker);
+        void Set_Ghost_Motion(bool ignore_gravity, bool pause_animation, bool passthrough_terrain = false);
+        bool Set_Ghost_Path(const std::string& path, float speed);
+        bool Set_Ghost_Flight(float speed, bool pursue, float amplitude, float period);
+        void Load_Ghost_Settings(XmlAttributes& attributes);
+        void Collide_Move() override;
+        void Copy_Ghost_Settings_To(Enemy& copy) const;
+        void Add_Ghost_Controls();
+        void Editor_Activate() override;
+        void Draw(SurfaceRequest* request = nullptr) override;
+
         // if dead
         bool m_dead;
 
@@ -129,7 +144,27 @@ namespace TSC {
         void Ball_Destroy_Animation(const Ball& ball);
         void Ball_Generate_Jewel(const ObjectCollision* p_collision);
     private:
+        void Save_Ghost_Settings(xmlpp::Element* element, bool save_progress) const;
+        void Restore_Ghost_Path_Position(unsigned int segment, float offset, bool forward);
+        void Collide_Ghost_Flight();
+        void Collide_Ghost_Path();
         float m_custom_scale = 1.0f;
+        GhostTint m_ghost_tint = GhostTint::Original;
+        float m_ghost_opacity = 1.0f;
+        bool m_ghost_flicker = false;
+        bool m_ghost_style_set = false;
+        bool m_ghost_motion_set = false;
+        float m_ghost_phase = 0.0f;
+        bool m_ghost_path_set = false;
+        bool m_ghost_path_position_pending = false;
+        float m_ghost_path_speed = 2.0f;
+        std::shared_ptr<PathState> m_ghost_path;
+        bool m_ghost_flight_set = false;
+        bool m_ghost_pursue = false;
+        float m_ghost_flight_speed = 0.0f;
+        float m_ghost_wave_height = 0.0f;
+        float m_ghost_wave_period = 1.0f;
+        float m_ghost_wave_phase = 0.0f;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

@@ -586,7 +586,7 @@ void MovingSprite::Update(void)
 
 void MovingSprite::Apply_Gravity(float acceleration)
 {
-    if (Is_Float_Equal(m_gravity_max, 0.0f) || m_gravity_scale == 0.0f)
+    if (m_ignore_gravity || Is_Float_Equal(m_gravity_max, 0.0f) || m_gravity_scale == 0.0f)
         return;
 
     const float scene_scale = pActive_Level && pActive_Level->m_sprite_manager == m_sprite_manager
@@ -717,6 +717,12 @@ ObjectCollisionType* MovingSprite::Collision_Check_Absolute(const float x, const
     return Collision_Check(&new_rect, check_type, objects);
 }
 
+bool MovingSprite::Ignores_Terrain(const Sprite* sprite) const
+{
+    return m_passthrough_terrain && sprite && sprite->Is_Basic_Sprite() &&
+        (sprite->m_massive_type == MASS_MASSIVE || sprite->m_massive_type == MASS_HALFMASSIVE);
+}
+
 ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const ColCheckType check_type /* = COLLIDE_COMPLETE */, SpriteList* objects /* = NULL */)
 {
     // blocking collisions list
@@ -762,8 +768,8 @@ ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const
         // get object pointer
         Sprite* level_object = (*itr);
 
-        // if the same object or destroyed object
-        if (this == level_object || level_object->m_auto_destroy) {
+        // Ignore the mover, destroyed objects and terrain this sprite can pass through.
+        if (this == level_object || level_object->m_auto_destroy || Ignores_Terrain(level_object)) {
             continue;
         }
 
@@ -866,7 +872,7 @@ bool MovingSprite::Is_Out_Of_Level_Bottom(const float move_y) const
 bool MovingSprite::Set_On_Ground(Sprite* obj, bool set_on_top /* = true */)
 {
     // invalid or can't be on ground
-    if (!obj || !m_can_be_on_ground) {
+    if (!obj || !m_can_be_on_ground || Ignores_Terrain(obj)) {
         return false;
     }
 
@@ -1309,6 +1315,9 @@ void MovingSprite::Send_Collision(const ObjectCollision* collision, bool handle_
 
 void MovingSprite::Handle_Collision(ObjectCollision* collision)
 {
+    if (Ignores_Terrain(collision->m_obj))
+        return;
+
     // ignore player/enemy if frozen
     if (collision->m_array == ARRAY_PLAYER || collision->m_array == ARRAY_ENEMY) {
         if (m_freeze_counter) {

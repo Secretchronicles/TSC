@@ -17,16 +17,23 @@
 #include "../enemies/enemy.hpp"
 #include <cmath>
 #include "../core/camera.hpp"
+#include "../core/xml_attributes.hpp"
 #include "../video/animation.hpp"
+#include "../video/renderer.hpp"
 #include "../user/savegame/save.hpp"
 #include "../core/game_core.hpp"
 #include "../core/i18n.hpp"
 #include "../level/level_player.hpp"
 #include "../level/level_manager.hpp"
+#include "../level/level_settings.hpp"
+#include "../core/sprite_manager.hpp"
+#include "../level/level_editor.hpp"
 #include "../scripting/events/die_event.hpp"
 #include "../gui/hud.hpp"
-#include "../core/sprite_manager.hpp"
 #include "../objects/jewel.hpp"
+#include "../objects/path.hpp"
+
+#include <memory>
 
 namespace TSC {
 
@@ -79,12 +86,406 @@ bool Enemy::Set_Custom_Scale(float scale)
     return true;
 }
 
+bool Enemy::Set_Ghost_Style(GhostTint tint, float opacity, bool flicker)
+{
+    if (!std::isfinite(opacity) || opacity < 0.0f || opacity > 1.0f)
+        return false;
+    m_ghost_style_set = true;
+    m_ghost_tint = tint;
+    m_ghost_opacity = opacity;
+    m_ghost_flicker = flicker;
+    return true;
+}
+
+void Enemy::Set_Ghost_Motion(bool ignore_gravity, bool pause_animation, bool passthrough_terrain)
+{
+    m_ghost_motion_set = true;
+    m_ignore_gravity = ignore_gravity;
+    m_passthrough_terrain = passthrough_terrain;
+    if (Ignores_Terrain(m_ground_object))
+        Reset_On_Ground();
+    Set_Animation_Paused(pause_animation);
+}
+
+bool Enemy::Set_Ghost_Path(const std::string& path, float speed)
+{
+    if (!std::isfinite(speed) || speed <= 0.0f)
+        return false;
+
+    m_ghost_path_set = true;
+    m_ghost_path_speed = speed;
+    if (path.empty()) {
+        m_ghost_path.reset();
+        m_ghost_path_position_pending = false;
+    }
+    else if (!m_ghost_path || m_ghost_path->m_path_identifier != path) {
+        m_ghost_path = std::make_shared<PathState>(m_sprite_manager);
+        m_ghost_path_position_pending = false;
+        // Link on movement, after all authored objects have been loaded.
+        m_ghost_path->m_path_identifier = path;
+    }
+    return true;
+}
+
+bool Enemy::Set_Ghost_Flight(float speed, bool pursue, float amplitude, float period)
+{
+    if (!std::isfinite(speed) || speed < 0.0f || !std::isfinite(amplitude) || amplitude < 0.0f ||
+        !std::isfinite(period) || period <= 0.0f)
+        return false;
+
+    m_ghost_flight_set = true;
+    m_ghost_flight_speed = speed;
+    m_ghost_pursue = pursue;
+    m_ghost_wave_height = amplitude;
+    m_ghost_wave_period = period;
+    return true;
+}
+
+void Enemy::Restore_Ghost_Path_Position(unsigned int segment, float offset, bool forward)
+{
+    if (!m_ghost_path || !std::isfinite(offset))
+        return;
+
+    m_ghost_path->m_current_segment = segment;
+    m_ghost_path->m_current_segment_pos = offset;
+    m_ghost_path->m_forward = forward;
+    m_ghost_path_position_pending = true;
+}
+
+void Enemy::Collide_Move()
+{
+    if (m_dead || m_state == STA_OBJ_LINKED ||
+        (!m_ghost_path && m_ghost_flight_speed == 0.0f && m_ghost_wave_height == 0.0f)) {
+        MovingSprite::Collide_Move();
+        return;
+    }
+    if (!Can_Update_In_Range() || m_freeze_counter > 0.0f)
+        return;
+
+    if (m_ghost_path)
+        Collide_Ghost_Path();
+    else
+        Collide_Ghost_Flight();
+}
+
+void Enemy::Collide_Ghost_Flight()
+{
+    const float step = pFramerate->m_speed_factor;
+    float dx = m_velx * step;
+    float dy = m_vely * step;
+    if (m_ghost_flight_speed > 0.0f) {
+        const float distance = m_ghost_flight_speed * step;
+        dx = m_direction == DIR_LEFT ? -distance : distance;
+
+        if (m_ghost_pursue && pLevel_Player && pLevel_Player->m_active && pLevel_Player->m_alex_type != ALEX_DEAD) {
+            dx = pLevel_Player->m_col_rect.m_x + pLevel_Player->m_col_rect.m_w * 0.5f -
+                (m_col_rect.m_x + m_col_rect.m_w * 0.5f);
+            dy = pLevel_Player->m_col_rect.m_y + pLevel_Player->m_col_rect.m_h * 0.5f -
+                (m_col_rect.m_y + m_col_rect.m_h * 0.5f);
+            const float length = std::hypot(dx, dy);
+            if (length > distance) {
+                dx *= distance / length;
+                dy *= distance / length;
+            }
+            if (dx != 0.0f)
+                Set_Direction(dx < 0.0f ? DIR_LEFT : DIR_RIGHT, false);
+        }
+    }
+
+    if (m_ghost_wave_height > 0.0f) {
+        constexpr float cycle = 6.2831853f;
+        const float phase = static_cast<float>(std::fmod(m_ghost_wave_phase +
+            static_cast<double>(step) * cycle / (speedfactor_fps * static_cast<double>(m_ghost_wave_period)), cycle));
+        dy += m_ghost_wave_height * (std::sin(phase) - std::sin(m_ghost_wave_phase));
+        m_ghost_wave_phase = phase;
+    }
+    Col_Move(dx, dy, true, false, false);
+}
+
+void Enemy::Collide_Ghost_Path()
+{
+    // Keep the route alive if an out-of-level callback reconfigures the enemy.
+    const auto current_route = m_ghost_path;
+    auto& route = *current_route;
+    if (route.m_sprite_manager != m_sprite_manager || (route.m_path && route.m_path->m_auto_destroy)) {
+        const auto identifier = route.m_path_identifier;
+        route.Set_Path_Identifier({});
+        route.m_path_identifier = identifier;
+        route.Set_Sprite_Manager(m_sprite_manager);
+    }
+    if (!route.m_path || m_ghost_path_position_pending) {
+        const auto segment = route.m_current_segment;
+        const auto offset = route.m_current_segment_pos;
+        const bool forward = route.m_forward;
+        route.Set_Path_Identifier(route.m_path_identifier);
+        if (!route.m_path || route.m_path->m_segments.empty()) {
+            MovingSprite::Collide_Move();
+            return;
+        }
+
+        if (m_ghost_path_position_pending && segment < route.m_path->m_segments.size()) {
+            const auto& line = route.m_path->m_segments[segment];
+            route.m_current_segment = segment;
+            route.m_current_segment_pos = std::clamp(offset, 0.0f, line.m_distance);
+            route.m_forward = forward;
+            route.m_pos_x = line.m_x1 + line.m_ux * route.m_current_segment_pos;
+            route.m_pos_y = line.m_y1 + line.m_uy * route.m_current_segment_pos;
+        }
+        m_ghost_path_position_pending = false;
+    }
+    if (route.m_path->m_segments.empty())
+        return;
+
+    // Calculate the desired route position, then let normal collision handling move the enemy.
+    const auto segment = route.m_current_segment;
+    const auto offset = route.m_current_segment_pos;
+    const auto position_x = route.m_pos_x;
+    const auto position_y = route.m_pos_y;
+    const bool forward = route.m_forward;
+    const bool can_continue = route.Path_Move(m_ghost_path_speed * pFramerate->m_speed_factor);
+    const float target_x = route.m_path->m_start_pos_x + route.m_pos_x;
+    const float target_y = route.m_path->m_start_pos_y + route.m_pos_y;
+    Col_Move(target_x - m_pos_x, target_y - m_pos_y, true, false, false);
+    if (m_ghost_path != current_route || !route.m_path)
+        return;
+    if (!Is_Float_Equal(m_pos_x, target_x) || !Is_Float_Equal(m_pos_y, target_y)) {
+        route.m_current_segment = segment;
+        route.m_current_segment_pos = offset;
+        route.m_pos_x = position_x;
+        route.m_pos_y = position_y;
+        route.m_forward = forward;
+    }
+    else if (!can_continue && !route.m_path->m_rewind) {
+        route.Move_Toggle();
+    }
+}
+
+void Enemy::Load_Ghost_Settings(XmlAttributes& attributes)
+{
+    if (attributes.exists("ghost_flight_speed")) {
+        Set_Ghost_Flight(attributes.fetch<float>("ghost_flight_speed", 0.0f),
+            attributes.fetch<bool>("ghost_pursue", false), attributes.fetch<float>("ghost_wave_height", 0.0f),
+            attributes.fetch<float>("ghost_wave_period", 1.0f));
+        const auto phase = attributes.fetch<float>("ghost_wave_phase", 0.0f);
+        if (std::isfinite(phase))
+            m_ghost_wave_phase = phase;
+    }
+    if (attributes.exists("ghost_path")) {
+        Set_Ghost_Path(attributes["ghost_path"], attributes.fetch<float>("ghost_path_speed", 2.0f));
+        if (attributes.exists("ghost_path_segment"))
+            Restore_Ghost_Path_Position(attributes.fetch<unsigned int>("ghost_path_segment", 0),
+                attributes.fetch<float>("ghost_path_offset", 0.0f), attributes.fetch<bool>("ghost_path_forward", true));
+    }
+    if (attributes.exists("ghost_no_gravity") || attributes.exists("ghost_pause_animation") ||
+        attributes.exists("ghost_through_terrain"))
+        Set_Ghost_Motion(attributes.fetch<bool>("ghost_no_gravity", false),
+            attributes.fetch<bool>("ghost_pause_animation", false),
+            attributes.fetch<bool>("ghost_through_terrain", false));
+    if (!attributes.exists("ghost_style"))
+        return;
+
+    const auto& style = attributes["ghost_style"];
+    const auto tint = style == "white" ? GhostTint::White
+        : style == "blue" ? GhostTint::Blue : GhostTint::Original;
+    Set_Ghost_Style(tint, attributes.fetch<float>("ghost_opacity", 0.65f),
+        attributes.fetch<bool>("ghost_flicker", true));
+}
+
+void Enemy::Copy_Ghost_Settings_To(Enemy& copy) const
+{
+    if (m_ghost_style_set)
+        copy.Set_Ghost_Style(m_ghost_tint, m_ghost_opacity, m_ghost_flicker);
+    if (m_ghost_motion_set)
+        copy.Set_Ghost_Motion(m_ignore_gravity, Is_Animation_Paused(), m_passthrough_terrain);
+    if (m_ghost_path_set)
+        copy.Set_Ghost_Path(m_ghost_path ? m_ghost_path->m_path_identifier : std::string(), m_ghost_path_speed);
+    if (m_ghost_flight_set)
+        copy.Set_Ghost_Flight(m_ghost_flight_speed, m_ghost_pursue, m_ghost_wave_height, m_ghost_wave_period);
+}
+
+void Enemy::Add_Ghost_Controls()
+{
+    auto& manager = CEGUI::WindowManager::getSingleton();
+    auto* tint = static_cast<CEGUI::Combobox*>(manager.createWindow("TSCLook256/Combobox", "editor_enemy_ghost_tint"));
+    tint->setReadOnly(true);
+    const auto add_tint = [this, tint](const CEGUI::String& label, GhostTint value) {
+        auto* entry = new CEGUI::ListboxTextItem(label, static_cast<unsigned int>(value));
+        tint->addItem(entry);
+        if (m_ghost_tint == value) {
+            tint->setItemSelectState(entry, true);
+            tint->setText(label);
+        }
+    };
+    add_tint(UTF8_("Original"), GhostTint::Original);
+    add_tint(UTF8_("White"), GhostTint::White);
+    add_tint(UTF8_("Blue"), GhostTint::Blue);
+    tint->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, [this, tint](const CEGUI::EventArgs&) {
+        const auto* entry = tint->getSelectedItem();
+        if (entry)
+            Set_Ghost_Style(static_cast<GhostTint>(entry->getID()), m_ghost_opacity, m_ghost_flicker);
+        return true;
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Ghost tint"), UTF8_("Color tint for this enemy."), tint);
+
+    auto* opacity = static_cast<CEGUI::Spinner*>(manager.createWindow("TSCLook256/Spinner", "editor_enemy_ghost_opacity"));
+    opacity->setTextInputMode(CEGUI::Spinner::FloatingPoint);
+    opacity->setMinimumValue(0.0);
+    opacity->setMaximumValue(1.0);
+    opacity->setStepSize(0.05);
+    opacity->setCurrentValue(m_ghost_opacity);
+    opacity->subscribeEvent(CEGUI::Spinner::EventValueChanged, [this, opacity](const CEGUI::EventArgs&) {
+        return Set_Ghost_Style(m_ghost_tint, static_cast<float>(opacity->getCurrentValue()), m_ghost_flicker);
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Opacity"), UTF8_("Zero is invisible, one is fully opaque."), opacity);
+
+    auto* flicker = static_cast<CEGUI::ToggleButton*>(manager.createWindow("TSCLook256/Checkbox", "editor_enemy_ghost_flicker"));
+    flicker->setSelected(m_ghost_flicker);
+    flicker->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged, [this, flicker](const CEGUI::EventArgs&) {
+        return Set_Ghost_Style(m_ghost_tint, m_ghost_opacity, flicker->isSelected());
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Ghost flicker"), UTF8_("Vary the opacity while the enemy moves."), flicker);
+
+    auto* no_gravity = static_cast<CEGUI::ToggleButton*>(manager.createWindow("TSCLook256/Checkbox", "editor_enemy_ghost_no_gravity"));
+    no_gravity->setSelected(m_ignore_gravity);
+    no_gravity->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged, [this, no_gravity](const CEGUI::EventArgs&) {
+        Set_Ghost_Motion(no_gravity->isSelected(), Is_Animation_Paused(), m_passthrough_terrain);
+        return true;
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Ignore gravity"), UTF8_("Move without falling acceleration."), no_gravity);
+
+    auto* pause = static_cast<CEGUI::ToggleButton*>(manager.createWindow("TSCLook256/Checkbox", "editor_enemy_ghost_pause_animation"));
+    pause->setSelected(Is_Animation_Paused());
+    pause->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged, [this, pause](const CEGUI::EventArgs&) {
+        Set_Ghost_Motion(m_ignore_gravity, pause->isSelected(), m_passthrough_terrain);
+        return true;
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Pause frame animation"), UTF8_("Keep the current frame of an animation."), pause);
+
+    auto* through_terrain = static_cast<CEGUI::ToggleButton*>(manager.createWindow("TSCLook256/Checkbox", "editor_enemy_ghost_through_terrain"));
+    through_terrain->setSelected(m_passthrough_terrain);
+    through_terrain->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged, [this, through_terrain](const CEGUI::EventArgs&) {
+        Set_Ghost_Motion(m_ignore_gravity, Is_Animation_Paused(), through_terrain->isSelected());
+        return true;
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Pass through terrain"), UTF8_("Ignore walls and floors made from level terrain tiles."), through_terrain);
+
+    auto* path = static_cast<CEGUI::Editbox*>(manager.createWindow("TSCLook256/Editbox", "editor_enemy_ghost_path"));
+    if (m_ghost_path)
+        path->setText(m_ghost_path->m_path_identifier);
+    path->subscribeEvent(CEGUI::Editbox::EventTextChanged, [this, path](const CEGUI::EventArgs&) {
+        return Set_Ghost_Path(path->getText().c_str(), m_ghost_path_speed);
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Ghost path"), UTF8_("Path identifier. Leave empty for normal enemy movement."), path);
+
+    auto* speed = static_cast<CEGUI::Spinner*>(manager.createWindow("TSCLook256/Spinner", "editor_enemy_ghost_path_speed"));
+    speed->setTextInputMode(CEGUI::Spinner::FloatingPoint);
+    speed->setMinimumValue(0.1);
+    speed->setMaximumValue(100);
+    speed->setStepSize(0.1);
+    speed->setCurrentValue(m_ghost_path_speed);
+    speed->subscribeEvent(CEGUI::Spinner::EventValueChanged, [this, speed](const CEGUI::EventArgs&) {
+        return Set_Ghost_Path(m_ghost_path ? m_ghost_path->m_path_identifier : std::string(),
+            static_cast<float>(speed->getCurrentValue()));
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Ghost path speed"), UTF8_("Speed along the path."), speed);
+
+    const auto add_flight_value = [&](const char* id, const CEGUI::String& label, float Enemy::*setting,
+                                     float minimum, float maximum) {
+        auto* field = static_cast<CEGUI::Spinner*>(manager.createWindow("TSCLook256/Spinner", id));
+        field->setTextInputMode(CEGUI::Spinner::FloatingPoint);
+        field->setMinimumValue(minimum);
+        field->setMaximumValue(maximum);
+        field->setStepSize(0.1);
+        field->setCurrentValue(this->*setting);
+        field->subscribeEvent(CEGUI::Spinner::EventValueChanged, [this, field, setting](const CEGUI::EventArgs&) {
+            this->*setting = static_cast<float>(field->getCurrentValue());
+            m_ghost_flight_set = true;
+            return true;
+        });
+        pLevel_Editor->Add_Config_Widget(label, "", field);
+    };
+    add_flight_value("editor_enemy_ghost_flight_speed", UTF8_("Ghost flight speed"), &Enemy::m_ghost_flight_speed, 0.0f, 100.0f);
+    add_flight_value("editor_enemy_ghost_wave_height", UTF8_("Ghost wave amplitude"), &Enemy::m_ghost_wave_height, 0.0f, 1000.0f);
+    add_flight_value("editor_enemy_ghost_wave_period", UTF8_("Ghost wave period (seconds)"), &Enemy::m_ghost_wave_period, 0.1f, 100.0f);
+
+    auto* pursue = static_cast<CEGUI::ToggleButton*>(manager.createWindow("TSCLook256/Checkbox", "editor_enemy_ghost_pursue"));
+    pursue->setSelected(m_ghost_pursue);
+    pursue->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged, [this, pursue](const CEGUI::EventArgs&) {
+        return Set_Ghost_Flight(m_ghost_flight_speed, pursue->isSelected(), m_ghost_wave_height, m_ghost_wave_period);
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Pursue Alex"), UTF8_("Follow Alex when a positive ghost flight speed is set."), pursue);
+}
+
+void Enemy::Editor_Activate()
+{
+    if (pLevel_Editor->m_enabled)
+        Editor_Init();
+}
+
+void Enemy::Draw(SurfaceRequest* request)
+{
+    if (m_ghost_tint == GhostTint::Original && m_ghost_opacity == 1.0f && !m_ghost_flicker) {
+        MovingSprite::Draw(request);
+        return;
+    }
+    if (!m_valid_draw)
+        return;
+
+    std::unique_ptr<SurfaceRequest> owned;
+    if (!request) {
+        owned = std::make_unique<SurfaceRequest>();
+        request = owned.get();
+    }
+
+    MovingSprite::Draw(request);
+    if (request->m_combine_type == 0 && m_ghost_tint != GhostTint::Original) {
+        request->m_combine_type = GL_ADD;
+        const float warmth = m_ghost_tint == GhostTint::Blue ? 0.12f : 0.56f;
+        request->m_combine_color[0] = warmth;
+        request->m_combine_color[1] = m_ghost_tint == GhostTint::Blue ? 0.35f : warmth;
+        request->m_combine_color[2] = 0.56f;
+    }
+    const float flicker = m_ghost_flicker ? 0.88f + 0.12f * std::sin(m_ghost_phase) : 1.0f;
+    request->m_color.alpha = static_cast<uint8_t>(std::lround(request->m_color.alpha * m_ghost_opacity * flicker));
+    if (owned)
+        pRenderer->Add(owned.release());
+}
+
 void Enemy::Load_From_Savegame(SaveLevelObject* save_object)
 {
     MovingSprite::Load_From_Savegame(save_object);
     if (save_object->exists("custom_scale"))
         Set_Custom_Scale(string_to_float(save_object->Get_Value("custom_scale")));
+    if (save_object->exists("ghost_style")) {
+        const auto style = save_object->Get_Value("ghost_style");
+        const auto tint = style == "white" ? GhostTint::White
+            : style == "blue" ? GhostTint::Blue : GhostTint::Original;
+        Set_Ghost_Style(tint, string_to_float(save_object->Get_Value("ghost_opacity")),
+            save_object->Get_Value("ghost_flicker") == "1");
+    }
 
+
+    if (save_object->exists("ghost_no_gravity") || save_object->exists("ghost_pause_animation") ||
+        save_object->exists("ghost_through_terrain"))
+        Set_Ghost_Motion(save_object->Get_Value("ghost_no_gravity") == "1",
+            save_object->Get_Value("ghost_pause_animation") == "1",
+            save_object->Get_Value("ghost_through_terrain") == "1");
+
+    if (save_object->exists("ghost_path")) {
+        Set_Ghost_Path(save_object->Get_Value("ghost_path"), string_to_float(save_object->Get_Value("ghost_path_speed")));
+        if (save_object->exists("ghost_path_segment"))
+            Restore_Ghost_Path_Position(string_to_uint(save_object->Get_Value("ghost_path_segment")),
+                string_to_float(save_object->Get_Value("ghost_path_offset")), save_object->Get_Value("ghost_path_forward") == "1");
+    }
+
+    if (save_object->exists("ghost_flight_speed")) {
+        Set_Ghost_Flight(string_to_float(save_object->Get_Value("ghost_flight_speed")),
+            save_object->Get_Value("ghost_pursue") == "1", string_to_float(save_object->Get_Value("ghost_wave_height")),
+            string_to_float(save_object->Get_Value("ghost_wave_period")));
+        const auto phase = string_to_float(save_object->Get_Value("ghost_wave_phase"));
+        if (std::isfinite(phase))
+            m_ghost_wave_phase = phase;
+    }
 
     // dead
     if (save_object->exists("dead")) {
@@ -97,6 +498,7 @@ bool Enemy::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     MovingSprite::Save_To_Savegame_XML_Node(p_element);
     if (m_custom_scale != 1.0f)
         Add_Property(p_element, "custom_scale", m_custom_scale);
+    Save_Ghost_Settings(p_element, true);
 
 
     // dead ( only save if needed )
@@ -124,6 +526,8 @@ void Enemy::Set_Dead(bool enable /* = true */)
 void Enemy::Update(void)
 {
     MovingSprite::Update();
+    if (m_ghost_flicker)
+        m_ghost_phase = std::fmod(m_ghost_phase + 0.2f * pFramerate->m_speed_factor, 6.2831853f);
 
     // dying animation
     if (m_dead && m_active) {
@@ -345,14 +749,52 @@ void Enemy::Handle_Ball_Hit(const Ball& ball, const ObjectCollision* p_collision
 
 xmlpp::Element* Enemy::Save_To_XML_Node(xmlpp::Element* p_element)
 {
-    return MovingSprite::Save_To_XML_Node(p_element);
+    auto* node = MovingSprite::Save_To_XML_Node(p_element);
+    Save_Ghost_Settings(node, m_spawned);
+    return node;
+}
+
+void Enemy::Save_Ghost_Settings(xmlpp::Element* element, bool save_progress) const
+{
+    if (m_ghost_flight_set) {
+        Add_Property(element, "ghost_flight_speed", m_ghost_flight_speed);
+        Add_Property(element, "ghost_pursue", static_cast<int>(m_ghost_pursue));
+        Add_Property(element, "ghost_wave_height", m_ghost_wave_height);
+        Add_Property(element, "ghost_wave_period", m_ghost_wave_period);
+        if (save_progress)
+            Add_Property(element, "ghost_wave_phase", m_ghost_wave_phase);
+    }
+    if (m_ghost_path_set) {
+        Add_Property(element, "ghost_path", m_ghost_path ? m_ghost_path->m_path_identifier : std::string());
+        Add_Property(element, "ghost_path_speed", m_ghost_path_speed);
+        if (save_progress && m_ghost_path && (m_ghost_path->m_path || m_ghost_path_position_pending)) {
+            Add_Property(element, "ghost_path_segment", m_ghost_path->m_current_segment);
+            Add_Property(element, "ghost_path_offset", m_ghost_path->m_current_segment_pos);
+            Add_Property(element, "ghost_path_forward", static_cast<int>(m_ghost_path->m_forward));
+        }
+    }
+    if (m_ghost_motion_set) {
+        Add_Property(element, "ghost_no_gravity", static_cast<int>(m_ignore_gravity));
+        Add_Property(element, "ghost_pause_animation", static_cast<int>(Is_Animation_Paused()));
+        Add_Property(element, "ghost_through_terrain", static_cast<int>(m_passthrough_terrain));
+    }
+    if (!m_ghost_style_set)
+        return;
+
+    const char* style = m_ghost_tint == GhostTint::White ? "white"
+        : m_ghost_tint == GhostTint::Blue ? "blue" : "original";
+    Add_Property(element, "ghost_style", std::string(style));
+    Add_Property(element, "ghost_opacity", m_ghost_opacity);
+    Add_Property(element, "ghost_flicker", static_cast<int>(m_ghost_flicker));
 }
 
 std::string Enemy::Create_Name() const
 {
     std::stringstream ss;
-    ss << m_name
-       << " " << _(Get_Direction_Name(m_start_direction).c_str());
+    ss << m_name;
+    if (m_ghost_tint != GhostTint::Original)
+        ss << " (" << _("Ghost") << ")";
+    ss << " " << _(Get_Direction_Name(m_start_direction).c_str());
 
     return ss.str();
 }

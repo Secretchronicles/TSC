@@ -330,7 +330,7 @@ void ImageSet::Update_Animation(void)
     m_anim_last_ticks = pFramerate->m_last_ticks;
 
     // if not valid
-    if (!m_anim_enabled || m_anim_img_end == 0) {
+    if (!m_anim_enabled || m_anim_paused || m_anim_img_end == 0) {
         return;
     }
 

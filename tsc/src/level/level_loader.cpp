@@ -18,6 +18,7 @@
 #include <unordered_map>
 
 #include "../core/errors.hpp"
+#include "../enemies/enemy.hpp"
 #include "level_loader.hpp"
 #include "object_factory.hpp"
 #include "level_player.hpp"
@@ -464,5 +465,14 @@ std::vector<Sprite*> LevelLoader::Create_Level_Objects_From_XML_Tag(const std::s
         return {};
     }
 
-    return factory->second(attributes, engine_version, manager);
+    auto objects = factory->second(attributes, engine_version, manager);
+    if (attributes.exists("ghost_style") || attributes.exists("ghost_no_gravity") ||
+        attributes.exists("ghost_pause_animation") || attributes.exists("ghost_through_terrain") ||
+        attributes.exists("ghost_path") || attributes.exists("ghost_flight_speed")) {
+        for (auto* object : objects) {
+            if (auto* enemy = dynamic_cast<Enemy*>(object))
+                enemy->Load_Ghost_Settings(attributes);
+        }
+    }
+    return objects;
 }

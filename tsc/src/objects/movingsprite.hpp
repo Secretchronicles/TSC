@@ -307,6 +307,9 @@ namespace TSC {
     protected:
         // Apply falling acceleration for this frame, up to the configured terminal velocity.
         void Apply_Gravity(float acceleration);
+        bool m_ignore_gravity = false;
+        bool Ignores_Terrain(const Sprite* sprite) const;
+        bool m_passthrough_terrain = false;
 
     private:
         float m_gravity_scale = 1.0f;

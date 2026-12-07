@@ -34,6 +34,7 @@
 #include "../scripting/events/touch_event.hpp"
 #include "../level/level_settings.hpp"
 #include "../level/level_editor.hpp"
+#include "../enemies/enemy.hpp"
 #include "../overworld/world_editor.hpp"
 #include "../core/file_parser.hpp"
 #include "../core/filesystem/resource_manager.hpp"
@@ -446,6 +447,10 @@ Sprite* Sprite::Copy() const
         copy->m_uid = -1;
         copy->Set_Active(m_active);
         copy->m_blowable = m_blowable;
+        if (const auto* enemy = dynamic_cast<const Enemy*>(this)) {
+            if (auto* enemy_copy = dynamic_cast<Enemy*>(copy))
+                enemy->Copy_Ghost_Settings_To(*enemy_copy);
+        }
     }
     return copy;
 }

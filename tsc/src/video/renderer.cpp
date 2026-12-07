@@ -164,7 +164,8 @@ void RenderRequestAdvanced::Render_Advanced(void)
         glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_COMBINE);
         glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_RGB, m_combine_type);
         glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_RGB, GL_CONSTANT);
-        glTexEnvfv(GL_TEXTURE_ENV, GL_TEXTURE_ENV_COLOR, m_combine_color);
+        const GLfloat tint[] = {m_combine_color[0], m_combine_color[1], m_combine_color[2], 0.0f};
+        glTexEnvfv(GL_TEXTURE_ENV, GL_TEXTURE_ENV_COLOR, tint);
         glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE1_RGB, GL_TEXTURE);
     }
 }
@@ -173,7 +174,7 @@ void RenderRequestAdvanced::Render_Advanced_Clear(void) const
 {
     // clear color modifications
     if (m_combine_type != 0) {
-        float col[3] = { 0.0f, 0.0f, 0.0f };
+        const GLfloat col[4] = {};
         glTexEnvfv(GL_TEXTURE_ENV, GL_TEXTURE_ENV_COLOR, col);
         glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_RGB, GL_MODULATE);
         glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
