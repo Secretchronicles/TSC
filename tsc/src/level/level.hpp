@@ -197,6 +197,7 @@ namespace TSC {
 
         // Get entry with the given name
         LevelEntry* Get_Entry(const std::string& name);
+        bool Has_Entry(const std::string& name) const;
 
         // Return true if a level is loaded
         bool Is_Loaded(void) const;

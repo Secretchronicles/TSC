@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep the player in the current level if a named warp entry
+	  is missing from a destination with known entries.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep the current level playable when a warp destination
 	  fails to load. Validate it before fading out.
 		(by Lauri Ojansivu)

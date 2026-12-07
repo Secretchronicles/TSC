@@ -1512,6 +1512,20 @@ void Level::Set_Land_Type(const LevelLandType level_land_type)
     m_land_type = level_land_type;
 }
 
+static LevelEntry* Match_Level_Entry(Sprite* sprite, const std::string& name)
+{
+    auto* entry = dynamic_cast<LevelEntry*>(sprite);
+    return entry && !entry->m_auto_destroy && entry->m_entry_name == name ? entry : nullptr;
+}
+
+bool Level::Has_Entry(const std::string& name) const
+{
+    const auto& sprites = m_sprite_manager->objects;
+    return !name.empty() && std::any_of(sprites.begin(), sprites.end(), [&](Sprite* sprite) {
+        return Match_Level_Entry(sprite, name) != nullptr;
+    });
+}
+
 LevelEntry* Level::Get_Entry(const std::string& name)
 {
     if (name.empty()) {
@@ -1521,18 +1535,9 @@ LevelEntry* Level::Get_Entry(const std::string& name)
     std::vector<LevelEntry*> entries;
 
     // Search for entries matching name
-    for (SpriteList::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
-        Sprite* obj = (*itr);
-
-        auto* level_entry = dynamic_cast<LevelEntry*>(obj);
-        if (!level_entry || level_entry->m_auto_destroy) {
-            continue;
-        }
-
-        // found
-        if (level_entry->m_entry_name.compare(name) == 0) {
-            entries.push_back(level_entry);
-        }
+    for (auto* sprite : m_sprite_manager->objects) {
+        if (auto* entry = Match_Level_Entry(sprite, name))
+            entries.push_back(entry);
     }
 
     // Return a random entry

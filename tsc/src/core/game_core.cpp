@@ -222,9 +222,22 @@ void Handle_Game_Events(void)
             // A successful load is cached for the middle action below.
             if (new_mode == MODE_LEVEL && Game_Mode == MODE_LEVEL &&
                 current_game_action_data_middle.exists("load_level") &&
-                current_game_action_data_middle.exists("load_level_sublevel") &&
-                !Load_Requested_Level(current_game_action_data_middle))
-                return;
+                current_game_action_data_middle.exists("load_level_sublevel")) {
+                auto* destination = Load_Requested_Level(current_game_action_data_middle);
+                if (!destination)
+                    return;
+
+                const std::string entry = current_game_action_data_middle.getValueAsString("load_level_entry");
+                // A startup script may create the entry when the level initializes.
+                const bool entries_ready = destination->m_mruby_has_been_initialized ||
+                    destination->Get_Script().empty();
+                if (entries_ready && !entry.empty() && !destination->Has_Entry(entry)) {
+                    cerr << "Level entry " << entry << " not found in "
+                         << path_to_utf8(destination->Get_Filename()) << endl;
+                    gp_hud->Set_Text(_("Level entry not found: ") + entry);
+                    return;
+                }
+            }
 
             Handle_Generic_Game_Events(current_game_action_data_start);
             // Keep the menu alive until the selected save has been validated.
