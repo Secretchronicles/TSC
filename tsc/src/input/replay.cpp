@@ -11,7 +11,8 @@
 namespace TSC {
 namespace {
 
-constexpr char replay_header[] = "TSC-LEVEL-REPLAY-3";
+constexpr char replay_header[] = "TSC-LEVEL-REPLAY-4";
+constexpr char seeded_replay_header[] = "TSC-LEVEL-REPLAY-3";
 constexpr char checksummed_replay_header[] = "TSC-LEVEL-REPLAY-2";
 constexpr char legacy_replay_header[] = "TSC-LEVEL-REPLAY-1";
 constexpr unsigned int first_input = INP_UP;
@@ -57,14 +58,16 @@ void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::
         std::uint64_t source_hash;
         unsigned int always_run;
         if (!(parser >> header >> source_hash >> m_seed >> always_run) ||
-            (header != replay_header && header != checksummed_replay_header && header != legacy_replay_header) ||
+            (header != replay_header && header != seeded_replay_header &&
+             header != checksummed_replay_header && header != legacy_replay_header) ||
             always_run > 1 || !(parser >> std::ws).eof())
             throw std::runtime_error("Invalid or unsupported replay header");
         if (source_hash != m_level_hash)
             throw std::runtime_error("The replay was recorded with a different level file");
         m_always_run = always_run != 0;
         m_check_level_loads = header != legacy_replay_header;
-        m_require_end = header == replay_header;
+        m_require_end = header == replay_header || header == seeded_replay_header;
+        m_script_clock = header == replay_header;
     }
     else {
         if (boost::filesystem::exists(replay_file))

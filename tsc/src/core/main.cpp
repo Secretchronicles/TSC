@@ -755,6 +755,7 @@ void Update_Game(void)
             replay.Mark_Video_Frame();
         else
             replay.End_Record_Frame();
+        replay.Advance_Script_Clock();
         pLevel_Player->Set_Replay_Control_Mask(std::nullopt);
     }
 

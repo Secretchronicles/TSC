@@ -131,6 +131,41 @@ void Seed_Replay_Scripts(mrb_state* state, const Level& level, std::uint32_t rep
     mrb_define_method(state, state->kernel_module, "srand", Replay_Default_Seed, MRB_ARGS_OPT(1));
 }
 
+mrb_value Replay_Time_Now(mrb_state* state, mrb_value time_class)
+{
+    const auto& replay = Get_Level_Replay();
+    const auto frame = replay.Script_Clock_Frame();
+    const auto seconds = static_cast<std::uint64_t>(replay.Seed()) + frame / speedfactor_fps;
+    const auto microseconds = (frame % speedfactor_fps) * 1000000 / speedfactor_fps;
+    const auto epoch = seconds <= static_cast<std::uint64_t>(MRB_INT_MAX)
+        ? mrb_fixnum_value(static_cast<mrb_int>(seconds))
+        : mrb_float_value(state, static_cast<mrb_float>(seconds));
+    auto now = mrb_funcall(state, time_class, "at", 2, epoch,
+                           mrb_fixnum_value(static_cast<mrb_int>(microseconds)));
+    return mrb_funcall(state, now, "gmtime", 0);
+}
+
+mrb_value Replay_Time_New(mrb_state* state, mrb_value time_class)
+{
+    const mrb_value* arguments = nullptr;
+    mrb_int count = 0;
+    mrb_value block = mrb_nil_value();
+    mrb_get_args(state, "*&", &arguments, &count, &block);
+    if (count == 0)
+        return Replay_Time_Now(state, time_class);
+    const auto original = mrb_intern_lit(state, "__tsc_original_time_new");
+    return mrb_funcall_with_block(state, time_class, original, count, arguments, block);
+}
+
+void Set_Replay_Script_Clock(mrb_state* state)
+{
+    auto* time = mrb_class_get(state, "Time");
+    auto* singleton = mrb_class_ptr(mrb_singleton_class(state, mrb_obj_value(time)));
+    mrb_define_alias(state, singleton, "__tsc_original_time_new", "new");
+    mrb_define_class_method(state, time, "now", Replay_Time_Now, MRB_ARGS_NONE());
+    mrb_define_class_method(state, time, "new", Replay_Time_New, MRB_ARGS_ANY() | MRB_ARGS_BLOCK());
+}
+
 } // namespace
 
 MRubyInterpreter::MRubyInterpreter(Level* p_level)
@@ -142,6 +177,8 @@ MRubyInterpreter::MRubyInterpreter(Level* p_level)
     const auto& replay = Get_Level_Replay();
     if (replay.Uses_Deterministic_Scripts())
         Seed_Replay_Scripts(mp_mruby, *mp_level, replay.Seed());
+    if (replay.Uses_Script_Clock())
+        Set_Replay_Script_Clock(mp_mruby);
 
     // Create console context (execution context for the game console)
     mp_console_ctx = mrbc_context_new(mp_mruby);

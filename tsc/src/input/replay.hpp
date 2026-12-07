@@ -33,6 +33,9 @@ public:
     bool Enabled() const { return m_enabled; }
     bool Playing() const { return m_playing; }
     bool Uses_Deterministic_Scripts() const { return m_enabled && m_require_end; }
+    bool Uses_Script_Clock() const { return m_enabled && m_script_clock; }
+    std::uint64_t Script_Clock_Frame() const { return m_script_clock_frame; }
+    void Advance_Script_Clock() { ++m_script_clock_frame; }
 
     void Open(const boost::filesystem::path& replay_file, const boost::filesystem::path& level_file, bool playback);
     std::uint32_t Seed() const { return m_seed; }
@@ -67,6 +70,8 @@ private:
     bool m_recording_frame = false;
     bool m_check_level_loads = true;
     bool m_require_end = true;
+    bool m_script_clock = true;
+    std::uint64_t m_script_clock_frame = 0;
     bool m_playback_finished = false;
     std::uint64_t m_frame_count = 0;
     std::vector<std::uint64_t> m_frame_level_hashes;
