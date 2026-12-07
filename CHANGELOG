@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Release renderer shaders before closing the graphics context
+	  so the game can exit cleanly after replay playback on macOS.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Allow level scripts to bind a separate set of keyboard controls
 	  to an additional player on the same keyboard.
 		(by Lauri Ojansivu)

@@ -333,6 +333,7 @@ namespace TSC {
 // Renderer class
     extern RenderQueue* pRenderer;
     extern RenderQueue* pRenderer_current;
+    void Clear_Renderer_Shaders();
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

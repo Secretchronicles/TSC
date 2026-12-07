@@ -19,6 +19,7 @@
 #include "../core/game_core.hpp"
 #include <SFML/Graphics/Shader.hpp>
 #include <cmath>
+#include <optional>
 #include "../core/global_basic.hpp"
 
 using namespace std;
@@ -31,6 +32,31 @@ namespace TSC {
 
 const float doubled_pi = static_cast<float>(M_PI * 2.0f);
 static GLuint last_bind_texture = 0;
+
+namespace {
+
+using CachedShader = std::optional<std::unique_ptr<sf::Shader>>;
+struct RendererShaders {
+    CachedShader sun;
+    CachedShader particle;
+    CachedShader lighting;
+};
+RendererShaders renderer_shaders;
+
+template <typename Factory>
+sf::Shader* Get_Cached_Shader(CachedShader& shader, Factory create)
+{
+    if (!shader)
+        shader.emplace(create());
+    return shader->get();
+}
+
+} // namespace
+
+void Clear_Renderer_Shaders()
+{
+    renderer_shaders = {};
+}
 
 /* *** *** *** *** *** *** RenderRequest *** *** *** *** *** *** *** *** *** *** *** */
 
@@ -548,7 +574,7 @@ namespace {
 
 sf::Shader* Sun_Shader()
 {
-    static const auto shader = []() -> std::unique_ptr<sf::Shader> {
+    return Get_Cached_Shader(renderer_shaders.sun, []() -> std::unique_ptr<sf::Shader> {
         if (!sf::Shader::isAvailable())
             return {};
         auto result = std::make_unique<sf::Shader>();
@@ -582,8 +608,7 @@ sf::Shader* Sun_Shader()
             return {};
         result->setUniform("image", 0);
         return result;
-    }();
-    return shader.get();
+    });
 }
 
 }
@@ -754,7 +779,7 @@ namespace {
 
 sf::Shader* Particle_Shader()
 {
-    static const auto shader = []() -> std::unique_ptr<sf::Shader> {
+    return Get_Cached_Shader(renderer_shaders.particle, []() -> std::unique_ptr<sf::Shader> {
         if (!sf::Shader::isAvailable())
             return {};
         auto result = std::make_unique<sf::Shader>();
@@ -788,8 +813,7 @@ sf::Shader* Particle_Shader()
             return {};
         result->setUniform("image", sf::Shader::CurrentTexture);
         return result;
-    }();
-    return shader.get();
+    });
 }
 
 }
@@ -931,7 +955,7 @@ void LevelLightingRequest::Draw()
 {
     // Draw the darkness over the scene in one pass. World-space fragment coordinates
     // keep lights aligned with level objects when the window or camera changes.
-    static const auto shader = []() -> std::unique_ptr<sf::Shader> {
+    auto* shader = Get_Cached_Shader(renderer_shaders.lighting, []() -> std::unique_ptr<sf::Shader> {
         if (!sf::Shader::isAvailable())
             return {};
         auto result = std::make_unique<sf::Shader>();
@@ -967,7 +991,7 @@ void LevelLightingRequest::Draw()
         )"))
             return {};
         return result;
-    }();
+    });
     if (!shader)
         return;
 
@@ -991,7 +1015,7 @@ void LevelLightingRequest::Draw()
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_ALPHA_TEST);
     glDisable(GL_CULL_FACE);
-    sf::Shader::bind(shader.get());
+    sf::Shader::bind(shader);
     glBegin(GL_TRIANGLE_STRIP);
     glVertex2f(-1.0f, 1.0f);
     glVertex2f(-1.0f, -1.0f);

@@ -120,6 +120,10 @@ Video::Video(void)
 
 Video::~Video(void)
 {
+    Render_Finish();
+    // SFML shaders must be released while the window's GL context still exists.
+    Clear_Renderer_Shaders();
+
     if (mp_default_tooltip) {
         CEGUI::WindowManager::getSingleton().destroyWindow(mp_default_tooltip);
         CEGUI::System::getSingleton().getDefaultGUIContext().setDefaultTooltipObject(0);
