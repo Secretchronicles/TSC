@@ -17,9 +17,11 @@
 #include "../scripting.hpp"
 
 namespace TSC {
+    class Sprite;
+
     namespace Scripting {
         void Init_UIDS(mrb_state* p_state);
-        void Delete_UID_From_Cache(mrb_state* p_state, int uid);
+        void Invalidate_Cached_Sprite(mrb_state* p_state, const Sprite* sprite);
     }
 }
 

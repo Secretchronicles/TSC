@@ -23,6 +23,7 @@
 #include "../video/animation.hpp"
 #include "../enemies/enemy.hpp"
 #include "../core/global_basic.hpp"
+#include "../scripting/objects/mrb_uids.hpp"
 
 using namespace std;
 
@@ -101,8 +102,9 @@ void SpriteManager::Add(Sprite* sprite, bool replace_destroyed)
                 // set new object
                 *itr = sprite;
 
-                // Release old sprite’s UID by putting it back into the UID pool
-                m_uid_pool.insert(obj->m_uid);
+                Release_UID(obj);
+                if (obj->m_uid == sprite->m_uid)
+                    m_uid_pool.erase(sprite->m_uid);
 
                 // delete old
                 delete obj;
@@ -113,6 +115,34 @@ void SpriteManager::Add(Sprite* sprite, bool replace_destroyed)
     }
 
     ObjectManager<Sprite>::Add(sprite);
+}
+
+void SpriteManager::Release_UID(Sprite* sprite)
+{
+    if (m_script_state)
+        Scripting::Invalidate_Cached_Sprite(m_script_state, sprite);
+    if (sprite->m_uid > 0) {
+        // Put the freed UID back in the pool only after invalidating its Ruby binding.
+        m_uid_pool.insert(sprite->m_uid);
+    }
+}
+
+bool SpriteManager::Delete(size_t array_num, bool delete_data)
+{
+    if (array_num >= objects.size())
+        return false;
+    auto* sprite = objects[array_num];
+    objects.erase(objects.begin() + array_num);
+    Release_UID(sprite);
+    if (delete_data)
+        delete sprite;
+    return true;
+}
+
+bool SpriteManager::Delete(Sprite* sprite, bool delete_data)
+{
+    const int array_num = Get_Array_Num(sprite);
+    return array_num >= 0 && Delete(static_cast<size_t>(array_num), delete_data);
 }
 
 Sprite* SpriteManager::Copy(unsigned int identifier)
@@ -246,6 +276,8 @@ void SpriteManager::Delete_All(bool delayed /* = false */)
         for (SpriteList::iterator itr = objects.begin(); itr != objects.end();) {
             // get object pointer
             Sprite* obj = (*itr);
+            if (m_script_state)
+                Scripting::Invalidate_Cached_Sprite(m_script_state, obj);
 
             if (obj->m_disallow_managed_delete) {
                 itr = objects.erase(itr);

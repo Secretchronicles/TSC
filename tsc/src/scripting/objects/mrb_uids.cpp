@@ -16,6 +16,7 @@
 #include "../../level/level.hpp"
 #include "../../objects/sprite.hpp"
 #include "../../core/sprite_manager.hpp"
+#include <limits>
 
 /*****************************************************************************
  * Be sure to read docs/pages/mruby_sprite_management.md!
@@ -57,23 +58,23 @@ static mrb_value _Index(mrb_state* p_state, mrb_value cache, mrb_value ruid)
     // Try to retrieve the sprite from the cache
     mrb_value sprite = mrb_hash_get(p_state, cache, ruid);
 
-    // If we already have an object for this UID in the
-    // cache, return it.
-    if (!mrb_nil_p(sprite))
-        return sprite;
+    const auto uid = mrb_fixnum(ruid);
+    if (!mrb_nil_p(sprite)) {
+        // Player is a reserved entry, independent of the scene's sprite manager.
+        if (uid == 0)
+            return sprite;
+        const auto* cached = static_cast<const Sprite*>(DATA_PTR(sprite));
+        return cached && !cached->m_auto_destroy ? sprite : mrb_nil_value();
+    }
 
-    // Otherwise, allocate a new MRuby object for it and store
-    // that new object in the cache.
-    SpriteList objs = pActive_Level->m_sprite_manager->objects; // Shorthand
-    mrb_int uid = mrb_fixnum(ruid);
-    for (SpriteList::const_iterator iter = objs.begin(); iter != objs.end(); iter++) {
-        if ((*iter)->m_uid == uid) {
-            // Ask the sprite to create the correct type of MRuby object
-            // so we don’t have to maintain a static C++/MRuby type mapping table
-            mrb_value obj = (*iter)->Create_MRuby_Object(p_state);
-            // Store it in the cache
+    // On a cache miss, look in the interpreter's own level and wrap the sprite.
+    auto* level = static_cast<Level*>(p_state->ud);
+    if (level && uid > 0 && uid <= std::numeric_limits<int>::max()) {
+        auto* target = level->m_sprite_manager->Get_by_UID(static_cast<int>(uid));
+        if (target && !target->m_auto_destroy) {
+            // Ask the sprite for its Ruby type instead of maintaining a mapping table.
+            const auto obj = target->Create_MRuby_Object(p_state);
             mrb_hash_set(p_state, cache, ruid, obj);
-
             return obj;
         }
     }
@@ -221,12 +222,19 @@ static mrb_value Cached_UIDs(mrb_state* p_state, mrb_value self)
     return mrb_hash_keys(p_state, mrb_iv_get(p_state, self, mrb_intern_cstr(p_state, "cache")));
 }
 
-// FIXME: Call Scripting::Delete_UID_From_Cache for sprites
-// being removed from a level’s SpriteManager!
-void TSC::Scripting::Delete_UID_From_Cache(mrb_state* p_state, int uid)
+void TSC::Scripting::Invalidate_Cached_Sprite(mrb_state* p_state, const Sprite* sprite)
 {
-    mrb_value cache = mrb_iv_get(p_state, mrb_obj_value(mrb_class_get(p_state, "UIDS")), mrb_intern_cstr(p_state, "cache"));
-    mrb_hash_delete_key(p_state, cache, mrb_fixnum_value(uid));
+    if (sprite->m_uid <= 0)
+        return;
+
+    const auto cache = mrb_iv_get(p_state, mrb_obj_value(mrb_module_get(p_state, "UIDS")), mrb_intern_cstr(p_state, "cache"));
+    const auto uid = mrb_fixnum_value(sprite->m_uid);
+    const auto wrapper = mrb_hash_get(p_state, cache, uid);
+    if (mrb_data_p(wrapper) && DATA_PTR(wrapper) == sprite) {
+        // Variables still holding this wrapper must fail safely after deletion.
+        DATA_PTR(wrapper) = nullptr;
+        mrb_hash_delete_key(p_state, cache, uid);
+    }
 }
 
 void TSC::Scripting::Init_UIDS(mrb_state* p_state)

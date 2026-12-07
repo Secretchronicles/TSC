@@ -108,12 +108,14 @@ MRubyInterpreter::MRubyInterpreter(Level* p_level)
 
     // Load TSC classes into mruby
     Load_Wrappers();
+    mp_level->m_sprite_manager->Set_Script_State(mp_mruby);
     // Load scripting library
     Load_Scripts();
 }
 
 MRubyInterpreter::~MRubyInterpreter()
 {
+    mp_level->m_sprite_manager->Set_Script_State(nullptr);
     /* When the mruby interpreter gets deleted, all remaining mruby objects
      * (mrb_value instances) are invalidated. Therefore, we wipe all the
      * existing event callbacks here. */

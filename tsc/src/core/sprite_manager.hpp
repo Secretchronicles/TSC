@@ -36,6 +36,11 @@ namespace TSC {
          */
         virtual void Add(Sprite* sprite);
         void Add_Loaded(Sprite* sprite);
+        bool Delete(size_t array_num, bool delete_data = true) override;
+        bool Delete(Sprite* sprite, bool delete_data = true) override;
+
+        void Set_Script_State(mrb_state* state) { m_script_state = state; }
+
 
         // Return a sprite copy
         Sprite* Copy(unsigned int identifier);
@@ -183,6 +188,9 @@ namespace TSC {
         };
 
     private:
+        void Release_UID(Sprite* sprite);
+        mrb_state* m_script_state = nullptr;
+
         void Add(Sprite* sprite, bool replace_destroyed);
         /* When multiple sprites of the same massivity are placed
          * on the same place (think two hills before one another,

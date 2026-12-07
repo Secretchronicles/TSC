@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Invalidate cached Ruby sprite references before releasing their numeric
+	  UIDs so touch handlers can safely look up the replacement sprite.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Revalidate collision targets after touch scripts and use checked native
 	  enemy types when dispatching hits.
 		(by Lauri Ojansivu)
