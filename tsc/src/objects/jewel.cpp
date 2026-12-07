@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../core/math/random.hpp"
 #include "../level/object_factory.hpp"
 #include "../level/collection_records.hpp"
 #include "../level/level_manager.hpp"
@@ -297,7 +298,7 @@ FallingJewel::FallingJewel(SpriteManager* sprite_manager, ObjectDirection dir /*
     }
     // set a random direction
     else {
-        if (rand() % 2 != 1) {
+        if (Gameplay_Random(2) != 1) {
             m_direction = DIR_LEFT;
         }
         else {

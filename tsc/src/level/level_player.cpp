@@ -13,6 +13,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../core/math/random.hpp"
 #include "../core/global_basic.hpp"
 #include "../level/level_player.hpp"
 #include "../core/main.hpp"
@@ -2389,8 +2390,8 @@ void LevelPlayer::Draw(SurfaceRequest* request /* = NULL */)
 
         for (unsigned int i = 0; i < 5; i++) {
             m_color.alpha -= 5;
-            m_pos_x -= m_velx * 0.2f + Get_Random_Float(0, 1);
-            m_pos_y -= m_vely * 0.2f + Get_Random_Float(0, 1);
+            m_pos_x -= m_velx * 0.2f + Presentation_Random_Float(0, 1);
+            m_pos_y -= m_vely * 0.2f + Presentation_Random_Float(0, 1);
             m_pos_z -= m_pos_z_delta;
 
             MovingSprite::Draw(request);
@@ -3793,7 +3794,7 @@ void LevelPlayer::Handle_Collision_Enemy(ObjectCollision* collision)
         ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
         anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
         anim->Set_Time_to_Live(0.6f, 0.4f);
-        anim->Set_Color(Color(static_cast<uint8_t>(160), 160, 240), Color(static_cast<uint8_t>(rand() % 80), rand() % 80, rand() % 10, 0));
+        anim->Set_Color(Color(static_cast<uint8_t>(160), 160, 240), Color(static_cast<uint8_t>(Presentation_Random(80)), Presentation_Random(80), Presentation_Random(10), 0));
         anim->Set_Fading_Alpha(true);
         anim->Set_Fading_Size(true);
         anim->Set_Speed(0.5f, 0.2f);
@@ -3917,7 +3918,7 @@ void LevelPlayer::Handle_Collision_Massive(ObjectCollision* collision)
                     anim->Set_Quota(4);
                     anim->Set_Pos_Z(m_pos_z - m_pos_z_delta);
                     anim->Set_Time_to_Live(0.3f);
-                    anim->Set_Color(Color(static_cast<uint8_t>(150), 150, 150, 200), Color(static_cast<uint8_t>(rand() % 55), rand() % 55, rand() % 55, 0));
+                    anim->Set_Color(Color(static_cast<uint8_t>(150), 150, 150, 200), Color(static_cast<uint8_t>(Presentation_Random(55)), Presentation_Random(55), Presentation_Random(55), 0));
                     anim->Set_Speed(2, 0.6f);
                     anim->Set_Scale(0.6f);
                     anim->Set_Direction_Range(0, 180);

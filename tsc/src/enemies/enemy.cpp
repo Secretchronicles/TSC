@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../core/math/random.hpp"
 #include "../enemies/enemy.hpp"
 #include <cmath>
 #include "../core/camera.hpp"
@@ -634,12 +635,12 @@ void Enemy::Generate_Hit_Animation(ParticleEmitter* anim /* = NULL */) const
     anim->Set_Quota(4);
     anim->Set_Pos_Z(m_pos_z - m_pos_z_delta);
     anim->Set_Time_to_Live(0.3f);
-    Color col_rand = Color(static_cast<uint8_t>(rand() % 5), rand() % 5, rand() % 100, 0);
+    Color col_rand = Color(static_cast<uint8_t>(Presentation_Random(5)), Presentation_Random(5), Presentation_Random(100), 0);
     // not bright enough
     /*if( col_rand.red + col_rand.green + col_rand.blue < 250 )
     {
         // boost a random color
-        unsigned int rand_color = ( rand() % 3 );
+        unsigned int rand_color = ( Presentation_Random(3) );
 
         // yellow
         if( rand_color == 0 )
@@ -826,11 +827,11 @@ void Enemy::Ball_Destroy_Animation(const Ball& ball)
             Color anim_color, anim_color_rand;
             if (ball.m_ball_type == FIREBALL_DEFAULT) {
                 anim_color = Color(static_cast<uint8_t>(250), 170, 150);
-                anim_color_rand = Color(static_cast<uint8_t>(rand() % 5), rand() % 85, rand() % 25, 0);
+                anim_color_rand = Color(static_cast<uint8_t>(Presentation_Random(5)), Presentation_Random(85), Presentation_Random(25), 0);
             }
             else {
                 anim_color = Color(static_cast<uint8_t>(150), 150, 240);
-                anim_color_rand = Color(static_cast<uint8_t>(rand() % 80), rand() % 80, rand() % 10, 0);
+                anim_color_rand = Color(static_cast<uint8_t>(Presentation_Random(80)), Presentation_Random(80), Presentation_Random(10), 0);
             }
             anim->Set_Color(anim_color, anim_color_rand);
             anim->Emit();

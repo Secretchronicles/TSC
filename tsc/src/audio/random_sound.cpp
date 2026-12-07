@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../core/math/random.hpp"
 #include "../level/object_factory.hpp"
 #include "../audio/random_sound.hpp"
 #include "../core/game_core.hpp"
@@ -340,7 +341,7 @@ void RandomSound::Update(void)
             m_next_play_delay = static_cast<float>(m_delay_min);
 
             if (m_delay_max > m_delay_min) {
-                m_next_play_delay += Get_Random_Float(0.0f, static_cast<float>(m_delay_max - m_delay_min));
+                m_next_play_delay += Presentation_Random_Float(0.0f, static_cast<float>(m_delay_max - m_delay_min));
             }
         }
     }
@@ -356,7 +357,7 @@ void RandomSound::Update(void)
         else {
             // random
             if (m_volume_max > m_volume_min) {
-                sound_volume = Get_Random_Float(m_volume_min, m_volume_max);
+                sound_volume = Presentation_Random_Float(m_volume_min, m_volume_max);
             }
             // static
             else {

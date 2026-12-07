@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../../core/math/random.hpp"
 #include "../../core/global_basic.hpp"
 #include "../../gui/menu_data.hpp"
 #include "../../level/level.hpp"
@@ -83,9 +84,9 @@ void MenuCredits::Init(void)
             else if (line[0] == '*') // Separator line
                 Add_Credits_Line(line, pos_y, red);
             else {
-                float r =  rand() % 80 / 100.0; // Don’t conflict with separator line color
-                float g = rand() % 255 / 100.0;
-                float b = rand() % 255 / 100.0;
+                float r =  Presentation_Random(80) / 100.0; // Don’t conflict with separator line color
+                float g = Presentation_Random(255) / 100.0;
+                float b = Presentation_Random(255) / 100.0;
                 Add_Credits_Line(line, pos_y, Color(r, g, b));
             }
         }
@@ -195,14 +196,14 @@ void MenuCredits::Update(void)
         text->setYPosition(text->getYPosition() - CEGUI::UDim::px());
     }
 
-    if (rand() % 100 > 95) {
+    if (Presentation_Random(100) > 95) {
         // add particles
         ParticleEmitter* anim = new ParticleEmitter(pMenuCore->m_handler->m_level->m_sprite_manager);
-        anim->Set_Emitter_Rect(Get_Random_Float(game_res_w * 0.1f, game_res_w * 0.8f), -Get_Random_Float(game_res_h * 0.8f, game_res_h * 0.9f), Get_Random_Float(0.0f, 5.0f), Get_Random_Float(0.0f, 5.0f));
+        anim->Set_Emitter_Rect(Presentation_Random_Float(game_res_w * 0.1f, game_res_w * 0.8f), -Presentation_Random_Float(game_res_h * 0.8f, game_res_h * 0.9f), Presentation_Random_Float(0.0f, 5.0f), Presentation_Random_Float(0.0f, 5.0f));
         unsigned int quota = 4;
 
         // multi-explosion
-        if (rand() % 2) {
+        if (Presentation_Random(2)) {
             anim->Set_Image_Filename(utf8_to_path("animation/particles/fire_2.png"));
             anim->Set_Emitter_Time_to_Live(0.4f);
             anim->Set_Emitter_Iteration_Interval(0.05f);
@@ -214,7 +215,7 @@ void MenuCredits::Update(void)
         }
         // star explosion
         else {
-            quota += rand() % 25;
+            quota += Presentation_Random(25);
             anim->Set_Image_Filename(utf8_to_path("animation/particles/fire_3.png"));
             anim->Set_Direction_Range(0, 360);
             anim->Set_Scale(0.2f, 0.1f);
@@ -231,7 +232,7 @@ void MenuCredits::Update(void)
         }
 
         anim->Set_Quota(quota);
-        anim->Set_Color(Color(static_cast<uint8_t>(100 + (rand() % 155)), 100 + (rand() % 155), 100 + (rand() % 155)));
+        anim->Set_Color(Color(static_cast<uint8_t>(100 + Presentation_Random(155)), 100 + Presentation_Random(155), 100 + Presentation_Random(155)));
         anim->Set_Const_Rotation_Z(-5, 10);
         anim->Set_Vertical_Gravity(0.02f);
         anim->Set_Pos_Z(0.16f);

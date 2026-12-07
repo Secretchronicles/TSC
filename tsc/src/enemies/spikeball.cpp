@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../core/math/random.hpp"
 #include "../level/object_factory.hpp"
 #include "../enemies/spikeball.hpp"
 #include "../core/game_core.hpp"
@@ -211,7 +212,7 @@ void Spikeball::Set_Moving_State(MovingSpriteState new_state)
     }
     else if (new_state == STA_WALK) {
         m_counter_running = 0.0f;
-        m_counter_walk = Get_Random_Float(0.0f, 80.0f);
+        m_counter_walk = Gameplay_Random_Float(0.0f, 80.0f);
 
         Set_Image_Set("walk");
         Set_Animation_Speed(1.0);
@@ -257,7 +258,7 @@ void Spikeball::Update(void)
             Set_Image_Set("turn");
 
             // random direction
-            if ((rand() % 2) == 1) {
+            if (Gameplay_Random(2) == 1) {
                 // turn around
                 m_direction = Get_Opposite_Direction(m_direction);
                 Update_Rotation_Hor();

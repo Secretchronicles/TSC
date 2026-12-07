@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../core/math/random.hpp"
 #include "../scripting/events/level_save_load_event.hpp"
 #include <chrono>
 #include <filesystem>
@@ -1512,7 +1513,7 @@ LevelEntry* Level::Get_Entry(const std::string& name)
 
     // Return a random entry
     if (!entries.empty()) {
-        return entries[rand() % entries.size()];
+        return entries[Gameplay_Random(static_cast<std::uint32_t>(entries.size()))];
     }
 
     return NULL;

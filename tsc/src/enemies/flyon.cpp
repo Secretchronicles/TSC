@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../core/math/random.hpp"
 #include "../level/object_factory.hpp"
 #include "../enemies/flyon.hpp"
 #include "../core/game_core.hpp"
@@ -92,7 +93,7 @@ void Flyon::Init(void)
     m_kill_sound = "enemy/flyon/die.ogg";
     m_kill_points = 100;
 
-    m_wait_time = Get_Random_Float(0.0f, 70.0f);
+    m_wait_time = Gameplay_Random_Float(0.0f, 70.0f);
     m_move_back = false;
 }
 

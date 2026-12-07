@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../core/math/random.hpp"
 #include "../core/global_basic.hpp"
 #include "loading_screen.hpp"
 #include "../user/preferences.hpp"
@@ -1687,7 +1688,7 @@ std::optional<sf::Event> Video::WaitEvent() {
 void Draw_Effect_Out(EffectFadeOut effect /* = EFFECT_OUT_RANDOM */, float speed /* = 1 */)
 {
     if (effect == EFFECT_OUT_RANDOM) {
-        effect = static_cast<EffectFadeOut>((rand() % (EFFECT_OUT_AMOUNT - 1)) + 1);
+        effect = static_cast<EffectFadeOut>(Presentation_Random(EFFECT_OUT_AMOUNT - 1) + 1);
     }
 
     switch (effect) {
@@ -1716,7 +1717,7 @@ void Draw_Effect_Out(EffectFadeOut effect /* = EFFECT_OUT_RANDOM */, float speed
         break;
     }
     case EFFECT_OUT_HORIZONTAL_VERTICAL: {
-        int hor = (rand() % 2) - 1;
+        const int hor = static_cast<int>(Presentation_Random(2)) - 1;
         float pos = 0;
         float pos_end = 0;
 
@@ -1859,7 +1860,7 @@ void Draw_Effect_Out(EffectFadeOut effect /* = EFFECT_OUT_RANDOM */, float speed
         break;
     }
     case EFFECT_OUT_RANDOM_COLOR_BOOST: {
-        unsigned int rand_color_num = (rand() % 4);
+        unsigned int rand_color_num = Presentation_Random(4);
 
         Color rand_color;
 
@@ -1889,7 +1890,7 @@ void Draw_Effect_Out(EffectFadeOut effect /* = EFFECT_OUT_RANDOM */, float speed
             for (unsigned int g = 0; g < 50; g++) {
                 // create request
                 RectRequest* request = new RectRequest();
-                pVideo->Draw_Rect(Get_Random_Float(-rect_size * 0.5f, game_res_w - rect_size * 0.5f), Get_Random_Float(-rect_size * 0.5f, game_res_h - rect_size * 0.5f), rect_size, rect_size, 0.9f, &rand_color, request);
+                pVideo->Draw_Rect(Presentation_Random_Float(-rect_size * 0.5f, game_res_w - rect_size * 0.5f), Presentation_Random_Float(-rect_size * 0.5f, game_res_h - rect_size * 0.5f), rect_size, rect_size, 0.9f, &rand_color, request);
 
                 request->m_render_count = 2;
 
@@ -1935,7 +1936,7 @@ void Draw_Effect_Out(EffectFadeOut effect /* = EFFECT_OUT_RANDOM */, float speed
             if (activated_tiles < tiles_num) {
                 // find an unused rect
                 while (grid[selected_tile_y][selected_tile_x] > 0.1f) {
-                    unsigned int temp = rand() % tiles_num;
+                    unsigned int temp = Presentation_Random(tiles_num);
 
                     selected_tile_y = temp / tiles_num_hor;
                     selected_tile_x = temp % tiles_num_hor;
@@ -1999,7 +2000,7 @@ void Draw_Effect_Out(EffectFadeOut effect /* = EFFECT_OUT_RANDOM */, float speed
     case EFFECT_OUT_FIXED_COLORBOX: {
         Color start_color;
 
-        const unsigned int rand_color = (rand() % 2);
+        const unsigned int rand_color = Presentation_Random(2);
 
         // green
         if (rand_color == 0) {
@@ -2042,17 +2043,17 @@ void Draw_Effect_Out(EffectFadeOut effect /* = EFFECT_OUT_RANDOM */, float speed
             }
 
             // continuous random position advance
-            float random = Get_Random_Float(2.0f, 3.0f);
+            float random = Presentation_Random_Float(2.0f, 3.0f);
             pos_x -= random;
-            pos_y -= random + Get_Random_Float(0.1f, 0.1f);
+            pos_y -= random + Presentation_Random_Float(0.1f, 0.1f);
 
             // draw rects as a net
             // horizontal
             for (rect.m_x = pos_x; rect.m_x < game_res_w; rect.m_x += 20 + (rect_size * color_mod)) {
                 // vertical
                 for (rect.m_y = pos_y; rect.m_y < game_res_h; rect.m_y += 20 + (rect_size * color_mod)) {
-                    rect.m_w = Get_Random_Float(1.0f, 0.2f + (rect_size * 1.5f));
-                    rect.m_h = Get_Random_Float(1.0f, 0.2f + (rect_size * 1.5f));
+                    rect.m_w = Presentation_Random_Float(1.0f, 0.2f + (rect_size * 1.5f));
+                    rect.m_h = Presentation_Random_Float(1.0f, 0.2f + (rect_size * 1.5f));
 
                     // create request
                     RectRequest* request = new RectRequest();
@@ -2102,7 +2103,7 @@ void Draw_Effect_In(EffectFadeIn effect /* = EFFECT_IN_RANDOM */, float speed /*
     pRenderer->Clear(true);
 
     if (effect == EFFECT_IN_RANDOM) {
-        effect = static_cast<EffectFadeIn>((rand() % (EFFECT_IN_AMOUNT - 1)) + 1);
+        effect = static_cast<EffectFadeIn>(Presentation_Random(EFFECT_IN_AMOUNT - 1) + 1);
     }
 
     switch (effect) {

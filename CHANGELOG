@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Use separate seedable random streams for gameplay and presentation effects.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Use Ubuntu for the game interface while retaining the existing story and script editor fonts.
 		(by Lauri Ojansivu)
 

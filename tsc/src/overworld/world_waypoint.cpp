@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../core/math/random.hpp"
 #include <charconv>
 #include <cmath>
 #include "../overworld/world_waypoint.hpp"
@@ -136,7 +137,7 @@ void Waypoint::Init(void)
     m_direction_forward = DIR_UNDEFINED;
     m_direction_backward = DIR_UNDEFINED;
 
-    m_glim_color = Get_Random_Float(0, 100);
+    m_glim_color = Presentation_Random_Float(0, 100);
     m_glim_mod = true;
 
     m_arrow_forward = NULL;

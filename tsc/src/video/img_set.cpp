@@ -13,6 +13,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../core/math/random.hpp"
 #include "../core/game_core.hpp"
 #include "../core/framerate.hpp"
 #include "../video/gl_surface.hpp"
@@ -115,7 +116,7 @@ ImageSet::Surface::~Surface(void)
 void ImageSet::Surface::Enter(void)
 {
     // set random time for this frame
-    m_time = m_info.m_time_min + rand() % (m_info.m_time_max - m_info.m_time_min + 1);
+    m_time = m_info.m_time_min + Gameplay_Random(m_info.m_time_max - m_info.m_time_min + 1);
 }
 
 int ImageSet::Surface::Leave(void)
@@ -124,7 +125,7 @@ int ImageSet::Surface::Leave(void)
     if(m_info.m_branches.size() == 0)
         return -1;
 
-    int rnd = (rand() % 100) + 1; // 1 to 100 inclusive
+    int rnd = Gameplay_Random(100) + 1; // 1 to 100 inclusive
     for(FrameInfo::ListType::iterator it = m_info.m_branches.begin(); it != m_info.m_branches.end(); ++it)
     {
         // first is frame number, second is percentage

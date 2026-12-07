@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../core/math/random.hpp"
 #include "../level/object_factory.hpp"
 #include "../objects/bonusbox.hpp"
 #include "../objects/powerups/berry.hpp"
@@ -247,7 +248,7 @@ void BonusBox::Activate(void)
 
     // random
     if (box_type == TYPE_POWERUP) {
-        int r = rand() % 5;
+        int r = Gameplay_Random(5);
 
         if (r == 0) {
             box_type = TYPE_BERRY_GROWTH;

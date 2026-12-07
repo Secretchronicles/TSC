@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../core/math/random.hpp"
 #include "../level/object_factory.hpp"
 #include "../video/animation.hpp"
 #include "../core/framerate.hpp"
@@ -117,7 +118,7 @@ AnimationJewel::AnimationJewel(SpriteManager* sprite_manager, float posx, float 
     for (unsigned int i = 0; i < 4; i++) {
         Sprite* obj = new Sprite(m_sprite_manager);
         obj->Set_Image(m_images[0].m_image);
-        obj->Set_Pos(m_pos_x + Get_Random_Float(0.0f, m_rect.m_w), m_pos_y + Get_Random_Float(0.0f, m_rect.m_h));
+        obj->Set_Pos(m_pos_x + Presentation_Random_Float(0.0f, m_rect.m_w), m_pos_y + Presentation_Random_Float(0.0f, m_rect.m_h));
         obj->m_pos_z = m_pos_z;
         obj->Set_Scale_X(m_scale_x, true);
         obj->Set_Scale_Y(m_scale_y, true);
@@ -272,17 +273,17 @@ AnimationFireball::AnimationFireball(SpriteManager* sprite_manager, float posx, 
         obj->Set_Image_Num(0);
 
         // velocity
-        obj->m_velx = Get_Random_Float(-2.5f, 5);
-        obj->m_vely = Get_Random_Float(-2.5f, 5);
+        obj->m_velx = Presentation_Random_Float(-2.5f, 5);
+        obj->m_vely = Presentation_Random_Float(-2.5f, 5);
 
         // Z position
         obj->m_pos_z = m_pos_z;
         if (m_pos_z_rand > 0) {
-            obj->m_pos_z += Get_Random_Float(0, m_pos_z_rand);
+            obj->m_pos_z += Presentation_Random_Float(0, m_pos_z_rand);
         }
 
         // lifetime
-        obj->m_counter = Get_Random_Float(8, 13);
+        obj->m_counter = Presentation_Random_Float(8, 13);
 
         m_objects.push_back(obj);
     }
@@ -812,12 +813,12 @@ void ParticleEmitter::Emit(void)
         // X Position
         float x = m_pos_x - (m_image->m_w * 0.5f);
         if (m_rect.m_w > 0.0f) {
-            x += Get_Random_Float(0.0f, m_rect.m_w);
+            x += Presentation_Random_Float(0.0f, m_rect.m_w);
         }
         // Y Position
         float y = m_pos_y - (m_image->m_h * 0.5f);
         if (m_rect.m_h > 0.0f) {
-            y += Get_Random_Float(0.0f, m_rect.m_h);
+            y += Presentation_Random_Float(0.0f, m_rect.m_h);
         }
         // Set Position
         particle->Set_Pos(x, y, true);
@@ -828,20 +829,20 @@ void ParticleEmitter::Emit(void)
         // Z position
         particle->m_pos_z = m_pos_z;
         if (m_pos_z_rand > 0.0f) {
-            particle->m_pos_z += Get_Random_Float(0.0f, m_pos_z_rand);
+            particle->m_pos_z += Presentation_Random_Float(0.0f, m_pos_z_rand);
         }
 
         // angle range
         float dir_angle = m_angle_start;
         // start angle
         if (m_angle_range > 0.0f) {
-            dir_angle += Get_Random_Float(0.0f, m_angle_range);
+            dir_angle += Presentation_Random_Float(0.0f, m_angle_range);
         }
 
         // Velocity
         float speed = m_vel;
         if (m_vel_rand > 0.0f) {
-            speed += Get_Random_Float(0.0f, m_vel_rand);
+            speed += Presentation_Random_Float(0.0f, m_vel_rand);
         }
         // Set Velocity
         particle->Set_Velocity_From_Angle(dir_angle, speed, true);
@@ -861,30 +862,30 @@ void ParticleEmitter::Emit(void)
         particle->m_const_rot_y = m_const_rot_y;
         particle->m_const_rot_z = m_const_rot_z;
         if (m_const_rot_x_rand > 0.0f) {
-            particle->m_const_rot_x += Get_Random_Float(0.0f, m_const_rot_x_rand);
+            particle->m_const_rot_x += Presentation_Random_Float(0.0f, m_const_rot_x_rand);
         }
         if (m_const_rot_y_rand > 0.0f) {
-            particle->m_const_rot_y += Get_Random_Float(0.0f, m_const_rot_y_rand);
+            particle->m_const_rot_y += Presentation_Random_Float(0.0f, m_const_rot_y_rand);
         }
         if (m_const_rot_z_rand > 0.0f) {
-            particle->m_const_rot_z += Get_Random_Float(0.0f, m_const_rot_z_rand);
+            particle->m_const_rot_z += Presentation_Random_Float(0.0f, m_const_rot_z_rand);
         }
 
         // Scale
         float scale = m_size_scale;
         if (m_size_scale_rand > 0.0f) {
-            scale += Get_Random_Float(0.0f, m_size_scale_rand);
+            scale += Presentation_Random_Float(0.0f, m_size_scale_rand);
         }
         particle->Set_Scale(scale, true);
 
         // Gravity
         float grav_x = m_gravity_x;
         if (m_gravity_x_rand > 0.0f) {
-            grav_x += Get_Random_Float(0.0f, m_gravity_x_rand);
+            grav_x += Presentation_Random_Float(0.0f, m_gravity_x_rand);
         }
         float grav_y = m_gravity_y;
         if (m_gravity_y_rand > 0.0f) {
-            grav_y += Get_Random_Float(0.0f, m_gravity_y_rand);
+            grav_y += Presentation_Random_Float(0.0f, m_gravity_y_rand);
         }
         // set Gravity
         particle->Set_Gravity(grav_x, grav_y);
@@ -892,22 +893,22 @@ void ParticleEmitter::Emit(void)
         // Color
         particle->Set_Color(m_color);
         if (m_color_rand.red > 0) {
-            particle->m_color.red += rand() % m_color_rand.red;
+            particle->m_color.red += Presentation_Random(m_color_rand.red);
         }
         if (m_color_rand.green > 0) {
-            particle->m_color.green += rand() % m_color_rand.green;
+            particle->m_color.green += Presentation_Random(m_color_rand.green);
         }
         if (m_color_rand.blue > 0) {
-            particle->m_color.blue += rand() % m_color_rand.blue;
+            particle->m_color.blue += Presentation_Random(m_color_rand.blue);
         }
         if (m_color_rand.alpha > 0) {
-            particle->m_color.alpha += rand() % m_color_rand.alpha;
+            particle->m_color.alpha += Presentation_Random(m_color_rand.alpha);
         }
 
         // Time to life
         particle->m_time_to_live = m_time_to_live;
         if (m_time_to_live_rand > 0.0f) {
-            particle->m_time_to_live += Get_Random_Float(0.0f, m_time_to_live_rand);
+            particle->m_time_to_live += Presentation_Random_Float(0.0f, m_time_to_live_rand);
         }
 
         m_objects.push_back(std::move(particle));

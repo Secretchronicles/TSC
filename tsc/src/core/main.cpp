@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "math/random.hpp"
 #include "../core/global_basic.hpp"
 #include "../core/game_core.hpp"
 #include "../core/main.hpp"
@@ -239,7 +240,7 @@ namespace TSC {
 void Init_Game(void)
 {
     // init random number generator
-    srand(static_cast<unsigned int>(time(NULL)));
+    Seed_Random(static_cast<std::uint32_t>(time(NULL)));
 
     // Init Stage 1 - core classes
     TSC_DEBUG_LOG("Initializing resource manager and core classes\n");

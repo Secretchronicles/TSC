@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../core/math/random.hpp"
 #include "../level/object_factory.hpp"
 #include "../enemies/gee.hpp"
 #include "../core/game_core.hpp"
@@ -279,7 +280,7 @@ void Gee::Set_Moving_State(MovingSpriteState new_state)
         // set velocity
         if (m_start_direction == DIR_HORIZONTAL) {
             // randomize direction
-            if (rand() % 2 != 1) {
+            if (Gameplay_Random(2) != 1) {
                 m_direction = DIR_RIGHT;
                 m_velx = m_speed_fly;
             }
@@ -294,7 +295,7 @@ void Gee::Set_Moving_State(MovingSpriteState new_state)
             m_velx = 0.0f;
 
             // randomize direction
-            if (rand() % 2 != 1) {
+            if (Gameplay_Random(2) != 1) {
                 m_direction = DIR_DOWN;
                 m_vely = m_speed_fly;
             }

@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../core/math/random.hpp"
 #include "explosive.hpp"
 #include "../level/object_factory.hpp"
 #include "../objects/ball.hpp"
@@ -274,7 +275,7 @@ void Ball::Generate_Particles(ParticleEmitter* anim /* = NULL */) const
     anim->Set_Emitter_Rect(m_col_rect);
     anim->Set_Pos_Z(m_pos_z + 0.0001f);
     if (m_ball_type == FIREBALL_DEFAULT) {
-        unsigned int rand_image = rand() % 3;
+        unsigned int rand_image = Presentation_Random(3);
 
         if (rand_image == 0) {
             anim->Set_Image(pVideo->Get_Surface("animation/particles/fire_1.png"));
