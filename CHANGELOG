@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Use the window's mouse scale when panning the editor
+	  camera, including after resizing or zooming.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep text box reading time outside the simulation in version
 	  5 replays so playback and video export continue unattended.
 		(by Lauri Ojansivu)

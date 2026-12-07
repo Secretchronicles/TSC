@@ -1954,10 +1954,9 @@ void MouseCursor::Toggle_Mover_Mode(void)
 {
     m_mover_mode = !m_mover_mode;
 
-    m_mover_center_x = m_x * global_upscalex;
-    m_mover_center_y = m_y * global_upscaley;
-
     if (m_mover_mode) {
+        m_mover_center_x = m_last_window_position.x;
+        m_mover_center_y = m_last_window_position.y;
         CEGUI::System::getSingleton().getDefaultGUIContext().getMouseCursor().setImage("TSCLook256/MouseMoveCursor");
     }
     else {
@@ -1971,12 +1970,12 @@ void MouseCursor::Mover_Update(int move_x, int move_y)
         return;
     }
 
-    // mouse moves the camera
+    const sf::Vector2i center(m_mover_center_x, m_mover_center_y);
+    const auto delta = pVideo->Window_To_Game(sf::Vector2f(sf::Vector2i(move_x, move_y) - center));
     const float zoom = pActive_Camera->Get_View_Zoom();
-    pActive_Camera->Move((move_x - m_mover_center_x) / zoom, (move_y - m_mover_center_y) / zoom);
+    pActive_Camera->Move(delta.x / zoom, delta.y / zoom);
 
-    // keep mouse at it's position
-    sf::Vector2i center(m_mover_center_x, m_mover_center_y);
+    // Keep the pointer anchored in window coordinates.
     sf::Mouse::setPosition(center, *pVideo->mp_window);
 
     while (std::optional<sf::Event> opt_event = pVideo->PollEvent()) {
