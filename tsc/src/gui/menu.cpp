@@ -45,6 +45,7 @@ namespace TSC {
 /* *** *** *** *** *** *** MenuHandler *** *** *** *** *** *** *** *** *** *** *** */
 
 MenuHandler::MenuHandler(void)
+    : m_overlay_sprites(std::make_unique<SpriteManager>())
 {
     m_background_path = menu_level_path();
     if (fs::is_regular_file(m_background_path))
@@ -53,22 +54,18 @@ MenuHandler::MenuHandler(void)
         m_level = new Level();
 
     m_camera = new Camera(m_level->m_sprite_manager);
-    m_player = new Sprite(m_level->m_sprite_manager);
+    m_player = new Sprite(m_overlay_sprites.get());
     m_player->Set_Massive_Type(MASS_PASSIVE);
     Reset();
-    Add_Logo();
-}
 
-void MenuHandler::Add_Logo()
-{
     // TSC logo image
-    mp_tsc_logo = new HudSprite(m_level->m_sprite_manager);
+    mp_tsc_logo = new HudSprite(m_overlay_sprites.get());
     mp_tsc_logo->Set_Image(pVideo->Get_Surface("game/logo/logo.png"));
     //mp_tsc_logo->Set_Pos(180.0f, 20.0f);
     mp_tsc_logo->Set_Pos(295.0f, 20.0f);
     mp_tsc_logo->Set_Scale(0.8f);
     mp_tsc_logo->Set_Massive_Type(MASS_FRONT_PASSIVE);
-    m_level->m_sprite_manager->Add(mp_tsc_logo); // Lets the sprite manager manage the memory
+    m_overlay_sprites->Add(mp_tsc_logo); // Lets the sprite manager manage the memory
 }
 
 MenuHandler::~MenuHandler(void)
@@ -160,6 +157,8 @@ void MenuHandler::Draw(bool with_background /* = true */)
     if (with_background) {
         // draw menu level
         m_level->Draw_Layer_1();
+        m_overlay_sprites->Update_Items_Valid_Draw();
+        m_overlay_sprites->Draw_Items();
     }
 }
 
@@ -246,8 +245,6 @@ bool MenuHandler::Refresh_Background()
     m_level = replacement.release();
     m_background_path = path;
     m_camera->Set_Sprite_Manager(m_level->m_sprite_manager);
-    m_player->Set_Sprite_Manager(m_level->m_sprite_manager);
-    Add_Logo();
     delete previous;
     return true;
 }
@@ -265,7 +262,7 @@ MenuCore::MenuCore(void)
     m_animation_manager = new AnimationManager();
 
     // left side
-    ParticleEmitter* anim = new ParticleEmitter(m_handler->m_level->m_sprite_manager);
+    ParticleEmitter* anim = new ParticleEmitter(m_handler->Get_Overlay_Sprites());
     anim->Set_Image_Filename(utf8_to_path("clouds/default_1/1_middle.png"));
     anim->Set_Emitter_Rect(-100, static_cast<float>(-game_res_h), 0, game_res_h * 0.5f);
     anim->Set_Emitter_Time_to_Live(-1);
@@ -281,7 +278,7 @@ MenuCore::MenuCore(void)
     m_animation_manager->Add(anim);
 
     // right side
-    anim = new ParticleEmitter(m_handler->m_level->m_sprite_manager);
+    anim = new ParticleEmitter(m_handler->Get_Overlay_Sprites());
     anim->Set_Image_Filename(utf8_to_path("clouds/default_1/1_middle.png"));
     anim->Set_Emitter_Rect(static_cast<float>(game_res_w) + 100, static_cast<float>(-game_res_h), 0, static_cast<float>(game_res_h) * 0.5f);
     anim->Set_Emitter_Time_to_Live(-1);
@@ -301,8 +298,8 @@ MenuCore::~MenuCore(void)
 {
     Unload();
 
-    delete m_handler;
     delete m_animation_manager;
+    delete m_handler;
 }
 
 bool MenuCore::Handle_Event(const sf::Event& evt)
@@ -465,8 +462,6 @@ void MenuCore::Load(const MenuID menu /* = MENU_MAIN */, const GameMode exit_gam
     if (m_menu_id == MENU_MAIN) {
         if (exit_gamemode == MODE_NOTHING && m_handler->Refresh_Background()) {
             auto* sprites = m_handler->m_level->m_sprite_manager;
-            for (auto* animation : m_animation_manager->objects)
-                animation->Set_Sprite_Manager(sprites);
             if (pActive_Camera == m_handler->m_camera) {
                 pMouseCursor->Set_Sprite_Manager(sprites);
                 gp_debug_window->Set_Sprite_Manager(sprites);

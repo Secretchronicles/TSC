@@ -18,6 +18,7 @@
 #define TSC_LEVEL_MANAGER_HPP
 
 #include <chrono>
+#include <memory>
 
 #include "game_values.hpp"
 #include "../core/global_basic.hpp"
@@ -91,6 +92,8 @@ namespace TSC {
         Camera* m_camera;
 
     private:
+        // Provides a detached scene when no gameplay level is active.
+        std::unique_ptr<Level> m_idle_level;
         boost::filesystem::path Resolve_Level_Path(const std::string& levelname);
         void Preload_Nearby_Exit();
         std::chrono::steady_clock::time_point m_next_exit_preload_check{};

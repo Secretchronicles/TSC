@@ -50,16 +50,20 @@ LevelManager::LevelManager(void)
         pActive_Camera = m_camera;
     }
 
-    // always have one level around for the sprite manager
-    pActive_Level = new Level();
-    Add(pActive_Level);
-
+    m_idle_level = std::make_unique<Level>();
+    pActive_Level = m_idle_level.get();
     m_camera->Set_Sprite_Manager(pActive_Level->m_sprite_manager);
 }
 
 LevelManager::~LevelManager(void)
 {
+    const bool owns_active_level = pActive_Level == m_idle_level.get() ||
+        std::find(objects.begin(), objects.end(), pActive_Level) != objects.end();
     Delete_All();
+    if (owns_active_level)
+        pActive_Level = nullptr;
+    if (pActive_Camera == m_camera)
+        pActive_Camera = nullptr;
     delete m_camera;
 }
 
@@ -71,31 +75,30 @@ void LevelManager::Init(void)
 void LevelManager::Unload(void)
 {
     m_game_values.level.clear();
-    // disable fixed camera velocity
-    pLevel_Manager->m_camera->m_fixed_hor_vel = 0.0f;
+    m_camera->m_fixed_hor_vel = 0.0f;
 
-    // always keep one level
-    if (size() > 1) {
-        for (vector<Level*>::iterator itr = objects.begin(); itr != objects.end() - 1;) {
-            Level* obj = (*itr);
+    // Disconnect pointers into gameplay scenes before destroying them.
+    const auto owns_active_animation = std::any_of(objects.begin(), objects.end(), [](const Level* level) {
+        return level->m_animation_manager == pActive_Animation_Manager;
+    });
+    pActive_Level = m_idle_level.get();
+    if (owns_active_animation)
+        pActive_Animation_Manager = pActive_Level->m_animation_manager;
 
-            itr = objects.erase(itr);
-            delete obj;
-        }
-
-        pActive_Level = objects.front();
-    }
-
-    // keep the managers valid
-    if (Game_Mode == MODE_LEVEL) {
+    if (Game_Mode == MODE_LEVEL || Game_Mode == MODE_LEVEL_SETTINGS) {
+        if (Game_Mode == MODE_LEVEL_SETTINGS)
+            pActive_Camera = m_camera;
         pActive_Level->Set_Sprite_Manager();
     }
-    // always keep the level player manager valid
     else {
+        // The menu and world retain their own active camera and mouse managers.
+        m_camera->Set_Sprite_Manager(pActive_Level->m_sprite_manager);
         pLevel_Player->Set_Sprite_Manager(pActive_Level->m_sprite_manager);
+        if (pLevel_Editor)
+            pLevel_Editor->Set_Level(pActive_Level);
     }
 
-    pActive_Level->Unload();
+    Delete_All();
 }
 
 Level* LevelManager::New(std::string levelname)

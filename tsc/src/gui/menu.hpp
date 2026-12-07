@@ -56,7 +56,8 @@ namespace TSC {
         // Draw
         void Draw(bool with_background = true);
 
-        inline HudSprite* Get_TSC_Logo(){ return mp_tsc_logo; }
+        HudSprite* Get_TSC_Logo() { return mp_tsc_logo; }
+        SpriteManager* Get_Overlay_Sprites() { return m_overlay_sprites.get(); }
 
         // Returns the currently active Menu Item
         void* Get_Active_Item(void);
@@ -86,9 +87,9 @@ namespace TSC {
 
         // Returns the path to the menu level, taking user config into account.
         boost::filesystem::path menu_level_path();
-        void Add_Logo();
         boost::filesystem::path m_background_path;
 
+        std::unique_ptr<SpriteManager> m_overlay_sprites;
         MenuList m_items;
         HudSprite* mp_tsc_logo;
     };
