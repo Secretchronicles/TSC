@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve the player's velocity and gravity direction when saving
+	  a level in progress.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve fractional positions when saving moving objects,
 	  including objects spawned during play.
 		(by Lauri Ojansivu)

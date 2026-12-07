@@ -332,6 +332,15 @@ void SavegameLoader::handle_player()
     mp_save->m_ghost_time_mod           = m_current_properties.fetch<float>("ghost_time_mod", 0);
     mp_save->m_scuba_gear               = m_current_properties.fetch<bool>("scuba_gear", false);
     mp_save->m_player_state             = m_current_properties.retrieve<int>("state");
+    if (m_current_properties.exists("player_velx") && m_current_properties.exists("player_vely")) {
+        const float velx = m_current_properties.retrieve<float>("player_velx");
+        const float vely = m_current_properties.retrieve<float>("player_vely");
+        if (std::isfinite(velx) && std::isfinite(vely))
+            mp_save->m_player_velocity.emplace(velx, vely);
+    }
+    const int gravity = m_current_properties.fetch<int>("player_gravity", DIR_UNDEFINED);
+    if (gravity == DIR_DOWN || gravity == DIR_UP || gravity == DIR_LEFT || gravity == DIR_RIGHT)
+        mp_save->m_player_gravity = static_cast<ObjectDirection>(gravity);
     mp_save->m_itembox_item             = m_current_properties.retrieve<int>("itembox_item");
 
     // New in V.11

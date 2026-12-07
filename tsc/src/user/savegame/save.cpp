@@ -176,8 +176,15 @@ void Save::Write_To_File(fs::path filepath)
     Add_Property(p_node, "state", m_player_state);
     Add_Property(p_node, "itembox_item", m_itembox_item);
     // if a level is available
-    if (!m_levels.empty())
+    if (!m_levels.empty()) {
         Add_Property(p_node, "level_time", m_level_time);
+        if (m_player_velocity) {
+            Add_Property(p_node, "player_velx", m_player_velocity->m_x);
+            Add_Property(p_node, "player_vely", m_player_velocity->m_y);
+        }
+        if (m_player_gravity)
+            Add_Property(p_node, "player_gravity", static_cast<int>(*m_player_gravity));
+    }
     Add_Property(p_node, "overworld_active", m_overworld_active);
     Add_Property(p_node, "overworld_current_waypoint", m_overworld_current_waypoint);
     // </player>
@@ -564,7 +571,13 @@ int Save::Load_Game(unsigned int save_slot)
         else {
             pLevel_Player->Set_Type(static_cast<AlexType>(savegame->m_player_type), false, false);
         }
+        if (save_type == 1 && savegame->m_player_gravity)
+            pLevel_Player->Set_Gravity_Direction(*savegame->m_player_gravity);
         pLevel_Player -> Set_Moving_State(static_cast<MovingSpriteState>(savegame->m_player_state));
+        if (save_type == 1 && savegame->m_player_velocity) {
+            pLevel_Player->m_velx = savegame->m_player_velocity->m_x;
+            pLevel_Player->m_vely = savegame->m_player_velocity->m_y;
+        }
     }
 
     //Set invincibility time and lemon time for player
@@ -644,6 +657,8 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
     savegame->m_scuba_gear = pLevel_Player->Has_Scuba_Gear();
 
     savegame->m_player_state = pLevel_Player->m_state;
+    savegame->m_player_velocity = GLPoint(pLevel_Player->m_velx, pLevel_Player->m_vely);
+    savegame->m_player_gravity = pLevel_Player->Get_Gravity_Direction();
     savegame->m_itembox_item = gp_hud->Get_Item();
 
     // player return stack
