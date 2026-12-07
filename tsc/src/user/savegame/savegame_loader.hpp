@@ -33,7 +33,7 @@ namespace TSC {
         // Parse the given filename.
         virtual void parse_file(boost::filesystem::path filename);
 
-        Save* Get_Save();
+        Save* Take_Save();
 
     protected:
         // SAX parser callbacks
@@ -55,11 +55,11 @@ namespace TSC {
 
     private:
         // The save we’re building.
-        Save* mp_save;
+        std::unique_ptr<Save> mp_save;
         // level objects for parsing
         SaveLevelObjectList m_level_objects;
         // level spawned objects for parsing
-        SpriteList m_level_spawned_objects;
+        std::vector<std::unique_ptr<Sprite>> m_level_spawned_objects;
         // overworld waypoints for parsing
         SaveOverworldWaypointList m_waypoints;
         // mruby script storage objects

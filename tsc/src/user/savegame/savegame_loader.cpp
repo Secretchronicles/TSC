@@ -35,19 +35,17 @@ using namespace TSC;
 SavegameLoader::SavegameLoader()
     : xmlpp::SaxParser()
 {
-    mp_save = NULL;
 }
 
 SavegameLoader::~SavegameLoader()
 {
-    // Do not delete the Save instance — it is
-    // used by the caller and deleted by him.
-    mp_save = NULL;
+    for (auto* waypoint : m_waypoints)
+        delete waypoint;
 }
 
-Save* SavegameLoader::Get_Save()
+Save* SavegameLoader::Take_Save()
 {
-    return mp_save;
+    return mp_save.release();
 }
 
 /***************************************
@@ -69,7 +67,7 @@ void SavegameLoader::on_start_document()
     if (mp_save)
         throw RestartedXmlParserError();
 
-    mp_save = new Save();
+    mp_save = std::make_unique<Save>();
 }
 
 void SavegameLoader::on_end_document()
@@ -210,7 +208,7 @@ void SavegameLoader::handle_information()
 
 void SavegameLoader::handle_level()
 {
-    SaveLevel* p_savelevel = new SaveLevel();
+    auto p_savelevel = std::make_unique<SaveLevel>();
 
     // Restore the general attributes.
     p_savelevel->m_name         = m_current_properties["level_name"];
@@ -231,14 +229,15 @@ void SavegameLoader::handle_level()
     // set level objects, clear object list for the next level
     p_savelevel->m_level_objects.swap(m_level_objects);
     // set level spawned objects, clear object list for the next level
-    p_savelevel->m_spawned_objects.swap(m_level_spawned_objects);
+    p_savelevel->m_loaded_spawned_objects.swap(m_level_spawned_objects);
     // Copy all storages into the savelevel object (there's one storage
     // per registerd save_load handler). Clear data list for next level.
     p_savelevel->m_script_datas.swap(m_script_datas);
 
     // Add this level to the list of levels for this
     // savegame.
-    mp_save->m_levels.push_back(p_savelevel);
+    mp_save->m_levels.push_back(p_savelevel.get());
+    p_savelevel.release();
 }
 
 void SavegameLoader::handle_script_data()
@@ -258,7 +257,7 @@ void SavegameLoader::handle_level_object()
         return;
     }
 
-    SaveLevelObject* p_object = new SaveLevelObject();
+    auto p_object = std::make_unique<SaveLevelObject>();
 
     // type
     p_object->m_type = static_cast<SpriteType>(type);
@@ -289,7 +288,7 @@ void SavegameLoader::handle_level_object()
     }
 
     // add object for handling in handle_level()
-    m_level_objects.push_back(p_object);
+    m_level_objects.push_back(std::move(p_object));
 }
 
 void SavegameLoader::handle_level_spawned_object(const Glib::ustring& name)
@@ -303,9 +302,10 @@ void SavegameLoader::handle_level_spawned_object(const Glib::ustring& name)
         sprites.front()->m_uid = saved_uid;
 
     // add objects for later handling in handle_level()
-    std::vector<Sprite*>::iterator iter;
-    for (iter=sprites.begin(); iter != sprites.end(); iter++)
-        m_level_spawned_objects.push_back(*iter);
+    for (auto* sprite : sprites) {
+        std::unique_ptr<Sprite> owned(sprite);
+        m_level_spawned_objects.push_back(std::move(owned));
+    }
 }
 
 void SavegameLoader::handle_player()
@@ -396,7 +396,7 @@ void SavegameLoader::handle_overworld()
 
 void SavegameLoader::handle_overworld_waypoint()
 {
-    SaveOverworldWaypoint* p_waypoint = new SaveOverworldWaypoint();
+    auto p_waypoint = std::make_unique<SaveOverworldWaypoint>();
 
     // destination ( level_name and world_name is pre V.0.99.6 )
     if (m_current_properties.exists("world_name"))
@@ -422,7 +422,8 @@ void SavegameLoader::handle_overworld_waypoint()
         }
     }
 
-    m_waypoints.push_back(p_waypoint);
+    m_waypoints.push_back(p_waypoint.get());
+    p_waypoint.release();
 
     // Clear attributes for the next waypoint (nested XML we need to take care of)
     m_current_properties.erase("destination");

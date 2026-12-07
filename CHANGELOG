@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Release temporary objects from savegame parsing and avoid
+	  playing projectile effects during loader cleanup.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve the player's remaining air when saving in water
 	  or quicksand.
 		(by Lauri Ojansivu)

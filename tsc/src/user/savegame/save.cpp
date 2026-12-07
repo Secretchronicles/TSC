@@ -104,7 +104,7 @@ Save* Save::Load_From_File(fs::path filepath)
 
     SavegameLoader loader;
     loader.parse_file(filepath);
-    return loader.Get_Save();
+    return loader.Take_Save();
 }
 
 std::string Save::Get_Active_Level(void)
@@ -502,7 +502,9 @@ int Save::Load_Game(unsigned int save_slot)
 
             // Match runtime state by the saved UID even if a collision requires a new live UID.
             std::map<int, Sprite*> spawned_by_saved_uid;
-            for (auto* sprite : save_level->m_spawned_objects) {
+            auto& spawned = save_level->m_loaded_spawned_objects;
+            for (const auto& owned : spawned) {
+                auto* sprite = owned.get();
                 if (sprite->m_uid <= 0)
                     continue;
                 const auto [entry, inserted] = spawned_by_saved_uid.emplace(sprite->m_uid, sprite);
@@ -512,33 +514,40 @@ int Save::Load_Game(unsigned int save_slot)
 
             // Register sprites with unambiguous, free UIDs before allocating IDs for
             // the others. Script references can then resolve the original IDs.
-            SpriteList needs_uid;
+            SpriteList restored;
+            restored.reserve(spawned.size());
             auto& sprites = *level->m_sprite_manager;
-            for (auto* sprite : save_level->m_spawned_objects) {
+            for (auto& owned : spawned) {
+                auto* sprite = owned.get();
+                restored.push_back(sprite);
                 sprite->Set_Sprite_Manager(&sprites);
                 sprite->Set_Spawned(true);
                 if (sprite->m_uid > 0 && spawned_by_saved_uid.at(sprite->m_uid) == sprite &&
                     !sprites.Get_by_UID(sprite->m_uid)) {
                     sprites.Add(sprite);
+                    owned.release();
                 }
                 else {
                     sprite->m_uid = 0;
-                    needs_uid.push_back(sprite);
                 }
             }
-            for (auto* sprite : needs_uid)
-                sprites.Add(sprite);
+            for (auto& owned : spawned) {
+                if (owned) {
+                    sprites.Add(owned.get());
+                    owned.release();
+                }
+            }
 
             // Resolve links in the restored scene before applying saved progress.
-            for (auto* sprite : save_level->m_spawned_objects)
+            for (auto* sprite : restored)
                 sprite->Init_Links();
 
-            save_level->m_spawned_objects.clear();
+            spawned.clear();
 
             // Restore path definitions before applying follower state.
             std::vector<std::pair<Sprite*, SaveLevelObject*>> object_states;
-            for (SaveLevelObjectList::iterator itr = save_level->m_level_objects.begin(); itr != save_level->m_level_objects.end(); ++itr) {
-                SaveLevelObject* save_object = (*itr);
+            for (const auto& object : save_level->m_level_objects) {
+                SaveLevelObject* save_object = object.get();
 
                 // get position
                 int posx = string_to_int(save_object->Get_Value("posx"));

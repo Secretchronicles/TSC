@@ -116,11 +116,7 @@ Sprite* SaveLevelObject::Find_Sprite(const SpriteManager& sprites, int posx, int
 
 SaveLevel::SaveLevel(void) = default;
 
-SaveLevel::~SaveLevel(void)
-{
-    m_regular_objects.clear();
-    m_spawned_objects.clear();
-}
+SaveLevel::~SaveLevel(void) = default;
 
 void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
 {

@@ -71,13 +71,8 @@ Ball::Ball(XmlAttributes& attributes, SpriteManager* sprite_manager)
 }
 
 
-Ball::~Ball(void)
-{
-    // always destroy
-    if (!m_auto_destroy) {
-        Ball::Destroy();
-    }
-}
+// Deleting a staged or unloaded projectile must not play impact effects.
+Ball::~Ball(void) = default;
 
 void Ball::Init(void)
 {

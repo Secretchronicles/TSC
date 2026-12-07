@@ -18,6 +18,7 @@
 #define TSC_SAVEGAME_SAVE_LEVEL_HPP
 #include "../../objects/sprite.hpp"
 #include "../../scripting/scripting.hpp"
+#include <memory>
 #include <optional>
 
 namespace TSC {
@@ -67,7 +68,7 @@ namespace TSC {
         // object properties
         SaveLevelObjectPropertyList m_properties;
     };
-    typedef vector<SaveLevelObject*> SaveLevelObjectList;
+    using SaveLevelObjectList = std::vector<std::unique_ptr<SaveLevelObject>>;
 
     /* *** *** *** *** *** *** *** SaveLevel *** *** *** *** *** *** *** *** *** *** */
     /**
@@ -89,19 +90,13 @@ namespace TSC {
         // Only the active level stores the player position.
         std::optional<GLPoint> m_player_position;
 
-        /// List of objects that originate from the level XML.
+        // Live objects borrowed while writing a save.
         std::vector<const Sprite*> m_regular_objects;
-        /// List of spawned objects (i.e. not from the level XML).
-        /// TODO: Should probably be list of const Sprite* also.
-        SpriteList m_spawned_objects; // TODO: Should be std::vector<const Sprite*>, however, during loading this is filled via new() (in contrast to saving)
-        /** Legacy list of objects that originate from the level XML.
-         * This member is intended to be removed once we break the
-         * save level format. It holds diffs rather than entire
-         * objects and is used only during savegame level loading
-         * still, savegame level saving already uses the proper new
-         * m_regular_objects member above that holds complete Sprite
-         * instances rather than diffs. */
+        SpriteList m_spawned_objects;
+
+        // Record and sprite ownership while loading, until the scene accepts them.
         SaveLevelObjectList m_level_objects;
+        std::vector<std::unique_ptr<Sprite>> m_loaded_spawned_objects;
 
         // Data a script writer wants to store
         // This is a list of key-value tables (one table per save event handler).
