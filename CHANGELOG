@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Add ambient brightness, local lights and directional sunlight to the level editor and scripting API.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Add contact mines and blast crates that can trigger chain reactions with Larry.
 		(by Lauri Ojansivu)
 

@@ -231,6 +231,9 @@ void LevelLoader::Parse_Tag_Settings()
     mp_level->Set_Difficulty(string_to_int(m_current_properties["lvl_difficulty"]));
     mp_level->Set_Description(xml_string_to_string(m_current_properties["lvl_description"]));
     mp_level->Set_Music(utf8_to_path(m_current_properties["lvl_music"]));
+    mp_level->Set_Authored_Ambient_Light(m_current_properties.fetch<float>("lvl_ambient_light", 1.0f));
+    mp_level->Set_Authored_Sun_Light(m_current_properties.fetch<float>("lvl_sun_angle", 45.0f),
+        m_current_properties.fetch<float>("lvl_sun_strength", 0.0f));
     const auto volume = m_current_properties.fetch<std::string>("lvl_music_volume", "100");
     int percent = 100;
     const auto parsed_volume = std::from_chars(volume.data(), volume.data() + volume.size(), percent);

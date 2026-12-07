@@ -17,6 +17,7 @@
 #ifndef TSC_RENDERER_HPP
 #define TSC_RENDERER_HPP
 
+#include <array>
 #include "../video/video.hpp"
 #include "../core/math/line.hpp"
 #include "../core/math/rect.hpp"
@@ -36,7 +37,8 @@ namespace TSC {
         REND_TEXT = 5,
         REND_LINE = 6,
         REND_CIRCLE = 7,
-        REND_PARTICLE_BATCH = 8
+        REND_PARTICLE_BATCH = 8,
+        REND_LEVEL_LIGHTING = 9
     };
 
     /* *** *** *** *** *** *** RenderRequest *** *** *** *** *** *** *** *** *** *** *** */
@@ -58,6 +60,33 @@ namespace TSC {
     };
 
     typedef vector<RenderRequest*> RenderList;
+
+    inline constexpr unsigned int max_level_lights = 16;
+
+    struct LevelLight {
+        float x = 0.0f;
+        float y = 0.0f;
+        float radius = 0.0f;
+        float strength = 0.0f;
+    };
+
+    using LevelLights = std::array<LevelLight, max_level_lights>;
+
+    struct SunLight {
+        float angle = 45.0f;
+        float strength = 0.0f;
+    };
+
+    class LevelLightingRequest final : public RenderRequest {
+    public:
+        LevelLightingRequest(const GLRect& view, float ambient, const LevelLights& lights);
+        void Draw() override;
+
+    private:
+        GLRect m_view;
+        float m_ambient;
+        LevelLights m_lights;
+    };
 
     /* *** *** *** *** *** *** ClearRequest *** *** *** *** *** *** *** *** *** *** *** */
 
@@ -222,6 +251,7 @@ namespace TSC {
         float m_texture_top = 0.0f;
         float m_texture_bottom = 1.0f;
         bool m_mirror_texture_vertically = false;
+        SunLight m_sun{};
 
         // color
         Color m_color;

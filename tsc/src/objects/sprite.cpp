@@ -1182,6 +1182,10 @@ void Sprite::Draw_Image(SurfaceRequest* request /* = NULL */) const
 
 void Sprite::Draw_Image_Normal(SurfaceRequest* request /* = NULL */) const
 {
+    if (Game_Mode == MODE_LEVEL && pActive_Level &&
+        pActive_Level->m_sprite_manager == m_sprite_manager && !m_no_camera)
+        request->m_sun = pActive_Level->Get_Sun_Light();
+
     // texture id
     request->m_texture_id = m_image->m_image;
 

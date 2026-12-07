@@ -847,6 +847,10 @@ by selecting it from the editor's menu.
 	  <property name="layer" value="bottom"/>
 	</item>
 	<item>
+		<property name="object_name" value="light_source" />
+		<property name="object_tags" value="level;special" />
+	</item>
+	<item>
 		<property name="object_name" value="explosive" />
 		<property name="object_tags" value="level;special" />
 		<property name="contact_trigger" value="1" />

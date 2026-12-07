@@ -146,7 +146,16 @@ void LevelSettings::Init(void)
     m_tabcontrol = static_cast<CEGUI::TabControl*>(p_root->getChild("level_settings/tabcontrol_main"));
     m_tabcontrol->addTab(wmgr.loadLayoutFromFile("level_settings/tab_main.layout"));
     m_tabcontrol->addTab(wmgr.loadLayoutFromFile("level_settings/tab_background.layout"));
-    m_tabcontrol->addTab(wmgr.loadLayoutFromFile("level_settings/tab_global_effect.layout"));
+    auto* effects = wmgr.loadLayoutFromFile("level_settings/tab_global_effect.layout");
+    m_tabcontrol->addTab(effects);
+    effects->getChild("text_ambient_light")->setText(UTF8_("Ambient brightness (%)"));
+    auto* ambient_light = static_cast<CEGUI::Spinner*>(effects->getChild("spinner_ambient_light"));
+    ambient_light->setCurrentValue(m_level->Get_Authored_Ambient_Light() * 100.0f);
+    effects->getChild("text_sun_angle")->setText(UTF8_("Sun direction (degrees)"));
+    effects->getChild("text_sun_strength")->setText(UTF8_("Sun strength (%)"));
+    const auto sun = m_level->Get_Authored_Sun_Light();
+    static_cast<CEGUI::Spinner*>(effects->getChild("spinner_sun_angle"))->setCurrentValue(sun.angle);
+    static_cast<CEGUI::Spinner*>(effects->getChild("spinner_sun_strength"))->setCurrentValue(sun.strength * 100.0f);
     m_tabcontrol->addTab(wmgr.loadLayoutFromFile("level_settings/tab_script.layout"));
     auto* course_clear_tab = wmgr.loadLayoutFromFile("level_settings/tab_course_clear.layout");
     course_clear_tab->setText(UTF8_("Finish Music"));
@@ -505,6 +514,19 @@ void LevelSettings::Leave(void)
     if (music_changed)
         m_level->Set_Music(new_music);
     m_level->Set_Music_Volume(music_volume);
+    const auto* ambient_light = static_cast<CEGUI::Spinner*>(
+        m_tabcontrol->getChild("level_settings_tab_global_effects/spinner_ambient_light"));
+    const float brightness = static_cast<float>(ambient_light->getCurrentValue()) / 100.0f;
+    if (!Is_Float_Equal(brightness, m_level->Get_Authored_Ambient_Light()))
+        m_level->Set_Authored_Ambient_Light(brightness);
+    const auto* effects = m_tabcontrol->getChild("level_settings_tab_global_effects");
+    const auto* angle = static_cast<CEGUI::Spinner*>(effects->getChild("spinner_sun_angle"));
+    const auto* strength = static_cast<CEGUI::Spinner*>(effects->getChild("spinner_sun_strength"));
+    const auto old_sun = m_level->Get_Authored_Sun_Light();
+    const float sun_angle = static_cast<float>(angle->getCurrentValue());
+    const float sun_strength = static_cast<float>(strength->getCurrentValue()) / 100.0f;
+    if (!Is_Float_Equal(old_sun.angle, sun_angle) || !Is_Float_Equal(old_sun.strength, sun_strength))
+        m_level->Set_Authored_Sun_Light(sun_angle, sun_strength);
 
     // filename
     fs::path level_filename = utf8_to_path(m_tabcontrol->getChild("level_settings_tab_main/editbox_level_filename")->getText().c_str());

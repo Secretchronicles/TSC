@@ -12,5 +12,41 @@
             <Property name="MaxSize" value="{{1,0},{1,0}}"/>
             <Property name="Area" value="{{0.01,0},{0.01,0},{0.99,0},{0.06,0}}"/>
         </Window>
+        <Window type="TSCLook256/StaticText" name="text_ambient_light">
+            <Property name="FrameEnabled" value="False"/>
+            <Property name="BackgroundEnabled" value="False"/>
+            <Property name="Area" value="{{0.06,0},{0.12,0},{0.45,0},{0.18,0}}"/>
+        </Window>
+        <Window type="TSCLook256/Spinner" name="spinner_ambient_light">
+            <Property name="MinimumValue" value="0"/>
+            <Property name="MaximumValue" value="100"/>
+            <Property name="CurrentValue" value="100"/>
+            <Property name="StepSize" value="1"/>
+            <Property name="Area" value="{{0.46,0},{0.12,0},{0.62,0},{0.18,0}}"/>
+        </Window>
+        <Window type="TSCLook256/StaticText" name="text_sun_angle">
+            <Property name="FrameEnabled" value="False"/>
+            <Property name="BackgroundEnabled" value="False"/>
+            <Property name="Area" value="{{0.06,0},{0.21,0},{0.45,0},{0.27,0}}"/>
+        </Window>
+        <Window type="TSCLook256/Spinner" name="spinner_sun_angle">
+            <Property name="MinimumValue" value="0"/>
+            <Property name="MaximumValue" value="359"/>
+            <Property name="CurrentValue" value="45"/>
+            <Property name="StepSize" value="1"/>
+            <Property name="Area" value="{{0.46,0},{0.21,0},{0.62,0},{0.27,0}}"/>
+        </Window>
+        <Window type="TSCLook256/StaticText" name="text_sun_strength">
+            <Property name="FrameEnabled" value="False"/>
+            <Property name="BackgroundEnabled" value="False"/>
+            <Property name="Area" value="{{0.06,0},{0.3,0},{0.45,0},{0.36,0}}"/>
+        </Window>
+        <Window type="TSCLook256/Spinner" name="spinner_sun_strength">
+            <Property name="MinimumValue" value="0"/>
+            <Property name="MaximumValue" value="100"/>
+            <Property name="CurrentValue" value="0"/>
+            <Property name="StepSize" value="1"/>
+            <Property name="Area" value="{{0.46,0},{0.3,0},{0.62,0},{0.36,0}}"/>
+        </Window>
     </Window>
 </GUILayout>

@@ -544,6 +544,50 @@ SurfaceRequest::~SurfaceRequest(void)
     }
 }
 
+namespace {
+
+sf::Shader* Sun_Shader()
+{
+    static const auto shader = []() -> std::unique_ptr<sf::Shader> {
+        if (!sf::Shader::isAvailable())
+            return {};
+        auto result = std::make_unique<sf::Shader>();
+        if (!result->loadFromMemory(R"(
+            varying vec2 uv;
+            varying vec4 tint;
+            void main() {
+                gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;
+                uv = gl_MultiTexCoord0.xy;
+                tint = gl_Color;
+            }
+        )", R"(
+            uniform sampler2D image;
+            uniform vec2 sun_direction;
+            uniform float sun_strength;
+            varying vec2 uv;
+            varying vec4 tint;
+            void main() {
+                vec4 base = texture2D(image, uv) * tint;
+                vec2 dx = dFdx(uv) * 3.0;
+                vec2 dy = dFdy(uv) * 3.0;
+                // The alpha silhouette supplies an outward normal at the edge.
+                // Keep the artist's original shading in opaque interior pixels.
+                vec2 rim = vec2(texture2D(image, uv - dx).a - texture2D(image, uv + dx).a,
+                                texture2D(image, uv - dy).a - texture2D(image, uv + dy).a);
+                float light = clamp(dot(rim, sun_direction), -1.0, 1.0);
+                base.rgb *= 1.0 + 0.45 * sun_strength * light;
+                gl_FragColor = base;
+            }
+        )"))
+            return {};
+        result->setUniform("image", 0);
+        return result;
+    }();
+    return shader.get();
+}
+
+}
+
 void SurfaceRequest::Draw(void)
 {
     // draw shadow
@@ -631,6 +675,14 @@ void SurfaceRequest::Draw(void)
         last_bind_texture = m_texture_id;
     }
 
+    auto* sun = m_sun.strength > 0.0f && m_combine_type == 0 ? Sun_Shader() : nullptr;
+    if (sun) {
+        const float radians = m_sun.angle * static_cast<float>(M_PI / 180.0);
+        sun->setUniform("sun_direction", sf::Glsl::Vec2(std::cos(radians), std::sin(radians)));
+        sun->setUniform("sun_strength", m_sun.strength);
+        sf::Shader::bind(sun);
+    }
+
     /* vertex arrays should not be used to draw simple primitives as it
      * does have no positive performance gain
     */
@@ -654,6 +706,8 @@ void SurfaceRequest::Draw(void)
         draw_quad(-half_h, half_h, m_texture_top, m_texture_bottom);
     }
     glEnd();
+    if (sun)
+        sf::Shader::bind(nullptr);
 
     // clear color
     if (m_color.red != 255 || m_color.green != 255 || m_color.blue != 255 || m_color.alpha != 255) {
@@ -857,6 +911,79 @@ void ParticleBatchRequest::Draw()
     window.popGLStates();
     window.setView(previous_view);
     last_bind_texture = 0;
+}
+
+LevelLightingRequest::LevelLightingRequest(const GLRect& view, float ambient, const LevelLights& lights)
+    : m_view(view), m_ambient(ambient), m_lights(lights)
+{
+    m_type = REND_LEVEL_LIGHTING;
+    m_pos_z = 0.5f;
+}
+
+void LevelLightingRequest::Draw()
+{
+    // Draw the darkness over the scene in one pass. World-space fragment coordinates
+    // keep lights aligned with level objects when the window or camera changes.
+    static const auto shader = []() -> std::unique_ptr<sf::Shader> {
+        if (!sf::Shader::isAvailable())
+            return {};
+        auto result = std::make_unique<sf::Shader>();
+        if (!result->loadFromMemory(R"(
+            uniform vec4 view;
+            varying vec2 world;
+            void main() {
+                gl_Position = gl_Vertex;
+                vec2 uv = vec2(gl_Vertex.x + 1.0, 1.0 - gl_Vertex.y) * 0.5;
+                world = view.xy + uv * view.zw;
+            }
+        )", R"(
+            uniform float ambient;
+            uniform int light_count;
+            uniform vec4 lights[16];
+            varying vec2 world;
+            void main() {
+                float brightness = ambient;
+                for (int i = 0; i < light_count; ++i) {
+                    vec4 light = lights[i];
+                    float distance_to_light = distance(world, light.xy);
+                    brightness += light.w * (1.0 - smoothstep(0.0, light.z, distance_to_light));
+                }
+                gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0 - clamp(brightness, 0.0, 1.0));
+            }
+        )"))
+            return {};
+        return result;
+    }();
+    if (!shader)
+        return;
+
+    std::array<sf::Glsl::Vec4, max_level_lights> uniforms{};
+    unsigned int count = 0;
+    for (const auto& light : m_lights) {
+        if (light.radius > 0.0f && light.strength > 0.0f)
+            uniforms[count++] = {light.x, light.y, light.radius, light.strength};
+    }
+    shader->setUniform("view", sf::Glsl::Vec4(m_view.m_x, m_view.m_y, m_view.m_w, m_view.m_h));
+    shader->setUniform("ambient", m_ambient);
+    shader->setUniform("light_count", static_cast<int>(count));
+    if (count)
+        shader->setUniformArray("lights", uniforms.data(), count);
+
+    glPushAttrib(GL_ENABLE_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_ALPHA_TEST);
+    glDisable(GL_CULL_FACE);
+    sf::Shader::bind(shader.get());
+    glBegin(GL_TRIANGLE_STRIP);
+    glVertex2f(-1.0f, 1.0f);
+    glVertex2f(-1.0f, -1.0f);
+    glVertex2f(1.0f, 1.0f);
+    glVertex2f(1.0f, -1.0f);
+    glEnd();
+    sf::Shader::bind(nullptr);
+    glPopAttrib();
 }
 
 /**

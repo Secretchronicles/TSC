@@ -1041,6 +1041,72 @@ static mrb_value Set_Gravity_Scale(mrb_state* state, mrb_value)
     return mrb_float_value(state, scale);
 }
 
+/**
+ * Method: Level#ambient_light=
+ *
+ *   ambient_light=(brightness)
+ *
+ * Set the scene's ambient brightness from 0.0 (dark) to 1.0 (normal).
+ * Apply dynamic changes again in a save-load callback when needed.
+ */
+static mrb_value Set_Ambient_Light(mrb_state* state, mrb_value)
+{
+    mrb_float brightness;
+    mrb_get_args(state, "f", &brightness);
+    if (!std::isfinite(brightness) || brightness < 0 || brightness > 1)
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Ambient brightness must be between zero and one");
+    static_cast<Level*>(state->ud)->Set_Ambient_Light(static_cast<float>(brightness));
+    return mrb_float_value(state, brightness);
+}
+
+/**
+ * Method: Level#set_light
+ *
+ *   set_light(slot, x, y, radius, [strength])
+ *
+ * Add or replace a radial light at world coordinates x and y. Slots are
+ * numbered 0 to 15. Use zero radius to remove a light. Strength defaults
+ * to 1.0 and lower values soften the light.
+ */
+static mrb_value Set_Light(mrb_state* state, mrb_value self)
+{
+    mrb_int slot;
+    mrb_float x, y, radius;
+    mrb_float strength = 1.0;
+    mrb_get_args(state, "ifff|f", &slot, &x, &y, &radius, &strength);
+    if (slot < 0 || slot >= max_level_lights)
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Light slot must be between zero and 15");
+    constexpr auto limit = std::numeric_limits<float>::max() / 4;
+    if (!std::isfinite(x) || !std::isfinite(y) || std::abs(x) > limit || std::abs(y) > limit ||
+        !std::isfinite(radius) || radius < 0 || radius > limit ||
+        !std::isfinite(strength) || strength < 0 || strength > 1)
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Light needs finite coordinates, a non-negative radius and strength from zero to one");
+
+    static_cast<Level*>(state->ud)->Set_Light(static_cast<unsigned int>(slot),
+        {static_cast<float>(x), static_cast<float>(y), static_cast<float>(radius), static_cast<float>(strength)});
+    return self;
+}
+
+/**
+ * Method: Level#set_sun_light
+ *
+ *   set_sun_light(angle, strength)
+ *
+ * Set the direction and strength of the scene's sprite-edge lighting.
+ * Angles are in degrees: zero points right, 90 points toward the sky.
+ * Strength is from zero (disabled) to one.
+ */
+static mrb_value Set_Sun_Light(mrb_state* state, mrb_value self)
+{
+    mrb_float angle;
+    mrb_float strength;
+    mrb_get_args(state, "ff", &angle, &strength);
+    if (!std::isfinite(angle) || !std::isfinite(strength) || strength < 0 || strength > 1)
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Sun direction must be finite and strength must be between zero and one");
+    static_cast<Level*>(state->ud)->Set_Sun_Light(static_cast<float>(std::fmod(angle, 360.0)), static_cast<float>(strength));
+    return self;
+}
+
 void TSC::Scripting::Init_Level(mrb_state* p_state)
 {
     struct RClass* p_rcLevel = mrb_define_class(p_state, "LevelClass", p_state->object_class);
@@ -1071,6 +1137,9 @@ void TSC::Scripting::Init_Level(mrb_state* p_state)
     mrb_define_method(p_state, p_rcLevel, "camera_zoom=", Set_Camera_Zoom, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcLevel, "gravity_scale", Get_Gravity_Scale, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcLevel, "gravity_scale=", Set_Gravity_Scale, MRB_ARGS_REQ(1));
+    mrb_define_method(p_state, p_rcLevel, "ambient_light=", Set_Ambient_Light, MRB_ARGS_REQ(1));
+    mrb_define_method(p_state, p_rcLevel, "set_light", Set_Light, MRB_ARGS_ARG(4, 1));
+    mrb_define_method(p_state, p_rcLevel, "set_sun_light", Set_Sun_Light, MRB_ARGS_REQ(2));
     mrb_define_method(p_state, p_rcLevel, "start_position", Get_Start_Position, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcLevel, "fixed_horizontal_velocity", Get_Fixed_Hor_Vel, MRB_ARGS_NONE());
 

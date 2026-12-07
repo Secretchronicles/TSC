@@ -17,6 +17,7 @@
 #ifndef TSC_LEVEL_HPP
 #define TSC_LEVEL_HPP
 
+#include "../video/renderer.hpp"
 #include "../core/global_basic.hpp"
 #include "../core/global_game.hpp"
 #include "../level/level_background.hpp"
@@ -105,6 +106,15 @@ namespace TSC {
         void Set_Player_Start(const GLPoint& position, ObjectDirection direction);
         const GLRect& Get_Camera_Limits() const { return m_camera_limits; }
         void Set_Camera_Limits(const GLRect& limits) { m_camera_limits = limits; }
+        float Get_Ambient_Light() const { return m_ambient_light; }
+        void Set_Authored_Ambient_Light(float brightness);
+        SunLight Get_Authored_Sun_Light() const { return m_authored_sun; }
+        SunLight Get_Sun_Light() const { return m_sun; }
+        void Set_Sun_Light(float angle, float strength);
+        void Set_Authored_Sun_Light(float angle, float strength);
+        float Get_Authored_Ambient_Light() const { return m_authored_ambient_light; }
+        void Set_Ambient_Light(float brightness) { m_ambient_light = brightness; }
+        void Set_Light(unsigned int slot, const LevelLight& light) { m_lights.at(slot) = light; }
         float Get_Gravity_Scale() const { return m_gravity_scale; }
         void Set_Gravity_Scale(float scale) { m_gravity_scale = scale; }
         float Get_Camera_Zoom() const { return m_camera_zoom; }
@@ -253,6 +263,12 @@ namespace TSC {
         bool m_valid_music;
         int m_music_volume_percent = 100;
         float m_gravity_scale = 1.0f;
+        float m_authored_ambient_light = 1.0f;
+        SunLight m_authored_sun{};
+        SunLight m_sun{};
+        float m_ambient_light = 1.0f;
+        LevelLights Get_Visible_Lights(const GLRect& view) const;
+        LevelLights m_lights{};
 
         CourseClearThresholds m_course_clear_thresholds = no_course_clear_thresholds;
 

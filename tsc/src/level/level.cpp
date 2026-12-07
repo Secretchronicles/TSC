@@ -34,6 +34,7 @@
 #include "../audio/audio.hpp"
 #include "../level/level_player.hpp"
 #include "../objects/jewel.hpp"
+#include "../objects/light_source.hpp"
 #include "../objects/level_exit.hpp"
 #include "../input/keyboard.hpp"
 #include "../input/mouse.hpp"
@@ -436,6 +437,8 @@ void Level::Unload(bool delayed /* = false */)
     }
 
     m_scene_values.clear();
+    m_ambient_light = 1.0f;
+    m_lights = {};
     m_gravity_scale = 1.0f;
     m_camera_zoom = 1.0f;
 
@@ -511,6 +514,12 @@ void Level::Build_Save_Document(xmlpp::Document& doc, time_t saved_at)
     Add_Property(p_node, "lvl_music", Get_Music_Filename().generic_string());
     if (m_music_volume_percent != 100)
         Add_Property(p_node, "lvl_music_volume", m_music_volume_percent);
+    if (m_authored_ambient_light != 1.0f)
+        Add_Property(p_node, "lvl_ambient_light", m_authored_ambient_light);
+    if (m_authored_sun.strength > 0.0f) {
+        Add_Property(p_node, "lvl_sun_angle", m_authored_sun.angle);
+        Add_Property(p_node, "lvl_sun_strength", m_authored_sun.strength);
+    }
     Add_Property(p_node, "lvl_description", m_description);
     Add_Property(p_node, "lvl_difficulty", static_cast<int>(m_difficulty));
     Add_Property(p_node, "lvl_land_type", Get_Level_Land_Type_Name(m_land_type));
@@ -641,6 +650,9 @@ void Level::Reset_Settings(void)
     m_last_saved = 0;
     m_author.clear();
     m_version.clear();
+
+    Set_Authored_Ambient_Light(1.0f);
+    Set_Authored_Sun_Light(45.0f, 0.0f);
 
     // set default music
     Set_Music_Volume(100);
@@ -889,6 +901,47 @@ void Level::Draw_Layer_1(LevelDrawType type /* = LVL_DRAW */)
     m_animation_manager->Draw();
 }
 
+void Level::Set_Authored_Ambient_Light(float brightness)
+{
+    m_authored_ambient_light = std::isfinite(brightness) ? std::clamp(brightness, 0.0f, 1.0f) : 1.0f;
+    m_ambient_light = m_authored_ambient_light;
+}
+
+void Level::Set_Sun_Light(float angle, float strength)
+{
+    m_sun.angle = std::isfinite(angle) ? std::fmod(angle, 360.0f) : 45.0f;
+    if (m_sun.angle < 0.0f)
+        m_sun.angle += 360.0f;
+    m_sun.strength = std::isfinite(strength) ? std::clamp(strength, 0.0f, 1.0f) : 0.0f;
+}
+
+void Level::Set_Authored_Sun_Light(float angle, float strength)
+{
+    Set_Sun_Light(angle, strength);
+    m_authored_sun = m_sun;
+}
+
+LevelLights Level::Get_Visible_Lights(const GLRect& view) const
+{
+    LevelLights lights{};
+    auto slot = lights.begin();
+    const auto add_if_visible = [&](const LevelLight& light) {
+        if (light.radius > 0.0f && light.strength > 0.0f && slot != lights.end() &&
+            view.Intersects(GLRect(light.x - light.radius, light.y - light.radius,
+                light.radius * 2.0f, light.radius * 2.0f)))
+            *slot++ = light;
+    };
+    for (const auto& light : m_lights)
+        add_if_visible(light);
+    for (const auto* sprite : m_sprite_manager->objects) {
+        if (slot == lights.end())
+            break;
+        if (const auto* source = dynamic_cast<const LightSource*>(sprite))
+            add_if_visible(source->Get_Light());
+    }
+    return lights;
+}
+
 void Level::Draw_Layer_2(LevelDrawType type /* = LVL_DRAW */)
 {
     // only background
@@ -925,6 +978,10 @@ void Level::Draw_Layer_2(LevelDrawType type /* = LVL_DRAW */)
     }
 
     if (Game_Mode == MODE_LEVEL && !editor_enabled) {
+        if (m_ambient_light < 1.0f) {
+            const auto view = pActive_Camera->Get_View_Rect();
+            pRenderer->Add(new LevelLightingRequest(view, m_ambient_light, Get_Visible_Lights(view)));
+        }
         for (const auto& [slot, drawing] : m_script_drawings) {
             const float z = 0.6f + slot * 0.001f;
             const float offset_x = drawing.world_coordinates ? pActive_Camera->m_x : 0.0f;
@@ -1483,6 +1540,9 @@ void Level::Reinitialize_MRuby_Interpreter()
 
     m_boss_health.reset();
     m_script_drawings.clear();
+    m_ambient_light = m_authored_ambient_light;
+    m_sun = m_authored_sun;
+    m_lights = {};
     if (Game_Mode == MODE_LEVEL && pActive_Level == this && gp_hud)
         gp_hud->Set_Boss_Health(std::nullopt);
 
