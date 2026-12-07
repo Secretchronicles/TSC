@@ -498,77 +498,43 @@ bool GUI_Copy_To_Clipboard(bool cut)
     return true;
 }
 
+template<class Editbox>
+static bool Paste_Text(Editbox& editbox, const CEGUI::String& text)
+{
+    if (editbox.isReadOnly() || text.empty())
+        return false;
+
+    const auto start = editbox.getSelectionStartIndex();
+    CEGUI::String updated = editbox.getText();
+    updated.erase(start, editbox.getSelectionLength());
+    if (updated.length() > editbox.getMaxTextLength() ||
+        text.length() > editbox.getMaxTextLength() - updated.length())
+        return false;
+
+    updated.insert(start, text);
+    editbox.setText(updated);
+    editbox.setSelection(0, 0);
+    editbox.setCaretIndex(start + text.length());
+    return true;
+}
+
 bool GUI_Paste_From_Clipboard(void)
 {
-    CEGUI::Window* root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
+    auto* root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
+    auto* active = root ? root->getActiveChild() : nullptr;
 
-    // no root window
-    if (!root) {
-        return false;
-    }
-
-    CEGUI::Window* window_active = root->getActiveChild();
-
-    // no active window
-    if (!window_active) {
-        return false;
-    }
-
-    const CEGUI::String& type = window_active->getType();
-
-    // MultiLineEditbox
-    if (type.find("/MultiLineEditbox") != CEGUI::String::npos) {
-        CEGUI::MultiLineEditbox* editbox = static_cast<CEGUI::MultiLineEditbox*>(window_active);
-
-        if (editbox->isReadOnly()) {
+    const auto paste = [](auto& editbox) {
+        if (editbox.isReadOnly())
             return false;
-        }
+        const auto utf8 = sf::Clipboard::getString().toUtf8();
+        return Paste_Text(editbox, reinterpret_cast<const CEGUI::utf8*>(utf8.c_str()));
+    };
 
-        CEGUI::String::size_type beg = editbox->getSelectionStartIndex();
-        CEGUI::String::size_type len = editbox->getSelectionLength();
-
-        CEGUI::String new_text = editbox->getText();
-        // erase selected text
-        new_text.erase(beg, len);
-
-        // get clipboard text
-        const sf::String cliptext = sf::Clipboard::getString();
-        CEGUI::String clipboard_text = reinterpret_cast<const CEGUI::utf8*>(cliptext.toUtf8().c_str());
-
-        // set new text
-        editbox->setText(new_text.insert(beg, clipboard_text));
-        // set new caret index
-        editbox->setCaretIndex(editbox->getCaretIndex() + clipboard_text.length());
-    }
-    // Editbox
-    else if (type.find("/Editbox") != CEGUI::String::npos) {
-        CEGUI::Editbox* editbox = static_cast<CEGUI::Editbox*>(window_active);
-
-        if (editbox->isReadOnly()) {
-            return false;
-        }
-
-        CEGUI::String::size_type beg = editbox->getSelectionStartIndex();
-        CEGUI::String::size_type len = editbox->getSelectionLength();
-
-        CEGUI::String new_text = editbox->getText();
-        // erase selected text
-        new_text.erase(beg, len);
-
-        // get clipboard text
-        const sf::String cliptext = sf::Clipboard::getString();
-        CEGUI::String clipboard_text = reinterpret_cast<const CEGUI::utf8*>(cliptext.toUtf8().c_str());
-
-        // set new text
-        editbox->setText(new_text.insert(beg, clipboard_text));
-        // set new caret index
-        editbox->setCaretIndex(editbox->getCaretIndex() + clipboard_text.length());
-    }
-    else {
-        return false;
-    }
-
-    return true;
+    if (auto* editbox = dynamic_cast<CEGUI::MultiLineEditbox*>(active))
+        return paste(*editbox);
+    if (auto* editbox = dynamic_cast<CEGUI::Editbox*>(active))
+        return paste(*editbox);
+    return false;
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
