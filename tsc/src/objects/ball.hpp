@@ -33,6 +33,7 @@ namespace TSC {
     public:
         // Projectiles can recognize their shooter without holding a player pointer.
         struct PlayerOwner {};
+        using PlayerOwnerRef = std::optional<std::weak_ptr<const PlayerOwner>>;
 
         // constructor
         Ball(SpriteManager* sprite_manager);
@@ -120,7 +121,7 @@ namespace TSC {
 
     private:
         bool Has_Lost_Player_Owner() const;
-        std::optional<std::weak_ptr<const PlayerOwner>> m_player_owner;
+        PlayerOwnerRef m_player_owner;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

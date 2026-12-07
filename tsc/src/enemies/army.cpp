@@ -302,6 +302,7 @@ namespace TSC {
         }
 
         if (new_state == ARMY_WALK) {
+            m_shell_player.reset();
             m_state = STA_WALK;
             m_camera_range = 1500;
             Set_Rotation_Z(0.0f);
@@ -440,6 +441,11 @@ namespace TSC {
         Set_Army_Moving_State(ARMY_WALK);
     }
 
+    void Army::Set_Shell_Player(const LevelPlayer& player)
+    {
+        m_shell_player = player.m_projectile_owner;
+    }
+
     bool Army::Hit_Enemy(Enemy* enemy)
     {
         // invalid
@@ -462,7 +468,8 @@ namespace TSC {
             if (enemy->m_dead) {
                 gp_hud->Add_Points(enemy->m_kill_points, m_pos_x + m_image->m_w / 3,
                                    m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
-                pLevel_Player->Add_Kill_Multiplier();
+                if (auto* player = LevelPlayer::Find_Projectile_Player(m_sprite_manager, m_shell_player))
+                    player->Add_Kill_Multiplier();
             }
             return true;
         }
@@ -491,7 +498,8 @@ namespace TSC {
         pAudio->Play_Sound(enemy->m_kill_sound);
         gp_hud->Add_Points(enemy->m_kill_points, m_pos_x + m_image->m_w / 3, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
         enemy->DownGrade(true);
-        pLevel_Player->Add_Kill_Multiplier();
+        if (auto* player = LevelPlayer::Find_Projectile_Player(m_sprite_manager, m_shell_player))
+            player->Add_Kill_Multiplier();
 
         // enemies that also hit us
         if (enemy->m_type == TYPE_SPIKA) {
@@ -689,6 +697,7 @@ namespace TSC {
 
             // if now running
             if (m_army_state == ARMY_SHELL_RUN) {
+                Set_Shell_Player(*player);
                 // if player is on the left side
                 if ((player->m_col_rect.m_w / 2) + player->m_pos_x < (m_col_rect.m_w / 2) + m_pos_x) {
                     Set_Direction(DIR_RIGHT);
@@ -714,6 +723,7 @@ namespace TSC {
             else if (m_army_state == ARMY_SHELL_STAND) {
                 pAudio->Play_Sound("enemy/army/shell/hit.ogg");
                 DownGrade();
+                Set_Shell_Player(*player);
 
                 ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
                 anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
@@ -766,6 +776,7 @@ namespace TSC {
             // bottom kicks upwards
             if (collision->m_direction == DIR_BOTTOM) {
                 // small upwards kick
+                Set_Shell_Player(*player);
                 m_vely = -5.0f + (player->m_vely * 0.3f);
             }
             // other directions downgrade

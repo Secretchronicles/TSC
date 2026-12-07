@@ -18,6 +18,7 @@
 #define TSC_ARMY_HPP
 
 #include "../enemies/enemy.hpp"
+#include "../objects/ball.hpp"
 #include "../scripting/objects/enemies/mrb_armadillo.hpp"
 
 namespace TSC {
@@ -92,6 +93,7 @@ namespace TSC {
          * returns true if enemy could get hit
         */
         bool Hit_Enemy(Enemy* enemy);
+        void Set_Shell_Player(const LevelPlayer& player);
 
         // update maximum velocity values
         void Update_Velocity_Max(void);
@@ -108,6 +110,7 @@ namespace TSC {
     protected:
         // Keep kick protection until the shell clears the nearby players.
         void Update_Kick_Cooldown();
+        Ball::PlayerOwnerRef m_shell_player;
         // collision from player
         virtual void Handle_Collision_Player(ObjectCollision* collision);
         // collision from an enemy

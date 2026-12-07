@@ -3144,6 +3144,11 @@ void LevelPlayer::Get_Item(SpriteType item_type, bool force /* = false */, Movin
     }
     // Armadillo Shell
     else if (item_type == TYPE_ARMY || item_type == TYPE_SHELL) {
+        auto* army = dynamic_cast<Army*>(base);
+        if (!army)
+            return;
+
+        army->Set_Shell_Player(*this);
         pAudio->Play_Sound("player/pickup_item.wav");
 
         m_active_object = base;
@@ -3155,7 +3160,6 @@ void LevelPlayer::Get_Item(SpriteType item_type, bool force /* = false */, Movin
         m_active_object->m_vely = 0.0f;
 
 
-        Army* army = static_cast<Army*>(m_active_object);  // shells are armys by inheritance anyway
         // clear the standing counter
         army->m_counter = 0.0f;
         // clear player counter
@@ -3664,6 +3668,34 @@ bool LevelPlayer::Ball_Add(BallEffect effect_type /* = FIREBALL_DEFAULT */, floa
     }
 
     return true;
+}
+
+LevelPlayer* LevelPlayer::Find_Projectile_Player(const SpriteManager* scene, const Ball::PlayerOwnerRef& owner)
+{
+    if (!scene)
+        return nullptr;
+
+    const auto identity = owner ? owner->lock() : nullptr;
+    if (owner && !identity)
+        return nullptr;
+    const auto belongs_to = [&](const LevelPlayer* player) {
+        return player && player->m_sprite_manager == scene && !player->m_auto_destroy &&
+            (!identity || player->m_projectile_owner == identity);
+    };
+
+    // Untagged player projectiles retain the original primary-player credit.
+    if (belongs_to(pLevel_Player))
+        return pLevel_Player;
+    if (!identity)
+        return nullptr;
+
+    for (auto* object : scene->objects) {
+        if (object->m_sprite_array != ARRAY_PLAYER)
+            continue;
+        if (auto* player = dynamic_cast<LevelPlayer*>(object); belongs_to(player))
+            return player;
+    }
+    return nullptr;
 }
 
 void LevelPlayer::Ball_Clear(void) const

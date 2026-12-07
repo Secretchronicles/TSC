@@ -269,7 +269,9 @@ namespace TSC {
         void Request_Rescue_Item();
         void Update_Oriented_Movement(float horizontal);
         std::optional<unsigned int> m_control_override;
+        friend class Army;
         friend class Ball;
+        static LevelPlayer* Find_Projectile_Player(const SpriteManager* scene, const Ball::PlayerOwnerRef& owner);
         std::shared_ptr<const Ball::PlayerOwner> m_projectile_owner = std::make_shared<Ball::PlayerOwner>();
         void Notify_Type_Change(AlexType previous);
         bool m_notifying_type_change = false;
