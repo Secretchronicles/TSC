@@ -677,8 +677,8 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
 
             // Special treatment of the active level
             if (pActive_Level == level) {
-                // Position.
-                save_level->m_player_position.emplace(pLevel_Player->m_pos_x, pLevel_Player->m_pos_y - 5.0f);
+                // Preserve the live position so repeated saves do not move the player.
+                save_level->m_player_position.emplace(pLevel_Player->m_pos_x, pLevel_Player->m_pos_y);
             }
 
             // Custom data for every loaded level, including suspended sublevels.
