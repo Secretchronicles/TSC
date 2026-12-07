@@ -270,14 +270,19 @@ bool PathState::Path_Move(float distance, float* camera_pause_seconds,
 
             const bool pause = camera_pause_seconds && obj.m_camera_pause_seconds > 0.0f &&
                 distance >= remaining;
-            if (distance > remaining || pause) {
+            const bool last_segment = m_current_segment + 1 >= m_path->m_segments.size();
+            // The camera finishes on the exact final arrival, so its end hold
+            // begins at the waypoint rather than on the following update.
+            const bool camera_at_end = camera_waypoints && last_segment && distance > 0.0f &&
+                distance >= remaining;
+            if (distance > remaining || pause || camera_at_end) {
                 if (pause)
                     *camera_pause_seconds = obj.m_camera_pause_seconds;
                 m_pos_x = obj.m_x2;
                 m_pos_y = obj.m_y2;
 
                 // finished
-                if (m_current_segment + 1 >= m_path->m_segments.size()) {
+                if (last_segment) {
                     // rewind
                     if (m_path->m_rewind) {
                         m_current_segment = 0;
