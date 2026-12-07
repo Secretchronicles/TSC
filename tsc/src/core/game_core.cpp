@@ -145,6 +145,23 @@ uint32_t TSC_GetTicks()
     return static_cast<uint32_t>(result.count()); // heaven knows what type duration::count() actually returns... Let’s hope this works.
 }
 
+static Level* Load_Requested_Level(const GameActionData& action_data)
+{
+    const std::string name = action_data.getValueAsString("load_level");
+    std::string load_error = name;
+    try {
+        if (auto* level = pLevel_Manager->Load(name, action_data.exists("load_level_sublevel")))
+            return level;
+    }
+    catch (const InvalidLevelError& error) {
+        load_error = error.what();
+    }
+
+    cerr << "Error loading level: " << load_error << endl;
+    gp_hud->Set_Text(_("Loading Level failed : ") + load_error);
+    return nullptr;
+}
+
 void Handle_Game_Events(void)
 {
     // if game action is set
@@ -200,6 +217,14 @@ void Handle_Game_Events(void)
             else if (current_game_action == GA_ENTER_SCENE) {
                 new_mode = MODE_SCENE;
             }
+
+            // Validate a warp destination before fading or leaving the current level.
+            // A successful load is cached for the middle action below.
+            if (new_mode == MODE_LEVEL && Game_Mode == MODE_LEVEL &&
+                current_game_action_data_middle.exists("load_level") &&
+                current_game_action_data_middle.exists("load_level_sublevel") &&
+                !Load_Requested_Level(current_game_action_data_middle))
+                return;
 
             Handle_Generic_Game_Events(current_game_action_data_start);
             // Keep the menu alive until the selected save has been validated.
@@ -272,19 +297,8 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
         }
     }
     if (action_data.exists("load_level")) {
-        bool loading_sublevel = action_data.exists("load_level_sublevel");
-        std::string str_level = action_data.getValueAsString("load_level");
-        // Load the level and report compatibility failures through the HUD.
-        Level* level = nullptr;
-        std::string load_error;
-        try {
-            level = pLevel_Manager->Load(str_level, loading_sublevel);
-        }
-        catch (const InvalidLevelError& error) {
-            load_error = error.what();
-        }
-
-        if (level) {
+        const bool loading_sublevel = action_data.exists("load_level_sublevel");
+        if (auto* level = Load_Requested_Level(action_data)) {
             pLevel_Manager->Set_Active(level);
             if (!loading_sublevel)
                 pLevel_Manager->m_course_clear = {gp_hud->Get_Points(), level->Get_Course_Clear_Thresholds()};
@@ -308,13 +322,8 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
                 }
             }
         }
-        // loading failed
+        // A failed level start has no playable destination.
         else {
-            if (load_error.empty())
-                load_error = str_level;
-            cerr << "Error loading level: " << load_error << endl;
-            gp_hud->Set_Text(_("Loading Level failed : ") + load_error);
-
             pLevel_Manager->Abandon_Level();
         }
     }
