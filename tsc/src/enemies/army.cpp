@@ -441,6 +441,34 @@ namespace TSC {
         Set_Army_Moving_State(ARMY_WALK);
     }
 
+    void Army::Update_Late()
+    {
+        if (m_state != STA_OBJ_LINKED)
+            return;
+
+        auto* carrier = m_shell_player ? LevelPlayer::Find_Projectile_Player(m_sprite_manager, m_shell_player) : nullptr;
+        if (!carrier || carrier->m_active_object != this) {
+            m_shell_player.reset();
+            m_army_state = ARMY_DEAD;
+            Set_Army_Moving_State(ARMY_SHELL_STAND);
+            Set_Velocity(0.0f, 0.0f);
+            if (!m_dead)
+                Set_Massive_Type(MASS_MASSIVE);
+            Update_Valid_Update();
+            return;
+        }
+
+        Move(carrier->m_velx, carrier->m_vely);
+
+        // A held shell is passive except while checking its movement for collisions.
+        m_massive_type = MASS_MASSIVE;
+        ObjectCollisionType* collisions = Collision_Check(&m_col_rect);
+        Add_Collisions(collisions, true);
+        delete collisions;
+        Handle_Collisions();
+        m_massive_type = MASS_PASSIVE;
+    }
+
     void Army::Set_Shell_Player(const LevelPlayer& player)
     {
         m_shell_player = player.m_projectile_owner;

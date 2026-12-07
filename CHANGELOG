@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Follow the actual carrier's velocity when moving held shells
+	  and drop the shell if its carrier dies or disappears.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Show hidden wraiths when any active player in their scene
 	  is in ghost form.
 		(by Lauri Ojansivu)

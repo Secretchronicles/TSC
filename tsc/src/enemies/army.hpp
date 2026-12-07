@@ -86,6 +86,7 @@ namespace TSC {
 
         // update
         virtual void Update(void);
+        void Update_Late() override;
 
         // Change state to walking if it is shell
         virtual void Stand_Up(void);

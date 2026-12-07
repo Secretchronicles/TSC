@@ -287,6 +287,7 @@ void LevelPlayer::DownGrade_Player(bool delayed, bool force, bool ignore_invinci
     if (this != pLevel_Player) {
         // A scene-managed actor can die without ending the primary player's run.
         Ball_Clear();
+        Release_Item(false, true);
         Set_Image_Num(ALEX_IMG_DEAD);
         Set_Massive_Type(MASS_PASSIVE);
         Set_Active(false);
@@ -3794,6 +3795,8 @@ LevelPlayer* LevelPlayer::Find_Projectile_Player(const SpriteManager* scene, con
         return pLevel_Player;
     if (!identity)
         return nullptr;
+    if (auto* player = dynamic_cast<LevelPlayer*>(scene->Get_Scene_Player()); belongs_to(player))
+        return player;
 
     for (auto* object : scene->objects) {
         if (object->m_sprite_array != ARRAY_PLAYER)

@@ -757,23 +757,6 @@ void Enemy::Update_Instant_Dying()
     }
 }
 
-void Enemy::Update_Late(void)
-{
-    // another object controls me
-    if (m_state == STA_OBJ_LINKED) {
-        // todo: have a parent pointer and use that instead of always the player
-        Move(pLevel_Player->m_velx, pLevel_Player->m_vely);
-
-        // handle collisions manually
-        m_massive_type = MASS_MASSIVE;
-        ObjectCollisionType* col_list = Collision_Check(&m_col_rect);
-        Add_Collisions(col_list, true);
-        delete col_list;
-        Handle_Collisions();
-        m_massive_type = MASS_PASSIVE;
-    }
-}
-
 void Enemy::Update_Velocity(void)
 {
     // note: this is currently only useful for walker enemy types

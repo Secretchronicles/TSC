@@ -69,7 +69,6 @@ namespace TSC {
         /* late update
          * use if it is needed that other objects are already updated
         */
-        virtual void Update_Late(void);
         // update current velocity if needed
         void Update_Velocity(void);
 
