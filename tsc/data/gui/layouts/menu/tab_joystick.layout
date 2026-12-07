@@ -98,6 +98,9 @@
       <Property name="Area" value="{{0.71,0},{0.65,0},{0.79,0},{0.73,0}}"/>
       <Property name="BackgroundEnabled" value="False"/>
     </Window>
+    <Window type="TSCLook256/Checkbox" name="joystick_rumble">
+      <Property name="Area" value="{{0.43,0},{0.79,0},{0.94,0},{0.87,0}}"/>
+    </Window>
     <Window type="TSCLook256/Button" name="joystick_button_reset">
       <Property name="Text" value="_Reset"/>
       <Property name="MaxSize" value="{{1,0},{1,0}}"/>

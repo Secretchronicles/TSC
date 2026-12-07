@@ -57,6 +57,7 @@ execute_process(COMMAND git rev-parse --short HEAD
 # Flags & Options
 
 option(ENABLE_NLS "Enable translations and localisations" ON)
+option(ENABLE_CONTROLLER_RUMBLE "Enable controller vibration when SDL3 is available" ON)
 option(ENABLE_SCRIPT_DOCS "Build the scripting documentation" OFF)
 option(USE_SYSTEM_PODPARSER "Use the system's pod-cpp library" OFF)
 option(USE_SYSTEM_MRUBY "Use the system's mruby library" OFF)
@@ -230,6 +231,14 @@ target_link_libraries(tsc
   ${PNG_LIBRARIES}
   ${MRuby_LIBRARIES}
   ${LibXmlPP_LIBRARIES})
+
+if (ENABLE_CONTROLLER_RUMBLE)
+  find_package(SDL3 3.2 CONFIG QUIET)
+  if (TARGET SDL3::SDL3)
+    target_link_libraries(tsc SDL3::SDL3)
+    target_compile_definitions(tsc PRIVATE TSC_ENABLE_CONTROLLER_RUMBLE)
+  endif()
+endif()
 
 # Text-to-speech is local to the platform. Linux builds without the optional
 # Speech Dispatcher development package still support on-screen text boxes.

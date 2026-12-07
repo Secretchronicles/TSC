@@ -559,6 +559,19 @@ void MenuOptions::Init_GUI_Joystick(void)
 
     combo_joy->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MenuOptions::Joystick_Name_Select, this));
 
+    auto* rumble = static_cast<CEGUI::ToggleButton*>(p_root->getChild(
+        "options/window_options/tabcontrol_main/tab_joystick/joystick_rumble"));
+    rumble->setText(UTF8_("Controller vibration"));
+    rumble->setSelected(pPreferences->m_joy_rumble);
+    rumble->setEnabled(ControllerRumble::Is_Available());
+    rumble->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged,
+        [rumble](const CEGUI::EventArgs&) {
+            pPreferences->m_joy_rumble = rumble->isSelected();
+            if (!pPreferences->m_joy_rumble)
+                pJoystick->Stop_Rumble();
+            return true;
+        });
+
     // Joystick dead zone
     CEGUI::Slider* slider_joy_sensitivity = static_cast<CEGUI::Slider*>(p_root->getChild("options/window_options/tabcontrol_main/tab_joystick/joystick_slider_sensitivity"));
     slider_joy_sensitivity->setTooltipText(UTF8_("Increase the dead zone if the stick moves the player on its own."));

@@ -175,6 +175,7 @@ void Preferences::Save(void)
     Add_Property(p_root, "keyboard_key_editor_pixel_move_right", m_key_editor_pixel_move_right);
     // Joystick/Gamepad
     Add_Property(p_root, "joy_enabled", m_joy_enabled);
+    Add_Property(p_root, "joy_rumble", m_joy_rumble);
     Add_Property(p_root, "joy_name", m_joy_name);
     Add_Property(p_root, "joy_axis_hor", m_joy_axis_hor[0]);
     Add_Property(p_root, "joy_axis_ver", m_joy_axis_ver[0]);
@@ -274,6 +275,7 @@ void Preferences::Reset_Keyboard(void)
 void Preferences::Reset_Joystick(void)
 {
     m_joy_enabled = m_joy_enabled_default;
+    m_joy_rumble = false;
     m_joy_name.clear();
     // axes
     for (int i = 0; i < Preferences::NUM_JOYSTICK_AXIS_TYPES; i++)

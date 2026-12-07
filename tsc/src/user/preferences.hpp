@@ -112,6 +112,7 @@ namespace TSC {
         float m_scroll_speed;
         // Joystick
         bool m_joy_enabled;
+        bool m_joy_rumble;
         // active joy name
         std::string m_joy_name;
         // hor/ver axes used

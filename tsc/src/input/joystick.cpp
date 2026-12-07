@@ -118,6 +118,7 @@ void Joystick::Close(void)
 
 bool Joystick::Stick_Open(unsigned int index)
 {
+    Stop_Rumble();
     m_num_buttons = sf::Joystick::getButtonCount(index);
 
     if (m_num_buttons == 0) {
@@ -137,6 +138,7 @@ bool Joystick::Stick_Open(unsigned int index)
 
 void Joystick::Stick_Close(void)
 {
+    Stop_Rumble();
     Reset_keys();
 
     m_num_buttons = 0;
@@ -169,8 +171,34 @@ void Joystick::Handle_Motion(const sf::Event& evt)
     Refresh_Directions();
 }
 
+void Joystick::Stop_Rumble()
+{
+    m_rumble.Close();
+}
+
+void Joystick::Rumble(std::uint16_t low, std::uint16_t high, unsigned int milliseconds)
+{
+    if (!ControllerRumble::Is_Available() || !pPreferences->m_joy_enabled ||
+        !pPreferences->m_joy_rumble || m_current_joystick >= sf::Joystick::Count ||
+        !sf::Joystick::isConnected(m_current_joystick))
+        return;
+
+    const auto selected = sf::Joystick::getIdentification(m_current_joystick);
+    for (unsigned int index = 0; index < sf::Joystick::Count; ++index) {
+        if (index == m_current_joystick || !sf::Joystick::isConnected(index))
+            continue;
+        const auto candidate = sf::Joystick::getIdentification(index);
+        if (candidate.vendorId == selected.vendorId && candidate.productId == selected.productId) {
+            Stop_Rumble();
+            return;
+        }
+    }
+    m_rumble.Pulse(selected.vendorId, selected.productId, low, high, milliseconds);
+}
+
 void Joystick::Poll_Directions()
 {
+    m_rumble.Update();
     if (!pPreferences->m_joy_enabled || m_current_joystick >= sf::Joystick::Count ||
         !sf::Joystick::isConnected(m_current_joystick)) {
         m_axis_positions.fill(0.0f);

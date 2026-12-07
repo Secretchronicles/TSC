@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Add optional controller vibration for damage, enemy bounces and hard landings.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Add camera path triggers to the level editor for in-level camera movements.
 		(by Lauri Ojansivu)
 

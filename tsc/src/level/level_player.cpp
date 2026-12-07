@@ -175,10 +175,13 @@ void LevelPlayer::Set_Direction(const ObjectDirection dir, bool new_start_direct
 
 bool LevelPlayer::Set_On_Ground(Sprite* obj, bool set_on_top /* = true */)
 {
+    const bool hard_landing = !m_ground_object && m_vely >= 12.0f;
     bool valid = MovingSprite::Set_On_Ground(obj, set_on_top);
 
     // if valid ground
     if (valid) {
+        if (hard_landing && pJoystick)
+            pJoystick->Rumble(16000, 8000, 70);
         // if moving
         if (m_velx) {
             if (m_state != STA_STAY && m_state != STA_RUN) {
@@ -231,6 +234,8 @@ void LevelPlayer::DownGrade_Player(bool delayed, bool force, bool ignore_invinci
     }
 
     if (!force && m_scuba_gear) {
+        if (pJoystick)
+            pJoystick->Rumble(34000, 22000, 135);
         m_scuba_gear = false;
         m_water_submerged /= scuba_air_multiplier;
         m_quicksand_submerged /= scuba_air_multiplier;
@@ -244,6 +249,8 @@ void LevelPlayer::DownGrade_Player(bool delayed, bool force, bool ignore_invinci
 
     // if not weakest state or not forced
     if (m_alex_type != ALEX_SMALL && !force) {
+        if (pJoystick)
+            pJoystick->Rumble(34000, 22000, 135);
         pAudio->Play_Sound("player/powerdown.ogg", RID_ALEX_POWERDOWN);
 
         // power down
@@ -275,6 +282,8 @@ void LevelPlayer::DownGrade_Player(bool delayed, bool force, bool ignore_invinci
         }
     }
 
+    if (pJoystick)
+        pJoystick->Rumble(46000, 28000, 200);
     m_scuba_gear = false;
     Set_Type(ALEX_DEAD, false, false);
     gp_hud->Reset_Elapsed_Time();
@@ -3087,6 +3096,8 @@ void LevelPlayer::Action_Jump(bool enemy_jump /* = false */)
 
     // enemy jump
     if (enemy_jump) {
+        if (pJoystick)
+            pJoystick->Rumble(8000, 16000, 55);
         m_force_jump = true;
         m_next_jump_sound = false;
         m_next_jump_power += 1.0f;

@@ -20,6 +20,7 @@
 #include "../core/global_game.hpp"
 #include "../core/global_basic.hpp"
 #include "../user/preferences.hpp"
+#include "controller_rumble.hpp"
 #include <array>
 
 namespace TSC {
@@ -30,6 +31,7 @@ namespace TSC {
     private:
         std::array<float, sf::Joystick::AxisCount> m_axis_positions{};
         void Refresh_Directions();
+        ControllerRumble m_rumble;
 
         void Dispatch_Direction(InputIdentifier direction, bool pressed, sf::Keyboard::Key binding);
 
@@ -59,6 +61,8 @@ namespace TSC {
         // Handles the Joystick motion
         void Handle_Motion(const sf::Event& evt);
         void Poll_Directions();
+        void Rumble(std::uint16_t low, std::uint16_t high, unsigned int milliseconds);
+        void Stop_Rumble();
         // Handle Joystick Button down event
         bool Handle_Button_Down_Event(const sf::Event& evt);
         // Handle Joystick Button up event

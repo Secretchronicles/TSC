@@ -89,6 +89,11 @@ install the Speech Dispatcher development package (such as
 Dispatcher service and voice are needed at runtime. Players can turn
 narration on under **Options → Game → Read text boxes aloud**.
 
+For optional controller vibration, install the SDL3 development package
+(version 3.2 or newer) before running CMake. Players can enable vibration
+under **Options → Joystick → Controller vibration**. Set
+`-DENABLE_CONTROLLER_RUMBLE=OFF` to build without the vibration backend.
+
 #### Example for Fedora ####
 (Tested on Fedora 28)
 
