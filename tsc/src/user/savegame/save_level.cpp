@@ -93,9 +93,9 @@ SaveLevel::SaveLevel(void) = default;
 
 SaveLevel::~SaveLevel(void) = default;
 
-std::vector<std::unique_ptr<Sprite>> SaveLevel::Create_Spawned_Objects(SpriteManager& manager, int engine_version) const
+std::vector<PreparedSpawnedObject> SaveLevel::Create_Spawned_Objects(SpriteManager& manager, int engine_version) const
 {
-    std::vector<std::unique_ptr<Sprite>> spawned;
+    std::vector<PreparedSpawnedObject> spawned;
     for (const auto& definition : m_spawned_definitions) {
         auto attributes = definition.attributes;
         const int saved_uid = attributes.fetch<int>("uid", 0);
@@ -107,8 +107,10 @@ std::vector<std::unique_ptr<Sprite>> SaveLevel::Create_Spawned_Objects(SpriteMan
             sprites.front()->m_uid = saved_uid;
 
         for (auto* sprite : sprites) {
-            std::unique_ptr<Sprite> owned(sprite);
-            spawned.push_back(std::move(owned));
+            auto* state = definition.state.get();
+            if (sprites.size() != 1 || (state && state->m_type != sprite->m_type))
+                state = nullptr;
+            spawned.push_back({std::unique_ptr<Sprite>(sprite), state});
         }
     }
     return spawned;
@@ -207,6 +209,7 @@ void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
         if (!sprite->Save_To_Savegame_XML_Node(state))
             continue;
 
+        // Older readers still resolve this state through the saved UID.
         Add_Property(state, "spawned_uid", sprite->m_uid);
         definition->import_node(state);
     }

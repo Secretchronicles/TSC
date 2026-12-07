@@ -44,7 +44,7 @@ namespace TSC {
 
         void handle_information();
         void handle_level();
-        void handle_level_object();
+        std::unique_ptr<SaveLevelObject> read_level_object();
         void handle_level_spawned_object(const Glib::ustring& name);
         void handle_script_data();
         void handle_player();
@@ -68,8 +68,13 @@ namespace TSC {
         boost::filesystem::path m_savefile;
         // The <property> results we found before the current tag.
         XmlAttributes m_current_properties;
-        // Object records have their own properties inside the level record.
-        std::vector<XmlAttributes> m_object_parent_properties;
+        // Save object scopes keep nested runtime state with its definition.
+        struct ObjectScope {
+            XmlAttributes parent_properties;
+            std::unique_ptr<SaveLevelObject> state;
+            bool definition;
+        };
+        std::vector<ObjectScope> m_object_scopes;
         // The <item>s found in the current script storage.
         ScriptData m_current_script_data;
         // Whether the old format was detected

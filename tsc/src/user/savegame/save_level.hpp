@@ -50,6 +50,12 @@ namespace TSC {
     struct SavedSpawnedObject {
         std::string tag;
         XmlAttributes attributes;
+        std::unique_ptr<SaveLevelObject> state;
+    };
+
+    struct PreparedSpawnedObject {
+        std::unique_ptr<Sprite> sprite;
+        SaveLevelObject* state;
     };
 
     class SaveLevel {
@@ -58,7 +64,7 @@ namespace TSC {
         ~SaveLevel(void);
 
         void Save_To_Node(xmlpp::Element* p_parent_node);
-        std::vector<std::unique_ptr<Sprite>> Create_Spawned_Objects(SpriteManager& manager, int engine_version) const;
+        std::vector<PreparedSpawnedObject> Create_Spawned_Objects(SpriteManager& manager, int engine_version) const;
 
         std::string m_name;
         std::string m_source_filename;

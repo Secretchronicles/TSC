@@ -343,7 +343,7 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
         [](const SaveLevel* level) { return !level->m_authored_source.empty(); });
     struct PreparedLevel {
         std::unique_ptr<Level> level;
-        std::vector<std::unique_ptr<Sprite>> spawned;
+        std::vector<PreparedSpawnedObject> spawned;
     };
     std::vector<PreparedLevel> prepared_levels;
     prepared_levels.reserve(savegame->m_levels.size());
@@ -518,7 +518,7 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
 
             // Match runtime state by the saved UID even if a collision requires a new live UID.
             std::map<int, Sprite*> spawned_by_saved_uid;
-            for (const auto& owned : spawned) {
+            for (const auto& [owned, state] : spawned) {
                 auto* sprite = owned.get();
                 if (sprite->m_uid <= 0)
                     continue;
@@ -532,9 +532,12 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
             SpriteList restored;
             restored.reserve(spawned.size());
             auto& sprites = *level->m_sprite_manager;
-            for (auto& owned : spawned) {
+            std::vector<std::pair<Sprite*, SaveLevelObject*>> object_states;
+            for (auto& [owned, state] : spawned) {
                 auto* sprite = owned.get();
                 restored.push_back(sprite);
+                if (state)
+                    object_states.emplace_back(sprite, state);
                 sprite->Set_Sprite_Manager(&sprites);
                 sprite->Set_Spawned(true);
                 if (sprite->m_uid > 0 && spawned_by_saved_uid.at(sprite->m_uid) == sprite &&
@@ -546,7 +549,7 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
                     sprite->m_uid = 0;
                 }
             }
-            for (auto& owned : spawned) {
+            for (auto& [owned, state] : spawned) {
                 if (owned) {
                     sprites.Add(owned.get());
                     owned.release();
@@ -563,8 +566,6 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
             if (!save_level->m_authored_source.empty())
                 authored = Index_Authored_Objects(sprites);
 
-            // Restore path definitions before applying follower state.
-            std::vector<std::pair<Sprite*, SaveLevelObject*>> object_states;
             for (const auto& object : save_level->m_level_objects) {
                 SaveLevelObject* save_object = object.get();
 
@@ -588,13 +589,17 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
                     continue;
                 }
 
-                if (level_object->m_type == TYPE_PATH)
-                    level_object->Load_From_Savegame(save_object);
-                else
-                    object_states.emplace_back(level_object, save_object);
+                object_states.emplace_back(level_object, save_object);
             }
 
+            // Restore paths before applying follower state.
             for (const auto& [level_object, save_object] : object_states) {
+                if (level_object->m_type == TYPE_PATH)
+                    level_object->Load_From_Savegame(save_object);
+            }
+            for (const auto& [level_object, save_object] : object_states) {
+                if (level_object->m_type == TYPE_PATH)
+                    continue;
                 level_object->Load_From_Savegame(save_object);
                 // Only the active level can restore an item to the primary player.
                 if (auto* army = dynamic_cast<Army*>(level_object);

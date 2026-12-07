@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Restore nested spawned-object state directly to the object
+	  created from the same saved definition.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Write spawned objects' runtime state alongside their XML
 	  definitions and keep reading older split records.
 		(by Lauri Ojansivu)

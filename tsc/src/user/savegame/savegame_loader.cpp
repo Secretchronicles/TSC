@@ -154,8 +154,8 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
         m_current_script_data[key] = std::make_pair(type, value);
     }
     else if (Is_Object_State_Element(name) || LevelLoader::Is_Object_Tag(name.raw())) {
-        m_object_parent_properties.emplace_back();
-        m_object_parent_properties.back().swap(m_current_properties);
+        m_object_scopes.push_back({std::move(m_current_properties), nullptr, !Is_Object_State_Element(name)});
+        m_current_properties.clear();
     }
 }
 
@@ -186,12 +186,19 @@ void SavegameLoader::on_end_element(const Glib::ustring& name)
     else if (name == "script_data_entry")
         return; // don't clear attributes for <level>
     else if (Is_Object_State_Element(name) || LevelLoader::Is_Object_Tag(name.raw())) {
-        if (Is_Object_State_Element(name))
-            handle_level_object();
-        else
+        if (Is_Object_State_Element(name)) {
+            if (auto state = read_level_object()) {
+                if (m_object_scopes.size() > 1 && m_object_scopes[m_object_scopes.size() - 2].definition)
+                    m_object_scopes[m_object_scopes.size() - 2].state = std::move(state);
+                else
+                    m_level_objects.push_back(std::move(state));
+            }
+        }
+        else {
             handle_level_spawned_object(name);
-        m_current_properties.swap(m_object_parent_properties.back());
-        m_object_parent_properties.pop_back();
+        }
+        m_current_properties = std::move(m_object_scopes.back().parent_properties);
+        m_object_scopes.pop_back();
         return;
     }
     else if (name == "player" || name == "Player")
@@ -263,12 +270,12 @@ void SavegameLoader::handle_script_data()
     m_current_script_data.clear();
 }
 
-void SavegameLoader::handle_level_object()
+std::unique_ptr<SaveLevelObject> SavegameLoader::read_level_object()
 {
     int type = m_current_properties.retrieve<int>("type");
     if (type <= 0) {
         cerr << "Warning: Unknown level object type '" << type << "'" << endl;
-        return;
+        return nullptr;
     }
 
     auto p_object = std::make_unique<SaveLevelObject>();
@@ -277,12 +284,12 @@ void SavegameLoader::handle_level_object()
     m_current_properties.erase("type");
     p_object->m_properties = std::move(m_current_properties);
 
-    m_level_objects.push_back(std::move(p_object));
+    return p_object;
 }
 
 void SavegameLoader::handle_level_spawned_object(const Glib::ustring& name)
 {
-    m_spawned_definitions.push_back({name.raw(), std::move(m_current_properties)});
+    m_spawned_definitions.push_back({name.raw(), std::move(m_current_properties), std::move(m_object_scopes.back().state)});
 }
 
 void SavegameLoader::handle_player()
