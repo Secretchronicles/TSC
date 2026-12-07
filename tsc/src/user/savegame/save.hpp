@@ -129,6 +129,8 @@ namespace TSC {
         // ghost mode drawing modifier
         float m_ghost_time_mod;
         bool m_scuba_gear = false;
+        float m_water_submerged = 0.0f;
+        float m_quicksand_submerged = 0.0f;
 
         // return stack entries
         std::vector<SavePlayerReturnEntry> m_return_entries;

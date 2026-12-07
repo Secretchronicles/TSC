@@ -186,6 +186,10 @@ void Save::Write_To_File(fs::path filepath)
             Add_Property(p_node, "player_gravity", static_cast<int>(*m_player_gravity));
         if (m_player_direction)
             Add_Property(p_node, "player_direction", static_cast<int>(*m_player_direction));
+        if (m_water_submerged > 0.0f)
+            Add_Property(p_node, "water_submerged", m_water_submerged);
+        if (m_quicksand_submerged > 0.0f)
+            Add_Property(p_node, "quicksand_submerged", m_quicksand_submerged);
     }
     Add_Property(p_node, "overworld_active", m_overworld_active);
     Add_Property(p_node, "overworld_current_waypoint", m_overworld_current_waypoint);
@@ -620,7 +624,13 @@ int Save::Load_Game(unsigned int save_slot)
     pLevel_Player -> m_ghost_time = savegame->m_ghost_time;
     pLevel_Player -> m_ghost_time_mod = savegame->m_ghost_time_mod;
     pLevel_Player->Set_Scuba_Gear(savegame->m_scuba_gear);
-    pLevel_Player->Refill_Air();
+    if (save_type == 1) {
+        pLevel_Player->m_water_submerged = savegame->m_water_submerged;
+        pLevel_Player->m_quicksand_submerged = savegame->m_quicksand_submerged;
+    }
+    else {
+        pLevel_Player->Refill_Air();
+    }
 
     //Play the appropriate music
     if (!Is_Float_Equal(pLevel_Player -> m_invincible_lemon, 0.0f)) { //Player Invincible - Invincibility music
@@ -682,6 +692,8 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
     savegame->m_ghost_time = pLevel_Player -> m_ghost_time;
     savegame->m_ghost_time_mod = pLevel_Player -> m_ghost_time_mod;
     savegame->m_scuba_gear = pLevel_Player->Has_Scuba_Gear();
+    savegame->m_water_submerged = pLevel_Player->m_water_submerged;
+    savegame->m_quicksand_submerged = pLevel_Player->m_quicksand_submerged;
 
     savegame->m_player_state = pLevel_Player->m_state;
     savegame->m_player_velocity = GLPoint(pLevel_Player->m_velx, pLevel_Player->m_vely);

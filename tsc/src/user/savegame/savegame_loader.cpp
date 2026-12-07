@@ -331,6 +331,12 @@ void SavegameLoader::handle_player()
     mp_save->m_ghost_time               = m_current_properties.fetch<float>("ghost_time", (mp_save ->m_player_type == ALEX_GHOST ? speedfactor_fps * 10 : 0));
     mp_save->m_ghost_time_mod           = m_current_properties.fetch<float>("ghost_time_mod", 0);
     mp_save->m_scuba_gear               = m_current_properties.fetch<bool>("scuba_gear", false);
+    const float water_submerged = m_current_properties.fetch<float>("water_submerged", 0.0f);
+    if (std::isfinite(water_submerged) && water_submerged > 0.0f)
+        mp_save->m_water_submerged = water_submerged;
+    const float quicksand_submerged = m_current_properties.fetch<float>("quicksand_submerged", 0.0f);
+    if (std::isfinite(quicksand_submerged) && quicksand_submerged > 0.0f)
+        mp_save->m_quicksand_submerged = quicksand_submerged;
     mp_save->m_player_state             = m_current_properties.retrieve<int>("state");
     if (m_current_properties.exists("player_velx") && m_current_properties.exists("player_vely")) {
         const float velx = m_current_properties.retrieve<float>("player_velx");
