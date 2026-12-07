@@ -259,8 +259,9 @@ bool PathState::Path_Move(float distance, float* camera_pause_seconds,
     // walk forward
     if (m_forward) {
         while (true) {
-            // how much is left
-            float remaining = obj.m_distance - m_current_segment_pos;
+            // Keep the movement budget in base-speed units when crossing segments.
+            const float speed_scale = camera_waypoints ? obj.m_camera_speed_percent / 100.0f : 1.0f;
+            const float remaining = (obj.m_distance - m_current_segment_pos) / speed_scale;
 
             // Report exact arrivals on this step. The next step can still begin
             // on the same segment boundary, so only report it once.
@@ -305,7 +306,7 @@ bool PathState::Path_Move(float distance, float* camera_pause_seconds,
                 distance -= remaining;
             }
             else {
-                m_current_segment_pos += distance;
+                m_current_segment_pos += distance * speed_scale;
                 m_pos_x = obj.m_x1 + obj.m_ux * m_current_segment_pos;
                 m_pos_y = obj.m_y1 + obj.m_uy * m_current_segment_pos;
 
@@ -492,6 +493,7 @@ Path::Path(XmlAttributes& attributes, SpriteManager* sprite_manager)
         if (std::isfinite(pause))
             obj.m_camera_pause_seconds = std::clamp(pause, 0.0f, 60.0f);
         obj.m_camera_smooth = attributes.fetch<bool>("segment_" + str_pos + "_camera_smooth", false);
+        obj.m_camera_speed_percent = std::clamp(attributes.fetch<int>("segment_" + str_pos + "_camera_speed_percent", 100), 10, 500);
         obj.m_camera_caption = attributes.fetch<std::string>("segment_" + str_pos + "_camera_caption", "");
         obj.m_camera_sound = attributes.fetch<std::string>("segment_" + str_pos + "_camera_sound", "");
         obj.m_camera_sound_percent = std::clamp(attributes.fetch<int>("segment_" + str_pos + "_camera_sound_percent", 100), 0, 100);
@@ -576,6 +578,8 @@ xmlpp::Element* Path::Save_To_XML_Node(xmlpp::Element* p_element)
             Add_Property(p_node, "segment_" + str_pos + "_camera_pause", m_segments[i].m_camera_pause_seconds);
         if (m_segments[i].m_camera_smooth)
             Add_Property(p_node, "segment_" + str_pos + "_camera_smooth", true);
+        if (m_segments[i].m_camera_speed_percent != 100)
+            Add_Property(p_node, "segment_" + str_pos + "_camera_speed_percent", m_segments[i].m_camera_speed_percent);
         if (!m_segments[i].m_camera_caption.empty())
             Add_Property(p_node, "segment_" + str_pos + "_camera_caption", m_segments[i].m_camera_caption);
         if (!m_segments[i].m_camera_sound.empty())
@@ -851,6 +855,18 @@ void Path::Editor_Activate(void)
     });
     pLevel_Editor->Add_Config_Widget(UTF8_("Camera pause"), UTF8_("Seconds to hold the cinematic camera at the end of this segment."), mp_camera_pause);
 
+    mp_camera_speed_percent = static_cast<CEGUI::Spinner*>(wmgr.createWindow("TSCLook256/Spinner", "path_segment_camera_speed_percent"));
+    mp_camera_speed_percent->setTextInputMode(CEGUI::Spinner::Integer);
+    mp_camera_speed_percent->setMinimumValue(10);
+    mp_camera_speed_percent->setMaximumValue(500);
+    mp_camera_speed_percent->setStepSize(10);
+    mp_camera_speed_percent->setCurrentValue(m_segments[m_editor_selected_segment].m_camera_speed_percent);
+    mp_camera_speed_percent->subscribeEvent(CEGUI::Spinner::EventValueChanged, [this](const CEGUI::EventArgs&) {
+        m_segments[m_editor_selected_segment].m_camera_speed_percent = static_cast<int>(mp_camera_speed_percent->getCurrentValue());
+        return true;
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Camera speed"), UTF8_("Percentage of the trigger speed used on this segment."), mp_camera_speed_percent);
+
     mp_camera_smooth = static_cast<CEGUI::ToggleButton*>(wmgr.createWindow("TSCLook256/Checkbox", "path_segment_camera_smooth"));
     mp_camera_smooth->setSelected(m_segments[m_editor_selected_segment].m_camera_smooth);
     mp_camera_smooth->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged, [this](const CEGUI::EventArgs&) {
@@ -931,6 +947,7 @@ void Path::Editor_Deactivate(void)
     mp_y2_box      = NULL;
     mp_camera_pause = nullptr;
     mp_camera_smooth = nullptr;
+    mp_camera_speed_percent = nullptr;
     mp_camera_caption = nullptr;
     mp_camera_sound = nullptr;
     mp_camera_sound_percent = nullptr;
@@ -962,6 +979,7 @@ void Path::Editor_State_Update(void)
     mp_y2_box->setText(float_to_string(m_segments[m_editor_selected_segment].m_y2, 6, false));
 
     mp_camera_pause->setCurrentValue(m_segments[m_editor_selected_segment].m_camera_pause_seconds);
+    mp_camera_speed_percent->setCurrentValue(m_segments[m_editor_selected_segment].m_camera_speed_percent);
     mp_camera_smooth->setSelected(m_segments[m_editor_selected_segment].m_camera_smooth);
     mp_camera_caption->setText(reinterpret_cast<const CEGUI::utf8*>(
         m_segments[m_editor_selected_segment].m_camera_caption.c_str()));
@@ -1044,6 +1062,7 @@ bool Path::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
     PathSegment new_segment = m_segments[m_editor_selected_segment];
     new_segment.m_camera_pause_seconds = 0.0f;
     new_segment.m_camera_smooth = false;
+    new_segment.m_camera_speed_percent = 100;
     new_segment.m_camera_caption.clear();
     new_segment.m_camera_sound.clear();
     new_segment.m_camera_sound_percent = 100;

@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Add per-segment speed controls for cinematic camera paths.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Start cinematic completion or its hold at the final waypoint
 	  even when a camera step ends exactly there.
 		(by Lauri Ojansivu)

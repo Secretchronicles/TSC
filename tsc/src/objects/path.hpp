@@ -143,6 +143,7 @@ namespace TSC {
         // Hold the cinematic camera at this segment's end.
         float m_camera_pause_seconds = 0.0f;
         bool m_camera_smooth = false;
+        int m_camera_speed_percent = 100;
         std::string m_camera_caption;
         std::string m_camera_sound;
         int m_camera_sound_percent = 100;
@@ -240,6 +241,7 @@ namespace TSC {
         CEGUI::Editbox* mp_y2_box;
         CEGUI::Spinner* mp_camera_pause = nullptr;
         CEGUI::ToggleButton* mp_camera_smooth = nullptr;
+        CEGUI::Spinner* mp_camera_speed_percent = nullptr;
         CEGUI::Editbox* mp_camera_caption = nullptr;
         CEGUI::Editbox* mp_camera_sound = nullptr;
         CEGUI::Spinner* mp_camera_sound_percent = nullptr;
