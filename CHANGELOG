@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Restore Larry and Mega Larry's fuse countdown and animation
+	  phase from saved levels.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Move an actor's editor group together during a cinematic
 	  waypoint or segment.
 		(by Lauri Ojansivu)

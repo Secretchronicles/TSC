@@ -34,6 +34,7 @@
 #include "../core/editor/editor.hpp"
 #include "../level/level_editor.hpp"
 #include "../scripting/events/downgrade_event.hpp"
+#include "../user/savegame/save_level.hpp"
 
 using namespace TSC;
 
@@ -101,6 +102,54 @@ xmlpp::Element* Larry::Save_To_XML_Node(xmlpp::Element* p_element)
     Add_Property(p_node, "direction", Get_Direction_Name(m_start_direction));
 
     return p_node;
+}
+
+void Larry::Load_From_Savegame(SaveLevelObject* save)
+{
+    Enemy::Load_From_Savegame(save);
+    if (m_dead || m_state != STA_RUN)
+        return;
+
+    // MovingSprite restores the state value without selecting its animation.
+    m_state = STA_STAY;
+    Set_Moving_State(STA_RUN);
+    const auto fuse = save->exists("larry_fuse") ? save->Get_Value("larry_fuse") : save->Get_Value("boss_fuse");
+    const float counter = string_to_float(fuse);
+    m_explosion_counter = std::isfinite(counter) ? std::max(0.0f, counter) : 0.0f;
+
+    const auto phase = save->Get_Value("larry_fuse_phase");
+    m_show_explosion_warning = phase == "warning";
+    if (phase == "arming" || m_show_explosion_warning)
+        Set_Image_Set("action");
+    else if (phase == "turning")
+        Set_Image_Set("run_turn");
+
+    const float limit = save->exists("larry_fuse_speed_limit")
+        ? string_to_float(save->Get_Value("larry_fuse_speed_limit"))
+        : (phase == "arming" || phase == "turning" ? 0.0f : 3.0f);
+    m_velx_max = std::isfinite(limit) ? std::max(0.0f, limit) : 3.0f;
+    if (save->exists("larry_fuse_anim_ms"))
+        m_anim_counter = string_to_uint(save->Get_Value("larry_fuse_anim_ms"));
+    Update_Rotation_Hor();
+}
+
+bool Larry::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
+{
+    if (!Enemy::Save_To_Savegame_XML_Node(element))
+        return false;
+    if (m_dead || m_state != STA_RUN)
+        return true;
+
+    Add_Property(element, "larry_fuse", m_explosion_counter);
+    Add_Property(element, "larry_fuse_speed_limit", m_velx_max);
+    Add_Property(element, "larry_fuse_anim_ms", m_anim_counter);
+    if (m_show_explosion_warning)
+        Add_Property(element, "larry_fuse_phase", std::string("warning"));
+    else if (m_curr_img >= m_action_start && m_curr_img <= m_action_end)
+        Add_Property(element, "larry_fuse_phase", std::string("arming"));
+    else if (m_curr_img >= m_run_turn_start && m_curr_img <= m_run_turn_end)
+        Add_Property(element, "larry_fuse_phase", std::string("turning"));
+    return true;
 }
 
 void Larry::DownGrade(bool force /* = false */)

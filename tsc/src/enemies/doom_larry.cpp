@@ -202,13 +202,6 @@ void MegaLarry::Load_From_Savegame(SaveLevelObject* save)
         m_hits = 0;
         Set_Active(false);
     }
-    else if (m_state == STA_RUN) {
-        // The base loader restores the raw state, so reselect the running images.
-        m_state = STA_STAY;
-        Set_Moving_State(STA_RUN);
-        m_velx_max = 3.0f;
-        m_explosion_counter = std::max(0.0f, string_to_float(save->Get_Value("boss_fuse")));
-    }
 }
 
 bool MegaLarry::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
@@ -216,8 +209,6 @@ bool MegaLarry::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
     if (!DoomLarry::Save_To_Savegame_XML_Node(element))
         return false;
     Add_Property(element, "boss_hits", m_hits);
-    if (!m_dead && m_state == STA_RUN)
-        Add_Property(element, "boss_fuse", m_explosion_counter);
     return true;
 }
 

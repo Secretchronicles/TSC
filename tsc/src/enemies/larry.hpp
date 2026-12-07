@@ -47,6 +47,8 @@ namespace TSC {
         virtual void Editor_Activate();
 
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);
+        void Load_From_Savegame(SaveLevelObject* save) override;
+        bool Save_To_Savegame_XML_Node(xmlpp::Element* element) const override;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
