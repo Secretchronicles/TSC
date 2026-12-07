@@ -21,6 +21,15 @@ constexpr unsigned int last_input = INP_FLASHLIGHT;
 constexpr unsigned int valid_mask = (1u << (last_input + 1)) - (1u << first_input);
 constexpr std::size_t edge_limit = 1024;
 
+// getline counts the newline in gcount(). Keep all bytes before it so
+// embedded nulls cannot hide trailing data from the record parser.
+std::istringstream Replay_Record(const char* line, std::streamsize count)
+{
+    std::istringstream parser(std::string(line, static_cast<std::size_t>(count - 1)));
+    parser.imbue(std::locale::classic());
+    return parser;
+}
+
 std::uint64_t Level_File_Hash(const boost::filesystem::path& level_file)
 {
     boost::filesystem::ifstream source(level_file, std::ios::binary);
@@ -75,8 +84,7 @@ void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::
         std::array<char, 128> line{};
         if (!m_input.getline(line.data(), line.size()) || m_input.eof())
             throw std::runtime_error("Cannot read the replay header");
-        std::istringstream parser(line.data());
-        parser.imbue(std::locale::classic());
+        auto parser = Replay_Record(line.data(), m_input.gcount());
         std::string header;
         std::uint64_t source_hash;
         unsigned int always_run;
@@ -193,8 +201,7 @@ void LevelReplay::Check_Level_Load(const std::string& filename, const std::strin
     if (!m_input.getline(line.data(), line.size()) || m_input.eof())
         throw ReplayLevelError("Missing or invalid replay checksum for level: " + filename);
 
-    std::istringstream parser(line.data());
-    parser.imbue(std::locale::classic());
+    auto parser = Replay_Record(line.data(), m_input.gcount());
     std::string record;
     std::uint64_t expected;
     if (!(parser >> record >> expected) || record != "L" || !(parser >> std::ws).eof())
@@ -224,8 +231,7 @@ bool LevelReplay::Read_Frame(ReplayFrame& frame)
 
     if (m_check_level_loads && line[0] == 'L')
         throw ReplayLevelError("A level recorded in the replay did not load");
-    std::istringstream parser(line.data());
-    parser.imbue(std::locale::classic());
+    auto parser = Replay_Record(line.data(), m_input.gcount());
     if (m_require_end && line[0] == 'E') {
         std::string record;
         std::uint64_t frames;

@@ -99,6 +99,18 @@ def test_replays(tsc, directory):
     corrupt.write_text("\n".join([*records[:-1], "E 5"]) + "\n", encoding="utf-8")
     run("UTC", "--play-replay", corrupt, level, error="Invalid replay end record")
 
+    for index, error in (
+        (0, "Invalid or unsupported replay header"),
+        (1, "Unexpected level load during replay"),
+        (2, "Unexpected replay input data"),
+        (-1, "Invalid replay end record"),
+    ):
+        malformed = directory / "embedded-null.replay"
+        lines = records.copy()
+        lines[index] += "\0x"
+        malformed.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        run("UTC", "--play-replay", malformed, level, error=error)
+
     legacy_level = directory / "legacy.tsclvl"
     legacy_level.write_text(LEVEL_START + "</level>\n", encoding="utf-8")
     checksum = level_hash(legacy_level)
