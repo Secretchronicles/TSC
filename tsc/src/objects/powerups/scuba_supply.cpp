@@ -10,7 +10,7 @@
 namespace TSC {
 
 ScubaSupply::ScubaSupply(XmlAttributes& attributes, SpriteManager* manager)
-    : PowerUp(manager), m_bottle(attributes.fetch<std::string>("type", "") == "air_bottle")
+    : PowerUp(attributes, manager), m_bottle(attributes.fetch<std::string>("type", "") == "air_bottle")
 {
     m_type = m_bottle ? TYPE_AIR_BOTTLE : TYPE_SCUBA_GEAR;
     m_name = m_bottle ? _("Air bottle") : _("Scuba gear");
@@ -24,6 +24,7 @@ ScubaSupply* ScubaSupply::Create_Copy() const
     attrs["type"] = m_bottle ? "air_bottle" : "scuba_gear";
     attrs["posx"] = float_to_string(m_start_pos_x);
     attrs["posy"] = float_to_string(m_start_pos_y);
+    attrs["winged"] = bool_to_string(Has_Wings());
     return new ScubaSupply(attrs, m_sprite_manager);
 }
 

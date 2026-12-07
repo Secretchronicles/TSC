@@ -20,6 +20,11 @@ namespace TSC {
         // destructor
         virtual ~PowerUp(void);
 
+        xmlpp::Element* Save_To_XML_Node(xmlpp::Element* element) override;
+        void Editor_Activate() override;
+        void Collide_Move() override;
+        bool Has_Wings() const { return m_winged; }
+
         // load from savegame
         virtual void Load_From_Savegame(SaveLevelObject* save_object);
 
@@ -49,13 +54,17 @@ namespace TSC {
         // handle moved out of Level event
         virtual void Handle_out_of_Level(ObjectDirection dir);
     protected:
+        PowerUp(XmlAttributes& attributes, SpriteManager* sprite_manager);
+        void Set_Wings(bool winged);
+
         // collision from player
         virtual void Handle_Collision_Player(ObjectCollision* collision);
 
     public:
         float m_counter;
 
-        // node saving inherited
+    private:
+        bool m_winged = false;
     };
 
 } // namespace TSC

@@ -9,7 +9,7 @@
 namespace TSC {
 
 WindCharm::WindCharm(XmlAttributes& attributes, SpriteManager* manager)
-    : PowerUp(manager)
+    : PowerUp(attributes, manager)
 {
     m_type = TYPE_WIND_CHARM;
     m_name = _("Wind charm");
@@ -22,6 +22,7 @@ WindCharm* WindCharm::Create_Copy() const
     XmlAttributes attrs;
     attrs["posx"] = float_to_string(m_start_pos_x);
     attrs["posy"] = float_to_string(m_start_pos_y);
+    attrs["winged"] = bool_to_string(Has_Wings());
     return new WindCharm(attrs, m_sprite_manager);
 }
 

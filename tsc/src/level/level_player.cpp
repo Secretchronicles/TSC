@@ -27,6 +27,7 @@
 #include "../audio/audio.hpp"
 #include "../enemies/army.hpp"
 #include "../enemies/shell.hpp"
+#include "../objects/powerups/powerup.hpp"
 #include "../objects/text_box.hpp"
 #include "../enemies/wraith.hpp"
 #include "../enemies/snappy.hpp"
@@ -3571,6 +3572,10 @@ CollisionValidType LevelPlayer::Validate_Collision(Sprite* obj)
         return wraith->Can_Interact(*this) ? COL_VTYPE_INTERNAL : COL_VTYPE_NOT_VALID;
     }
 
+    if (const auto* pickup = dynamic_cast<const PowerUp*>(obj); pickup && pickup->Has_Wings()) {
+        return pickup->m_active ? COL_VTYPE_INTERNAL : COL_VTYPE_NOT_VALID;
+    }
+
     if (obj->m_massive_type == MASS_MASSIVE) {
         switch (obj->m_type) {
         case TYPE_FLYON: {
@@ -3892,6 +3897,11 @@ void LevelPlayer::Handle_Collision_Massive(ObjectCollision* collision)
 
     // send back if crate
     if (dynamic_cast<Crate*>(col_obj)) {
+        Send_Collision(collision);
+        return;
+    }
+
+    if (const auto* pickup = dynamic_cast<const PowerUp*>(col_obj); pickup && pickup->Has_Wings()) {
         Send_Collision(collision);
         return;
     }

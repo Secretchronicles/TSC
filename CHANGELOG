@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Add a Wings option for power-ups that hover where placed.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Share player proximity checks between the Bat, Snapping Book and Spikepot.
 		(by Lauri Ojansivu)
 

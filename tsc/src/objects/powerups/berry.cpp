@@ -149,7 +149,7 @@ Berry::Berry(SpriteManager* sprite_manager)
 }
 
 Berry::Berry(XmlAttributes& attributes, SpriteManager* sprite_manager)
-    : PowerUp(sprite_manager)
+    : PowerUp(attributes, sprite_manager)
 {
     Berry::Init();
 
@@ -181,6 +181,7 @@ Berry* Berry::Create_Copy() const
 {
     auto* berry = new Berry(m_sprite_manager);
     berry->Set_Pos(m_start_pos_x, m_start_pos_y, true);
+    berry->Set_Wings(Has_Wings());
     berry->Set_Type(m_type);
     return berry;
 }
@@ -251,7 +252,7 @@ void Berry::Update(void)
     }
     Update_Animation();
 
-    if (!m_ground_object) {
+    if (!Has_Wings() && !m_ground_object) {
         Apply_Gravity(1.5f);
     }
     else {

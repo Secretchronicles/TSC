@@ -25,7 +25,7 @@ Cookie::Cookie(SpriteManager* sprite_manager)
 }
 
 Cookie::Cookie(XmlAttributes& attributes, SpriteManager* sprite_manager)
-    : PowerUp(sprite_manager)
+    : PowerUp(attributes, sprite_manager)
 {
     Cookie::Init();
 
@@ -56,6 +56,7 @@ Cookie* Cookie::Create_Copy() const
 {
     Cookie* cookie = new Cookie(m_sprite_manager);
     cookie->Set_Pos(m_start_pos_x, m_start_pos_y, true);
+    cookie->Set_Wings(Has_Wings());
     return cookie;
 }
 

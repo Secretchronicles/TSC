@@ -34,7 +34,7 @@ Lemon::Lemon(SpriteManager* sprite_manager)
 }
 
 Lemon::Lemon(XmlAttributes& attributes, SpriteManager* sprite_manager)
-    : PowerUp(sprite_manager)
+    : PowerUp(attributes, sprite_manager)
 {
     Lemon::Init();
 
@@ -70,6 +70,7 @@ Lemon* Lemon::Create_Copy() const
 {
     Lemon* lemon = new Lemon(m_sprite_manager);
     lemon->Set_Pos(m_start_pos_x, m_start_pos_y, true);
+    lemon->Set_Wings(Has_Wings());
     return lemon;
 }
 
@@ -104,8 +105,9 @@ void Lemon::Update(void)
     }
     Update_Animation();
 
-    // Add Gravitation
-    Apply_Gravity(1.8f);
+    // Add gravity only when the lemon is not hovering.
+    if (!Has_Wings())
+        Apply_Gravity(1.8f);
 
     // Update animation frames
     Update_Animation();

@@ -7,6 +7,14 @@
 
 #include "powerup.hpp"
 #include "../../core/game_core.hpp"
+#include "../../core/i18n.hpp"
+#include "../../core/property_helper.hpp"
+#include "../../core/xml_attributes.hpp"
+#include "../../core/sprite_manager.hpp"
+#include "../../level/level_settings.hpp"
+#include "../../level/level_editor.hpp"
+#include "../../video/gl_surface.hpp"
+#include "../../video/renderer.hpp"
 #include "../../level/level.hpp"
 #include "../../scripting/events/activate_event.hpp"
 
@@ -22,6 +30,51 @@ PowerUp::PowerUp(SpriteManager* sprite_manager)
     m_gravity_max = 25.0f;
 
     m_counter = 0;
+}
+
+PowerUp::PowerUp(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : PowerUp(sprite_manager)
+{
+    Set_Wings(attributes.fetch<bool>("winged", false));
+}
+
+void PowerUp::Set_Wings(bool winged)
+{
+    m_winged = winged;
+    if (m_winged) {
+        m_vely = 0.0f;
+        Reset_On_Ground();
+    }
+}
+
+xmlpp::Element* PowerUp::Save_To_XML_Node(xmlpp::Element* element)
+{
+    auto* node = MovingSprite::Save_To_XML_Node(element);
+    if (m_winged)
+        Add_Property(node, "winged", true);
+    return node;
+}
+
+void PowerUp::Editor_Activate()
+{
+    auto& widgets = CEGUI::WindowManager::getSingleton();
+    auto* wings = static_cast<CEGUI::ToggleButton*>(widgets.createWindow("TSCLook256/Checkbox", "powerup_wings"));
+    wings->setSelected(m_winged);
+    wings->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged, [this, wings](const CEGUI::EventArgs&) {
+        Set_Wings(wings->isSelected());
+        return true;
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Wings"), UTF8_("Keep this power-up hovering in place."), wings);
+}
+
+void PowerUp::Collide_Move()
+{
+    if (!m_winged) {
+        MovingSprite::Collide_Move();
+        return;
+    }
+
+    // The player handles contact with stationary pickups through its own movement.
 }
 
 PowerUp::~PowerUp(void)
@@ -43,6 +96,20 @@ void PowerUp::Draw(SurfaceRequest* request /* = NULL */)
     // don't draw in editor mode if spawned
     if (m_spawned && editor_level_enabled) {
         return;
+    }
+
+    if (m_winged && m_image) {
+        const auto* wings = pVideo->Get_Surface("game/items/powerup_wings.png");
+        auto* wings_request = new SurfaceRequest();
+        wings_request->m_no_camera = m_no_camera;
+        // The gap between the wings spans 32 of the 80 artwork units.
+        wings_request->m_scale_x = (m_col_rect.m_w / 32.0f) * (80.0f / wings->m_start_w);
+        wings_request->m_scale_y = 28.0f / wings->m_start_h;
+        const float width = wings->m_start_w * wings_request->m_scale_x;
+        const float x = m_col_rect.m_x + (m_col_rect.m_w - width) * 0.5f;
+        const float y = m_col_rect.m_y + (m_col_rect.m_h - 28.0f) * 0.5f;
+        wings->Blit(x, y, m_pos_z - m_pos_z_delta, wings_request);
+        pRenderer->Add(wings_request);
     }
 
     MovingSprite::Draw(request);

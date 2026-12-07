@@ -25,7 +25,7 @@ FirePlant::FirePlant(SpriteManager* sprite_manager)
 }
 
 FirePlant::FirePlant(XmlAttributes& attributes, SpriteManager* sprite_manager)
-    : PowerUp(sprite_manager)
+    : PowerUp(attributes, sprite_manager)
 {
     FirePlant::Init();
 
@@ -57,6 +57,7 @@ FirePlant* FirePlant::Create_Copy() const
 {
     FirePlant* fireplant = new FirePlant(m_sprite_manager);
     fireplant->Set_Pos(m_start_pos_x, m_start_pos_y, true);
+    fireplant->Set_Wings(Has_Wings());
     return fireplant;
 }
 
@@ -89,7 +90,7 @@ void FirePlant::Update(void)
     }
     Update_Animation();
 
-    if (!m_ground_object) {
+    if (!Has_Wings() && !m_ground_object) {
         Apply_Gravity(1.2f);
     }
     else {
