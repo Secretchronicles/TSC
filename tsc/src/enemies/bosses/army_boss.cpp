@@ -34,6 +34,9 @@
 #include "../../level/level_editor.hpp"
 #include "../../scripting/events/downgrade_event.hpp"
 
+#include <algorithm>
+#include <cmath>
+
 using namespace std;
 
 namespace TSC {
@@ -358,6 +361,9 @@ void ArmyBoss::Set_Boss_Moving_State(ArmyBossState new_state)
         return;
     }
 
+    m_shell_attack = ShellAttack::Rolling;
+    Set_Rotation_Z(0.0f);
+
     if (new_state == ARMYBOSS_WALK) {
         m_state = STA_WALK;
         m_camera_range = 1500;
@@ -382,6 +388,7 @@ void ArmyBoss::Set_Boss_Moving_State(ArmyBossState new_state)
     }
     else if (new_state == ARMYBOSS_SHELL_RUN) {
         m_counter = 0.0f;
+        m_run_time_counter = 0.0f;
         m_state = STA_RUN;
         m_camera_range = 5000;
 
@@ -404,7 +411,7 @@ void ArmyBoss::Update(void)
 {
     Enemy::Update();
 
-    if (!Can_Update_In_Range()) {
+    if (m_dead || m_freeze_counter > 0.0f || !Can_Update_In_Range()) {
         return;
     }
 
@@ -468,12 +475,28 @@ void ArmyBoss::Update(void)
         // time = seconds since start
         float time = m_run_time_counter / speedfactor_fps;
 
-        if (time > m_shell_time) {
-            m_run_time_counter = 0.0f;
+        if (m_shell_attack == ShellAttack::Diving && m_ground_object) {
+            m_shell_attack = ShellAttack::Rolling;
+            Set_Rotation_Z(0.0f);
+        }
+
+        // At the top of the jump, choose the dive direction once.
+        if (m_shell_attack == ShellAttack::Rising && m_vely >= 0.0f) {
+            const float dx = pLevel_Player->m_col_rect.m_x + pLevel_Player->m_col_rect.m_w * 0.5f -
+                (m_col_rect.m_x + m_col_rect.m_w * 0.5f);
+            Set_Direction(dx < 0.0f ? DIR_LEFT : DIR_RIGHT);
+            const float speed = std::clamp(std::abs(dx) / 8.0f, 4.0f, m_velx_max);
+            m_velx = m_direction == DIR_LEFT ? -speed : speed;
+            m_vely = 8.0f;
+            m_shell_attack = ShellAttack::Diving;
+        }
+
+        if (m_shell_attack == ShellAttack::Rolling && time > m_shell_time) {
             Stand_Up();
         }
         else {
-            Update_Velocity();
+            if (m_shell_attack == ShellAttack::Rolling)
+                Update_Velocity();
 
             if (m_player_counter > 0.0f) {
                 m_player_counter -= pFramerate->m_speed_factor;
@@ -534,16 +557,25 @@ void ArmyBoss::Update(void)
             if(m_walk_start >= 0 && m_shell_stand_start >= 0)
                 Col_Move(0.0f, m_images[m_walk_start].m_image->m_col_h - m_images[m_shell_stand_start].m_image->m_col_h, true, true);
 
-            if (m_direction == DIR_RIGHT) {
-                m_velx = m_velx_max;
-            }
-            else {
-                m_velx = -m_velx_max;
-            }
+            // Rise vertically before committing to a diagonal attack.
+            Reset_On_Ground();
+            m_velx = 0.0f;
+            m_vely = -15.0f;
+            m_shell_attack = ShellAttack::Rising;
 
             // throw more fireballs with each downgrade
             Throw_Fireballs(6 + (m_downgrade_count * 2));
         }
+    }
+}
+
+void ArmyBoss::Collide_Move()
+{
+    const float previous_x = m_pos_x;
+    Enemy::Collide_Move();
+    if (m_shell_attack == ShellAttack::Diving && !m_dead) {
+        // Use the distance actually travelled, so the shell does not spin against a wall.
+        Add_Rotation_Z((m_pos_x - previous_x) * 2.0f);
     }
 }
 

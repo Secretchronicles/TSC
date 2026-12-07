@@ -89,6 +89,7 @@ namespace TSC {
 
         // update
         virtual void Update(void);
+        void Collide_Move() override;
 
         // Change state to walking if it is shell
         void Stand_Up(void);
@@ -154,6 +155,11 @@ namespace TSC {
         float Get_Shell_Time();
         bool Get_Level_Ends_If_Killed();
         virtual std::string Create_Name(void) const;
+
+    private:
+        enum class ShellAttack { Rolling, Rising, Diving };
+
+        ShellAttack m_shell_attack = ShellAttack::Rolling;
 
     protected:
 
