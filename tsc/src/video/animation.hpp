@@ -19,6 +19,7 @@
 
 #include "../objects/movingsprite.hpp"
 #include "../core/obj_manager.hpp"
+#include <array>
 #include <boost/pool/pool.hpp>
 #include <memory>
 
@@ -94,6 +95,8 @@ namespace TSC {
     public:
         AnimationFireball(SpriteManager* sprite_manager, float posx, float posy, unsigned int power = 5);
 
+        static std::array<GLSurface*, 4> Load_Frames();
+
         void Update(void) override;
         void Draw(SurfaceRequest* request = NULL) override;
 
@@ -110,7 +113,7 @@ namespace TSC {
             unsigned int frame = 0;
         };
 
-        GLSurface* m_frames[4]{};
+        std::array<GLSurface*, 4> m_frames{};
         vector<Particle> m_particles;
     };
 

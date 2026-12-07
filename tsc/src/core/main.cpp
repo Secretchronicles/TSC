@@ -40,6 +40,7 @@
 #include "../input/mouse.hpp"
 #include "../user/savegame/save.hpp"
 #include "../input/keyboard.hpp"
+#include "../video/animation.hpp"
 #include "../video/renderer.hpp"
 #include "../video/loading_screen.hpp"
 #include "../video/img_settings.hpp"
@@ -418,6 +419,9 @@ void Init_Game(void)
 
     // Level assets and alternate player forms load through the image cache
     // when the level loader or the active form first requests them.
+    // Upload fire particles while loading so the first impact can reuse them.
+    AnimationFireball::Load_Frames();
+
     TSC_DEBUG_LOG("Preloading sounds...\n");
     Preload_Sounds(true);
     TSC_DEBUG_LOG("Done preloading sounds.\n");

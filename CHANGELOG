@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Load fireball particle textures at startup to avoid uploading
+	  them during the first impact.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Stop updating fire and ice projectiles when they are destroyed
 	  so they no longer create extra trail particles.
 		(by Lauri Ojansivu)
