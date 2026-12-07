@@ -63,6 +63,7 @@ Camera::~Camera(void)
 void Camera::Set_Sprite_Manager(SpriteManager* sprite_manager)
 {
     if (m_sprite_manager != sprite_manager) {
+        m_editor_preview_origin.reset();
         m_path.reset();
         m_path_completed = {};
         m_path_waypoint = {};
@@ -379,14 +380,50 @@ bool Camera::Play_Path(const std::string& identifier, float speed, float hold_ti
     return true;
 }
 
+bool Camera::Toggle_Editor_Path_Preview(const std::string& path, float speed, float hold_ticks)
+{
+    if (m_editor_preview_origin) {
+        Stop_Editor_Path_Preview();
+        return true;
+    }
+    if (Game_Mode != MODE_LEVEL || !editor_enabled)
+        return false;
+
+    const GLPoint origin(m_x, m_y);
+    const float offset = m_x_offset;
+    if (!Play_Path(path, speed, hold_ticks))
+        return false;
+
+    m_editor_preview_origin = origin;
+    m_editor_preview_offset = offset;
+    return true;
+}
+
+void Camera::Stop_Editor_Path_Preview()
+{
+    if (!m_editor_preview_origin)
+        return;
+
+    m_path.reset();
+    m_x = m_editor_preview_origin->m_x;
+    m_y = m_editor_preview_origin->m_y;
+    m_x_offset = m_editor_preview_offset;
+    m_editor_preview_origin.reset();
+    Update_Position();
+}
+
 void Camera::Update(void)
 {
+    if (m_editor_preview_origin && (!editor_enabled || Game_Mode != MODE_LEVEL))
+        Stop_Editor_Path_Preview();
+
     // level
     if (Game_Mode == MODE_LEVEL) {
-        // no leveleditor mode
-        if (!editor_enabled) {
+        // In the editor only an explicit preview advances the camera path.
+        const bool preview = m_editor_preview_origin.has_value();
+        if (!editor_enabled || preview) {
             if (m_path && m_path->m_path && !m_path->m_path->m_auto_destroy &&
-                pLevel_Player->m_alex_type != ALEX_DEAD) {
+                (preview || pLevel_Player->m_alex_type != ALEX_DEAD)) {
                 // Spend only the remaining hold time before continuing this update.
                 float ticks = pFramerate->m_speed_factor;
                 if (m_path_segment_hold_ticks > 0.0f) {
@@ -457,7 +494,7 @@ void Camera::Update(void)
                             actor->m_color.alpha = static_cast<std::uint8_t>(std::lround(*opacity * 255.0f / 100.0f));
                     };
 
-                    if (!waypoints.empty()) {
+                    if (!preview && !waypoints.empty()) {
                         const auto notify = m_path_waypoint;
                         for (const auto waypoint : waypoints) {
                             if (waypoint <= route->m_segments.size()) {
@@ -487,7 +524,7 @@ void Camera::Update(void)
                     }
 
                     place_camera(x, y);
-                    if (in_segment && path->m_current_segment < route->m_segments.size()) {
+                    if (!preview && in_segment && path->m_current_segment < route->m_segments.size()) {
                         const auto& segment = route->m_segments[path->m_current_segment];
                         if (segment.m_camera_actor_follows) {
                             std::optional<float> rotation;
@@ -520,12 +557,20 @@ void Camera::Update(void)
                 }
 
                 if (m_path_at_end && m_path_segment_hold_ticks <= 0.0f && m_path_hold_ticks <= 0.0f) {
+                    if (preview) {
+                        Stop_Editor_Path_Preview();
+                        return;
+                    }
                     auto completed = std::move(m_path_completed);
                     m_path_waypoint = {};
                     m_path.reset();
                     if (completed)
                         completed();
                 }
+                return;
+            }
+            if (preview) {
+                Stop_Editor_Path_Preview();
                 return;
             }
             m_path.reset();

@@ -312,6 +312,13 @@ void CameraPathTrigger::Editor_Activate()
             return timeline->getFirstSelectedItem() && open_path(event);
         });
 
+    auto* preview = windows.createWindow("TSCLook256/Button", "camera_trigger_preview");
+    preview->setText(UTF8_("Preview / stop"));
+    preview->subscribeEvent(CEGUI::PushButton::EventClicked, [this](const CEGUI::EventArgs&) {
+        return pActive_Camera && pActive_Camera->Toggle_Editor_Path_Preview(
+            m_path, m_speed, m_hold_seconds * speedfactor_fps);
+    });
+
     auto* editbox = path->getEditbox();
     editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged,
         [this, editbox, edit_path, find_path, update_timing](const CEGUI::EventArgs&) {
@@ -322,6 +329,8 @@ void CameraPathTrigger::Editor_Activate()
         });
     pLevel_Editor->Add_Config_Widget(UTF8_("Camera path"), UTF8_("Identifier of the path the camera follows during this scene."), path);
     pLevel_Editor->Add_Config_Widget("-", UTF8_("Open the selected path in the level editor."), edit_path);
+
+    pLevel_Editor->Add_Config_Widget("-", UTF8_("Preview the camera movement without running scene events."), preview);
 
     auto* speed = static_cast<CEGUI::Spinner*>(windows.createWindow("TSCLook256/Spinner", "camera_trigger_speed"));
     speed->setTextInputMode(CEGUI::Spinner::FloatingPoint);
@@ -386,6 +395,13 @@ void CameraPathTrigger::Editor_Activate()
     pLevel_Editor->Add_Config_Widget(UTF8_("Timeline"),
         UTF8_("Estimated arrival times. Double-click a waypoint to edit its segment."), timeline, 140.0f);
     Editor_Init();
+}
+
+void CameraPathTrigger::Editor_Deactivate()
+{
+    if (pActive_Camera)
+        pActive_Camera->Stop_Editor_Path_Preview();
+    Sprite::Editor_Deactivate();
 }
 
 namespace {

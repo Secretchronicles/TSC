@@ -19,6 +19,7 @@ public:
     mrb_value Create_MRuby_Object(mrb_state* state) override;
     void Draw(SurfaceRequest* request = nullptr) override;
     void Editor_Activate() override;
+    void Editor_Deactivate() override;
     xmlpp::Element* Save_To_XML_Node(xmlpp::Element* parent) override;
     bool Save_To_Savegame_XML_Node(xmlpp::Element* node) const override;
     void Load_From_Savegame(SaveLevelObject* saved) override;
