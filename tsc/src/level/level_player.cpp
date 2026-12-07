@@ -2009,6 +2009,7 @@ void LevelPlayer::Reset_Save(void)
 void LevelPlayer::Reset(bool full /* = true */)
 {
     // reset level states
+    Clear_Blocked_Warp_Exits();
     m_quicksand_speed = 0.0f;
     m_quicksand_submerged = 0.0f;
     m_water_submerged = 0.0f;
@@ -2062,6 +2063,8 @@ void LevelPlayer::Update(void)
     if (editor_enabled) {
         return;
     }
+
+    Update_Blocked_Warp_Exits();
 
     // check if got stuck
     if (!m_ducked_counter) {
@@ -3103,8 +3106,35 @@ void LevelPlayer::Action_Jump(bool enemy_jump /* = false */)
     Update_Jump_Keytime();
 }
 
+void LevelPlayer::Block_Overlapping_Warp_Exits()
+{
+    Clear_Blocked_Warp_Exits();
+    for (const Sprite* sprite : m_sprite_manager->objects) {
+        const auto* exit = dynamic_cast<const LevelExit*>(sprite);
+        if (exit && exit->m_exit_type == LEVEL_EXIT_WARP && !exit->m_auto_destroy &&
+            m_col_rect.Intersects(exit->m_col_rect)) {
+            m_blocked_warp_exits.emplace_back(exit->m_uid, exit);
+        }
+    }
+}
+
+void LevelPlayer::Update_Blocked_Warp_Exits()
+{
+    const auto left_exit = [this](const auto& blocked) {
+        const Sprite* sprite = m_sprite_manager->Get_by_UID(blocked.first);
+        return !sprite || sprite != blocked.second || sprite->m_auto_destroy ||
+            !m_col_rect.Intersects(sprite->m_col_rect);
+    };
+    m_blocked_warp_exits.erase(std::remove_if(m_blocked_warp_exits.begin(),
+        m_blocked_warp_exits.end(), left_exit), m_blocked_warp_exits.end());
+}
+
 bool LevelPlayer::Try_Activate_Level_Exit(ObjectDirection direction)
 {
+    if (Get_Warping())
+        return false;
+
+    Update_Blocked_Warp_Exits();
     for (Sprite* obj : m_sprite_manager->objects) {
         if (obj->m_auto_destroy || !m_col_rect.Intersects(obj->m_col_rect))
             continue;
@@ -3112,6 +3142,11 @@ bool LevelPlayer::Try_Activate_Level_Exit(ObjectDirection direction)
         auto* level_exit = dynamic_cast<LevelExit*>(obj);
         if (!level_exit)
             continue;
+        if (level_exit->m_exit_type == LEVEL_EXIT_WARP &&
+            std::find(m_blocked_warp_exits.begin(), m_blocked_warp_exits.end(),
+                std::pair<int, const Sprite*>(level_exit->m_uid, level_exit)) != m_blocked_warp_exits.end()) {
+            continue;
+        }
         if (level_exit->m_direction != direction) {
             continue;
         }

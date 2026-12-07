@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Prevent overlapping pipe exits from immediately warping Alex again.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve native Unicode paths when loading sprite art and reading or writing its image cache.
 		(by Lauri Ojansivu)
 

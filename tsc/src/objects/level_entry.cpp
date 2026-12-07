@@ -165,8 +165,12 @@ void LevelEntry::Draw(SurfaceRequest* request /* = NULL */)
 
 void LevelEntry::Activate(void)
 {
+    pLevel_Player->Clear_Blocked_Warp_Exits();
+
     // warp player in
     if (m_entry_type == LEVEL_ENTRY_WARP) {
+        const bool was_warping = pLevel_Player->Get_Warping();
+        pLevel_Player->Set_Warping(true);
         pAudio->Play_Sound("leave_pipe.ogg");
 
         // set state to linked to stop checking for on ground objects which sometimes changes the position
@@ -256,6 +260,8 @@ void LevelEntry::Activate(void)
         pLevel_Player->m_pos_z = player_posz;
         // set state back
         pLevel_Player->m_state = player_state;
+        pLevel_Player->Set_Warping(was_warping);
+        pLevel_Player->Block_Overlapping_Warp_Exits();
 
         if (m_direction == DIR_RIGHT || m_direction == DIR_LEFT) {
             pLevel_Player->Set_Rotation_Z(0);

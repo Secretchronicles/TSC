@@ -213,6 +213,9 @@ namespace TSC {
         void Action_Jump(bool enemy_jump = false);
         // General input interact event
         void Action_Interact(input_identifier key_type);
+        // Remember warp exits overlapping Alex when an entry animation ends.
+        void Block_Overlapping_Warp_Exits();
+        void Clear_Blocked_Warp_Exits() { m_blocked_warp_exits.clear(); }
         // Shoot if available
         void Action_Shoot(void);
 
@@ -259,6 +262,8 @@ namespace TSC {
         void Notify_Type_Change(Alex_type previous);
         bool m_notifying_type_change = false;
         bool Try_Activate_Level_Exit(ObjectDirection direction);
+        void Update_Blocked_Warp_Exits();
+        std::vector<std::pair<int, const Sprite*>> m_blocked_warp_exits;
         // collision from an enemy
         virtual void Handle_Collision_Enemy(ObjectCollision* collision);
         // collision with massive
