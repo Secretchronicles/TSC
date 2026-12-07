@@ -549,7 +549,7 @@ void Furball::Update(void)
 
         // create particles
         if (m_running_particle_counter >= 1.0f) {
-            ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+            auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
             anim->Set_Emitter_Rect(m_col_rect.m_x, m_col_rect.m_y + m_col_rect.m_h - 2.0f, m_col_rect.m_w);
             anim->Set_Quota(static_cast<int>(m_running_particle_counter));
             anim->Set_Pos_Z(m_pos_z - m_pos_z_delta);
@@ -576,7 +576,8 @@ void Furball::Update(void)
             }
 
             anim->Emit();
-            pActive_Animation_Manager->Add(anim);
+            if (m_sprite_manager)
+                m_sprite_manager->Add_Animation(std::move(anim));
 
             m_running_particle_counter -= static_cast<int>(m_running_particle_counter);
         }
@@ -616,7 +617,7 @@ void Furball::Update(void)
 void Furball::Generate_Smoke(unsigned int amount /* = 1 */, float particle_scale /* = 0.4f */) const
 {
     // animation
-    ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+    auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
     anim->Set_Pos(m_pos_x + (m_col_rect.m_w * 0.5f), m_pos_y + (m_col_rect.m_h * 0.5f), true);
     anim->Set_Image(pVideo->Get_Surface("animation/particles/smoke_grey_big.png"));
     anim->Set_Quota(amount);
@@ -627,7 +628,8 @@ void Furball::Generate_Smoke(unsigned int amount /* = 1 */, float particle_scale
     anim->Set_Scale(particle_scale, 0.2f);
     anim->Set_Color(black, Color(static_cast<uint8_t>(87), 60, 40, 0));
     anim->Emit();
-    pActive_Animation_Manager->Add(anim);
+    if (m_sprite_manager)
+        m_sprite_manager->Add_Animation(std::move(anim));
 }
 
 void FurballVariant::Update_Speed(Furball& furball) const

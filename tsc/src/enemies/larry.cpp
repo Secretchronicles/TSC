@@ -387,7 +387,7 @@ void Larry::Explosion_Animation()
 {
     auto emit_smoke = [&](const char* image, unsigned int quota, float z_offset,
                           float speed, float lifetime, float scale) {
-        auto* emitter = new ParticleEmitter(m_sprite_manager);
+        auto emitter = std::make_unique<ParticleEmitter>(m_sprite_manager);
         emitter->Set_Emitter_Rect(m_col_rect);
         emitter->Set_Quota(quota);
         emitter->Set_Pos_Z(Sprite::m_pos_z_front_passive_start + z_offset);
@@ -396,7 +396,8 @@ void Larry::Explosion_Animation()
         emitter->Set_Scale(scale);
         emitter->Set_Speed(speed, 2.0f);
         emitter->Emit();
-        pActive_Animation_Manager->Add(emitter);
+        if (m_sprite_manager)
+            m_sprite_manager->Add_Animation(std::move(emitter));
     };
 
     emit_smoke("animation/particles/smoke.png", 12, 0.01f, 9.0f, 0.9f, 1.5f);
@@ -408,7 +409,7 @@ void Larry::Explosion_Animation()
     const float angles[] = {225.0f, 315.0f, 135.0f, 45.0f};
     for (unsigned int piece = 0; piece < 4; ++piece) {
         const unsigned int position = mirrored ? piece ^ 1U : piece;
-        auto* shard = new ParticleEmitter(m_sprite_manager);
+        auto shard = std::make_unique<ParticleEmitter>(m_sprite_manager);
         shard->Set_Emitter_Rect(m_pos_x + (position % 2 + 0.5f) * m_rect.m_w * 0.5f,
             m_pos_y + m_rect.m_h * (position < 2 ? 0.46f : 0.82f), 0.0f, 0.0f);
         shard->Set_Quota(1);
@@ -422,7 +423,8 @@ void Larry::Explosion_Animation()
         shard->Set_Time_to_Live(0.7f);
         shard->Set_Fading_Alpha(true);
         shard->Emit();
-        pActive_Animation_Manager->Add(shard);
+        if (m_sprite_manager)
+            m_sprite_manager->Add_Animation(std::move(shard));
     }
 }
 

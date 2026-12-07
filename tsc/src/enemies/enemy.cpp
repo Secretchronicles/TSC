@@ -777,12 +777,13 @@ void Enemy::Update_Velocity(void)
 
 void Enemy::Generate_Hit_Animation(ParticleEmitter* anim /* = NULL */) const
 {
-    bool create_anim = false;
-
+    std::unique_ptr<ParticleEmitter> hit_effect;
     if (!anim) {
-        create_anim = true;
-        // create animation
-        anim = new ParticleEmitter(m_sprite_manager);
+        if (!m_sprite_manager)
+            return;
+        // Create an emitter when the caller has not supplied one.
+        hit_effect = std::make_unique<ParticleEmitter>(m_sprite_manager);
+        anim = hit_effect.get();
     }
 
     anim->Set_Emitter_Rect(m_col_rect.m_x, m_pos_y + (m_col_rect.m_h / 3), m_col_rect.m_w);
@@ -822,9 +823,9 @@ void Enemy::Generate_Hit_Animation(ParticleEmitter* anim /* = NULL */) const
     //anim->Set_Fading_Size( 1 );
     anim->Set_Blending(BLEND_ADD);
 
-    if (create_anim) {
-        anim->Emit();
-        pActive_Animation_Manager->Add(anim);
+    if (hit_effect) {
+        hit_effect->Emit();
+        m_sprite_manager->Add_Animation(std::move(hit_effect));
     }
 }
 
@@ -969,7 +970,7 @@ bool Enemy::Is_Update_Valid()
 void Enemy::Ball_Destroy_Animation(const Ball& ball)
 {
     // animation
-    ParticleEmitter* anim = new ParticleEmitter(m_sprite_manager);
+    auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
     anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
     anim->Set_Time_to_Live(0.2f, 0.4f);
     anim->Set_Fading_Alpha(true);
@@ -996,7 +997,8 @@ void Enemy::Ball_Destroy_Animation(const Ball& ball)
         }
     }
 
-    pActive_Animation_Manager->Add(anim);
+    if (m_sprite_manager)
+        m_sprite_manager->Add_Animation(std::move(anim));
 }
 
 void Enemy::Ball_Generate_Jewel(const ObjectCollision* p_collision)
