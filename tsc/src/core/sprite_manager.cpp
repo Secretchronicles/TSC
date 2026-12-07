@@ -381,6 +381,8 @@ void SpriteManager::Set_Scene_Player(Sprite* player)
         return;
 
     if (m_scene_player) {
+        if (m_script_interpreter)
+            Scripting::Invalidate_Cached_Scene_Player(m_script_interpreter->Get_MRuby_State());
         m_scene_player->m_player_scene = nullptr;
         if (m_scene_player->m_sprite_manager == this)
             m_scene_player->Set_Sprite_Manager(nullptr);

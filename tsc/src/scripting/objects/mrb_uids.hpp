@@ -24,6 +24,7 @@ namespace TSC {
         void Init_UIDS(mrb_state* p_state);
         SpriteManager* Get_Script_Sprite_Manager(mrb_state* p_state);
         void Add_Script_Sprite(mrb_state* p_state, mrb_value wrapper, Sprite* sprite);
+        void Invalidate_Cached_Scene_Player(mrb_state* p_state);
         void Invalidate_Cached_Sprite(mrb_state* p_state, const Sprite* sprite);
     }
 }

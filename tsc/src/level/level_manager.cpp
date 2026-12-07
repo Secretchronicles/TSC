@@ -178,6 +178,8 @@ bool LevelManager::Set_Active(Level* level)
     if (pActive_Level && pActive_Level != level)
         pActive_Level->m_scene_values.clear();
     pActive_Level = level;
+    // Level initialization can run scripts before the mode switch calls Enter.
+    level->m_sprite_manager->Set_Scene_Player(pLevel_Player);
     m_next_exit_preload_check = {};
     gp_game_console->Reset();
 

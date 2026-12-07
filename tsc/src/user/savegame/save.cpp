@@ -497,7 +497,6 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
             // active level
             if (save_level->m_player_position) {
                 pLevel_Manager->Set_Active(level);
-                level->m_sprite_manager->Set_Scene_Player(pLevel_Player);
                 level->m_scene_values = savegame->m_scene_values;
                 level->Init(false);
 

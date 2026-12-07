@@ -55,20 +55,31 @@ using namespace TSC;
 // ruid: The mruby fixnum index
 static mrb_value _Index(mrb_state* p_state, mrb_value cache, mrb_value ruid)
 {
-    // Try to retrieve the sprite from the cache
-    mrb_value sprite = mrb_hash_get(p_state, cache, ruid);
-
+    auto* level = static_cast<Level*>(p_state->ud);
     const auto uid = mrb_fixnum(ruid);
-    if (!mrb_nil_p(sprite)) {
-        // Player is a reserved entry, independent of the scene's sprite manager.
-        if (uid == 0)
+    const auto sprite = mrb_hash_get(p_state, cache, ruid);
+    if (uid == 0) {
+        auto* player = level ? level->m_sprite_manager->Get_Scene_Player() : nullptr;
+        if (!player)
+            return mrb_nil_value();
+        if (mrb_data_p(sprite) && DATA_PTR(sprite) == player)
             return sprite;
+
+        // Preserve the identity of the legacy Player constant in its own scene.
+        const auto primary = mrb_const_get(p_state, mrb_obj_value(p_state->object_class), mrb_intern_cstr(p_state, "Player"));
+        const auto wrapper = mrb_data_p(primary) && DATA_PTR(primary) == player
+            ? primary : player->Create_MRuby_Object(p_state);
+        mrb_hash_set(p_state, cache, ruid, wrapper);
+        return wrapper;
+    }
+
+    // Try to retrieve the sprite from the cache.
+    if (!mrb_nil_p(sprite)) {
         const auto* cached = static_cast<const Sprite*>(DATA_PTR(sprite));
         return cached && !cached->m_auto_destroy ? sprite : mrb_nil_value();
     }
 
     // On a cache miss, look in the interpreter's own level and wrap the sprite.
-    auto* level = static_cast<Level*>(p_state->ud);
     if (level && uid > 0 && uid <= std::numeric_limits<int>::max()) {
         auto* target = level->m_sprite_manager->Get_by_UID(static_cast<int>(uid));
         if (target && !target->m_auto_destroy) {
@@ -90,7 +101,8 @@ static mrb_value _Index(mrb_state* p_state, mrb_value cache, mrb_value ruid)
  *   [uid, ...] → an_array
  *
  * Retrieve an MRuby object for the sprite with the unique identifier
- * C<uid>. The first time you call this method with a given UID, it
+ * C<uid>. UID 0 denotes the player currently attached to this level.
+ * The first time you call this method with a given UID, it
  * will cycle through I<all> sprite objects in the level, so it will
  * take relatively long. The sprite object is then cached internally,
  * causing later lookups to be fast.
@@ -250,6 +262,16 @@ void TSC::Scripting::Invalidate_Cached_Sprite(mrb_state* p_state, const Sprite* 
     }
 }
 
+void TSC::Scripting::Invalidate_Cached_Scene_Player(mrb_state* p_state)
+{
+    const auto cache = mrb_iv_get(p_state, mrb_obj_value(mrb_module_get(p_state, "UIDS")), mrb_intern_cstr(p_state, "cache"));
+    const auto wrapper = mrb_hash_delete_key(p_state, cache, mrb_fixnum_value(0));
+    const auto primary = mrb_const_get(p_state, mrb_obj_value(p_state->object_class), mrb_intern_cstr(p_state, "Player"));
+    // The global Player remains a valid legacy reference across level changes.
+    if (mrb_data_p(wrapper) && !mrb_obj_eq(p_state, wrapper, primary))
+        DATA_PTR(wrapper) = nullptr;
+}
+
 void TSC::Scripting::Init_UIDS(mrb_state* p_state)
 {
     struct RClass* p_rmUIDS = mrb_define_module(p_state, "UIDS");
@@ -260,8 +282,8 @@ void TSC::Scripting::Init_UIDS(mrb_state* p_state)
     mrb_value cache = mrb_hash_new(p_state);
     mrb_iv_set(p_state, mrb_obj_value(p_rmUIDS), mrb_intern_cstr(p_state, "cache"), cache);
 
-    // UID 0 is always the player
-    mrb_hash_set(p_state, cache, mrb_fixnum_value(0), mrb_const_get(p_state, mrb_obj_value(p_state->object_class), mrb_intern_cstr(p_state, "Player")));
+    // Prime the reserved entry if the scene already has a player.
+    _Index(p_state, cache, mrb_fixnum_value(0));
 
     mrb_define_class_method(p_state, p_rmUIDS, "[]", Index, MRB_ARGS_REQ(1) | MRB_ARGS_REST());
     mrb_define_class_method(p_state, p_rmUIDS, "cache_size", Cache_Size, MRB_ARGS_NONE());

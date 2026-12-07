@@ -23,6 +23,7 @@ LEVEL_START = """<level>
 """
 
 CLOCK_SCRIPT = """  <script>
+    raise "player is not attached at script startup" unless UIDS[0].equal?(Player)
     $start = Time.now
     raise "clock is not UTC" unless $start.gmt?
     raise "Time.new does not share the clock" unless Time.new == $start

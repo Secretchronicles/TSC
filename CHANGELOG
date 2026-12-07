@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Resolve Ruby's reserved player UID in the script's own
+	  scene, including during level initialization.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Dispatch sprite touch callbacks through the Ruby interpreter
 	  of the scene where the collision occurred.
 		(by Lauri Ojansivu)
