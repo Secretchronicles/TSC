@@ -35,6 +35,7 @@
 #include "../objects/path.hpp"
 
 #include <algorithm>
+#include <limits>
 #include <memory>
 
 namespace TSC {
@@ -100,7 +101,7 @@ bool Enemy::Has_Player_In_Region(const GLCircle& region, bool include_ghosts) co
 }
 
 std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertical_range, TargetAnchor anchor,
-                                           float min_horizontal_range, ObjectDirection facing) const
+                                           float min_horizontal_range, ObjectDirection facing, TargetVisibility visibility) const
 {
     if (!m_sprite_manager)
         return std::nullopt;
@@ -126,18 +127,20 @@ std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertic
         if (target && distance >= best_distance)
             return;
 
-        // Range may be measured at the feet, but visibility is checked between the bodies.
-        const auto to = rect.Get_pos_middle();
-        const GLRect bounds(std::min(from.m_x, to.m_x), std::min(from.m_y, to.m_y),
-                            std::abs(to.m_x - from.m_x), std::abs(to.m_y - from.m_y));
-        objects.clear();
-        m_sprite_manager->Get_Colliding_Objects(objects, bounds, false, this);
-        for (const auto* object : objects) {
-            // One-way platforms and slopes have no solid rectangular volume.
-            if (object->m_active && object->m_massive_type == MASS_MASSIVE && object->m_type != TYPE_SLOPE &&
-                (object->m_sprite_array == ARRAY_MASSIVE || object->m_sprite_array == ARRAY_ACTIVE) &&
-                Intersects_Sight_Line(object->m_col_rect, from, to))
-                return;
+        if (visibility == TargetVisibility::Require) {
+            // Range may be measured at the feet, but visibility is checked between the bodies.
+            const auto to = rect.Get_pos_middle();
+            const GLRect bounds(std::min(from.m_x, to.m_x), std::min(from.m_y, to.m_y),
+                                std::abs(to.m_x - from.m_x), std::abs(to.m_y - from.m_y));
+            objects.clear();
+            m_sprite_manager->Get_Colliding_Objects(objects, bounds, false, this);
+            for (const auto* object : objects) {
+                // One-way platforms and slopes have no solid rectangular volume.
+                if (object->m_active && object->m_massive_type == MASS_MASSIVE && object->m_type != TYPE_SLOPE &&
+                    (object->m_sprite_array == ARRAY_MASSIVE || object->m_sprite_array == ARRAY_ACTIVE) &&
+                    Intersects_Sight_Line(object->m_col_rect, from, to))
+                    return;
+            }
         }
 
         target = GLPoint(dx, dy);
@@ -293,18 +296,22 @@ void Enemy::Collide_Ghost_Flight()
         const float distance = m_ghost_flight_speed * step;
         dx = m_direction == DIR_LEFT ? -distance : distance;
 
-        if (m_ghost_pursue && pLevel_Player && pLevel_Player->m_active && pLevel_Player->m_alex_type != ALEX_DEAD) {
-            dx = pLevel_Player->m_col_rect.m_x + pLevel_Player->m_col_rect.m_w * 0.5f -
-                (m_col_rect.m_x + m_col_rect.m_w * 0.5f);
-            dy = pLevel_Player->m_col_rect.m_y + pLevel_Player->m_col_rect.m_h * 0.5f -
-                (m_col_rect.m_y + m_col_rect.m_h * 0.5f);
-            const float length = std::hypot(dx, dy);
-            if (length > distance) {
-                dx *= distance / length;
-                dy *= distance / length;
+        if (m_ghost_pursue) {
+            // Ghost pursuit can follow a player even when terrain blocks sight.
+            const float unlimited = std::numeric_limits<float>::infinity();
+            const auto target = Player_Target(unlimited, unlimited, TargetAnchor::Center,
+                                              0.0f, DIR_UNDEFINED, TargetVisibility::Ignore);
+            if (target) {
+                dx = target->m_x;
+                dy = target->m_y;
+                const float length = std::hypot(dx, dy);
+                if (length > distance) {
+                    dx *= distance / length;
+                    dy *= distance / length;
+                }
+                if (dx != 0.0f)
+                    Set_Direction(dx < 0.0f ? DIR_LEFT : DIR_RIGHT, false);
             }
-            if (dx != 0.0f)
-                Set_Direction(dx < 0.0f ? DIR_LEFT : DIR_RIGHT, false);
         }
     }
 
