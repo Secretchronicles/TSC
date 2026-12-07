@@ -172,8 +172,8 @@ namespace TSC {
         // copy this sprite
         Path* Create_Copy() const override;
 
-        // load from savegame
-        virtual void Load_From_Savegame(SaveLevelObject* save_object);
+        void Load_From_Savegame(SaveLevelObject* save_object) override;
+        bool Save_To_Savegame_XML_Node(xmlpp::Element* node) const override;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)
@@ -181,6 +181,11 @@ namespace TSC {
             return mrb_obj_value(Data_Wrap_Struct(p_state, mrb_class_get(p_state, "Path"), &Scripting::rtTSC_Scriptable, this));
         }
 
+    private:
+        void Load_Segments(XmlAttributes& attributes);
+        void Save_Path_Properties(xmlpp::Element* node) const;
+
+    public:
         // Set the identifier
         void Set_Identifier(const std::string& identifier);
         // Set the showing of the line

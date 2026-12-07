@@ -472,8 +472,6 @@ Path::Path(XmlAttributes& attributes, SpriteManager* sprite_manager)
 {
     Path::Init();
 
-    m_segments.clear();
-
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
 
@@ -486,6 +484,12 @@ Path::Path(XmlAttributes& attributes, SpriteManager* sprite_manager)
     // rewind
     Set_Rewind(attributes.fetch<bool>("rewind", m_rewind));
 
+    Load_Segments(attributes);
+}
+
+void Path::Load_Segments(XmlAttributes& attributes)
+{
+    m_segments.clear();
     // load segments
     unsigned int count = 0;
     while (true) {
@@ -584,6 +588,12 @@ xmlpp::Element* Path::Save_To_XML_Node(xmlpp::Element* p_element)
 {
     xmlpp::Element* p_node = Sprite::Save_To_XML_Node(p_element);
 
+    Save_Path_Properties(p_node);
+    return p_node;
+}
+
+void Path::Save_Path_Properties(xmlpp::Element* p_node) const
+{
     // Attributes
     Add_Property(p_node, "identifier", m_identifier);
     Add_Property(p_node, "show_line", m_show_line);
@@ -624,13 +634,32 @@ xmlpp::Element* Path::Save_To_XML_Node(xmlpp::Element* p_element)
         if (m_segments[i].m_camera_actor_opacity)
             Add_Property(p_node, "segment_" + str_pos + "_camera_actor_opacity", *m_segments[i].m_camera_actor_opacity);
     }
-
-    return p_node;
 }
 
 void Path::Load_From_Savegame(SaveLevelObject* save_object)
 {
+    if (!save_object->exists("identifier"))
+        return;
 
+    XmlAttributes attributes;
+    for (const auto& property : save_object->m_properties)
+        attributes[property.m_name] = property.m_value;
+
+    Load_Segments(attributes);
+    Set_Show_Line(attributes.fetch<bool>("show_line", m_show_line));
+    Set_Rewind(attributes.fetch<bool>("rewind", m_rewind));
+    if (m_identifier != attributes["identifier"])
+        Set_Identifier(attributes["identifier"]);
+}
+
+bool Path::Save_To_Savegame_XML_Node(xmlpp::Element* node) const
+{
+    // Spawned paths already store their live geometry in the spawned object XML.
+    if (m_spawned)
+        return false;
+    Sprite::Save_To_Savegame_XML_Node(node);
+    Save_Path_Properties(node);
+    return true;
 }
 
 void Path::Set_Identifier(const std::string& identifier)

@@ -529,7 +529,8 @@ int Save::Load_Game(unsigned int save_slot)
 
             save_level->m_spawned_objects.clear();
 
-            // objects data
+            // Restore path definitions before applying follower state.
+            std::vector<std::pair<Sprite*, SaveLevelObject*>> object_states;
             for (SaveLevelObjectList::iterator itr = save_level->m_level_objects.begin(); itr != save_level->m_level_objects.end(); ++itr) {
                 SaveLevelObject* save_object = (*itr);
 
@@ -553,6 +554,13 @@ int Save::Load_Game(unsigned int save_slot)
                     continue;
                 }
 
+                if (level_object->m_type == TYPE_PATH)
+                    level_object->Load_From_Savegame(save_object);
+                else
+                    object_states.emplace_back(level_object, save_object);
+            }
+
+            for (const auto& [level_object, save_object] : object_states) {
                 level_object->Load_From_Savegame(save_object);
                 // Reattach a held shell after restoring its state.
                 if (auto* army = dynamic_cast<Army*>(level_object); army && army->m_state == STA_OBJ_LINKED)
