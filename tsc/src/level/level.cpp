@@ -453,6 +453,9 @@ void Level::Unload(bool delayed /* = false */)
     m_gravity_scale = 1.0f;
     m_camera_zoom = 1.0f;
 
+    // Drop effects while the sprite manager and script interpreter are still alive.
+    m_animation_manager->Delete_All();
+
     // not loaded
     if (!Is_Loaded()) {
         return;
@@ -821,13 +824,10 @@ void Level::Leave(const GameMode next_mode /* = MODE_NOTHING */)
     // reset mouse
     pMouseCursor->Reset(false);
 
-    // level to level
-    if (next_mode == MODE_LEVEL) {
-        // unload this level if it is marked
-        if (m_unload_after_exit)
-            Unload();
+    // A level-to-level transition may fail. Retire this level only after
+    // the level manager has a replacement ready.
+    if (next_mode == MODE_LEVEL)
         return;
-    }
     // if new mode: it should play different music
     else if (next_mode != MODE_MENU && next_mode != MODE_LEVEL_SETTINGS) {
         // fade out music

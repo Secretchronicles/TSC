@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep a level marked for unloading alive until its replacement
+	  is ready. Remove its animation effects when unloading it.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Load a fresh level object when starting a run. Reuse sublevels
 	  within the run and release old scenes after switching.
 		(by Lauri Ojansivu)

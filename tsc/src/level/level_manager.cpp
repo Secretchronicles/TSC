@@ -186,8 +186,18 @@ bool LevelManager::Set_Active(Level* level)
         return false;
     }
 
-    if (pActive_Level && pActive_Level != level)
+    if (pActive_Level && pActive_Level != level) {
+        if (pActive_Level->Unloads_After_Exit()) {
+            const auto previous = std::find(objects.begin(), objects.end(), pActive_Level);
+            if (previous != objects.end()) {
+                // Drop it from the run cache now, but keep camera and editor
+                // references valid until Enter has rebound them.
+                m_departing_levels.emplace_back(pActive_Level);
+                objects.erase(previous);
+            }
+        }
         pActive_Level->m_scene_values.clear();
+    }
     pActive_Level = level;
     // Level initialization can run scripts before the mode switch calls Enter.
     level->m_sprite_manager->Set_Scene_Player(pLevel_Player);
