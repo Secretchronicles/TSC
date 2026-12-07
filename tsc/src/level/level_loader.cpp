@@ -79,30 +79,46 @@ using namespace std;
 LevelLoader::LevelLoader(std::function<void()> progress)
     : xmlpp::SaxParser(), m_progress(std::move(progress))
 {
-    mp_level    = NULL;
     m_in_script_tag = false;
 }
 
-LevelLoader::~LevelLoader()
-{
-    // Do not delete the Level instance — it is used by the
-    // caller and deleted by him.
-    mp_level = NULL;
-}
+LevelLoader::~LevelLoader() = default;
 
-Level* LevelLoader::Get_Level()
+std::unique_ptr<Level> LevelLoader::Take_Level()
 {
-    return mp_level;
+    return std::move(mp_level);
 }
 
 /***************************************
  * SAX parser callbacks
  ***************************************/
 
-void LevelLoader::parse_file(boost::filesystem::path filename)
+void LevelLoader::parse_file(boost::filesystem::path filename, Source* source)
 {
     m_levelfile = filename;
+    m_recorded_source = source;
     xmlpp::SaxParser::parse_file(path_to_utf8(filename));
+}
+
+LevelLoader::Source LevelLoader::Read_Source(const boost::filesystem::path& filename)
+{
+    Source source;
+    LevelLoader loader;
+    loader.m_source_only = true;
+    loader.parse_file(filename, &source);
+    return source;
+}
+
+void LevelLoader::Load_Source(boost::filesystem::path filename, const Source& source)
+{
+    m_levelfile = filename;
+    on_start_document();
+    for (const auto& tag : source.tags) {
+        m_current_properties = tag.properties;
+        Apply_Tag(tag.name);
+    }
+    mp_level->m_script = source.script;
+    on_end_document();
 }
 
 void LevelLoader::on_start_document()
@@ -110,13 +126,20 @@ void LevelLoader::on_start_document()
     if (mp_level)
         throw RestartedXmlParserError();
 
-    mp_level = new Level();
+    if (!m_source_only)
+        mp_level = std::make_unique<Level>();
     m_in_script_tag = false;
 }
 
 void LevelLoader::on_end_document()
 {
+    if (m_source_only)
+        return;
+
     mp_level->m_level_filename = m_levelfile;
+    if (m_recorded_source) {
+        m_recorded_source->script = mp_level->m_script;
+    }
 
     // engine version entry not set
     if (mp_level->m_engine_version < 0)
@@ -159,6 +182,22 @@ void LevelLoader::on_end_element(const Glib::ustring& name)
     if (name == "property" || name == "Property")
         return;
 
+    if (m_source_only) {
+        if (name != "level" && name != "script")
+            m_recorded_source->tags.push_back({name, std::move(m_current_properties)});
+        if (name == "script")
+            m_in_script_tag = false;
+        m_current_properties.clear();
+        return;
+    }
+
+    if (m_recorded_source && name != "level" && name != "script")
+        m_recorded_source->tags.push_back({name, m_current_properties});
+    Apply_Tag(name);
+}
+
+void LevelLoader::Apply_Tag(const std::string& name)
+{
     // Now for the real, cumbersome parsing process
     if (name == "information")
         Parse_Tag_Information();
@@ -168,7 +207,7 @@ void LevelLoader::on_end_element(const Glib::ustring& name)
         Parse_Tag_Background();
     else if (name == "player")
         Parse_Tag_Player();
-    else if (Level::Is_Level_Object_Element(std::string(name))) // CEGUI doesn’t like Glib::ustring
+    else if (Level::Is_Level_Object_Element(name))
         Parse_Level_Object_Tag(name);
     else if (name == "level") {
         /* Ignore the root <level> tag */
@@ -193,6 +232,10 @@ void LevelLoader::on_characters(const Glib::ustring& text)
      * text (may be called multiple times for each token,
      * so append rather then set directly). */
     if (m_in_script_tag) {
+        if (m_source_only) {
+            m_recorded_source->script.append(text);
+            return;
+        }
         mp_level->m_script.append(text);
         if (m_progress) {
             m_progress();

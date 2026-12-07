@@ -42,6 +42,8 @@ namespace TSC {
 
         /// Loads a level from the given file.
         static Level* Load_From_File(boost::filesystem::path filename);
+        // Returns false if the background reader is busy with another level.
+        static bool Preload_Source(const boost::filesystem::path& filename);
 
         Level(void);
         virtual ~Level(void);

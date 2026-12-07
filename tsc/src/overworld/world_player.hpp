@@ -113,6 +113,7 @@ namespace TSC {
         Alex_type m_alex_state;
         // current waypoint
         int m_current_waypoint;
+        bool m_preload_waypoint = false;
         // line waypoint
         unsigned int m_line_waypoint;
         // current line ( if walking )

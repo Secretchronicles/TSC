@@ -1,5 +1,12 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Reuse parsed level data when restarting or reloading an unchanged level.
+		(by Lauri Ojansivu)
+	* Preload level data near sublevel exits and at accessible map waypoints.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Allow level authors to lower the background music volume relative to the player’s setting.
 		(by Lauri Ojansivu)
 

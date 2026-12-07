@@ -24,6 +24,7 @@
 #include "../overworld/overworld.hpp"
 #include "../core/framerate.hpp"
 #include "../objects/path.hpp"
+#include "../objects/level_exit.hpp"
 #include "../audio/audio.hpp"
 #include "level_settings.hpp"
 #include "../level/level_editor.hpp"
@@ -127,12 +128,7 @@ Level* LevelManager::Load(std::string levelname , bool loading_sublevel /* = fal
         pLevel_Player->Clear_Return();
     }
 
-    const fs::path requested = utf8_to_path(levelname);
-    const fs::path parent = requested.parent_path();
-    const bool explicit_level = requested.is_absolute()
-        && (parent == pResource_Manager->Get_Game_Level_Directory()
-            || parent == pResource_Manager->Get_User_Level_Directory());
-    const fs::path filename = explicit_level ? requested : Get_Path(levelname);
+    const auto filename = Resolve_Level_Path(levelname);
     for (Level* level : objects) {
         if (!filename.empty() && level->m_level_filename == filename) {
             return level;
@@ -147,6 +143,16 @@ Level* LevelManager::Load(std::string levelname , bool loading_sublevel /* = fal
     return level;
 }
 
+fs::path LevelManager::Resolve_Level_Path(const std::string& levelname)
+{
+    const fs::path requested = utf8_to_path(levelname);
+    const fs::path parent = requested.parent_path();
+    const bool explicit_level = requested.is_absolute()
+        && (parent == pResource_Manager->Get_Game_Level_Directory()
+            || parent == pResource_Manager->Get_User_Level_Directory());
+    return explicit_level ? requested : Get_Path(levelname);
+}
+
 bool LevelManager::Set_Active(Level* level)
 {
     if (!level) {
@@ -156,6 +162,7 @@ bool LevelManager::Set_Active(Level* level)
     if (pActive_Level && pActive_Level != level)
         pActive_Level->m_scene_values.clear();
     pActive_Level = level;
+    m_next_exit_preload_check = {};
     gp_game_console->Reset();
 
     return true;
@@ -238,6 +245,51 @@ fs::path LevelManager::Get_Path(const std::string& levelname, bool check_only_us
     return fs::path();
 }
 
+void LevelManager::Preload_Nearby_Exit()
+{
+    const auto now = std::chrono::steady_clock::now();
+    if (now < m_next_exit_preload_check)
+        return;
+    m_next_exit_preload_check = now + std::chrono::milliseconds(200);
+
+    constexpr float preload_distance = 240.0f;
+    float nearest_distance = preload_distance * preload_distance;
+    const auto& player = pLevel_Player->m_col_rect;
+    const auto current_level = pActive_Level->Get_Level_Name();
+    const auto& returns = pLevel_Player->m_return_stack;
+    const std::string* nearest = nullptr;
+
+    for (const auto* sprite : pActive_Level->m_sprite_manager->objects) {
+        if (sprite->m_type != TYPE_LEVEL_EXIT || sprite->m_auto_destroy)
+            continue;
+
+        const auto* exit = static_cast<const LevelExit*>(sprite);
+        const auto* destination = &exit->m_dest_level;
+        if (destination->empty() && exit->m_dest_entry.empty() && !returns.empty())
+            destination = &returns.back().level;
+        if (destination->empty() || *destination == current_level)
+            continue;
+
+        const auto& bounds = exit->m_col_rect;
+        const float dx = std::max({0.0f, bounds.m_x - (player.m_x + player.m_w),
+                                       player.m_x - (bounds.m_x + bounds.m_w)});
+        const float dy = std::max({0.0f, bounds.m_y - (player.m_y + player.m_h),
+                                       player.m_y - (bounds.m_y + bounds.m_h)});
+        const float distance = dx * dx + dy * dy;
+        if (distance < nearest_distance) {
+            nearest_distance = distance;
+            nearest = destination;
+        }
+    }
+
+    if (!nearest)
+        return;
+    const auto target = Resolve_Level_Path(*nearest);
+    const auto is_loaded = [&target](const Level* level) { return level->m_level_filename == target; };
+    if (!target.empty() && std::none_of(objects.begin(), objects.end(), is_loaded))
+        Level::Preload_Source(target);
+}
+
 void LevelManager::Update(void)
 {
     // input
@@ -282,6 +334,8 @@ void LevelManager::Update(void)
     // level collisions
     if (!editor_enabled) {
         pActive_Level->m_sprite_manager->Handle_Collision_Items();
+        if (pLevel_Player->m_active && Game_Action == GA_NONE)
+            Preload_Nearby_Exit();
     }
 
     // update performance timer

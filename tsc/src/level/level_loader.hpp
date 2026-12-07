@@ -30,15 +30,8 @@ namespace TSC {
      * with all the parsing stuff which is for the actual work as a Level
      * represenative quite unimportant.
      *
-     * Note a LevelLoader can only be used to parse a given file once.
-     * As it internally allocates a Level object and exposes it after
-     * parsing, we cannot be sure if we can securely delete it before
-     * a second run, which is therefore simply forbidden and will result
-     * in a RestartedXmlParserError to be thrown.
-     *
-     * Note that the Level instance returned by Get_Level() is NOT destroyed
-     * when the LevelLoader gets destroyed. It is handed to you for further
-     * processing instead.
+     * A loader builds one level. The caller takes ownership after parsing;
+     * if parsing fails, the loader destroys the partial level.
      */
     class LevelLoader: public xmlpp::SaxParser {
     public:
@@ -56,13 +49,20 @@ namespace TSC {
         explicit LevelLoader(std::function<void()> progress = {});
         virtual ~LevelLoader();
 
-        // Parse the given filename. Use this function instead of bare xmlpp’s
-        // parse_file() that accepts a Glib::ustring — this function sets
-        // some internal members.
-        virtual void parse_file(boost::filesystem::path filename);
-        // After finishing parsing, contains a pointer to a Level instance.
-        // This pointer must be freed by you. Returns NULL before parsing.
-        Level* Get_Level();
+        struct Source {
+            struct Tag {
+                std::string name;
+                XmlAttributes properties;
+            };
+            std::vector<Tag> tags;
+            std::string script;
+        };
+
+        // Parse XML while optionally retaining the authored data for a fresh load.
+        void parse_file(boost::filesystem::path filename, Source* source = nullptr);
+        static Source Read_Source(const boost::filesystem::path& filename);
+        void Load_Source(boost::filesystem::path filename, const Source& source);
+        std::unique_ptr<Level> Take_Level();
 
     protected: // SAX parser callbacks
         virtual void on_start_document();
@@ -93,6 +93,7 @@ namespace TSC {
         static std::vector<Sprite*> Create_Lavas_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
         static std::vector<Sprite*> Create_Crates_From_XML_Tag(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager);
 
+        void Apply_Tag(const std::string& name);
         void Parse_Tag_Information();
         void Parse_Tag_Settings();
         void Parse_Tag_Background();
@@ -101,7 +102,9 @@ namespace TSC {
 
         std::function<void()> m_progress;
         // The Level instance we’re building
-        Level* mp_level;
+        std::unique_ptr<Level> mp_level;
+        Source* m_recorded_source = nullptr;
+        bool m_source_only = false;
         // The file we’re parsing
         boost::filesystem::path m_levelfile;
         // The <property> results we found before the current tag. The

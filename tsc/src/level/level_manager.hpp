@@ -17,6 +17,8 @@
 #ifndef TSC_LEVEL_MANAGER_HPP
 #define TSC_LEVEL_MANAGER_HPP
 
+#include <chrono>
+
 #include "game_values.hpp"
 #include "../core/global_basic.hpp"
 #include "../core/obj_manager.hpp"
@@ -89,6 +91,9 @@ namespace TSC {
         Camera* m_camera;
 
     private:
+        boost::filesystem::path Resolve_Level_Path(const std::string& levelname);
+        void Preload_Nearby_Exit();
+        std::chrono::steady_clock::time_point m_next_exit_preload_check{};
         void Return_From_Level(bool win_music);
     };
 

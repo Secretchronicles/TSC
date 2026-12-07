@@ -15,6 +15,8 @@
 */
 
 #include <chrono>
+#include <filesystem>
+#include <future>
 #include <memory>
 #include "../video/loading_screen.hpp"
 #include "../level/level.hpp"
@@ -264,6 +266,104 @@ bool Level::Is_Level_Object_Element(const CEGUI::String& element)
         element == "music" || element == "player" || LevelLoader::Is_Object_Tag(element.c_str());
 }
 
+namespace {
+
+struct LevelFileStamp {
+    std::filesystem::file_time_type modified;
+    std::uintmax_t bytes;
+
+    bool operator==(const LevelFileStamp& other) const
+    {
+        return modified == other.modified && bytes == other.bytes;
+    }
+};
+
+std::optional<LevelFileStamp> Get_Level_File_Stamp(const fs::path& filename)
+{
+    const auto path = std::filesystem::u8path(path_to_utf8(filename));
+    std::error_code error;
+    const auto modified = std::filesystem::last_write_time(path, error);
+    if (error)
+        return {};
+    const auto bytes = std::filesystem::file_size(path, error);
+    if (error)
+        return {};
+    return LevelFileStamp{modified, bytes};
+}
+
+struct CachedLevelSource {
+    fs::path filename;
+    LevelFileStamp stamp;
+    LevelLoader::Source source;
+};
+
+struct LevelSourceCache {
+    std::optional<CachedLevelSource> loaded;
+    std::optional<CachedLevelSource> prefetched;
+    fs::path pending_filename;
+    std::future<std::optional<CachedLevelSource>> pending;
+
+    void Collect()
+    {
+        if (pending.valid() && pending.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
+            prefetched = pending.get();
+    }
+};
+
+LevelSourceCache& Get_Level_Source_Cache()
+{
+    static LevelSourceCache cache;
+    return cache;
+}
+
+bool Is_Level_File(const fs::path& filename)
+{
+    return filename.extension() == ".tsclvl" || filename.extension() == ".smclvl";
+}
+
+bool Matches_Source(const std::optional<CachedLevelSource>& source, const fs::path& filename,
+                    const std::optional<LevelFileStamp>& stamp)
+{
+    return source && stamp && source->filename == filename && source->stamp == *stamp;
+}
+
+}
+
+bool Level::Preload_Source(const fs::path& filename)
+{
+    if (!Is_Level_File(filename))
+        return true;
+
+    auto& cache = Get_Level_Source_Cache();
+    cache.Collect();
+    const auto key = fs::absolute(filename).lexically_normal();
+    if (cache.pending.valid())
+        return cache.pending_filename == key;
+
+    const auto stamp = Get_Level_File_Stamp(key);
+    if (!stamp || Matches_Source(cache.loaded, key, stamp) || Matches_Source(cache.prefetched, key, stamp))
+        return true;
+
+    try {
+        cache.pending = std::async(std::launch::async, [key, stamp = *stamp]() -> std::optional<CachedLevelSource> {
+            try {
+                auto source = LevelLoader::Read_Source(key);
+                if (Get_Level_File_Stamp(key) == stamp)
+                    return CachedLevelSource{key, stamp, std::move(source)};
+            }
+            catch (...) {
+                // A failed preload must leave normal level loading available.
+            }
+            return {};
+        });
+        cache.pending_filename = key;
+    }
+    catch (const std::system_error&) {
+        // Normal loading can still proceed without a background worker.
+    }
+    return true;
+}
+
 Level* Level::Load_From_File(fs::path filename)
 {
     if (filename.empty())
@@ -277,16 +377,36 @@ Level* Level::Load_From_File(fs::path filename)
     LevelLoader loader([&display] { display.Update(); });
 
     // supported level format
-    if (filename.extension() == fs::path(".tsclvl")  || filename.extension() == fs::path(".smclvl")) {
-        loader.parse_file(filename);
-    }
-    else { // old, unsupported level format
+    if (!Is_Level_File(filename)) {
         gp_hud->Set_Text(_("Unsupported Level format : ") + (const std::string)path_to_utf8(filename));
         return NULL;
     }
 
-    // Our level
-    std::unique_ptr<Level> p_level(loader.Get_Level());
+    auto& cache = Get_Level_Source_Cache();
+    cache.Collect();
+    const auto cache_key = fs::absolute(filename).lexically_normal();
+    const auto stamp = Get_Level_File_Stamp(cache_key);
+
+    if (Matches_Source(cache.loaded, cache_key, stamp)) {
+        loader.Load_Source(filename, cache.loaded->source);
+        TSC_DEBUG_LOG("Reused parsed level source: " << path_to_utf8(filename) << "\n");
+    }
+    else if (Matches_Source(cache.prefetched, cache_key, stamp)) {
+        loader.Load_Source(filename, cache.prefetched->source);
+        cache.loaded = std::move(cache.prefetched);
+        cache.prefetched.reset();
+        TSC_DEBUG_LOG("Loaded prefetched level source: " << path_to_utf8(filename) << "\n");
+    }
+    else {
+        LevelLoader::Source source;
+        loader.parse_file(filename, stamp ? &source : nullptr);
+        if (stamp && stamp == Get_Level_File_Stamp(cache_key))
+            cache.loaded = CachedLevelSource{cache_key, *stamp, std::move(source)};
+        else
+            cache.loaded.reset();
+    }
+
+    auto p_level = loader.Take_Level();
 
     // FIXME: Move this into LevelLoader::on_end_document()
     /* late initialization

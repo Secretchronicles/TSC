@@ -174,6 +174,11 @@ void OverworldPlayer::Update(void)
     Update_Animation();
 
     if (m_direction == DIR_UNDEFINED) {
+        if (m_preload_waypoint && !editor_enabled && pLevel_Manager) {
+            const auto* waypoint = Get_Waypoint();
+            m_preload_waypoint = waypoint && waypoint->m_access && waypoint->m_waypoint_type == WAYPOINT_NORMAL &&
+                !Level::Preload_Source(pLevel_Manager->Get_Path(waypoint->Get_Destination()));
+        }
         return;
     }
 
@@ -642,6 +647,7 @@ bool OverworldPlayer::Set_Waypoint(int waypoint, bool new_startpos /* = false */
 
     Set_Pos(wp->m_rect.m_x - m_col_pos.m_x + ((wp->m_rect.m_w - m_col_rect.m_w) * 0.5f), wp->m_rect.m_y - m_col_pos.m_y + ((wp->m_rect.m_h - m_col_rect.m_h) * 0.5f), new_startpos);
     m_current_waypoint = waypoint;
+    m_preload_waypoint = true;
 
     // Update Camera
     pActive_Camera->Update();
