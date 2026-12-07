@@ -357,58 +357,30 @@ void Editor::Draw(void)
         return;
     }
 
-    const float camera_top = pActive_Camera->m_y;
-    const float camera_bottom = pActive_Camera->m_y + game_res_h;
-    const float camera_left = pActive_Camera->m_x;
-    const float camera_right = pActive_Camera->m_x + game_res_w;
+    const auto viewport = pActive_Camera->Get_View_Rect();
+    const auto& limits = pActive_Camera->m_limit_rect;
+    const float zoom = pActive_Camera->Get_View_Zoom();
 
-    Color color;
+    // Project the world-space camera boundaries onto the editor viewport.
+    const float left = (limits.m_x - viewport.m_x) * zoom;
+    const float right = (limits.m_x + limits.m_w - viewport.m_x) * zoom;
+    const float top = (limits.m_y + limits.m_h - viewport.m_y) * zoom;
+    const float bottom = (limits.m_y - viewport.m_y) * zoom;
 
-    // Camera limit bottom line
-    if (camera_bottom > pActive_Camera->m_limit_rect.m_y && camera_top < pActive_Camera->m_limit_rect.m_y) {
-        float start_x = 0.0f;
+    const auto horizontal = [&](float y, const Color& color) {
+        if (y >= 0.0f && y <= game_res_h && right > 0.0f && left < game_res_w)
+            pVideo->Draw_Line(std::max(0.0f, left), y, std::min(static_cast<float>(game_res_w), right), y, 0.124f, &color);
+    };
+    const auto vertical = [&](float x, const Color& color) {
+        if (x >= 0.0f && x <= game_res_w && bottom > 0.0f && top < game_res_h)
+            pVideo->Draw_Line(x, std::max(0.0f, top), x, std::min(static_cast<float>(game_res_h), bottom), 0.124f, &color);
+    };
 
-        if (pActive_Camera->m_x < 0.0f) {
-            start_x = -pActive_Camera->m_x;
-        }
-
-        color = Color(static_cast<uint8_t>(0), 0, 100, 192);
-        pVideo->Draw_Line(start_x, -pActive_Camera->m_y, static_cast<float>(game_res_w), -pActive_Camera->m_y, 0.124f, &color);
-    }
-    // Camera limit top line
-    if (camera_bottom > pActive_Camera->m_limit_rect.m_y + pActive_Camera->m_limit_rect.m_h && camera_top < pActive_Camera->m_limit_rect.m_y + pActive_Camera->m_limit_rect.m_h) {
-        float start_x = 0.0f;
-
-        if (pActive_Camera->m_x < pActive_Camera->m_limit_rect.m_x) {
-            start_x = -pActive_Camera->m_x;
-        }
-
-        color = Color(static_cast<uint8_t>(20), 20, 150, 192);
-        pVideo->Draw_Line(start_x, pActive_Camera->m_limit_rect.m_y + pActive_Camera->m_limit_rect.m_h - pActive_Camera->m_y, static_cast<float>(game_res_w), pActive_Camera->m_limit_rect.m_y + pActive_Camera->m_limit_rect.m_h - pActive_Camera->m_y, 0.124f, &color);
-    }
-
-    // Camera limit left line
-    if (camera_left < pActive_Camera->m_limit_rect.m_x && camera_right > pActive_Camera->m_limit_rect.m_x) {
-        float start_y = static_cast<float>(game_res_h);
-
-        if (pActive_Camera->m_y < game_res_h) {
-            start_y = game_res_h - pActive_Camera->m_y;
-        }
-
-        color = Color(static_cast<uint8_t>(0), 100, 0, 192);
-        pVideo->Draw_Line(pActive_Camera->m_limit_rect.m_x - pActive_Camera->m_x, start_y, -pActive_Camera->m_x, 0, 0.124f, &color);
-    }
-    // Camera limit right line
-    if (camera_left < pActive_Camera->m_limit_rect.m_x + pActive_Camera->m_limit_rect.m_w && camera_right > pActive_Camera->m_limit_rect.m_x + pActive_Camera->m_limit_rect.m_w) {
-        float start_y = static_cast<float>(game_res_h);
-
-        if (pActive_Camera->m_y < game_res_h) {
-            start_y = game_res_h - pActive_Camera->m_y;
-        }
-
-        color = Color(static_cast<uint8_t>(20), 150, 20, 192);
-        pVideo->Draw_Line(pActive_Camera->m_limit_rect.m_x + pActive_Camera->m_limit_rect.m_w - pActive_Camera->m_x, start_y, pActive_Camera->m_limit_rect.m_x + pActive_Camera->m_limit_rect.m_w - pActive_Camera->m_x, 0, 0.124f, &color);
-    }
+    // Camera limit bottom, top, left and right guides.
+    horizontal(bottom, Color(static_cast<uint8_t>(0), 0, 100, 192));
+    horizontal(top, Color(static_cast<uint8_t>(20), 20, 150, 192));
+    vertical(left, Color(static_cast<uint8_t>(0), 100, 0, 192));
+    vertical(right, Color(static_cast<uint8_t>(20), 150, 20, 192));
 }
 
 bool Editor::Key_Down(const sf::Event& evt)
