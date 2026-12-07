@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Exercise replay recording, playback, and export with a built TSC and a display."""
+
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+
+LEVEL_START = """<level>
+  <information><property name="engine_version" value="48"/></information>
+  <settings>
+    <property name="cam_limit_x" value="0"/>
+    <property name="cam_limit_y" value="0"/>
+    <property name="cam_limit_w" value="1800"/>
+    <property name="cam_limit_h" value="-1200"/>
+  </settings>
+  <player>
+    <property name="posx" value="240"/>
+    <property name="posy" value="-100"/>
+  </player>
+"""
+
+CLOCK_SCRIPT = """  <script>
+    $start = Time.now
+    raise "clock is not UTC" unless $start.gmt?
+    raise "Time.new does not share the clock" unless Time.new == $start
+    raise "explicit constructor changed" unless Time.new(2001, 2, 3).year == 2001
+    $samples = 0
+    Timer.every(31) do
+      raise "wrong simulation time" unless Time.now.to_f - $start.to_f == $samples / 32.0
+      raise "wrong Time.new value" unless Time.new == Time.now
+      $samples += 1
+      Level.finish(false) if $samples == 4
+    end
+  </script>
+"""
+
+
+def level_hash(path):
+    checksum = 14695981039346656037
+    for byte in path.read_bytes():
+        checksum = ((checksum ^ byte) * 1099511628211) & ((1 << 64) - 1)
+    return checksum
+
+
+def check_video(path):
+    with path.open("rb") as stream:
+        header = stream.readline().split()
+        assert header[0] == b"YUV4MPEG2" and b"F32:1" in header and b"C444" in header, header
+        width = int(next(token[1:] for token in header if token.startswith(b"W")))
+        height = int(next(token[1:] for token in header if token.startswith(b"H")))
+        size = width * height * 3
+        assert size > 0
+        for _ in range(4):
+            assert stream.readline() == b"FRAME\n"
+            assert len(stream.read(size)) == size
+        assert not stream.read(1), "Unexpected extra video data"
+
+
+def test_replays(tsc, directory):
+    environment = dict(os.environ)
+    environment.setdefault("TSC_DATA_DIR", str(Path(__file__).resolve().parents[1] / "tsc/data"))
+
+    def run(zone, *args, error=None):
+        result = subprocess.run(
+            [tsc, *args], cwd=directory, env={**environment, "TZ": zone},
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=30,
+        )
+        if error is None:
+            assert result.returncode == 0, result.stdout
+        else:
+            assert result.returncode != 0 and error in result.stdout, result.stdout
+
+    level = directory / "clock.tsclvl"
+    replay = directory / "clock.replay"
+    video = directory / "clock.y4m"
+    level.write_text(LEVEL_START + CLOCK_SCRIPT + "</level>\n", encoding="utf-8")
+    run("Pacific/Honolulu", "--record-replay", replay, level)
+    records = replay.read_text(encoding="utf-8").splitlines()
+    assert records[0].startswith("TSC-LEVEL-REPLAY-4 "), records[0]
+    assert records[-1] == "E 4", records
+    run("Europe/Helsinki", "--play-replay", replay, level, "--video", video)
+    check_video(video)
+
+    corrupt = directory / "corrupt.replay"
+    corrupt.write_text("\n".join([*records[:-1], "E 5"]) + "\n", encoding="utf-8")
+    run("UTC", "--play-replay", corrupt, level, error="Invalid replay end record")
+
+    legacy_level = directory / "legacy.tsclvl"
+    legacy_level.write_text(LEVEL_START + "</level>\n", encoding="utf-8")
+    checksum = level_hash(legacy_level)
+    for version in (1, 2, 3):
+        legacy = directory / f"legacy-{version}.replay"
+        lines = [f"TSC-LEVEL-REPLAY-{version} {checksum} 12345 0"]
+        if version >= 2:
+            lines.append(f"L {checksum}")
+        lines.append("0 0")
+        if version == 3:
+            lines.append("E 1")
+        legacy.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        run("UTC", "--play-replay", legacy, legacy_level)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit(f"Usage: {sys.argv[0]} /path/to/tsc")
+    with tempfile.TemporaryDirectory(prefix="tsc-replay-") as scratch:
+        test_replays(Path(sys.argv[1]).resolve(), Path(scratch))
+    print("Replay recording, video export, footer validation, and v1–v3 playback passed.")
