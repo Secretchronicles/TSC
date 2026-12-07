@@ -116,14 +116,9 @@ namespace TSC {
         CEGUI::Window* mp_warning_text;
         CEGUI::Window* mp_item_image;
 
-        // Names the berries are available under in CEGUI
-        // as images.
-        std::string m_normal_berry_img;
-        std::string m_fire_berry_img;
-        std::string m_ice_berry_img;
-
         std::vector<MiniPoints*> m_active_mini_points;
 
+        // Register the HUD and berry images under fixed CEGUI names.
         void load_hud_images_into_cegui();
     };
 

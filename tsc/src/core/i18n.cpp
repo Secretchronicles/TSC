@@ -40,6 +40,9 @@ void I18N_Init(void)
         TSC_DEBUG_LOG("Translation locale is " << sys_locale << "\n");
     }
 
+    // CEGUI layouts and game data use a decimal point regardless of locale.
+    setlocale(LC_NUMERIC, "C");
+
     const char* textdomain_directory = bindtextdomain(TSC_GETTEXT_DOMAIN, path_to_utf8(pResource_Manager->Get_Game_Translation_Directory()).c_str());
 
     if (!textdomain_directory) {

@@ -324,13 +324,13 @@ void Hud::Set_Item(SpriteType item_type, bool sound /* = true */)
 
     switch(m_rescue_item_type) {
     case TYPE_BERRY_GROWTH:
-        mp_item_image->setProperty("Image", m_normal_berry_img);
+        mp_item_image->setProperty("Image", "hud_berry_growth");
         break;
     case TYPE_BERRY_ICE:
-        mp_item_image->setProperty("Image", m_ice_berry_img);
+        mp_item_image->setProperty("Image", "hud_berry_ice");
         break;
     case TYPE_FIREPLANT:
-        mp_item_image->setProperty("Image", m_fire_berry_img);
+        mp_item_image->setProperty("Image", "hud_berry_fire");
         break;
     case TYPE_UNDEFINED: // Request to empty the item box
         mp_item_image->setProperty("Image", "");
@@ -338,7 +338,7 @@ void Hud::Set_Item(SpriteType item_type, bool sound /* = true */)
     default:
         std::cerr << "Warning: Unsupported item type stored in HUD item box, changing to normal berry" << std::endl;
         m_rescue_item_type = TYPE_BERRY_GROWTH;
-        mp_item_image->setProperty("Image", m_normal_berry_img);
+        mp_item_image->setProperty("Image", "hud_berry_growth");
         break;
     }
 
@@ -423,15 +423,10 @@ void Hud::load_hud_images_into_cegui()
     imgmanager.addFromImageFile("hud_alex",    "game/hud_alex.png",    "ingame-images");
     imgmanager.addFromImageFile("hud_itembox", "game/hud_itembox.png", "ingame-images");
 
-    m_normal_berry_img = path_to_utf8(pResource_Manager->Get_User_Pixmap("game/items/berry_big.png"));
-    m_fire_berry_img   = path_to_utf8(pResource_Manager->Get_User_Pixmap("game/items/fireberry_1.png"));
-    m_ice_berry_img    = path_to_utf8(pResource_Manager->Get_User_Pixmap("game/items/berry_ice.png"));
-
-    // Convert the pathes to the names they are stored under in CEGUI
-    // (see Editor::load_cegui_image(), which is executed on game startup).
-    string_replace_all(m_normal_berry_img, "/", "+");
-    string_replace_all(m_fire_berry_img,   "/", "+");
-    string_replace_all(m_ice_berry_img,    "/", "+");
+    // HUD item images are independent of editor thumbnails and the disk cache.
+    imgmanager.addFromImageFile("hud_berry_growth", "game/items/berry_big.png", "ingame-images");
+    imgmanager.addFromImageFile("hud_berry_fire", "game/items/fireberry_1.png", "ingame-images");
+    imgmanager.addFromImageFile("hud_berry_ice", "game/items/berry_ice.png", "ingame-images");
 }
 
 /**

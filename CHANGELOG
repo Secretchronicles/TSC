@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep menu layout numbers locale independent and load rescue-item icons from game data.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Add optional controller vibration for damage, enemy bounces and hard landings.
 		(by Lauri Ojansivu)
 
