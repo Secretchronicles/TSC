@@ -31,6 +31,7 @@
 #include "../level/level_settings.hpp"
 #include "../core/editor/editor.hpp"
 #include "../level/level_editor.hpp"
+#include "../user/savegame/save_level.hpp"
 
 using namespace std;
 
@@ -131,15 +132,40 @@ void Rokko::Load_From_Savegame(SaveLevelObject* save_object)
 {
     Enemy::Load_From_Savegame(save_object);
 
-    // Don't activate if dead
-    if (m_dead) {
-        return;
-    }
+    m_manual = save_object->Get_Value("rokko_manual") == "1";
 
-    // activate
-    if (m_state == STA_FLY) {
-        Activate(false);
+    // Don't activate if dead or still waiting to launch.
+    if (m_dead || m_state != STA_FLY)
+        return;
+
+    const float vx = m_velx;
+    const float vy = m_vely;
+    const bool active = m_active;
+    const bool has_smoke_phase = save_object->exists("rokko_smoke_phase");
+    Activate(false);
+
+    // Old saves without velocity used the default launch speed on load.
+    if (has_smoke_phase || save_object->exists("velx") || save_object->exists("vely"))
+        Set_Velocity(vx, vy);
+    if (save_object->exists("active"))
+        Set_Active(active);
+    if (has_smoke_phase) {
+        const float phase = string_to_float(save_object->Get_Value("rokko_smoke_phase"));
+        if (std::isfinite(phase))
+            m_smoke_counter = std::clamp(phase, 0.0f, 1.0f);
     }
+}
+
+bool Rokko::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
+{
+    if (!Enemy::Save_To_Savegame_XML_Node(element))
+        return false;
+
+    if (m_manual)
+        Add_Property(element, "rokko_manual", 1);
+    if (!m_dead && m_state == STA_FLY)
+        Add_Property(element, "rokko_smoke_phase", m_smoke_counter);
+    return true;
 }
 
 void Rokko::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = true */)

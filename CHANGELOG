@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep Rokko's flight velocity, activation and smoke phase
+	  when restoring a saved level, and preserve manual launch mode.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve Flyon's remaining wait and restore the correct
 	  image set when loading a saved level.
 		(by Lauri Ojansivu)
