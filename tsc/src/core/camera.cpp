@@ -397,10 +397,28 @@ void Camera::Update(void)
                     m_path_at_end = !m_path->Path_Move(m_path_speed * pFramerate->m_speed_factor,
                         &waypoint_pause, &waypoints);
                     m_path_segment_hold_ticks = waypoint_pause * speedfactor_fps;
-                    Set_Pos(origin.m_x + m_path->m_pos_x - game_res_w * 0.5f,
-                            origin.m_y + m_path->m_pos_y - game_res_h * 0.5f);
                     const auto* path = m_path.get();
                     const auto* route = path->m_path;
+                    bool in_segment = false;
+                    float progress = 0.0f;
+                    float x = path->m_pos_x;
+                    float y = path->m_pos_y;
+                    if (!m_path_at_end && path->m_current_segment < route->m_segments.size()) {
+                        const auto& segment = route->m_segments[path->m_current_segment];
+                        // Leave authored endpoints and waypoint holds intact.
+                        if (path->m_current_segment_pos > 0.0f &&
+                            path->m_current_segment_pos < segment.m_distance) {
+                            in_segment = true;
+                            progress = path->m_current_segment_pos / segment.m_distance;
+                            if (segment.m_camera_smooth) {
+                                progress = progress * progress * (3.0f - 2.0f * progress);
+                                x = segment.m_x1 + (segment.m_x2 - segment.m_x1) * progress;
+                                y = segment.m_y1 + (segment.m_y2 - segment.m_y1) * progress;
+                            }
+                        }
+                    }
+                    Set_Pos(origin.m_x + x - game_res_w * 0.5f,
+                            origin.m_y + y - game_res_h * 0.5f);
                     const auto place_actor = [&](const PathSegment& segment, float progress, float x, float y) {
                         const int uid = segment.m_camera_actor_uid;
                         if (uid < 0)
@@ -447,12 +465,10 @@ void Camera::Update(void)
                         }
                     }
 
-                    if (!m_path_at_end && path->m_current_segment < route->m_segments.size()) {
+                    if (in_segment && path->m_current_segment < route->m_segments.size()) {
                         const auto& segment = route->m_segments[path->m_current_segment];
-                        // Avoid entering the next segment while still holding at the prior endpoint.
-                        if (segment.m_camera_actor_follows && path->m_current_segment_pos > 0.0f &&
-                            path->m_current_segment_pos < segment.m_distance)
-                            place_actor(segment, path->m_current_segment_pos / segment.m_distance, path->m_pos_x, path->m_pos_y);
+                        if (segment.m_camera_actor_follows)
+                            place_actor(segment, progress, x, y);
                     }
                 }
                 else {

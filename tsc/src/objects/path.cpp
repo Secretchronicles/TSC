@@ -486,6 +486,7 @@ Path::Path(XmlAttributes& attributes, SpriteManager* sprite_manager)
         const float pause = attributes.fetch<float>("segment_" + str_pos + "_camera_pause", 0.0f);
         if (std::isfinite(pause))
             obj.m_camera_pause_seconds = std::clamp(pause, 0.0f, 60.0f);
+        obj.m_camera_smooth = attributes.fetch<bool>("segment_" + str_pos + "_camera_smooth", false);
         obj.m_camera_caption = attributes.fetch<std::string>("segment_" + str_pos + "_camera_caption", "");
         obj.m_camera_sound = attributes.fetch<std::string>("segment_" + str_pos + "_camera_sound", "");
         obj.m_camera_actor_uid = std::max(-1, attributes.fetch<int>("segment_" + str_pos + "_camera_actor_uid", -1));
@@ -567,6 +568,8 @@ xmlpp::Element* Path::Save_To_XML_Node(xmlpp::Element* p_element)
         Add_Property(p_node, "segment_" + str_pos + "_y2", m_segments[i].m_y2);
         if (m_segments[i].m_camera_pause_seconds > 0.0f)
             Add_Property(p_node, "segment_" + str_pos + "_camera_pause", m_segments[i].m_camera_pause_seconds);
+        if (m_segments[i].m_camera_smooth)
+            Add_Property(p_node, "segment_" + str_pos + "_camera_smooth", true);
         if (!m_segments[i].m_camera_caption.empty())
             Add_Property(p_node, "segment_" + str_pos + "_camera_caption", m_segments[i].m_camera_caption);
         if (!m_segments[i].m_camera_sound.empty())
@@ -840,6 +843,14 @@ void Path::Editor_Activate(void)
     });
     pLevel_Editor->Add_Config_Widget(UTF8_("Camera pause"), UTF8_("Seconds to hold the cinematic camera at the end of this segment."), mp_camera_pause);
 
+    mp_camera_smooth = static_cast<CEGUI::ToggleButton*>(wmgr.createWindow("TSCLook256/Checkbox", "path_segment_camera_smooth"));
+    mp_camera_smooth->setSelected(m_segments[m_editor_selected_segment].m_camera_smooth);
+    mp_camera_smooth->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged, [this](const CEGUI::EventArgs&) {
+        m_segments[m_editor_selected_segment].m_camera_smooth = mp_camera_smooth->isSelected();
+        return true;
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Ease in and out"), UTF8_("Start and stop the cinematic camera and following actor smoothly on this segment."), mp_camera_smooth);
+
     mp_camera_caption = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "path_segment_camera_caption"));
     mp_camera_caption->setText(reinterpret_cast<const CEGUI::utf8*>(
         m_segments[m_editor_selected_segment].m_camera_caption.c_str()));
@@ -900,6 +911,7 @@ void Path::Editor_Deactivate(void)
     mp_y1_box      = NULL;
     mp_y2_box      = NULL;
     mp_camera_pause = nullptr;
+    mp_camera_smooth = nullptr;
     mp_camera_caption = nullptr;
     mp_camera_sound = nullptr;
     mp_camera_actor = nullptr;
@@ -930,6 +942,7 @@ void Path::Editor_State_Update(void)
     mp_y2_box->setText(float_to_string(m_segments[m_editor_selected_segment].m_y2, 6, false));
 
     mp_camera_pause->setCurrentValue(m_segments[m_editor_selected_segment].m_camera_pause_seconds);
+    mp_camera_smooth->setSelected(m_segments[m_editor_selected_segment].m_camera_smooth);
     mp_camera_caption->setText(reinterpret_cast<const CEGUI::utf8*>(
         m_segments[m_editor_selected_segment].m_camera_caption.c_str()));
     mp_camera_sound->setText(reinterpret_cast<const CEGUI::utf8*>(
@@ -1009,6 +1022,7 @@ bool Path::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
 {
     PathSegment new_segment = m_segments[m_editor_selected_segment];
     new_segment.m_camera_pause_seconds = 0.0f;
+    new_segment.m_camera_smooth = false;
     new_segment.m_camera_caption.clear();
     new_segment.m_camera_sound.clear();
     new_segment.m_camera_actor_uid = -1;

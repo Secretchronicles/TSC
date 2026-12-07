@@ -142,6 +142,7 @@ namespace TSC {
         float m_distance;
         // Hold the cinematic camera at this segment's end.
         float m_camera_pause_seconds = 0.0f;
+        bool m_camera_smooth = false;
         std::string m_camera_caption;
         std::string m_camera_sound;
         int m_camera_actor_uid = -1;
@@ -237,6 +238,7 @@ namespace TSC {
         CEGUI::Editbox* mp_y1_box;
         CEGUI::Editbox* mp_y2_box;
         CEGUI::Spinner* mp_camera_pause = nullptr;
+        CEGUI::ToggleButton* mp_camera_smooth = nullptr;
         CEGUI::Editbox* mp_camera_caption = nullptr;
         CEGUI::Editbox* mp_camera_sound = nullptr;
         CEGUI::Spinner* mp_camera_actor = nullptr;
