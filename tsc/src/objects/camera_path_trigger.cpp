@@ -17,9 +17,9 @@
 #include "../scripting/events/event.hpp"
 #include "../user/savegame/save_level.hpp"
 
-#include <type_traits>
 #include <algorithm>
 #include <cmath>
+#include <type_traits>
 
 namespace TSC {
 
@@ -358,7 +358,7 @@ void CameraPathTrigger::Editor_Activate()
         const auto row = timeline->getItemRowIndex(item);
         return row < route->m_segments.size() ? &route->m_segments[row] : nullptr;
     };
-    const auto timing_control = [&windows, timeline, selected_segment, update_timing]
+    const auto segment_number = [&windows, timeline, selected_segment, update_timing]
         (const char* name, CEGUI::Spinner::TextInputMode mode, double minimum, double maximum,
          double step, auto setting) {
         auto* field = static_cast<CEGUI::Spinner*>(windows.createWindow("TSCLook256/Spinner", name));
@@ -388,10 +388,44 @@ void CameraPathTrigger::Editor_Activate()
             });
         return field;
     };
-    auto* waypoint_pause = timing_control("camera_trigger_waypoint_pause",
+    auto* waypoint_pause = segment_number("camera_trigger_waypoint_pause",
         CEGUI::Spinner::FloatingPoint, 0, 60, 0.25, &PathSegment::m_camera_pause_seconds);
-    auto* waypoint_speed = timing_control("camera_trigger_waypoint_speed",
+    auto* waypoint_speed = segment_number("camera_trigger_waypoint_speed",
         CEGUI::Spinner::Integer, 10, 500, 10, &PathSegment::m_camera_speed_percent);
+    auto* waypoint_volume = segment_number("camera_trigger_waypoint_volume",
+        CEGUI::Spinner::Integer, 0, 100, 5, &PathSegment::m_camera_sound_percent);
+
+    const auto segment_text = [&windows, timeline, selected_segment, update_timing]
+        (const char* name, std::string PathSegment::* setting) {
+        auto* field = static_cast<CEGUI::Editbox*>(windows.createWindow("TSCLook256/Editbox", name));
+        field->setEnabled(false);
+        timeline->subscribeEvent(CEGUI::MultiColumnList::EventSelectionChanged,
+            [selected_segment, field, setting](const CEGUI::EventArgs&) {
+                const auto* segment = selected_segment();
+                field->setMutedState(true);
+                if (segment)
+                    field->setText(reinterpret_cast<const CEGUI::utf8*>((segment->*setting).c_str()));
+                else
+                    field->setText("");
+                field->setMutedState(false);
+                field->setEnabled(segment != nullptr);
+                return true;
+            });
+        field->subscribeEvent(CEGUI::Editbox::EventTextChanged,
+            [selected_segment, field, setting, update_timing](const CEGUI::EventArgs&) {
+                auto* segment = selected_segment();
+                if (!segment)
+                    return false;
+                segment->*setting = field->getText().c_str();
+                update_timing();
+                return true;
+            });
+        return field;
+    };
+    auto* waypoint_caption = segment_text("camera_trigger_waypoint_caption", &PathSegment::m_camera_caption);
+    auto* waypoint_cue = segment_text("camera_trigger_waypoint_cue", &PathSegment::m_camera_cue);
+    auto* waypoint_sound = segment_text("camera_trigger_waypoint_sound", &PathSegment::m_camera_sound);
+
 
     edit_path->setEnabled(find_path() != nullptr);
     const auto open_path = [find_path, timeline](const CEGUI::EventArgs&) {
@@ -496,6 +530,14 @@ void CameraPathTrigger::Editor_Activate()
         UTF8_("Select a waypoint below to set the speed of the segment ending there as a percentage of the trigger speed."), waypoint_speed);
     pLevel_Editor->Add_Config_Widget(UTF8_("Waypoint pause"),
         UTF8_("Select a waypoint below to set how long the camera waits there in seconds."), waypoint_pause);
+    pLevel_Editor->Add_Config_Widget(UTF8_("Caption"),
+        UTF8_("Message shown at the selected waypoint."), waypoint_caption);
+    pLevel_Editor->Add_Config_Widget(UTF8_("Script cue"),
+        UTF8_("Name passed to the trigger's on_cue callback at the selected waypoint."), waypoint_cue);
+    pLevel_Editor->Add_Config_Widget(UTF8_("Sound"),
+        UTF8_("Sound file relative to the sounds directory, played at the selected waypoint."), waypoint_sound);
+    pLevel_Editor->Add_Config_Widget(UTF8_("Sound volume (%)"),
+        UTF8_("Percentage of the player's sound volume. Zero skips the sound."), waypoint_volume);
     pLevel_Editor->Add_Config_Widget(UTF8_("Timeline"),
         UTF8_("Estimated arrival times and authored cues. Double-click a waypoint to edit its segment."), timeline, 140.0f);
     // Span the panel beneath the label so cue text has room beside the timing columns.
