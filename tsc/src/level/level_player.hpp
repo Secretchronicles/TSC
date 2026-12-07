@@ -107,7 +107,7 @@ namespace TSC {
          * this method ignore this restriction. This does *not* affect god mode, which
          * will always be honoured by this method (by doing nothing).
         */
-        void DownGrade_Player(bool delayed = true, bool force = false, bool ignore_invicible = false);
+        void DownGrade_Player(bool delayed = true, bool force = false, bool ignore_invincible = false, bool out_of_air = false);
 
         // moves in the current direction
         void Move_Player(float velocity, float vel_wrongway);

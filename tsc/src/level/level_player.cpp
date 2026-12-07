@@ -200,7 +200,7 @@ void LevelPlayer::DownGrade(bool force /* = false */)
     DownGrade_Player(true, force);
 }
 
-void LevelPlayer::DownGrade_Player(bool delayed /* = true */, bool force /* = false */, bool ignore_invincible /* = false */)
+void LevelPlayer::DownGrade_Player(bool delayed, bool force, bool ignore_invincible, bool out_of_air)
 {
     if (m_omega_mode)
         return;
@@ -214,6 +214,8 @@ void LevelPlayer::DownGrade_Player(bool delayed /* = true */, bool force /* = fa
 
     if (delayed) {
         Game_Action = GA_DOWNGRADE_PLAYER;
+        if (out_of_air)
+            Game_Action_Data_Middle.add("downgrade_out_of_air", "1");
         if (force) {
             Game_Action_Data_Middle.add("downgrade_force", "1");
             if (ignore_invincible) {
@@ -293,8 +295,17 @@ void LevelPlayer::DownGrade_Player(bool delayed /* = true */, bool force /* = fa
         pAudio->Play_Sound(pResource_Manager->Get_Game_Music("game/lost_1.ogg"), RID_ALEX_DEATH);
     }
 
+    // Use the breath-holding pose throughout the sink, facing the last direction of travel.
+    GLSurface* sinking_pose = nullptr;
+    if (out_of_air)
+        sinking_pose = pVideo->Get_Surface(m_direction == DIR_LEFT ? "alex/small/out_of_air_left.png"
+                                                                  : "alex/small/out_of_air_right.png", false);
+
     // dying animation
-    Set_Image_Num(ALEX_IMG_DEAD + 1);
+    if (sinking_pose)
+        Set_Image(sinking_pose);
+    else
+        Set_Image_Num(ALEX_IMG_DEAD + 1);
 
     // draw
     Draw_Game();
@@ -302,14 +313,17 @@ void LevelPlayer::DownGrade_Player(bool delayed /* = true */, bool force /* = fa
     pVideo->Render();
 
     // wait
-    sf::sleep(sf::milliseconds(500));
+    sf::sleep(sf::milliseconds(out_of_air ? 180 : 500));
     pFramerate->Reset();
 
-    Set_Image_Num(ALEX_IMG_DEAD);
+    if (!sinking_pose)
+        Set_Image_Num(ALEX_IMG_DEAD);
 
+    const auto death_view = out_of_air ? pActive_Camera->Get_View_Rect() : pActive_Camera->Get_Rect();
     float i;
 
-    for (i = 0.0f; i < 7.0f; i += pFramerate->m_speed_factor) {
+    // An airless Alex sinks directly instead of doing the usual upward bounce.
+    for (i = 0.0f; !out_of_air && i < 7.0f; i += pFramerate->m_speed_factor) {
         while (std::optional<sf::Event> opt_event = pVideo->PollEvent()) {
             const sf::Event& input_event = *opt_event;
             if (const auto* keyPressed = input_event.getIf<sf::Event::KeyPressed>()) {
@@ -336,13 +350,14 @@ void LevelPlayer::DownGrade_Player(bool delayed /* = true */, bool force /* = fa
         pFramerate->Update();
     }
 
-    // very small delay until falling animation
-    sf::sleep(sf::milliseconds(300));
+    // Very small delay after the upward bounce.
+    if (!out_of_air)
+        sf::sleep(sf::milliseconds(300));
 
     pFramerate->Reset();
     m_walk_count = 0.0f;
 
-    for (i = 0.0f; m_col_rect.m_y < pActive_Camera->m_y + game_res_h; i++) {
+    for (; m_col_rect.m_y < death_view.m_y + death_view.m_h;) {
         while (std::optional<sf::Event> opt_event = pVideo->PollEvent()) {
             const sf::Event& input_event = *opt_event;
             if (const auto* keyPressed = input_event.getIf<sf::Event::KeyPressed>()) {
@@ -366,15 +381,13 @@ void LevelPlayer::DownGrade_Player(bool delayed /* = true */, bool force /* = fa
             m_walk_count = 0.0f;
         }
 
-        // move down
-        Move(0.0f, 14.0f);
+        // Sink slowly with a small rocking motion after running out of air.
+        Move(0.0f, out_of_air ? 7.0f : 14.0f);
+        if (out_of_air)
+            Set_Rotation_Z(std::sin(m_walk_count * 1.5707963f) * 12.0f);
 
-        if (m_walk_count > 2.0f) {
-            Set_Image_Num(ALEX_IMG_DEAD);
-        }
-        else {
-            Set_Image_Num(ALEX_IMG_DEAD + 1);
-        }
+        if (!sinking_pose)
+            Set_Image_Num(m_walk_count > 2.0f ? ALEX_IMG_DEAD : ALEX_IMG_DEAD + 1);
 
         // draw
         Draw_Game();
@@ -384,6 +397,9 @@ void LevelPlayer::DownGrade_Player(bool delayed /* = true */, bool force /* = fa
     }
 
 animation_end:
+
+    if (out_of_air)
+        Set_Rotation_Z(0.0f);
 
     // game over
     if (gp_hud->Get_Lives() < 0) {
@@ -1005,7 +1021,7 @@ bool LevelPlayer::Update_Swimming(float horizontal, float vertical)
                 bubbles->Emit();
                 pActive_Animation_Manager->Add(bubbles);
             }
-            DownGrade_Player(true, true, true);
+            DownGrade_Player(true, true, true, true);
         }
     }
 
