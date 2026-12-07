@@ -116,7 +116,7 @@ Path* PathState::Get_Path_Object(const std::string& identifier)
     }
 
     // Search for path
-    for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
+    for (SpriteList::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
         Sprite* obj = (*itr);
 
         auto* path = dynamic_cast<Path*>(obj);
@@ -558,7 +558,7 @@ void Path::Set_Identifier(const std::string& identifier)
     /* search for linked objects
      * needed to update the links
     */
-    for (cSprite_List::iterator itr = pActive_Level->m_sprite_manager->objects.begin(); itr != pActive_Level->m_sprite_manager->objects.end(); ++itr) {
+    for (SpriteList::iterator itr = pActive_Level->m_sprite_manager->objects.begin(); itr != pActive_Level->m_sprite_manager->objects.end(); ++itr) {
         Sprite* obj = (*itr);
 
         if (obj->m_auto_destroy) {

@@ -45,7 +45,7 @@ namespace TSC {
         bool Resolve_Target(SpriteManager* manager, Sprite* active_player);
 
         // valid type
-        Col_Valid_Type m_valid_type;
+        CollisionValidType m_valid_type;
 
         /* if true this is a receiving collision
          * and not a normal self detected collision
@@ -65,7 +65,7 @@ namespace TSC {
         ArrayType m_array;
     };
 
-    typedef vector<ObjectCollision*> cObjectCollision_List;
+    typedef vector<ObjectCollision*> ObjectCollisionList;
 
     /* *** *** *** *** *** *** *** ObjectCollisionType *** *** *** *** *** *** *** *** *** *** */
 
@@ -85,7 +85,7 @@ namespace TSC {
         // returns true if the sprite type was found in the list
         bool Is_Included(const SpriteType type);
         // returns true if the validation type was found in the list
-        bool Is_Included(const Col_Valid_Type type);
+        bool Is_Included(const CollisionValidType type);
 
         // returns the first found sprite if the given array type was found
         ObjectCollision* Find_First(const ArrayType type);

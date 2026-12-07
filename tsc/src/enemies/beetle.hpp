@@ -38,7 +38,7 @@ namespace TSC {
         bool Is_Doing_Beetle_Barrage_Generation();
         void Do_Beetle_Barrage_Generation(float distance);
 
-        virtual Col_Valid_Type Validate_Collision(Sprite* p_obj);
+        virtual CollisionValidType Validate_Collision(Sprite* p_obj);
     protected:
         virtual void Handle_Collision_Player(ObjectCollision* p_collision);
         virtual void Handle_Collision_Massive(ObjectCollision* p_collision);

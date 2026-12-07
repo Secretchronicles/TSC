@@ -52,7 +52,7 @@ LevelEntry::LevelEntry(XmlAttributes& attributes, SpriteManager* sprite_manager)
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
     // type
-    Set_Type(static_cast<Level_Entry_type>(attributes.fetch<int>("type", m_entry_type)));
+    Set_Type(static_cast<LevelEntryType>(attributes.fetch<int>("type", m_entry_type)));
     // name
     Set_Name(attributes["name"]);
     // direction
@@ -242,7 +242,7 @@ void LevelEntry::Activate(void)
             // center camera
             pActive_Camera->Center();
             // keep particles on screen
-            for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
+            for (SpriteList::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
                 Sprite* obj = (*itr);
 
                 if (auto* emitter = dynamic_cast<ParticleEmitter*>(obj)) {
@@ -280,7 +280,7 @@ void LevelEntry::Activate(void)
     evt.Fire(pActive_Level->m_mruby, this);
 }
 
-void LevelEntry::Set_Type(Level_Entry_type new_type)
+void LevelEntry::Set_Type(LevelEntryType new_type)
 {
     m_entry_type = new_type;
 }

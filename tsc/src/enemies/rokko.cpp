@@ -519,7 +519,7 @@ bool Rokko::Is_Draw_Valid(void)
     return valid;
 }
 
-Col_Valid_Type Rokko::Validate_Collision(Sprite* obj)
+CollisionValidType Rokko::Validate_Collision(Sprite* obj)
 {
     if (obj->m_massive_type == MASS_MASSIVE) {
         switch (obj->m_type) {

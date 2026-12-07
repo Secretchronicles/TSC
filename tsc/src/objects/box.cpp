@@ -86,7 +86,7 @@ void BaseBox::Load_Box_Properties(XmlAttributes& attributes)
         Set_Animation_Type(attributes.fetch("animation", m_anim_type));
 
     // Invisible
-    Set_Invisible(static_cast<Box_Invisible_Type>(string_to_float(attributes["invisible"])));
+    Set_Invisible(static_cast<BoxInvisibleType>(string_to_float(attributes["invisible"])));
 
     // Usable count
     Set_Useable_Count(attributes.fetch<int>("useable_count", m_start_useable_count), true);
@@ -208,7 +208,7 @@ void BaseBox::Set_Useable_Count(int count, bool new_startcount /* = false */)
     }
 }
 
-void BaseBox::Set_Invisible(Box_Invisible_Type type)
+void BaseBox::Set_Invisible(BoxInvisibleType type)
 {
     // already set
     if (m_box_invisible == type) {
@@ -216,7 +216,7 @@ void BaseBox::Set_Invisible(Box_Invisible_Type type)
     }
 
     // remember old type
-    Box_Invisible_Type type_old = m_box_invisible;
+    BoxInvisibleType type_old = m_box_invisible;
     // set new type
     m_box_invisible = type;
 
@@ -370,7 +370,7 @@ void BaseBox::Check_Collision(ObjectDirection col_direction)
     ObjectCollisionType* col_list = Collision_Check_Relative(check_x, check_y, m_col_rect.m_w - (check_x * 0.5f), m_col_rect.m_h - (check_y * 0.5f));
 
     // handle collisions
-    for (cObjectCollision_List::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
+    for (ObjectCollisionList::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
         ObjectCollision* col_obj = (*itr);
 
         // send box collision
@@ -593,7 +593,7 @@ bool BaseBox::Is_Draw_Valid(void)
     return true;
 }
 
-Col_Valid_Type BaseBox::Validate_Collision(Sprite* obj)
+CollisionValidType BaseBox::Validate_Collision(Sprite* obj)
 {
     switch (obj->m_type) {
     case TYPE_BERRY_LIFE:

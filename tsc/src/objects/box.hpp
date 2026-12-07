@@ -26,7 +26,7 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** *** Box invisible types *** *** *** *** *** *** *** *** *** */
 
-    enum Box_Invisible_Type {
+    enum BoxInvisibleType {
         // always visible
         BOX_VISIBLE = 0,
         // visible after activation
@@ -64,7 +64,7 @@ namespace TSC {
         // sets the count this object can be activated
         virtual void Set_Useable_Count(int count, bool new_startcount = false);
         // Set invisible type
-        void Set_Invisible(Box_Invisible_Type type);
+        void Set_Invisible(BoxInvisibleType type);
 
         virtual void Set_Massive_Type(MassiveType type);
 
@@ -99,7 +99,7 @@ namespace TSC {
          * returns 1 if an internal collision with this object is valid
          * returns 2 if the given object collides with this object (blocking)
         */
-        virtual Col_Valid_Type Validate_Collision(Sprite* obj);
+        virtual CollisionValidType Validate_Collision(Sprite* obj);
     protected:
         void Load_Box_Properties(XmlAttributes& attributes);
 
@@ -138,7 +138,7 @@ namespace TSC {
         int m_useable_count;
 
         // box invisible type
-        Box_Invisible_Type m_box_invisible;
+        BoxInvisibleType m_box_invisible;
 
         // active particle animation counter
         float m_particle_counter_active;

@@ -531,10 +531,10 @@ void Thromp::Generate_Smoke(unsigned int amount /* = 20 */) const
     pActive_Animation_Manager->Add(anim);
 }
 
-Col_Valid_Type Thromp::Validate_Collision(Sprite* obj)
+CollisionValidType Thromp::Validate_Collision(Sprite* obj)
 {
     // basic validation checking
-    Col_Valid_Type basic_valid = Validate_Collision_Ghost(obj);
+    CollisionValidType basic_valid = Validate_Collision_Ghost(obj);
 
     // found valid collision
     if (basic_valid != COL_VTYPE_NOT_POSSIBLE) {
@@ -544,7 +544,7 @@ Col_Valid_Type Thromp::Validate_Collision(Sprite* obj)
     if (obj->m_type == TYPE_PLAYER || obj->m_sprite_array == ARRAY_ENEMY) {
         MovingSprite* moving_sprite = static_cast<MovingSprite*>(obj);
 
-        Col_Valid_Type validation = Validate_Collision_Object_On_Top(moving_sprite);
+        CollisionValidType validation = Validate_Collision_Object_On_Top(moving_sprite);
 
         if (validation != COL_VTYPE_NOT_POSSIBLE) {
             return validation;

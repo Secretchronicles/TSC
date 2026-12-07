@@ -24,13 +24,13 @@ namespace TSC {
         public:
             LevelSaveLoadEvent(bool is_save);
             virtual std::string Event_Name();
-            std::vector<Script_Data> Get_Storage();
-            void Set_Storage(const std::vector<Script_Data>& storage);
+            std::vector<ScriptData> Get_Storage();
+            void Set_Storage(const std::vector<ScriptData>& storage);
         protected:
             virtual void Run_MRuby_Callback(MRubyInterpreter* p_mruby, mrb_value callback);
         private:
             bool m_is_save;
-            std::vector<Script_Data> m_cpp_storage;
+            std::vector<ScriptData> m_cpp_storage;
         };
     }
 }

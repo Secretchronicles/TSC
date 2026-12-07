@@ -134,7 +134,7 @@ bool OverworldManager::Set_Active(Overworld* world)
     pOverworld_Player->Reset();
 
     // pre-update animations
-    for (cSprite_List::iterator itr = world->m_sprite_manager->objects.begin(); itr != world->m_sprite_manager->objects.end(); ++itr) {
+    for (SpriteList::iterator itr = world->m_sprite_manager->objects.begin(); itr != world->m_sprite_manager->objects.end(); ++itr) {
         Sprite* obj = (*itr);
 
         if (auto* emitter = dynamic_cast<ParticleEmitter*>(obj)) {

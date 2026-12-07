@@ -118,7 +118,7 @@ namespace TSC {
 
         // army_state
         if (save_object->exists("army_state")) {
-            Army_state mov_state = static_cast<Army_state>(string_to_int(save_object->Get_Value("army_state")));
+            ArmyState mov_state = static_cast<ArmyState>(string_to_int(save_object->Get_Value("army_state")));
 
             //Note: if the army object is in a linked status (STA_OBJ_LINKED), we are holding it and do not want to call
             //Set_Army_Moving_State, since it will destroy this linked state
@@ -294,7 +294,7 @@ namespace TSC {
         Update_Normal_Dying();
     }
 
-    void Army::Set_Army_Moving_State(Army_state new_state)
+    void Army::Set_Army_Moving_State(ArmyState new_state)
     {
         if (new_state == m_army_state) {
             return;
@@ -539,10 +539,10 @@ namespace TSC {
         return true;
     }
 
-    Col_Valid_Type Army::Validate_Collision(Sprite* obj)
+    CollisionValidType Army::Validate_Collision(Sprite* obj)
     {
         // basic validation checking
-        Col_Valid_Type basic_valid = Validate_Collision_Ghost(obj);
+        CollisionValidType basic_valid = Validate_Collision_Ghost(obj);
 
         // found valid collision
         if (basic_valid != COL_VTYPE_NOT_POSSIBLE) {

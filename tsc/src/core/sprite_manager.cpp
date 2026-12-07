@@ -92,7 +92,7 @@ void SpriteManager::Add(Sprite* sprite, bool replace_destroyed)
 
     // Runtime insertion can reuse a slot occupied by a destroyed sprite.
     if (replace_destroyed) {
-        for (cSprite_List::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+        for (SpriteList::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
             // get object pointer
             Sprite* obj = (*itr);
 
@@ -182,7 +182,7 @@ void SpriteManager::Move_To_Front(Sprite* sprite)
     }
 
     // get iterator
-    cSprite_List::iterator itr = std::find(objects.begin(), objects.end(), sprite);
+    SpriteList::iterator itr = std::find(objects.begin(), objects.end(), sprite);
 
     // not available
     if (itr == objects.end()) {
@@ -213,7 +213,7 @@ void SpriteManager::Move_To_Back(Sprite* sprite)
     }
 
     // get iterator
-    cSprite_List::iterator itr = std::find(objects.begin(), objects.end(), sprite);
+    SpriteList::iterator itr = std::find(objects.begin(), objects.end(), sprite);
 
     // not available
     if (itr == objects.end()) {
@@ -233,7 +233,7 @@ void SpriteManager::Delete_All(bool delayed /* = false */)
 {
     // delayed
     if (delayed) {
-        for (cSprite_List::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+        for (SpriteList::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
             // get object pointer
             Sprite* obj = (*itr);
 
@@ -243,7 +243,7 @@ void SpriteManager::Delete_All(bool delayed /* = false */)
     // instant
     else {
         // remove objects that can not be auto-deleted
-        for (cSprite_List::iterator itr = objects.begin(); itr != objects.end();) {
+        for (SpriteList::iterator itr = objects.begin(); itr != objects.end();) {
             // get object pointer
             Sprite* obj = (*itr);
 
@@ -271,7 +271,7 @@ Sprite* SpriteManager::Get_First(const SpriteType type) const
 {
     Sprite* first = NULL;
 
-    for (cSprite_List::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+    for (SpriteList::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         // get object pointer
         Sprite* obj = (*itr);
 
@@ -288,7 +288,7 @@ Sprite* SpriteManager::Get_Last(const SpriteType type) const
 {
     Sprite* last = NULL;
 
-    for (cSprite_List::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+    for (SpriteList::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         // get object pointer
         Sprite* obj = (*itr);
 
@@ -303,7 +303,7 @@ Sprite* SpriteManager::Get_Last(const SpriteType type) const
 
 Sprite* SpriteManager::Get_from_Position(int start_pos_x, int start_pos_y, const SpriteType type /* = TYPE_UNDEFINED */, bool check_pos /* = false */) const
 {
-    for (cSprite_List::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+    for (SpriteList::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         // get object pointer
         Sprite* obj = (*itr);
 
@@ -332,14 +332,14 @@ Sprite* SpriteManager::Get_from_Position(int start_pos_x, int start_pos_y, const
 
 Sprite* SpriteManager::Get_by_UID(int uid) const
 {
-    for (cSprite_List::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+    for (SpriteList::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         if ((*itr)->m_uid == uid)
             return *itr;
     }
     return NULL;
 }
 
-void SpriteManager::Get_Objects_sorted(cSprite_List& new_objects, bool editor_sort /* = false */, bool with_player /* = false */) const
+void SpriteManager::Get_Objects_sorted(SpriteList& new_objects, bool editor_sort /* = false */, bool with_player /* = false */) const
 {
     new_objects = objects;
 
@@ -358,10 +358,10 @@ void SpriteManager::Get_Objects_sorted(cSprite_List& new_objects, bool editor_so
     }
 }
 
-void SpriteManager::Get_Colliding_Objects(cSprite_List& col_objects, const GLRect& rect, bool with_player /* = false */, const Sprite* exclude_sprite /* = NULL */) const
+void SpriteManager::Get_Colliding_Objects(SpriteList& col_objects, const GLRect& rect, bool with_player /* = false */, const Sprite* exclude_sprite /* = NULL */) const
 {
     // Check objects
-    for (cSprite_List::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+    for (SpriteList::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         // get object pointer
         Sprite* obj = (*itr);
 
@@ -385,10 +385,10 @@ void SpriteManager::Get_Colliding_Objects(cSprite_List& col_objects, const GLRec
     }
 }
 
-void SpriteManager::Get_Colliding_Objects(cSprite_List& col_objects, const GLCircle& circle, bool with_player /* = false */, const Sprite* exclude_sprite /* = NULL */) const
+void SpriteManager::Get_Colliding_Objects(SpriteList& col_objects, const GLCircle& circle, bool with_player /* = false */, const Sprite* exclude_sprite /* = NULL */) const
 {
     // Check objects
-    for (cSprite_List::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+    for (SpriteList::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         // get object pointer
         Sprite* obj = (*itr);
 
@@ -414,7 +414,7 @@ void SpriteManager::Get_Colliding_Objects(cSprite_List& col_objects, const GLCir
 
 void SpriteManager::Handle_Collision_Items(void)
 {
-    for (cSprite_List::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+    for (SpriteList::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         Sprite* obj = (*itr);
 
         // invalid
@@ -438,7 +438,7 @@ unsigned int SpriteManager::Get_Size_Array(const ArrayType sprite_array)
 {
     unsigned int count = 0;
 
-    for (cSprite_List::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+    for (SpriteList::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         if ((*itr)->m_sprite_array == sprite_array) {
             count++;
         }

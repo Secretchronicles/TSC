@@ -191,9 +191,9 @@ void BeetleBarrage::Draw(SurfaceRequest* p_request /* = NULL */)
     Enemy::Draw(p_request);
 }
 
-Col_Valid_Type BeetleBarrage::Validate_Collision(Sprite* p_obj)
+CollisionValidType BeetleBarrage::Validate_Collision(Sprite* p_obj)
 {
-    Col_Valid_Type basic_valid = Validate_Collision_Ghost(p_obj);
+    CollisionValidType basic_valid = Validate_Collision_Ghost(p_obj);
 
     // found valid collision
     if (basic_valid != COL_VTYPE_NOT_POSSIBLE)

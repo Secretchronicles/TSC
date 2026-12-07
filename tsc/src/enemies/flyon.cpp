@@ -503,7 +503,7 @@ bool Flyon::Is_Draw_Valid(void)
     return valid;
 }
 
-Col_Valid_Type Flyon::Validate_Collision(Sprite* obj)
+CollisionValidType Flyon::Validate_Collision(Sprite* obj)
 {
     if (obj->m_massive_type == MASS_MASSIVE) {
         if (obj->m_type == TYPE_PLAYER) {

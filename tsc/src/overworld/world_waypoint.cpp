@@ -64,7 +64,7 @@ Waypoint::Waypoint(XmlAttributes& attributes, SpriteManager* sprite_manager)
     */
 
     // type
-    m_waypoint_type = static_cast<Waypoint_type>(attributes.fetch<int>("type", WAYPOINT_NORMAL));
+    m_waypoint_type = static_cast<WaypointType>(attributes.fetch<int>("type", WAYPOINT_NORMAL));
 
     // destination
     // pre 0.99.6 : world

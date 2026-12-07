@@ -513,7 +513,7 @@ void LevelPlayer::Move_Player(float velocity, float vel_wrongway)
     bool is_col = false;
 
     // check collisions
-    for (cObjectCollision_List::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
+    for (ObjectCollisionList::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
         ObjectCollision* col_obj = (*itr);
 
         // massive object is blocking
@@ -955,7 +955,7 @@ void LevelPlayer::Start_Falling(void)
     ObjectCollisionType* col_list = Collision_Check_Relative(0.0f, move_y, 0.0f, 0.0f, COLLIDE_ONLY_BLOCKING);
 
     // check possible new ground objects
-    for (cObjectCollision_List::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
+    for (ObjectCollisionList::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
         ObjectCollision* col_obj = (*itr);
 
         // blocked by new ground object
@@ -984,7 +984,7 @@ void LevelPlayer::Refill_Air()
 
 bool LevelPlayer::Update_Swimming(float horizontal, float vertical)
 {
-    cSprite_List nearby;
+    SpriteList nearby;
     m_sprite_manager->Get_Colliding_Objects(nearby, m_col_rect, false, this);
     const float air_time = water_air_time * (m_scuba_gear ? scuba_air_multiplier : 1.0f);
     const auto head_y = m_col_rect.m_y;
@@ -1052,7 +1052,7 @@ bool LevelPlayer::Update_Swimming(float horizontal, float vertical)
     return true;
 }
 
-void LevelPlayer::Update_Quicksand(const cSprite_List& nearby)
+void LevelPlayer::Update_Quicksand(const SpriteList& nearby)
 {
     m_quicksand_speed = 0.0f;
     bool head_submerged = false;
@@ -1276,7 +1276,7 @@ bool LevelPlayer::Is_On_Climbable(float move_y /* = 0.0f */)
     ObjectCollisionType* col_list = Collision_Check(&climb_rect, COLLIDE_ONLY_INTERNAL);
 
     // check objects
-    for (cObjectCollision_List::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
+    for (ObjectCollisionList::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
         ObjectCollision* col_obj = (*itr);
 
         // collision with climbable object
@@ -1517,7 +1517,7 @@ void LevelPlayer::Update_Item(void)
         ObjectCollisionType* col_list = Collision_Check_Relative((m_direction == DIR_LEFT) ? (check_x) : (m_col_rect.m_w), 0, (m_direction == DIR_LEFT) ? (-check_x) : (check_x));
 
         // possible objects
-        for (cObjectCollision_List::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
+        for (ObjectCollisionList::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
             ObjectCollision* col = (*itr);
 
             // enemy item
@@ -1724,7 +1724,7 @@ void LevelPlayer::Set_Type(SpriteType item_type, bool animation /* = true */, bo
     }
 }
 
-void LevelPlayer::Set_Type(Alex_type new_type, bool animation /* = true */, bool sound /* = true */, bool temp_power /* = false */)
+void LevelPlayer::Set_Type(AlexType new_type, bool animation /* = true */, bool sound /* = true */, bool temp_power /* = false */)
 {
     // already set
     if (m_alex_type == new_type) {
@@ -1758,7 +1758,7 @@ void LevelPlayer::Set_Type(Alex_type new_type, bool animation /* = true */, bool
     }
 
     // remember old type
-    Alex_type old_type = m_alex_type;
+    AlexType old_type = m_alex_type;
 
     // draw animation and set new type
     if (animation) {
@@ -2443,14 +2443,14 @@ void LevelPlayer::Draw(SurfaceRequest* request /* = NULL */)
     }
 }
 
-void LevelPlayer::Draw_Animation(Alex_type new_mtype)
+void LevelPlayer::Draw_Animation(AlexType new_mtype)
 {
     // already set or invalid
     if (new_mtype == m_alex_type || m_alex_type == ALEX_DEAD || new_mtype == ALEX_DEAD) {
         return;
     }
 
-    Alex_type alex_type_old = m_alex_type;
+    AlexType alex_type_old = m_alex_type;
     bool parachute_old = m_parachute;
 
     float posx_old = m_pos_x;
@@ -2875,7 +2875,7 @@ void LevelPlayer::Load_Images(void)
 
 void LevelPlayer::Get_Item(SpriteType item_type, bool force /* = false */, MovingSprite* base /* = NULL */)
 {
-    Alex_type current_alex_type;
+    AlexType current_alex_type;
     bool use_temp_power;
 
     // use original type
@@ -3171,7 +3171,7 @@ bool LevelPlayer::Try_Activate_Level_Exit(ObjectDirection direction)
     return false;
 }
 
-void LevelPlayer::Action_Interact(input_identifier key_type)
+void LevelPlayer::Action_Interact(InputIdentifier key_type)
 {
     if (key_type == INP_UP) {
         if (Try_Activate_Level_Exit(DIR_UP)) {
@@ -3241,7 +3241,7 @@ void LevelPlayer::Action_Interact(input_identifier key_type)
         constexpr float reach = 28.0f;
         const GLRect nearby(m_col_rect.m_x - reach, m_col_rect.m_y - reach,
             m_col_rect.m_w + 2.0f * reach, m_col_rect.m_h + 2.0f * reach);
-        cSprite_List candidates;
+        SpriteList candidates;
         m_sprite_manager->Get_Colliding_Objects(candidates, nearby, false, this);
 
         NPC* nearest = nullptr;
@@ -3295,7 +3295,7 @@ void LevelPlayer::Action_Interact(input_identifier key_type)
 void LevelPlayer::Action_Shoot(void)
 {
     // add fire or ice-ball
-    ball_effect ball_type = FIREBALL_DEFAULT;
+    BallEffect ball_type = FIREBALL_DEFAULT;
     // if ice alex
     if (m_alex_type == ALEX_ICE || m_alex_type_temp_power == ALEX_ICE) {
         ball_type = ICEBALL_DEFAULT;
@@ -3326,7 +3326,7 @@ void LevelPlayer::Action_Stop_Jump(void)
     m_up_key_time = 0;
 }
 
-void LevelPlayer::Action_Stop_Interact(input_identifier key_type)
+void LevelPlayer::Action_Stop_Interact(InputIdentifier key_type)
 {
     // Action
     if (key_type == INP_ACTION) {
@@ -3371,7 +3371,7 @@ void LevelPlayer::Action_Stop_Shoot(void)
     // nothing
 }
 
-bool LevelPlayer::Ball_Add(ball_effect effect_type /* = FIREBALL_DEFAULT */, float ball_start_angle /* = -1 */, unsigned int amount /* = 0 */) const
+bool LevelPlayer::Ball_Add(BallEffect effect_type /* = FIREBALL_DEFAULT */, float ball_start_angle /* = -1 */, unsigned int amount /* = 0 */) const
 {
     if ((m_alex_type != ALEX_FIRE && m_alex_type_temp_power != ALEX_FIRE && m_alex_type != ALEX_ICE && m_alex_type_temp_power != ALEX_ICE) || m_ducked_counter) {
         return false;
@@ -3507,7 +3507,7 @@ bool LevelPlayer::Ball_Add(ball_effect effect_type /* = FIREBALL_DEFAULT */, flo
 void LevelPlayer::Ball_Clear(void) const
 {
     // destroy all fireballs from the player
-    for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
+    for (SpriteList::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
         Sprite* obj = (*itr);
 
         if (auto* ball = dynamic_cast<Ball*>(obj); ball && ball->m_origin_type == TYPE_PLAYER)
@@ -3543,7 +3543,7 @@ void LevelPlayer::Update_Kill_Multiplier(void)
     }
 }
 
-Col_Valid_Type LevelPlayer::Validate_Collision(Sprite* obj)
+CollisionValidType LevelPlayer::Validate_Collision(Sprite* obj)
 {
     // don't collide with anything if dead
     if (m_alex_type == ALEX_DEAD) {

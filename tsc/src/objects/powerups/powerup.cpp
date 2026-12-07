@@ -67,10 +67,10 @@ void PowerUp::Activate(void)
     evt.Fire(pActive_Level->m_mruby, this);
 }
 
-Col_Valid_Type PowerUp::Validate_Collision(Sprite* obj)
+CollisionValidType PowerUp::Validate_Collision(Sprite* obj)
 {
     // basic validation checking
-    Col_Valid_Type basic_valid = Validate_Collision_Ghost(obj);
+    CollisionValidType basic_valid = Validate_Collision_Ghost(obj);
 
     // found valid collision
     if (basic_valid != COL_VTYPE_NOT_POSSIBLE) {

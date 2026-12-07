@@ -58,7 +58,7 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
     DATA_PTR(self) = p_ball;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
-    ball_effect effect;
+    BallEffect effect;
     if (typestr == "fire")
         effect = FIREBALL_DEFAULT;
     else if (typestr == "fire_explosion")

@@ -113,7 +113,7 @@ namespace TSC {
         void Set_Fixed_Camera_Horizontal_Velocity(float velocity) { m_fixed_camera_hor_vel = velocity; }
         bool Unloads_After_Exit() const { return m_unload_after_exit; }
         void Set_Unload_After_Exit(bool unload) { m_unload_after_exit = unload; }
-        const Course_Clear_Thresholds& Get_Course_Clear_Thresholds() const { return m_course_clear_thresholds; }
+        const CourseClearThresholds& Get_Course_Clear_Thresholds() const { return m_course_clear_thresholds; }
         void Set_Course_Clear_Threshold(std::size_t rank, int threshold);
 
         // update level
@@ -134,7 +134,7 @@ namespace TSC {
         /* handle key down event
          * returns true processed
         */
-        void Handle_Direction(input_identifier direction, bool pressed);
+        void Handle_Direction(InputIdentifier direction, bool pressed);
 
         bool Key_Down(const sf::Event& evt);
         /* handle key up event
@@ -193,8 +193,8 @@ namespace TSC {
 
         /// Delete existing (if any) and create new mruby interpreter.
         void Reinitialize_MRuby_Interpreter();
-        std::vector<Script_Data> Save_Script_State();
-        void Restore_Script_State(std::vector<Script_Data> data, bool defer_until_entry);
+        std::vector<ScriptData> Save_Script_State();
+        void Restore_Script_State(std::vector<ScriptData> data, bool defer_until_entry);
         /// Bulk controls for pausing/continueing all scripting timers.
         /// pause: stop if true, continue if false.
         void Pause_All_Timers(bool pause = true);
@@ -220,7 +220,7 @@ namespace TSC {
         /* *** *** *** Settings *** *** *** *** */
 
         std::optional<float> m_boss_health;
-        Level_Values m_scene_values;
+        LevelValues m_scene_values;
 
         struct ScriptDrawing {
             std::variant<GLRect, GLLine> shape;
@@ -237,7 +237,7 @@ namespace TSC {
         boost::filesystem::path  m_next_level_filename;
         // MRuby script code associated with this level
         std::string m_script;
-        std::optional<std::vector<Script_Data>> m_pending_script_state;
+        std::optional<std::vector<ScriptData>> m_pending_script_state;
 
         // level engine version
         int m_engine_version;
@@ -254,7 +254,7 @@ namespace TSC {
         int m_music_volume_percent = 100;
         float m_gravity_scale = 1.0f;
 
-        Course_Clear_Thresholds m_course_clear_thresholds = no_course_clear_thresholds;
+        CourseClearThresholds m_course_clear_thresholds = no_course_clear_thresholds;
 
         // description
         std::string m_description;

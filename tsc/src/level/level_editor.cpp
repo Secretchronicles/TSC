@@ -118,7 +118,7 @@ bool EditorLevel::Key_Down(const sf::Event& evt)
     // cycle levelexits
     else if (keyPressed->code == sf::Keyboard::Key::End) {
         std::vector<LevelExit*> level_exits;
-        for (cSprite_List::iterator itr = mp_edited_sprite_manager->objects.begin(); itr != mp_edited_sprite_manager->objects.end(); ++itr) {
+        for (SpriteList::iterator itr = mp_edited_sprite_manager->objects.begin(); itr != mp_edited_sprite_manager->objects.end(); ++itr) {
             Sprite* obj = (*itr);
             if (obj->m_sprite_array == ARRAY_ACTIVE) {
                 if (auto* exit = dynamic_cast<LevelExit*>(obj))

@@ -24,7 +24,7 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-    enum Army_state {
+    enum ArmyState {
         ARMY_DEAD     = 0,
         ARMY_WALK     = 1,
         ARMY_SHELL_STAND  = 2,
@@ -81,7 +81,7 @@ namespace TSC {
         virtual void Update_Instant_Dying(void);
 
         // set the armadillo moving state
-        void Set_Army_Moving_State(Army_state new_state);
+        void Set_Army_Moving_State(ArmyState new_state);
 
         // update
         virtual void Update(void);
@@ -104,7 +104,7 @@ namespace TSC {
          * returns 1 if an internal collision with this object is valid
          * returns 2 if the given object collides with this object (blocking)
         */
-        virtual Col_Valid_Type Validate_Collision(Sprite* obj);
+        virtual CollisionValidType Validate_Collision(Sprite* obj);
     protected:
         // collision from player
         virtual void Handle_Collision_Player(ObjectCollision* collision);
@@ -121,7 +121,7 @@ namespace TSC {
         bool Editor_Direction_Select(const CEGUI::EventArgs& event);
 
         // internal armadillo state
-        Army_state m_army_state;
+        ArmyState m_army_state;
 
         /* If the player kicked the shell this counter is set.
          * if this counter is higher than 0

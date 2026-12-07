@@ -85,7 +85,7 @@ bool ImageSet::Parser::HandleMessage(const std::string* parts, unsigned int coun
             else if(parts[idx] == "branch") {
                 if(idx + 2 < count) {
                     // first is frame number (starting at 0), second is percentage likely to branch
-                    FrameInfo::Entry_Type branch(string_to_int(parts[idx + 1]), string_to_int(parts[idx + 2]));
+                    FrameInfo::EntryType branch(string_to_int(parts[idx + 1]), string_to_int(parts[idx + 2]));
                     info.m_branches.push_back(branch);
                 }
                 idx += 2;
@@ -125,7 +125,7 @@ int ImageSet::Surface::Leave(void)
         return -1;
 
     int rnd = (rand() % 100) + 1; // 1 to 100 inclusive
-    for(FrameInfo::List_Type::iterator it = m_info.m_branches.begin(); it != m_info.m_branches.end(); ++it)
+    for(FrameInfo::ListType::iterator it = m_info.m_branches.begin(); it != m_info.m_branches.end(); ++it)
     {
         // first is frame number, second is percentage
         if(rnd <= it->second) {
@@ -219,7 +219,7 @@ bool ImageSet::Add_Image_Set(const std::string& name, boost::filesystem::path pa
         }
 
         // Add images
-        for(Parser::List_Type::iterator itr = parser.m_images.begin(); itr != parser.m_images.end(); ++itr) {
+        for(Parser::ListType::iterator itr = parser.m_images.begin(); itr != parser.m_images.end(); ++itr) {
             GLSurface* surface = pVideo->Get_Surface(itr->m_filename);
             if(surface) {
                 Add_Image(surface, itr->m_time_min);
@@ -251,7 +251,7 @@ bool ImageSet::Add_Image_Set(const std::string& name, boost::filesystem::path pa
 
 bool ImageSet::Set_Image_Set(const std::string& name, bool new_startimage /* =false */)
 {
-    Name_Map::iterator it = m_named_ranges.find(name);
+    NameMap::iterator it = m_named_ranges.find(name);
 
     if(it == m_named_ranges.end()) {
         cerr << "Warning: Named image set not found: " << name << " " << Get_Identity() << endl;
@@ -374,7 +374,7 @@ void ImageSet::Update_Animation(void)
 
 void ImageSet::Set_Time_All(const uint32_t time, const bool default_time /* = false */)
 {
-    for (Surface_List::iterator itr = m_images.begin(); itr != m_images.end(); ++itr) {
+    for (SurfaceList::iterator itr = m_images.begin(); itr != m_images.end(); ++itr) {
         Surface& obj = (*itr);
         obj.m_time = time;
         obj.m_info.m_time_min = time;

@@ -43,15 +43,15 @@ void LevelSaveLoadEvent::Run_MRuby_Callback(MRubyInterpreter* p_mruby, mrb_value
 
     if (m_is_save) {
         mrb_funcall(p_state, callback, "call", 2, storage, mrb_true_value());
-        Script_Data* p_data = Get_Data_Ptr<Script_Data>(p_state, storage);
+        ScriptData* p_data = Get_Data_Ptr<ScriptData>(p_state, storage);
         m_cpp_storage.push_back(*p_data);
     }
     else {
         // Exchange the wrapped C++ object with the one set with
         // Set_Storage() to make the loaded data vailable.
         if (m_cpp_storage.size() > 0) {
-            delete Get_Data_Ptr<Script_Data>(p_state, storage);
-            DATA_PTR(storage) = new Script_Data(m_cpp_storage.front());
+            delete Get_Data_Ptr<ScriptData>(p_state, storage);
+            DATA_PTR(storage) = new ScriptData(m_cpp_storage.front());
             m_cpp_storage.erase(m_cpp_storage.begin());
         }
         else {
@@ -63,7 +63,7 @@ void LevelSaveLoadEvent::Run_MRuby_Callback(MRubyInterpreter* p_mruby, mrb_value
 
     // rtTSC_Scriptable, which is used for Level::SaveSerializer,
     // has no free function defined, so manual deletion is required.
-    delete Get_Data_Ptr<Script_Data>(p_state, storage);
+    delete Get_Data_Ptr<ScriptData>(p_state, storage);
     DATA_PTR(storage) = nullptr;
     p_mruby->Unprotect_From_GC(key); // GC can collect it now
 }
@@ -73,7 +73,7 @@ void LevelSaveLoadEvent::Run_MRuby_Callback(MRubyInterpreter* p_mruby, mrb_value
  * for the SaveLoad event causes one entry in this vector.
  * Only useful for a save action after the event was fired.
  */
-std::vector<Script_Data> LevelSaveLoadEvent::Get_Storage()
+std::vector<ScriptData> LevelSaveLoadEvent::Get_Storage()
 {
     return m_cpp_storage;
 }
@@ -83,7 +83,7 @@ std::vector<Script_Data> LevelSaveLoadEvent::Get_Storage()
  * SaveLoad event receives one entry from this vector. Only useful for
  * a load action before the event was fired.
  */
-void LevelSaveLoadEvent::Set_Storage(const std::vector<Script_Data>& storage)
+void LevelSaveLoadEvent::Set_Storage(const std::vector<ScriptData>& storage)
 {
     m_cpp_storage = storage;
 }

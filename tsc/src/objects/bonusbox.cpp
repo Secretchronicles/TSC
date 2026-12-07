@@ -268,7 +268,7 @@ void BonusBox::Activate(void)
         random = true;
     }
 
-    Alex_type current_alex_type;
+    AlexType current_alex_type;
 
     // use original type
     if (pLevel_Player->m_alex_type == ALEX_GHOST) {

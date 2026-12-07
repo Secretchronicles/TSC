@@ -329,7 +329,7 @@ namespace TSC {
 
     /* *** collision validation types *** */
 
-    enum Col_Valid_Type {
+    enum CollisionValidType {
         // not valid
         COL_VTYPE_NOT_VALID = 0,
         // internal
@@ -342,7 +342,7 @@ namespace TSC {
 
     /* *** Input identifier *** */
 
-    enum input_identifier {
+    enum InputIdentifier {
         INP_UNKNOWN = 0,
         INP_UP = 1,
         INP_DOWN = 2,
@@ -371,7 +371,7 @@ namespace TSC {
 
     /* *** Ball Effect types *** */
 
-    enum ball_effect {
+    enum BallEffect {
         FIREBALL_DEFAULT = 1,
         FIREBALL_EXPLOSION = 2,
         ICEBALL_DEFAULT = 3,
@@ -380,7 +380,7 @@ namespace TSC {
 
     /* *** Performance timer types *** */
 
-    enum performance_timer_type {
+    enum PerformanceTimerType {
         // update
         PERF_UPDATE_PROCESS_INPUT = 0,
         PERF_UPDATE_LEVEL = 1,

@@ -26,7 +26,7 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** Effect types *** *** *** *** *** *** *** *** *** *** */
 
-    enum Effect_Fadeout {
+    enum EffectFadeOut {
         EFFECT_OUT_RANDOM,
         // fade out the screen to black
         EFFECT_OUT_BLACK,
@@ -43,7 +43,7 @@ namespace TSC {
         EFFECT_OUT_AMOUNT
     };
 
-    enum Effect_Fadein {
+    enum EffectFadeIn {
         EFFECT_IN_RANDOM,
         EFFECT_IN_BLACK, // fade in the screen from black
         EFFECT_IN_AMOUNT
@@ -270,12 +270,12 @@ namespace TSC {
     /* Draw an Screen Fadeout Effect
      * if effect is RANDOM_EFFECT a random effect is selected
     */
-    void Draw_Effect_Out(Effect_Fadeout effect = EFFECT_OUT_RANDOM, float speed = 1);
+    void Draw_Effect_Out(EffectFadeOut effect = EFFECT_OUT_RANDOM, float speed = 1);
 
     /* Draw an Screen Fadein Effect
      * if effect is RANDOM_EFFECT a random effect is selected
     */
-    void Draw_Effect_In(Effect_Fadein effect = EFFECT_IN_RANDOM, float speed = 1);
+    void Draw_Effect_In(EffectFadeIn effect = EFFECT_IN_RANDOM, float speed = 1);
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

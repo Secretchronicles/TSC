@@ -31,7 +31,7 @@ namespace TSC {
         std::array<float, sf::Joystick::AxisCount> m_axis_positions{};
         void Refresh_Directions();
 
-        void Dispatch_Direction(input_identifier direction, bool pressed, sf::Keyboard::Key binding);
+        void Dispatch_Direction(InputIdentifier direction, bool pressed, sf::Keyboard::Key binding);
 
         // analog / directional pad directions
         bool m_left;

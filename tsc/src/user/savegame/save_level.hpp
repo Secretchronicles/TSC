@@ -37,7 +37,7 @@ namespace TSC {
         std::string m_name;
         std::string m_value;
     };
-    typedef vector<SaveLevelObjectProperty> Save_Level_Object_ProprtyList;
+    typedef vector<SaveLevelObjectProperty> SaveLevelObjectPropertyList;
 
     /* *** *** *** *** *** *** *** SaveLevelObject *** *** *** *** *** *** *** *** *** *** */
     /**
@@ -62,9 +62,9 @@ namespace TSC {
         Sprite* Find_Sprite(const SpriteManager& sprites, int posx, int posy);
         SpriteType m_type;
         // object properties
-        Save_Level_Object_ProprtyList m_properties;
+        SaveLevelObjectPropertyList m_properties;
     };
-    typedef vector<SaveLevelObject*> Save_Level_ObjectList;
+    typedef vector<SaveLevelObject*> SaveLevelObjectList;
 
     /* *** *** *** *** *** *** *** SaveLevel *** *** *** *** *** *** *** *** *** *** */
     /**
@@ -87,7 +87,7 @@ namespace TSC {
         std::vector<const Sprite*> m_regular_objects;
         /// List of spawned objects (i.e. not from the level XML).
         /// TODO: Should probably be list of const Sprite* also.
-        cSprite_List m_spawned_objects; // TODO: Should be std::vector<const Sprite*>, however, during loading this is filled via new() (in contrast to saving)
+        SpriteList m_spawned_objects; // TODO: Should be std::vector<const Sprite*>, however, during loading this is filled via new() (in contrast to saving)
         /** Legacy list of objects that originate from the level XML.
          * This member is intended to be removed once we break the
          * save level format. It holds diffs rather than entire
@@ -95,14 +95,14 @@ namespace TSC {
          * still, savegame level saving already uses the proper new
          * m_regular_objects member above that holds complete Sprite
          * instances rather than diffs. */
-        Save_Level_ObjectList m_level_objects;
+        SaveLevelObjectList m_level_objects;
 
         // Data a script writer wants to store
         // This is a list of key-value tables (one table per save event handler).
-        std::vector<Script_Data> m_script_datas;
+        std::vector<ScriptData> m_script_datas;
     };
 
-    typedef vector<SaveLevel*> Save_LevelList;
+    typedef vector<SaveLevel*> SaveLevelList;
 }
 
 #endif

@@ -25,7 +25,7 @@ namespace TSC {
 
     /* *** *** *** *** *** Waypoint types *** *** *** *** *** *** *** *** *** *** *** *** */
 
-    enum Waypoint_type {
+    enum WaypointType {
         WAYPOINT_NORMAL = 1,
         WAYPOINT_WORLD_LINK = 2 // Enters another World
     };
@@ -131,7 +131,7 @@ namespace TSC {
         /* The Waypoint type
          * see the definitions
         */
-        Waypoint_type m_waypoint_type;
+        WaypointType m_waypoint_type;
         // destination
         std::string m_destination;
 

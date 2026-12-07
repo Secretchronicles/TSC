@@ -251,7 +251,7 @@ void Joystick::Refresh_Directions()
     }
 }
 
-void Joystick::Dispatch_Direction(input_identifier direction, bool pressed, sf::Keyboard::Key binding)
+void Joystick::Dispatch_Direction(InputIdentifier direction, bool pressed, sf::Keyboard::Key binding)
 {
     switch (Game_Mode) {
     case MODE_LEVEL:

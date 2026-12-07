@@ -79,7 +79,7 @@ void Water::Update()
     if (!m_active || !Can_Update_In_Range())
         return;
 
-    cSprite_List targets;
+    SpriteList targets;
     m_sprite_manager->Get_Colliding_Objects(targets, m_col_rect, false, this);
     for (auto* object : targets) {
         auto* moving = dynamic_cast<MovingSprite*>(object);

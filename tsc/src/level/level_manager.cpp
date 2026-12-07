@@ -447,7 +447,7 @@ void LevelManager::Return_From_Level(bool win_music)
     Game_Action_Data_End.add("screen_fadein", int_to_string(EFFECT_IN_RANDOM));
 }
 
-void LevelManager::Goto_Sub_Level(std::string str_level, const std::string& str_entry, Camera_movement move_camera /* = CAMERA_MOVE_FLY */, const std::string& path_identifier /* = "" */)
+void LevelManager::Goto_Sub_Level(std::string str_level, const std::string& str_entry, CameraMovement move_camera /* = CAMERA_MOVE_FLY */, const std::string& path_identifier /* = "" */)
 {
     // if empty use same level
     if (str_level.empty()) {
@@ -519,7 +519,7 @@ void LevelManager::Goto_Sub_Level(std::string str_level, const std::string& str_
                             pActive_Camera->Set_Pos(start_path_pos_x + path_state.m_pos_x, start_path_pos_y + path_state.m_pos_y);
 
                             // keep particles on screen
-                            for (cSprite_List::iterator itr = pActive_Level->m_sprite_manager->objects.begin(); itr != pActive_Level->m_sprite_manager->objects.end(); ++itr) {
+                            for (SpriteList::iterator itr = pActive_Level->m_sprite_manager->objects.begin(); itr != pActive_Level->m_sprite_manager->objects.end(); ++itr) {
                                 Sprite* obj = (*itr);
 
                                 if (auto* emitter = dynamic_cast<ParticleEmitter*>(obj)) {

@@ -157,7 +157,7 @@ namespace TSC {
         void load_image_items();
         void load_special_items();
         std::vector<EditorMenuEntry*> find_target_menu_entries_for(const std::vector<std::string>& available_tags);
-        cSprite_List copy_direction(const cSprite_List& objects, const ObjectDirection dir) const;
+        SpriteList copy_direction(const SpriteList& objects, const ObjectDirection dir) const;
         Sprite* copy_direction(const Sprite* obj, const ObjectDirection dir, int offset /* = 0 */) const;
         void replace_sprites(void);
         std::string load_cegui_image(boost::filesystem::path);

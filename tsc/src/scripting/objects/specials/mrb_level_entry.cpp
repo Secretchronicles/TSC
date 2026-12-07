@@ -168,7 +168,7 @@ static mrb_value Set_Type(mrb_state* p_state, mrb_value self)
     mrb_get_args(p_state, "n", &type);
     std::string typestr(mrb_sym2name(p_state, type));
 
-    Level_Entry_type typid;
+    LevelEntryType typid;
     if (typestr == "beam")
         typid = LEVEL_ENTRY_BEAM;
     else if (typestr == "warp")

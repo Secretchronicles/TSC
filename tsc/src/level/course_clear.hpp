@@ -12,9 +12,9 @@ inline constexpr std::array<const char*, 7> course_clear_ranks = {
     "D", "E", "C", "B", "A", "AA", "AAA"
 };
 
-using Course_Clear_Thresholds = std::array<int, course_clear_ranks.size()>;
+using CourseClearThresholds = std::array<int, course_clear_ranks.size()>;
 
-inline constexpr Course_Clear_Thresholds no_course_clear_thresholds = {
+inline constexpr CourseClearThresholds no_course_clear_thresholds = {
     -1, -1, -1, -1, -1, -1, -1
 };
 
@@ -25,7 +25,7 @@ inline std::string Course_Clear_Threshold_Key(std::size_t rank)
 
 struct CourseClearRun {
     std::optional<long> entry_points;
-    Course_Clear_Thresholds thresholds = no_course_clear_thresholds;
+    CourseClearThresholds thresholds = no_course_clear_thresholds;
 
     std::uint64_t Earned_Points(long total_points) const
     {

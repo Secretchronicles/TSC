@@ -312,10 +312,10 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
         pAudio->Play_Music(action_data.getValueAsString("play_music"), action_data.getValueAsBool("music_loops"), action_data.getValueAsBool("music_force", true), action_data.getValueAsInteger("music_fadein"));
     }
     if (action_data.exists("screen_fadeout")) {
-        Draw_Effect_Out(static_cast<Effect_Fadeout>(action_data.getValueAsInteger("screen_fadeout")), action_data.getValueAsFloat("screen_fadeout_speed", 1));
+        Draw_Effect_Out(static_cast<EffectFadeOut>(action_data.getValueAsInteger("screen_fadeout")), action_data.getValueAsFloat("screen_fadeout_speed", 1));
     }
     if (action_data.exists("screen_fadein")) {
-        Draw_Effect_In(static_cast<Effect_Fadein>(action_data.getValueAsInteger("screen_fadein")), action_data.getValueAsFloat("screen_fadein_speed", 1));
+        Draw_Effect_In(static_cast<EffectFadeIn>(action_data.getValueAsInteger("screen_fadein")), action_data.getValueAsFloat("screen_fadein_speed", 1));
     }
     if (action_data.exists("activate_level_entry")) {
         std::string str_entry = action_data.getValueAsString("activate_level_entry");

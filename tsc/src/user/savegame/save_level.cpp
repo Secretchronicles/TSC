@@ -40,7 +40,7 @@ SaveLevelObject::~SaveLevelObject(void)
 
 bool SaveLevelObject::exists(const std::string& val_name)
 {
-    for (Save_Level_Object_ProprtyList::iterator itr = m_properties.begin(); itr != m_properties.end(); ++itr) {
+    for (SaveLevelObjectPropertyList::iterator itr = m_properties.begin(); itr != m_properties.end(); ++itr) {
         SaveLevelObjectProperty obj = (*itr);
         if (obj.m_name.compare(val_name) == 0) {
             // found
@@ -53,7 +53,7 @@ bool SaveLevelObject::exists(const std::string& val_name)
 
 std::string SaveLevelObject::Get_Value(const std::string& val_name)
 {
-    for (Save_Level_Object_ProprtyList::iterator itr = m_properties.begin(); itr != m_properties.end(); ++itr) {
+    for (SaveLevelObjectPropertyList::iterator itr = m_properties.begin(); itr != m_properties.end(); ++itr) {
         SaveLevelObjectProperty obj = (*itr);
         if (obj.m_name.compare(val_name) == 0) {
             // found
@@ -118,7 +118,7 @@ void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
 #ifdef USE_LIBXMLPP3
     if (!m_script_datas.empty()) {
         xmlpp::Element* p_datas_node = p_node->add_child_element("mruby_data");
-        for(const Script_Data& data: m_script_datas) {
+        for(const ScriptData& data: m_script_datas) {
             xmlpp::Element* p_data_node = p_datas_node->add_child_element("script_data");
 
             for(auto iter=data.begin(); iter != data.end(); iter++) {
@@ -132,7 +132,7 @@ void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
 #else
     if (!m_script_datas.empty()) {
         xmlpp::Element* p_datas_node = p_node->add_child("mruby_data");
-        for(const Script_Data& data: m_script_datas) {
+        for(const ScriptData& data: m_script_datas) {
             xmlpp::Element* p_data_node = p_datas_node->add_child("script_data");
 
             for(auto iter=data.begin(); iter != data.end(); iter++) {
@@ -177,7 +177,7 @@ void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
 #else
     xmlpp::Element* p_spawned_node = p_node->add_child("spawned_objects");
 #endif
-    cSprite_List::iterator iter2; // TODO: Should be const_iterator
+    SpriteList::iterator iter2; // TODO: Should be const_iterator
     for(iter2=m_spawned_objects.begin(); iter2 != m_spawned_objects.end(); iter2++) {
         Sprite* p_sprite = (*iter2);
         p_sprite->Save_To_XML_Node(p_spawned_node);

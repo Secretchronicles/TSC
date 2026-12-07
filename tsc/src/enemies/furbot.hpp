@@ -18,7 +18,7 @@ public:
 protected:
     Furbot* Create_Copy() const override;
     std::string Get_XML_Type_Name() override { return "furbot"; }
-    Col_Valid_Type Validate_Collision(Sprite* target) override;
+    CollisionValidType Validate_Collision(Sprite* target) override;
     void Handle_Collision_Massive(ObjectCollision* collision) override;
     void Handle_Collision_Player(ObjectCollision* collision) override;
 

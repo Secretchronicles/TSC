@@ -205,7 +205,7 @@ void Eato::Update(void)
     Update_Animation();
 }
 
-Col_Valid_Type Eato::Validate_Collision(Sprite* obj)
+CollisionValidType Eato::Validate_Collision(Sprite* obj)
 {
     if (obj->m_massive_type == MASS_MASSIVE) {
         switch (obj->m_type) {

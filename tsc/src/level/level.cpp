@@ -413,7 +413,7 @@ Level* Level::Load_From_File(fs::path filename)
     /* late initialization
      * needed to create links to other objects
     */
-    for (cSprite_List::iterator itr = p_level->m_sprite_manager->objects.begin(); itr != p_level->m_sprite_manager->objects.end(); ++itr) {
+    for (SpriteList::iterator itr = p_level->m_sprite_manager->objects.begin(); itr != p_level->m_sprite_manager->objects.end(); ++itr) {
         Sprite* obj = (*itr);
 
         obj->Init_Links();
@@ -542,7 +542,7 @@ void Level::Build_Save_Document(xmlpp::Document& doc, time_t saved_at)
     Add_Property(p_node, "direction", Get_Direction_Name(pLevel_Player->m_start_direction));
     // </player>
 
-    cSprite_List::iterator iter2;
+    SpriteList::iterator iter2;
     for (iter2=m_sprite_manager->objects.begin(); iter2 != m_sprite_manager->objects.end(); iter2++) {
         Sprite* p_obj = *iter2;
 
@@ -684,7 +684,7 @@ void Level::Init(bool apply_pending_script_state)
     pLevel_Player->Reset(false);
 
     // pre-update animations
-    for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
+    for (SpriteList::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
         Sprite* obj = (*itr);
 
         if (auto* emitter = dynamic_cast<ParticleEmitter*>(obj)) {
@@ -850,7 +850,7 @@ void Level::Update(void)
     // if level-editor enabled
     else {
         // only update particle emitters
-        for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
+        for (SpriteList::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
             Sprite* obj = (*itr);
 
             if (auto* emitter = dynamic_cast<ParticleEmitter*>(obj)) {
@@ -968,7 +968,7 @@ void Level::Process_Input(void)
     }
 }
 
-void Level::Handle_Direction(input_identifier direction, bool pressed)
+void Level::Handle_Direction(InputIdentifier direction, bool pressed)
 {
     if (editor_enabled) {
         return;
@@ -1357,7 +1357,7 @@ LevelEntry* Level::Get_Entry(const std::string& name)
     std::vector<LevelEntry*> entries;
 
     // Search for entries matching name
-    for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
+    for (SpriteList::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
         Sprite* obj = (*itr);
 
         auto* level_entry = dynamic_cast<LevelEntry*>(obj);
@@ -1410,13 +1410,13 @@ bool Level::Is_Loaded(void) const
  */
 void Level::Count_Secrets(int& area_count, int& exit_count)
 {
-    cSprite_List secret_areas;
-    cSprite_List possible_exits;
+    SpriteList secret_areas;
+    SpriteList possible_exits;
     area_count = 0;
     exit_count = 0;
 
     // Gather a list of all secret areas and all level exits
-    cSprite_List::iterator iter;
+    SpriteList::iterator iter;
     for(iter=m_sprite_manager->objects.begin(); iter != m_sprite_manager->objects.end(); iter++) {
         Sprite* obj = *iter;
 
@@ -1445,7 +1445,7 @@ void Level::Count_Secrets(int& area_count, int& exit_count)
     for(iter=possible_exits.begin(); iter != possible_exits.begin(); iter++) {
         Sprite* levelexit = *iter;
 
-        cSprite_List::iterator iter2;
+        SpriteList::iterator iter2;
         for(iter2=secret_areas.begin(); iter2 != secret_areas.end(); iter2++) {
             Sprite* secret_area = *iter2;
 
@@ -1495,15 +1495,15 @@ void Level::Reinitialize_MRuby_Interpreter()
     m_mruby->Run_Code(m_script, "(level script)");
 }
 
-std::vector<Script_Data> Level::Save_Script_State()
+std::vector<ScriptData> Level::Save_Script_State()
 {
     if (m_pending_script_state)
         return *m_pending_script_state;
 
     // Ruby's level-scoped APIs refer to the current level while serializing.
-    struct Restore_Active_Level {
+    struct RestoreActiveLevel {
         Level* level;
-        ~Restore_Active_Level() { pActive_Level = level; }
+        ~RestoreActiveLevel() { pActive_Level = level; }
     } restore{pActive_Level};
     pActive_Level = this;
 
@@ -1512,7 +1512,7 @@ std::vector<Script_Data> Level::Save_Script_State()
     return event.Get_Storage();
 }
 
-void Level::Restore_Script_State(std::vector<Script_Data> data, bool defer_until_entry)
+void Level::Restore_Script_State(std::vector<ScriptData> data, bool defer_until_entry)
 {
     if (defer_until_entry) {
         // Older saves and levels that have never been entered may have no script data.

@@ -64,9 +64,9 @@ static mrb_value _Index(mrb_state* p_state, mrb_value cache, mrb_value ruid)
 
     // Otherwise, allocate a new MRuby object for it and store
     // that new object in the cache.
-    cSprite_List objs = pActive_Level->m_sprite_manager->objects; // Shorthand
+    SpriteList objs = pActive_Level->m_sprite_manager->objects; // Shorthand
     mrb_int uid = mrb_fixnum(ruid);
-    for (cSprite_List::const_iterator iter = objs.begin(); iter != objs.end(); iter++) {
+    for (SpriteList::const_iterator iter = objs.begin(); iter != objs.end(); iter++) {
         if ((*iter)->m_uid == uid) {
             // Ask the sprite to create the correct type of MRuby object
             // so we don’t have to maintain a static C++/MRuby type mapping table

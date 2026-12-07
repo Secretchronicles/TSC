@@ -852,12 +852,12 @@ bool MovingPlatform::Is_Draw_Valid(void)
     return valid;
 }
 
-Col_Valid_Type MovingPlatform::Validate_Collision(Sprite* obj)
+CollisionValidType MovingPlatform::Validate_Collision(Sprite* obj)
 {
     if (obj->m_type == TYPE_PLAYER || obj->m_sprite_array == ARRAY_ENEMY) {
         MovingSprite* moving_sprite = static_cast<MovingSprite*>(obj);
 
-        Col_Valid_Type validation = Validate_Collision_Object_On_Top(moving_sprite);
+        CollisionValidType validation = Validate_Collision_Object_On_Top(moving_sprite);
 
         if (validation != COL_VTYPE_NOT_POSSIBLE) {
             return validation;

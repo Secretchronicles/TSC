@@ -277,7 +277,7 @@ void SavegameLoader::handle_level_object()
      * for the next <object>. */
     m_current_properties.erase("type");
     // remove used properties
-    Save_Level_Object_ProprtyList::const_iterator iter2;
+    SaveLevelObjectPropertyList::const_iterator iter2;
     for (iter2 = p_object->m_properties.begin(); iter2 != p_object->m_properties.end(); iter2++) {
         SaveLevelObjectProperty prop = (*iter2);
         m_current_properties.erase(prop.m_name);

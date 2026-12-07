@@ -86,7 +86,7 @@ Framerate::Framerate(void)
 Framerate::~Framerate(void)
 {
     // clear performance timer
-    for (Performance_Timer_List::iterator itr = m_perf_timer.begin(); itr != m_perf_timer.end(); ++itr) {
+    for (PerformanceTimerList::iterator itr = m_perf_timer.begin(); itr != m_perf_timer.end(); ++itr) {
         delete *itr;
     }
 
@@ -173,7 +173,7 @@ void Framerate::Reset(void)
     m_frames_counted = 0;
 
     // reset performance timer
-    for (Performance_Timer_List::iterator itr = m_perf_timer.begin(); itr != m_perf_timer.end(); ++itr) {
+    for (PerformanceTimerList::iterator itr = m_perf_timer.begin(); itr != m_perf_timer.end(); ++itr) {
         (*itr)->Reset();
     }
 }

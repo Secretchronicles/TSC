@@ -74,39 +74,39 @@ namespace TSC {
          * editor_sort : if set sorts from editor z pos
          * with_player : include player
         */
-        void Get_Objects_sorted(cSprite_List& new_objects, bool editor_sort = false, bool with_player = false) const;
+        void Get_Objects_sorted(SpriteList& new_objects, bool editor_sort = false, bool with_player = false) const;
         /* Get objects colliding with the given rectangle/circle
          * with_player : include player in check
          * exclude_sprite : exclude the given sprite from check
         */
-        void Get_Colliding_Objects(cSprite_List& col_objects, const GLRect& rect, bool with_player = false, const Sprite* exclude_sprite = NULL) const;
-        void Get_Colliding_Objects(cSprite_List& col_objects, const GLCircle& circle, bool with_player = false, const Sprite* exclude_sprite = NULL) const;
+        void Get_Colliding_Objects(SpriteList& col_objects, const GLRect& rect, bool with_player = false, const Sprite* exclude_sprite = NULL) const;
+        void Get_Colliding_Objects(SpriteList& col_objects, const GLCircle& circle, bool with_player = false, const Sprite* exclude_sprite = NULL) const;
 
         // Update items drawing validation
         inline void Update_Items_Valid_Draw(void)
         {
-            for (cSprite_List::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+            for (SpriteList::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
                 (*itr)->Update_Valid_Draw();
             }
         }
         // Update items
         inline void Update_Items(void)
         {
-            for (cSprite_List::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+            for (SpriteList::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
                 (*itr)->Update();
             }
         }
         // Update_Late items
         inline void Update_Items_Late(void)
         {
-            for (cSprite_List::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+            for (SpriteList::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
                 (*itr)->Update_Late();
             }
         }
         // Draw items
         inline void Draw_Items(void)
         {
-            for (cSprite_List::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+            for (SpriteList::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
                 (*itr)->Draw();
             }
         }

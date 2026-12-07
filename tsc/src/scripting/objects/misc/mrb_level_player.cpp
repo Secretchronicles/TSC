@@ -163,7 +163,7 @@ static mrb_value Jump(mrb_state* p_state,  mrb_value self)
     return mrb_nil_value();
 }
 
-static mrb_value Type_Symbol(mrb_state* p_state, Alex_type type)
+static mrb_value Type_Symbol(mrb_state* p_state, AlexType type)
 {
     switch (type) {
     case ALEX_DEAD:
@@ -190,7 +190,7 @@ namespace {
 
 class PlayerTypeChangeEvent final : public Event {
 public:
-    PlayerTypeChangeEvent(Alex_type previous, Alex_type current)
+    PlayerTypeChangeEvent(AlexType previous, AlexType current)
         : m_previous(previous), m_current(current) {}
     std::string Event_Name() override { return "type_change"; }
 
@@ -203,13 +203,13 @@ protected:
     }
 
 private:
-    Alex_type m_previous;
-    Alex_type m_current;
+    AlexType m_previous;
+    AlexType m_current;
 };
 
 } // namespace
 
-void LevelPlayer::Notify_Type_Change(Alex_type previous)
+void LevelPlayer::Notify_Type_Change(AlexType previous)
 {
     if (!pActive_Level || previous == m_alex_type || m_notifying_type_change)
         return;
@@ -284,7 +284,7 @@ static mrb_value Set_Type(mrb_state* p_state,  mrb_value self)
     mrb_sym sym;
     mrb_get_args(p_state, "n", &sym);
     const char* typestr = mrb_sym2name(p_state, sym);
-    Alex_type type;
+    AlexType type;
 
     if (strcmp(typestr, "dead") == 0)
         type = ALEX_DEAD;

@@ -276,7 +276,7 @@ void JumpingJewel::Update(void)
     }
 }
 
-Col_Valid_Type JumpingJewel::Validate_Collision(Sprite* obj)
+CollisionValidType JumpingJewel::Validate_Collision(Sprite* obj)
 {
     return COL_VTYPE_NOT_VALID;
 }
@@ -332,10 +332,10 @@ void FallingJewel::Update(void)
     }
 }
 
-Col_Valid_Type FallingJewel::Validate_Collision(Sprite* obj)
+CollisionValidType FallingJewel::Validate_Collision(Sprite* obj)
 {
     // basic validation checking
-    Col_Valid_Type basic_valid = Validate_Collision_Ghost(obj);
+    CollisionValidType basic_valid = Validate_Collision_Ghost(obj);
 
     // found valid collision
     if (basic_valid != COL_VTYPE_NOT_POSSIBLE) {

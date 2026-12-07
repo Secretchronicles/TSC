@@ -29,7 +29,7 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** *** Alex states *** *** *** *** *** *** *** *** *** */
 
-    enum Alex_type {
+    enum AlexType {
         // normal
         ALEX_DEAD = 0,
         ALEX_SMALL = 1,
@@ -42,7 +42,7 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** *** Alex image array positions *** *** *** *** *** *** *** *** *** */
 
-    enum Alex_imgpos {
+    enum AlexImagePosition {
         ALEX_IMG_STAND = 0,
         ALEX_IMG_WALK = 0, // walking also uses the stay image
         ALEX_IMG_RUN = 8,
@@ -133,7 +133,7 @@ namespace TSC {
         void Start_Falling(void);
         // Update falling
         void Update_Falling();
-        void Update_Quicksand(const cSprite_List& nearby);
+        void Update_Quicksand(const SpriteList& nearby);
         bool Update_Swimming(float horizontal, float vertical);
         bool Is_Swimming() const { return m_swimming; }
         bool Has_Scuba_Gear() const { return m_scuba_gear; }
@@ -174,7 +174,7 @@ namespace TSC {
          * sound : if set the upgrade sound is played
          * temp_power : set the temp power item
         */
-        void Set_Type(Alex_type new_type, bool animation = true, bool sound = true, bool temp_power = false);
+        void Set_Type(AlexType new_type, bool animation = true, bool sound = true, bool temp_power = false);
         void Set_Type(SpriteType item_type, bool animation = true, bool sound = true, bool temp_power = false);
         // set the moving state
         void Set_Moving_State(MovingSpriteState new_state);
@@ -187,7 +187,7 @@ namespace TSC {
         /* Draw an animation using the given new type
          * ends with the new type set
         */
-        void Draw_Animation(Alex_type new_mtype);
+        void Draw_Animation(AlexType new_mtype);
         // Returns the current image number without the direction modifier
         unsigned int Get_Image(void) const;
 
@@ -212,7 +212,7 @@ namespace TSC {
         // Start a jump
         void Action_Jump(bool enemy_jump = false);
         // General input interact event
-        void Action_Interact(input_identifier key_type);
+        void Action_Interact(InputIdentifier key_type);
         // Remember warp exits overlapping Alex when an entry animation ends.
         void Block_Overlapping_Warp_Exits();
         void Clear_Blocked_Warp_Exits() { m_blocked_warp_exits.clear(); }
@@ -222,7 +222,7 @@ namespace TSC {
         // Stop jump
         void Action_Stop_Jump(void);
         // Stop Interacting event
-        void Action_Stop_Interact(input_identifier key_type);
+        void Action_Stop_Interact(InputIdentifier key_type);
         // Stop Shoot action
         void Action_Stop_Shoot(void);
 
@@ -231,7 +231,7 @@ namespace TSC {
          * amount : the amount of balls to add
          * Returns 1 if successful
         */
-        bool Ball_Add(ball_effect effect_type = FIREBALL_DEFAULT, float ball_start_angle = -1, unsigned int amount = 0) const;
+        bool Ball_Add(BallEffect effect_type = FIREBALL_DEFAULT, float ball_start_angle = -1, unsigned int amount = 0) const;
         // Destroys all Fire/Ice-balls
         void Ball_Clear(void) const;
 
@@ -254,12 +254,12 @@ namespace TSC {
          * returns 1 if an internal collision with this object is valid
          * returns 2 if the given object collides with this object (blocking)
         */
-        virtual Col_Valid_Type Validate_Collision(Sprite* obj);
+        virtual CollisionValidType Validate_Collision(Sprite* obj);
 
         bool Try_Lemon_Hit(Enemy& enemy, ObjectDirection direction);
 
     protected:
-        void Notify_Type_Change(Alex_type previous);
+        void Notify_Type_Change(AlexType previous);
         bool m_notifying_type_change = false;
         bool Try_Activate_Level_Exit(ObjectDirection direction);
         void Update_Blocked_Warp_Exits();
@@ -289,9 +289,9 @@ namespace TSC {
         void Clear_Return(void);
 
         // current Alex type
-        Alex_type m_alex_type;
+        AlexType m_alex_type;
         //  Alex type after the temporary powerup
-        Alex_type m_alex_type_temp_power;
+        AlexType m_alex_type_temp_power;
 
         // If enabled, prevents the player from dying if he is below the level X axis.
         inline void Set_Warping(bool enable = true){m_is_warping = enable;}

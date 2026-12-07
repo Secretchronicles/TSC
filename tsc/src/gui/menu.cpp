@@ -519,7 +519,7 @@ void MenuCore::Enter(const GameMode old_mode /* = MODE_NOTHING */)
         m_handler->m_camera->Reset_Pos();
 
         // pre-update animations
-        for (cSprite_List::iterator itr = m_handler->m_level->m_sprite_manager->objects.begin(); itr != m_handler->m_level->m_sprite_manager->objects.end(); ++itr) {
+        for (SpriteList::iterator itr = m_handler->m_level->m_sprite_manager->objects.begin(); itr != m_handler->m_level->m_sprite_manager->objects.end(); ++itr) {
             Sprite* obj = (*itr);
 
             if (auto* emitter = dynamic_cast<ParticleEmitter*>(obj)) {
@@ -527,7 +527,7 @@ void MenuCore::Enter(const GameMode old_mode /* = MODE_NOTHING */)
             }
         }
 
-        for (AnimationManager::cAnimation_List::iterator itr = m_animation_manager->objects.begin(); itr != m_animation_manager->objects.end(); ++itr) {
+        for (AnimationManager::AnimationList::iterator itr = m_animation_manager->objects.begin(); itr != m_animation_manager->objects.end(); ++itr) {
             Animation* obj = (*itr);
 
             if (auto* emitter = dynamic_cast<ParticleEmitter*>(obj)) {

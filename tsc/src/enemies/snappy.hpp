@@ -13,7 +13,7 @@ public:
     void DownGrade(bool force = false) override;
     bool In_Water() const { return m_in_water; }
     mrb_value Create_MRuby_Object(mrb_state* state) override;
-    Col_Valid_Type Validate_Collision(Sprite* target) override;
+    CollisionValidType Validate_Collision(Sprite* target) override;
     xmlpp::Element* Save_To_XML_Node(xmlpp::Element* parent) override;
 
 protected:

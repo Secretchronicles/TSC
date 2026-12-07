@@ -56,7 +56,7 @@ void Snappy::Update()
     if (m_dead || !m_active || !Can_Update_In_Range())
         return;
 
-    cSprite_List nearby;
+    SpriteList nearby;
     m_sprite_manager->Get_Colliding_Objects(nearby, m_col_rect, false, this);
     const float center_x = m_col_rect.m_x + m_col_rect.m_w * 0.5f;
     const float center_y = m_col_rect.m_y + m_col_rect.m_h * 0.5f;
@@ -121,7 +121,7 @@ void Snappy::DownGrade(bool force)
         Set_Rotation_Z(180.0f);
 }
 
-Col_Valid_Type Snappy::Validate_Collision(Sprite* target)
+CollisionValidType Snappy::Validate_Collision(Sprite* target)
 {
     if (target == pLevel_Player)
         return m_in_water && pLevel_Player->Is_Swimming() ? COL_VTYPE_INTERNAL : COL_VTYPE_NOT_VALID;

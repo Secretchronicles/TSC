@@ -14,7 +14,7 @@ public:
     void Update() override;
     void Draw(SurfaceRequest* request = nullptr) override;
     void DownGrade(bool force = false) override;
-    Col_Valid_Type Validate_Collision(Sprite* target) override;
+    CollisionValidType Validate_Collision(Sprite* target) override;
     xmlpp::Element* Save_To_XML_Node(xmlpp::Element* parent) override;
 
 protected:

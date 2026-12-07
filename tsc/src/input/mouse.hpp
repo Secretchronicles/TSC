@@ -150,7 +150,7 @@ namespace TSC {
         // ## Copy Objects
         // Add new copy object
         void Add_Copy_Object(Sprite* sprite);
-        void Add_Copy_Objects(cSprite_List& spritelist);
+        void Add_Copy_Objects(SpriteList& spritelist);
         /* Remove a copy_object
          * returns true if removed
         */
@@ -171,13 +171,13 @@ namespace TSC {
         */
         bool Add_Selected_Object(Sprite* sprite, bool from_user = false);
         bool Group_Selected_Objects(bool ungroup);
-        void Add_Selected_Objects(cSprite_List& spritelist, bool from_user = false);
+        void Add_Selected_Objects(SpriteList& spritelist, bool from_user = false);
         /* Remove a selected_object
          * returns true if found and removed
         */
         bool Remove_Selected_Object(const Sprite* sprite, bool no_user = false);
         // Returns all selected objects
-        cSprite_List Get_Selected_Objects(void);
+        SpriteList Get_Selected_Objects(void);
         /* Gets the area enclosing all selected objects
          * if no objects are selected the rect is empty
         */
@@ -185,7 +185,7 @@ namespace TSC {
         // clear selected object list
         void Clear_Selected_Objects(void);
         // updates the selected objects positions
-        cSprite_List Editor_Group_Members(Sprite* sprite) const;
+        SpriteList Editor_Group_Members(Sprite* sprite) const;
         bool Add_Selection_Member(Sprite* sprite, bool from_user);
         int Next_Editor_Group() const;
         void Update_Selected_Objects(void);
@@ -235,8 +235,8 @@ namespace TSC {
         void Move_Selected_Objects(int dx, int dy);
         bool Rotate_Selected_Tiles();
         void Cycle_Selected_Massive_Type();
-        void Replace_Artwork(const cSprite_List& sprites, const fs::path& filename);
-        void Record_Added_Objects(const cSprite_List& objects, Sprite* placing = nullptr);
+        void Replace_Artwork(const SpriteList& sprites, const fs::path& filename);
+        void Record_Added_Objects(const SpriteList& objects, Sprite* placing = nullptr);
 
         // Draws a rect around the m_hovering_object and selected objects
         void Draw_Object_Rects(void);
@@ -328,8 +328,8 @@ namespace TSC {
             GLSurface* start_image;
             float start_width;
             float start_height;
-            ImageSet::Surface_List frames;
-            ImageSet::Name_Map ranges;
+            ImageSet::SurfaceList frames;
+            ImageSet::NameMap ranges;
             std::string filename;
             std::string name;
             std::string editor_tags;

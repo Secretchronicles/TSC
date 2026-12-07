@@ -48,7 +48,7 @@ namespace TSC {
         }
 
         // set type
-        void Set_Ball_Type(ball_effect type);
+        void Set_Ball_Type(BallEffect type);
         // set origin
         void Set_Origin(ArrayType origin_array, SpriteType origin_type);
         // like Destroy but with sound option
@@ -72,7 +72,7 @@ namespace TSC {
          * returns 1 if an internal collision with this object is valid
          * returns 2 if the given object collides with this object (blocking)
         */
-        virtual Col_Valid_Type Validate_Collision(Sprite* obj);
+        virtual CollisionValidType Validate_Collision(Sprite* obj);
         // default collision handler
         virtual void Handle_Collision(ObjectCollision* collision);
     protected:
@@ -95,7 +95,7 @@ namespace TSC {
         ArrayType m_origin_array;
         SpriteType m_origin_type;
         // ball type
-        ball_effect m_ball_type;
+        BallEffect m_ball_type;
 
         // glim animation modifier
         float m_glim_mod;

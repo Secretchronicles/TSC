@@ -775,7 +775,7 @@ void ParticleEmitter::ReturnParticle::operator()(Particle* particle) const noexc
     pool.free(particle);
 }
 
-ParticleEmitter::Particle_Ptr ParticleEmitter::Create_Particle()
+ParticleEmitter::ParticlePtr ParticleEmitter::Create_Particle()
 {
     if (!m_particle_pool) {
         // Emitters updated on the same thread can reuse each other's slots.
@@ -792,7 +792,7 @@ ParticleEmitter::Particle_Ptr ParticleEmitter::Create_Particle()
     if (!memory)
         throw std::bad_alloc();
     try {
-        return Particle_Ptr(new (memory) Particle(this));
+        return ParticlePtr(new (memory) Particle(this));
     }
     catch (...) {
         m_particle_pool->free(memory);
@@ -943,7 +943,7 @@ void ParticleEmitter::Update(void)
 
 void ParticleEmitter::Update_Particles(void)
 {
-    const auto expired = std::remove_if(m_objects.begin(), m_objects.end(), [](const Particle_Ptr& particle) {
+    const auto expired = std::remove_if(m_objects.begin(), m_objects.end(), [](const ParticlePtr& particle) {
         particle->Update();
         return !particle->m_active;
     });
@@ -2172,7 +2172,7 @@ AnimationManager::~AnimationManager(void)
 
 void AnimationManager::Update(void)
 {
-    for (cAnimation_List::iterator itr = objects.begin(); itr != objects.end();) {
+    for (AnimationList::iterator itr = objects.begin(); itr != objects.end();) {
         // get object pointer
         Animation* obj = (*itr);
 
@@ -2193,7 +2193,7 @@ void AnimationManager::Update(void)
 
 void AnimationManager::Draw(void)
 {
-    for (cAnimation_List::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+    for (AnimationList::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         (*itr)->Draw();
     }
 }

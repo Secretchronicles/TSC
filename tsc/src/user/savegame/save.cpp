@@ -49,13 +49,13 @@ Save::Save(void)
 
 Save::~Save(void)
 {
-    for (Save_LevelList::iterator itr = m_levels.begin(); itr != m_levels.end(); ++itr) {
+    for (SaveLevelList::iterator itr = m_levels.begin(); itr != m_levels.end(); ++itr) {
         delete *itr;
     }
 
     m_levels.clear();
 
-    for (Save_OverworldList::iterator itr = m_overworlds.begin(); itr != m_overworlds.end(); ++itr) {
+    for (SaveOverworldList::iterator itr = m_overworlds.begin(); itr != m_overworlds.end(); ++itr) {
         delete *itr;
     }
 
@@ -112,7 +112,7 @@ std::string Save::Get_Active_Level(void)
         return "";
     }
 
-    for (Save_LevelList::iterator itr = m_levels.begin(); itr != m_levels.end(); ++itr) {
+    for (SaveLevelList::iterator itr = m_levels.begin(); itr != m_levels.end(); ++itr) {
         SaveLevel* save_level = (*itr);
 
         if (pLevel_Manager->Get_Path(save_level->m_name).empty()) {
@@ -199,14 +199,14 @@ void Save::Write_To_File(fs::path filepath)
     }
 
     // levels
-    Save_LevelList::const_iterator iter;
+    SaveLevelList::const_iterator iter;
     for (iter=m_levels.begin(); iter != m_levels.end(); iter++) {
         SaveLevel* p_level = *iter;
         p_level->Save_To_Node(p_root);
     }
 
     // Overworlds
-    Save_OverworldList::const_iterator oiter;
+    SaveOverworldList::const_iterator oiter;
     for (oiter=m_overworlds.begin(); oiter != m_overworlds.end(); oiter++) {
         SaveOverworld* p_overworld = *oiter;
 
@@ -219,7 +219,7 @@ void Save::Write_To_File(fs::path filepath)
         Add_Property(p_node, "name", p_overworld->m_name);
 #endif
 
-        Save_Overworld_WaypointList::const_iterator wpiter;
+        SaveOverworldWaypointList::const_iterator wpiter;
         for (wpiter=p_overworld->m_waypoints.begin(); wpiter != p_overworld->m_waypoints.end(); wpiter++) {
             SaveOverworldWaypoint* p_wp = *wpiter;
 
@@ -250,7 +250,7 @@ void Save::Write_To_File(fs::path filepath)
         // </overworld>
     }
 
-    const auto write_values = [p_root](const char* scope, const Level_Values& values, const std::string& level = {}) {
+    const auto write_values = [p_root](const char* scope, const LevelValues& values, const std::string& level = {}) {
         for (const auto& entry : values) {
 #ifdef USE_LIBXMLPP3
             auto* value = p_root->add_child_element("scoped_value");
@@ -322,7 +322,7 @@ int Save::Load_Game(unsigned int save_slot)
 
     // set overworld progress
     if (!savegame->m_overworlds.empty()) {
-        for (Save_OverworldList::iterator itr = savegame->m_overworlds.begin(); itr != savegame->m_overworlds.end(); ++itr) {
+        for (SaveOverworldList::iterator itr = savegame->m_overworlds.begin(); itr != savegame->m_overworlds.end(); ++itr) {
             // get savegame overworld pointer
             SaveOverworld* save_overworld = (*itr);
 
@@ -334,7 +334,7 @@ int Save::Load_Game(unsigned int save_slot)
                 continue;
             }
 
-            for (Save_Overworld_WaypointList::iterator wp_itr = save_overworld->m_waypoints.begin(); wp_itr != save_overworld->m_waypoints.end(); ++wp_itr) {
+            for (SaveOverworldWaypointList::iterator wp_itr = save_overworld->m_waypoints.begin(); wp_itr != save_overworld->m_waypoints.end(); ++wp_itr) {
                 // get savegame waypoint pointer
                 SaveOverworldWaypoint* save_waypoint = (*wp_itr);
 
@@ -394,7 +394,7 @@ int Save::Load_Game(unsigned int save_slot)
 
     // load levels
     if (!savegame->m_levels.empty()) {
-        for (Save_LevelList::iterator itr = savegame->m_levels.begin(); itr != savegame->m_levels.end(); ++itr) {
+        for (SaveLevelList::iterator itr = savegame->m_levels.begin(); itr != savegame->m_levels.end(); ++itr) {
             SaveLevel* save_level = (*itr);
             Level* level = pLevel_Manager->Load(save_level->m_name, true);
 
@@ -425,7 +425,7 @@ int Save::Load_Game(unsigned int save_slot)
             }
 
             // spawned objects
-            for (cSprite_List::iterator itr = save_level->m_spawned_objects.begin(); itr != save_level->m_spawned_objects.end(); ++itr) {
+            for (SpriteList::iterator itr = save_level->m_spawned_objects.begin(); itr != save_level->m_spawned_objects.end(); ++itr) {
                 Sprite* sprite = (*itr);
 
                 sprite->Set_Sprite_Manager(level->m_sprite_manager);
@@ -436,7 +436,7 @@ int Save::Load_Game(unsigned int save_slot)
             save_level->m_spawned_objects.clear();
 
             // objects data
-            for (Save_Level_ObjectList::iterator itr = save_level->m_level_objects.begin(); itr != save_level->m_level_objects.end(); ++itr) {
+            for (SaveLevelObjectList::iterator itr = save_level->m_level_objects.begin(); itr != save_level->m_level_objects.end(); ++itr) {
                 SaveLevelObject* save_object = (*itr);
 
                 // get position
@@ -470,7 +470,7 @@ int Save::Load_Game(unsigned int save_slot)
 
     // below version 8 the state was the type
     if (savegame->m_version < 8) {
-        pLevel_Player->Set_Type(static_cast<Alex_type>(savegame->m_player_state), false, false);
+        pLevel_Player->Set_Type(static_cast<AlexType>(savegame->m_player_state), false, false);
     }
     else {
         /*Set the player's power up type.
@@ -478,11 +478,11 @@ int Save::Load_Game(unsigned int save_slot)
         marking a flag for the temporary ghost power up.  Logic for both fields is not included above in the version
         8 code because version 8 save files did not have the temporary power up field saved*/
         if (savegame -> m_player_type == ALEX_GHOST) {
-            pLevel_Player->Set_Type(static_cast<Alex_type>(savegame->m_player_type), false, false);
-            pLevel_Player->Set_Type(static_cast<Alex_type>(savegame->m_player_type_temp_power), false, false, true);
+            pLevel_Player->Set_Type(static_cast<AlexType>(savegame->m_player_type), false, false);
+            pLevel_Player->Set_Type(static_cast<AlexType>(savegame->m_player_type_temp_power), false, false, true);
         }
         else {
-            pLevel_Player->Set_Type(static_cast<Alex_type>(savegame->m_player_type), false, false);
+            pLevel_Player->Set_Type(static_cast<AlexType>(savegame->m_player_type), false, false);
         }
         pLevel_Player -> Set_Moving_State(static_cast<MovingSpriteState>(savegame->m_player_state));
     }
@@ -601,7 +601,7 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
             save_level->m_script_datas = level->Save_Script_State();
 
             // All the sprites in the level.
-            for (cSprite_List::iterator itr = level->m_sprite_manager->objects.begin(); itr != level->m_sprite_manager->objects.end(); ++itr) {
+            for (SpriteList::iterator itr = level->m_sprite_manager->objects.begin(); itr != level->m_sprite_manager->objects.end(); ++itr) {
                 Sprite* p_obj = (*itr);
 
                 /* Spawned objects. These cannot be in the level XML
@@ -631,7 +631,7 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
         save_overworld->m_name = overworld->Get_Name();
 
         // Waypoints
-        for (cSprite_List::iterator wp_itr = overworld->m_sprite_manager->objects.begin(); wp_itr != overworld->m_sprite_manager->objects.end(); ++wp_itr) {
+        for (SpriteList::iterator wp_itr = overworld->m_sprite_manager->objects.begin(); wp_itr != overworld->m_sprite_manager->objects.end(); ++wp_itr) {
             // get waypoint
             const auto* waypoint = dynamic_cast<const Waypoint*>(*wp_itr);
             if (!waypoint) {
@@ -734,7 +734,7 @@ Save* Save::Load(unsigned int save_slot)
 
     //Now check to make sure each level referenced in the save file exists
     if (!savegame->m_levels.empty()) {
-        for (Save_LevelList::iterator itr = savegame->m_levels.begin(); itr != savegame->m_levels.end(); ++itr) {
+        for (SaveLevelList::iterator itr = savegame->m_levels.begin(); itr != savegame->m_levels.end(); ++itr) {
             SaveLevel* save_level = (*itr);
             fs::path filename = pLevel_Manager->Get_Path(save_level->m_name);
             if (filename.empty()) {
@@ -773,7 +773,7 @@ std::string Save::Get_Description(unsigned int save_slot, bool only_description 
         else {
             bool found_active = false;
 
-            for (Save_LevelList::iterator itr = savegame->m_levels.begin(); itr != savegame->m_levels.end(); ++itr) {
+            for (SaveLevelList::iterator itr = savegame->m_levels.begin(); itr != savegame->m_levels.end(); ++itr) {
                 SaveLevel* level = (*itr);
 
                 // if active level

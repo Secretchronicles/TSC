@@ -34,7 +34,7 @@ namespace TSC {
         std::vector<WaypointExit> m_exits;
     };
 
-    typedef vector<SaveOverworldWaypoint*> Save_Overworld_WaypointList;
+    typedef vector<SaveOverworldWaypoint*> SaveOverworldWaypointList;
 
 
     /* *** *** *** *** *** *** *** SaveOverworld *** *** *** *** *** *** *** *** *** *** */
@@ -47,10 +47,10 @@ namespace TSC {
         std::string m_name;
 
         // waypoint data
-        Save_Overworld_WaypointList m_waypoints;
+        SaveOverworldWaypointList m_waypoints;
     };
 
-    typedef vector<SaveOverworld*> Save_OverworldList;
+    typedef vector<SaveOverworld*> SaveOverworldList;
 
 }
 #endif

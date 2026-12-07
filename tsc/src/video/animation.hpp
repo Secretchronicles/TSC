@@ -373,12 +373,12 @@ namespace TSC {
         struct ReturnParticle {
             void operator()(Particle* particle) const noexcept;
         };
-        using Particle_Ptr = std::unique_ptr<Particle, ReturnParticle>;
-        Particle_Ptr Create_Particle();
+        using ParticlePtr = std::unique_ptr<Particle, ReturnParticle>;
+        ParticlePtr Create_Particle();
 
         // The pool must outlive the active particles that own its slots.
         std::shared_ptr<boost::pool<>> m_particle_pool;
-        std::vector<Particle_Ptr> m_objects;
+        std::vector<ParticlePtr> m_objects;
 
         // time alive
         float m_emitter_living_time;
@@ -401,7 +401,7 @@ namespace TSC {
         // Draw the objects
         void Draw(void);
 
-        typedef vector<Animation*> cAnimation_List;
+        typedef vector<Animation*> AnimationList;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

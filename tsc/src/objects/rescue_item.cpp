@@ -82,10 +82,10 @@ void RescueItem::Activate()
 /**
  * A RescueItem can only collide with the player, nothing else.
  */
-Col_Valid_Type RescueItem::Validate_Collision(Sprite* obj)
+CollisionValidType RescueItem::Validate_Collision(Sprite* obj)
 {
     // basic validation checking
-    Col_Valid_Type basic_valid = Validate_Collision_Ghost(obj);
+    CollisionValidType basic_valid = Validate_Collision_Ghost(obj);
 
     // found valid collision
     if (basic_valid != COL_VTYPE_NOT_POSSIBLE) {

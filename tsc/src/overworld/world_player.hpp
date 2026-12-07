@@ -45,7 +45,7 @@ namespace TSC {
         virtual void Set_Direction(const ObjectDirection dir, bool new_start_direction = false);
 
         // Set the Type
-        void Set_Type(Alex_type new_type);
+        void Set_Type(AlexType new_type);
 
         // Update
         virtual void Update(void);
@@ -58,9 +58,9 @@ namespace TSC {
         void Reset(void);
 
         // General input interact event
-        void Action_Interact(input_identifier key_type);
+        void Action_Interact(InputIdentifier key_type);
         // Stop Interacting event
-        void Action_Stop_Interact(input_identifier key_type);
+        void Action_Stop_Interact(InputIdentifier key_type);
 
         // Set the velocity for the current direction
         void Update_Vel(void);
@@ -110,7 +110,7 @@ namespace TSC {
         // parent overworld
         Overworld* m_overworld;
         // state
-        Alex_type m_alex_state;
+        AlexType m_alex_state;
         // current waypoint
         int m_current_waypoint;
         bool m_preload_waypoint = false;

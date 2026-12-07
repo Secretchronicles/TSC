@@ -9,10 +9,10 @@ class Sprite;
 class SpriteManager;
 class XmlAttributes;
 
-using Level_Object_Factory = std::vector<Sprite*> (*)(XmlAttributes&, int, SpriteManager*);
+using LevelObjectFactory = std::vector<Sprite*> (*)(XmlAttributes&, int, SpriteManager*);
 
 // Register in the implementation file of the class that handles the XML element.
-bool Register_Level_Object(const char* tag, const char* type, Level_Object_Factory create);
+bool Register_Level_Object(const char* tag, const char* type, LevelObjectFactory create);
 
 template<class Object>
 bool Register_Level_Object(const char* tag, const char* type = "")

@@ -100,12 +100,12 @@ void DoomLarry::Kill_Objects_in_Explosion_Range()
     // Find all objects we can destroy (note that if another
     // Larry is inside this radius, he will explode likewise
     // and check himself for further destructions in his radius)
-    cSprite_List objects;
+    SpriteList objects;
     pActive_Level->m_sprite_manager->Get_Colliding_Objects(objects, explosion_radius, true, this);
 
     // DESTROY ’EM ALL.
     // Alex WILL be killed instantly.
-    cSprite_List::iterator iter;
+    SpriteList::iterator iter;
     for (iter=objects.begin(); iter != objects.end(); iter++) {
         Sprite* p_obj = *iter;
         Enemy* p_enemy = NULL;

@@ -106,7 +106,7 @@ namespace TSC {
         long m_points;
         CourseClearRun m_course_clear;
         GameValues m_game_values;
-        Level_Values m_scene_values;
+        LevelValues m_scene_values;
         // jewels
         unsigned int m_jewels;
         // player type
@@ -131,7 +131,7 @@ namespace TSC {
         std::vector<SavePlayerReturnEntry> m_return_entries;
 
         // level data
-        Save_LevelList m_levels;
+        SaveLevelList m_levels;
         // level time
         uint32_t m_level_time;
         // level engine version
@@ -145,7 +145,7 @@ namespace TSC {
         unsigned int m_overworld_current_waypoint;
 
         // overworld data
-        Save_OverworldList m_overworlds;
+        SaveOverworldList m_overworlds;
     };
 
     // The persistent receiver for Ruby save and load callbacks.

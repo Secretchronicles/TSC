@@ -26,7 +26,7 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** Level Exit types *** *** *** *** *** *** *** *** *** *** */
 
-    enum Level_Exit_type {
+    enum LevelExitType {
         LEVEL_EXIT_BEAM = 0,    // no animation ( f.e. a door or hole )
         LEVEL_EXIT_WARP = 1,    // rotated player moves slowly into the destination direction
         LEVEL_EXIT_TELEPORT = 2
@@ -69,9 +69,9 @@ namespace TSC {
         void Activate(void);
 
         // Set the type
-        void Set_Type(Level_Exit_type exit_type);
+        void Set_Type(LevelExitType exit_type);
         // Set the camera motion (only used when destination level is the same level)
-        void Set_Camera_Motion(Camera_movement camera_motion);
+        void Set_Camera_Motion(CameraMovement camera_motion);
 
         // Set the destination level
         void Set_Level(std::string filename);
@@ -126,9 +126,9 @@ namespace TSC {
         CEGUI::Editbox* mp_destination_level_box;
 
         // level exit type
-        Level_Exit_type m_exit_type;
+        LevelExitType m_exit_type;
         // motion type
-        Camera_movement m_exit_motion;
+        CameraMovement m_exit_motion;
         // destination level name (not path)
         std::string m_dest_level;
         // destination entry

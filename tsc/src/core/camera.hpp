@@ -23,7 +23,7 @@
 namespace TSC {
 
     /* *** *** *** *** *** *** *** How to move the camera *** *** *** *** *** *** *** *** */
-    enum Camera_movement {
+    enum CameraMovement {
         CAMERA_MOVE_NONE = 0,   // No movement
         CAMERA_MOVE_FLY = 1,    // Move the camera to the destination position
         CAMERA_MOVE_BLINK = 2,  // Fade out at the current position and fade back in at the destination position

@@ -57,19 +57,19 @@ namespace TSC {
         // The save we’re building.
         Save* mp_save;
         // level objects for parsing
-        Save_Level_ObjectList m_level_objects;
+        SaveLevelObjectList m_level_objects;
         // level spawned objects for parsing
-        cSprite_List m_level_spawned_objects;
+        SpriteList m_level_spawned_objects;
         // overworld waypoints for parsing
-        Save_Overworld_WaypointList m_waypoints;
+        SaveOverworldWaypointList m_waypoints;
         // mruby script storage objects
-        std::vector<Script_Data> m_script_datas;
+        std::vector<ScriptData> m_script_datas;
         // The file we’re parsing.
         boost::filesystem::path m_savefile;
         // The <property> results we found before the current tag.
         XmlAttributes m_current_properties;
         // The <item>s found in the current script storage.
-        Script_Data m_current_script_data;
+        ScriptData m_current_script_data;
         // Whether the old format was detected
         bool m_is_old_format;
     };

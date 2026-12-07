@@ -360,10 +360,10 @@ void Spikeball::Update_Velocity_Max(void)
     }
 }
 
-Col_Valid_Type Spikeball::Validate_Collision(Sprite* obj)
+CollisionValidType Spikeball::Validate_Collision(Sprite* obj)
 {
     // basic validation checking
-    Col_Valid_Type basic_valid = Validate_Collision_Ghost(obj);
+    CollisionValidType basic_valid = Validate_Collision_Ghost(obj);
 
     // found valid collision
     if (basic_valid != COL_VTYPE_NOT_POSSIBLE) {

@@ -133,7 +133,7 @@ namespace TSC {
          * returns 1 if an internal collision with this object is valid
          * returns 2 if the given object collides with this object (blocking)
         */
-        virtual Col_Valid_Type Validate_Collision(Sprite* obj);
+        virtual CollisionValidType Validate_Collision(Sprite* obj);
     protected:
         // collision from player
         virtual void Handle_Collision_Player(ObjectCollision* collision);

@@ -25,7 +25,7 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** Level Entry types *** *** *** *** *** *** *** *** *** *** */
 
-    enum Level_Entry_type {
+    enum LevelEntryType {
         LEVEL_ENTRY_BEAM        = 0,    // no animation ( f.e. a door or hole )
         LEVEL_ENTRY_WARP        = 1     // rotated player moves slowly into the destination direction
     };
@@ -72,7 +72,7 @@ namespace TSC {
         void Activate(void);
 
         // Set the type
-        void Set_Type(Level_Entry_type new_type);
+        void Set_Type(LevelEntryType new_type);
         // Set the name
         void Set_Name(const std::string& str_name);
 
@@ -87,7 +87,7 @@ namespace TSC {
         bool Editor_Name_Text_Changed(const CEGUI::EventArgs& event);
 
         // level entry type
-        Level_Entry_type m_entry_type;
+        LevelEntryType m_entry_type;
         // identification name
         std::string m_entry_name;
 

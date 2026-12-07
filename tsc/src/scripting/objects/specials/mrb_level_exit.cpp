@@ -115,7 +115,7 @@ static mrb_value Set_Type(mrb_state* p_state, mrb_value self)
     mrb_get_args(p_state, "n", &type);
     std::string typestr(mrb_sym2name(p_state, type));
 
-    Level_Exit_type let;
+    LevelExitType let;
     if (typestr == "beam")
         let = LEVEL_EXIT_BEAM;
     else if (typestr == "wrap")
@@ -206,7 +206,7 @@ static mrb_value Set_Camera_Motion(mrb_state* p_state, mrb_value self)
     mrb_get_args(p_state, "n", &camera);
     std::string camerastr(mrb_sym2name(p_state, camera));
 
-    Camera_movement mov;
+    CameraMovement mov;
     if (camerastr == "none")
         mov = CAMERA_MOVE_NONE;
     else if (camerastr == "fly")

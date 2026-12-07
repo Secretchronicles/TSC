@@ -186,7 +186,7 @@ using namespace TSC::Scripting;
 
 MRUBY_IMPLEMENT_EVENT(save_load);
 
-static Level_Values* Values_For(mrb_state* state, mrb_sym scope, bool create)
+static LevelValues* Values_For(mrb_state* state, mrb_sym scope, bool create)
 {
     auto* level = static_cast<Level*>(state->ud);
     const std::string_view name = mrb_sym_name(state, scope);
@@ -704,7 +704,7 @@ static mrb_value SE_Get_Entry(mrb_state* p_state, mrb_value self)
 // Leave this undocumented
 static mrb_value SL_Initialize(mrb_state* p_state, mrb_value self)
 {
-    Script_Data* p_storage = new Script_Data();
+    ScriptData* p_storage = new ScriptData();
     DATA_PTR(self) = p_storage;
     DATA_TYPE(self) = &rtTSC_Scriptable;
     return self;
@@ -720,7 +720,7 @@ static mrb_value SL_Initialize(mrb_state* p_state, mrb_value self)
  */
 static mrb_value SL_Set(mrb_state* p_state, mrb_value self)
 {
-    Script_Data* p_storage = Get_Data_Ptr<Script_Data>(p_state, self);
+    ScriptData* p_storage = Get_Data_Ptr<ScriptData>(p_state, self);
     char* key;
     mrb_value obj;
     mrb_get_args(p_state, "zo", &key, &obj);
@@ -799,7 +799,7 @@ static mrb_value sl_convert_cpp_to_mrb(mrb_state* p_state, std::string type, std
  */
 static mrb_value SL_Get(mrb_state* p_state, mrb_value self)
 {
-    Script_Data* p_storage = Get_Data_Ptr<Script_Data>(p_state, self);
+    ScriptData* p_storage = Get_Data_Ptr<ScriptData>(p_state, self);
     char* key;
     mrb_get_args(p_state, "z", &key);
 
@@ -826,7 +826,7 @@ static mrb_value SL_Each(mrb_state* p_state, mrb_value self)
     mrb_value block;
     mrb_get_args(p_state, "&!", &block);
 
-    Script_Data* p_storage = Get_Data_Ptr<Script_Data>(p_state, self);
+    ScriptData* p_storage = Get_Data_Ptr<ScriptData>(p_state, self);
 
     for(auto iter=p_storage->begin(); iter != p_storage->end(); iter++) {
         std::string key   = iter->first;
@@ -852,7 +852,7 @@ static mrb_value SL_Each(mrb_state* p_state, mrb_value self)
 static mrb_value SL_Inspect(mrb_state* p_state, mrb_value self)
 {
     std::stringstream ss;
-    Script_Data* p_storage = Get_Data_Ptr<Script_Data>(p_state, self);
+    ScriptData* p_storage = Get_Data_Ptr<ScriptData>(p_state, self);
 
     ss << "#<SaveSerializer with "
        << p_storage->size()

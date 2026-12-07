@@ -109,7 +109,7 @@ namespace TSC {
         /* handle key down event
          * returns true if processed
         */
-        void Move_From_Input(input_identifier direction);
+        void Move_From_Input(InputIdentifier direction);
 
         bool Key_Down(const sf::Event& evt);
         /* handle key up event

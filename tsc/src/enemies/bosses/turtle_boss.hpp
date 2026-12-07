@@ -24,7 +24,7 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** *** Turtle Boss state *** *** *** *** *** *** *** *** *** */
 
-    enum TurtleBoss_state {
+    enum TurtleBossState {
         TURTLEBOSS_DEAD     = 0,
         TURTLEBOSS_WALK     = 1,
         TURTLEBOSS_SHELL_STAND  = 2,
@@ -85,7 +85,7 @@ namespace TSC {
         virtual void Update_Instant_Dying(void);
 
         // set the turtle moving state
-        void Set_Turtle_Moving_State(TurtleBoss_state new_state);
+        void Set_Turtle_Moving_State(TurtleBossState new_state);
 
         // update
         virtual void Update(void);
@@ -109,7 +109,7 @@ namespace TSC {
          * returns 1 if an internal collision with this object is valid
          * returns 2 if the given object collides with this object (blocking)
         */
-        virtual Col_Valid_Type Validate_Collision(Sprite* obj);
+        virtual CollisionValidType Validate_Collision(Sprite* obj);
     protected:
         // collision from player
         virtual void Handle_Collision_Player(ObjectCollision* collision);
@@ -133,7 +133,7 @@ namespace TSC {
         bool Editor_Level_Ends_If_Killed(const CEGUI::EventArgs& event);
 
         // internal turtle state
-        TurtleBoss_state m_turtle_state;
+        TurtleBossState m_turtle_state;
 
         // times hit since the start or downgrade
         int m_hits;

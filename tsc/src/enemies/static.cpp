@@ -239,7 +239,7 @@ void StaticEnemy::Draw(SurfaceRequest* request /* = NULL */)
     Enemy::Draw(request);
 }
 
-Col_Valid_Type StaticEnemy::Validate_Collision(Sprite* obj)
+CollisionValidType StaticEnemy::Validate_Collision(Sprite* obj)
 {
     if (obj->m_massive_type == MASS_MASSIVE) {
         switch (obj->m_type) {

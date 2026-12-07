@@ -116,7 +116,7 @@ MRubyInterpreter::~MRubyInterpreter()
     /* When the mruby interpreter gets deleted, all remaining mruby objects
      * (mrb_value instances) are invalidated. Therefore, we wipe all the
      * existing event callbacks here. */
-    cSprite_List::iterator iter;
+    SpriteList::iterator iter;
     for (iter = mp_level->m_sprite_manager->objects.begin(); iter != mp_level->m_sprite_manager->objects.end(); iter++) {
         Sprite* p_sprite = *iter;
         p_sprite->clear_event_handlers(mp_mruby);

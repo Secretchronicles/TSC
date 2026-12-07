@@ -27,7 +27,7 @@
 
 namespace TSC {
     // Data stored by a level script: key maps to the serialized type and value.
-    using Script_Data = std::map<std::string, std::pair<std::string, std::string>>;
+    using ScriptData = std::map<std::string, std::pair<std::string, std::string>>;
 
     namespace Scripting {
 

@@ -322,11 +322,11 @@ void LevelLoader::Parse_Level_Object_Tag(const std::string& name)
 
 namespace {
 
-using Object_Factories = std::unordered_map<std::string, std::unordered_map<std::string, Level_Object_Factory>>;
+using ObjectFactories = std::unordered_map<std::string, std::unordered_map<std::string, LevelObjectFactory>>;
 
-Object_Factories& Registered_Objects()
+ObjectFactories& Registered_Objects()
 {
-    static Object_Factories factories;
+    static ObjectFactories factories;
     return factories;
 }
 
@@ -423,7 +423,7 @@ void Normalize_Item(XmlAttributes& attributes, int engine_version)
 
 } // namespace
 
-bool TSC::Register_Level_Object(const char* tag, const char* type, Level_Object_Factory create)
+bool TSC::Register_Level_Object(const char* tag, const char* type, LevelObjectFactory create)
 {
     const auto inserted = Registered_Objects()[tag].emplace(type, create);
     assert(inserted.second && "Level XML factory registered twice");

@@ -55,7 +55,7 @@ bool Wraith::Can_Interact(const LevelPlayer& player) const
         (!m_ghost_only || player.m_alex_type == ALEX_GHOST);
 }
 
-Col_Valid_Type Wraith::Validate_Collision(Sprite* target)
+CollisionValidType Wraith::Validate_Collision(Sprite* target)
 {
     if (target == pLevel_Player && pLevel_Player && Can_Interact(*pLevel_Player))
         return COL_VTYPE_INTERNAL;

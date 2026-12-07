@@ -38,7 +38,7 @@ namespace TSC {
         void Set_Beetle_Fly_Distance(float distance);
         float Get_Beetle_Fly_Distance();
 
-        virtual Col_Valid_Type Validate_Collision(Sprite* p_obj);
+        virtual CollisionValidType Validate_Collision(Sprite* p_obj);
     protected:
         virtual void Handle_Collision_Player(ObjectCollision* p_collision);
         virtual void Handle_Collision_Enemy(ObjectCollision* p_collision);

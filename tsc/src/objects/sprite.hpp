@@ -45,7 +45,7 @@ namespace TSC {
          * col : colliding object ( needed for the collision direction )
          * valid_type : validation type
         */
-        ObjectCollision* Create_Collision_Object(const Sprite* base, Sprite* col, Col_Valid_Type valid_type) const;
+        ObjectCollision* Create_Collision_Object(const Sprite* base, Sprite* col, CollisionValidType valid_type) const;
         /* Add a collision object to the collision list
          * returns true if successful
          * add_if_new : add the collision only if the collision object doesn't already collide with us and is deleted if it does
@@ -117,7 +117,7 @@ namespace TSC {
         // the parent sprite manager
         SpriteManager* m_sprite_manager;
         // object collision list
-        cObjectCollision_List m_collisions;
+        ObjectCollisionList m_collisions;
     };
 
     /* *** *** *** *** *** *** *** Sprite *** *** *** *** *** *** *** *** *** *** */
@@ -633,7 +633,7 @@ namespace TSC {
         float m_conveyor_speed = 0.0f;
     };
 
-    typedef vector<Sprite*> cSprite_List;
+    typedef vector<Sprite*> SpriteList;
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 

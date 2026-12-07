@@ -100,7 +100,7 @@ void Furbot::DownGrade(bool force)
         Set_Rotation_Z(180.0f);
 }
 
-Col_Valid_Type Furbot::Validate_Collision(Sprite* target)
+CollisionValidType Furbot::Validate_Collision(Sprite* target)
 {
     if (target->m_type == TYPE_ENEMY_STOPPER)
         return COL_VTYPE_BLOCKING;

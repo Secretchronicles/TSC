@@ -75,7 +75,7 @@ bool ObjectCollisionType::Is_Included(const SpriteType type)
 }
 
 // check if validation type
-bool ObjectCollisionType::Is_Included(const Col_Valid_Type type)
+bool ObjectCollisionType::Is_Included(const CollisionValidType type)
 {
     return std::find_if(objects.begin(), objects.end(),
                         [type](const ObjectCollision* col) { return col->m_valid_type == type; }) != objects.end();

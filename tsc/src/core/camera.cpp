@@ -141,7 +141,7 @@ bool Camera::Move_to_Position_Gradually(const float pos_x, const float pos_y, co
         }
 
         // keep particles on screen
-        for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
+        for (SpriteList::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
             Sprite* obj = (*itr);
 
             if (auto* emitter = dynamic_cast<ParticleEmitter*>(obj)) {

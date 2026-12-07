@@ -64,7 +64,7 @@ void Compactor::Update()
 
     GLRect sweep = m_col_rect;
     sweep.m_h += travel;
-    cSprite_List targets;
+    SpriteList targets;
     const bool include_player = pActive_Level &&
         pActive_Level->m_sprite_manager == m_sprite_manager && pActive_Player;
     m_sprite_manager->Get_Colliding_Objects(targets, sweep, include_player, this);

@@ -65,25 +65,25 @@ void CollidingSprite::Set_Sprite_Manager(SpriteManager* sprite_manager)
 void CollidingSprite::Handle_Collisions(void)
 {
     // get collision list
-    cObjectCollision_List col_list;
+    ObjectCollisionList col_list;
     m_collisions.swap(col_list);
 
     // parse the given collisions
-    for (cObjectCollision_List::iterator itr = col_list.begin(); itr != col_list.end(); ++itr) {
+    for (ObjectCollisionList::iterator itr = col_list.begin(); itr != col_list.end(); ++itr) {
         // handle it
         if ((*itr)->Resolve_Target(m_sprite_manager, pActive_Player))
             Handle_Collision(*itr);
     }
 
     // clear
-    for (cObjectCollision_List::iterator itr = col_list.begin(); itr != col_list.end(); ++itr) {
+    for (ObjectCollisionList::iterator itr = col_list.begin(); itr != col_list.end(); ++itr) {
         delete *itr;
     }
 
     col_list.clear();
 }
 
-ObjectCollision* CollidingSprite::Create_Collision_Object(const Sprite* base, Sprite* col, Col_Valid_Type valid_type) const
+ObjectCollision* CollidingSprite::Create_Collision_Object(const Sprite* base, Sprite* col, CollisionValidType valid_type) const
 {
     // if invalid
     if (!base || valid_type == COL_VTYPE_NOT_VALID) {
@@ -138,7 +138,7 @@ bool CollidingSprite::Add_Collision(ObjectCollision* collision, bool add_if_new 
 void CollidingSprite::Add_Collisions(ObjectCollisionType* col_list, bool add_if_new /* = false */)
 {
     // insert all objects
-    for (cObjectCollision_List::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
+    for (ObjectCollisionList::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
         ObjectCollision* col = (*itr);
 
         Add_Collision(col, add_if_new);
@@ -154,7 +154,7 @@ void CollidingSprite::Delete_Collision(ObjectCollision* collision)
     }
 
     // get iterator
-    cObjectCollision_List::iterator itr = std::find(m_collisions.begin(), m_collisions.end(), collision);
+    ObjectCollisionList::iterator itr = std::find(m_collisions.begin(), m_collisions.end(), collision);
 
     // not available
     if (itr == m_collisions.end()) {
@@ -173,7 +173,7 @@ void CollidingSprite::Delete_Last_Collision(void)
         return;
     }
 
-    cObjectCollision_List::iterator end_itr = m_collisions.end() - 1;
+    ObjectCollisionList::iterator end_itr = m_collisions.end() - 1;
 
     delete *end_itr;
     m_collisions.erase(end_itr);
@@ -183,7 +183,7 @@ int CollidingSprite::Is_Collision_In_Direction(const ObjectDirection dir) const
 {
     int pos = 0;
 
-    for (cObjectCollision_List::const_iterator itr = m_collisions.begin(); itr != m_collisions.end(); ++itr) {
+    for (ObjectCollisionList::const_iterator itr = m_collisions.begin(); itr != m_collisions.end(); ++itr) {
         ObjectCollision* col = (*itr);
 
         if (col->m_direction == dir) {
@@ -204,7 +204,7 @@ ObjectCollision* CollidingSprite::Get_Last_Collision(bool only_blocking /* = fal
     }
 
     if (only_blocking) {
-        for (cObjectCollision_List::const_reverse_iterator itr = m_collisions.rbegin(); itr != m_collisions.rend(); ++itr) {
+        for (ObjectCollisionList::const_reverse_iterator itr = m_collisions.rbegin(); itr != m_collisions.rend(); ++itr) {
             // get object pointer
             ObjectCollision* col = (*itr);
 
@@ -236,7 +236,7 @@ ObjectCollision* CollidingSprite::Get_Last_Collision(bool only_blocking /* = fal
 bool CollidingSprite::Is_Collision_Included(const Sprite* obj) const
 {
     // check if in collisions list
-    for (cObjectCollision_List::const_iterator itr = m_collisions.begin(); itr != m_collisions.end(); ++itr) {
+    for (ObjectCollisionList::const_iterator itr = m_collisions.begin(); itr != m_collisions.end(); ++itr) {
         // get object pointer
         ObjectCollision* col = (*itr);
 
@@ -252,7 +252,7 @@ bool CollidingSprite::Is_Collision_Included(const Sprite* obj) const
 
 void CollidingSprite::Clear_Collisions(void)
 {
-    for (cObjectCollision_List::iterator itr = m_collisions.begin(); itr != m_collisions.end(); ++itr) {
+    for (ObjectCollisionList::iterator itr = m_collisions.begin(); itr != m_collisions.end(); ++itr) {
         delete *itr;
     }
 

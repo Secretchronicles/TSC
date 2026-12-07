@@ -171,7 +171,7 @@ void Beetle::Draw(SurfaceRequest* p_request /* = NULL */)
     Enemy::Draw(p_request);
 }
 
-Col_Valid_Type Beetle::Validate_Collision(Sprite* p_obj)
+CollisionValidType Beetle::Validate_Collision(Sprite* p_obj)
 {
     if (p_obj->m_massive_type == MASS_MASSIVE) {
         switch (p_obj->m_type) {

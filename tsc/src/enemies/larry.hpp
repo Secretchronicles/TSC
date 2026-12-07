@@ -29,7 +29,7 @@ namespace TSC {
         Larry* Create_Copy() const override;
         virtual void Update();
         void Draw(SurfaceRequest* request = nullptr) override;
-        virtual Col_Valid_Type Validate_Collision(Sprite* p_obj);
+        virtual CollisionValidType Validate_Collision(Sprite* p_obj);
         virtual void Update_Normal_Dying();
     protected:
         virtual void Handle_Collision_Massive(ObjectCollision* p_collision);

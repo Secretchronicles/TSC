@@ -104,8 +104,8 @@ namespace TSC {
         // ticks since last section
         uint32_t m_perf_last_ticks;
 
-        typedef vector<PerformanceTimer*> Performance_Timer_List;
-        Performance_Timer_List m_perf_timer;
+        typedef vector<PerformanceTimer*> PerformanceTimerList;
+        PerformanceTimerList m_perf_timer;
     };
 
     /* *** *** *** *** *** *** *** helper functions *** *** *** *** *** *** *** *** *** *** */

@@ -245,7 +245,7 @@ void Editor::Enable(SpriteManager* p_edited_sprite_manager)
      * properly in the editor. This must come after setting
      * editor_enabled so that Update_Position_Rect() can execute the
      * editor-specific update on the initial start position. */
-    cSprite_List::iterator iter;
+    SpriteList::iterator iter;
     for(iter=mp_edited_sprite_manager->objects.begin(); iter != mp_edited_sprite_manager->objects.end(); iter++) {
         Sprite*  p_sprite = *iter;
         p_sprite->Update_Position_Rect();
@@ -657,20 +657,20 @@ bool Editor::Key_Down(const sf::Event& evt)
         }
 
         // get currently selected objects
-        cSprite_List objects = pMouseCursor->Get_Selected_Objects();
+        SpriteList objects = pMouseCursor->Get_Selected_Objects();
         // copy objects
-        cSprite_List new_objects = copy_direction(objects, dir);
+        SpriteList new_objects = copy_direction(objects, dir);
         pMouseCursor->Record_Added_Objects(new_objects);
 
         // add new objects
-        for (cSprite_List::iterator itr = new_objects.begin(); itr != new_objects.end(); ++itr) {
+        for (SpriteList::iterator itr = new_objects.begin(); itr != new_objects.end(); ++itr) {
             Sprite* obj = (*itr);
 
             pMouseCursor->Add_Selected_Object(obj, true);
         }
 
         // deselect old objects
-        for (cSprite_List::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+        for (SpriteList::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
             const Sprite* obj = (*itr);
 
             pMouseCursor->Remove_Selected_Object(obj);
@@ -707,7 +707,7 @@ bool Editor::Key_Down(const sf::Event& evt)
         // player
         pMouseCursor->Add_Selected_Object(pActive_Player, true);
         // sprite manager
-        for (cSprite_List::iterator itr = mp_edited_sprite_manager->objects.begin(); itr != mp_edited_sprite_manager->objects.end(); ++itr) {
+        for (SpriteList::iterator itr = mp_edited_sprite_manager->objects.begin(); itr != mp_edited_sprite_manager->objects.end(); ++itr) {
             Sprite* obj = (*itr);
 
             pMouseCursor->Add_Selected_Object(obj, true);
@@ -1371,7 +1371,7 @@ void Editor::Select_Same_Object_Types(const Sprite* obj)
     }
 
     // sprite manager
-    for (cSprite_List::iterator itr = mp_edited_sprite_manager->objects.begin(); itr != mp_edited_sprite_manager->objects.end(); ++itr) {
+    for (SpriteList::iterator itr = mp_edited_sprite_manager->objects.begin(); itr != mp_edited_sprite_manager->objects.end(); ++itr) {
         Sprite* game_obj = (*itr);
 
         if (game_obj->m_type != obj->m_type) {
@@ -1443,7 +1443,7 @@ void Editor::Function_Exit(void)
     pKeyboard->Key_Down(newevt);
 }
 
-cSprite_List Editor::copy_direction(const cSprite_List& objects, const ObjectDirection dir) const
+SpriteList Editor::copy_direction(const SpriteList& objects, const ObjectDirection dir) const
 {
     // additional direction objects offset
     unsigned int offset = 0;
@@ -1495,9 +1495,9 @@ cSprite_List Editor::copy_direction(const cSprite_List& objects, const ObjectDir
     }
 
     // new copied objects
-    cSprite_List new_objects;
+    SpriteList new_objects;
 
-    for (cSprite_List::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+    for (SpriteList::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         const Sprite* obj = (*itr);
 
         new_objects.push_back(copy_direction(obj, dir, offset));

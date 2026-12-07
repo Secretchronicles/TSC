@@ -226,7 +226,7 @@ static mrb_value Set_Invisible(mrb_state* p_state, mrb_value self)
     mrb_get_args(p_state, "n", &type);
     std::string typestr(mrb_sym2name(p_state, type));
 
-    Box_Invisible_Type invis;
+    BoxInvisibleType invis;
     if (typestr == "visible")
         invis = BOX_VISIBLE;
     else if (typestr == "massive")

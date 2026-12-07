@@ -51,8 +51,8 @@ namespace TSC {
         GLint m_wrap_t;
     };
 
-    typedef vector<SavedTexture*> Saved_Texture_List;
-    typedef vector<GLSurface*> GL_Surface_List;
+    typedef vector<SavedTexture*> SavedTextureList;
+    typedef vector<GLSurface*> GLSurfaceList;
 
     /* *** *** *** *** *** *** ImageManager *** *** *** *** *** *** *** *** *** *** *** */
 
@@ -114,7 +114,7 @@ namespace TSC {
 
     private:
         // saved textures for reloading
-        Saved_Texture_List m_saved_textures;
+        SavedTextureList m_saved_textures;
 
         std::unordered_map<std::string, size_t> m_index_table;
     };

@@ -232,7 +232,7 @@ void Overworld::Save_To_File(const fs::path& path)
     Add_Property(description, "name", Get_Name());
     Add_Property(description, "visible", Is_Visible());
 
-    cSprite_List::const_iterator iter;
+    SpriteList::const_iterator iter;
     for (iter = m_sprite_manager->objects.begin(); iter != m_sprite_manager->objects.end(); iter++) {
         Sprite* p_sprite = (*iter);
 
@@ -429,7 +429,7 @@ void Overworld::Update(void)
     // if world-editor is enabled
     else {
         // only update particle emitters
-        for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
+        for (SpriteList::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
             Sprite* obj = (*itr);
 
             if (auto* emitter = dynamic_cast<ParticleEmitter*>(obj)) {
@@ -474,7 +474,7 @@ void Overworld::Update_Camera(void)
     }
 }
 
-void Overworld::Move_From_Input(input_identifier direction)
+void Overworld::Move_From_Input(InputIdentifier direction)
 {
     if (!pOverworld_Manager->m_camera_mode && !editor_world_enabled) {
         pOverworld_Player->Action_Interact(direction);

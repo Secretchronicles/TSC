@@ -242,10 +242,10 @@ void Pip::Update_Velocity_Max()
     }
 }
 
-Col_Valid_Type Pip::Validate_Collision(Sprite* p_obj)
+CollisionValidType Pip::Validate_Collision(Sprite* p_obj)
 {
     // basic validation checking
-    Col_Valid_Type basic_valid = Validate_Collision_Ghost(p_obj);
+    CollisionValidType basic_valid = Validate_Collision_Ghost(p_obj);
 
     // found valid collision
     if (basic_valid != COL_VTYPE_NOT_POSSIBLE)

@@ -81,7 +81,7 @@ void Quicksand::Update()
     const auto shade = static_cast<uint8_t>(231 + 24 * std::sin(m_ripple_phase));
     Set_Color(shade, shade, shade, static_cast<uint8_t>(224));
 
-    cSprite_List targets;
+    SpriteList targets;
     m_sprite_manager->Get_Colliding_Objects(targets, m_col_rect, false, this);
     for (auto* target : targets) {
         if (!target->m_active)

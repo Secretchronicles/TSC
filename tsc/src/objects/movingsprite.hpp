@@ -193,7 +193,7 @@ namespace TSC {
          * objects : if set check these object instead of all
          * The collision data should be deleted if not used anymore
         */
-        ObjectCollisionType* Collision_Check_Relative(const float x, const float y, const float w = 0.0f, const float h = 0.0f, const ColCheckType check_type = COLLIDE_COMPLETE, cSprite_List* objects = NULL)
+        ObjectCollisionType* Collision_Check_Relative(const float x, const float y, const float w = 0.0f, const float h = 0.0f, const ColCheckType check_type = COLLIDE_COMPLETE, SpriteList* objects = NULL)
         {
             return Collision_Check_Absolute(m_col_rect.m_x + x, m_col_rect.m_y + y, w, h, check_type, objects);
         }
@@ -203,14 +203,14 @@ namespace TSC {
          * objects : if set check these object instead of all
          * The collision data should be deleted if not used anymore
         */
-        ObjectCollisionType* Collision_Check_Absolute(const float x, const float y, const float w = 0.0f, const float h = 0.0f, const ColCheckType check_type = COLLIDE_COMPLETE, cSprite_List* objects = NULL);
+        ObjectCollisionType* Collision_Check_Absolute(const float x, const float y, const float w = 0.0f, const float h = 0.0f, const ColCheckType check_type = COLLIDE_COMPLETE, SpriteList* objects = NULL);
         /* Check if the given position is valid
          * new_rect : this is the source collision rect
          * check_type : set which collision types are added to the list
          * objects : if set check these object instead of all
          * The collision data should be deleted if not used anymore
         */
-        ObjectCollisionType* Collision_Check(const GLRect& new_rect, const ColCheckType check_type = COLLIDE_COMPLETE, cSprite_List* objects = NULL);
+        ObjectCollisionType* Collision_Check(const GLRect& new_rect, const ColCheckType check_type = COLLIDE_COMPLETE, SpriteList* objects = NULL);
 
         // Check if the given movement goes out of the level rect and handle possible out of level events
         void Check_And_Handle_Out_Of_Level(const float move_x, const float move_y);
@@ -258,15 +258,15 @@ namespace TSC {
          * returns 1 if an internal collision with this object is valid
          * returns 2 if the given object collides with this object (blocking)
         */
-        virtual Col_Valid_Type Validate_Collision(Sprite* obj);
+        virtual CollisionValidType Validate_Collision(Sprite* obj);
         /* Check if colliding with ghost objects
          * returns normal validation type if it can be handled else 3
          */
-        virtual Col_Valid_Type Validate_Collision_Ghost(Sprite* obj);
+        virtual CollisionValidType Validate_Collision_Ghost(Sprite* obj);
         /* Validate the collision if this could be moving and the object could be on top
          * returns -1 if nothing found
         */
-        Col_Valid_Type Validate_Collision_Object_On_Top(MovingSprite* moving_sprite);
+        CollisionValidType Validate_Collision_Object_On_Top(MovingSprite* moving_sprite);
         /* send a collision to an object based from the given collision
          * handle_now : if set to true it is handled now instead of adding it to the list
         */
@@ -315,7 +315,7 @@ namespace TSC {
          * sprite_list : objects to check
          * stop_on_internal : if set stops moving if internal collision was found
         */
-        ObjectCollisionType* Col_Move_in_Steps(float move_x, float move_y, float step_size_x, float step_size_y, float final_pos_x, float final_pos_y, cSprite_List sprite_list, bool stop_on_internal = false);
+        ObjectCollisionType* Col_Move_in_Steps(float move_x, float move_y, float step_size_x, float step_size_y, float final_pos_x, float final_pos_y, SpriteList sprite_list, bool stop_on_internal = false);
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

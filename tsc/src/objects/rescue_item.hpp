@@ -29,7 +29,7 @@ namespace TSC {
         virtual void Activate(void);
 
         virtual bool Is_Update_Valid(void);
-        virtual Col_Valid_Type Validate_Collision(Sprite* obj);
+        virtual CollisionValidType Validate_Collision(Sprite* obj);
         virtual void Handle_out_of_Level(ObjectDirection dir);
     protected:
         virtual void Handle_Collision_Player(ObjectCollision* collision);

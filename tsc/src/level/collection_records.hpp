@@ -34,19 +34,19 @@ inline std::string World_Prefix(const std::string& name)
     return "collection:world:" + Key_Name(name) + ':';
 }
 
-inline std::int64_t Read(const Level_Values& values, const std::string& key)
+inline std::int64_t Read(const LevelValues& values, const std::string& key)
 {
     const auto found = values.find(key);
     return found == values.end() ? 0 : std::max<std::int64_t>(0, found->second);
 }
 
-inline void Add(Level_Values& values, const std::string& key, std::int64_t amount)
+inline void Add(LevelValues& values, const std::string& key, std::int64_t amount)
 {
     const auto old = Read(values, key);
     values[key] = old + std::min(amount, std::numeric_limits<std::int64_t>::max() - old);
 }
 
-inline void Record_Level(Level_Values& records, const std::string& prefix, std::int64_t score,
+inline void Record_Level(LevelValues& records, const std::string& prefix, std::int64_t score,
                          std::int64_t red_jewels, const std::string& exit_name)
 {
     Add(records, prefix + "completions", 1);
@@ -61,7 +61,7 @@ inline void Record_Level(Level_Values& records, const std::string& prefix, std::
         Add(records, prefix + "exits_found", 1);
 }
 
-inline bool Record_World(Level_Values& records, const std::string& prefix, const std::string& level,
+inline bool Record_World(LevelValues& records, const std::string& prefix, const std::string& level,
                          std::int64_t score)
 {
     const auto key = prefix + "level:" + level + ":best_score";

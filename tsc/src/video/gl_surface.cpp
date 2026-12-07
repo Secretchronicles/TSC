@@ -185,7 +185,7 @@ void GLSurface::Set_Ground_Type(GroundType gtype)
 
 bool GLSurface::Is_Texture_Use_Multiple(void) const
 {
-    for (GL_Surface_List::iterator itr = pImage_Manager->objects.begin(); itr != pImage_Manager->objects.end(); ++itr) {
+    for (GLSurfaceList::iterator itr = pImage_Manager->objects.begin(); itr != pImage_Manager->objects.end(); ++itr) {
         GLSurface* obj = (*itr);
 
         if (obj == this) {

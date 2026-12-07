@@ -58,7 +58,7 @@ Ball::Ball(XmlAttributes& attributes, SpriteManager* sprite_manager)
                static_cast<SpriteType>(string_to_int(attributes["origin_type"])));
 
     // type
-    Set_Ball_Type(static_cast<ball_effect>(string_to_int(attributes["ball_type"])));
+    Set_Ball_Type(static_cast<BallEffect>(string_to_int(attributes["ball_type"])));
 }
 
 
@@ -124,7 +124,7 @@ void Ball::Load_From_Savegame(SaveLevelObject* save_object)
     MovingSprite::Load_From_Savegame(save_object);
 }
 
-void Ball::Set_Ball_Type(ball_effect type)
+void Ball::Set_Ball_Type(BallEffect type)
 {
     Clear_Images();
 
@@ -305,10 +305,10 @@ void Ball::Generate_Particles(ParticleEmitter* anim /* = NULL */) const
     }
 }
 
-Col_Valid_Type Ball::Validate_Collision(Sprite* obj)
+CollisionValidType Ball::Validate_Collision(Sprite* obj)
 {
     // basic validation checking
-    Col_Valid_Type basic_valid = Validate_Collision_Ghost(obj);
+    CollisionValidType basic_valid = Validate_Collision_Ghost(obj);
 
     // found valid collision
     if (basic_valid != COL_VTYPE_NOT_POSSIBLE) {

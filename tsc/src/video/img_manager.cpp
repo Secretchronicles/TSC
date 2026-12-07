@@ -123,7 +123,7 @@ void ImageManager::Grab_Textures(bool from_file /* = false */, bool draw_gui /* 
     unsigned int file_count = objects.size();
 
     // save all textures
-    for (GL_Surface_List::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+    for (GLSurfaceList::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         // get surface
         GLSurface* obj = (*itr);
 
@@ -169,7 +169,7 @@ void ImageManager::Restore_Textures(bool draw_gui /* = false */)
     unsigned int file_count = m_saved_textures.size();
 
     // load back into hardware textures
-    for (Saved_Texture_List::iterator itr = m_saved_textures.begin(); itr != m_saved_textures.end(); ++itr) {
+    for (SavedTextureList::iterator itr = m_saved_textures.begin(); itr != m_saved_textures.end(); ++itr) {
         // get saved texture
         SavedTexture* soft_tex = (*itr);
 
@@ -195,7 +195,7 @@ void ImageManager::Restore_Textures(bool draw_gui /* = false */)
 
 void ImageManager::Delete_Image_Textures(void)
 {
-    for (GL_Surface_List::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
+    for (GLSurfaceList::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
         // get object
         GLSurface* obj = (*itr);
 

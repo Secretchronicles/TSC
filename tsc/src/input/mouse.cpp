@@ -402,11 +402,11 @@ ObjectCollision* MouseCursor::Get_First_Editor_Collsion(float px /* = 0.0f */, f
 
 ObjectCollision* MouseCursor::Get_First_Mouse_Collision(const GLRect& mouse_rect)
 {
-    cSprite_List sprite_objects;
+    SpriteList sprite_objects;
     m_sprite_manager->Get_Objects_sorted(sprite_objects, true, true);
 
     // check objects
-    for (cSprite_List::reverse_iterator itr = sprite_objects.rbegin(); itr != sprite_objects.rend(); ++itr) {
+    for (SpriteList::reverse_iterator itr = sprite_objects.rbegin(); itr != sprite_objects.rend(); ++itr) {
         Sprite* obj = (*itr);
 
         // ignore spawned or destroyed objects
@@ -726,14 +726,14 @@ void MouseCursor::Add_Copy_Object(Sprite* sprite)
     m_copy_objects.push_back(copy_object);
 }
 
-void MouseCursor::Add_Copy_Objects(cSprite_List& spritelist)
+void MouseCursor::Add_Copy_Objects(SpriteList& spritelist)
 {
     if (spritelist.empty()) {
         return;
     }
 
     // insert all objects
-    for (cSprite_List::iterator itr = spritelist.begin(); itr != spritelist.end(); ++itr) {
+    for (SpriteList::iterator itr = spritelist.begin(); itr != spritelist.end(); ++itr) {
         Sprite* obj = (*itr);
 
         Add_Copy_Object(obj);
@@ -803,7 +803,7 @@ void MouseCursor::Paste_Copy_Objects(float px, float py)
         return;
     }
 
-    cSprite_List new_objects;
+    SpriteList new_objects;
     std::unordered_map<int, int> groups;
 
     for (CopyObjectList::iterator itr = m_copy_objects.begin(); itr != m_copy_objects.end(); ++itr) {
@@ -838,14 +838,14 @@ void MouseCursor::Paste_Copy_Objects(float px, float py)
     Add_Selected_Objects(new_objects, true);
 }
 
-cSprite_List MouseCursor::Editor_Group_Members(Sprite* sprite) const
+SpriteList MouseCursor::Editor_Group_Members(Sprite* sprite) const
 {
     if (!sprite)
         return {};
     if (sprite->m_editor_group <= 0 || !m_sprite_manager)
         return {sprite};
 
-    cSprite_List members;
+    SpriteList members;
     for (auto* candidate : m_sprite_manager->objects) {
         if (candidate->m_editor_group == sprite->m_editor_group && !candidate->m_auto_destroy)
             members.push_back(candidate);
@@ -927,14 +927,14 @@ bool MouseCursor::Add_Selection_Member(Sprite* sprite, bool from_user)
     return true;
 }
 
-void MouseCursor::Add_Selected_Objects(cSprite_List& spritelist, bool from_user /* = false */)
+void MouseCursor::Add_Selected_Objects(SpriteList& spritelist, bool from_user /* = false */)
 {
     if (spritelist.empty()) {
         return;
     }
 
     // insert all objects
-    for (cSprite_List::iterator itr = spritelist.begin(); itr != spritelist.end(); ++itr) {
+    for (SpriteList::iterator itr = spritelist.begin(); itr != spritelist.end(); ++itr) {
         Sprite* obj = (*itr);
 
         Add_Selected_Object(obj, from_user);
@@ -966,9 +966,9 @@ bool MouseCursor::Remove_Selected_Object(const Sprite* sprite, bool no_user /* =
     return false;
 }
 
-cSprite_List MouseCursor::Get_Selected_Objects(void)
+SpriteList MouseCursor::Get_Selected_Objects(void)
 {
-    cSprite_List spritelist;
+    SpriteList spritelist;
 
     for (SelectedObjectList::iterator itr = m_selected_objects.begin(); itr != m_selected_objects.end(); ++itr) {
         SelectedObject* object = (*itr);
@@ -1128,7 +1128,7 @@ bool MouseCursor::Get_Snap_Pos(GLPoint& new_pos, float snap, SelectedObject* src
     Sprite* snap_obj = NULL;
 
     // check objects for overlap
-    for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
+    for (SpriteList::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
         Sprite* obj = (*itr);
 
         // don't check selected objects
@@ -1412,7 +1412,7 @@ void MouseCursor::Detach_Editor_Object(Sprite* sprite)
         m_last_clicked_object = nullptr;
 }
 
-void MouseCursor::Record_Added_Objects(const cSprite_List& objects, Sprite* placing)
+void MouseCursor::Record_Added_Objects(const SpriteList& objects, Sprite* placing)
 {
     std::vector<ObjectEdit> edit;
     for (auto* object : objects) {
@@ -1537,7 +1537,7 @@ void MouseCursor::ArtworkState::Restore(Sprite& sprite) &&
     sprite.Set_Animation(animated);
 }
 
-void MouseCursor::Replace_Artwork(const cSprite_List& sprites, const fs::path& filename)
+void MouseCursor::Replace_Artwork(const SpriteList& sprites, const fs::path& filename)
 {
     if (filename.empty())
         return;
@@ -1891,7 +1891,7 @@ void MouseCursor::Update_Selection(void)
         }
 
         // add selected objects
-        for (cSprite_List::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
+        for (SpriteList::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
             Sprite* obj = (*itr);
 
             // don't check spawned/destroyed objects

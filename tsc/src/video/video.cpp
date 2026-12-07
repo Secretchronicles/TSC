@@ -1683,10 +1683,10 @@ std::optional<sf::Event> Video::WaitEvent() {
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
-void Draw_Effect_Out(Effect_Fadeout effect /* = EFFECT_OUT_RANDOM */, float speed /* = 1 */)
+void Draw_Effect_Out(EffectFadeOut effect /* = EFFECT_OUT_RANDOM */, float speed /* = 1 */)
 {
     if (effect == EFFECT_OUT_RANDOM) {
-        effect = static_cast<Effect_Fadeout>((rand() % (EFFECT_OUT_AMOUNT - 1)) + 1);
+        effect = static_cast<EffectFadeOut>((rand() % (EFFECT_OUT_AMOUNT - 1)) + 1);
     }
 
     switch (effect) {
@@ -2095,13 +2095,13 @@ void Draw_Effect_Out(Effect_Fadeout effect /* = EFFECT_OUT_RANDOM */, float spee
     pFramerate->Update();
 }
 
-void Draw_Effect_In(Effect_Fadein effect /* = EFFECT_IN_RANDOM */, float speed /* = 1 */)
+void Draw_Effect_In(EffectFadeIn effect /* = EFFECT_IN_RANDOM */, float speed /* = 1 */)
 {
     // Clear render cache
     pRenderer->Clear(true);
 
     if (effect == EFFECT_IN_RANDOM) {
-        effect = static_cast<Effect_Fadein>((rand() % (EFFECT_IN_AMOUNT - 1)) + 1);
+        effect = static_cast<EffectFadeIn>((rand() % (EFFECT_IN_AMOUNT - 1)) + 1);
     }
 
     switch (effect) {

@@ -483,7 +483,7 @@ bool Gee::Is_Draw_Valid(void)
     return valid;
 }
 
-Col_Valid_Type Gee::Validate_Collision(Sprite* obj)
+CollisionValidType Gee::Validate_Collision(Sprite* obj)
 {
     if (obj->m_massive_type == MASS_MASSIVE) {
         switch (obj->m_type) {

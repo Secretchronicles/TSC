@@ -351,7 +351,7 @@ void TurtleBoss::Update_Instant_Dying()
     Update_Normal_Dying();
 }
 
-void TurtleBoss::Set_Turtle_Moving_State(TurtleBoss_state new_state)
+void TurtleBoss::Set_Turtle_Moving_State(TurtleBossState new_state)
 {
     if (new_state == m_turtle_state) {
         return;
@@ -665,10 +665,10 @@ void TurtleBoss::Update_Velocity_Max(void)
     }
 }
 
-Col_Valid_Type TurtleBoss::Validate_Collision(Sprite* obj)
+CollisionValidType TurtleBoss::Validate_Collision(Sprite* obj)
 {
     // basic validation checking
-    Col_Valid_Type basic_valid = Validate_Collision_Ghost(obj);
+    CollisionValidType basic_valid = Validate_Collision_Ghost(obj);
 
     // found valid collision
     if (basic_valid != COL_VTYPE_NOT_POSSIBLE) {

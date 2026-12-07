@@ -56,15 +56,15 @@ LevelExit::LevelExit(XmlAttributes& attributes, SpriteManager* sprite_manager)
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
 
     // type
-    Level_Exit_type type = m_exit_type;
+    LevelExitType type = m_exit_type;
     if (attributes.count("type") > 0)
-        type = static_cast<Level_Exit_type>(string_to_int(attributes["type"]));
+        type = static_cast<LevelExitType>(string_to_int(attributes["type"]));
     Set_Type(type);
 
     // motion
-    Camera_movement cm = m_exit_motion;
+    CameraMovement cm = m_exit_motion;
     if (attributes.count("camera_motion") > 0)
-        cm = static_cast<Camera_movement>(string_to_int(attributes["camera_motion"]));
+        cm = static_cast<CameraMovement>(string_to_int(attributes["camera_motion"]));
     Set_Camera_Motion(cm);
 
     // destination level
@@ -432,12 +432,12 @@ void LevelExit::Activate(void)
     }
 }
 
-void LevelExit::Set_Type(Level_Exit_type exit_type)
+void LevelExit::Set_Type(LevelExitType exit_type)
 {
     m_exit_type = exit_type;
 }
 
-void LevelExit::Set_Camera_Motion(Camera_movement camera_motion)
+void LevelExit::Set_Camera_Motion(CameraMovement camera_motion)
 {
     m_exit_motion = camera_motion;
 }
@@ -653,7 +653,7 @@ bool LevelExit::Editor_Type_Select(const CEGUI::EventArgs& event)
 {
     const auto& args = static_cast<const CEGUI::WindowEventArgs&>(event);
     auto* item = static_cast<CEGUI::Combobox*>(args.window)->getSelectedItem();
-    Set_Type(static_cast<Level_Exit_type>(item->getID()));
+    Set_Type(static_cast<LevelExitType>(item->getID()));
     return true;
 }
 

@@ -156,7 +156,7 @@ void OverworldPlayer::Set_Direction(const ObjectDirection dir, bool new_start_di
     Update_Vel();
 }
 
-void OverworldPlayer::Set_Type(Alex_type new_type)
+void OverworldPlayer::Set_Type(AlexType new_type)
 {
     // already set
     if (m_alex_state == new_type) {
@@ -239,7 +239,7 @@ void OverworldPlayer::Reset(void)
     Set_Direction(DIR_UNDEFINED);
 }
 
-void OverworldPlayer::Action_Interact(input_identifier key_type)
+void OverworldPlayer::Action_Interact(InputIdentifier key_type)
 {
     // Left
     if (key_type == INP_LEFT) {
@@ -271,7 +271,7 @@ void OverworldPlayer::Action_Interact(input_identifier key_type)
     }
 }
 
-void OverworldPlayer::Action_Stop_Interact(input_identifier key_type)
+void OverworldPlayer::Action_Stop_Interact(InputIdentifier key_type)
 {
     // nothing yet
 }

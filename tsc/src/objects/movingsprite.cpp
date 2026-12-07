@@ -230,7 +230,7 @@ void MovingSprite::Move(float move_x, float move_y, bool real /* = false */)
     Check_And_Handle_Out_Of_Level(move_x, move_y);
 }
 
-ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y, float step_size_x, float step_size_y, float final_pos_x, float final_pos_y, cSprite_List sprite_list, bool stop_on_internal /* = false */)
+ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y, float step_size_x, float step_size_y, float final_pos_x, float final_pos_y, SpriteList sprite_list, bool stop_on_internal /* = false */)
 {
     if (sprite_list.empty()) {
         Sprite::Move(final_pos_x - m_pos_x, final_pos_y - m_pos_y, true);
@@ -272,7 +272,7 @@ ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y,
                 }
                 // remove internal collision from further checks
                 else if (col_list_temp->objects.size()) {
-                    for (cObjectCollision_List::iterator itr = col_list_temp->objects.begin(); itr != col_list_temp->objects.end(); ++itr) {
+                    for (ObjectCollisionList::iterator itr = col_list_temp->objects.begin(); itr != col_list_temp->objects.end(); ++itr) {
                         ObjectCollision* col = (*itr);
 
                         if (col->m_valid_type != COL_VTYPE_INTERNAL) {
@@ -280,7 +280,7 @@ ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y,
                         }
 
                         // find in sprite list
-                        cSprite_List::iterator sprite_itr = std::find(sprite_list.begin(), sprite_list.end(), col->m_obj);
+                        SpriteList::iterator sprite_itr = std::find(sprite_list.begin(), sprite_list.end(), col->m_obj);
 
                         // not found
                         if (sprite_itr == sprite_list.end()) {
@@ -349,7 +349,7 @@ ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y,
                 }
                 // remove internal collision from further checks
                 else if (col_list_temp->objects.size()) {
-                    for (cObjectCollision_List::iterator itr = col_list_temp->objects.begin(); itr != col_list_temp->objects.end(); ++itr) {
+                    for (ObjectCollisionList::iterator itr = col_list_temp->objects.begin(); itr != col_list_temp->objects.end(); ++itr) {
                         ObjectCollision* col = (*itr);
 
                         if (col->m_valid_type != COL_VTYPE_INTERNAL) {
@@ -357,7 +357,7 @@ ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y,
                         }
 
                         // find in sprite list
-                        cSprite_List::iterator sprite_itr = std::find(sprite_list.begin(), sprite_list.end(), col->m_obj);
+                        SpriteList::iterator sprite_itr = std::find(sprite_list.begin(), sprite_list.end(), col->m_obj);
 
                         // not found
                         if (sprite_itr == sprite_list.end()) {
@@ -444,7 +444,7 @@ void MovingSprite::Col_Move(float move_x, float move_y, bool real /* = false */,
             complete_rect.m_h -= move_y;
         }
 
-        cSprite_List sprite_list;
+        SpriteList sprite_list;
         m_sprite_manager->Get_Colliding_Objects(sprite_list, complete_rect, true, this);
 
         // step size
@@ -660,7 +660,7 @@ void MovingSprite::Draw(SurfaceRequest* request /* = NULL */)
     }
 }
 
-ObjectCollisionType* MovingSprite::Collision_Check_Absolute(const float x, const float y, const float w /* = 0 */, const float h /* = 0 */, const ColCheckType check_type /* = COLLIDE_COMPLETE */, cSprite_List* objects /* = NULL */)
+ObjectCollisionType* MovingSprite::Collision_Check_Absolute(const float x, const float y, const float w /* = 0 */, const float h /* = 0 */, const ColCheckType check_type /* = COLLIDE_COMPLETE */, SpriteList* objects /* = NULL */)
 {
     // save original rect
     GLRect new_rect;
@@ -717,7 +717,7 @@ ObjectCollisionType* MovingSprite::Collision_Check_Absolute(const float x, const
     return Collision_Check(&new_rect, check_type, objects);
 }
 
-ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const ColCheckType check_type /* = COLLIDE_COMPLETE */, cSprite_List* objects /* = NULL */)
+ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const ColCheckType check_type /* = COLLIDE_COMPLETE */, SpriteList* objects /* = NULL */)
 {
     // blocking collisions list
     ObjectCollisionType* col_list = new ObjectCollisionType();
@@ -734,7 +734,7 @@ ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const
         // Player
         if (m_type != TYPE_PLAYER && new_rect.Intersects(pActive_Player->m_col_rect)) {
             // validate
-            Col_Valid_Type col_valid = Validate_Collision(pActive_Player);
+            CollisionValidType col_valid = Validate_Collision(pActive_Player);
 
             // ignore internal collisions
             if (check_type == COLLIDE_ONLY_BLOCKING) {
@@ -758,7 +758,7 @@ ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const
     }
 
     // Check objects
-    for (cSprite_List::iterator itr = objects->begin(); itr != objects->end(); ++itr) {
+    for (SpriteList::iterator itr = objects->begin(); itr != objects->end(); ++itr) {
         // get object pointer
         Sprite* level_object = (*itr);
 
@@ -783,7 +783,7 @@ ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const
         }
 
         // validate
-        Col_Valid_Type col_valid = Validate_Collision(level_object);
+        CollisionValidType col_valid = Validate_Collision(level_object);
 
         // not a valid collision
         if (col_valid == COL_VTYPE_NOT_VALID) {
@@ -917,7 +917,7 @@ void MovingSprite::Check_on_Ground(void)
     Reset_On_Ground();
 
     // possible ground objects
-    for (cObjectCollision_List::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
+    for (ObjectCollisionList::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
         ObjectCollision* col = (*itr);
 
         // ground collision found
@@ -939,7 +939,7 @@ void MovingSprite::Update_Anti_Stuck(void)
     ObjectCollisionType* col_list = Collision_Check(&m_col_rect, COLLIDE_ONLY_BLOCKING);
 
     // check collisions
-    for (cObjectCollision_List::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
+    for (ObjectCollisionList::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
         ObjectCollision* collision = (*itr);
         Sprite* col_obj = collision->m_obj;
 
@@ -1161,7 +1161,7 @@ void MovingSprite::Handle_Move_Object_Collision(const ObjectCollision* collision
     }
 }
 
-Col_Valid_Type MovingSprite::Validate_Collision(Sprite* obj)
+CollisionValidType MovingSprite::Validate_Collision(Sprite* obj)
 {
     if (obj->m_massive_type == MASS_MASSIVE) {
         return COL_VTYPE_BLOCKING;
@@ -1176,7 +1176,7 @@ Col_Valid_Type MovingSprite::Validate_Collision(Sprite* obj)
     return COL_VTYPE_NOT_VALID;
 }
 
-Col_Valid_Type MovingSprite::Validate_Collision_Ghost(Sprite* obj)
+CollisionValidType MovingSprite::Validate_Collision_Ghost(Sprite* obj)
 {
     if (obj->m_type == TYPE_BONUS_BOX || obj->m_type == TYPE_SPIN_BOX) {
         BaseBox* box = static_cast<BaseBox*>(obj);
@@ -1199,7 +1199,7 @@ Col_Valid_Type MovingSprite::Validate_Collision_Ghost(Sprite* obj)
     return COL_VTYPE_NOT_POSSIBLE;
 }
 
-Col_Valid_Type MovingSprite::Validate_Collision_Object_On_Top(MovingSprite* moving_sprite)
+CollisionValidType MovingSprite::Validate_Collision_Object_On_Top(MovingSprite* moving_sprite)
 {
     /* hack : ignore early jumping player because we collide move earlier
     * also see cPlayer::Handle_Collision_Massive

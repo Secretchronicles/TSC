@@ -35,22 +35,22 @@ namespace TSC {
             uint32_t m_time_min;
             uint32_t m_time_max;
 
-            typedef std::pair<int, int> Entry_Type;
-            typedef std::vector<Entry_Type> List_Type;
+            typedef std::pair<int, int> EntryType;
+            typedef std::vector<EntryType> ListType;
 
-            List_Type m_branches;
+            ListType m_branches;
         };
 
         /* *** *** *** *** *** *** *** Parser *** *** *** *** *** *** *** *** *** *** */
         class Parser : public Fileparser
         {
         public:
-            typedef std::vector<FrameInfo> List_Type;
+            typedef std::vector<FrameInfo> ListType;
 
             Parser(uint32_t time);
             bool HandleMessage(const std::string* parts, unsigned int count, unsigned int line);
 
-            List_Type m_images;
+            ListType m_images;
             uint32_t m_time_min;
             uint32_t m_time_max;
         };
@@ -171,12 +171,12 @@ namespace TSC {
 
 
         // Surface list
-        typedef vector<Surface> Surface_List;
-        Surface_List m_images;
+        typedef vector<Surface> SurfaceList;
+        SurfaceList m_images;
 
         // Image set names
-        typedef std::map<std::string, std::pair<int, int> > Name_Map;
-        Name_Map m_named_ranges;
+        typedef std::map<std::string, std::pair<int, int> > NameMap;
+        NameMap m_named_ranges;
 
     };
 
