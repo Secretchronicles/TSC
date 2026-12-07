@@ -212,6 +212,9 @@ void Ball::Destroy(void)
 
 void Ball::Update(void)
 {
+    if (m_auto_destroy)
+        return;
+
     if (Has_Lost_Player_Owner()) {
         // The player can disappear during scene cleanup. Do not start a hit animation.
         MovingSprite::Destroy();
@@ -224,6 +227,7 @@ void Ball::Update(void)
     // if this is out of range
     if (!Is_In_Range()) {
         Destroy();
+        return;
     }
 
     Update_Animation();
