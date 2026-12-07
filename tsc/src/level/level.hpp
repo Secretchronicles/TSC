@@ -279,7 +279,6 @@ namespace TSC {
         std::int64_t Get_Flashlight_Battery() const;
         std::int64_t m_flashlight_capacity = 0;
         float m_flashlight_range = 240.0f;
-        bool m_flashlight_on = false;
         bool m_flashlight_key_held = false;
 
         CourseClearThresholds m_course_clear_thresholds = no_course_clear_thresholds;

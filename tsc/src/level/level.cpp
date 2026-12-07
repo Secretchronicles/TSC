@@ -447,7 +447,6 @@ void Level::Unload(bool delayed /* = false */)
     m_ambient_light = 1.0f;
     m_lights = {};
     m_flashlight_capacity = 0;
-    m_flashlight_on = false;
     m_flashlight_key_held = false;
     m_gravity_scale = 1.0f;
     m_camera_zoom = 1.0f;
@@ -845,6 +844,7 @@ void Level::Leave(const GameMode next_mode /* = MODE_NOTHING */)
 
 namespace {
 constexpr char flashlight_battery_key[] = "tsc:flashlight_battery_us";
+constexpr char flashlight_on_key[] = "tsc:flashlight_on";
 }
 
 void Level::Enable_Flashlight(float seconds, float range)
@@ -863,7 +863,7 @@ std::int64_t Level::Get_Flashlight_Battery() const
 
 FlashlightBeam Level::Get_Flashlight_Beam() const
 {
-    if (!m_flashlight_on || Get_Flashlight_Battery() == 0 || !pLevel_Player || !pLevel_Player->m_active ||
+    if (!m_scene_values.count(flashlight_on_key) || Get_Flashlight_Battery() == 0 || !pLevel_Player || !pLevel_Player->m_active ||
         pLevel_Player->m_alex_type == ALEX_DEAD || pLevel_Player->Get_Warping())
         return {};
     const auto& player = pLevel_Player->m_col_rect;
@@ -883,7 +883,7 @@ void Level::Update_Flashlight()
         const auto remaining = std::max(std::int64_t{0}, Get_Flashlight_Battery() - elapsed);
         m_scene_values[flashlight_battery_key] = remaining;
         if (remaining == 0) {
-            m_flashlight_on = false;
+            m_scene_values.erase(flashlight_on_key);
             beam = {};
             gp_hud->Set_Text(_("Flashlight battery empty"));
         }
@@ -1116,8 +1116,12 @@ void Level::Handle_Gameplay_Input(InputIdentifier input, bool pressed, bool noti
 
     Get_Level_Replay().Record_Input(input, pressed, notify_script);
     if (input == INP_FLASHLIGHT) {
-        if (pressed && !m_flashlight_key_held && Get_Flashlight_Battery() > 0)
-            m_flashlight_on = !m_flashlight_on;
+        // The switch shares the battery's saved scene state. The key latch
+        // belongs to the current input session and is reset on load.
+        if (pressed && !m_flashlight_key_held && Get_Flashlight_Battery() > 0) {
+            if (!m_scene_values.erase(flashlight_on_key))
+                m_scene_values.emplace(flashlight_on_key, 1);
+        }
         m_flashlight_key_held = pressed;
         return;
     }
@@ -1647,7 +1651,6 @@ void Level::Reinitialize_MRuby_Interpreter()
     m_sun = m_authored_sun;
     m_lights = {};
     m_flashlight_capacity = 0;
-    m_flashlight_on = false;
     m_flashlight_key_held = false;
     if (Game_Mode == MODE_LEVEL && pActive_Level == this && gp_hud)
         gp_hud->Set_Boss_Health(std::nullopt);
