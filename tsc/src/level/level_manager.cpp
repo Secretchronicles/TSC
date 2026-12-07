@@ -187,6 +187,20 @@ bool LevelManager::Set_Active(Level* level)
     return true;
 }
 
+void LevelManager::Release_Unloaded_Levels()
+{
+    for (auto it = objects.begin(); it != objects.end();) {
+        auto* level = *it;
+        if (level != pActive_Level && !level->Is_Loaded()) {
+            it = objects.erase(it);
+            delete level;
+        }
+        else {
+            ++it;
+        }
+    }
+}
+
 Level* LevelManager::Get(const std::string& levelname)
 {
     for (vector<Level*>::iterator itr = objects.begin(); itr != objects.end(); ++itr) {

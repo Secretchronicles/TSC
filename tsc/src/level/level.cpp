@@ -766,6 +766,9 @@ void Level::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     // set animation manager
     pActive_Animation_Manager = m_animation_manager;
 
+    // The camera, editor, player and animation manager now all use this level.
+    pLevel_Manager->Release_Unloaded_Levels();
+
     // disable world editor
     pWorld_Editor->Disable();
 

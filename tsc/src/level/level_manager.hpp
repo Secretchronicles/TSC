@@ -57,6 +57,8 @@ namespace TSC {
         Level* Load(std::string levelname, bool loading_sublevel = false);
         // Set active level
         bool Set_Active(Level* level);
+        // Release unloaded cache entries after the active scene has been rebound.
+        void Release_Unloaded_Levels();
         // Get level pointer
         Level* Get(const std::string& levelname);
         /* Return the level path if level is valid else empty().

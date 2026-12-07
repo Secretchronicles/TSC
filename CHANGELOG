@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Release levels configured to unload on exit after the next
+	  level takes over the active camera, editor and player.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Count sprites in the active camera scene in the debug window.
 	  Rebind the title scene editor target before releasing the old level.
 		(by Lauri Ojansivu)
