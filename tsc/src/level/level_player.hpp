@@ -181,6 +181,7 @@ namespace TSC {
 
         // default update
         virtual void Update(void);
+        bool Set_Gravity_Direction(ObjectDirection direction) override;
 
         // Draw
         virtual void Draw(SurfaceRequest* request = NULL);
@@ -259,6 +260,7 @@ namespace TSC {
         bool Try_Lemon_Hit(Enemy& enemy, ObjectDirection direction);
 
     protected:
+        void Update_Oriented_Movement(float horizontal);
         void Notify_Type_Change(AlexType previous);
         bool m_notifying_type_change = false;
         bool Try_Activate_Level_Exit(ObjectDirection direction);

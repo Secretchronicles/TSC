@@ -1,5 +1,13 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Add scriptable gravity directions for moving sprites and correct UID range selection.
+		Rotate Alex and his collision bounds for walking and jumping on walls and ceilings.
+		Add a level editor trigger for changing gravity on entry.
+		Let Furballs patrol walls and ceilings under directional gravity.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Resolve the Windows gettext and iconv headers and libraries through CMake.
 		(by Lauri Ojansivu)
 

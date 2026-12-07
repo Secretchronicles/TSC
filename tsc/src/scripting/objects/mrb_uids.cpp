@@ -86,7 +86,7 @@ static mrb_value _Index(mrb_state* p_state, mrb_value cache, mrb_value ruid)
  *
  *   [uid]   → a_sprite
  *   [range] → an_array
- *   [ary]   → an_array
+ *   [uid, ...] → an_array
  *
  * Retrieve an MRuby object for the sprite with the unique identifier
  * C<uid>. The first time you call this method with a given UID, it
@@ -106,9 +106,10 @@ static mrb_value _Index(mrb_state* p_state, mrb_value cache, mrb_value ruid)
  * =item [range]
  *
  * Instead of requesting a single sprite, request a list of sprites
- * corresponding to the given range of UIDs.
+ * corresponding to the given range of UIDs. An exclusive range omits
+ * its last UID.
  *
- * =item [ary]
+ * =item [uid, ...]
  *
  * Instead of requesting a single sprite, request a list of sprites
  * corresponding to the given UIDs.
@@ -120,7 +121,7 @@ static mrb_value _Index(mrb_state* p_state, mrb_value cache, mrb_value ruid)
  * Returns an instance of class C<Sprite> or one of its subclasses, as
  * required. If the requested UID can’t be found, returns C<nil>.
  *
- * If you passed a range or array, you’ll get an array containing the
+ * If you passed a range or multiple UIDs, you’ll get an array containing the
  * requested C<Sprite> subclass instances instead. The array may
  * contain C<nil> values for sprites that could not be found.
  *
@@ -138,7 +139,7 @@ static mrb_value _Index(mrb_state* p_state, mrb_value cache, mrb_value ruid)
 static mrb_value Index(mrb_state* p_state, mrb_value self)
 {
     mrb_value* args = NULL;
-    int count = 0;
+    mrb_int count = 0;
     mrb_get_args(p_state, "*", &args, &count);
 
     mrb_value cache = mrb_iv_get(p_state, self, mrb_intern_cstr(p_state, "cache"));
@@ -169,8 +170,11 @@ static mrb_value Index(mrb_state* p_state, mrb_value self)
             }
 
             ary = mrb_ary_new(p_state);
-            for (mrb_int i=mrb_fixnum(start); i <= mrb_fixnum(end); i++)
+            for (mrb_int i = mrb_fixnum(start); i < mrb_fixnum(end); ++i)
                 mrb_ary_push(p_state, ary, _Index(p_state, cache, mrb_fixnum_value(i)));
+            if (mrb_fixnum(start) <= mrb_fixnum(end) &&
+                !mrb_test(mrb_funcall(p_state, arg, "exclude_end?", 0)))
+                mrb_ary_push(p_state, ary, _Index(p_state, cache, end));
 
             return ary;
         default:
@@ -238,7 +242,7 @@ void TSC::Scripting::Init_UIDS(mrb_state* p_state)
     // UID 0 is always the player
     mrb_hash_set(p_state, cache, mrb_fixnum_value(0), mrb_const_get(p_state, mrb_obj_value(p_state->object_class), mrb_intern_cstr(p_state, "Player")));
 
-    mrb_define_class_method(p_state, p_rmUIDS, "[]", Index, MRB_ARGS_REQ(1));
+    mrb_define_class_method(p_state, p_rmUIDS, "[]", Index, MRB_ARGS_REQ(1) | MRB_ARGS_REST());
     mrb_define_class_method(p_state, p_rmUIDS, "cache_size", Cache_Size, MRB_ARGS_NONE());
     mrb_define_class_method(p_state, p_rmUIDS, "cached_uids", Cached_UIDs, MRB_ARGS_NONE());
 }

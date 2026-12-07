@@ -283,6 +283,8 @@ namespace TSC {
         float m_gravity_max;
         float Get_Gravity_Scale() const { return m_gravity_scale; }
         void Set_Gravity_Scale(float scale) { m_gravity_scale = scale; }
+        ObjectDirection Get_Gravity_Direction() const { return m_gravity_direction; }
+        virtual bool Set_Gravity_Direction(ObjectDirection direction);
 
         // current direction
         ObjectDirection m_direction;
@@ -305,14 +307,17 @@ namespace TSC {
         float m_freeze_counter;
 
     protected:
-        // Apply falling acceleration for this frame, up to the configured terminal velocity.
+        // Accelerate in the gravity direction up to the configured terminal velocity.
         void Apply_Gravity(float acceleration);
+        int Gravity_Rotation() const;
+        ObjectDirection To_Gravity_Local_Direction(ObjectDirection world_direction) const;
         bool m_ignore_gravity = false;
         bool Ignores_Terrain(const Sprite* sprite) const;
         bool m_passthrough_terrain = false;
 
     private:
         float m_gravity_scale = 1.0f;
+        ObjectDirection m_gravity_direction = DIR_DOWN;
         /* moves in steps and checks in both directions simultaneous
          * returns the found collisions
          * sprite_list : objects to check

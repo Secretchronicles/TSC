@@ -626,7 +626,11 @@ namespace TSC {
         AxisRotation m_start_vertical_axis;
         AxisRotation m_start_horizontal_axis;
 
+    protected:
+        // Rotate the drawn sprite and its bounds together in quarter turns.
         void Set_Tile_Rotation(int degrees);
+
+    private:
         void Update_Tile_Bounds();
 
         int m_tile_rotation = 0;

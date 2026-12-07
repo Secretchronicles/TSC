@@ -1870,7 +1870,7 @@ void LevelPlayer::Set_Moving_State(MovingSpriteState new_state)
 
     // # before new state is set
     if (new_state == STA_STAY) {
-        if (m_ground_object) {
+        if (m_ground_object && Get_Gravity_Direction() == DIR_DOWN) {
             m_vely = 0.0f;
         }
     }
@@ -2013,6 +2013,7 @@ void LevelPlayer::Reset_Save(void)
 void LevelPlayer::Reset(bool full /* = true */)
 {
     // reset level states
+    Set_Gravity_Direction(DIR_DOWN);
     Clear_Blocked_Warp_Exits();
     m_quicksand_speed = 0.0f;
     m_quicksand_submerged = 0.0f;
@@ -2062,6 +2063,48 @@ void LevelPlayer::Reset_Position(void)
     Col_Move(0.0f, m_start_image->m_h - m_rect.m_h, true, false, false);
 }
 
+bool LevelPlayer::Set_Gravity_Direction(ObjectDirection direction)
+{
+    const auto previous = Get_Gravity_Direction();
+    if (!MovingSprite::Set_Gravity_Direction(direction))
+        return false;
+    if (previous == direction)
+        return true;
+
+    Stop_Ducking();
+    Set_Moving_State(STA_FALL);
+    Set_Tile_Rotation(Gravity_Rotation());
+    return true;
+}
+
+void LevelPlayer::Update_Oriented_Movement(float horizontal)
+{
+    if (m_state == STA_OBJ_LINKED)
+        return;
+
+    const auto gravity = Get_Gravity_Direction();
+    const bool on_wall = gravity == DIR_LEFT || gravity == DIR_RIGHT;
+    // The local right key follows the direction Alex faces when rotated.
+    const float tangent_sign = gravity == DIR_LEFT ? 1.0f : -1.0f;
+    float& tangent_velocity = on_wall ? m_vely : m_velx;
+    const float speed = 5.0f * Get_Vel_Modifier();
+    const float desired_velocity = horizontal * speed * tangent_sign;
+    const float step = pFramerate->m_speed_factor * (m_ground_object ? 1.25f : 0.6f);
+    tangent_velocity += std::clamp(desired_velocity - tangent_velocity, -step, step);
+
+    if (horizontal != 0.0f)
+        m_direction = horizontal < 0.0f ? DIR_LEFT : DIR_RIGHT;
+    if (m_ground_object) {
+        (on_wall ? m_velx : m_vely) = 0.0f;
+        Set_Moving_State(std::abs(tangent_velocity) > 0.1f ? STA_WALK : STA_STAY);
+    }
+    else {
+        Apply_Gravity(2.8f);
+        if (m_state != STA_JUMP)
+            Set_Moving_State(STA_FALL);
+    }
+}
+
 void LevelPlayer::Update(void)
 {
     if (editor_enabled) {
@@ -2083,7 +2126,11 @@ void LevelPlayer::Update(void)
     const float vertical = static_cast<float>(held(pPreferences->m_key_down, pJoystick->Down())) -
         static_cast<float>(held(pPreferences->m_key_up, pJoystick->Up()) ||
             held(pPreferences->m_key_jump, pJoystick->Button(pPreferences->m_joy_button_jump)));
-    if (!Update_Swimming(horizontal, vertical)) {
+    const bool swimming = Update_Swimming(horizontal, vertical);
+    if (!swimming && Get_Gravity_Direction() != DIR_DOWN) {
+        Update_Oriented_Movement(gp_game_console->IsVisible() ? 0.0f : horizontal);
+    }
+    else if (!swimming) {
         Update_Jump_Keytime();
         Update_Jump();
         Update_Climbing();
@@ -3080,6 +3127,22 @@ float LevelPlayer::Get_Vel_Modifier(void) const
 
 void LevelPlayer::Action_Jump(bool enemy_jump /* = false */)
 {
+    const auto gravity = Get_Gravity_Direction();
+    if (!m_swimming && gravity != DIR_DOWN) {
+        if ((!m_ground_object && !enemy_jump) || m_state == STA_OBJ_LINKED || m_alex_type == ALEX_DEAD)
+            return;
+        const float impulse = enemy_jump ? 13.0f : 17.0f;
+        if (gravity == DIR_UP)
+            m_vely = impulse;
+        else
+            m_velx = gravity == DIR_LEFT ? impulse : -impulse;
+        Set_Moving_State(STA_JUMP);
+        if (!enemy_jump)
+            pAudio->Play_Sound(m_alex_type == ALEX_SMALL ? "player/jump_small.ogg" : "player/jump_big.ogg", RID_ALEX_JUMP);
+        Scripting::JumpEvent evt;
+        evt.Fire(pActive_Level->m_mruby, this);
+        return;
+    }
     if (m_swimming) {
         m_vely = std::min(m_vely, -6.0f);
         return;
@@ -3187,7 +3250,7 @@ bool LevelPlayer::Try_Activate_Level_Exit(ObjectDirection direction)
 void LevelPlayer::Action_Interact(InputIdentifier key_type)
 {
     if (key_type == INP_UP) {
-        if (Try_Activate_Level_Exit(DIR_UP)) {
+        if (Try_Activate_Level_Exit(DIR_UP) || Get_Gravity_Direction() != DIR_DOWN) {
             return;
         }
 
@@ -3198,7 +3261,7 @@ void LevelPlayer::Action_Interact(InputIdentifier key_type)
         }
     }
     else if (key_type == INP_DOWN) {
-        if (Try_Activate_Level_Exit(DIR_DOWN)) {
+        if (Try_Activate_Level_Exit(DIR_DOWN) || Get_Gravity_Direction() != DIR_DOWN) {
             return;
         }
 
@@ -3878,6 +3941,18 @@ void LevelPlayer::Handle_Collision_Massive(ObjectCollision* collision)
     //printf( "direction is %s\n", Get_Direction_Name( collision->m_direction ).c_str() );
 
     Sprite* col_obj = m_sprite_manager->Get_Pointer(collision->m_number);
+
+    if (Get_Gravity_Direction() != DIR_DOWN) {
+        if (collision->m_valid_type == COL_VTYPE_BLOCKING) {
+            if (collision->m_direction == DIR_LEFT || collision->m_direction == DIR_RIGHT)
+                m_velx = 0.0f;
+            else if (collision->m_direction == DIR_UP || collision->m_direction == DIR_DOWN)
+                m_vely = 0.0f;
+        }
+        if (collision->m_array == ARRAY_ACTIVE)
+            Send_Collision(collision);
+        return;
+    }
 
     // climbable
     if (col_obj->m_massive_type == MASS_CLIMBABLE && m_state != STA_CLIMB && m_state != STA_FLY) {

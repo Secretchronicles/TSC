@@ -786,6 +786,10 @@ by selecting it from the editor's menu.
 		<property name="object_tags" value="level;special" />
 	</item>
 	<item>
+		<property name="object_name" value="gravity_trigger" />
+		<property name="object_tags" value="level;special" />
+	</item>
+	<item>
 		<property name="object_name" value="slope" />
 		<property name="object_tags" value="level;special" />
 		<property name="rise" value="left" />

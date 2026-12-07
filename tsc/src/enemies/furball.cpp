@@ -229,8 +229,28 @@ void Furball::Set_Color(const DefaultColor& col)
     Set_Image_Set("walk", true);
 }
 
+bool Furball::Set_Gravity_Direction(ObjectDirection direction)
+{
+    if (!Enemy::Set_Gravity_Direction(direction))
+        return false;
+    Set_Tile_Rotation(Gravity_Rotation());
+    return true;
+}
+
 void Furball::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
 {
+    if (Get_Gravity_Direction() != DIR_DOWN) {
+        const auto local = To_Gravity_Local_Direction(col_dir);
+        if (local != DIR_UNDEFINED && local != m_direction)
+            return;
+        m_direction = Get_Opposite_Direction(m_direction);
+        if (local == DIR_UNDEFINED)
+            Update_Rotation_Hor();
+        else
+            Set_Image_Set("turn");
+        return;
+    }
+
     Enemy::Turn_Around(col_dir);
 
     if (col_dir == DIR_LEFT || col_dir == DIR_RIGHT) {
@@ -522,8 +542,18 @@ void Furball::Update(void)
                 Update_Rotation_Hor();
             }
         }
-        else {
+        else if (Get_Gravity_Direction() == DIR_DOWN) {
             Update_Velocity();
+        }
+        else {
+            const auto gravity = Get_Gravity_Direction();
+            float& tangent_velocity = gravity == DIR_UP ? m_velx : m_vely;
+            const float tangent_sign = gravity == DIR_LEFT ? 1.0f : -1.0f;
+            const float desired_velocity = (m_direction == DIR_LEFT ? -1.0f : 1.0f) * tangent_sign * m_velx_max;
+            const float step = m_velx_gain * pFramerate->m_speed_factor;
+            tangent_velocity += std::clamp(desired_velocity - tangent_velocity, -step, step);
+            if (m_velx_max > 0.0f)
+                Set_Animation_Speed(std::abs(tangent_velocity) / m_velx_max);
         }
     }
 }
@@ -707,7 +737,8 @@ void Furball::Handle_Collision_Player(ObjectCollision* collision)
 
 void Furball::Handle_Collision_Enemy(ObjectCollision* collision)
 {
-    if (collision->m_direction == DIR_RIGHT || collision->m_direction == DIR_LEFT) {
+    const auto local = To_Gravity_Local_Direction(collision->m_direction);
+    if (local == DIR_RIGHT || local == DIR_LEFT) {
         Turn_Around(collision->m_direction);
     }
 
@@ -732,6 +763,18 @@ void Furball::Handle_Collision_Massive(ObjectCollision* collision)
         // Ouch. Crate from above
         DownGrade(true);
         static_cast<MovingSprite*>(col_object)->Reset_On_Ground();
+    }
+
+    if (Get_Gravity_Direction() != DIR_DOWN) {
+        const auto local = To_Gravity_Local_Direction(collision->m_direction);
+        if (local == DIR_LEFT || local == DIR_RIGHT) {
+            (Get_Gravity_Direction() == DIR_UP ? m_velx : m_vely) = 0.0f;
+            Turn_Around(collision->m_direction);
+        }
+        else if (local == DIR_UP || local == DIR_DOWN) {
+            (Get_Gravity_Direction() == DIR_UP ? m_vely : m_velx) = 0.0f;
+        }
+        return;
     }
 
     if (collision->m_direction == DIR_TOP) {

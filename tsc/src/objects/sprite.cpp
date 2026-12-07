@@ -537,7 +537,8 @@ xmlpp::Element* Sprite::Save_To_XML_Node(xmlpp::Element* p_element)
     if (m_conveyor_speed != 0.0f)
         Add_Property(p_node, "conveyor_speed", m_conveyor_speed);
 
-    if (m_tile_rotation != 0) {
+    // Only placed tile artwork has an authored rotation. Actor orientation is runtime state.
+    if (m_tile_rotation != 0 && Is_Basic_Sprite()) {
         Add_Property(p_node, "tile_rotation", m_tile_rotation);
     }
 

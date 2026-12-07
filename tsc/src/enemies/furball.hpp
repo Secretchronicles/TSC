@@ -38,6 +38,7 @@ namespace TSC {
 
         // init defaults
         void Init(void);
+        bool Set_Gravity_Direction(ObjectDirection direction) override;
         // copy
         Furball* Create_Copy() const override;
 

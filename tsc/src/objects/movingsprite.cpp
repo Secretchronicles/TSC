@@ -31,6 +31,7 @@
 #include "../core/sprite_manager.hpp"
 
 #include <algorithm>
+#include <iterator>
 #include <limits>
 
 namespace TSC {
@@ -276,7 +277,7 @@ ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y,
     bool move_y_valid = true;
 
     SpriteList slopes;
-    if (m_can_be_on_ground && !m_passthrough_terrain && move_y >= 0.0f) {
+    if (m_gravity_direction == DIR_DOWN && m_can_be_on_ground && !m_passthrough_terrain && move_y >= 0.0f) {
         for (auto* sprite : sprite_list) {
             if (sprite->m_type == TYPE_SLOPE)
                 slopes.push_back(sprite);
@@ -527,7 +528,7 @@ void MovingSprite::Col_Move(float move_x, float move_y, bool real /* = false */,
         }
 
         // A diagonal surface can raise or lower the mover during a horizontal step.
-        if (m_can_be_on_ground && !m_passthrough_terrain && move_y >= 0.0f && move_x != 0.0f) {
+        if (m_gravity_direction == DIR_DOWN && m_can_be_on_ground && !m_passthrough_terrain && move_y >= 0.0f && move_x != 0.0f) {
             const float reach = std::abs(move_x);
             complete_rect.m_y -= reach;
             complete_rect.m_h += reach * 2.0f;
@@ -672,6 +673,37 @@ void MovingSprite::Update(void)
     Update_Gravity();
 }
 
+bool MovingSprite::Set_Gravity_Direction(ObjectDirection direction)
+{
+    if (direction != DIR_DOWN && direction != DIR_UP && direction != DIR_LEFT && direction != DIR_RIGHT)
+        return false;
+    if (m_gravity_direction != direction) {
+        m_gravity_direction = direction;
+        Reset_On_Ground();
+    }
+    return true;
+}
+
+int MovingSprite::Gravity_Rotation() const
+{
+    switch (m_gravity_direction) {
+    case DIR_LEFT: return 90;
+    case DIR_UP: return 180;
+    case DIR_RIGHT: return 270;
+    default: return 0;
+    }
+}
+
+ObjectDirection MovingSprite::To_Gravity_Local_Direction(ObjectDirection world_direction) const
+{
+    const ObjectDirection clockwise[] = {DIR_UP, DIR_RIGHT, DIR_DOWN, DIR_LEFT};
+    const auto* index = std::find(std::begin(clockwise), std::end(clockwise), world_direction);
+    if (index == std::end(clockwise))
+        return world_direction;
+
+    return clockwise[(index - std::begin(clockwise) + 4 - Gravity_Rotation() / 90) % 4];
+}
+
 void MovingSprite::Apply_Gravity(float acceleration)
 {
     if (m_ignore_gravity || Is_Float_Equal(m_gravity_max, 0.0f) || m_gravity_scale == 0.0f)
@@ -685,9 +717,13 @@ void MovingSprite::Apply_Gravity(float acceleration)
     const double scale = static_cast<double>(m_gravity_scale) * scene_scale;
     const double largest = std::numeric_limits<float>::max();
     const float terminal_velocity = static_cast<float>(std::clamp(m_gravity_max * scale, -largest, largest));
-    if (m_vely < terminal_velocity) {
+    const bool horizontal = m_gravity_direction == DIR_LEFT || m_gravity_direction == DIR_RIGHT;
+    const float sign = m_gravity_direction == DIR_UP || m_gravity_direction == DIR_LEFT ? -1.0f : 1.0f;
+    float& velocity = horizontal ? m_velx : m_vely;
+    if (velocity * sign < terminal_velocity) {
         const float scaled_acceleration = static_cast<float>(std::min(acceleration * scale, largest));
-        Add_Velocity_Y_Max(scaled_acceleration, terminal_velocity);
+        velocity = sign * std::min(velocity * sign + scaled_acceleration * pFramerate->m_speed_factor,
+                                   terminal_velocity);
     }
 }
 
@@ -702,9 +738,12 @@ void MovingSprite::Update_Gravity(void)
     }
     // has ground object
     else {
-        // stop falling
-        if (m_vely > 0.0f) {
-            m_vely = 0.0f;
+        // Stop movement into the supporting surface while preserving tangential velocity.
+        switch (m_gravity_direction) {
+        case DIR_LEFT: m_velx = std::max(m_velx, 0.0f); break;
+        case DIR_RIGHT: m_velx = std::min(m_velx, 0.0f); break;
+        case DIR_UP: m_vely = std::max(m_vely, 0.0f); break;
+        default: m_vely = std::min(m_vely, 0.0f); break;
         }
     }
 }
@@ -988,6 +1027,42 @@ void MovingSprite::Check_on_Ground(void)
     }
 
     if (m_type != TYPE_PLAYER && m_sprite_array != ARRAY_ENEMY && m_sprite_array != ARRAY_ACTIVE) {
+        return;
+    }
+
+    if (m_gravity_direction != DIR_DOWN) {
+        Reset_On_Ground();
+        if (m_state == STA_FLY || m_state == STA_OBJ_LINKED)
+            return;
+
+        GLRect contact = m_col_rect;
+        switch (m_gravity_direction) {
+        case DIR_LEFT:
+            if (m_velx > 0.0f) return;
+            contact.m_x -= 1.0f;
+            contact.m_w = 1.0f;
+            break;
+        case DIR_RIGHT:
+            if (m_velx < 0.0f) return;
+            contact.m_x += contact.m_w;
+            contact.m_w = 1.0f;
+            break;
+        default:
+            if (m_vely > 0.0f) return;
+            contact.m_y -= 1.0f;
+            contact.m_h = 1.0f;
+            break;
+        }
+
+        // Floors' one-way ramps and platforms only support downward gravity.
+        SpriteList candidates;
+        m_sprite_manager->Get_Colliding_Objects(candidates, contact, false, this);
+        for (auto* candidate : candidates) {
+            if (candidate->m_active && candidate->m_massive_type == MASS_MASSIVE &&
+                candidate->m_type != TYPE_SLOPE && Validate_Collision(candidate) == COL_VTYPE_BLOCKING &&
+                Set_On_Ground(candidate, false))
+                break;
+        }
         return;
     }
 

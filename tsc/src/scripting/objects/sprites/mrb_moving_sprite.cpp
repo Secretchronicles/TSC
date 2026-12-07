@@ -17,6 +17,7 @@
 #include "mrb_moving_sprite.hpp"
 #include "../../../objects/movingsprite.hpp"
 #include "../../../core/global_basic.hpp"
+#include "../../../core/property_helper.hpp"
 
 #include <limits>
 
@@ -514,6 +515,36 @@ static mrb_value Set_Gravity_Scale(mrb_state* state, mrb_value self)
 }
 
 /**
+ * Method: MovingSprite#gravity_direction
+ *
+ *   gravity_direction() → a_symbol
+ *
+ * Return the direction of gravitational acceleration.
+ */
+static mrb_value Get_Gravity_Direction(mrb_state* state, mrb_value self)
+{
+    const auto direction = Get_Data_Ptr<MovingSprite>(state, self)->Get_Gravity_Direction();
+    return mrb_symbol_value(mrb_intern_cstr(state, Get_Direction_Name(direction).c_str()));
+}
+
+/**
+ * Method: MovingSprite#gravity_direction=
+ *
+ *   gravity_direction=(direction)
+ *
+ * Apply gravity towards C<:down>, C<:up>, C<:left> or C<:right>.
+ */
+static mrb_value Set_Gravity_Direction(mrb_state* state, mrb_value self)
+{
+    mrb_sym direction;
+    mrb_get_args(state, "n", &direction);
+    auto* sprite = Get_Data_Ptr<MovingSprite>(state, self);
+    if (!sprite->Set_Gravity_Direction(Get_Direction_Id(mrb_sym2name(state, direction))))
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Gravity direction must be down, up, left or right");
+    return mrb_symbol_value(direction);
+}
+
+/**
  * Method: MovingSprite#velocity_x
  *
  *   velocity_x() → a_float
@@ -774,6 +805,8 @@ void TSC::Scripting::Init_Moving_Sprite(mrb_state* p_state)
     mrb_define_method(p_state, p_rcMoving_Sprite, "max_gravity=", Set_Max_Gravity, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcMoving_Sprite, "gravity_scale", Get_Gravity_Scale, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcMoving_Sprite, "gravity_scale=", Set_Gravity_Scale, MRB_ARGS_REQ(1));
+    mrb_define_method(p_state, p_rcMoving_Sprite, "gravity_direction", Get_Gravity_Direction, MRB_ARGS_NONE());
+    mrb_define_method(p_state, p_rcMoving_Sprite, "gravity_direction=", Set_Gravity_Direction, MRB_ARGS_REQ(1));
     mrb_define_method(p_state, p_rcMoving_Sprite, "velocity_x", Get_Velocity_X, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcMoving_Sprite, "velocity_y", Get_Velocity_Y, MRB_ARGS_NONE());
     mrb_define_method(p_state, p_rcMoving_Sprite, "velocity", Get_Velocity, MRB_ARGS_NONE());
