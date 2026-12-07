@@ -275,7 +275,7 @@ bool MouseCursor::Handle_Mouse_Wheel(float delta)
         (window && !window->isMousePassThroughEnabled()))
         return false;
 
-    pActive_Camera->Zoom_Editor(delta, static_cast<float>(m_x), static_cast<float>(m_y));
+    pActive_Camera->Zoom_Editor(delta, m_x, m_y);
     return true;
 }
 
@@ -464,8 +464,8 @@ void MouseCursor::Update_Position(sf::Vector2i window_position)
 {
     if (!m_mover_mode) {
         const auto position = pVideo->Window_To_Game(sf::Vector2f(window_position));
-        m_x = static_cast<int>(position.x);
-        m_y = static_cast<int>(position.y);
+        m_x = position.x;
+        m_y = position.y;
     }
 
     if (editor_enabled) {
@@ -484,7 +484,7 @@ void MouseCursor::Update_Position(sf::Vector2i window_position)
         }
     }
     else {
-        Set_Pos(static_cast<float>(m_x), static_cast<float>(m_y), true);
+        Set_Pos(m_x, m_y, true);
     }
 }
 

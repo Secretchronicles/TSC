@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve fractional mouse coordinates for menu hit testing
+	  and editor picking when the game window is scaled.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Create replay video files when the first frame is ready so a
 	  failed startup leaves the filename available for retry.
 		(by Lauri Ojansivu)

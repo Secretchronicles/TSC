@@ -134,7 +134,7 @@ void MenuHandler::Update_Mouse(void)
 
     // check
     for (unsigned int i = 0; i < m_items.size(); i++) {
-        if (m_items[i].m_rect.contains(sf::Vector2f(static_cast<float>(pMouseCursor->m_x), static_cast<float>(pMouseCursor->m_y)))) {
+        if (m_items[i].m_rect.contains({pMouseCursor->m_x, pMouseCursor->m_y})) {
             found = i;
             break;
         }
@@ -425,7 +425,7 @@ bool MenuCore::Mouse_Down(sf::Mouse::Button button)
         m_handler->Update_Mouse();
         sf::FloatRect itemrect = m_handler->Get_Active_Item_Rect();
 
-        if (itemrect.contains(sf::Vector2f(static_cast<float>(pMouseCursor->m_x), static_cast<float>(pMouseCursor->m_y)))) {
+        if (itemrect.contains({pMouseCursor->m_x, pMouseCursor->m_y})) {
             m_menu_data->Item_Activated(m_handler->m_active);
             return true;
         }

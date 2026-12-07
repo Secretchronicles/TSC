@@ -253,8 +253,8 @@ namespace TSC {
         // current internal mouse position
         // (this is the on-screen coordinate pair, use
         // the inherited m_pos_x and m_pos_y for the in-level coordinates)
-        int m_x;
-        int m_y;
+        float m_x;
+        float m_y;
 
         // if object selection mode is active
         bool m_selection_mode;
