@@ -16,6 +16,7 @@
 
 #include "../core/camera.hpp"
 #include "../core/game_core.hpp"
+#include "../core/sprite_manager.hpp"
 #include "../core/filesystem/resource_manager.hpp"
 #include "../level/level_player.hpp"
 #include "../core/framerate.hpp"
@@ -405,6 +406,15 @@ void Camera::Update(void)
                         for (const auto waypoint : waypoints) {
                             if (waypoint <= route->m_segments.size()) {
                                 const auto& segment = route->m_segments[waypoint - 1];
+                                if (segment.m_camera_actor_uid >= 0) {
+                                    auto* actor = segment.m_camera_actor_uid == 0 ? m_sprite_manager->Get_Scene_Player()
+                                        : m_sprite_manager->Get_by_UID(segment.m_camera_actor_uid);
+                                    if (actor && actor != route && !actor->m_auto_destroy) {
+                                        if (auto* moving = dynamic_cast<MovingSprite*>(actor))
+                                            moving->Reset_On_Ground();
+                                        actor->Set_Pos(origin.m_x + segment.m_x2, origin.m_y + segment.m_y2);
+                                    }
+                                }
                                 if (gp_hud && !segment.m_camera_caption.empty())
                                     gp_hud->Set_Text(segment.m_camera_caption);
                                 if (pAudio && !segment.m_camera_sound.empty()) {

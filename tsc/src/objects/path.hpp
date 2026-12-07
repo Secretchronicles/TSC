@@ -144,6 +144,7 @@ namespace TSC {
         float m_camera_pause_seconds = 0.0f;
         std::string m_camera_caption;
         std::string m_camera_sound;
+        int m_camera_actor_uid = -1;
     };
 
     /* *** *** *** *** *** *** *** Path class *** *** *** *** *** *** *** *** *** *** */
@@ -235,6 +236,7 @@ namespace TSC {
         CEGUI::Spinner* mp_camera_pause = nullptr;
         CEGUI::Editbox* mp_camera_caption = nullptr;
         CEGUI::Editbox* mp_camera_sound = nullptr;
+        CEGUI::Spinner* mp_camera_actor = nullptr;
 
         // string identifier (so objects can link to us)
         std::string m_identifier;

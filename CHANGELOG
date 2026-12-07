@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Let level authors place Alex or another object at a cinematic
+	  camera waypoint without scripting.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Add camera sound cues to path waypoints in the level editor.
 	  Play each cue when the cinematic camera reaches that point.
 		(by Lauri Ojansivu)
