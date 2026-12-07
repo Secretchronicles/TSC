@@ -682,7 +682,8 @@ CollisionValidType Furball::Validate_Collision(Sprite* obj)
         case TYPE_PLAYER: {
             if (Is_Boss()) {
                 // player is invincible
-                if (pLevel_Player->m_invincible > 0.0f) {
+                if (const auto* player = dynamic_cast<const LevelPlayer*>(obj);
+                    player && player->m_invincible > 0.0f) {
                     return COL_VTYPE_NOT_VALID;
                 }
 
@@ -751,12 +752,13 @@ CollisionValidType Furball::Validate_Collision(Sprite* obj)
 
 void Furball::Handle_Collision_Player(ObjectCollision* collision)
 {
-    // invalid
-    if (collision->m_direction == DIR_UNDEFINED) {
+    auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj);
+    // Ignore contacts without a player or collision direction.
+    if (!player || collision->m_direction == DIR_UNDEFINED) {
         return;
     }
 
-    if (collision->m_direction == DIR_TOP && pLevel_Player->m_state != STA_FLY) {
+    if (collision->m_direction == DIR_TOP && player->m_state != STA_FLY) {
         if (Is_Boss()) {
             if (m_state == STA_STAY || m_state == STA_RUN) {
                 pAudio->Play_Sound("enemy/boss/furball/hit_failed.wav");
@@ -770,23 +772,20 @@ void Furball::Handle_Collision_Player(ObjectCollision* collision)
         }
 
         DownGrade();
-        pLevel_Player->Action_Jump(true);
+        player->Action_Jump(true);
 
         if (m_dead) {
             gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
-            pLevel_Player->Add_Kill_Multiplier();
+            player->Add_Kill_Multiplier();
         }
     }
     else {
-        pLevel_Player->DownGrade_Player(); // Does nothing if player is invincible
+        // Enemy::Handle_Collision already resolves lethal lemon contacts.
+        // Ordinary invulnerability only prevents player damage.
+        player->DownGrade_Player(player == pLevel_Player);
 
         if (collision->m_direction == DIR_RIGHT || collision->m_direction == DIR_LEFT) {
-            if (pLevel_Player->m_invincible) {
-                DownGrade(true);
-            }
-            else {
-                Turn_Around(collision->m_direction);
-            }
+            Turn_Around(collision->m_direction);
         }
     }
 }

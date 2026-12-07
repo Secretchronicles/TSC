@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Apply Furball contacts to the player involved and keep the damage
+	  cooldown separate from lethal lemon protection.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Use the window-relative coordinates from mouse events for menu and
 	  editor input, and select the menu item at the click position.
 		(by Lauri Ojansivu)
