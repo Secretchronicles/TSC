@@ -13,6 +13,8 @@ public:
     void Set_Flashlight_Exposure(bool illuminated);
     void DownGrade(bool force = false) override;
     xmlpp::Element* Save_To_XML_Node(xmlpp::Element* parent) override;
+    bool Save_To_Savegame_XML_Node(xmlpp::Element* element) const override;
+    void Load_From_Savegame(SaveLevelObject* save_object) override;
 
 protected:
     Bat* Create_Copy() const override;

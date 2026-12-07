@@ -8,6 +8,8 @@
 #include "../gui/hud.hpp"
 #include "../level/level_player.hpp"
 
+#include "../user/savegame/save_level.hpp"
+
 #include <algorithm>
 #include <cmath>
 
@@ -48,6 +50,41 @@ xmlpp::Element* Bat::Save_To_XML_Node(xmlpp::Element* parent)
     auto* node = Enemy::Save_To_XML_Node(parent);
     Add_Property(node, "wake_range", m_wake_range);
     return node;
+}
+
+bool Bat::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
+{
+    Enemy::Save_To_Savegame_XML_Node(element);
+    if (!m_dead) {
+        Add_Property(element, "bat_flight", static_cast<int>(m_flight));
+        if (m_flight == Flight::Swooping)
+            Add_Property(element, "bat_swoop_left", m_swoop_left);
+        if (m_light_stun > 0.0f)
+            Add_Property(element, "bat_light_stun", m_light_stun);
+        if (m_in_flashlight)
+            Add_Property(element, "bat_in_flashlight", true);
+    }
+    return true;
+}
+
+void Bat::Load_From_Savegame(SaveLevelObject* save_object)
+{
+    Enemy::Load_From_Savegame(save_object);
+    if (m_dead) {
+        m_massive_type = MASS_PASSIVE;
+        return;
+    }
+
+    const auto phase = string_to_int(save_object->Get_Value("bat_flight"));
+    m_flight = phase >= static_cast<int>(Flight::Hanging) && phase <= static_cast<int>(Flight::Patrolling)
+        ? static_cast<Flight>(phase) : Flight::Hanging;
+    const auto distance = string_to_float(save_object->Get_Value("bat_swoop_left"));
+    m_swoop_left = m_flight == Flight::Swooping && std::isfinite(distance) && distance > 0.0f
+        ? distance : 0.0f;
+    const auto stun = string_to_float(save_object->Get_Value("bat_light_stun"));
+    m_light_stun = std::isfinite(stun) && stun > 0.0f ? stun : 0.0f;
+    m_in_flashlight = save_object->Get_Value("bat_in_flashlight") == "1";
+    Set_Image_Set(m_flight == Flight::Hanging ? "hang" : "flight");
 }
 
 void Bat::Set_Flashlight_Exposure(bool illuminated)
