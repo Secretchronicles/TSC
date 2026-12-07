@@ -11,6 +11,8 @@ public:
     void Update() override;
     void Draw(SurfaceRequest* request = nullptr) override;
     xmlpp::Element* Save_To_XML_Node(xmlpp::Element* parent) override;
+    void Load_From_Savegame(SaveLevelObject* save) override;
+    bool Save_To_Savegame_XML_Node(xmlpp::Element* element) const override;
 
 protected:
     Compactor* Create_Copy() const override;

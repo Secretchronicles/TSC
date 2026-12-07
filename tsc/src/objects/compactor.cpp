@@ -10,6 +10,7 @@
 #include "../enemies/enemy.hpp"
 #include "../level/level.hpp"
 #include "../level/level_player.hpp"
+#include "../user/savegame/save_level.hpp"
 #include "../video/renderer.hpp"
 
 #include <algorithm>
@@ -43,6 +44,27 @@ xmlpp::Element* Compactor::Save_To_XML_Node(xmlpp::Element* parent)
     auto* node = Sprite::Save_To_XML_Node(parent);
     Add_Property(node, "stroke", m_stroke);
     return node;
+}
+
+void Compactor::Load_From_Savegame(SaveLevelObject* save)
+{
+    const float offset = string_to_float(save->Get_Value("compactor_offset"));
+    if (std::isfinite(offset))
+        Set_Pos_Y(m_start_pos_y + std::clamp(offset, 0.0f, m_stroke));
+    m_extending = save->Get_Value("compactor_retracting") != "1";
+}
+
+bool Compactor::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
+{
+    const float offset = m_pos_y - m_start_pos_y;
+    if (offset == 0.0f && m_extending)
+        return false;
+
+    Sprite::Save_To_Savegame_XML_Node(element);
+    Add_Property(element, "compactor_offset", offset);
+    if (!m_extending)
+        Add_Property(element, "compactor_retracting", 1);
+    return true;
 }
 
 void Compactor::Update()

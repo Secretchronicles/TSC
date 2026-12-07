@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep compactors at their current stroke and direction when
+	  restoring a saved level.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve the remaining freeze duration of moving objects
 	  when saving and loading a level.
 		(by Lauri Ojansivu)
