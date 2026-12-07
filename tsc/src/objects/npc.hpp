@@ -18,6 +18,7 @@ protected:
     std::string Get_XML_Type_Name() override { return {}; }
 
 private:
+    bool m_is_dr_m;
     std::string m_text;
 };
 

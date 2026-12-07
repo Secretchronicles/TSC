@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="192" viewBox="0 0 128 192">
+  <!-- Dr. M. by Lauri Ojansivu, CC BY 4.0. Use viewBox="17 6 94 94" for the square portrait. -->
+  <defs>
+    <linearGradient id="robe" x2=".28" y2="1">
+      <stop stop-color="#656274"/><stop offset=".54" stop-color="#454455"/><stop offset="1" stop-color="#302f40"/>
+    </linearGradient>
+    <linearGradient id="hair" x2=".4" y2="1">
+      <stop stop-color="#f8efdf"/><stop offset="1" stop-color="#aaa8b2"/>
+    </linearGradient>
+    <linearGradient id="skin" x2=".28" y2="1">
+      <stop stop-color="#f2bc94"/><stop offset=".65" stop-color="#d89e7f"/><stop offset="1" stop-color="#a86e64"/>
+    </linearGradient>
+    <linearGradient id="book" x2=".42" y2="1">
+      <stop stop-color="#ad6750"/><stop offset="1" stop-color="#683b43"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#383040" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M37 173 Q45 167 60 174 L64 184 Q54 187 35 185 Q29 183 32 178Z" fill="#454351"/>
+    <path d="M69 174 Q80 169 89 175 Q97 176 98 181 Q94 186 74 185 Q67 185 69 174Z" fill="#454351"/>
+    <path d="M44 76 Q64 63 84 78 C96 91 91 112 90 132 Q89 153 94 175
+             Q73 183 37 178 L40 140 Q34 119 35 97Z" fill="url(#robe)"/>
+    <path d="M59 85 Q64 118 58 153 L55 179 M72 96 Q79 131 76 174"
+          fill="none" stroke="#797285" stroke-width="1.7"/>
+    <path d="M45 79 Q36 79 30 88 Q24 106 21 137 L33 142 Q41 126 43 114 L50 93Z"
+          fill="url(#robe)"/>
+    <path d="M21 136 Q27 138 33 139 L32 148 Q28 153 22 149 Q19 145 21 136Z" fill="url(#skin)"/>
+    <path d="M49 73 60 70 68 75 78 71 82 79 72 97 64 92 57 98Z" fill="#878091"/>
+    <path d="M59 68 62 77 69 80 75 70 73 61Z" fill="url(#skin)"/>
+    <path d="M83 31 Q88 42 84 53 Q81 66 72 72 Q57 76 47 65 Q40 59 41 45
+             Q39 31 50 23 Q69 15 83 31Z" fill="url(#skin)"/>
+    <path d="M45 52 Q38 58 38 49 Q38 43 43 43 M83 43 Q91 42 90 50 Q88 55 84 55" fill="url(#skin)"/>
+    <path d="M39 44 Q36 36 42 29 Q36 20 48 20 Q47 13 59 14 Q63 9 74 14
+             Q81 12 86 21 Q94 26 86 41 L81 43 80 31 Q64 32 55 25 Q49 34 47 44Z"
+          fill="url(#hair)"/>
+    <path d="M43 32 Q47 25 54 24 M54 20 Q67 17 75 23 M72 26 Q81 25 85 30"
+          fill="none" stroke="#85818c" stroke-width="1.5"/>
+    <path d="M49 41 Q54 38 59 41 M69 41 Q75 37 80 40"
+          fill="none" stroke="#80747e" stroke-width="1.7"/>
+    <g fill="#f3dcc3" fill-opacity=".72" stroke="#514457" stroke-width="1.8">
+      <rect x="46" y="43" width="15" height="11" rx="4"/>
+      <rect x="68" y="43" width="15" height="11" rx="4"/>
+      <path d="M61 47 Q65 45 68 47 M46 46 42 45 M83 46 87 44" fill="none"/>
+    </g>
+    <ellipse cx="55" cy="48.5" rx="1.5" ry="2.3" fill="#554653" stroke="none"/>
+    <ellipse cx="76" cy="48.5" rx="1.5" ry="2.3" fill="#554653" stroke="none"/>
+    <path d="M64 49 61 55 Q63 57 67 56 M58 62 Q64 65 70 61" fill="none" stroke="#8c5c58" stroke-width="1.5"/>
+    <path d="M79 94 98 87 106 120 86 130 76 125Z" fill="url(#book)"/>
+    <path d="M96 89 101 89 110 120 106 124 86 133 86 130 106 120Z" fill="#eacb99"/>
+    <path d="m88 103 6-3 5 10-7 3Z" fill="#dca765" stroke="#74464b" stroke-width="1.2"/>
+    <path d="M85 81 Q96 84 100 96 L104 111 Q100 120 89 121 L81 112 88 107 83 99Z" fill="url(#robe)"/>
+    <path d="M82 111 Q91 110 94 117 Q92 124 85 125 Q78 124 79 119Z" fill="url(#skin)"/>
+    <path d="M83 115 87 119 M86 113 91 118" fill="none" stroke="#a56d62" stroke-width="1.2"/>
+    <path d="M64 103 69 103 68 108 64 108Z M64 121 69 121 68 126 64 126Z"
+          fill="#cfa56e" stroke-width="1"/>
+  </g>
+</svg>
