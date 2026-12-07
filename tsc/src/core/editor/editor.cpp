@@ -278,8 +278,8 @@ void Editor::Disable(void)
  * Adds a widget to the editor's object configuration panel (that one on the right side).
  * If you pass a CEGUI::Combobox as a widget, ensure that all items are added to it
  * *before* you call this method, because this method uses the item count to calculate
- * the height of the combobox dropdown. If there are no items in the box, the dropdown
- * height will be zero, making the entire combobox invisible.
+ * the height of the combobox dropdown. An empty combobox still needs enough
+ * height for its text field.
  *
  * Also, you should probably subscribe to the widget's change event handler so you
  * get noticed if the user interacts with the widget.
@@ -335,7 +335,7 @@ void Editor::Add_Config_Widget(const CEGUI::String& name, const CEGUI::String& t
      * always) high plus some guessing (* 3). */
     CEGUI::Combobox* p_combo = NULL;
     if ((p_combo = dynamic_cast<CEGUI::Combobox*>(p_settings_widget))) {
-        p_combo->setHeight(CEGUI::UDim(0, p_combo->getItemCount() * 3 * labelheight * global_upscaley));
+        p_combo->setHeight(CEGUI::UDim(0, std::max(obj_height, p_combo->getItemCount() * 3 * labelheight) * global_upscaley));
         //p_combo->setAutoSizeListHeightToContent(true); // While this would ease things, it does not work...
     }
 

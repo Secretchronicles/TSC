@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Open path editing directly from a cinematic camera trigger.
+	  Keep the editable path field visible when the list is empty.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* List the current level's named paths in the cinematic camera
 	  trigger editor, with text entry for script-created paths.
 		(by Lauri Ojansivu)

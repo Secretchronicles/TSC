@@ -13,6 +13,7 @@
 #include "../level/level_manager.hpp"
 #include "../level/level_player.hpp"
 #include "../level/object_factory.hpp"
+#include "../input/mouse.hpp"
 #include "../scripting/events/event.hpp"
 #include "../user/savegame/save_level.hpp"
 
@@ -257,13 +258,30 @@ void CameraPathTrigger::Editor_Activate()
 
     // Keep the text editable for routes that a level script creates later.
     path->setText(reinterpret_cast<const CEGUI::utf8*>(m_path.c_str()));
+    auto* edit_path = windows.createWindow("TSCLook256/Button", "camera_trigger_edit_path");
+    edit_path->setText(UTF8_("Edit path"));
+    const auto find_path = [this]() -> Path* {
+        auto* route = PathState(m_sprite_manager).Get_Path_Object(m_path);
+        return route && !route->m_spawned ? route : nullptr;
+    };
+    edit_path->setEnabled(find_path() != nullptr);
+    edit_path->subscribeEvent(CEGUI::PushButton::EventClicked, [find_path](const CEGUI::EventArgs&) {
+        if (auto* route = find_path()) {
+            pMouseCursor->Set_Active_Object(route);
+            return true;
+        }
+        return false;
+    });
+
     auto* editbox = path->getEditbox();
     editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged,
-        [this, editbox](const CEGUI::EventArgs&) {
+        [this, editbox, edit_path, find_path](const CEGUI::EventArgs&) {
             m_path = editbox->getText().c_str();
+            edit_path->setEnabled(find_path() != nullptr);
             return true;
         });
     pLevel_Editor->Add_Config_Widget(UTF8_("Camera path"), UTF8_("Identifier of the path the camera follows during this scene."), path);
+    pLevel_Editor->Add_Config_Widget("-", UTF8_("Open the selected path in the level editor."), edit_path);
 
     auto* speed = static_cast<CEGUI::Spinner*>(windows.createWindow("TSCLook256/Spinner", "camera_trigger_speed"));
     speed->setTextInputMode(CEGUI::Spinner::FloatingPoint);
