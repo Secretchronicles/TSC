@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Report failed macOS release builds while retaining packages
+	  produced by the other architectures.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Place the caret after pasted text when it replaces a selection
 	  and preserve the selection if the clipboard is empty or too large.
 		(by Lauri Ojansivu)

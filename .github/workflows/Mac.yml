@@ -100,7 +100,8 @@ jobs:
     name: macOS ${{ matrix.macos }} ${{ matrix.arch }}
     needs: version
     runs-on: ${{ matrix.runs_on }}
-    continue-on-error: true
+    # Report any selected build failure. With fail-fast disabled, the other
+    # architectures can finish and the publish job can collect their packages.
     timeout-minutes: 180
     strategy:
       fail-fast: false
@@ -174,9 +175,12 @@ jobs:
   universal:
     name: universal (arm64 + x86_64)
     needs: [version, build]
-    if: ${{ !cancelled() }}
+    if: >-
+      ${{ !cancelled() && needs.version.result == 'success' &&
+          (needs.version.outputs.only == '[]' ||
+           (contains(fromJSON(needs.version.outputs.only), '15-arm64') &&
+            contains(fromJSON(needs.version.outputs.only), '15-x86_64'))) }}
     runs-on: macos-15
-    continue-on-error: true
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -247,7 +251,7 @@ jobs:
   publish:
     name: attach to the release
     needs: [version, build, universal]
-    if: ${{ always() && inputs.publish != false }}
+    if: ${{ !cancelled() && needs.version.result == 'success' && inputs.publish != false }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -258,6 +262,8 @@ jobs:
           path: parts
 
       - name: Collect the disk images
+        env:
+          UNIVERSAL_RESULT: ${{ needs.universal.result }}
         run: |
           set -euo pipefail
           # `parts` does not exist when every build job failed: download-artifact
@@ -281,8 +287,9 @@ jobs:
           # EOF inside an unterminated string: "unexpected EOF while looking for
           # matching `\"'". That failed the publish job on a GOOD run, after the
           # disk images had been collected and with nothing else wrong.
-          ls assets/*universal* >/dev/null 2>&1 || \
+          if [[ "$UNIVERSAL_RESULT" != skipped ]] && ! ls assets/*universal*.dmg >/dev/null 2>&1; then
             echo "::warning::no universal disk image - it needs both an arm64 and an x86_64 build; the per-CPU ones are published on their own."
+          fi
 
       - name: Work out which release to attach to
         id: release
