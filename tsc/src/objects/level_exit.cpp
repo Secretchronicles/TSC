@@ -368,8 +368,9 @@ void LevelExit::Activate(void)
         pLevel_Player->Set_Warping(false);
     }
 
-    if (m_exit_type == LEVEL_EXIT_TELEPORT) {
-        auto* burst = new ParticleEmitter(m_sprite_manager);
+    auto* animations = m_sprite_manager ? m_sprite_manager->Get_Animation_Manager() : nullptr;
+    if (m_exit_type == LEVEL_EXIT_TELEPORT && animations) {
+        auto burst = std::make_unique<ParticleEmitter>(m_sprite_manager);
         burst->Set_Image(pVideo->Get_Surface("animation/particles/star_2.png"));
         burst->Set_Emitter_Rect(pLevel_Player->m_col_rect);
         burst->Set_Quota(16);
@@ -379,13 +380,15 @@ void LevelExit::Activate(void)
         burst->Set_Time_to_Live(0.30f, 0.10f);
         burst->Set_Fading_Size(true);
         burst->Emit();
-        pActive_Animation_Manager->Add(burst);
+        animations->Add(burst.get());
+        // The scene owns the emitter while the transition advances its particles.
+        auto* transition_burst = burst.release();
 
         const bool was_active = pLevel_Player->m_active;
         pLevel_Player->Set_Active(false);
         const sf::Clock transition;
         while (!game_exit && transition.getElapsedTime() < sf::milliseconds(140)) {
-            burst->Update_Particles();
+            transition_burst->Update_Particles();
             pAudio->Update();
             Draw_Game();
             pVideo->Render();

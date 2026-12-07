@@ -47,6 +47,7 @@ namespace TSC {
 
         // A level owns the animation manager alongside its sprites.
         void Set_Animation_Manager(AnimationManager* manager) { m_animation_manager = manager; }
+        AnimationManager* Get_Animation_Manager() const { return m_animation_manager; }
         void Add_Animation(std::unique_ptr<Animation> animation);
 
         void Set_Script_Interpreter(Scripting::MRubyInterpreter* interpreter) { m_script_interpreter = interpreter; }
