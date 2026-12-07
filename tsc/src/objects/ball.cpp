@@ -14,6 +14,8 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <cmath>
+
 #include "../core/math/random.hpp"
 #include "explosive.hpp"
 #include "../level/object_factory.hpp"
@@ -59,6 +61,11 @@ Ball::Ball(XmlAttributes& attributes, SpriteManager* sprite_manager)
     Set_Origin(static_cast<ArrayType>(string_to_int(attributes["origin_array"])),
                static_cast<SpriteType>(string_to_int(attributes["origin_type"])));
 
+    // Older Shooterplant shots did not record their gravity override.
+    const float default_gravity = m_origin_type == TYPE_SHOOTERPLANT ? 0.0f : m_gravity_max;
+    const float gravity = attributes.fetch<float>("gravity_max", default_gravity);
+    m_gravity_max = std::isfinite(gravity) ? gravity : default_gravity;
+
     // type
     Set_Ball_Type(static_cast<BallEffect>(string_to_int(attributes["ball_type"])));
 }
@@ -98,6 +105,7 @@ Ball* Ball::Create_Copy() const
     ball->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     ball->Set_Origin(m_origin_array, m_origin_type);
     ball->m_player_owner = m_player_owner;
+    ball->m_gravity_max = m_gravity_max;
     ball->Set_Ball_Type(m_ball_type);
     return ball;
 }
@@ -118,6 +126,7 @@ xmlpp::Element* Ball::Save_To_XML_Node(xmlpp::Element* p_element)
     Add_Property(p_node, "origin_type", m_origin_type);
     // type
     Add_Property(p_node, "ball_type", m_ball_type);
+    Add_Property(p_node, "gravity_max", m_gravity_max);
 
     return p_node;
 }
