@@ -276,19 +276,20 @@ CollisionValidType Pip::Validate_Collision(Sprite* p_obj)
 
 void Pip::Handle_Collision_Player(ObjectCollision* p_collision)
 {
-    // invalid
-    if (p_collision->m_direction == DIR_UNDEFINED)
+    auto* player = dynamic_cast<LevelPlayer*>(p_collision->m_obj);
+    if (!player || p_collision->m_direction == DIR_UNDEFINED)
         return;
-    if (pLevel_Player->m_invincible) {
+
+    if (player->m_invincible) {
         DownGrade(true);
         return;
     }
 
-    // Hit from the top. Downgrade if Alex is not small.
-    if (p_collision->m_direction == DIR_TOP && pLevel_Player->m_state != STA_FLY) {
-        if (pLevel_Player->m_alex_type == ALEX_SMALL) {
+    // Hit from the top. Downgrade if the player is not small.
+    if (p_collision->m_direction == DIR_TOP && player->m_state != STA_FLY) {
+        if (player->m_alex_type == ALEX_SMALL) {
             pAudio->Play_Sound("wall_hit.wav");
-            pLevel_Player->Action_Jump(true);
+            player->Action_Jump(true);
             return;
         }
 
@@ -298,27 +299,27 @@ void Pip::Handle_Collision_Player(ObjectCollision* p_collision)
         // big walking
         if (m_state == STA_WALK) {
             DownGrade();
-            pLevel_Player->Action_Jump(true);
-	    
-            //Move the player up a little bit so that they don't instantaneously stomp on a pip
-            pLevel_Player->m_pos_y -= 10;
-            pLevel_Player->Update_Position_Rect();
+            player->Action_Jump(true);
+
+            // Lift the player to prevent immediately stomping on a small Pip.
+            player->m_pos_y -= 10;
+            player->Update_Position_Rect();
 
             // It is very hard to not get hit by the two resulting small pips. Thus,
             // grant the player a short period of invincibility.
-            pLevel_Player->m_invincible = speedfactor_fps;
-            pLevel_Player->m_invincible_mod = 0.0f;
+            player->m_invincible = speedfactor_fps;
+            player->m_invincible_mod = 0.0f;
         }
         else if (m_state == STA_RUN) { // small walking
             DownGrade();
-            pLevel_Player->Add_Kill_Multiplier();
+            player->Add_Kill_Multiplier();
             // Whoooohooooo!  Shoot the player up high!
-            pLevel_Player->m_vely = -60.0f;
+            player->m_vely = -60.0f;
             pAudio->Play_Sound("player/jump_big_power.ogg");
         }
     }
-    else { // Otherwise downgrade Alex
-        pLevel_Player->DownGrade_Player();
+    else { // Otherwise downgrade the player
+        player->DownGrade_Player();
         Turn_Around(p_collision->m_direction);
     }
 }

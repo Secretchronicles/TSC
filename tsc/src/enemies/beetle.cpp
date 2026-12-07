@@ -190,33 +190,34 @@ CollisionValidType Beetle::Validate_Collision(Sprite* p_obj)
 
 void Beetle::Handle_Collision_Player(ObjectCollision* p_collision)
 {
-    // invalid
-    if (p_collision->m_direction == DIR_UNDEFINED)
+    auto* player = dynamic_cast<LevelPlayer*>(p_collision->m_obj);
+    if (!player || p_collision->m_direction == DIR_UNDEFINED)
         return;
-    if (pLevel_Player->m_invincible) {
+
+    if (player->m_invincible) {
         DownGrade(true);
         return;
     }
 
     // We will die only when hit from the top
-    if (p_collision->m_direction == DIR_TOP && pLevel_Player->m_state != STA_FLY) {
+    if (p_collision->m_direction == DIR_TOP && player->m_state != STA_FLY) {
         pAudio->Play_Sound(m_kill_sound);
         DownGrade();
-        pLevel_Player->Action_Jump(true);
+        player->Action_Jump(true);
         gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
-        pLevel_Player->Add_Kill_Multiplier();
+        player->Add_Kill_Multiplier();
     }
-    else if (!pLevel_Player->m_invincible) {
+    else {
         if (p_collision->m_direction == DIR_LEFT) {
-            pLevel_Player->m_velx = -7.0f;
+            player->m_velx = -7.0f;
             Turn_Around();
         }
         else if (p_collision->m_direction == DIR_RIGHT) {
-            pLevel_Player->m_velx = 7.0f;
+            player->m_velx = 7.0f;
             Turn_Around();
         }
 
-        pLevel_Player->DownGrade_Player();
+        player->DownGrade_Player();
     }
 }
 

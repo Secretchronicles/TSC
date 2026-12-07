@@ -305,12 +305,11 @@ CollisionValidType Krush::Validate_Collision(Sprite* obj)
 
 void Krush::Handle_Collision_Player(ObjectCollision* collision)
 {
-    // invalid
-    if (collision->m_direction == DIR_UNDEFINED) {
+    auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj);
+    if (!player || collision->m_direction == DIR_UNDEFINED)
         return;
-    }
 
-    if (collision->m_direction == DIR_TOP && pLevel_Player->m_state != STA_FLY) {
+    if (collision->m_direction == DIR_TOP && player->m_state != STA_FLY) {
         gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
         pAudio->Play_Sound(m_kill_sound);
 
@@ -321,17 +320,17 @@ void Krush::Handle_Collision_Player(ObjectCollision* collision)
         // small walking
         else if (m_state == STA_RUN) {
             DownGrade();
-            pLevel_Player->Add_Kill_Multiplier();
+            player->Add_Kill_Multiplier();
         }
 
-        pLevel_Player->Action_Jump(true);
+        player->Action_Jump(true);
     }
     else {
-        if (pLevel_Player->m_invincible) {
+        if (player->m_invincible) {
             DownGrade(true);
         }
         else {
-            pLevel_Player->DownGrade_Player();
+            player->DownGrade_Player();
             Turn_Around(collision->m_direction);
         }
     }

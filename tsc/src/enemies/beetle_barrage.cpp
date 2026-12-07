@@ -224,17 +224,17 @@ CollisionValidType BeetleBarrage::Validate_Collision(Sprite* p_obj)
 
 void BeetleBarrage::Handle_Collision_Player(ObjectCollision* p_collision)
 {
-    // invalid
-    if (p_collision->m_direction == DIR_UNDEFINED)
+    auto* player = dynamic_cast<LevelPlayer*>(p_collision->m_obj);
+    if (!player || p_collision->m_direction == DIR_UNDEFINED)
         return;
 
-    // only if not invincable
-    if (pLevel_Player->m_invincible <= 0.0f) {
+    // Ignore invincible players.
+    if (player->m_invincible <= 0.0f) {
         // If player is big and does not come from the bottom
-        if (pLevel_Player->m_alex_type != ALEX_SMALL && p_collision->m_direction != DIR_BOTTOM)
-            pLevel_Player->Action_Jump(true);
+        if (player->m_alex_type != ALEX_SMALL && p_collision->m_direction != DIR_BOTTOM)
+            player->Action_Jump(true);
 
-        pLevel_Player->DownGrade_Player();
+        player->DownGrade_Player();
     }
 }
 
