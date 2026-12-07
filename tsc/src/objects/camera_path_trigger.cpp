@@ -328,7 +328,7 @@ void CameraPathTrigger::Editor_Activate()
     // Keep the text editable for routes that a level script creates later.
     path->setText(reinterpret_cast<const CEGUI::utf8*>(m_path.c_str()));
     auto* edit_path = windows.createWindow("TSCLook256/Button", "camera_trigger_edit_path");
-    edit_path->setText(UTF8_("Edit path"));
+
     const auto find_path = [this]() -> Path* {
         auto* route = PathState(m_sprite_manager).Get_Path_Object(m_path);
         return route && !route->m_spawned ? route : nullptr;
@@ -473,7 +473,10 @@ void CameraPathTrigger::Editor_Activate()
     auto* waypoint_sound = segment_text("camera_trigger_waypoint_sound", &PathSegment::m_camera_sound);
 
 
-    edit_path->setEnabled(find_path() != nullptr);
+    const auto update_path_button = [edit_path, find_path] {
+        edit_path->setText(find_path() ? UTF8_("Edit path") : UTF8_("Create path"));
+    };
+    update_path_button();
     const auto open_path = [find_path, timeline](const CEGUI::EventArgs&) {
         auto* route = find_path();
         if (!route)
@@ -483,7 +486,31 @@ void CameraPathTrigger::Editor_Activate()
         pMouseCursor->Set_Active_Object(route);
         return true;
     };
-    edit_path->subscribeEvent(CEGUI::PushButton::EventClicked, open_path);
+    edit_path->subscribeEvent(CEGUI::PushButton::EventClicked, [this, open_path](const CEGUI::EventArgs& event) {
+        if (open_path(event))
+            return true;
+
+        const std::string base = m_path.empty() ? "camera-" + std::to_string(m_uid) : m_path;
+        std::string identifier = base;
+        const PathState paths(m_sprite_manager);
+        for (unsigned int suffix = 2; paths.Get_Path_Object(identifier); ++suffix)
+            identifier = base + "-" + std::to_string(suffix);
+
+        auto route = std::make_unique<Path>(m_sprite_manager);
+        route->Set_Pos(m_start_pos_x, m_start_pos_y, true);
+        PathSegment segment;
+        segment.Set_Pos(0.0f, 0.0f, 160.0f, 0.0f);
+        route->Add_Segment(segment);
+
+        auto* added = route.get();
+        m_sprite_manager->Add(added);
+        route.release();
+        added->Set_Identifier(identifier);
+        m_path = identifier;
+        pMouseCursor->Record_Added_Objects({added});
+        pMouseCursor->Set_Active_Object(added);
+        return true;
+    });
     timeline->subscribeEvent(CEGUI::MultiColumnList::EventMouseDoubleClick,
         [timeline, open_path](const CEGUI::EventArgs& event) {
             return timeline->getFirstSelectedItem() && open_path(event);
@@ -500,15 +527,15 @@ void CameraPathTrigger::Editor_Activate()
 
     auto* editbox = path->getEditbox();
     editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged,
-        [this, editbox, edit_path, find_path, timeline, update_timing](const CEGUI::EventArgs&) {
+        [this, editbox, update_path_button, timeline, update_timing](const CEGUI::EventArgs&) {
             timeline->clearAllSelections();
             m_path = editbox->getText().c_str();
-            edit_path->setEnabled(find_path() != nullptr);
+            update_path_button();
             update_timing();
             return true;
         });
     pLevel_Editor->Add_Config_Widget(UTF8_("Camera path"), UTF8_("Identifier of the path the camera follows during this scene."), path);
-    pLevel_Editor->Add_Config_Widget("-", UTF8_("Open the selected path in the level editor."), edit_path);
+    pLevel_Editor->Add_Config_Widget("-", UTF8_("Create a path or open the selected path in the level editor."), edit_path);
 
     pLevel_Editor->Add_Config_Widget("-", UTF8_("Preview camera movement from the selected segment, or from the beginning with no selection. Scene events are skipped."), preview);
 

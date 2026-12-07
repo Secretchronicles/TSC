@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Create and link a camera path directly from the cinematic
+	  trigger's editor panel.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep cinematic actor poses when loading a saved level and
 	  restore editor groups for all level object types.
 		(by Lauri Ojansivu)
