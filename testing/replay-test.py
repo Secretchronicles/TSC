@@ -75,11 +75,21 @@ def test_replays(tsc, directory):
         else:
             assert result.returncode != 0 and error in result.stdout, result.stdout
 
+    bad_level = directory / "bad.tsclvl"
+    bad_level.write_text("<level><settings></level>\n", encoding="utf-8")
+    retry = directory / "retry.replay"
+    run("UTC", "--record-replay", retry, bad_level, error="Malformed level XML")
+    assert not retry.exists()
+
     level = directory / "clock.tsclvl"
     replay = directory / "clock.replay"
     video = directory / "clock.y4m"
     level.write_text(LEVEL_START + CLOCK_SCRIPT + "</level>\n", encoding="utf-8")
     run("Pacific/Honolulu", "--record-replay", replay, level)
+    run("UTC", "--record-replay", retry, level)
+    original = retry.read_bytes()
+    run("UTC", "--record-replay", retry, level, error="The replay output file already exists")
+    assert retry.read_bytes() == original
     records = replay.read_text(encoding="utf-8").splitlines()
     assert records[0].startswith("TSC-LEVEL-REPLAY-4 "), records[0]
     assert records[-1] == "E 4", records
@@ -91,7 +101,8 @@ def test_replays(tsc, directory):
         duplicate = directory / f"seed-{seed}-again.replay"
         run("UTC", "--record-replay", seeded, level, "--seed", seed)
         run("Pacific/Honolulu", "--record-replay", duplicate, level, "--seed", seed)
-        assert seeded.read_bytes() == duplicate.read_bytes()
+        first, second = seeded.read_bytes(), duplicate.read_bytes()
+        assert first == second, (first, second)
         assert seeded.read_text(encoding="utf-8").splitlines()[0].split()[2] == seed
         run("Europe/Helsinki", "--play-replay", seeded, level)
 

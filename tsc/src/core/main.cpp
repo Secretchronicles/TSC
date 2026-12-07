@@ -262,7 +262,7 @@ int main(int argc, char** argv)
             pFramerate->Set_Fixed_Speedfacor(1.0f);
             pFramerate->Update();
             if (recording)
-                replay.Start_Recording(pPreferences->m_always_run);
+                replay.Set_Recording_Always_Run(pPreferences->m_always_run);
             Game_Action = GA_ENTER_LEVEL;
             Game_Mode_Type = MODE_TYPE_LEVEL_CUSTOM;
             Game_Action_Data_Middle.add("load_level", arguments[3]);

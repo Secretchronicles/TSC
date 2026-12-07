@@ -47,7 +47,7 @@ public:
               std::optional<std::uint32_t> seed = std::nullopt);
     std::uint32_t Seed() const { return m_seed; }
     bool Always_Run() const { return m_always_run; }
-    void Start_Recording(bool always_run);
+    void Set_Recording_Always_Run(bool always_run) { m_always_run = always_run; }
     void Begin_Record_Frame(unsigned int held);
     void Record_Input(InputIdentifier input, bool pressed, bool notify_script);
     void End_Record_Frame();
@@ -64,6 +64,9 @@ public:
     void Write_Video_Frame(unsigned int width, unsigned int height, const std::uint8_t* bottom_up_rgb);
 
 private:
+    void Start_Recording();
+
+    boost::filesystem::path m_recording_path;
     boost::filesystem::ifstream m_input;
     boost::filesystem::ofstream m_output;
     boost::filesystem::ofstream m_video;

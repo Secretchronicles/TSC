@@ -104,22 +104,27 @@ void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::
     else {
         if (boost::filesystem::exists(replay_file))
             throw std::runtime_error("The replay output file already exists");
-        m_output.open(replay_file, std::ios::binary);
-        if (!m_output)
-            throw std::runtime_error("Cannot open the replay output file");
-        m_output.imbue(std::locale::classic());
+        m_recording_path = replay_file;
         m_seed = seed ? *seed : static_cast<std::uint32_t>(std::time(nullptr));
     }
     m_playing = playback;
     m_enabled = true;
 }
 
-void LevelReplay::Start_Recording(bool always_run)
+void LevelReplay::Start_Recording()
 {
-    m_output << replay_header << ' ' << m_level_hash << ' ' << m_seed << ' ' << always_run << '\n';
-    m_output.flush();
+    boost::system::error_code error;
+    if (boost::filesystem::exists(boost::filesystem::symlink_status(m_recording_path, error)))
+        throw ReplayLevelError("The replay output file already exists");
+    if (error && error != boost::system::errc::no_such_file_or_directory)
+        throw ReplayLevelError("Cannot check the replay output file");
+    m_output.open(m_recording_path, std::ios::binary);
     if (!m_output)
-        throw std::runtime_error("Cannot write the replay header");
+        throw ReplayLevelError("Cannot open the replay output file");
+    m_output.imbue(std::locale::classic());
+    m_output << replay_header << ' ' << m_level_hash << ' ' << m_seed << ' ' << m_always_run << '\n';
+    if (!m_output.flush())
+        throw ReplayLevelError("Cannot write the replay header");
 }
 
 void LevelReplay::Begin_Record_Frame(unsigned int held)
@@ -187,6 +192,13 @@ void LevelReplay::Check_Level_Load(const std::string& filename, const std::strin
         hash = (hash ^ byte) * 1099511628211ull;
 
     if (!m_playing) {
+        // A failed initial level load must not leave a partial output file.
+        if (!m_output.is_open()) {
+            if (hash != m_level_hash)
+                throw ReplayLevelError("The level changed before replay recording started: " + filename);
+            Start_Recording();
+        }
+
         if (m_recording_frame) {
             m_frame_level_hashes.push_back(hash);
         }
