@@ -115,14 +115,35 @@ void ObjectCollision::Set_Direction(const Sprite* base, const Sprite* col)
     m_direction = Get_Collision_Direction(base, col);
 }
 
+bool ObjectCollision::Resolve_Target(SpriteManager* manager, Sprite* active_player)
+{
+    if (!m_obj)
+        return false;
+
+    if (m_array == ARRAY_PLAYER)
+        return active_player == m_obj && !active_player->m_auto_destroy;
+    if (!manager)
+        return false;
+
+    Sprite* target = m_number >= 0 ? manager->Get_Pointer(m_number) : nullptr;
+    if (target != m_obj) {
+        m_number = manager->Get_Array_Num(m_obj);
+        if (m_number < 0)
+            return false;
+        target = manager->Get_Pointer(m_number);
+    }
+
+    return target->m_uid == m_target_uid && !target->m_auto_destroy;
+}
+
 /* *** *** *** *** *** *** *** functions *** *** *** *** *** *** *** *** *** *** */
 
 ObjectDirection Get_Collision_Direction(const Sprite* base, const Sprite* col)
 {
     // if valid moving sprite try the velocity based detection
-    if (base->m_sprite_array == ARRAY_ENEMY || base->m_sprite_array == ARRAY_ACTIVE || base->m_sprite_array == ARRAY_PLAYER) {
-        const MovingSprite* moving_base = static_cast<const MovingSprite*>(base);
-
+    if (const auto* moving_base = dynamic_cast<const MovingSprite*>(base);
+        moving_base && (base->m_sprite_array == ARRAY_ENEMY ||
+                        base->m_sprite_array == ARRAY_ACTIVE || base->m_sprite_array == ARRAY_PLAYER)) {
         // top
         if (moving_base->m_vely < 0.0f) {
             if (Is_Collision_Top(base->m_col_rect, col->m_col_rect)) {

@@ -41,6 +41,9 @@ namespace TSC {
         */
         void Set_Direction(const Sprite* base, const Sprite* col);
 
+        // Refresh the cached array index and reject a contact whose target is gone.
+        bool Resolve_Target(SpriteManager* manager, Sprite* active_player);
+
         // valid type
         Col_Valid_Type m_valid_type;
 
@@ -53,6 +56,8 @@ namespace TSC {
         Sprite* m_obj;
         // colliding object number
         int m_number;
+        // The UID at detection time distinguishes a replacement sprite from the original.
+        int m_target_uid = -1;
 
         // direction
         ObjectDirection m_direction;

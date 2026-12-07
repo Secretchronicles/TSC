@@ -71,7 +71,8 @@ void CollidingSprite::Handle_Collisions(void)
     // parse the given collisions
     for (cObjectCollision_List::iterator itr = col_list.begin(); itr != col_list.end(); ++itr) {
         // handle it
-        Handle_Collision((*itr));
+        if ((*itr)->Resolve_Target(m_sprite_manager, pActive_Player))
+            Handle_Collision(*itr);
     }
 
     // clear
@@ -96,6 +97,7 @@ ObjectCollision* CollidingSprite::Create_Collision_Object(const Sprite* base, Sp
     if (col) {
         // object
         collision->m_obj = col;
+        collision->m_target_uid = col->m_uid;
         // identifier
         if (col->m_sprite_array != ARRAY_PLAYER) {
             collision->m_number = m_sprite_manager->Get_Array_Num(col);

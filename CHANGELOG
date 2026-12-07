@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep queued and forwarded collisions attached to the original sprite when the sprite list changes.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Use C++ object types for level exits, entries, paths, world waypoints and particle emitter dispatch.
 		(by Lauri Ojansivu)
 

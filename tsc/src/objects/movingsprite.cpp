@@ -1224,11 +1224,6 @@ void MovingSprite::Send_Collision(const ObjectCollision* collision, bool handle_
         return;
     }
 
-    // if no target object number is available
-    if (collision->m_number < 0) {
-        return;
-    }
-
     /* if collision is received ignore it
      * a received collision can't create another received collision
      * only a self detected collision can create a received collision
@@ -1253,14 +1248,10 @@ void MovingSprite::Send_Collision(const ObjectCollision* collision, bool handle_
         }
     }
 
-    Sprite* target_obj;
-
-    if (collision->m_array == ARRAY_PLAYER) {
-        target_obj = pActive_Player;
-    }
-    else {
-        target_obj = m_sprite_manager->Get_Pointer(collision->m_number);
-    }
+    ObjectCollision target = *collision;
+    if (!target.Resolve_Target(m_sprite_manager, pActive_Player))
+        return;
+    Sprite* target_obj = target.m_obj;
 
     // check if this is already in list
     if (target_obj->Is_Collision_Included(this)) {
@@ -1274,6 +1265,7 @@ void MovingSprite::Send_Collision(const ObjectCollision* collision, bool handle_
 
     // set object
     new_collision->m_obj = this;
+    new_collision->m_target_uid = m_uid;
     // set object manager id
     new_collision->m_number = my_number;
 
