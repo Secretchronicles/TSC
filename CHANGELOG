@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Run cinematic waypoint callbacks at their own camera positions
+	  when a single update crosses multiple waypoints.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Add per-segment speed controls for cinematic camera paths.
 		(by Lauri Ojansivu)
 

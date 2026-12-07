@@ -417,8 +417,10 @@ void Camera::Update(void)
                             }
                         }
                     }
-                    Set_Pos(origin.m_x + x - game_res_w * 0.5f,
-                            origin.m_y + y - game_res_h * 0.5f);
+                    const auto place_camera = [&](float x, float y) {
+                        Set_Pos(origin.m_x + x - game_res_w * 0.5f,
+                                origin.m_y + y - game_res_h * 0.5f);
+                    };
                     const auto place_actor = [&](const PathSegment& segment, float progress, float x, float y) {
                         const int uid = segment.m_camera_actor_uid;
                         if (uid < 0)
@@ -448,6 +450,9 @@ void Camera::Update(void)
                         for (const auto waypoint : waypoints) {
                             if (waypoint <= route->m_segments.size()) {
                                 const auto& segment = route->m_segments[waypoint - 1];
+                                // Let each waypoint callback observe its own camera position.
+                                if (notify)
+                                    place_camera(segment.m_x2, segment.m_y2);
                                 place_actor(segment, 1.0f, segment.m_x2, segment.m_y2);
                                 if (gp_hud && !segment.m_camera_caption.empty())
                                     gp_hud->Set_Text(segment.m_camera_caption);
@@ -467,6 +472,7 @@ void Camera::Update(void)
                         }
                     }
 
+                    place_camera(x, y);
                     if (in_segment && path->m_current_segment < route->m_segments.size()) {
                         const auto& segment = route->m_segments[path->m_current_segment];
                         if (segment.m_camera_actor_follows)
