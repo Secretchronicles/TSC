@@ -31,6 +31,7 @@
 #include "../core/sprite_manager.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <iterator>
 #include <limits>
 
@@ -129,6 +130,11 @@ void MovingSprite::Load_From_Savegame(SaveLevelObject* save_object)
     if (save_object->exists("active")) {
         Set_Active(string_to_int(save_object->Get_Value("active")) > 0);
     }
+
+    // The remaining duration already accounts for ice resistance.
+    const float freeze = string_to_float(save_object->Get_Value("freeze_remaining"));
+    m_freeze_counter = std::isfinite(freeze) ? std::max(0.0f, freeze) : 0.0f;
+    Update_Valid_Update();
 }
 
 /**
@@ -160,6 +166,9 @@ bool MovingSprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     if (!m_active) {
         Add_Property(p_element, "active", int_to_string(m_active));
     }
+
+    if (m_freeze_counter > 0.0f)
+        Add_Property(p_element, "freeze_remaining", m_freeze_counter);
 
     return true;
 }
