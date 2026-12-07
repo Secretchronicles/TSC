@@ -783,9 +783,9 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
                         continue;
                     save_level->m_spawned_objects.push_back(p_obj);
                 }
-
-                // Store runtime state for authored objects and saved spawned objects.
-                save_level->m_regular_objects.push_back(p_obj);
+                else {
+                    save_level->m_authored_objects.push_back(p_obj);
+                }
             }
 
             savegame->m_levels.push_back(save_level);

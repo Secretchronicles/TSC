@@ -170,38 +170,26 @@ void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
     }
 #endif
 
-    // The runtime state of authored and saved spawned objects.
-    // <objects_data>
+    // The runtime state of objects defined in the level source.
 #ifdef USE_LIBXMLPP3
     xmlpp::Element* p_objects_data_node = p_node->add_child_element("objects_data");
 #else
     xmlpp::Element* p_objects_data_node = p_node->add_child("objects_data");
 #endif
-    std::vector<const Sprite*>::const_iterator iter;
-    for(iter=m_regular_objects.begin(); iter != m_regular_objects.end(); iter++) {
+    for (const auto* sprite : m_authored_objects) {
         xmlpp::Document subdoc;
-        xmlpp::Element* p_object_node = subdoc.create_root_node("object");
-        const Sprite* p_sprite = (*iter);
+        auto* state = subdoc.create_root_node("object");
+        if (!sprite->Save_To_Savegame_XML_Node(state))
+            continue;
 
-        /* Let the sprite itself decide whether it wants to be saved.
-         * If the virtual method Save_To_Savegame_XML_Node() returns false,
-         * no saving shall be done, the created XML node is ignored and not
-         * used. If the method returns true, we add in the created node. */
-        if (p_sprite->Save_To_Savegame_XML_Node(p_object_node)) {
-            if (p_sprite->m_spawned) {
-                Add_Property(p_object_node, "spawned_uid", p_sprite->m_uid);
-            }
-            else {
-                if (p_sprite->m_authored_uid > 0)
-                    Add_Property(p_object_node, "authored_uid", p_sprite->m_authored_uid);
-                // The exact authored source is embedded with the snapshot.
-                if (!m_authored_source.empty() && p_sprite->m_authored_tag > 0) {
-                    Add_Property(p_object_node, "authored_tag", p_sprite->m_authored_tag);
-                    Add_Property(p_object_node, "authored_part", p_sprite->m_authored_part);
-                }
-            }
-            p_objects_data_node->import_node(p_object_node);
+        if (sprite->m_authored_uid > 0)
+            Add_Property(state, "authored_uid", sprite->m_authored_uid);
+        // The exact authored source is embedded with the snapshot.
+        if (!m_authored_source.empty() && sprite->m_authored_tag > 0) {
+            Add_Property(state, "authored_tag", sprite->m_authored_tag);
+            Add_Property(state, "authored_part", sprite->m_authored_part);
         }
+        p_objects_data_node->import_node(state);
     }
     // </objects_data>
 
@@ -212,10 +200,15 @@ void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
 #else
     xmlpp::Element* p_spawned_node = p_node->add_child("spawned_objects");
 #endif
-    SpriteList::iterator iter2; // TODO: Should be const_iterator
-    for(iter2=m_spawned_objects.begin(); iter2 != m_spawned_objects.end(); iter2++) {
-        Sprite* p_sprite = (*iter2);
-        p_sprite->Save_To_XML_Node(p_spawned_node);
+    for (auto* sprite : m_spawned_objects) {
+        auto* definition = sprite->Save_To_XML_Node(p_spawned_node);
+        xmlpp::Document subdoc;
+        auto* state = subdoc.create_root_node("object");
+        if (!sprite->Save_To_Savegame_XML_Node(state))
+            continue;
+
+        Add_Property(state, "spawned_uid", sprite->m_uid);
+        definition->import_node(state);
     }
     // </spawned_objects>
 

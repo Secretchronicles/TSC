@@ -68,7 +68,7 @@ namespace TSC {
         std::optional<GLPoint> m_player_position;
 
         // Live objects borrowed while writing a save.
-        std::vector<const Sprite*> m_regular_objects;
+        std::vector<const Sprite*> m_authored_objects;
         SpriteList m_spawned_objects;
 
         // Parsed records. Reading descriptions does not instantiate any sprites.
