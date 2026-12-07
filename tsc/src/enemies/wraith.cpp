@@ -9,11 +9,16 @@
 #include "../core/xml_attributes.hpp"
 #include "../gui/hud.hpp"
 #include "../level/level_player.hpp"
+#include "../user/savegame/save_level.hpp"
 
 #include <algorithm>
 #include <cmath>
 
 namespace TSC {
+
+namespace {
+constexpr float flight_cycle = 2.0f * static_cast<float>(M_PI);
+}
 
 Wraith::Wraith(XmlAttributes& attributes, SpriteManager* manager)
     : Enemy(manager), m_ghost_only(attributes.fetch<bool>("ghost_only", false))
@@ -51,6 +56,31 @@ xmlpp::Element* Wraith::Save_To_XML_Node(xmlpp::Element* parent)
     return node;
 }
 
+void Wraith::Load_From_Savegame(SaveLevelObject* save)
+{
+    Enemy::Load_From_Savegame(save);
+    if (m_dead)
+        return;
+
+    Update_Rotation_Hor();
+    if (save->exists("wraith_flight_phase")) {
+        const float phase = string_to_float(save->Get_Value("wraith_flight_phase"));
+        if (std::isfinite(phase) && phase >= 0.0f) {
+            m_phase = std::fmod(phase, flight_cycle);
+            Update_Flight_Color();
+        }
+    }
+}
+
+bool Wraith::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
+{
+    if (!Enemy::Save_To_Savegame_XML_Node(element))
+        return false;
+    if (!m_dead)
+        Add_Property(element, "wraith_flight_phase", m_phase);
+    return true;
+}
+
 bool Wraith::Can_Interact(const LevelPlayer& player) const
 {
     return m_active && !m_dead && player.m_active && player.m_alex_type != ALEX_DEAD &&
@@ -70,20 +100,23 @@ void Wraith::Update()
     if (!m_active || m_dead || !Can_Update_In_Range())
         return;
 
-    constexpr float cycle = 2.0f * static_cast<float>(M_PI);
     const float step = pFramerate->m_speed_factor;
     if (step <= 0.0f)
         return;
 
-    const float phase = std::fmod(m_phase + step * 0.028f, cycle);
+    const float phase = std::fmod(m_phase + step * 0.028f, flight_cycle);
     m_velx = (m_start_pos_x + 110.0f * std::sin(phase) - m_pos_x) / step;
     m_vely = (m_start_pos_y + 24.0f * std::sin(phase * 2.0f) - m_pos_y) / step;
     m_phase = phase;
     m_direction = m_velx < 0.0f ? DIR_LEFT : DIR_RIGHT;
     Update_Rotation_Hor();
     Update_Animation();
+    Update_Flight_Color();
+}
 
-    const auto alpha = static_cast<uint8_t>(190.0f + 32.0f * std::sin(phase * 3.0f));
+void Wraith::Update_Flight_Color()
+{
+    const auto alpha = static_cast<uint8_t>(190.0f + 32.0f * std::sin(m_phase * 3.0f));
     Set_Color(255, 255, 255, alpha);
 }
 

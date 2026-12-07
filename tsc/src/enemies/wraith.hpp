@@ -16,6 +16,8 @@ public:
     void DownGrade(bool force = false) override;
     CollisionValidType Validate_Collision(Sprite* target) override;
     xmlpp::Element* Save_To_XML_Node(xmlpp::Element* parent) override;
+    void Load_From_Savegame(SaveLevelObject* save) override;
+    bool Save_To_Savegame_XML_Node(xmlpp::Element* element) const override;
 
 protected:
     Wraith* Create_Copy() const override;
@@ -23,6 +25,7 @@ protected:
     void Handle_Collision_Player(ObjectCollision* collision) override;
 
 private:
+    void Update_Flight_Color();
     bool m_ghost_only;
     float m_phase = 0.0f;
 };

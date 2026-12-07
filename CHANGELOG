@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep a wraith's flight phase, facing and translucency when
+	  restoring a saved level.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Restore shells held by unsaved secondary players as loose
 	  shells instead of giving them to the primary player.
 		(by Lauri Ojansivu)
