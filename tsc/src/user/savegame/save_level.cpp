@@ -24,39 +24,15 @@
 using namespace TSC;
 
 /* *** *** *** *** *** *** *** SaveLevelObject *** *** *** *** *** *** *** *** *** *** */
-SaveLevelObjectProperty::SaveLevelObjectProperty(const std::string& new_name /* = "" */, const std::string& new_value /* = "" */)
-{
-    m_name = new_name;
-    m_value = new_value;
-}
-
-/* *** *** *** *** *** *** *** SaveLevelObject *** *** *** *** *** *** *** *** *** *** */
-SaveLevelObject::SaveLevelObject(void)
-{
-    m_type = TYPE_UNDEFINED;
-}
-
-SaveLevelObject::~SaveLevelObject(void)
-{
-    m_properties.clear();
-}
-
 bool SaveLevelObject::exists(const std::string& val_name) const
 {
-    for (const auto& property : m_properties) {
-        if (property.m_name == val_name)
-            return true;
-    }
-    return false;
+    return m_properties.find(val_name) != m_properties.end();
 }
 
 std::string SaveLevelObject::Get_Value(const std::string& val_name) const
 {
-    for (const auto& property : m_properties) {
-        if (property.m_name == val_name)
-            return property.m_value;
-    }
-    return {};
+    const auto property = m_properties.find(val_name);
+    return property != m_properties.end() ? property->second : std::string{};
 }
 
 AuthoredObjectIndex TSC::Index_Authored_Objects(const SpriteManager& sprites)

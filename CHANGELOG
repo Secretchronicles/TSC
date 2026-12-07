@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Use the common XML attribute container for saved object
+	  state and reuse it when restoring paths.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep a wraith's flight phase, facing and translucency when
 	  restoring a saved level.
 		(by Lauri Ojansivu)

@@ -24,27 +24,6 @@
 #include <optional>
 
 namespace TSC {
-    /* *** *** *** *** *** *** *** SaveLevelObjectProperty *** *** *** *** *** *** *** *** *** *** */
-    /**
-    * Legacy class that holds the diff for a single attribute
-    * of a regular level object. See the description of
-    * SaveLevelObject for why this class still exists (backward
-    * compatibility only).
-    *
-    * This class is only used for level loading still, level saving uses
-    * a newer mechanism already that doesn’t need it.
-    */
-    class SaveLevelObjectProperty {
-    public:
-        SaveLevelObjectProperty(const std::string& new_name = "", const std::string& new_value = "");
-        std::string m_name;
-        std::string m_source_filename;
-        std::string m_authored_source;
-        bool m_source_user_level = false;
-        std::string m_value;
-    };
-    typedef vector<SaveLevelObjectProperty> SaveLevelObjectPropertyList;
-
     /* *** *** *** *** *** *** *** SaveLevelObject *** *** *** *** *** *** *** *** *** *** */
     using AuthoredObjectIndex = std::map<std::pair<int, int>, Sprite*>;
     AuthoredObjectIndex Index_Authored_Objects(const SpriteManager& sprites);
@@ -52,16 +31,13 @@ namespace TSC {
     // Saved runtime properties applied after an object has been constructed.
     class SaveLevelObject {
     public:
-        SaveLevelObject(void);
-        ~SaveLevelObject(void);
         // Check if property exists
         bool exists(const std::string& val_name) const;
         // Returns the value
         std::string Get_Value(const std::string& val_name) const;
         Sprite* Find_Sprite(const SpriteManager& sprites, int posx, int posy, const AuthoredObjectIndex* authored) const;
-        SpriteType m_type;
-        // object properties
-        SaveLevelObjectPropertyList m_properties;
+        SpriteType m_type = TYPE_UNDEFINED;
+        XmlAttributes m_properties;
     };
     using SaveLevelObjectList = std::vector<std::unique_ptr<SaveLevelObject>>;
 

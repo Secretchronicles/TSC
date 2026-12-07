@@ -275,8 +275,7 @@ void SavegameLoader::handle_level_object()
 
     p_object->m_type = static_cast<SpriteType>(type);
     m_current_properties.erase("type");
-    for (const auto& [name, value] : m_current_properties)
-        p_object->m_properties.emplace_back(name, value);
+    p_object->m_properties = std::move(m_current_properties);
 
     m_level_objects.push_back(std::move(p_object));
 }

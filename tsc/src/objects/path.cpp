@@ -655,9 +655,7 @@ void Path::Load_From_Savegame(SaveLevelObject* save_object)
     if (!save_object->exists("identifier"))
         return;
 
-    XmlAttributes attributes;
-    for (const auto& property : save_object->m_properties)
-        attributes[property.m_name] = property.m_value;
+    auto attributes = save_object->m_properties;
 
     Load_Segments(attributes);
     Set_Show_Line(attributes.fetch<bool>("show_line", m_show_line));
