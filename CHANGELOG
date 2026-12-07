@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Add camera shot holds, completion events and optional level completion.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Block enemy targeting through solid terrain.
 		(by Lauri Ojansivu)
 

@@ -5,10 +5,15 @@
 
 namespace TSC {
 
+namespace Scripting {
+void Init_Camera_Path_Trigger(mrb_state* state);
+}
+
 class CameraPathTrigger final : public Sprite {
 public:
     CameraPathTrigger(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
+    mrb_value Create_MRuby_Object(mrb_state* state) override;
     void Draw(SurfaceRequest* request = nullptr) override;
     void Editor_Activate() override;
     xmlpp::Element* Save_To_XML_Node(xmlpp::Element* parent) override;
@@ -19,7 +24,11 @@ protected:
 
 private:
     std::string m_path;
+    void Complete();
+
     float m_speed;
+    float m_hold_seconds;
+    bool m_finish_level;
     bool m_played = false;
 };
 

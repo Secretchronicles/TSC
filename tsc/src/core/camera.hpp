@@ -20,6 +20,7 @@
 #include "../core/global_game.hpp"
 #include "../core/math/rect.hpp"
 
+#include <functional>
 #include <memory>
 #include <string>
 
@@ -65,7 +66,8 @@ namespace TSC {
 
         // update
         void Update(void);
-        bool Play_Path(const std::string& identifier, float speed);
+        bool Play_Path(const std::string& identifier, float speed, float hold_ticks = 0.0f,
+                       std::function<void()> completed = {});
 
         // center on the player with the given direction ( DIR_HORIZONTAL, DIR_VERTICAL and DIR_ALL )
         void Center(const ObjectDirection direction = DIR_ALL);
@@ -135,6 +137,9 @@ namespace TSC {
         float m_editor_zoom = 1.0f;
         std::unique_ptr<PathState> m_path;
         float m_path_speed = 0.0f;
+        float m_path_hold_ticks = 0.0f;
+        bool m_path_at_end = false;
+        std::function<void()> m_path_completed;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

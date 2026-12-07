@@ -59,8 +59,10 @@ Camera::~Camera(void)
 
 void Camera::Set_Sprite_Manager(SpriteManager* sprite_manager)
 {
-    if (m_sprite_manager != sprite_manager)
+    if (m_sprite_manager != sprite_manager) {
         m_path.reset();
+        m_path_completed = {};
+    }
     m_sprite_manager = sprite_manager;
 }
 
@@ -347,9 +349,11 @@ void Camera::Update_Limit_Y(float& y) const
     }
 }
 
-bool Camera::Play_Path(const std::string& identifier, float speed)
+bool Camera::Play_Path(const std::string& identifier, float speed, float hold_ticks,
+                       std::function<void()> completed)
 {
-    if (m_path || !m_sprite_manager || !std::isfinite(speed) || speed <= 0.0f)
+    if (m_path || !m_sprite_manager || !std::isfinite(speed) || speed <= 0.0f ||
+        !std::isfinite(hold_ticks) || hold_ticks < 0.0f)
         return false;
 
     auto path = std::make_unique<PathState>(m_sprite_manager);
@@ -359,6 +363,9 @@ bool Camera::Play_Path(const std::string& identifier, float speed)
 
     m_path = std::move(path);
     m_path_speed = speed;
+    m_path_hold_ticks = hold_ticks;
+    m_path_at_end = false;
+    m_path_completed = std::move(completed);
     m_x_offset = 0.0f;
     const auto& origin = m_path->m_path->m_col_rect;
     Set_Pos(origin.m_x + m_path->m_pos_x - game_res_w * 0.5f,
@@ -372,16 +379,28 @@ void Camera::Update(void)
     if (Game_Mode == MODE_LEVEL) {
         // no leveleditor mode
         if (!editor_enabled) {
-            if (m_path && m_path->m_path && pLevel_Player->m_alex_type != ALEX_DEAD) {
-                const auto& origin = m_path->m_path->m_col_rect;
-                const bool moving = m_path->Path_Move(m_path_speed * pFramerate->m_speed_factor);
-                Set_Pos(origin.m_x + m_path->m_pos_x - game_res_w * 0.5f,
-                        origin.m_y + m_path->m_pos_y - game_res_h * 0.5f);
-                if (!moving)
+            if (m_path && m_path->m_path && !m_path->m_path->m_auto_destroy &&
+                pLevel_Player->m_alex_type != ALEX_DEAD) {
+                if (!m_path_at_end) {
+                    const auto& origin = m_path->m_path->m_col_rect;
+                    m_path_at_end = !m_path->Path_Move(m_path_speed * pFramerate->m_speed_factor);
+                    Set_Pos(origin.m_x + m_path->m_pos_x - game_res_w * 0.5f,
+                            origin.m_y + m_path->m_pos_y - game_res_h * 0.5f);
+                }
+                else {
+                    m_path_hold_ticks -= pFramerate->m_speed_factor;
+                }
+
+                if (m_path_at_end && m_path_hold_ticks <= 0.0f) {
+                    auto completed = std::move(m_path_completed);
                     m_path.reset();
+                    if (completed)
+                        completed();
+                }
                 return;
             }
             m_path.reset();
+            m_path_completed = {};
 
             const auto& player = pLevel_Player->m_col_rect;
             const float feet = player.m_y + player.m_h;

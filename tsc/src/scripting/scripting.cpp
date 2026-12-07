@@ -38,6 +38,7 @@
 #include "objects/misc/mrb_ball.hpp"
 #include "objects/misc/mrb_scene.hpp"
 #include "objects/misc/mrb_cinematic_scene.hpp"
+#include "../objects/camera_path_trigger.hpp"
 #include "objects/enemies/mrb_enemy.hpp"
 #include "objects/enemies/mrb_beetle.hpp"
 #include "objects/enemies/mrb_beetle_barrage.hpp"
@@ -385,6 +386,7 @@ void MRubyInterpreter::Load_Wrappers()
     Init_Ball(mp_mruby);
     Init_Scene(mp_mruby);
     Init_Cinematic_Scene(mp_mruby);
+    Init_Camera_Path_Trigger(mp_mruby);
     Init_Enemy(mp_mruby);
     Init_Beetle(mp_mruby);
     Init_BeetleBarrage(mp_mruby);
