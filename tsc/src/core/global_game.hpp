@@ -261,6 +261,7 @@ namespace TSC {
         TYPE_SLOPE = 93,
         TYPE_GRAVITY_TRIGGER = 94,
         TYPE_FLYING_BOOK = 95,
+        TYPE_SHOOTERPLANT = 96,
         // items
         TYPE_POWERUP = 23,
         TYPE_BERRY_GROWTH = 25,

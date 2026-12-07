@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Add a Shooterplant enemy with a visible wind-up and aimed fireballs.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Add a Flying Book enemy that dives at Alex and returns to where it started.
 		(by Lauri Ojansivu)
 
