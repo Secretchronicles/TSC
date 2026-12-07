@@ -282,10 +282,21 @@ jobs:
           # happened. Creating it empty costs nothing and lets the diagnostic
           # this step already carries do its job.
           mkdir -p assets parts
-          find parts -name '*.dmg' -o -name '*.md5sum' -o -name '*.sha256sum' \
-            | while read -r f; do cp "$f" assets/; done
-          ls -l assets 2>/dev/null || true
-          if ! ls assets/*.dmg >/dev/null 2>&1; then
+          while IFS= read -r -d '' image; do
+            name="${image##*/}"
+            (
+              cd "${image%/*}"
+              # Compare only the checksums for this image. Upload the original
+              # manifests, which use relative paths for verification by players.
+              if [[ "$(md5sum "$name" | cut -d ' ' -f 1) $name" != "$(cat "$name.md5sum")" ||
+                    "$(sha256sum "$name")" != "$(cat "$name.sha256sum")" ]]; then
+                echo "::error::Checksum verification failed for $name."
+                exit 1
+              fi
+            )
+            cp "$image" "$image.md5sum" "$image.sha256sum" assets/
+          done < <(find parts -type f -name '*.dmg' -print0)
+          if ! compgen -G 'assets/*.dmg' >/dev/null; then
             echo "::error::No macOS disk image was produced at all; nothing is uploaded."
             exit 1
           fi

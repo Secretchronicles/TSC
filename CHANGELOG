@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Verify the MD5 and SHA-256 checksums of macOS disk images
+	  before collecting them for release.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Verify both architectures in the universal macOS package and
 	  preserve each architecture's minimum macOS requirement.
 		(by Lauri Ojansivu)
