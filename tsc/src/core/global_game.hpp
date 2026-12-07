@@ -257,6 +257,7 @@ namespace TSC {
         TYPE_PANGO = 89,
         TYPE_BOOK = 90,
         TYPE_SPIKEPOT = 91,
+        TYPE_CAMERA_PATH_TRIGGER = 92,
         // items
         TYPE_POWERUP = 23,
         TYPE_BERRY_GROWTH = 25,

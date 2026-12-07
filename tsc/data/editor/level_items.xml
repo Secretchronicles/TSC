@@ -782,6 +782,10 @@ by selecting it from the editor's menu.
 		<property name="character" value="dr_m" />
 	</item>
 	<item>
+		<property name="object_name" value="camera_path_trigger" />
+		<property name="object_tags" value="level;special" />
+	</item>
+	<item>
 		<property name="object_name" value="quicksand" />
 		<property name="object_tags" value="level;sand;special" />
 		<property name="deadly" value="1" />

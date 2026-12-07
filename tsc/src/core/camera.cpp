@@ -21,6 +21,7 @@
 #include "../input/mouse.hpp"
 #include "../overworld/world_manager.hpp"
 #include "../level/level.hpp"
+#include "../objects/path.hpp"
 #include "../overworld/overworld.hpp"
 #include "../core/main.hpp"
 #include "../audio/audio.hpp"
@@ -58,6 +59,8 @@ Camera::~Camera(void)
 
 void Camera::Set_Sprite_Manager(SpriteManager* sprite_manager)
 {
+    if (m_sprite_manager != sprite_manager)
+        m_path.reset();
     m_sprite_manager = sprite_manager;
 }
 
@@ -344,12 +347,42 @@ void Camera::Update_Limit_Y(float& y) const
     }
 }
 
+bool Camera::Play_Path(const std::string& identifier, float speed)
+{
+    if (m_path || !m_sprite_manager || !std::isfinite(speed) || speed <= 0.0f)
+        return false;
+
+    auto path = std::make_unique<PathState>(m_sprite_manager);
+    path->Set_Path_Identifier(identifier);
+    if (!path->m_path || path->m_path->m_segments.empty())
+        return false;
+
+    m_path = std::move(path);
+    m_path_speed = speed;
+    m_x_offset = 0.0f;
+    const auto& origin = m_path->m_path->m_col_rect;
+    Set_Pos(origin.m_x + m_path->m_pos_x - game_res_w * 0.5f,
+            origin.m_y + m_path->m_pos_y - game_res_h * 0.5f);
+    return true;
+}
+
 void Camera::Update(void)
 {
     // level
     if (Game_Mode == MODE_LEVEL) {
         // no leveleditor mode
         if (!editor_enabled) {
+            if (m_path && m_path->m_path && pLevel_Player->m_alex_type != ALEX_DEAD) {
+                const auto& origin = m_path->m_path->m_col_rect;
+                const bool moving = m_path->Path_Move(m_path_speed * pFramerate->m_speed_factor);
+                Set_Pos(origin.m_x + m_path->m_pos_x - game_res_w * 0.5f,
+                        origin.m_y + m_path->m_pos_y - game_res_h * 0.5f);
+                if (!moving)
+                    m_path.reset();
+                return;
+            }
+            m_path.reset();
+
             const auto& player = pLevel_Player->m_col_rect;
             const float feet = player.m_y + player.m_h;
             const float screen_feet = feet - m_y;

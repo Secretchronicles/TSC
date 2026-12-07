@@ -20,7 +20,12 @@
 #include "../core/global_game.hpp"
 #include "../core/math/rect.hpp"
 
+#include <memory>
+#include <string>
+
 namespace TSC {
+
+    class PathState;
 
     /* *** *** *** *** *** *** *** How to move the camera *** *** *** *** *** *** *** *** */
     enum CameraMovement {
@@ -60,6 +65,7 @@ namespace TSC {
 
         // update
         void Update(void);
+        bool Play_Path(const std::string& identifier, float speed);
 
         // center on the player with the given direction ( DIR_HORIZONTAL, DIR_VERTICAL and DIR_ALL )
         void Center(const ObjectDirection direction = DIR_ALL);
@@ -127,6 +133,8 @@ namespace TSC {
 
     private:
         float m_editor_zoom = 1.0f;
+        std::unique_ptr<PathState> m_path;
+        float m_path_speed = 0.0f;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
