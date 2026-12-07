@@ -516,6 +516,7 @@ void Path::Load_Segments(XmlAttributes& attributes)
         obj.m_camera_ease_out = attributes.fetch<bool>("segment_" + str_pos + "_camera_ease_out", smooth);
         obj.m_camera_speed_percent = std::clamp(attributes.fetch<int>("segment_" + str_pos + "_camera_speed_percent", 100), 10, 500);
         obj.m_camera_caption = attributes.fetch<std::string>("segment_" + str_pos + "_camera_caption", "");
+        obj.m_camera_cue = attributes.fetch<std::string>("segment_" + str_pos + "_camera_cue", "");
         obj.m_camera_sound = attributes.fetch<std::string>("segment_" + str_pos + "_camera_sound", "");
         obj.m_camera_sound_percent = std::clamp(attributes.fetch<int>("segment_" + str_pos + "_camera_sound_percent", 100), 0, 100);
         obj.m_camera_actor_uid = std::max(-1, attributes.fetch<int>("segment_" + str_pos + "_camera_actor_uid", -1));
@@ -625,6 +626,8 @@ void Path::Save_Path_Properties(xmlpp::Element* p_node) const
             Add_Property(p_node, "segment_" + str_pos + "_camera_speed_percent", m_segments[i].m_camera_speed_percent);
         if (!m_segments[i].m_camera_caption.empty())
             Add_Property(p_node, "segment_" + str_pos + "_camera_caption", m_segments[i].m_camera_caption);
+        if (!m_segments[i].m_camera_cue.empty())
+            Add_Property(p_node, "segment_" + str_pos + "_camera_cue", m_segments[i].m_camera_cue);
         if (!m_segments[i].m_camera_sound.empty())
             Add_Property(p_node, "segment_" + str_pos + "_camera_sound", m_segments[i].m_camera_sound);
         if (m_segments[i].m_camera_sound_percent != 100)
@@ -1010,6 +1013,15 @@ void Path::Editor_Activate(void)
     });
     pLevel_Editor->Add_Config_Widget(UTF8_("Camera caption"), UTF8_("Message shown when the cinematic camera reaches the end of this segment."), mp_camera_caption);
 
+    mp_camera_cue = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "path_segment_camera_cue"));
+    mp_camera_cue->setText(reinterpret_cast<const CEGUI::utf8*>(
+        m_segments[m_editor_selected_segment].m_camera_cue.c_str()));
+    mp_camera_cue->subscribeEvent(CEGUI::Editbox::EventTextChanged, [this](const CEGUI::EventArgs&) {
+        m_segments[m_editor_selected_segment].m_camera_cue = mp_camera_cue->getText().c_str();
+        return true;
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Script cue"), UTF8_("Optional name sent to the trigger's on_cue callback at this waypoint."), mp_camera_cue);
+
     mp_camera_sound = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "path_segment_camera_sound"));
     mp_camera_sound->setText(reinterpret_cast<const CEGUI::utf8*>(
         m_segments[m_editor_selected_segment].m_camera_sound.c_str()));
@@ -1171,6 +1183,7 @@ void Path::Editor_Deactivate(void)
     mp_camera_ease_out = nullptr;
     mp_camera_speed_percent = nullptr;
     mp_camera_caption = nullptr;
+    mp_camera_cue = nullptr;
     mp_camera_sound = nullptr;
     mp_camera_sound_percent = nullptr;
     mp_camera_actor = nullptr;
@@ -1216,6 +1229,8 @@ void Path::Editor_State_Update(void)
     mp_camera_ease_out->setSelected(m_segments[m_editor_selected_segment].m_camera_ease_out);
     mp_camera_caption->setText(reinterpret_cast<const CEGUI::utf8*>(
         m_segments[m_editor_selected_segment].m_camera_caption.c_str()));
+    mp_camera_cue->setText(reinterpret_cast<const CEGUI::utf8*>(
+        m_segments[m_editor_selected_segment].m_camera_cue.c_str()));
     mp_camera_sound->setText(reinterpret_cast<const CEGUI::utf8*>(
         m_segments[m_editor_selected_segment].m_camera_sound.c_str()));
     mp_camera_sound_percent->setCurrentValue(m_segments[m_editor_selected_segment].m_camera_sound_percent);
@@ -1306,6 +1321,7 @@ bool Path::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
     new_segment.m_camera_ease_out = false;
     new_segment.m_camera_speed_percent = 100;
     new_segment.m_camera_caption.clear();
+    new_segment.m_camera_cue.clear();
     new_segment.m_camera_sound.clear();
     new_segment.m_camera_sound_percent = 100;
     new_segment.m_camera_actor_uid = -1;

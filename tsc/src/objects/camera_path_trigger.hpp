@@ -33,6 +33,7 @@ private:
     bool Can_Play() const;
     void Started();
     void Reached_Waypoint(unsigned int waypoint);
+    void Reached_Cue(const std::string& cue);
     void Complete();
 
     float m_speed;

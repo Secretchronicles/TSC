@@ -355,7 +355,7 @@ void Camera::Update_Limit_Y(float& y) const
 }
 
 bool Camera::Play_Path(const std::string& identifier, float speed, float hold_ticks,
-                       std::function<void()> completed, std::function<void(unsigned int)> waypoint,
+                       std::function<void()> completed, std::function<void(unsigned int, const std::string&)> waypoint,
                        unsigned int start_segment)
 {
     if (m_path || !m_sprite_manager || !std::isfinite(speed) || speed <= 0.0f ||
@@ -504,8 +504,11 @@ void Camera::Update(void)
                     if (!preview && !waypoints.empty()) {
                         const auto notify = m_path_waypoint;
                         for (const auto waypoint : waypoints) {
+                            std::string cue;
                             if (waypoint <= route->m_segments.size()) {
                                 const auto& segment = route->m_segments[waypoint - 1];
+                                if (notify)
+                                    cue = segment.m_camera_cue;
                                 // Let each waypoint callback observe its own camera position.
                                 if (notify)
                                     place_camera(segment.m_x2, segment.m_y2);
@@ -524,7 +527,7 @@ void Camera::Update(void)
                                 }
                             }
                             if (notify)
-                                notify(waypoint);
+                                notify(waypoint, cue);
                             if (m_path.get() != path || path->m_path != route)
                                 return;
                         }

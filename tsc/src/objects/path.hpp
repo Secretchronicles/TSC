@@ -147,6 +147,7 @@ namespace TSC {
         bool m_camera_ease_out = false;
         int m_camera_speed_percent = 100;
         std::string m_camera_caption;
+        std::string m_camera_cue;
         std::string m_camera_sound;
         int m_camera_sound_percent = 100;
         int m_camera_actor_uid = -1;
@@ -258,6 +259,7 @@ namespace TSC {
         CEGUI::ToggleButton* mp_camera_ease_out = nullptr;
         CEGUI::Spinner* mp_camera_speed_percent = nullptr;
         CEGUI::Editbox* mp_camera_caption = nullptr;
+        CEGUI::Editbox* mp_camera_cue = nullptr;
         CEGUI::Editbox* mp_camera_sound = nullptr;
         CEGUI::Spinner* mp_camera_sound_percent = nullptr;
         CEGUI::Spinner* mp_camera_actor = nullptr;

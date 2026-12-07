@@ -69,7 +69,7 @@ namespace TSC {
         void Update(void);
         bool Play_Path(const std::string& identifier, float speed, float hold_ticks = 0.0f,
                        std::function<void()> completed = {},
-                       std::function<void(unsigned int)> waypoint = {}, unsigned int start_segment = 0);
+                       std::function<void(unsigned int, const std::string&)> waypoint = {}, unsigned int start_segment = 0);
         bool Toggle_Editor_Path_Preview(const std::string& path, float speed, float hold_ticks, unsigned int start_segment);
         void Stop_Editor_Path_Preview();
 
@@ -147,7 +147,7 @@ namespace TSC {
         float m_path_segment_hold_ticks = 0.0f;
         bool m_path_at_end = false;
         std::function<void()> m_path_completed;
-        std::function<void(unsigned int)> m_path_waypoint;
+        std::function<void(unsigned int, const std::string&)> m_path_waypoint;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

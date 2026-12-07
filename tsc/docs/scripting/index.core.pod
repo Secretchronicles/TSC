@@ -169,6 +169,16 @@ Register C<on_start>, C<on_waypoint> and C<on_complete> blocks before
 starting the shot. C<on_waypoint> receives the one-based index of the
 segment that just ended. C<on_complete> runs after the final hold.
 
+Set a segment's Script cue field to send a named event at its end.
+C<on_cue> receives the name as a string after C<on_waypoint>, and runs
+only for segments with a cue. Unlike a segment index, the name stays
+with the segment when another segment is inserted before it.
+
+    UIDS[790].on_cue do |cue|
+      Level.display_info_message("The door is open.") if cue == "door-open"
+    end
+
+
 For example, if UID 77 is the first camera trigger and UID 790 is a
 script-only trigger, play the second shot when the first ends.
 

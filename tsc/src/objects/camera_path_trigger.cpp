@@ -145,9 +145,14 @@ bool CameraPathTrigger::Play()
             if (auto* trigger = find_trigger())
                 trigger->Complete();
         },
-        [find_trigger](unsigned int waypoint) {
+        [find_trigger](unsigned int waypoint, const std::string& cue) {
             if (auto* trigger = find_trigger())
                 trigger->Reached_Waypoint(waypoint);
+            if (!cue.empty()) {
+                // A waypoint callback may remove the trigger.
+                if (auto* trigger = find_trigger())
+                    trigger->Reached_Cue(cue);
+            }
         });
     if (!m_played)
         return false;
@@ -183,6 +188,24 @@ private:
 
 MRUBY_IMPLEMENT_EVENT(waypoint);
 
+class Camera_Path_Cue_Event : public Scripting::Event {
+public:
+    explicit Camera_Path_Cue_Event(const std::string& cue) : m_cue(cue) {}
+    std::string Event_Name() override { return "cue"; }
+
+protected:
+    void Run_MRuby_Callback(Scripting::MRubyInterpreter* interpreter, mrb_value callback) override
+    {
+        auto* state = interpreter->Get_MRuby_State();
+        mrb_funcall(state, callback, "call", 1, mrb_str_new(state, m_cue.data(), m_cue.size()));
+    }
+
+private:
+    const std::string& m_cue;
+};
+
+MRUBY_IMPLEMENT_EVENT(cue);
+
 class Camera_Path_Complete_Event : public Scripting::Event {
 public:
     std::string Event_Name() override { return "complete"; }
@@ -201,6 +224,12 @@ void CameraPathTrigger::Started()
 void CameraPathTrigger::Reached_Waypoint(unsigned int waypoint)
 {
     Camera_Path_Waypoint_Event event(waypoint);
+    event.Fire(*this);
+}
+
+void CameraPathTrigger::Reached_Cue(const std::string& cue)
+{
+    Camera_Path_Cue_Event event(cue);
     event.Fire(*this);
 }
 
@@ -233,6 +262,7 @@ void Scripting::Init_Camera_Path_Trigger(mrb_state* state)
     mrb_define_method(state, klass, "play", Camera_Path_Trigger_Play, MRB_ARGS_NONE());
     mrb_define_method(state, klass, "on_start", MRUBY_EVENT_HANDLER(start), MRB_ARGS_BLOCK());
     mrb_define_method(state, klass, "on_waypoint", MRUBY_EVENT_HANDLER(waypoint), MRB_ARGS_BLOCK());
+    mrb_define_method(state, klass, "on_cue", MRUBY_EVENT_HANDLER(cue), MRB_ARGS_BLOCK());
     mrb_define_method(state, klass, "on_complete", MRUBY_EVENT_HANDLER(complete), MRB_ARGS_BLOCK());
 }
 
@@ -300,6 +330,8 @@ void CameraPathTrigger::Editor_Activate()
                 add_cue(UTF8_("Sound"));
             if (segment.m_camera_pause_seconds > 0.0f)
                 add_cue(UTF8_("Pause"));
+            if (!segment.m_camera_cue.empty())
+                add_cue(reinterpret_cast<const CEGUI::utf8*>(segment.m_camera_cue.c_str()));
             set_cell(2, cues.empty() ? CEGUI::String("-") : cues);
             seconds += segment.m_camera_pause_seconds;
         }
