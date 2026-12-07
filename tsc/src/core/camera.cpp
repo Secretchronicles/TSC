@@ -518,6 +518,7 @@ void Camera::Update(void)
                             if (auto* moving = dynamic_cast<MovingSprite*>(sprite))
                                 moving->Reset_On_Ground();
                             sprite->Set_Pos(x, y);
+                            sprite->m_has_cinematic_pose = true;
                         };
                         if (segment.m_camera_actor_group && actor->m_editor_group > 0) {
                             const GLPoint displacement(position.m_x - actor->m_pos_x,

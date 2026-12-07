@@ -186,6 +186,8 @@ void Save::Write_To_File(fs::path filepath)
             Add_Property(p_node, "player_gravity", static_cast<int>(*m_player_gravity));
         if (m_player_direction)
             Add_Property(p_node, "player_direction", static_cast<int>(*m_player_direction));
+        if (m_player_cinematic_pose)
+            m_player_cinematic_pose->Write(p_node);
         if (m_water_submerged > 0.0f)
             Add_Property(p_node, "water_submerged", m_water_submerged);
         if (m_quicksand_submerged > 0.0f)
@@ -601,6 +603,8 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
                 if (level_object->m_type == TYPE_PATH)
                     continue;
                 level_object->Load_From_Savegame(save_object);
+                if (const auto pose = SavedCinematicPose::Read(save_object->m_properties))
+                    pose->Restore(*level_object);
                 // Only the active level can restore an item to the primary player.
                 if (auto* army = dynamic_cast<Army*>(level_object);
                     save_level->m_player_position && army && !army->m_dead && army->m_state == STA_OBJ_LINKED)
@@ -643,6 +647,9 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
             pLevel_Player->m_vely = savegame->m_player_velocity->m_y;
         }
     }
+
+    if (save_type == 1 && savegame->m_player_cinematic_pose)
+        savegame->m_player_cinematic_pose->Restore(*pLevel_Player);
 
     //Set invincibility time and lemon time for player
     pLevel_Player -> m_invincible = savegame->m_invincible;
@@ -736,6 +743,7 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
     savegame->m_player_velocity = GLPoint(pLevel_Player->m_velx, pLevel_Player->m_vely);
     savegame->m_player_gravity = pLevel_Player->Get_Gravity_Direction();
     savegame->m_player_direction = pLevel_Player->m_direction;
+    savegame->m_player_cinematic_pose = SavedCinematicPose::Capture(*pLevel_Player);
     savegame->m_itembox_item = gp_hud->Get_Item();
 
     // player return stack

@@ -118,6 +118,7 @@ namespace TSC {
         std::optional<GLPoint> m_player_velocity;
         std::optional<ObjectDirection> m_player_gravity;
         std::optional<ObjectDirection> m_player_direction;
+        std::optional<SavedCinematicPose> m_player_cinematic_pose;
         // item in the itembox
         unsigned int m_itembox_item;
         //Amount of time left for invincibility (from damage, star, or file load).  0 means not invincible.

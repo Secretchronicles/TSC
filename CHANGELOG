@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep cinematic actor poses when loading a saved level and
+	  restore editor groups for all level object types.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Resume an in-progress cinematic camera path after loading,
 	  including waypoint holds and already consumed route cues.
 		(by Lauri Ojansivu)

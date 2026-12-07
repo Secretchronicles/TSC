@@ -525,6 +525,7 @@ namespace TSC {
 
         /// color
         Color m_color;
+        bool m_has_cinematic_pose = false;
         /// combine type
         GLint m_combine_type;
         /// combine color

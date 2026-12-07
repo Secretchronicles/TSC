@@ -335,6 +335,7 @@ void SavegameLoader::handle_player()
     if (direction == DIR_LEFT || direction == DIR_RIGHT)
         mp_save->m_player_direction = static_cast<ObjectDirection>(direction);
     mp_save->m_itembox_item             = m_current_properties.retrieve<int>("itembox_item");
+    mp_save->m_player_cinematic_pose = SavedCinematicPose::Read(m_current_properties);
 
     // New in V.11
     if (m_current_properties.exists("level_time"))

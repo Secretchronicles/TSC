@@ -21,6 +21,8 @@
 #include "../../core/sprite_manager.hpp"
 #include "../../level/level_loader.hpp"
 
+#include <cmath>
+
 using namespace TSC;
 
 /* *** *** *** *** *** *** *** SaveLevelObject *** *** *** *** *** *** *** *** *** *** */
@@ -92,6 +94,71 @@ Sprite* SaveLevelObject::Find_Sprite(const SpriteManager& sprites, int posx, int
     // Only legacy records without a unique UID need a position match.
     return has_uid && !duplicate_uid ? match : position_match;
 }
+
+std::optional<SavedCinematicPose> SavedCinematicPose::Capture(const Sprite& sprite)
+{
+    if (!sprite.m_has_cinematic_pose)
+        return std::nullopt;
+    return SavedCinematicPose{sprite.m_pos_x, sprite.m_pos_y, sprite.m_rotation,
+        sprite.m_scale_x, sprite.m_scale_y, sprite.m_color.alpha};
+}
+
+std::optional<SavedCinematicPose> SavedCinematicPose::Read(XmlAttributes& attributes)
+{
+    if (!attributes.fetch<bool>("cinematic_pose", false))
+        return std::nullopt;
+
+    const float x = attributes.fetch<float>("cinematic_x", 0.0f);
+    const float y = attributes.fetch<float>("cinematic_y", 0.0f);
+    const float rotation = attributes.fetch<float>("cinematic_rotation", 0.0f);
+    const float scale_x = attributes.fetch<float>("cinematic_scale_x", 1.0f);
+    const float scale_y = attributes.fetch<float>("cinematic_scale_y", 1.0f);
+    const int alpha = attributes.fetch<int>("cinematic_alpha", 255);
+    if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(rotation) ||
+        !std::isfinite(scale_x) || !std::isfinite(scale_y) || alpha < 0 || alpha > 255)
+        return std::nullopt;
+
+    return SavedCinematicPose{x, y, rotation, scale_x, scale_y, static_cast<uint8_t>(alpha)};
+}
+
+void SavedCinematicPose::Write(xmlpp::Element* element) const
+{
+    Add_Property(element, "cinematic_pose", true);
+    Add_Property(element, "cinematic_x", x);
+    Add_Property(element, "cinematic_y", y);
+    Add_Property(element, "cinematic_rotation", rotation);
+    Add_Property(element, "cinematic_scale_x", scale_x);
+    Add_Property(element, "cinematic_scale_y", scale_y);
+    Add_Property(element, "cinematic_alpha", static_cast<int>(alpha));
+}
+
+void SavedCinematicPose::Restore(Sprite& sprite) const
+{
+    sprite.Set_Rotation_Z(rotation);
+    sprite.Set_Scale_X(scale_x);
+    sprite.Set_Scale_Y(scale_y);
+    sprite.Set_Pos(x, y);
+    sprite.m_color.alpha = alpha;
+    sprite.m_has_cinematic_pose = true;
+}
+
+namespace {
+
+bool Save_Sprite_State(const Sprite& sprite, xmlpp::Element* state)
+{
+    const bool saved = sprite.Save_To_Savegame_XML_Node(state);
+    const auto pose = SavedCinematicPose::Capture(sprite);
+    if (!pose)
+        return saved;
+
+    // Some objects skip their runtime record when their own state is unchanged.
+    if (!saved && state->get_children("property").empty())
+        sprite.Sprite::Save_To_Savegame_XML_Node(state);
+    pose->Write(state);
+    return true;
+}
+
+} // namespace
 
 /* *** *** *** *** *** *** *** SaveLevel *** *** *** *** *** *** *** *** *** *** */
 
@@ -187,7 +254,7 @@ void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
     for (const auto* sprite : m_authored_objects) {
         xmlpp::Document subdoc;
         auto* state = subdoc.create_root_node("object");
-        if (!sprite->Save_To_Savegame_XML_Node(state))
+        if (!Save_Sprite_State(*sprite, state))
             continue;
 
         if (sprite->m_authored_uid > 0)
@@ -212,7 +279,7 @@ void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
         auto* definition = sprite->Save_To_XML_Node(p_spawned_node);
         xmlpp::Document subdoc;
         auto* state = subdoc.create_root_node("object");
-        if (!sprite->Save_To_Savegame_XML_Node(state))
+        if (!Save_Sprite_State(*sprite, state))
             continue;
 
         // Older readers still resolve this state through the saved UID.

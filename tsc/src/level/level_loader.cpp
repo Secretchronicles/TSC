@@ -715,9 +715,19 @@ std::vector<Sprite*> LevelLoader::Create_Level_Objects_From_XML_Tag(const std::s
         return {};
     }
 
+    const auto create_objects = [&](const LevelObjectFactory& factory) {
+        auto objects = factory(attributes, engine_version, manager);
+        if (attributes.exists("editor_group")) {
+            const int editor_group = std::max(0, attributes.fetch<int>("editor_group", 0));
+            for (auto* object : objects)
+                object->m_editor_group = editor_group;
+        }
+        return objects;
+    };
+
     const auto constructor = group->second.find("");
     if (constructor != group->second.end())
-        return constructor->second(attributes, engine_version, manager);
+        return create_objects(constructor->second);
 
     // Normalize old typed elements before looking up the current object class.
     if (tag == "box")
@@ -737,7 +747,7 @@ std::vector<Sprite*> LevelLoader::Create_Level_Objects_From_XML_Tag(const std::s
         return {};
     }
 
-    auto objects = factory->second(attributes, engine_version, manager);
+    auto objects = create_objects(factory->second);
     if (attributes.exists("ghost_style") || attributes.exists("ghost_no_gravity") ||
         attributes.exists("ghost_pause_animation") || attributes.exists("ghost_through_terrain") ||
         attributes.exists("ghost_path") || attributes.exists("ghost_flight_speed")) {

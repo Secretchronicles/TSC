@@ -48,6 +48,18 @@ namespace TSC {
      * all spawned sprites. Note a single savegame may include multiple
      * levels when a user saves while or after he visited a sublevel
      */
+    struct SavedCinematicPose {
+        static std::optional<SavedCinematicPose> Capture(const Sprite& sprite);
+        static std::optional<SavedCinematicPose> Read(XmlAttributes& attributes);
+        void Write(xmlpp::Element* element) const;
+        void Restore(Sprite& sprite) const;
+
+        float x, y;
+        float rotation;
+        float scale_x, scale_y;
+        uint8_t alpha;
+    };
+
     struct SavedSpawnedObject {
         std::string tag;
         XmlAttributes attributes;

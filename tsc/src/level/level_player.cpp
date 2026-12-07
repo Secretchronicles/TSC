@@ -2022,6 +2022,7 @@ void LevelPlayer::Reset_Save(void)
 
 void LevelPlayer::Reset(bool full /* = true */)
 {
+    m_has_cinematic_pose = false;
     // reset level states
     Set_Gravity_Direction(DIR_DOWN);
     Clear_Blocked_Warp_Exits();
