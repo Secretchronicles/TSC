@@ -38,6 +38,7 @@
 #include "../overworld/world_editor.hpp"
 #include "../core/file_parser.hpp"
 #include "../core/filesystem/resource_manager.hpp"
+#include "../core/filesystem/filesystem.hpp"
 #include "../core/xml_attributes.hpp"
 #include "../core/global_basic.hpp"
 #include "../user/savegame/save.hpp"
@@ -1594,7 +1595,7 @@ bool Sprite::Set_Artwork(const fs::path& filename)
     if (filename.empty())
         return false;
 
-    const auto extension = filename.extension();
+    const auto extension = Lowercase_File_Extension(filename);
     if (extension == ".png" || extension == ".settings") {
         auto* image = pVideo->Get_Surface(filename, false);
         if (!image)

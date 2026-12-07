@@ -54,9 +54,11 @@ public:
         choose->setText(UTF8_("Choose"));
 
         const auto directory = pResource_Manager->Get_Game_Pixmaps_Directory();
-        auto paths = Get_Directory_Files(directory, ".png");
-        auto animations = Get_Directory_Files(directory, ".imgset");
-        paths.insert(paths.end(), animations.begin(), animations.end());
+        auto paths = Get_Directory_Files(directory);
+        paths.erase(std::remove_if(paths.begin(), paths.end(), [](const fs::path& path) {
+            const auto extension = Lowercase_File_Extension(path);
+            return extension != ".png" && extension != ".imgset";
+        }), paths.end());
         std::sort(paths.begin(), paths.end());
         for (const auto& path : paths) {
             auto* item = new CEGUI::ListboxTextItem(path_to_utf8(path.lexically_relative(directory)));
@@ -1060,11 +1062,13 @@ void Editor::Load_Item_Catalog()
 /// Load the static .settings-file based objects into the editor menu.
 void Editor::load_image_items()
 {
-    std::vector<fs::path> image_files = Get_Directory_Files(pResource_Manager->Get_Game_Pixmaps_Directory(), ".settings");
+    const auto image_files = Get_Directory_Files(pResource_Manager->Get_Game_Pixmaps_Directory());
     std::vector<std::pair<fs::path, ImageSettingsData*>> items;
 
     // Parse all the settings files
     for (const fs::path& settings_path: image_files) {
+        if (Lowercase_File_Extension(settings_path) != ".settings")
+            continue;
         ImageSettingsParser parser;
         ImageSettingsData* p_settings = parser.Get(settings_path);
         items.push_back(std::make_pair(settings_path, p_settings));
@@ -1559,7 +1563,7 @@ Sprite* Editor::copy_direction(const Sprite* obj, const ObjectDirection dir, int
 fs::path Editor::Choose_Artwork(const fs::path& current, const std::string& title)
 {
     ArtworkDialog dialog([this](const fs::path& path) {
-        const auto extension = path.extension();
+        const auto extension = Lowercase_File_Extension(path);
         fs::path resolved = path;
         if (!resolved.is_absolute())
             resolved = pResource_Manager->Get_Game_Pixmaps_Directory() / resolved;

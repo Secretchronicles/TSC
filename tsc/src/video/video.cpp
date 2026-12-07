@@ -877,7 +877,8 @@ void Video::Toggle_Fullscreen(void)
 
 GLSurface* Video::Get_Surface(fs::path filename, bool print_errors /* = true */)
 {
-    // .settings file type can't be used directly
+    // Keep traditional .settings requests on the same cache key as their PNG.
+    // Other spellings name an explicit sidecar and keep that path for loading.
     if (filename.extension() == fs::path(".settings"))
         filename.replace_extension(".png");
 
@@ -926,7 +927,8 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
     sf::Image* p_sf_image = new sf::Image();
     bool successfully_loaded = false;
     ImageSettingsData* settings = NULL;
-    fs::path source_png = filename;
+    const bool explicit_settings = Lowercase_File_Extension(filename) == ".settings";
+    auto settings_file = filename;
     fs::path final_png_path;
 
     // Broken links and inaccessible paths should follow the same fallback
@@ -936,25 +938,42 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
         return fs::is_regular_file(path, error) && !error;
     };
 
+    const auto png_for_path = [&](fs::path path) {
+        if (Lowercase_File_Extension(path) != ".settings")
+            return path;
+
+        path.replace_extension(".png");
+        if (is_regular_candidate(path))
+            return path;
+
+        const auto files = Get_Directory_Files(path.parent_path(), "", false, false);
+        fs::path candidate;
+        for (const auto& sibling : files) {
+            if (sibling.stem() == path.stem() && Lowercase_File_Extension(sibling) == ".png" &&
+                is_regular_candidate(sibling) && (candidate.empty() || sibling < candidate))
+                candidate = sibling;
+        }
+        return candidate.empty() ? path : candidate;
+    };
+
+    filename = png_for_path(filename);
+    fs::path source_png = filename;
     if (load_settings) {
-        fs::path settings_file = filename;
-        settings_file.replace_extension(".settings");
+        if (!explicit_settings)
+            settings_file.replace_extension(".settings");
 
         if (is_regular_candidate(settings_file)) {
             settings = pSettingsParser->Get(settings_file);
             if (!settings->m_base.empty()) {
-                auto base_png = settings->m_base;
-                if (base_png.extension() == ".settings")
-                    base_png.replace_extension(".png");
-                source_png = fs::absolute(base_png, settings->m_base_dir);
+                source_png = png_for_path(fs::absolute(settings->m_base, settings->m_base_dir));
                 if (!is_regular_candidate(source_png)) {
-                    source_png = fs::absolute(base_png, pResource_Manager->Get_Game_Pixmaps_Directory());
+                    source_png = png_for_path(fs::absolute(settings->m_base, pResource_Manager->Get_Game_Pixmaps_Directory()));
                 }
             }
 
             // The cache is generated only for images under the game data directory.
             const auto cached_png = Image_Cache_Path(filename);
-            if (!cached_png.empty() && is_regular_candidate(source_png)) {
+            if (!explicit_settings && !cached_png.empty() && is_regular_candidate(source_png)) {
                 boost::system::error_code cache_error;
                 boost::system::error_code source_error;
                 const auto cached_time = fs::last_write_time(cached_png, cache_error);
@@ -1035,7 +1054,7 @@ GLSurface* Video::Load_GL_Surface(boost::filesystem::path filename, bool use_set
         fs::path cache_path;
         // Very low quality may shrink textures further. Preserve the cache
         // at the standard size so other quality settings can reuse it.
-        if (!software_image.m_used_fallback && settings->m_width > 0 &&
+        if (Lowercase_File_Extension(filename) != ".settings" && !software_image.m_used_fallback && settings->m_width > 0 &&
             settings->m_height > 0 && m_texture_quality >= 0.25f) {
             cache_path = Image_Cache_Path(filename);
             if (software_image.m_real_png_path == cache_path)

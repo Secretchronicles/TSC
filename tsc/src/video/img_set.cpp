@@ -21,6 +21,7 @@
 #include "../core/i18n.hpp"
 #include "../core/file_parser.hpp"
 #include "../core/filesystem/resource_manager.hpp"
+#include "../core/filesystem/filesystem.hpp"
 #include "../core/math/utilities.hpp"
 #include "../core/global_basic.hpp"
 
@@ -180,7 +181,7 @@ bool ImageSet::Add_Image_Set(const std::string& name, boost::filesystem::path pa
         *end_num = -1;
 
     start = m_images.size();
-    if(path.extension() == utf8_to_path(".png")) {
+    if (Lowercase_File_Extension(path) == ".png") {
         // Adding a single image
         filename = path;
         GLSurface* surface = pVideo->Get_Surface(path);

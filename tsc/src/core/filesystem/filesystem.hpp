@@ -46,6 +46,8 @@ namespace TSC {
     void Convert_Path_Separators(std::string& str);
     void Convert_Path_Separators(boost::filesystem::path& path);
 
+    std::string Lowercase_File_Extension(const boost::filesystem::path& path);
+
     /* Get all files from the directory.
      * dir : the directory to scan
      * file_type : if set only this files with this file extension (with dot) are returned

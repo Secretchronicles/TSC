@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Recognise mixed-case artwork and settings suffixes in the
+	  editor and retain explicit settings filenames when loading.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep animation branches on their authored frames when an
 	  image is missing, and accept absolute image set paths.
 		(by Lauri Ojansivu)

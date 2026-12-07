@@ -15,6 +15,7 @@
 */
 
 #include <set>
+#include <boost/algorithm/string/case_conv.hpp>
 
 #include "../../core/filesystem/filesystem.hpp"
 #include "../../core/game_core.hpp"
@@ -96,6 +97,11 @@ void Convert_Path_Separators(fs::path& path)
     std::string str = path_to_utf8(path);
     Convert_Path_Separators(str);
     path = utf8_to_path(str);
+}
+
+std::string Lowercase_File_Extension(const fs::path& path)
+{
+    return boost::algorithm::to_lower_copy(path_to_utf8(path.extension()), std::locale::classic());
 }
 
 vector<fs::path> Get_Directory_Files(const fs::path& dir, const std::string& file_type /* = "" */, bool with_directories /* = false */, bool search_in_sub_directories /* = true */)

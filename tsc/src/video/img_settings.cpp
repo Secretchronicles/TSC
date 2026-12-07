@@ -309,7 +309,8 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
 
             if (m_load_base) {
                 fs::path settings_file = fs::absolute(m_settings_temp->m_base, m_settings_temp->m_base_dir);
-                settings_file.replace_extension(".settings");
+                if (Lowercase_File_Extension(settings_file) != ".settings")
+                    settings_file.replace_extension(".settings");
 
                 boost::system::error_code error;
                 const fs::path base_key = fs::canonical(settings_file, error);
