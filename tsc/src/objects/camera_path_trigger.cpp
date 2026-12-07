@@ -1,4 +1,5 @@
 #include "camera_path_trigger.hpp"
+#include "path.hpp"
 
 #include "../core/camera.hpp"
 #include "../core/game_core.hpp"
@@ -17,6 +18,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <set>
 
 namespace TSC {
 
@@ -243,11 +245,22 @@ void CameraPathTrigger::Draw(SurfaceRequest* request)
 void CameraPathTrigger::Editor_Activate()
 {
     auto& windows = CEGUI::WindowManager::getSingleton();
-    auto* path = windows.createWindow("TSCLook256/Editbox", "camera_trigger_path");
+    auto* path = static_cast<CEGUI::Combobox*>(windows.createWindow("TSCLook256/Combobox", "camera_trigger_path"));
+    std::set<std::string> identifiers;
+    for (const auto* sprite : m_sprite_manager->objects) {
+        const auto* route = dynamic_cast<const Path*>(sprite);
+        if (route && !route->m_auto_destroy && !route->m_spawned && !route->m_identifier.empty())
+            identifiers.insert(route->m_identifier);
+    }
+    for (const auto& identifier : identifiers)
+        path->addItem(new CEGUI::ListboxTextItem(reinterpret_cast<const CEGUI::utf8*>(identifier.c_str())));
+
+    // Keep the text editable for routes that a level script creates later.
     path->setText(reinterpret_cast<const CEGUI::utf8*>(m_path.c_str()));
-    path->subscribeEvent(CEGUI::Editbox::EventTextChanged,
-        [this, path](const CEGUI::EventArgs&) {
-            m_path = path->getText().c_str();
+    auto* editbox = path->getEditbox();
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged,
+        [this, editbox](const CEGUI::EventArgs&) {
+            m_path = editbox->getText().c_str();
             return true;
         });
     pLevel_Editor->Add_Config_Widget(UTF8_("Camera path"), UTF8_("Identifier of the path the camera follows during this scene."), path);
