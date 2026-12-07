@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Allow gravity triggers to affect each entering player separately
+	  when enabled in the level editor.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Allow any living player in the same level to discover a secret
 	  area for the shared level progress.
 		(by Lauri Ojansivu)

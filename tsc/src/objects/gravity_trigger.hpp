@@ -3,7 +3,12 @@
 
 #include "sprite.hpp"
 
+#include <utility>
+#include <vector>
+
 namespace TSC {
+
+class LevelPlayer;
 
 class GravityTrigger final : public Sprite {
 public:
@@ -20,7 +25,10 @@ protected:
 private:
     ObjectDirection m_direction;
     int m_target_uid;
+    bool m_each_player;
     bool m_player_inside = false;
+    std::vector<std::pair<int, const LevelPlayer*>> m_touching_players;
+    void Update_Touching_Players();
 };
 
 } // namespace TSC
