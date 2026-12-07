@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Isolate savegame object state records so ignored entries
+	  cannot change the properties of the next object.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Index authored objects once when restoring a saved level
 	  instead of scanning the entire scene for each snapshot record.
 		(by Lauri Ojansivu)

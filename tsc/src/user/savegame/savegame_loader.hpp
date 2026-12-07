@@ -68,8 +68,8 @@ namespace TSC {
         boost::filesystem::path m_savefile;
         // The <property> results we found before the current tag.
         XmlAttributes m_current_properties;
-        // A spawned element has its own attributes inside the level record.
-        std::vector<XmlAttributes> m_spawned_parent_properties;
+        // Object records have their own properties inside the level record.
+        std::vector<XmlAttributes> m_object_parent_properties;
         // The <item>s found in the current script storage.
         ScriptData m_current_script_data;
         // Whether the old format was detected

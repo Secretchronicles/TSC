@@ -32,6 +32,15 @@
 using namespace std;
 using namespace TSC;
 
+namespace {
+
+bool Is_Object_State_Element(const Glib::ustring& name)
+{
+    return name == "object" || name == "Level_Object";
+}
+
+} // namespace
+
 SavegameLoader::SavegameLoader()
     : xmlpp::SaxParser()
 {
@@ -144,9 +153,9 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
 
         m_current_script_data[key] = std::make_pair(type, value);
     }
-    else if (LevelLoader::Is_Object_Tag(name.raw())) {
-        m_spawned_parent_properties.emplace_back();
-        m_spawned_parent_properties.back().swap(m_current_properties);
+    else if (Is_Object_State_Element(name) || LevelLoader::Is_Object_Tag(name.raw())) {
+        m_object_parent_properties.emplace_back();
+        m_object_parent_properties.back().swap(m_current_properties);
     }
 }
 
@@ -166,10 +175,6 @@ void SavegameLoader::on_end_element(const Glib::ustring& name)
         handle_level();
     else if (name == "objects_data")
         return; // don’t clear attributes
-    else if (name == "object" || name == "Level_Object") {
-        handle_level_object();
-        return; // don’t clear attributes
-    }
     else if (name == "spawned_objects")
         return; // don't clear attributes
     else if (name == "mruby_data")
@@ -180,10 +185,13 @@ void SavegameLoader::on_end_element(const Glib::ustring& name)
     }
     else if (name == "script_data_entry")
         return; // don't clear attributes for <level>
-    else if (LevelLoader::Is_Object_Tag(name.raw())) {
-        handle_level_spawned_object(name);
-        m_current_properties.swap(m_spawned_parent_properties.back());
-        m_spawned_parent_properties.pop_back();
+    else if (Is_Object_State_Element(name) || LevelLoader::Is_Object_Tag(name.raw())) {
+        if (Is_Object_State_Element(name))
+            handle_level_object();
+        else
+            handle_level_spawned_object(name);
+        m_current_properties.swap(m_object_parent_properties.back());
+        m_object_parent_properties.pop_back();
         return;
     }
     else if (name == "player" || name == "Player")
@@ -265,35 +273,11 @@ void SavegameLoader::handle_level_object()
 
     auto p_object = std::make_unique<SaveLevelObject>();
 
-    // type
     p_object->m_type = static_cast<SpriteType>(type);
-
-    // Get properties
-    XmlAttributes::const_iterator iter;
-    for (iter = m_current_properties.begin(); iter != m_current_properties.end(); iter++) {
-
-        // Ignore level attributes
-        if (iter->first == "level_name" || iter->first == "player_posx" || iter->first == "player_posy" ||
-            iter->first == "mruby_data" || iter->first == "source_filename" ||
-            iter->first == "source_user_level" || iter->first == "level_source")
-            continue;
-
-        p_object->m_properties.push_back(SaveLevelObjectProperty(iter->first, iter->second));
-    }
-
-    /* We are in a nested tag situation (<object> in <objects_data>).
-     * We now clear only the properties specific to <object> so the
-     * <property>s found in the upper <objects_data> node are preserved
-     * for the next <object>. */
     m_current_properties.erase("type");
-    // remove used properties
-    SaveLevelObjectPropertyList::const_iterator iter2;
-    for (iter2 = p_object->m_properties.begin(); iter2 != p_object->m_properties.end(); iter2++) {
-        SaveLevelObjectProperty prop = (*iter2);
-        m_current_properties.erase(prop.m_name);
-    }
+    for (const auto& [name, value] : m_current_properties)
+        p_object->m_properties.emplace_back(name, value);
 
-    // add object for handling in handle_level()
     m_level_objects.push_back(std::move(p_object));
 }
 
