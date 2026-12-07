@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
+  <!-- Army General shell artwork by Lauri Ojansivu, CC BY 4.0. -->
+  <!-- Render the front and select the other three band layouts in turn for the running states. -->
+  <defs>
+    <linearGradient id="shell" x2=".46" y2="1">
+      <stop stop-color="#be793e"/><stop offset=".61" stop-color="#8f4e2f"/><stop offset="1" stop-color="#512f35"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".21" y2="1">
+      <stop stop-color="#ffdc8d"/><stop offset="1" stop-color="#a56336"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#402a2b" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M7 86 Q5 62 26 44 C45 27 80 33 94 53 Q109 69 102 94
+             Q94 104 71 104 L29 104 Q10 101 7 86Z" fill="url(#shell)"/>
+    <path d="M9 85 Q19 96 43 96 Q79 102 102 88 L100 96 Q81 106 43 104 Q19 103 11 97Z" fill="url(#edge)"/>
+    <g id="front">
+      <path d="M24 47 Q17 68 26 88 M46 38 Q34 63 43 93 M67 39 Q55 62 63 97 M86 47 Q76 69 82 96"
+            fill="none" stroke="#e0a668" stroke-width="2.3"/>
+      <path d="M31 49 Q26 70 35 89 M53 41 Q44 64 51 94 M74 43 Q65 68 72 96"
+            fill="none" stroke="#593438" stroke-width="1.5"/>
+      <path d="M10 73 Q24 66 36 80 L31 93 Q21 96 13 87Z" fill="#a14e47"/>
+      <path d="m18 80 6-4 5 5-5 6Z" fill="#f0be6b" stroke-width="1.3"/>
+    </g>
+    <g id="run-1" display="none">
+      <path d="M28 42 Q21 70 36 94 M53 36 Q44 67 52 97 M76 42 Q69 68 79 96 M93 56 Q90 76 94 92"
+            fill="none" stroke="#e0a668" stroke-width="2.3"/>
+      <path d="M58 67 Q74 65 87 76 L81 94 67 92Z" fill="#a14e47"/>
+      <path d="m69 77 6-3 5 4-5 6Z" fill="#f0be6b" stroke-width="1.3"/>
+    </g>
+    <g id="run-2" display="none">
+      <path d="M15 57 Q16 77 26 91 M34 43 Q34 73 44 95 M58 37 Q58 70 66 98 M82 46 Q83 73 90 95"
+            fill="none" stroke="#e0a668" stroke-width="2.3"/>
+      <path d="M44 76 Q55 66 69 75 L67 93 51 96Z" fill="#a14e47"/>
+      <path d="m52 82 6-5 5 4-5 7Z" fill="#f0be6b" stroke-width="1.3"/>
+    </g>
+    <g id="run-3" display="none">
+      <path d="M17 56 Q24 79 34 92 M40 39 Q42 69 50 95 M65 38 Q69 70 76 98 M88 50 Q93 75 95 92"
+            fill="none" stroke="#e0a668" stroke-width="2.3"/>
+      <path d="M24 76 Q35 67 49 77 L45 94 29 94Z" fill="#a14e47"/>
+      <path d="m31 81 6-5 5 4-5 7Z" fill="#f0be6b" stroke-width="1.3"/>
+    </g>
+  </g>
+</svg>

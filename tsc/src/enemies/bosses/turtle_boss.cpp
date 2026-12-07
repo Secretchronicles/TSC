@@ -442,7 +442,7 @@ void TurtleBoss::Update(void)
                     Set_Image_Set("shell_active"); // active
                 }
                 else {
-                    Set_Image_Set("shell_front"); // front
+                    Set_Image_Set("shell_stand"); // front
                 }
             }
             // activate
