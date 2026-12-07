@@ -854,22 +854,11 @@ bool MovingPlatform::Is_Draw_Valid(void)
 
 CollisionValidType MovingPlatform::Validate_Collision(Sprite* obj)
 {
-    if (obj->m_type == TYPE_PLAYER || obj->m_sprite_array == ARRAY_ENEMY) {
-        MovingSprite* moving_sprite = static_cast<MovingSprite*>(obj);
+    const auto fallback = m_massive_type == MASS_MASSIVE ? COL_VTYPE_INTERNAL : COL_VTYPE_NOT_VALID;
+    const auto validation = Validate_Rider_Collision(obj, fallback);
+    if (validation != COL_VTYPE_NOT_POSSIBLE)
+        return validation;
 
-        CollisionValidType validation = Validate_Collision_Object_On_Top(moving_sprite);
-
-        if (validation != COL_VTYPE_NOT_POSSIBLE) {
-            return validation;
-        }
-
-        // massive
-        if (m_massive_type == MASS_MASSIVE) {
-            return COL_VTYPE_INTERNAL;
-        }
-
-        return COL_VTYPE_NOT_VALID;
-    }
     if (obj->m_type == TYPE_BALL) {
         if (obj->Is_On_Top(this)) {
             obj->Set_On_Top(this, false);

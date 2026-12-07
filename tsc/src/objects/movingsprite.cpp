@@ -1379,41 +1379,39 @@ CollisionValidType MovingSprite::Validate_Collision_Ghost(Sprite* obj)
     return COL_VTYPE_NOT_POSSIBLE;
 }
 
-CollisionValidType MovingSprite::Validate_Collision_Object_On_Top(MovingSprite* moving_sprite)
+CollisionValidType MovingSprite::Validate_Rider_Collision(Sprite* sprite, CollisionValidType fallback)
 {
-    /* hack : ignore early jumping player because we collide move earlier
-    * also see cPlayer::Handle_Collision_Massive
-    */
-    if (moving_sprite->m_type == TYPE_PLAYER) {
-        LevelPlayer* player = static_cast<LevelPlayer*>(moving_sprite);
+    auto* player = dynamic_cast<LevelPlayer*>(sprite);
+    MovingSprite* rider = player;
+    if (!rider)
+        rider = dynamic_cast<Enemy*>(sprite);
+    if (!rider)
+        return COL_VTYPE_NOT_POSSIBLE;
 
-        if (player->m_jump_power > 6.0f) {
-            // invalid
-            return COL_VTYPE_NOT_POSSIBLE;
-        }
-    }
+    // Avoid picking up a player at the start of a jump. See LevelPlayer::Handle_Collision_Massive.
+    if (player && player->m_jump_power > 6.0f)
+        return fallback;
 
     // don't handle if not moving upwards or slower
-    if (moving_sprite->Is_On_Top(this) && m_direction == DIR_UP && moving_sprite->m_vely > m_vely && moving_sprite->m_can_be_on_ground) {
+    if (rider->Is_On_Top(this) && m_direction == DIR_UP && rider->m_vely > m_vely && rider->m_can_be_on_ground) {
         // halfmassive
         if (m_massive_type == MASS_HALFMASSIVE) {
             // only if no ground
-            if (!moving_sprite->m_ground_object) {
+            if (!rider->m_ground_object) {
                 return COL_VTYPE_BLOCKING;
             }
         }
         // massive
         else if (m_massive_type == MASS_MASSIVE) {
             // always pick up
-            if (moving_sprite->m_ground_object != this) {
-                moving_sprite->m_ground_object = this;
+            if (rider->m_ground_object != this) {
+                rider->m_ground_object = this;
                 return COL_VTYPE_NOT_VALID;
             }
         }
     }
 
-    // invalid
-    return COL_VTYPE_NOT_POSSIBLE;
+    return fallback;
 }
 
 void MovingSprite::Send_Collision(const ObjectCollision* collision, bool handle_now /* = false */)

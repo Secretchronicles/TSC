@@ -263,10 +263,11 @@ namespace TSC {
          * returns normal validation type if it can be handled else 3
          */
         virtual CollisionValidType Validate_Collision_Ghost(Sprite* obj);
-        /* Validate the collision if this could be moving and the object could be on top
-         * returns -1 if nothing found
-        */
-        CollisionValidType Validate_Collision_Object_On_Top(MovingSprite* moving_sprite);
+        /* Validate a player or enemy riding this object.
+         * Use the caller’s fallback for actor contact that does not land on top;
+         * return COL_VTYPE_NOT_POSSIBLE for other sprites.
+         */
+        CollisionValidType Validate_Rider_Collision(Sprite* sprite, CollisionValidType fallback);
         /* send a collision to an object based from the given collision
          * handle_now : if set to true it is handled now instead of adding it to the list
         */

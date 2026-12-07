@@ -551,28 +551,12 @@ CollisionValidType Thromp::Validate_Collision(Sprite* obj)
         return basic_valid;
     }
 
-    if (obj->m_type == TYPE_PLAYER || obj->m_sprite_array == ARRAY_ENEMY) {
-        MovingSprite* moving_sprite = static_cast<MovingSprite*>(obj);
+    // On the return stroke, contact with a rider doesn't block travel.
+    const auto fallback = m_massive_type == MASS_MASSIVE || m_move_back ? COL_VTYPE_INTERNAL : COL_VTYPE_BLOCKING;
+    const auto validation = Validate_Rider_Collision(obj, fallback);
+    if (validation != COL_VTYPE_NOT_POSSIBLE)
+        return validation;
 
-        CollisionValidType validation = Validate_Collision_Object_On_Top(moving_sprite);
-
-        if (validation != COL_VTYPE_NOT_POSSIBLE) {
-            return validation;
-        }
-
-        // massive
-        if (m_massive_type == MASS_MASSIVE) {
-            return COL_VTYPE_INTERNAL;
-        }
-
-        // if moving back collide with nothing
-        if (m_move_back) {
-            return COL_VTYPE_INTERNAL;
-        }
-        else {
-            return COL_VTYPE_BLOCKING;
-        }
-    }
     // massive
     if (obj->m_massive_type == MASS_MASSIVE) {
         if (obj->m_type == TYPE_STATIC_ENEMY) {

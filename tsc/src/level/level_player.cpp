@@ -4112,7 +4112,7 @@ void LevelPlayer::Handle_Collision_Massive(ObjectCollision* collision)
             // jumping
             if (m_state == STA_JUMP) {
                 /* hack : only pick up after some time of jumping because moving objects collide move before the player
-                 * also see MovingSprite::Validate_Collision_Object_On_Top
+                 * also see MovingSprite::Validate_Rider_Collision
                 */
                 if (m_jump_power < 6.0f) {
                     m_vely = 0.0f;
