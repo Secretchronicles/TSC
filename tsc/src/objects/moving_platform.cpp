@@ -249,6 +249,19 @@ void MovingPlatform::Load_From_Savegame(SaveLevelObject* save_object)
             m_moving_angle = angle;
     }
 
+    const auto restore_counter = [save_object](const char* name, float& counter) {
+        if (save_object->exists(name)) {
+            const float value = string_to_float(save_object->Get_Value(name));
+            if (std::isfinite(value))
+                counter = value;
+        }
+    };
+    restore_counter("touch_counter", m_touch_counter);
+    restore_counter("shake_counter", m_shake_counter);
+    restore_counter("shake_dir_counter", m_shake_dir_counter);
+    if (save_object->exists("shake_dir"))
+        m_shake_dir = string_to_int(save_object->Get_Value("shake_dir")) != 0;
+
     // path state
     m_path_state.Load_From_Savegame(save_object);
 }
@@ -262,6 +275,14 @@ bool MovingPlatform::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 
     if (m_move_type == MOVING_PLATFORM_TYPE_CIRCLE)
         Add_Property(p_element, "moving_angle", m_moving_angle);
+
+    if (m_touch_time > 0.0f || m_touch_move_time > 0.0f)
+        Add_Property(p_element, "touch_counter", m_touch_counter);
+    if (m_platform_state == MOVING_PLATFORM_SHAKE) {
+        Add_Property(p_element, "shake_counter", m_shake_counter);
+        Add_Property(p_element, "shake_dir_counter", m_shake_dir_counter);
+        Add_Property(p_element, "shake_dir", static_cast<int>(m_shake_dir));
+    }
 
     // path state
     m_path_state.Save_To_Savegame_XML_Node(p_element);
