@@ -29,7 +29,6 @@
 #include "../../core/i18n.hpp"
 #include "../../core/filesystem/filesystem.hpp"
 #include "../../core/filesystem/resource_manager.hpp"
-#include "../../scripting/events/level_save_load_event.hpp"
 #include "../../core/global_basic.hpp"
 #include "../../audio/audio.hpp"
 #include "../../enemies/army.hpp"
@@ -163,21 +162,21 @@ int Savegame::Load_Game(unsigned int save_slot)
             }
 
             // active level
-            if (!Is_Float_Equal(save_level->m_level_pos_x, 0.0f) && !Is_Float_Equal(save_level->m_level_pos_y, 0.0f)) {
+            if (save_level->m_player_position) {
                 pLevel_Manager->Set_Active(level);
                 level->m_scene_values = savegame->m_scene_values;
-                level->Init();
+                level->Init(false);
 
                 // if below version 9 : move y coordinate bottom to 0 and remove screen height adjustment
                 if (savegame->m_version < 9) {
-                    save_level->m_level_pos_y -= 1200.0f;
+                    save_level->m_player_position->m_y -= 1200.0f;
                 }
 
                 // time
                 gp_hud->Set_Elapsed_Time(savegame->m_level_time);
 
                 // position
-                pLevel_Player->Set_Pos(save_level->m_level_pos_x, save_level->m_level_pos_y);
+                pLevel_Player->Set_Pos(save_level->m_player_position->m_x, save_level->m_player_position->m_y);
 
                 // level savegame
                 save_type = 1;
@@ -219,9 +218,7 @@ int Savegame::Load_Game(unsigned int save_slot)
             // Feed the data stored in the file back to the
             // Saveload event. pSavegame holds the event
             // table required for this.
-            Scripting::LevelSaveLoadEvent evt(false);
-            evt.Set_Storage(save_level->m_script_datas);
-            evt.Fire(level->m_mruby, pSavegame);
+            level->Restore_Script_State(std::move(save_level->m_script_datas), !save_level->m_player_position);
         }
     }
 
@@ -356,17 +353,11 @@ bool Savegame::Save_Game(unsigned int save_slot, std::string description)
             // Special treatment of the active level
             if (pActive_Level == level) {
                 // Position.
-                save_level->m_level_pos_x = pLevel_Player->m_pos_x;
-                save_level->m_level_pos_y = pLevel_Player->m_pos_y - 5.0f;
-
-                // Custom data a script writer wants to store in the
-                // savegame (pSavegame holds the event table for the
-                // level saving events).
-                // TODO: Why not have mruby saving in sublevels?
-                Scripting::LevelSaveLoadEvent evt(true);
-                evt.Fire(pActive_Level->m_mruby, pSavegame);
-                save_level->m_script_datas = evt.Get_Storage();
+                save_level->m_player_position.emplace(pLevel_Player->m_pos_x, pLevel_Player->m_pos_y - 5.0f);
             }
+
+            // Custom data for every loaded level, including suspended sublevels.
+            save_level->m_script_datas = level->Save_Script_State();
 
             // All the sprites in the level.
             for (cSprite_List::iterator itr = level->m_sprite_manager->objects.begin(); itr != level->m_sprite_manager->objects.end(); ++itr) {
@@ -445,19 +436,23 @@ bool Savegame::Save_Game(unsigned int save_slot, std::string description)
 
     fs::path save_dir = pResource_Manager->Get_User_Savegame_Directory();
     fs::path filename = save_dir / utf8_to_path(int_to_string(save_slot) + ".tscsav");
-    // remove old format savegame files
-    fs::remove(save_dir / utf8_to_path(int_to_string(save_slot) + ".save"));
-    fs::remove(save_dir / utf8_to_path(int_to_string(save_slot) + ".smcsav"));
-
     try {
         savegame->Write_To_File(filename);
     }
-    catch (xmlpp::exception& e) {
+    catch (const std::exception& e) {
         cerr << "Failed to save savegame '" << filename << "': " << e.what() << endl
              << "Is the file read-only?" << endl;
         gp_hud->Set_Text(_("Couldn't save savegame ") + path_to_utf8(filename));
         delete savegame;
         return false;
+    }
+
+    // A legacy save is still the recovery copy until its replacement is published.
+    for (const char* extension : {".save", ".smcsav"}) {
+        const auto legacy = save_dir / utf8_to_path(int_to_string(save_slot) + extension);
+        boost::system::error_code error;
+        if (fs::is_regular_file(legacy, error))
+            fs::remove(legacy, error);
     }
 
     pPreferences->m_last_save_slot = static_cast<int>(save_slot);
@@ -547,7 +542,7 @@ std::string Savegame::Get_Description(unsigned int save_slot, bool only_descript
                 SaveLevel* level = (*itr);
 
                 // if active level
-                if (!Is_Float_Equal(level->m_level_pos_x, 0.0f) && !Is_Float_Equal(level->m_level_pos_y, 0.0f)) {
+                if (level->m_player_position) {
                     str_description += _(" -  Level ") + level->m_name;
                     found_active = true;
                     break;

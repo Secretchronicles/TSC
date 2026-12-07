@@ -75,7 +75,7 @@ namespace TSC {
         void Reset_Settings(void);
 
         // Initialize level elements on level creation/loading
-        void Init(void);
+        void Init(bool apply_pending_script_state = true);
         // Set this sprite manager active
         void Set_Sprite_Manager(void);
         // Enter level mode (not the level itself, see Init())
@@ -191,6 +191,8 @@ namespace TSC {
 
         /// Delete existing (if any) and create new mruby interpreter.
         void Reinitialize_MRuby_Interpreter();
+        std::vector<Script_Data> Save_Script_State();
+        void Restore_Script_State(std::vector<Script_Data> data, bool defer_until_entry);
         /// Bulk controls for pausing/continueing all scripting timers.
         /// pause: stop if true, continue if false.
         void Pause_All_Timers(bool pause = true);
@@ -233,6 +235,7 @@ namespace TSC {
         boost::filesystem::path  m_next_level_filename;
         // MRuby script code associated with this level
         std::string m_script;
+        std::optional<std::vector<Script_Data>> m_pending_script_state;
 
         // level engine version
         int m_engine_version;

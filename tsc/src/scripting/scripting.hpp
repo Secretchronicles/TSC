@@ -26,6 +26,9 @@
 #define MRB_RANGE_ERROR(mrb) (mrb_class_get(mrb, "RangeError"))
 
 namespace TSC {
+    // Data stored by a level script: key maps to the serialized type and value.
+    using Script_Data = std::map<std::string, std::pair<std::string, std::string>>;
+
     namespace Scripting {
 
         // We don’t use mruby’s C typechecks, but mruby wants

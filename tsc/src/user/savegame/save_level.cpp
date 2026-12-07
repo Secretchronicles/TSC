@@ -87,12 +87,7 @@ Sprite* SaveLevelObject::Find_Sprite(const SpriteManager& sprites, int posx, int
 
 /* *** *** *** *** *** *** *** SaveLevel *** *** *** *** *** *** *** *** *** *** */
 
-SaveLevel::SaveLevel(void)
-{
-    // level
-    m_level_pos_x = 0.0f;
-    m_level_pos_y = 0.0f;
-}
+SaveLevel::SaveLevel(void) = default;
 
 SaveLevel::~SaveLevel(void)
 {
@@ -112,9 +107,9 @@ void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
 #endif
 
     // Player position. Only save that for the active level.
-    if (!Is_Float_Equal(m_level_pos_x, 0.0f) && !Is_Float_Equal(m_level_pos_y, 0.0f)) {
-        Add_Property(p_node, "player_posx", m_level_pos_x);
-        Add_Property(p_node, "player_posy", m_level_pos_y);
+    if (m_player_position) {
+        Add_Property(p_node, "player_posx", m_player_position->m_x);
+        Add_Property(p_node, "player_posy", m_player_position->m_y);
     }
 
     /* Custom data a script writer wants to store; empty if the

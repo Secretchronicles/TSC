@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve each level’s Ruby state in saves and restore player positions on either coordinate axis.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Register level XML objects in their implementation files and keep legacy level conversions.
 		(by Lauri Ojansivu)
 

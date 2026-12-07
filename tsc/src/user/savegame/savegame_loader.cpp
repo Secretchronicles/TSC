@@ -20,6 +20,8 @@
 #include "../../level/level_loader.hpp"
 #include "../../overworld/world_manager.hpp"
 #include "savegame_loader.hpp"
+#include <cmath>
+#include <sstream>
 #include "savegame.hpp"
 #include "../../core/global_basic.hpp"
 #include "../../level/level_player.hpp"
@@ -212,8 +214,12 @@ void SavegameLoader::handle_level()
 
     // Restore the general attributes.
     p_savelevel->m_name         = m_current_properties["level_name"];
-    p_savelevel->m_level_pos_x  = m_current_properties.fetch<float>("player_posx", 0);
-    p_savelevel->m_level_pos_y  = m_current_properties.fetch<float>("player_posy", 0);
+    std::istringstream x_value(m_current_properties["player_posx"]);
+    std::istringstream y_value(m_current_properties["player_posy"]);
+    float x, y;
+    if (x_value >> x && y_value >> y && std::isfinite(x) && std::isfinite(y) &&
+        (x_value >> std::ws).eof() && (y_value >> std::ws).eof())
+        p_savelevel->m_player_position.emplace(x, y);
 
     /* Restore object lists. Note the lists in `p_savelevel' are
      * currently empty (it’s a new object) and hence swapping

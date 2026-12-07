@@ -37,13 +37,9 @@ void Event::Fire(MRubyInterpreter* p_mruby, Scripting::ScriptableObject* p_obj)
     mrb_state* p_state = p_mruby->Get_MRuby_State();
 
     // Iterate through the list of callbacks and execute them
-    std::string evtname = Event_Name();
-    std::vector<mrb_value>::iterator start = p_obj->event_handlers_begin(evtname);
-    std::vector<mrb_value>::iterator end = p_obj->event_handlers_end(evtname);
-
-    std::vector<mrb_value>::iterator iter;
-    for (iter=start; iter != end; iter++) {
-        Run_MRuby_Callback(p_mruby, *iter);
+    const auto& callbacks = p_obj->event_handlers(p_state, Event_Name());
+    for (const auto callback : callbacks) {
+        Run_MRuby_Callback(p_mruby, callback);
         if (p_state->exc) {
             cerr << "Warning: Error running mruby handler:" << endl;
             mrb_print_error(p_state);

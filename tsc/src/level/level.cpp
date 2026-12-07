@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../scripting/events/level_save_load_event.hpp"
 #include <chrono>
 #include <filesystem>
 #include <future>
@@ -471,8 +472,10 @@ void Level::Unload(bool delayed /* = false */)
      * startup screen) has not been Init()ialized and hence has no mruby
      * interpreter attached. Therefore we need to check the existance
      * of the mruby interpreter here. */
-    if (m_mruby)
-        delete m_mruby;
+    delete m_mruby;
+    m_mruby = nullptr;
+    m_mruby_has_been_initialized = false;
+    m_pending_script_state.reset();
 
     /* delete sprites
      * do this at last
@@ -665,7 +668,7 @@ void Level::Reset_Settings(void)
     m_script_drawings.clear();
 }
 
-void Level::Init(void)
+void Level::Init(bool apply_pending_script_state)
 {
     // if not loaded
     if (!Is_Loaded()) {
@@ -699,6 +702,11 @@ void Level::Init(void)
     if (!m_mruby_has_been_initialized) {
         Reinitialize_MRuby_Interpreter();
         m_mruby_has_been_initialized = true;
+    }
+    if (apply_pending_script_state && m_pending_script_state) {
+        auto script_state = std::move(*m_pending_script_state);
+        m_pending_script_state.reset();
+        Restore_Script_State(std::move(script_state), false);
     }
 }
 
@@ -1486,6 +1494,40 @@ void Level::Reinitialize_MRuby_Interpreter()
     // Run the mruby code associated with this level (this sets up
     // all the event handlers the user wants to register)
     m_mruby->Run_Code(m_script, "(level script)");
+}
+
+std::vector<Script_Data> Level::Save_Script_State()
+{
+    if (m_pending_script_state)
+        return *m_pending_script_state;
+
+    // Ruby's level-scoped APIs refer to the current level while serializing.
+    struct Restore_Active_Level {
+        Level* level;
+        ~Restore_Active_Level() { pActive_Level = level; }
+    } restore{pActive_Level};
+    pActive_Level = this;
+
+    Scripting::LevelSaveLoadEvent event(true);
+    event.Fire(m_mruby, pSavegame);
+    return event.Get_Storage();
+}
+
+void Level::Restore_Script_State(std::vector<Script_Data> data, bool defer_until_entry)
+{
+    if (defer_until_entry) {
+        // Older saves and levels that have never been entered may have no script data.
+        if (data.empty())
+            m_pending_script_state.reset();
+        else
+            m_pending_script_state = std::move(data);
+        return;
+    }
+
+    m_pending_script_state.reset();
+    Scripting::LevelSaveLoadEvent event(false);
+    event.Set_Storage(data);
+    event.Fire(m_mruby, pSavegame);
 }
 
 void Level::Pause_All_Timers(bool pause)

@@ -103,7 +103,7 @@ std::string Save::Get_Active_Level(void)
         }
 
         // if active level
-        if (!Is_Float_Equal(save_level->m_level_pos_x, 0.0f) && !Is_Float_Equal(save_level->m_level_pos_y, 0.0f)) {
+        if (save_level->m_player_position) {
             return save_level->m_name;
         }
     }
@@ -253,7 +253,16 @@ void Save::Write_To_File(fs::path filepath)
     for (const auto& level : m_game_values.persistent)
         write_values("persistent", level.second, level.first);
 
-    // Write to file (raises xmlpp::exception on error)
-    doc.write_to_file_formatted(Glib::filename_from_utf8(path_to_utf8(filepath)));
+    // Publish a complete save without opening the existing slot for writing.
+    const auto pending = filepath.parent_path() / fs::unique_path("save-%%%%-%%%%-%%%%.tmp");
+    try {
+        doc.write_to_file_formatted(Glib::filename_from_utf8(path_to_utf8(pending)));
+        fs::rename(pending, filepath);
+    }
+    catch (...) {
+        boost::system::error_code ignored;
+        fs::remove(pending, ignored);
+        throw;
+    }
     TSC_DEBUG_LOG("Wrote savegame file '" << path_to_utf8(filepath) << "'.\n");
 }

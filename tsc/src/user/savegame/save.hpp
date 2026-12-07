@@ -50,8 +50,8 @@ namespace TSC {
         // return the active level if available
         std::string Get_Active_Level(void);
 
-        // Write the savegame out to the given file; raises
-        // xmlpp::exception on error.
+        // Replace the file only after writing the new save successfully.
+        // May throw XML or filesystem errors.
         void Write_To_File(boost::filesystem::path filepath);
 
         // savegame version

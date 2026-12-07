@@ -17,13 +17,10 @@
 #ifndef TSC_SAVEGAME_SAVE_LEVEL_HPP
 #define TSC_SAVEGAME_SAVE_LEVEL_HPP
 #include "../../objects/sprite.hpp"
+#include "../../scripting/scripting.hpp"
+#include <optional>
 
 namespace TSC {
-    // This is used in the scripting API's Save event for storing the
-    // data a script writer needs to save. Format:
-    //     key => [typename, value_as_string]
-    typedef std::map<std::string, std::pair<std::string, std::string>> Script_Data;
-
     /* *** *** *** *** *** *** *** SaveLevelObjectProperty *** *** *** *** *** *** *** *** *** *** */
     /**
     * Legacy class that holds the diff for a single attribute
@@ -83,11 +80,8 @@ namespace TSC {
         void Save_To_Node(xmlpp::Element* p_parent_node);
 
         std::string m_name;
-        /// True if this is the active level.
-        bool is_active;
-        // player position is only set if level is the active one
-        float m_level_pos_x;
-        float m_level_pos_y;
+        // Only the active level stores the player position.
+        std::optional<GLPoint> m_player_position;
 
         /// List of objects that originate from the level XML.
         std::vector<const Sprite*> m_regular_objects;

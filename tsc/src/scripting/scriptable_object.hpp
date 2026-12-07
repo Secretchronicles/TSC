@@ -29,18 +29,13 @@ namespace TSC {
             ScriptableObject();
             virtual ~ScriptableObject();
 
-            void clear_event_handlers(const std::string& levelname = "");
-            void register_event_handler(const std::string& evtname, mrb_value callback);
-            std::vector<mrb_value>::iterator event_handlers_begin(const std::string& evtname);
-            std::vector<mrb_value>::iterator event_handlers_end(const std::string& evtname);
+            void clear_event_handlers(mrb_state* state);
+            void register_event_handler(mrb_state* state, const std::string& evtname, mrb_value callback);
+            const std::vector<mrb_value>& event_handlers(mrb_state* state, const std::string& evtname) const;
 
-        protected:
-            /// Mapping of level + event names and registered callbacks.
-            /// Example in ruby syntax:
-            /// {"mylevel" => {"myevent" => [handle1, handle2]}, "mevent2" => ["handle3"]}
-            std::map<std::string, std::map<std::string, std::vector<mrb_value> > > m_callbacks;
         private:
-            std::string get_active_level_name();
+            // mruby values belong to the interpreter that registered them.
+            std::map<mrb_state*, std::map<std::string, std::vector<mrb_value>>> m_callbacks;
         };
     };
 };
