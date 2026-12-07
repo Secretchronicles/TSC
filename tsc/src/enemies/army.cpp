@@ -117,6 +117,11 @@ namespace TSC {
     {
         Enemy::Load_From_Savegame(save_object);
 
+        if (m_state == STA_OBJ_LINKED && save_object->Get_Value("shell_without_saved_carrier") == "1") {
+            Drop_Held_Shell();
+            return;
+        }
+
         // army_state
         if (save_object->exists("army_state")) {
             ArmyState mov_state = static_cast<ArmyState>(string_to_int(save_object->Get_Value("army_state")));
@@ -139,6 +144,13 @@ namespace TSC {
     bool Army::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     {
         Enemy::Save_To_Savegame_XML_Node(p_element);
+
+        if (m_state == STA_OBJ_LINKED) {
+            const auto* carrier = m_shell_player ? LevelPlayer::Find_Projectile_Player(m_sprite_manager, m_shell_player) : nullptr;
+            // Only the primary player's live state is part of the save.
+            if (!carrier || carrier != pLevel_Player || carrier->m_active_object != this)
+                Add_Property(p_element, "shell_without_saved_carrier", 1);
+        }
 
         // army_state ( only save if needed )
         if (m_army_state != ARMY_WALK) {
@@ -448,13 +460,7 @@ namespace TSC {
 
         auto* carrier = m_shell_player ? LevelPlayer::Find_Projectile_Player(m_sprite_manager, m_shell_player) : nullptr;
         if (!carrier || carrier->m_active_object != this) {
-            m_shell_player.reset();
-            m_army_state = ARMY_DEAD;
-            Set_Army_Moving_State(ARMY_SHELL_STAND);
-            Set_Velocity(0.0f, 0.0f);
-            if (!m_dead)
-                Set_Massive_Type(MASS_MASSIVE);
-            Update_Valid_Update();
+            Drop_Held_Shell();
             return;
         }
 
@@ -467,6 +473,17 @@ namespace TSC {
         delete collisions;
         Handle_Collisions();
         m_massive_type = MASS_PASSIVE;
+    }
+
+    void Army::Drop_Held_Shell()
+    {
+        m_shell_player.reset();
+        m_army_state = ARMY_DEAD;
+        Set_Army_Moving_State(ARMY_SHELL_STAND);
+        Set_Velocity(0.0f, 0.0f);
+        if (!m_dead)
+            Set_Massive_Type(MASS_MASSIVE);
+        Update_Valid_Update();
     }
 
     void Army::Set_Shell_Player(const LevelPlayer& player)

@@ -596,8 +596,9 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
 
             for (const auto& [level_object, save_object] : object_states) {
                 level_object->Load_From_Savegame(save_object);
-                // Reattach a held shell after restoring its state.
-                if (auto* army = dynamic_cast<Army*>(level_object); army && army->m_state == STA_OBJ_LINKED)
+                // Only the active level can restore an item to the primary player.
+                if (auto* army = dynamic_cast<Army*>(level_object);
+                    save_level->m_player_position && army && !army->m_dead && army->m_state == STA_OBJ_LINKED)
                     pLevel_Player->Get_Item(army->m_type, false, army);
             }
 

@@ -111,6 +111,7 @@ namespace TSC {
     protected:
         // Keep kick protection until the shell clears the nearby players.
         void Update_Kick_Cooldown();
+        void Drop_Held_Shell();
         Ball::PlayerOwnerRef m_shell_player;
         // collision from player
         virtual void Handle_Collision_Player(ObjectCollision* collision);
