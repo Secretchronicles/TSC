@@ -483,6 +483,7 @@ Path::Path(XmlAttributes& attributes, SpriteManager* sprite_manager)
         const float pause = attributes.fetch<float>("segment_" + str_pos + "_camera_pause", 0.0f);
         if (std::isfinite(pause))
             obj.m_camera_pause_seconds = std::clamp(pause, 0.0f, 60.0f);
+        obj.m_camera_caption = attributes.fetch<std::string>("segment_" + str_pos + "_camera_caption", "");
 
         m_segments.push_back(obj);
         count++;
@@ -559,6 +560,8 @@ xmlpp::Element* Path::Save_To_XML_Node(xmlpp::Element* p_element)
         Add_Property(p_node, "segment_" + str_pos + "_y2", m_segments[i].m_y2);
         if (m_segments[i].m_camera_pause_seconds > 0.0f)
             Add_Property(p_node, "segment_" + str_pos + "_camera_pause", m_segments[i].m_camera_pause_seconds);
+        if (!m_segments[i].m_camera_caption.empty())
+            Add_Property(p_node, "segment_" + str_pos + "_camera_caption", m_segments[i].m_camera_caption);
     }
 
     return p_node;
@@ -822,6 +825,15 @@ void Path::Editor_Activate(void)
     });
     pLevel_Editor->Add_Config_Widget(UTF8_("Camera pause"), UTF8_("Seconds to hold the cinematic camera at the end of this segment."), mp_camera_pause);
 
+    mp_camera_caption = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "path_segment_camera_caption"));
+    mp_camera_caption->setText(reinterpret_cast<const CEGUI::utf8*>(
+        m_segments[m_editor_selected_segment].m_camera_caption.c_str()));
+    mp_camera_caption->subscribeEvent(CEGUI::Editbox::EventTextChanged, [this](const CEGUI::EventArgs&) {
+        m_segments[m_editor_selected_segment].m_camera_caption = mp_camera_caption->getText().c_str();
+        return true;
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Camera caption"), UTF8_("Message shown when the cinematic camera reaches the end of this segment."), mp_camera_caption);
+
     // init
     Editor_Init();
 }
@@ -836,6 +848,7 @@ void Path::Editor_Deactivate(void)
     mp_y1_box      = NULL;
     mp_y2_box      = NULL;
     mp_camera_pause = nullptr;
+    mp_camera_caption = nullptr;
     mp_segment_box = NULL;
 }
 
@@ -861,6 +874,8 @@ void Path::Editor_State_Update(void)
     mp_y2_box->setText(float_to_string(m_segments[m_editor_selected_segment].m_y2, 6, false));
 
     mp_camera_pause->setCurrentValue(m_segments[m_editor_selected_segment].m_camera_pause_seconds);
+    mp_camera_caption->setText(reinterpret_cast<const CEGUI::utf8*>(
+        m_segments[m_editor_selected_segment].m_camera_caption.c_str()));
 
     // do not allow to change the start point position
     if (m_editor_selected_segment == 0) {
@@ -932,6 +947,7 @@ bool Path::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
 {
     PathSegment new_segment = m_segments[m_editor_selected_segment];
     new_segment.m_camera_pause_seconds = 0.0f;
+    new_segment.m_camera_caption.clear();
     new_segment.Set_Pos(new_segment.m_x2, new_segment.m_y2, new_segment.m_x2 + 20, new_segment.m_y2 - 20);
     m_segments.insert(m_segments.begin() + m_editor_selected_segment + 1, new_segment);
 

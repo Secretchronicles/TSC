@@ -26,6 +26,7 @@
 #include "../core/main.hpp"
 #include "../audio/audio.hpp"
 #include "../gui/menu.hpp"
+#include "../gui/hud.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -392,16 +393,23 @@ void Camera::Update(void)
                     float waypoint_pause;
                     std::vector<unsigned int> waypoints;
                     m_path_at_end = !m_path->Path_Move(m_path_speed * pFramerate->m_speed_factor,
-                        &waypoint_pause, m_path_waypoint ? &waypoints : nullptr);
+                        &waypoint_pause, &waypoints);
                     m_path_segment_hold_ticks = waypoint_pause * speedfactor_fps;
                     Set_Pos(origin.m_x + m_path->m_pos_x - game_res_w * 0.5f,
                             origin.m_y + m_path->m_pos_y - game_res_h * 0.5f);
                     if (!waypoints.empty()) {
                         const auto notify = m_path_waypoint;
                         const auto* path = m_path.get();
+                        const auto* route = path->m_path;
                         for (const auto waypoint : waypoints) {
-                            notify(waypoint);
-                            if (m_path.get() != path)
+                            if (gp_hud && waypoint <= route->m_segments.size()) {
+                                const auto& caption = route->m_segments[waypoint - 1].m_camera_caption;
+                                if (!caption.empty())
+                                    gp_hud->Set_Text(caption);
+                            }
+                            if (notify)
+                                notify(waypoint);
+                            if (m_path.get() != path || path->m_path != route)
                                 return;
                         }
                     }

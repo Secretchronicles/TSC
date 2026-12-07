@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Add camera captions to path waypoints in the level editor.
+	  Show each caption when a cinematic camera reaches that point.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Let level scripts use camera trigger on_waypoint callbacks to
 	  cue events at numbered points along a cinematic camera path.
 		(by Lauri Ojansivu)

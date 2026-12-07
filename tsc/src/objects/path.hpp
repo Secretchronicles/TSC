@@ -142,6 +142,7 @@ namespace TSC {
         float m_distance;
         // Hold the cinematic camera at this segment's end.
         float m_camera_pause_seconds = 0.0f;
+        std::string m_camera_caption;
     };
 
     /* *** *** *** *** *** *** *** Path class *** *** *** *** *** *** *** *** *** *** */
@@ -231,6 +232,7 @@ namespace TSC {
         CEGUI::Editbox* mp_y1_box;
         CEGUI::Editbox* mp_y2_box;
         CEGUI::Spinner* mp_camera_pause = nullptr;
+        CEGUI::Editbox* mp_camera_caption = nullptr;
 
         // string identifier (so objects can link to us)
         std::string m_identifier;
