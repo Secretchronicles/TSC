@@ -53,21 +53,21 @@ void MenuSavegames::Init(void)
     m_layout_file = "menu/savegame.layout";
 
     if (m_type_save) {
-        HudSprite* hud_sprite = new HudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
+        HudSprite* hud_sprite = new HudSprite(pMenuCore->m_handler->Get_Overlay_Sprites());
         hud_sprite->Set_Image(pVideo->Get_Surface("menu/save.png"));
         hud_sprite->Set_Pos(game_res_w * 0.2f, game_res_h * 0.15f);
         m_draw_list.push_back(hud_sprite);
-        hud_sprite = new HudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
+        hud_sprite = new HudSprite(pMenuCore->m_handler->Get_Overlay_Sprites());
         hud_sprite->Set_Image(pVideo->Get_Surface("menu/items/save.png"));
         hud_sprite->Set_Pos(game_res_w * 0.07f, game_res_h * 0.24f);
         m_draw_list.push_back(hud_sprite);
     }
     else {
-        HudSprite* hud_sprite = new HudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
+        HudSprite* hud_sprite = new HudSprite(pMenuCore->m_handler->Get_Overlay_Sprites());
         hud_sprite->Set_Image(pVideo->Get_Surface("menu/load.png"));
         hud_sprite->Set_Pos(game_res_w * 0.2f, game_res_h * 0.15f);
         m_draw_list.push_back(hud_sprite);
-        hud_sprite = new HudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
+        hud_sprite = new HudSprite(pMenuCore->m_handler->Get_Overlay_Sprites());
         hud_sprite->Set_Image(pVideo->Get_Surface("menu/items/load.png"));
         hud_sprite->Set_Pos(game_res_w * 0.07f, game_res_h * 0.24f);
         m_draw_list.push_back(hud_sprite);

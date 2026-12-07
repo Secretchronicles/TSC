@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep Start, Options, Save and Load menu images independent of
+	  the replaceable title level.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Upgrade the earliest level formats and unversioned levels,
 	  preserving the player spawn offsets and particle lifetimes.
 		(by Lauri Ojansivu)

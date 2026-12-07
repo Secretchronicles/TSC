@@ -58,11 +58,11 @@ void MenuStart::Init(void)
 
     m_layout_file = "menu/start.layout";
 
-    HudSprite* hud_sprite = new HudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
+    HudSprite* hud_sprite = new HudSprite(pMenuCore->m_handler->Get_Overlay_Sprites());
     hud_sprite->Set_Image(pVideo->Get_Surface("menu/start.png"));
     hud_sprite->Set_Pos(static_cast<float>(game_res_w) * 0.02f, 140);
     m_draw_list.push_back(hud_sprite);
-    hud_sprite = new HudSprite(pMenuCore->m_handler->m_level->m_sprite_manager);
+    hud_sprite = new HudSprite(pMenuCore->m_handler->Get_Overlay_Sprites());
     hud_sprite->Set_Image(pVideo->Get_Surface("menu/items/overworld.png"));
     hud_sprite->Set_Pos(static_cast<float>(game_res_w) / 20, 210);
     m_draw_list.push_back(hud_sprite);
