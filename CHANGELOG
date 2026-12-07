@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep Gee's elapsed wait, flight distance and particle cloud
+	  phase when restoring a saved level.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep Rokko's flight velocity, activation and smoke phase
 	  when restoring a saved level, and preserve manual launch mode.
 		(by Lauri Ojansivu)

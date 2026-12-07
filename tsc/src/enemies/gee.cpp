@@ -29,6 +29,7 @@
 #include "../level/level_settings.hpp"
 #include "../core/editor/editor.hpp"
 #include "../level/level_editor.hpp"
+#include "../user/savegame/save_level.hpp"
 
 namespace TSC {
 
@@ -135,7 +136,30 @@ void Gee::Load_From_Savegame(SaveLevelObject* save_object)
 {
     Enemy::Load_From_Savegame(save_object);
 
+    const float wait = string_to_float(save_object->Get_Value("gee_wait_elapsed"));
+    const float distance = string_to_float(save_object->Get_Value("gee_distance_flown"));
+    const float clouds = string_to_float(save_object->Get_Value("gee_cloud_phase"));
+    m_wait_time_counter = std::isfinite(wait) ? std::max(0.0f, wait) : 0.0f;
+    m_fly_distance_counter = std::isfinite(distance) ? std::max(0.0f, distance) : 0.0f;
+    m_clouds_counter = std::isfinite(clouds) ? std::clamp(clouds, -1.0f, 0.0f) : 0.0f;
+
     Update_Rotation_Hor();
+}
+
+bool Gee::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
+{
+    if (!Enemy::Save_To_Savegame_XML_Node(element))
+        return false;
+    if (m_dead)
+        return true;
+
+    if (m_state == STA_STAY && m_wait_time_counter != 0.0f)
+        Add_Property(element, "gee_wait_elapsed", m_wait_time_counter);
+    if (m_state == STA_FLY && m_fly_distance_counter != 0.0f)
+        Add_Property(element, "gee_distance_flown", m_fly_distance_counter);
+    if (m_clouds_counter != 0.0f)
+        Add_Property(element, "gee_cloud_phase", m_clouds_counter);
+    return true;
 }
 
 // new_start_direction is ignored by this override of MovingSprite::Set_Direction(),
