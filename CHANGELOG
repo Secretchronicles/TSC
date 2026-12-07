@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Relink enemies and moving platforms in the path’s own level
+	  when its identifier changes, and discard obsolete links.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Report malformed level XML as a loading error and return to the
 	  menu or world without recording a level completion.
 		(by Lauri Ojansivu)

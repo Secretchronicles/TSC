@@ -448,8 +448,8 @@ Path::Path(XmlAttributes& attributes, SpriteManager* sprite_manager)
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
 
-    // identifier
-    Set_Identifier(attributes["identifier"]);
+    // Level loading links followers after all objects have been added.
+    m_identifier = attributes["identifier"];
 
     // show line
     Set_Show_Line(attributes.fetch<bool>("show_line", m_show_line));
@@ -521,7 +521,7 @@ Path* Path::Create_Copy() const
     Path* path = new Path(m_sprite_manager);
     path->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     path->m_segments = m_segments;
-    path->Set_Identifier(m_identifier);
+    path->m_identifier = m_identifier;
     path->Set_Rewind(m_rewind);
     return path;
 }
@@ -569,39 +569,21 @@ void Path::Set_Identifier(const std::string& identifier)
     // remove linked objects
     Remove_Links();
 
-    if (m_identifier.empty()) {
+    if (m_identifier.empty() || !m_sprite_manager)
         return;
-    }
 
-    /* search for linked objects
-     * needed to update the links
-    */
-    for (SpriteList::iterator itr = pActive_Level->m_sprite_manager->objects.begin(); itr != pActive_Level->m_sprite_manager->objects.end(); ++itr) {
-        Sprite* obj = (*itr);
-
-        if (obj->m_auto_destroy) {
+    // Relink followers in this path's scene.
+    for (auto* object : m_sprite_manager->objects) {
+        if (object->m_auto_destroy)
             continue;
+
+        if (auto* enemy = dynamic_cast<StaticEnemy*>(object)) {
+            if (enemy->m_path_state.m_path_identifier == m_identifier)
+                enemy->Init_Links();
         }
-
-        if (obj->m_type == TYPE_STATIC_ENEMY) {
-            StaticEnemy* static_enemy = static_cast<StaticEnemy*>(obj);
-
-            // found
-            if (static_enemy->m_path_state.m_path_identifier.compare(m_identifier) == 0) {
-                // link to me
-                static_enemy->Init_Links();
-                //static_enemy->m_path_state.Set_Path_Identifier( m_identifier );
-            }
-        }
-        else if (obj->m_type == TYPE_MOVING_PLATFORM) {
-            MovingPlatform* moving_platform = static_cast<MovingPlatform*>(obj);
-
-            // found
-            if (moving_platform->m_path_state.m_path_identifier.compare(m_identifier) == 0) {
-                // link to me
-                moving_platform->Init_Links();
-                //moving_platform->m_path_state.Set_Path_Identifier( m_identifier );
-            }
+        else if (auto* platform = dynamic_cast<MovingPlatform*>(object)) {
+            if (platform->m_path_state.m_path_identifier == m_identifier)
+                platform->Init_Links();
         }
     }
 }
@@ -662,6 +644,7 @@ void Path::Remove_Links(void)
 
         obj->Path_Destroyed_Event();
     }
+    m_linked_path_states.clear();
 }
 
 void Path::Update(void)
