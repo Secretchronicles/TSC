@@ -33,6 +33,18 @@ void XmlAttributes::relocate_image(const std::string& filename_old, const std::s
     }
 }
 
+float XmlAttributes::Upgrade_Level_Y(float position, int engine_version)
+{
+    return engine_version < 35 ? position - 600.0f : position;
+}
+
+void XmlAttributes::Upgrade_Level_Y_Property(int engine_version, const std::string& key)
+{
+    const auto value = find(key);
+    if (engine_version < 35 && value != end())
+        value->second = float_to_string(Upgrade_Level_Y(string_to_float(value->second), engine_version));
+}
+
 bool XmlAttributes::exists(const std::string& key)
 {
     if (count(key) > 0)

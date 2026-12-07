@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Extend the command-line level upgrader to formats 32 through 34,
+	  preserving the original camera bounds and world-space positions.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Extend the command-line level upgrader to formats 35 through 37.
 	  Preserve legacy particle artwork and exit camera movement.
 		(by Lauri Ojansivu)

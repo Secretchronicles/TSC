@@ -108,8 +108,7 @@ std::vector<Sprite*> Create_Enemy_Stoppers_From_XML(XmlAttributes& attributes, i
     std::vector<Sprite*> result;
 
     // If V1.9 and lower: Move Y coordinate bottom to 0
-    if (engine_version < 35 && attributes.count("posy") > 0)
-        attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
+    attributes.Upgrade_Level_Y_Property(engine_version);
 
     result.push_back(new EnemyStopper(attributes, p_sprite_manager));
     return result;

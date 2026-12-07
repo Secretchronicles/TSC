@@ -1054,8 +1054,7 @@ std::vector<Sprite*> Create_Paths_From_XML(XmlAttributes& attributes, int engine
     std::vector<Sprite*> result;
 
     // if V.1.9 and lower : move y coordinate bottom to 0
-    if (engine_version < 35 && attributes.exists("posy"))
-        attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
+    attributes.Upgrade_Level_Y_Property(engine_version);
 
     result.push_back(new Path(attributes, p_sprite_manager));
     return result;

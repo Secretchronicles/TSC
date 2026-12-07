@@ -1254,8 +1254,7 @@ std::vector<Sprite*> Create_Moving_Platforms_From_XML(XmlAttributes& attributes,
         attributes.relocate_image("slider/grey_1/slider_right.png", "ground/green_1/slider/1/brown/right.png", "image_top_right");
     }
     // if V.1.9 and lower : move y coordinate bottom to 0
-    if (engine_version < 35 && attributes.exists("posy"))
-        attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
+    attributes.Upgrade_Level_Y_Property(engine_version);
 
     MovingPlatform* p_moving_platform = new MovingPlatform(attributes, p_sprite_manager);
 
@@ -1301,8 +1300,7 @@ std::vector<Sprite*> Create_Falling_Platforms_From_XML(XmlAttributes& attributes
     }
 
     // if V.1.9 and lower : move y coordinate bottom to 0
-    if (engine_version < 35 && attributes.exists("posy"))
-        attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
+    attributes.Upgrade_Level_Y_Property(engine_version);
 
     MovingPlatform* p_moving_platform = new MovingPlatform(attributes, p_sprite_manager);
 

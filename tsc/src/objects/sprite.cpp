@@ -1702,6 +1702,25 @@ std::string Sprite::Create_Name() const
 namespace TSC {
 void Sprite::Upgrade_Artwork_Paths(XmlAttributes& attributes, int engine_version)
 {
+    // V1.7.x and lower: change green_1 ground to green_3 ground image paths
+    if (engine_version < 34) {
+        // normal
+        attributes.relocate_image("ground/green_1/ground/left_up.png", "ground/green_3/ground/top/left.png");
+        attributes.relocate_image("ground/green_1/ground/left_down.png", "ground/green_3/ground/bottom/left.png");
+        attributes.relocate_image("ground/green_1/ground/right_up.png", "ground/green_3/ground/top/right.png");
+        attributes.relocate_image("ground/green_1/ground/right_down.png", "ground/green_3/ground/bottom/right.png");
+        attributes.relocate_image("ground/green_1/ground/up.png", "ground/green_3/ground/top/1.png");
+        attributes.relocate_image("ground/green_1/ground/down.png", "ground/green_3/ground/bottom/1.png");
+        attributes.relocate_image("ground/green_1/ground/right.png", "ground/green_3/ground/middle/right.png");
+        attributes.relocate_image("ground/green_1/ground/left.png", "ground/green_3/ground/middle/left.png");
+        attributes.relocate_image("ground/green_1/ground/middle.png", "ground/green_3/ground/middle/1.png");
+
+        // hill (not available)
+        //attributes.relocate_image( "ground/green_1/ground/hill_left_up.png", "ground/green_3/ground/" );
+        //attributes.relocate_image( "ground/green_1/ground/hill_right_up.png", "ground/green_3/ground/" );
+        //attributes.relocate_image( "ground/green_1/ground/hill_right.png", "ground/green_3/ground/" );
+        //attributes.relocate_image( "ground/green_1/ground/hill_left.png", "ground/green_3/ground/" );
+    }
     // V1.9.x and lower: change fire-1 animation to particles
     if (engine_version < 37) {
         attributes.relocate_image("animation/fire_1/1.png", "animation/particles/fire_1.png");
@@ -1825,30 +1844,8 @@ std::vector<Sprite*> Create_Sprites_From_XML(XmlAttributes& attributes, int engi
         attributes.relocate_image("slider/grey_1/slider_middle.png", "ground/green_1/slider/1/brown/middle.png");
         attributes.relocate_image("slider/grey_1/slider_right.png", "ground/green_1/slider/1/brown/right.png");
     }
-    // V1.7.x and lower: change green_1 ground to green_3 ground image paths
-    if (engine_version < 34) {
-        // normal
-        attributes.relocate_image("ground/green_1/ground/left_up.png", "ground/green_3/ground/top/left.png");
-        attributes.relocate_image("ground/green_1/ground/left_down.png", "ground/green_3/ground/bottom/left.png");
-        attributes.relocate_image("ground/green_1/ground/right_up.png", "ground/green_3/ground/top/right.png");
-        attributes.relocate_image("ground/green_1/ground/right_down.png", "ground/green_3/ground/bottom/right.png");
-        attributes.relocate_image("ground/green_1/ground/up.png", "ground/green_3/ground/top/1.png");
-        attributes.relocate_image("ground/green_1/ground/down.png", "ground/green_3/ground/bottom/1.png");
-        attributes.relocate_image("ground/green_1/ground/right.png", "ground/green_3/ground/middle/right.png");
-        attributes.relocate_image("ground/green_1/ground/left.png", "ground/green_3/ground/middle/left.png");
-        attributes.relocate_image("ground/green_1/ground/middle.png", "ground/green_3/ground/middle/1.png");
-
-        // hill (not available)
-        //attributes.relocate_image( "ground/green_1/ground/hill_left_up.png", "ground/green_3/ground/" );
-        //attributes.relocate_image( "ground/green_1/ground/hill_right_up.png", "ground/green_3/ground/" );
-        //attributes.relocate_image( "ground/green_1/ground/hill_right.png", "ground/green_3/ground/" );
-        //attributes.relocate_image( "ground/green_1/ground/hill_left.png", "ground/green_3/ground/" );
-    }
     // V1.9 and lower: move y coordinate bottom to 0
-    if (engine_version < 35) {
-        if (attributes.count("posy") > 0)
-            attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
-    }
+    attributes.Upgrade_Level_Y_Property(engine_version);
     Sprite::Upgrade_Artwork_Paths(attributes, engine_version);
 
     // always: fix sprite with undefined massive-type

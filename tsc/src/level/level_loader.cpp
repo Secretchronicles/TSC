@@ -17,6 +17,7 @@
 #include <charconv>
 #include <cmath>
 #include <locale>
+#include <limits>
 #include <boost/filesystem/fstream.hpp>
 #include <libxml++/parsers/domparser.h>
 #include <sstream>
@@ -157,9 +158,9 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
     const auto source = Read_Source(filename);
     if (source.engine_version > target_version)
         throw InvalidLevelError("Level conversion supports through engine version 48");
-    // Earlier formats also need coordinate and geometry conversions.
-    if (source.engine_version < 35)
-        throw InvalidLevelError("Level conversion requires engine version 35 or newer");
+    // Earlier formats also need to split certain obsolete sprites into multiple objects.
+    if (source.engine_version < 32)
+        throw InvalidLevelError("Level conversion requires engine version 32 or newer");
 
     xmlpp::DomParser parser;
     parser.parse_memory(source.xml);
@@ -169,6 +170,33 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
     if (versions.size() != 1)
         throw InvalidLevelError("Expected exactly one engine version property in the level information");
     auto* version = static_cast<xmlpp::Element*>(versions.front());
+
+    if (source.engine_version < 35) {
+        for (auto* node : root->find("settings")) {
+            Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
+                attributes.Upgrade_Level_Y_Property(source.engine_version, "cam_limit_h");
+            });
+        }
+        for (auto* node : root->find("player")) {
+            Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
+                const auto y = attributes.fetch<float>("posy", LevelPlayer::m_default_pos_y);
+                std::ostringstream position;
+                position.imbue(std::locale::classic());
+                position.precision(std::numeric_limits<float>::max_digits10);
+                position << XmlAttributes::Upgrade_Level_Y(y, source.engine_version);
+                attributes["posy"] = position.str();
+            });
+        }
+        // Only these object factories use the old level origin.
+        for (auto* node : root->find("sprite|enemy|item|powerup|box|path|level_entry|levelexit|"
+                                    "enemystopper|moving_platform|falling_platform|sound|particle_emitter")) {
+            auto* object = static_cast<xmlpp::Element*>(node);
+            Upgrade_Object_Properties(object, [&](XmlAttributes& attributes) {
+                const bool legacy_emitter_y = object->get_name() == "particle_emitter" && attributes.exists("pos_y");
+                attributes.Upgrade_Level_Y_Property(source.engine_version, legacy_emitter_y ? "pos_y" : "posy");
+            });
+        }
+    }
 
     if (source.engine_version < 47) {
         for (auto* node : root->find("sprite")) {
@@ -345,10 +373,7 @@ void LevelLoader::Parse_Tag_Information()
 void LevelLoader::Parse_Tag_Settings()
 {
     // If V1.9 and lower: Move Y coordinate bottom to 0
-    if (mp_level->Get_Engine_Version() < 35 && m_current_properties.count("cam_limit_h") > 0) {
-        float y = string_to_float(m_current_properties["cam_limit_h"]);
-        m_current_properties["cam_limit_h"] = float_to_string(y - 600.0f);
-    }
+    m_current_properties.Upgrade_Level_Y_Property(mp_level->Get_Engine_Version(), "cam_limit_h");
 
     mp_level->Set_Author(m_current_properties["lvl_author"]);
     mp_level->Set_Version(m_current_properties["lvl_version"]);
@@ -401,8 +426,7 @@ void LevelLoader::Parse_Tag_Player()
         start.m_y = string_to_float(m_current_properties["posy"]);
 
     // If V1.9 and lower: Move Y coordinate bottom to 0
-    if (mp_level->Get_Engine_Version() < 35)
-        start.m_y -= 600.0f;
+    start.m_y = XmlAttributes::Upgrade_Level_Y(start.m_y, mp_level->Get_Engine_Version());
 
     // Adjust with Y offsets other versions had
     if (mp_level->Get_Engine_Version() <= 10)
@@ -468,8 +492,7 @@ const std::string& Object_Tag(const std::string& name)
 void Normalize_Box(XmlAttributes& attributes, int engine_version)
 {
     // If V1.9 and lower: Move Y coordinate bottom to 0
-    if (engine_version < 35 && attributes.exists("posy"))
-        attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
+    attributes.Upgrade_Level_Y_Property(engine_version);
 
     auto& type = attributes["type"];
     if (type == "gold") {
@@ -538,15 +561,13 @@ void Normalize_Enemy(XmlAttributes& attributes, int engine_version)
     } // engine_version < 29
 
     // if V.1.9 and lower : move y coordinate bottom to 0
-    if (engine_version < 35 && attributes.exists("posy"))
-        attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
+    attributes.Upgrade_Level_Y_Property(engine_version);
 }
 
 void Normalize_Item(XmlAttributes& attributes, int engine_version)
 {
     // if V.1.9 and lower : move y coordinate bottom to 0
-    if (engine_version < 35 && attributes.exists("posy"))
-        attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
+    attributes.Upgrade_Level_Y_Property(engine_version);
 }
 
 } // namespace

@@ -2240,8 +2240,7 @@ std::vector<Sprite*> Create_Particle_Emitters_From_XML(XmlAttributes& attributes
         attributes["sizey"] =  attributes["size_y"];
 
     // if V.1.9 and lower : move y coordinate bottom to 0
-    if (engine_version < 35 && attributes.exists("posy"))
-        attributes["posy"] = float_to_string(string_to_float(attributes["posy"]) - 600.0f);
+    attributes.Upgrade_Level_Y_Property(engine_version);
 
     ParticleEmitter::Upgrade_Artwork_Paths(attributes, engine_version, false);
 

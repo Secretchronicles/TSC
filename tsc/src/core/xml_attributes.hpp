@@ -27,6 +27,10 @@ namespace TSC {
         //(either with or without the pixmaps dir), replace it with `filename_new'.
         void relocate_image(const std::string& filename_old, const std::string& filename_new, const std::string& attribute_name = "image");
 
+        // Before format 35, authored Y values used a different vertical origin.
+        static float Upgrade_Level_Y(float position, int engine_version);
+        void Upgrade_Level_Y_Property(int engine_version, const std::string& key = "posy");
+
         // Returns true if the given key exists, false otherwise.
         bool exists(const std::string& key);
 
