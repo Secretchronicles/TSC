@@ -2,12 +2,15 @@
 
 #include "../core/collision.hpp"
 #include "../core/framerate.hpp"
+#include "../core/game_core.hpp"
 #include "../core/i18n.hpp"
+#include "../core/property_helper.hpp"
 #include "../core/sprite_manager.hpp"
 #include "../core/xml_attributes.hpp"
 #include "../gui/hud.hpp"
 #include "../level/level_player.hpp"
 #include "../level/object_factory.hpp"
+#include "../user/savegame/save_level.hpp"
 
 #include <cmath>
 
@@ -33,6 +36,33 @@ Shooterplant* Shooterplant::Create_Copy() const
     attributes["posx"] = float_to_string(m_start_pos_x);
     attributes["posy"] = float_to_string(m_start_pos_y);
     return new Shooterplant(attributes, m_sprite_manager);
+}
+
+bool Shooterplant::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
+{
+    Enemy::Save_To_Savegame_XML_Node(element);
+    if (!m_dead) {
+        if (m_aiming)
+            Add_Property(element, "shooterplant_aiming", true);
+        if (m_wait > 0.0f)
+            Add_Property(element, "shooterplant_wait", m_wait);
+    }
+    return true;
+}
+
+void Shooterplant::Load_From_Savegame(SaveLevelObject* save_object)
+{
+    Enemy::Load_From_Savegame(save_object);
+    if (m_dead) {
+        m_massive_type = MASS_PASSIVE;
+        return;
+    }
+
+    m_aiming = save_object->Get_Value("shooterplant_aiming") == "1";
+    const auto wait = string_to_float(save_object->Get_Value("shooterplant_wait"));
+    m_wait = std::isfinite(wait) && wait > 0.0f ? wait : 0.0f;
+    Update_Rotation_Hor();
+    Set_Image_Set(m_aiming ? "aim" : "rest");
 }
 
 void Shooterplant::Update()
