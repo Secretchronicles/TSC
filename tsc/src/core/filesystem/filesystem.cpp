@@ -14,6 +14,8 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <set>
+
 #include "../../core/filesystem/filesystem.hpp"
 #include "../../core/game_core.hpp"
 #include "../../core/global_basic.hpp"
@@ -99,44 +101,48 @@ void Convert_Path_Separators(fs::path& path)
 vector<fs::path> Get_Directory_Files(const fs::path& dir, const std::string& file_type /* = "" */, bool with_directories /* = false */, bool search_in_sub_directories /* = true */)
 {
     vector<fs::path> valid_files;
-    fs::path extension = utf8_to_path(file_type);
+    const fs::path extension = utf8_to_path(file_type);
+    std::set<fs::path> ancestors;
 
-    if (!Dir_Exists(dir))
-        return valid_files;
+    const auto visit = [&](const auto& visit, const fs::path& directory) -> void {
+        boost::system::error_code error;
+        fs::directory_iterator entry(directory, error);
+        const fs::directory_iterator end;
+        if (error || entry == end)
+            return;
 
-    fs::directory_iterator end_iter; // No-args constructor makes an end-iter according to docs
+        // Only track the active branch so independent aliases remain visible.
+        const auto key = fs::canonical(directory, error);
+        if (error || !ancestors.insert(key).second)
+            return;
 
-    // load all available objects
-    for (fs::directory_iterator dir_itr(dir); dir_itr != end_iter; ++dir_itr) {
-        try {
-            const fs::path this_path = dir_itr->path();
+        // Load available objects, skipping hidden directories and cyclic links.
+        for (; entry != end; entry.increment(error)) {
+            const auto& path = entry->path();
+            boost::system::error_code status_error;
+            const auto status = entry->status(status_error);
+            if (status_error)
+                continue;
 
-            // if directory
-            if (fs::is_directory(*dir_itr)) {
-                // ignore hidden directories and . and ..
-                if (path_to_utf8(this_path.filename()).find(".") == 0) {
+            if (fs::is_directory(status)) {
+                if (path_to_utf8(path.filename()).find(".") == 0)
                     continue;
-                }
 
-                if (with_directories) {
-                    valid_files.push_back(this_path);
-                }
+                if (with_directories)
+                    valid_files.push_back(path);
 
-                // load all items from the sub-directory
-                if (search_in_sub_directories) {
-                    vector<fs::path> new_valid_files = Get_Directory_Files(this_path, file_type, with_directories);
-                    valid_files.insert(valid_files.end(), new_valid_files.begin(), new_valid_files.end());
-                }
+                if (search_in_sub_directories)
+                    visit(visit, path);
             }
-            // valid file
-            else if (extension.empty() || this_path.extension() == extension) {
-                valid_files.push_back(this_path);
+            else if (extension.empty() || path.extension() == extension) {
+                valid_files.push_back(path);
             }
         }
-        catch (const std::exception& ex) {
-            cerr << dir_itr->path().string().c_str() << " " << ex.what() << endl;
-        }
-    }
+
+        ancestors.erase(key);
+    };
+
+    visit(visit, dir);
 
     return valid_files;
 }

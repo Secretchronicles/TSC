@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Stop sprite catalog and resource searches from following
+	  directory links back into an ancestor.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Fall back to the sprite's own artwork when a filesystem error
 	  prevents checking its settings or base image.
 		(by Lauri Ojansivu)
