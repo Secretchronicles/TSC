@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Count sprites in the active camera scene in the debug window.
+	  Rebind the title scene editor target before releasing the old level.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep mouse cursor state separate from the editable sprite manager
 	  and add secret areas to the level targeted by the editor.
 		(by Lauri Ojansivu)

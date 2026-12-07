@@ -407,7 +407,7 @@ void Init_Game(void)
     // note : set any sprite manager as OverworldManager::Load sets it again
     pOverworld_Player = new OverworldPlayer(pActive_Level->m_sprite_manager, NULL);
     pOverworld_Manager = new OverworldManager(pActive_Level->m_sprite_manager);
-    gp_debug_window = new DebugWindow(pActive_Level->m_sprite_manager);
+    gp_debug_window = new DebugWindow();
     // set default overworld active
     pOverworld_Player->Set_Overworld(pOverworld_Manager->Get("World 1"));
     pOverworld_Manager->Set_Active("World 1");

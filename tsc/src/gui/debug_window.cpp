@@ -31,9 +31,8 @@ TSC::DebugWindow* TSC::gp_debug_window = NULL;
 
 using namespace TSC;
 
-DebugWindow::DebugWindow(SpriteManager* p_sprite_manager)
-    : mp_sprite_manager(p_sprite_manager),
-      mp_debugwin_root(NULL)
+DebugWindow::DebugWindow()
+    : mp_debugwin_root(NULL)
 {
     // Load layout file and add it to the root
     mp_debugwin_root = CEGUI::WindowManager::getSingleton().loadLayoutFromFile("debug_window.layout");
@@ -70,21 +69,6 @@ void DebugWindow::Toggle()
         Show();
 }
 
-/* TSC legacy code design strikes back. This method needs to be
- * called anywhere where the global sprite manager is changed.
- * The problem is, there's no global sprite manager. Each major
- * object (level, world, menu) has its own notion and the game
- * engine assumes that from these, only one ever is the active
- * one. Since there's no way to find out which one the currently
- * active one is, each of them sets the sprite manager on all
- * possibly interested objects when it becomes active. Care
- * needs to be taken that Set_Sprite_Manager() really is called
- * each time such a condition happens somewhere in the code. */
-void DebugWindow::Set_Sprite_Manager(SpriteManager* p_sprite_manager)
-{
-    mp_sprite_manager = p_sprite_manager;
-}
-
 bool DebugWindow::IsVisible()
 {
     return mp_debugwin_root->isVisible();
@@ -92,9 +76,12 @@ bool DebugWindow::IsVisible()
 
 void DebugWindow::Update()
 {
-    if (!IsVisible())
+    if (!IsVisible() || !pActive_Camera || !pActive_Camera->m_sprite_manager)
         return;
 
+    // Count sprites in the same scene the active camera is displaying.
+    const auto* camera = pActive_Camera;
+    auto* sprites = camera->m_sprite_manager;
     char buf[4096];
 
     snprintf(buf,
@@ -109,8 +96,8 @@ void DebugWindow::Update()
     snprintf(buf,
              4096,
              _("Camera X: %d Y: %d"),
-             static_cast<int>(pActive_Camera->m_x),
-             static_cast<int>(pActive_Camera->m_y));
+             static_cast<int>(camera->m_x),
+             static_cast<int>(camera->m_y));
     mp_debugwin_root->getChild("camera")->setText(reinterpret_cast<const CEGUI::utf8*>(buf));
 
     switch (Game_Mode) {
@@ -143,7 +130,7 @@ void DebugWindow::Update()
     int bonusboxes = 0;
     int goldboxes = 0;
     int moving_platforms = 0;
-    for (Sprite* p_obj: mp_sprite_manager->objects) {
+    for (Sprite* p_obj: sprites->objects) {
         if (p_obj->m_massive_type == MASS_HALFMASSIVE) {
             halfmassives++;
         }
@@ -162,11 +149,11 @@ void DebugWindow::Update()
              // TRANS: Abbreviations mean:
              // TRANS: T=Total, P=Passive, M=Massive, E=Enemy, A=Active, H=Halfmassive
              _("T: %lu P: %d M: %d E: %d A: %d H: %d"),
-             mp_sprite_manager->size(),
-             mp_sprite_manager->Get_Size_Array(ARRAY_PASSIVE),
-             mp_sprite_manager->Get_Size_Array(ARRAY_MASSIVE),
-             mp_sprite_manager->Get_Size_Array(ARRAY_ENEMY),
-             mp_sprite_manager->Get_Size_Array(ARRAY_ACTIVE),
+             sprites->size(),
+             sprites->Get_Size_Array(ARRAY_PASSIVE),
+             sprites->Get_Size_Array(ARRAY_MASSIVE),
+             sprites->Get_Size_Array(ARRAY_ENEMY),
+             sprites->Get_Size_Array(ARRAY_ACTIVE),
              halfmassives);
     mp_debugwin_root->getChild("objectcount")->setText(reinterpret_cast<const CEGUI::utf8*>(buf));
 

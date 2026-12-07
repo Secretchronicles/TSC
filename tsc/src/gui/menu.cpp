@@ -18,7 +18,6 @@
 #include <cassert>
 #include "../gui/menu.hpp"
 #include "../gui/menu_data.hpp"
-#include "debug_window.hpp"
 #include "../core/game_core.hpp"
 #include "../core/framerate.hpp"
 #include "../input/mouse.hpp"
@@ -244,7 +243,10 @@ bool MenuHandler::Refresh_Background()
     auto* previous = m_level;
     m_level = replacement.release();
     m_background_path = path;
-    m_camera->Set_Sprite_Manager(m_level->m_sprite_manager);
+    auto* sprites = m_level->m_sprite_manager;
+    m_camera->Set_Sprite_Manager(sprites);
+    if (pActive_Camera == m_camera)
+        pMouseCursor->Set_Editor_Sprite_Manager(sprites);
     delete previous;
     return true;
 }
@@ -461,13 +463,8 @@ void MenuCore::Load(const MenuID menu /* = MENU_MAIN */, const GameMode exit_gam
     // ## Create menu class
     // Main
     if (m_menu_id == MENU_MAIN) {
-        if (exit_gamemode == MODE_NOTHING && m_handler->Refresh_Background()) {
-            auto* sprites = m_handler->m_level->m_sprite_manager;
-            if (pActive_Camera == m_handler->m_camera) {
-                pMouseCursor->Set_Editor_Sprite_Manager(sprites);
-                gp_debug_window->Set_Sprite_Manager(sprites);
-            }
-        }
+        if (exit_gamemode == MODE_NOTHING)
+            m_handler->Refresh_Background();
         m_menu_data = static_cast<MenuBase*>(new MenuMain());
     }
     // Start
@@ -507,7 +504,6 @@ void MenuCore::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     editor_enabled = false;
 
     pMouseCursor->Set_Editor_Sprite_Manager(m_handler->m_level->m_sprite_manager);
-    gp_debug_window->Set_Sprite_Manager(m_handler->m_level->m_sprite_manager);
     // show mouse
     pMouseCursor->Set_Active(true);
     // camera

@@ -21,17 +21,15 @@ namespace TSC {
     class DebugWindow
     {
     public:
-        DebugWindow(SpriteManager* p_sprite_manager);
+        DebugWindow();
         ~DebugWindow();
         void Show();
         void Hide();
         void Toggle();
         bool IsVisible();
 
-        void Set_Sprite_Manager(SpriteManager* p_sprite_manager);
         void Update();
     private:
-        SpriteManager* mp_sprite_manager;
         CEGUI::Window* mp_debugwin_root;
     };
 
