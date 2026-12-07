@@ -3890,7 +3890,9 @@ void LevelPlayer::Handle_Collision_Enemy(ObjectCollision* collision)
         return;
     }
 
-    Enemy* enemy = static_cast<Enemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
+    auto* enemy = dynamic_cast<Enemy*>(collision->m_obj);
+    if (!enemy)
+        return;
 
     // if enemy already dead
     if (enemy->m_dead) {

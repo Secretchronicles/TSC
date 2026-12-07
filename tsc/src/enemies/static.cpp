@@ -286,15 +286,9 @@ void StaticEnemy::Handle_Collision_Player(ObjectCollision* collision)
 
 void StaticEnemy::Handle_Collision_Enemy(ObjectCollision* collision)
 {
-    // invalid
-    if (collision->m_number < 0) {
-        return;
-    }
-
-    Enemy* enemy = static_cast<Enemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
-
-    // already dead
-    if (enemy->m_dead) {
+    auto* enemy = dynamic_cast<Enemy*>(collision->m_obj);
+    // Ignore unavailable and already defeated enemies.
+    if (!enemy || enemy->m_dead) {
         return;
     }
 

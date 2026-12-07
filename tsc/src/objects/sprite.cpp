@@ -209,7 +209,9 @@ ObjectCollision* CollidingSprite::Get_Last_Collision(bool only_blocking /* = fal
             // get object pointer
             ObjectCollision* col = (*itr);
 
-            Sprite* col_obj = m_sprite_manager->Get_Pointer(col->m_number);
+            if (!col->Resolve_Target(m_sprite_manager, pActive_Player))
+                continue;
+            Sprite* col_obj = col->m_obj;
 
             // ignore passive
             if (col_obj->m_massive_type == MASS_PASSIVE) {
@@ -267,7 +269,7 @@ void CollidingSprite::Handle_Collision(ObjectCollision* collision)
      * and that level is not being edited at the moment.
      * Also needed as the MRuby interpreter is not initialized before
      * Level construction. */
-    if (pActive_Level) {
+    if (pActive_Level && pActive_Level->m_mruby && pLevel_Editor) {
         if (!pLevel_Editor->m_enabled) {
             /* For whatever reason, CollidingSprite is the superclass
              * of Sprite (I’d expect it the other way round), so we have
@@ -280,9 +282,15 @@ void CollidingSprite::Handle_Collision(ObjectCollision* collision)
             if (p_sprite) {
                 // Fire the event for both objects, eases registering
                 Scripting::TouchEvent evt1(collision->m_obj);
-                Scripting::TouchEvent evt2(p_sprite);
                 evt1.Fire(pActive_Level->m_mruby, p_sprite);
+                // Script callbacks can remove a sprite or reorder the scene's management array.
+                if (p_sprite->m_auto_destroy || !collision->Resolve_Target(m_sprite_manager, pActive_Player))
+                    return;
+
+                Scripting::TouchEvent evt2(p_sprite);
                 evt2.Fire(pActive_Level->m_mruby, collision->m_obj);
+                if (p_sprite->m_auto_destroy || !collision->Resolve_Target(m_sprite_manager, pActive_Player))
+                    return;
             }
         }
     }

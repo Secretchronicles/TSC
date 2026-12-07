@@ -639,7 +639,9 @@ void BaseBox::Handle_Collision_Player(ObjectCollision* collision)
 
 void BaseBox::Handle_Collision_Enemy(ObjectCollision* collision)
 {
-    Enemy* enemy = static_cast<Enemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
+    auto* enemy = dynamic_cast<Enemy*>(collision->m_obj);
+    if (!enemy)
+        return;
 
     // if army
     if (auto* army = dynamic_cast<Army*>(enemy)) {

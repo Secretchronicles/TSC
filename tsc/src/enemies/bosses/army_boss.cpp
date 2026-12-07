@@ -923,7 +923,9 @@ void ArmyBoss::Handle_Collision_Player(ObjectCollision* collision)
 
 void ArmyBoss::Handle_Collision_Enemy(ObjectCollision* collision)
 {
-    Enemy* enemy = static_cast<Enemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
+    auto* enemy = dynamic_cast<Enemy*>(collision->m_obj);
+    if (!enemy)
+        return;
 
     if (m_boss_state == ARMYBOSS_SHELL_STAND) {
         // if able to collide

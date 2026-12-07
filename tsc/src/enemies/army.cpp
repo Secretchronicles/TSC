@@ -784,9 +784,11 @@ namespace TSC {
 
 void Army::Handle_Collision_Enemy(ObjectCollision* collision)
 {
-    if (m_army_state == ARMY_SHELL_STAND) {
-        Enemy* enemy = static_cast<Enemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
+    auto* enemy = dynamic_cast<Enemy*>(collision->m_obj);
+    if (!enemy)
+        return;
 
+    if (m_army_state == ARMY_SHELL_STAND) {
         // if able to collide
         if (m_state == STA_OBJ_LINKED || m_vely < -5.0f) {
             if (Hit_Enemy(enemy)) {
@@ -795,10 +797,8 @@ void Army::Handle_Collision_Enemy(ObjectCollision* collision)
         }
     }
     else if (m_army_state == ARMY_SHELL_RUN) {
-        Enemy* enemy = static_cast<Enemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
-
         const bool hit = Hit_Enemy(enemy);
-        if (enemy && enemy->m_type == TYPE_FURBALL_BOSS && !enemy->m_dead) {
+        if (enemy->m_type == TYPE_FURBALL_BOSS && !enemy->m_dead) {
             if (collision->m_direction == DIR_RIGHT) {
                 Set_Direction(DIR_LEFT);
                 m_velx = -m_velx_max;

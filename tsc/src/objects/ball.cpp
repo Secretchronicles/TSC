@@ -397,7 +397,9 @@ void Ball::Handle_Collision_Player(ObjectCollision* collision)
 
 void Ball::Handle_Collision_Enemy(ObjectCollision* collision)
 {
-    Enemy* enemy = static_cast<Enemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
+    auto* enemy = dynamic_cast<Enemy*>(collision->m_obj);
+    if (!enemy)
+        return;
 
     // if enemy is not vulnerable
     if ((m_ball_type == FIREBALL_DEFAULT && enemy->m_fire_resistant) || (m_ball_type == ICEBALL_DEFAULT && enemy->m_ice_resistance >= 1)) {

@@ -612,7 +612,9 @@ void Thromp::Handle_Collision_Enemy(ObjectCollision* collision)
     if (collision->m_direction == m_direction) {
         // if active
         if (m_state == STA_FLY) {
-            Enemy* enemy = static_cast<Enemy*>(m_sprite_manager->Get_Pointer(collision->m_number));
+            auto* enemy = dynamic_cast<Enemy*>(collision->m_obj);
+            if (!enemy)
+                return;
 
             // enemies that only hit us
             if (enemy->m_type == TYPE_SPIKEBALL) {
