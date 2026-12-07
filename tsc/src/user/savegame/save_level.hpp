@@ -17,6 +17,7 @@
 #ifndef TSC_SAVEGAME_SAVE_LEVEL_HPP
 #define TSC_SAVEGAME_SAVE_LEVEL_HPP
 #include "../../objects/sprite.hpp"
+#include "../../core/xml_attributes.hpp"
 #include "../../scripting/scripting.hpp"
 #include <memory>
 #include <optional>
@@ -76,12 +77,18 @@ namespace TSC {
      * all spawned sprites. Note a single savegame may include multiple
      * levels when a user saves while or after he visited a sublevel
      */
+    struct SavedSpawnedObject {
+        std::string tag;
+        XmlAttributes attributes;
+    };
+
     class SaveLevel {
     public:
         SaveLevel(void);
         ~SaveLevel(void);
 
         void Save_To_Node(xmlpp::Element* p_parent_node);
+        std::vector<std::unique_ptr<Sprite>> Create_Spawned_Objects(SpriteManager& manager, int engine_version) const;
 
         std::string m_name;
         std::string m_source_filename;
@@ -94,9 +101,9 @@ namespace TSC {
         std::vector<const Sprite*> m_regular_objects;
         SpriteList m_spawned_objects;
 
-        // Record and sprite ownership while loading, until the scene accepts them.
+        // Parsed records. Reading descriptions does not instantiate any sprites.
         SaveLevelObjectList m_level_objects;
-        std::vector<std::unique_ptr<Sprite>> m_loaded_spawned_objects;
+        std::vector<SavedSpawnedObject> m_spawned_definitions;
 
         // Data a script writer wants to store
         // This is a list of key-value tables (one table per save event handler).

@@ -341,11 +341,16 @@ int Save::Load_Game(unsigned int save_slot)
     // Prepare a complete fresh baseline before replacing the current session.
     const bool has_snapshots = std::any_of(savegame->m_levels.begin(), savegame->m_levels.end(),
         [](const SaveLevel* level) { return !level->m_authored_source.empty(); });
-    std::vector<std::unique_ptr<Level>> prepared_levels;
-    if (has_snapshots) {
-        prepared_levels.reserve(savegame->m_levels.size());
-        for (const auto* saved_level : savegame->m_levels) {
-            try {
+    struct PreparedLevel {
+        std::unique_ptr<Level> level;
+        std::vector<std::unique_ptr<Sprite>> spawned;
+    };
+    std::vector<PreparedLevel> prepared_levels;
+    prepared_levels.reserve(savegame->m_levels.size());
+    for (const auto* saved_level : savegame->m_levels) {
+        try {
+            PreparedLevel prepared;
+            if (has_snapshots) {
                 fs::path filename;
                 if (saved_level->m_authored_source.empty()) {
                     filename = pLevel_Manager->Get_Path(saved_level->m_name);
@@ -357,26 +362,32 @@ int Save::Load_Game(unsigned int save_slot)
                     filename = directory / utf8_to_path(saved_level->m_source_filename).filename();
                 }
 
-                std::unique_ptr<Level> level(Level::Load_From_File(filename, saved_level->m_authored_source));
-                if (!level)
+                prepared.level.reset(Level::Load_From_File(filename, saved_level->m_authored_source));
+                if (!prepared.level)
                     throw InvalidLevelError("Unsupported saved level file");
-                prepared_levels.push_back(std::move(level));
             }
-            catch (const std::exception& error) {
-                cerr << "Couldn't restore Savegame Level " << saved_level->m_name << ": " << error.what() << endl;
-                gp_hud->Set_Text(_("Loading Level failed : ") + saved_level->m_name);
-                return 0;
-            }
-            catch (const Glib::Error& error) {
-                cerr << "Couldn't restore Savegame Level " << saved_level->m_name << ": " << error.what() << endl;
-                gp_hud->Set_Text(_("Loading Level failed : ") + saved_level->m_name);
-                return 0;
-            }
-        }
 
-        if (!pLevel_Manager->objects.empty())
-            pLevel_Manager->Unload();
+            if (!saved_level->m_spawned_definitions.empty()) {
+                auto* scene = prepared.level ? prepared.level.get() : pActive_Level;
+                prepared.spawned = saved_level->Create_Spawned_Objects(
+                    *scene->m_sprite_manager, savegame->m_level_engine_version);
+            }
+            prepared_levels.push_back(std::move(prepared));
+        }
+        catch (const std::exception& error) {
+            cerr << "Couldn't restore Savegame Level " << saved_level->m_name << ": " << error.what() << endl;
+            gp_hud->Set_Text(_("Loading Level failed : ") + saved_level->m_name);
+            return 0;
+        }
+        catch (const Glib::Error& error) {
+            cerr << "Couldn't restore Savegame Level " << saved_level->m_name << ": " << error.what() << endl;
+            gp_hud->Set_Text(_("Loading Level failed : ") + saved_level->m_name);
+            return 0;
+        }
     }
+
+    if (has_snapshots && !pLevel_Manager->objects.empty())
+        pLevel_Manager->Unload();
 
     pLevel_Manager->m_game_values = savegame->m_game_values;
 
@@ -464,15 +475,16 @@ int Save::Load_Game(unsigned int save_slot)
         auto prepared = prepared_levels.begin();
         for (auto* save_level : savegame->m_levels) {
             Level* level;
+            auto spawned = std::move(prepared->spawned);
             if (has_snapshots) {
-                level = prepared->get();
+                level = prepared->level.get();
                 pLevel_Manager->Add(level);
-                prepared->release();
-                ++prepared;
+                prepared->level.release();
             }
             else {
                 level = pLevel_Manager->Load(save_level->m_name, true);
             }
+            ++prepared;
 
             if (!level) {
                 cerr << "Warning : Couldn't load Savegame Level " << save_level->m_name << endl;
@@ -502,7 +514,6 @@ int Save::Load_Game(unsigned int save_slot)
 
             // Match runtime state by the saved UID even if a collision requires a new live UID.
             std::map<int, Sprite*> spawned_by_saved_uid;
-            auto& spawned = save_level->m_loaded_spawned_objects;
             for (const auto& owned : spawned) {
                 auto* sprite = owned.get();
                 if (sprite->m_uid <= 0)

@@ -59,7 +59,7 @@ namespace TSC {
         // level objects for parsing
         SaveLevelObjectList m_level_objects;
         // level spawned objects for parsing
-        std::vector<std::unique_ptr<Sprite>> m_level_spawned_objects;
+        std::vector<SavedSpawnedObject> m_spawned_definitions;
         // overworld waypoints for parsing
         SaveOverworldWaypointList m_waypoints;
         // mruby script storage objects

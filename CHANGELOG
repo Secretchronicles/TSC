@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Read save descriptions without creating sprites. Prepare
+	  spawned objects only when the player loads the save.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep saved spawned object properties separate so a missing
 	  property uses its default instead of the previous object's value.
 		(by Lauri Ojansivu)

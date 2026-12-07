@@ -235,7 +235,7 @@ void SavegameLoader::handle_level()
     // set level objects, clear object list for the next level
     p_savelevel->m_level_objects.swap(m_level_objects);
     // set level spawned objects, clear object list for the next level
-    p_savelevel->m_loaded_spawned_objects.swap(m_level_spawned_objects);
+    p_savelevel->m_spawned_definitions.swap(m_spawned_definitions);
     // Copy all storages into the savelevel object (there's one storage
     // per registerd save_load handler). Clear data list for next level.
     p_savelevel->m_script_datas.swap(m_script_datas);
@@ -299,18 +299,7 @@ void SavegameLoader::handle_level_object()
 
 void SavegameLoader::handle_level_spawned_object(const Glib::ustring& name)
 {
-    const auto saved_uid = m_current_properties.fetch<int>("uid", 0);
-    std::vector<Sprite*> sprites = LevelLoader::Create_Level_Objects_From_XML_Tag(name, m_current_properties, mp_save->m_level_engine_version, pActive_Level->m_sprite_manager);
-
-    // A saved UID identifies the one object described by this element.
-    if (sprites.size() == 1)
-        sprites.front()->m_uid = saved_uid;
-
-    // add objects for later handling in handle_level()
-    for (auto* sprite : sprites) {
-        std::unique_ptr<Sprite> owned(sprite);
-        m_level_spawned_objects.push_back(std::move(owned));
-    }
+    m_spawned_definitions.push_back({name.raw(), std::move(m_current_properties)});
 }
 
 void SavegameLoader::handle_player()

@@ -19,6 +19,7 @@
 #include "save_level.hpp"
 #include "../../core/game_core.hpp"
 #include "../../core/sprite_manager.hpp"
+#include "../../level/level_loader.hpp"
 
 using namespace TSC;
 
@@ -117,6 +118,27 @@ Sprite* SaveLevelObject::Find_Sprite(const SpriteManager& sprites, int posx, int
 SaveLevel::SaveLevel(void) = default;
 
 SaveLevel::~SaveLevel(void) = default;
+
+std::vector<std::unique_ptr<Sprite>> SaveLevel::Create_Spawned_Objects(SpriteManager& manager, int engine_version) const
+{
+    std::vector<std::unique_ptr<Sprite>> spawned;
+    for (const auto& definition : m_spawned_definitions) {
+        auto attributes = definition.attributes;
+        const int saved_uid = attributes.fetch<int>("uid", 0);
+        const auto sprites = LevelLoader::Create_Level_Objects_From_XML_Tag(
+            definition.tag, attributes, engine_version, &manager);
+
+        // A saved UID identifies the one object described by this element.
+        if (sprites.size() == 1)
+            sprites.front()->m_uid = saved_uid;
+
+        for (auto* sprite : sprites) {
+            std::unique_ptr<Sprite> owned(sprite);
+            spawned.push_back(std::move(owned));
+        }
+    }
+    return spawned;
+}
 
 void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
 {
