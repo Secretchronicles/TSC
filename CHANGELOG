@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Add a path editor button that centers the view on the selected
+	  segment endpoint.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Add cinematic actor opacity keyframes to the path editor.
 		(by Lauri Ojansivu)
 

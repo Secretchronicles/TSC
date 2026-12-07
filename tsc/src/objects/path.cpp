@@ -815,6 +815,18 @@ void Path::Editor_Activate(void)
     mp_segment_box->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Path::Editor_Selected_Segment_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Segment"), UTF8_("Select the Segment to edit."), mp_segment_box);
 
+    auto* focus = static_cast<CEGUI::PushButton*>(wmgr.createWindow("TSCLook256/Button", "path_focus_waypoint"));
+    focus->setText(UTF8_("Go to waypoint"));
+    focus->subscribeEvent(CEGUI::PushButton::EventClicked, [this](const CEGUI::EventArgs&) {
+        if (!pActive_Camera || m_editor_selected_segment >= m_segments.size())
+            return false;
+        const auto& segment = m_segments[m_editor_selected_segment];
+        pActive_Camera->Set_Pos(m_col_rect.m_x + segment.m_x2 - game_res_w * 0.5f,
+                                m_col_rect.m_y + segment.m_y2 - game_res_h * 0.5f);
+        return true;
+    });
+    pLevel_Editor->Add_Config_Widget("-", UTF8_("Center the editor view on the selected segment's endpoint."), focus);
+
     // button add
     CEGUI::PushButton* pushbutton = static_cast<CEGUI::PushButton*>(wmgr.createWindow("TSCLook256/Button", "path_segment_add"));
     pLevel_Editor->Add_Config_Widget("-", UTF8_("Add a Segment after the selected one."), pushbutton);
