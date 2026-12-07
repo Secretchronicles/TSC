@@ -59,8 +59,12 @@ LevelManager::LevelManager(void)
 LevelManager::~LevelManager(void)
 {
     const bool owns_active_level = pActive_Level == m_idle_level.get() ||
-        std::find(objects.begin(), objects.end(), pActive_Level) != objects.end();
+        std::find(objects.begin(), objects.end(), pActive_Level) != objects.end() ||
+        std::any_of(m_departing_levels.begin(), m_departing_levels.end(), [](const auto& level) {
+            return level.get() == pActive_Level;
+        });
     Delete_All();
+    m_departing_levels.clear();
     if (owns_active_level)
         pActive_Level = nullptr;
     if (pActive_Camera == m_camera)
@@ -95,6 +99,20 @@ void LevelManager::Unload(void)
     }
 
     Delete_All();
+    m_departing_levels.clear();
+}
+
+Level* LevelManager::Start_Fresh_Run(std::unique_ptr<Level> level)
+{
+    m_departing_levels.reserve(m_departing_levels.size() + objects.size());
+    objects.reserve(std::max<std::size_t>(objects.size(), 1));
+    for (auto* previous : objects)
+        m_departing_levels.emplace_back(previous);
+    objects.clear();
+
+    Add(level.get());
+    Reset_Run_Level_State();
+    return level.release();
 }
 
 void LevelManager::Reset_Run_Level_State()
@@ -113,20 +131,17 @@ Level* LevelManager::New(std::string levelname)
     if (!level->New(levelname))
         return nullptr;
 
-    Add(level.get());
-    Reset_Run_Level_State();
-    return level.release();
+    return Start_Fresh_Run(std::move(level));
 }
 
 Level* LevelManager::Load(std::string levelname, bool loading_sublevel)
 {
     const auto filename = Resolve_Level_Path(levelname);
-    for (auto* level : objects) {
-        if ((!filename.empty() && level->Get_Filename() == filename) ||
-            (filename.empty() && level->Get_Level_Name() == levelname)) {
-            if (!loading_sublevel)
-                Reset_Run_Level_State();
-            return level;
+    if (loading_sublevel) {
+        for (auto* level : objects) {
+            if ((!filename.empty() && level->Get_Filename() == filename) ||
+                (filename.empty() && level->Get_Level_Name() == levelname))
+                return level;
         }
     }
 
@@ -147,10 +162,11 @@ Level* LevelManager::Load(std::string levelname, bool loading_sublevel)
     if (Get_Level_Replay().Enabled())
         Get_Level_Replay().Check_Level_Load(path_to_utf8(filename), level->Get_Authored_Source());
 
-    Add(level.get());
-    // Sublevels share the player's return stack and level values with the current run.
     if (!loading_sublevel)
-        Reset_Run_Level_State();
+        return Start_Fresh_Run(std::move(level));
+
+    // Sublevels share the player's return stack and level values with the current run.
+    Add(level.get());
     return level.release();
 }
 
@@ -183,6 +199,9 @@ bool LevelManager::Set_Active(Level* level)
 
 void LevelManager::Release_Unloaded_Levels()
 {
+    m_departing_levels.erase(std::remove_if(m_departing_levels.begin(), m_departing_levels.end(),
+        [](const auto& level) { return level.get() != pActive_Level; }), m_departing_levels.end());
+
     for (auto it = objects.begin(); it != objects.end();) {
         auto* level = *it;
         if (level != pActive_Level && !level->Is_Loaded()) {

@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Load a fresh level object when starting a run. Reuse sublevels
+	  within the run and release old scenes after switching.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Stop animations only in the level or world being edited.
 	  Let each scene manage its effects without a global pointer.
 		(by Lauri Ojansivu)

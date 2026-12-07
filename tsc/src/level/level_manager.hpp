@@ -51,13 +51,13 @@ namespace TSC {
         */
         Level* New(std::string levelname);
         /* Load level and returns it if successful
-         * If the level is already loaded it is returned but not reloaded.
+         * Sublevel loads may reuse a scene within the current run.
          * The loaded level is not set active.
         */
         Level* Load(std::string levelname, bool loading_sublevel = false);
         // Set active level
         bool Set_Active(Level* level);
-        // Release unloaded cache entries after the active scene has been rebound.
+        // Release departed scenes after the active scene has been rebound.
         void Release_Unloaded_Levels();
         // Get level pointer
         Level* Get(const std::string& levelname);
@@ -96,6 +96,9 @@ namespace TSC {
     private:
         // Provides a detached scene when no gameplay level is active.
         std::unique_ptr<Level> m_idle_level;
+        // Old scenes can still be referenced until the new level is entered.
+        std::vector<std::unique_ptr<Level>> m_departing_levels;
+        Level* Start_Fresh_Run(std::unique_ptr<Level> level);
         void Reset_Run_Level_State();
         boost::filesystem::path Resolve_Level_Path(const std::string& levelname);
         void Preload_Nearby_Exit();
