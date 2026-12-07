@@ -54,7 +54,7 @@ namespace TSC {
         virtual ~DialogBoxText(void);
 
         // initialize
-        void Init(std::string title_text);
+        virtual void Init(std::string title_text);
 
         // enter
         std::string Enter(std::string default_text, std::string title_text, bool auto_no_text = true);

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<GUILayout version="4">
+  <Window type="TSCLook256/FrameWindow" name="box_artwork_window">
+    <Property name="Area" value="{{0.13,0},{0.12,0},{0.87,0},{0.87,0}}"/>
+    <Window type="TSCLook256/Listbox" name="artwork_files">
+      <Property name="Area" value="{{0.04,0},{0.10,0},{0.65,0},{0.80,0}}"/>
+    </Window>
+    <Window type="TSCLook256/StaticImage" name="artwork_preview">
+      <Property name="Area" value="{{0.69,0},{0.10,0},{0.96,0},{0.80,0}}"/>
+      <Property name="FrameEnabled" value="False"/>
+    </Window>
+    <Window type="TSCLook256/Editbox" name="box_text_editbox">
+      <Property name="Area" value="{{0.04,0},{0.84,0},{0.73,0},{0.96,0}}"/>
+    </Window>
+    <Window type="TSCLook256/Button" name="artwork_choose">
+      <Property name="Area" value="{{0.76,0},{0.84,0},{0.96,0},{0.96,0}}"/>
+    </Window>
+  </Window>
+</GUILayout>

@@ -134,6 +134,10 @@ namespace TSC {
          */
         AudioSound* Get_Playing_Sound(boost::filesystem::path filename);
 
+        bool Start_Music_Preview(const fs::path& filename, int volume_percent);
+        void Stop_Music_Preview();
+        bool Has_Music_Preview() const { return bool(m_music_preview); }
+
         /* Returns true if a free channel for the sound is available
         */
         AudioSound* Create_Sound_Channel(void);
@@ -209,6 +213,9 @@ namespace TSC {
         unsigned int m_max_sounds;
 
     private:
+        std::unique_ptr<sf::Music> m_music_preview;
+        bool m_resume_music_after_preview = false;
+        std::chrono::time_point<std::chrono::high_resolution_clock> m_music_preview_started;
         void Report_Audio_File_Error(const fs::path& filename, const char* message, bool show_warning = true);
         std::set<fs::path> m_reported_audio_failures;
         void Apply_Music_Cue_Points(const fs::path& filename, bool loops);

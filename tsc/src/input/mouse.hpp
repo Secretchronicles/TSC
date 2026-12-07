@@ -208,7 +208,7 @@ namespace TSC {
         /* set new_pos of the nearest object in the snap range using the given object as the source
          * returns 0 if no object found
         */
-        bool Get_Snap_Pos(GLPoint& new_pos, int snap, SelectedObject* src_obj);
+        bool Get_Snap_Pos(GLPoint& new_pos, float snap, SelectedObject* src_obj);
         // update the snap position
         void Update_Snap_Pos(void);
         // Toggle Snap mode
@@ -226,9 +226,17 @@ namespace TSC {
         */
         Sprite* Copy(const Sprite* copy_object, float px, float py) const;
         // Deletes the given Object
-        void Delete(Sprite* sprite);
+        void Delete(Sprite* sprite, bool batch = false);
         // Set the mouse position to the given object
         void Set_Object_Position(SelectedObject* sel_obj);
+        bool Undo_Object_Edit();
+        bool Toggle_Tile_Paint();
+        bool Is_Tile_Paint_Enabled() const { return bool(m_paint_brush); }
+        void Move_Selected_Objects(int dx, int dy);
+        bool Rotate_Selected_Tiles();
+        void Cycle_Selected_Massive_Type();
+        void Replace_Artwork(const cSprite_List& sprites, const fs::path& filename);
+        void Record_Added_Objects(const cSprite_List& objects, Sprite* placing = nullptr);
 
         // Draws a rect around the m_hovering_object and selected objects
         void Draw_Object_Rects(void);
@@ -297,6 +305,75 @@ namespace TSC {
         float m_click_counter;
         // Dragging mode (what happens if dragged)
         DragMode m_dragmode;
+
+    private:
+        enum class EditKind { Move, Delete, Add, Rotate, MassiveType, Artwork };
+
+        struct CollisionState {
+            MassiveType type = MASS_PASSIVE;
+            ArrayType array = ARRAY_UNDEFINED;
+            float depth = 0.0f;
+            float editor_depth = 0.0f;
+            bool can_be_ground = false;
+            std::size_t order = 0;
+
+            bool Matches(const Sprite& sprite) const;
+        };
+
+        struct ArtworkState {
+            explicit ArtworkState(const Sprite& sprite);
+            void Restore(Sprite& sprite) &&;
+
+            GLSurface* image;
+            GLSurface* start_image;
+            float start_width;
+            float start_height;
+            ImageSet::Surface_List frames;
+            ImageSet::Name_Map ranges;
+            std::string filename;
+            std::string name;
+            std::string editor_tags;
+            int current_frame;
+            int first_frame;
+            int last_frame;
+            uint32_t animation_counter;
+            uint32_t animation_ticks;
+            bool animated;
+        };
+
+        struct ObjectEdit {
+            Sprite* sprite;
+            int uid;
+            GLPoint before;
+            GLPoint after;
+            EditKind kind = EditKind::Move;
+            bool was_active = false;
+            int old_rotation = 0;
+            int new_rotation = 0;
+            CollisionState old_collision{};
+            CollisionState new_collision{};
+            std::unique_ptr<ArtworkState> old_artwork{};
+            std::string new_artwork{};
+        };
+
+        bool Is_Edit_Object_Present(const ObjectEdit& position) const;
+        void Finalize_Deleted_Objects(const std::vector<ObjectEdit>& edit);
+        void Record_Object_Edit(std::vector<ObjectEdit>& edit);
+        void Finish_Object_Drag();
+        void Paint_To_Cursor();
+        void Paint_Cell(sf::Vector2i cell);
+
+        std::unique_ptr<Sprite> m_paint_brush;
+        bool m_painting = false;
+        bool m_has_paint_cell = false;
+        sf::Vector2i m_paint_cell{};
+        std::vector<ObjectEdit> m_paint_edit;
+
+        void Detach_Editor_Object(Sprite* sprite);
+        Sprite* m_placing_object = nullptr;
+        std::vector<ObjectEdit> m_current_drag;
+        std::vector<ObjectEdit> m_current_deletion;
+        std::vector<std::vector<ObjectEdit>> m_drag_history;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

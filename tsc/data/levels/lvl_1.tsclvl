@@ -17941,6 +17941,17 @@
     <property name="width" value="122.000000"/>
     <property name="height" value="94.000000"/>
   </secretarea>
+  <box>
+    <property name="posx" value="416"/>
+    <property name="posy" value="-158"/>
+    <property name="uid" value="2543"/>
+    <property name="image" value="game/box/yellow/default.png"/>
+    <property name="type" value="text"/>
+    <property name="invisible" value="0"/>
+    <property name="useable_count" value="-1"/>
+    <property name="text" value="Press F8 while playing to open the level editor. Press F1 in the editor to see its shortcuts."/>
+    <property name="text-fi" value="Avaa tasoeditori pelin aikana painamalla F8. Näet editorin pikanäppäimet painamalla F1."/>
+  </box>
   <script>dead = false
 
 UIDS[107].disable

@@ -1,5 +1,24 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Add Ctrl+Z to undo object placement, movement, rotation, collision type changes and deletion in the editors.
+		(by Lauri Ojansivu)
+	* Match editor palette previews to the starting artwork and rotation.
+		(by Lauri Ojansivu)
+	* Undo artwork changes made on a selection or in the sprite properties panel.
+		(by Lauri Ojansivu)
+	* Press B to paint a grid-aligned stroke with the selected artwork tile. Undo removes the entire stroke.
+		(by Lauri Ojansivu)
+	* Browse sprite artwork with a preview when replacing selected artwork or editing sprite properties.
+		(by Lauri Ojansivu)
+	* Preview the selected music in level settings before applying it.
+		(by Lauri Ojansivu)
+	* Snap to nearby edges by default, show the alignment, and use clearer collision labels in the editor.
+		(by Lauri Ojansivu)
+	* Show the editor shortcuts in an early text box in the first level.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Add camera zoom for level scripts and the level editor.
 		(by Lauri Ojansivu)
 

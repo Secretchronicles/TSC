@@ -171,6 +171,7 @@ bool Audio::Init(void)
 
 void Audio::Close(bool close_sound/*=true*/, bool close_music/*=true*/)
 {
+    Stop_Music_Preview();
     if (m_initialised) {
         if (m_debug) {
             cout << "Closing Audio System" << endl;
@@ -605,10 +606,55 @@ void Audio::Set_Music_Volume(uint8_t volume)
     m_music_volume = volume;
 }
 
+bool Audio::Start_Music_Preview(const fs::path& filename, int volume_percent)
+{
+    if (!m_music_enabled || !m_initialised || filename.empty())
+        return false;
+
+    const auto path = pResource_Manager->Get_Game_Music_Directory() / filename;
+    auto preview = std::make_unique<sf::Music>();
+    if (!preview->openFromFile(path_to_utf8(path).c_str())) {
+        Report_Audio_File_Error(path, _("Music file could not be loaded."));
+        return false;
+    }
+
+    Stop_Music_Preview();
+    m_resume_music_after_preview = Is_Music_Playing();
+    if (m_resume_music_after_preview)
+        Pause_Music();
+
+    m_music_preview_started = std::chrono::high_resolution_clock::now();
+    preview->setVolume(m_music_volume * std::clamp(volume_percent, 0, 100) / 100.0f);
+    preview->play();
+    m_music_preview = std::move(preview);
+    return true;
+}
+
+void Audio::Stop_Music_Preview()
+{
+    if (!m_music_preview)
+        return;
+
+    m_music_preview.reset();
+    // Resume an in-progress fade at the point where auditioning began.
+    if (m_fade_direction != FadeDirection::NONE)
+        m_fade_time_start += std::chrono::high_resolution_clock::now() - m_music_preview_started;
+
+    if (m_resume_music_after_preview)
+        Resume_Music();
+    m_resume_music_after_preview = false;
+}
+
 void Audio::Update(void)
 {
     if (!m_initialised || !m_music_enabled) {
         return;
+    }
+
+    if (m_music_preview) {
+        if (m_music_preview->getStatus() == sf::SoundSource::Status::Playing)
+            return;
+        Stop_Music_Preview();
     }
 
     if (m_music_end_offset != sf::Time::Zero && Is_Music_Playing()

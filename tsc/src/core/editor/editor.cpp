@@ -24,11 +24,87 @@
 #include "../../objects/level_entry.hpp"
 #include "../errors.hpp"
 #include "editor.hpp"
+#include <functional>
 
 #define TABPANE_OUT_OF_SIGHT_X -0.19f
 #define CONFIGPANE_OUT_OF_SIGHT_X 0.99f
 
 using namespace TSC;
+
+namespace {
+
+class ArtworkDialog : public DialogBoxText {
+public:
+    explicit ArtworkDialog(std::function<std::string(const fs::path&)> load_image)
+        : m_load_image(std::move(load_image))
+    {
+        layout_file = "box_artwork.layout";
+    }
+
+    void Init(std::string title) override
+    {
+        DialogBoxText::Init(std::move(title));
+        window->setModalState(true);
+        auto* files = static_cast<CEGUI::Listbox*>(window->getChild("artwork_files"));
+        auto* preview = window->getChild("artwork_preview");
+        auto* choose = window->getChild("artwork_choose");
+        choose->setText(UTF8_("Choose"));
+
+        const auto directory = pResource_Manager->Get_Game_Pixmaps_Directory();
+        auto paths = Get_Directory_Files(directory, ".png");
+        auto animations = Get_Directory_Files(directory, ".imgset");
+        paths.insert(paths.end(), animations.begin(), animations.end());
+        std::sort(paths.begin(), paths.end());
+        for (const auto& path : paths) {
+            auto* item = new CEGUI::ListboxTextItem(path_to_utf8(path.lexically_relative(directory)));
+            item->setSelectionBrushImage("TSCLook256/MultiListSelectionBrush");
+            files->addItem(item);
+        }
+
+        files->subscribeEvent(CEGUI::Listbox::EventSelectionChanged, CEGUI::Event::Subscriber(
+            [this, files](const CEGUI::EventArgs&) {
+                if (const auto* item = files->getFirstSelectedItem())
+                    box_editbox->setText(item->getText());
+                return true;
+            }));
+        box_editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(
+            [this, preview](const CEGUI::EventArgs&) {
+                const auto path = utf8_to_path(box_editbox->getText().c_str());
+                preview->setProperty("Image", path.empty() ? std::string() : m_load_image(path));
+                return true;
+            }));
+        choose->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(
+            [this](const CEGUI::EventArgs&) {
+                finished = true;
+                return true;
+            }));
+    }
+
+private:
+    std::function<std::string(const fs::path&)> m_load_image;
+};
+
+CEGUI::Quaternion Thumbnail_Rotation(const Sprite& sprite)
+{
+    SurfaceRequest appearance;
+    if (sprite.m_start_image) {
+        sprite.Draw_Image_Editor(&appearance);
+    }
+    else {
+        appearance.m_rot_x = sprite.m_start_rot_x;
+        appearance.m_rot_y = sprite.m_start_rot_y;
+        appearance.m_rot_z = sprite.m_start_rot_z;
+    }
+
+    using CEGUI::Quaternion;
+    // Match SurfaceRequest's tile rotation followed by its X, Y and Z matrices.
+    return Quaternion::axisAngleDegrees({0, 0, 1}, appearance.m_tile_rotation) *
+           Quaternion::axisAngleDegrees({1, 0, 0}, appearance.m_rot_x) *
+           Quaternion::axisAngleDegrees({0, 1, 0}, appearance.m_rot_y) *
+           Quaternion::axisAngleDegrees({0, 0, 1}, appearance.m_rot_z);
+}
+
+}
 
 Editor::Editor()
 {
@@ -395,6 +471,25 @@ bool Editor::Key_Down(const sf::Event& evt)
     if (m_object_config_pane_shown)
         return false;
 
+    if (keyPressed->code == sf::Keyboard::Key::Z && keyPressed->control && !keyPressed->shift) {
+        if (!pMouseCursor->Undo_Object_Edit())
+            Show_Status_Message(_("No object edit to undo."));
+        return true;
+    }
+
+    if (keyPressed->code == sf::Keyboard::Key::B && !keyPressed->control &&
+        !keyPressed->shift && !keyPressed->alt && !keyPressed->system && Game_Mode == MODE_LEVEL) {
+        if (pMouseCursor->Toggle_Tile_Paint()) {
+            Show_Status_Message(pMouseCursor->Is_Tile_Paint_Enabled()
+                ? _("Hold the left mouse button to paint tiles.")
+                : _("Tile painting disabled."));
+        }
+        else if (!pMouseCursor->m_left && !pMouseCursor->m_mover_mode) {
+            Show_Status_Message(_("Select one artwork sprite to paint with."));
+        }
+        return true;
+    }
+
     // New level
     if (keyPressed->code == sf::Keyboard::Key::N && keyPressed->control) {
         Function_New();
@@ -457,10 +552,12 @@ bool Editor::Key_Down(const sf::Event& evt)
                                       " \n"
                                       "----- [colour='FFFFCF5F']Objects[colour='FFFFFFFF'] -----\n"
                                       " \n"
-                                      "M - Cycle selected object(s) through massive types\n"
-                                      "Massive types with their color:\n"
-                                      "   [colour='FFFF2F0F']Massive[colour='FFFFFFFF']->[colour='FFFFAF2F']Halfmassive[colour='FFFFFFFF']->[colour='FFDF00FF']Climbable[colour='FFFFFFFF']->[colour='FF1FFF1F']Passive[colour='FFFFFFFF']->[colour='FF1FFF1F']Front Passive[colour='FFFFFFFF']\n"
-                                      "O - Enable snap to object mode\n"
+                                      "M - Cycle selected object(s) through collision types\n"
+                                      "Collision types and their colors:\n"
+                                      "   [colour='FFFF2F0F']Solid[colour='FFFFFFFF']->[colour='FFFFAF2F']Solid from above[colour='FFFFFFFF']->[colour='FFDF00FF']Climbable[colour='FFFFFFFF']->[colour='FF1FFF1F']Background[colour='FFFFFFFF']->[colour='FF1FFF1F']Foreground[colour='FFFFFFFF']\n"
+                                      "O - Toggle snapping to nearby objects\n"
+                                      "B - Paint with the selected artwork tile\n"
+                                      "Ctrl + Z - Undo the last object edit\n"
                                       "Ctrl + A - Select all objects\n"
                                       "Ctrl + X - Cut currently selected objects\n"
                                       "Ctrl + C - Copy currently selected objects\n"
@@ -564,6 +661,7 @@ bool Editor::Key_Down(const sf::Event& evt)
         cSprite_List objects = pMouseCursor->Get_Selected_Objects();
         // copy objects
         cSprite_List new_objects = copy_direction(objects, dir);
+        pMouseCursor->Record_Added_Objects(new_objects);
 
         // add new objects
         for (cSprite_List::iterator itr = new_objects.begin(); itr != new_objects.end(); ++itr) {
@@ -597,12 +695,7 @@ bool Editor::Key_Down(const sf::Event& evt)
             x_offset = 1;
         }
 
-        for (SelectedObjectList::iterator itr = pMouseCursor->m_selected_objects.begin(); itr != pMouseCursor->m_selected_objects.end(); ++itr) {
-            SelectedObject* sel_obj = (*itr);
-            Sprite* obj = sel_obj->m_obj;
-
-            obj->Set_Pos(obj->m_pos_x + x_offset, obj->m_pos_y + y_offset, true);
-        }
+        pMouseCursor->Move_Selected_Objects(x_offset, y_offset);
     }
     // deselect everything
     else if (keyPressed->code == sf::Keyboard::Key::A && keyPressed->control && keyPressed->shift) {
@@ -652,13 +745,7 @@ bool Editor::Key_Down(const sf::Event& evt)
         replace_sprites();
     }
     else if (keyPressed->code == sf::Keyboard::Key::R && !keyPressed->alt && !keyPressed->shift && !keyPressed->system) {
-        if (pMouseCursor->m_selected_objects.empty()) {
-            auto* hovered = pMouseCursor->m_hovering_object->m_obj;
-            return hovered && hovered->Rotate_Tile_Clockwise();
-        }
-        for (auto* selected : pMouseCursor->m_selected_objects) {
-            selected->m_obj->Rotate_Tile_Clockwise();
-        }
+        return pMouseCursor->Rotate_Selected_Tiles();
     }
     // Delete mouse object
     else if (keyPressed->code == sf::Keyboard::Key::Delete && pMouseCursor->m_hovering_object->m_obj) {
@@ -829,11 +916,7 @@ bool Editor::Try_Add_Image_Item(boost::filesystem::path settings_path, const Ima
             p_template_sprite,
             load_cegui_image(pixmap_path),
             p_settings->Get_Display_Name(),
-            CEGUI::Quaternion::eulerAnglesDegrees(
-                p_settings->m_rotation_x,
-                p_settings->m_rotation_y,
-                p_settings->m_rotation_z
-                )
+            Thumbnail_Rotation(*p_template_sprite)
             );
     }
 
@@ -866,8 +949,9 @@ bool Editor::Try_Add_Special_Item(Sprite* p_sprite)
     // marked as "special", which means they intentionally have no
     // image. The rest is an error and needs to have the dummy image.
     boost::filesystem::path image_path;
-    if (p_sprite->Get_Image(0))
-        image_path = p_sprite->Get_Image(0)->Get_Real_PNG_Path();
+    auto* image = p_sprite->m_start_image ? p_sprite->m_start_image : p_sprite->Get_Image(0);
+    if (image)
+        image_path = image->Get_Real_PNG_Path();
     else if (std::find(available_tags.begin(), available_tags.end(), "special") != available_tags.end())
         image_path = pResource_Manager->Get_Game_Pixmap("game/editor/special.png");
     else
@@ -879,11 +963,7 @@ bool Editor::Try_Add_Special_Item(Sprite* p_sprite)
             p_sprite,
             load_cegui_image(image_path),
             p_sprite->Create_Name(),
-            CEGUI::Quaternion::eulerAnglesDegrees(
-                p_sprite->m_start_rot_x,
-                p_sprite->m_start_rot_y,
-                p_sprite->m_start_rot_z
-                )
+            Thumbnail_Rotation(*p_sprite)
             );
     }
 
@@ -1252,6 +1332,7 @@ bool EditorMenuEntry::on_image_mouse_down(const CEGUI::EventArgs& ev)
         pActive_Overworld->m_sprite_manager->Add(p_new_sprite);
     }
 
+    pMouseCursor->Record_Added_Objects({p_new_sprite}, p_new_sprite);
     pMouseCursor->Set_Hovered_Object(p_new_sprite);
     pMouseCursor->m_left = true;
     pMouseCursor->m_hovering_object->m_mouse_offset_y = static_cast<int>(p_new_sprite->m_col_rect.m_h / 2);
@@ -1459,6 +1540,28 @@ Sprite* Editor::copy_direction(const Sprite* obj, const ObjectDirection dir, int
     return pMouseCursor->Copy(obj, obj->m_start_pos_x + w, obj->m_start_pos_y + h);
 }
 
+fs::path Editor::Choose_Artwork(const fs::path& current, const std::string& title)
+{
+    ArtworkDialog dialog([this](const fs::path& path) {
+        const auto extension = path.extension();
+        fs::path resolved = path;
+        if (!resolved.is_absolute())
+            resolved = pResource_Manager->Get_Game_Pixmaps_Directory() / resolved;
+        boost::system::error_code error;
+        if (!fs::is_regular_file(resolved, error))
+            return std::string();
+
+        const GLSurface* image = nullptr;
+        if (extension == ".imgset")
+            image = ImageSet::Fetch_Single_Image(path);
+        else if (extension == ".png" || extension == ".settings")
+            image = pVideo->Get_Surface(path, false);
+
+        return image ? load_cegui_image(image->m_real_png_path) : std::string();
+    });
+    return utf8_to_path(dialog.Enter(path_to_utf8(current), title, false));
+}
+
 void Editor::replace_sprites(void)
 {
     if (pMouseCursor->Get_Selected_Object_Size() == 0) {
@@ -1473,23 +1576,9 @@ void Editor::replace_sprites(void)
     const auto i18nstr = string_format(PL_("Change selected sprite's image", "Change selected %d sprites' images", selection_size),
                                       static_cast<int>(selection_size));
 
-    std::string image_filename = Box_Text_Input(path_to_utf8(pMouseCursor->m_selected_objects[0]->m_obj->Get_Artwork_Path()), i18nstr, false);
-
-    // aborted/invalid
-    if (image_filename.empty()) {
-        return;
-    }
-
-    for (SelectedObjectList::iterator itr = pMouseCursor->m_selected_objects.begin(); itr != pMouseCursor->m_selected_objects.end(); ++itr) {
-        SelectedObject* sel_obj = (*itr);
-
-        // only sprites
-        if (!sel_obj->m_obj->Is_Basic_Sprite()) {
-            continue;
-        }
-
-        sel_obj->m_obj->Set_Artwork(utf8_to_path(image_filename));
-    }
+    const auto artwork = Choose_Artwork(pMouseCursor->m_selected_objects[0]->m_obj->Get_Artwork_Path(), i18nstr);
+    if (!artwork.empty())
+        pMouseCursor->Replace_Artwork(pMouseCursor->Get_Selected_Objects(), artwork);
 }
 
 void Editor::Show_Status_Message(const std::string& message)
@@ -1567,23 +1656,23 @@ void Editor::update_status_bar()
             levele                = p_entry->m_entry_name;
         }
 
-        // Massivity
+        // Collision type shown in the editor
         mass_color = Get_Massive_Type_Color(pMouseCursor->m_hovering_object->m_obj->m_massive_type);
         switch (pMouseCursor->m_hovering_object->m_obj->m_massive_type) {
         case MASS_PASSIVE:
-            massivity = _("Passive");
+            massivity = _("Background");
             break;
         case MASS_MASSIVE:
-            massivity = _("Massive");
+            massivity = _("Solid");
             break;
         case MASS_HALFMASSIVE:
-            massivity = _("Halfmassive");
+            massivity = _("Solid from above");
             break;
         case MASS_CLIMBABLE:
             massivity = _("Climbable");
             break;
         case MASS_FRONT_PASSIVE:
-            massivity = _("Front Passive");
+            massivity = _("Foreground");
             break;
         } // No default clause -- let compiler warn about missing values
     }

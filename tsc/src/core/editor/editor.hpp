@@ -90,6 +90,7 @@ namespace TSC {
         // This method has to return an identifier for display in
         // the status bar about what is being edited at this moment.
         virtual std::string Status_Bar_Ident() const = 0;
+        fs::path Choose_Artwork(const fs::path& current, const std::string& title);
         void Show_Status_Message(const std::string& message);
 
         virtual void Update(void);

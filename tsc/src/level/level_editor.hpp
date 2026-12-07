@@ -35,7 +35,6 @@ namespace TSC {
     private:
         static std::vector<Sprite*> items_loader_callback(const std::string& name, XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager, void* p_data);
         void load_background_images_into_cegui();
-        bool cycle_object_massive_type(Sprite* obj) const;
         boost::filesystem::path Get_Backup_Path(const boost::filesystem::path& filename) const;
         void Remove_Backup(const boost::filesystem::path& filename);
         bool Offer_Backup_Recovery();

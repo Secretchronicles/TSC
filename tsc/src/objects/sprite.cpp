@@ -17,12 +17,14 @@
 #include "../objects/sprite.hpp"
 #include <algorithm>
 #include <cmath>
+#include <typeinfo>
 #include "../objects/movingsprite.hpp"
 #include "../core/game_core.hpp"
 #include "../level/level.hpp"
 #include "../core/framerate.hpp"
 #include "../level/level_player.hpp"
 #include "../gui/hud.hpp"
+#include "../input/mouse.hpp"
 #include "../video/gl_surface.hpp"
 #include "../video/renderer.hpp"
 #include "../core/sprite_manager.hpp"
@@ -1505,6 +1507,11 @@ void Sprite::Destroy(void)
     Set_Image(NULL, true);
 }
 
+bool Sprite::Is_Basic_Sprite() const
+{
+    return typeid(*this) == typeid(Sprite);
+}
+
 boost::filesystem::path Sprite::Get_Artwork_Path() const
 {
     if (!m_image_filename.empty())
@@ -1585,6 +1592,17 @@ void Sprite::Editor_Activate(void)
     editbox->setText(path_to_utf8(rel));
     editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&Sprite::Editor_Image_Text_Changed, this));
 
+    auto* browse = wmgr.createWindow("TSCLook256/Button", "editor_sprite_browse");
+    browse->setText(UTF8_("Browse"));
+    browse->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(
+        [p_editor, editbox](const CEGUI::EventArgs&) {
+            const auto path = p_editor->Choose_Artwork(utf8_to_path(editbox->getText().c_str()), _("Choose artwork"));
+            if (!path.empty())
+                editbox->setText(path_to_utf8(path));
+            return true;
+        }));
+    p_editor->Add_Config_Widget(UTF8_("Artwork"), UTF8_("Choose artwork"), browse);
+
     // init
     Editor_Init();
 }
@@ -1632,7 +1650,7 @@ bool Sprite::Editor_Image_Text_Changed(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
 
-    Set_Artwork(utf8_to_path(str_text));
+    pMouseCursor->Replace_Artwork({this}, utf8_to_path(str_text));
 
     return true;
 }

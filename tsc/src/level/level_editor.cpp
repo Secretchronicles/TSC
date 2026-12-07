@@ -156,25 +156,7 @@ bool EditorLevel::Key_Down(const sf::Event& evt)
     }
     // Handle level-editor-specific commands
     else if (keyPressed->code == sf::Keyboard::Key::M) {
-        if (!pMouseCursor->m_selected_objects.empty()) {
-            Sprite* mouse_obj = pMouseCursor->m_selected_objects[0]->m_obj;
-
-            // change state of the base object
-            if (cycle_object_massive_type(mouse_obj)) {
-                // change selected objects state to the base object state
-                for (SelectedObjectList::iterator itr = pMouseCursor->m_selected_objects.begin(); itr != pMouseCursor->m_selected_objects.end(); ++itr) {
-                    Sprite* obj = (*itr)->m_obj;
-
-                    // skip base object
-                    if (obj == mouse_obj) {
-                        continue;
-                    }
-
-                    // set state
-                    obj->Set_Massive_Type(mouse_obj->m_massive_type);
-                }
-            }
-        }
+        pMouseCursor->Cycle_Selected_Massive_Type();
     }
     else {
         // not processed
@@ -467,36 +449,6 @@ std::vector<Sprite*> EditorLevel::Parse_Items_File()
     EditorItemsLoader parser;
     parser.parse_file(pResource_Manager->Get_Game_Editor("level_items.xml"), &m_sprite_manager, NULL, items_loader_callback);
     return parser.get_tagged_sprites();
-}
-
-bool EditorLevel::cycle_object_massive_type(Sprite* obj) const
-{
-    // empty object or lava
-    if (!obj || obj->m_sprite_array == ARRAY_LAVA) {
-        return false;
-    }
-
-    if (obj->m_massive_type == MASS_FRONT_PASSIVE) {
-        obj->Set_Massive_Type(MASS_MASSIVE);
-    }
-    else if (obj->m_massive_type == MASS_MASSIVE) {
-        obj->Set_Massive_Type(MASS_HALFMASSIVE);
-    }
-    else if (obj->m_massive_type == MASS_HALFMASSIVE) {
-        obj->Set_Massive_Type(MASS_CLIMBABLE);
-    }
-    else if (obj->m_massive_type == MASS_CLIMBABLE) {
-        obj->Set_Massive_Type(MASS_PASSIVE);
-    }
-    else if (obj->m_massive_type == MASS_PASSIVE) {
-        obj->Set_Massive_Type(MASS_FRONT_PASSIVE);
-    }
-    // invalid object type
-    else {
-        return false;
-    }
-
-    return true;
 }
 
 std::string EditorLevel::Status_Bar_Ident() const

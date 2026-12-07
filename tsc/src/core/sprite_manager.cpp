@@ -95,7 +95,7 @@ void SpriteManager::Add(Sprite* sprite, bool replace_destroyed)
             Sprite* obj = (*itr);
 
             // if destroy is set
-            if (obj->m_auto_destroy) {
+            if (obj->m_auto_destroy && !obj->m_editor_undo_deleted) {
                 // set new object
                 *itr = sprite;
 

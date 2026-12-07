@@ -62,7 +62,10 @@
         <Window type="TSCLook256/Combobox" name="combo_music_filename">
             <Property name="MaxTextLength" value="1073741823"/>
             <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-            <Property name="Area" value="{{0.61,0},{0.01,0},{0.98,0},{0.6,0}}"/>
+            <Property name="Area" value="{{0.61,0},{0.01,0},{0.84,0},{0.6,0}}"/>
+        </Window>
+        <Window type="TSCLook256/Button" name="button_music_preview">
+            <Property name="Area" value="{{0.85,0},{0.01,0},{0.98,0},{0.06,0}}"/>
         </Window>
         <Window type="TSCLook256/Editbox" name="editbox_author">
             <Property name="MaxTextLength" value="30"/>

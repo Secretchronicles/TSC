@@ -213,6 +213,28 @@ void LevelSettings::Init(void)
     }
     combo_music_filename->setText(reinterpret_cast<const CEGUI::utf8*>(path_to_utf8(m_level->Get_Music_Filename()).c_str()));
     combo_music_filename->setReadOnly(true);
+    auto* preview = m_tabcontrol->getChild("level_settings_tab_main/button_music_preview");
+    preview->setText(UTF8_("Preview"));
+    preview->setEnabled(pAudio->m_music_enabled && !combo_music_filename->getText().empty());
+    preview->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(
+        [preview, combo_music_filename](const CEGUI::EventArgs&) {
+            if (pAudio->Has_Music_Preview()) {
+                pAudio->Stop_Music_Preview();
+                preview->setText(UTF8_("Preview"));
+            }
+            else if (pAudio->Start_Music_Preview(utf8_to_path(combo_music_filename->getText().c_str()),
+                                                100)) {
+                preview->setText(UTF8_("Stop"));
+            }
+            return true;
+        }));
+    combo_music_filename->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(
+        [preview, combo_music_filename](const CEGUI::EventArgs&) {
+            pAudio->Stop_Music_Preview();
+            preview->setText(UTF8_("Preview"));
+            preview->setEnabled(pAudio->m_music_enabled && !combo_music_filename->getText().empty());
+            return true;
+        }));
 
     // land type
     CEGUI::Combobox* combo_land_type = static_cast<CEGUI::Combobox*>(m_tabcontrol->getChild("level_settings_tab_main/combo_land_type"));
@@ -456,6 +478,7 @@ void LevelSettings::Enter(void)
 
 void LevelSettings::Leave(void)
 {
+    pAudio->Stop_Music_Preview();
     const auto* course_clear_tab = m_tabcontrol->getChild("level_settings_tab_course_clear");
     for (std::size_t i = 0; i < course_clear_ranks.size(); ++i) {
         const std::string text = course_clear_tab->getChild(Course_Clear_Threshold_Key(i))->getText().c_str();
@@ -537,6 +560,9 @@ void LevelSettings::Unload(void)
         return;
     }
 
+    if (pAudio)
+        pAudio->Stop_Music_Preview();
+
     // destroy CEGUI window
     CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->removeChild(m_gui_window);
     CEGUI::WindowManager::getSingleton().destroyWindow(m_gui_window);
@@ -552,6 +578,12 @@ void LevelSettings::Update(void)
     if (m_script_line_numbers_dirty && m_tabcontrol) {
         m_script_line_numbers_dirty = false;
         Update_Script_Line_Numbers();
+    }
+
+    if (m_tabcontrol && !pAudio->Has_Music_Preview()) {
+        auto* preview = m_tabcontrol->getChild("level_settings_tab_main/button_music_preview");
+        if (preview->getText() != UTF8_("Preview"))
+            preview->setText(UTF8_("Preview"));
     }
 
     // update performance timer

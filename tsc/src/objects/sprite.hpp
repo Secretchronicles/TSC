@@ -425,21 +425,8 @@ namespace TSC {
         // if draw is valid for the current state and position
         virtual bool Is_Draw_Valid(void);
 
-        // returns true if this is a basic sprite type
-        inline bool Is_Basic_Sprite(void) const
-        {
-            // TODO: There are no basic sprites anymore due to code cleanup.
-            // Instead, we need a new Sprite subclass cStaticSprite that
-            // is specifically intended for just displaying images.
-            /*
-            if( m_type == TYPE_PASSIVE || m_type == TYPE_FRONT_PASSIVE || m_type == TYPE_MASSIVE || m_type == TYPE_CLIMBABLE || m_type == TYPE_HALFMASSIVE )
-            {
-                return 1;
-            }
-            */
-
-            return false;
-        };
+        // A plain Sprite is editable artwork. Specialized sprites own their appearance.
+        bool Is_Basic_Sprite() const;
         // returns true if this is a sprite that is in the sprite manager
         inline bool Is_Sprite_Managed(void) const
         {
@@ -575,6 +562,8 @@ namespace TSC {
          * should be used for not active spawned objects
         */
         bool m_auto_destroy;
+        // Keep this deleted object in its slot until editor undo is resolved.
+        bool m_editor_undo_deleted = false;
         /// shadow position
         float m_shadow_pos;
         /// shadow color
@@ -614,6 +603,7 @@ namespace TSC {
         virtual std::string Get_XML_Type_Name();
 
     private:
+        friend class MouseCursor;
         void Set_Tile_Rotation(int degrees);
         void Update_Tile_Bounds();
 
