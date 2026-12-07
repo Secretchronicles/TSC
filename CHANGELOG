@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Run level load callbacks after restoring the player, HUD and
+	  return stack. Fix Ruby access to restored stack entries.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Load embedded level snapshots from the save menu even if
 	  the original level file is gone. Keep the menu open when
 	  loading fails before the saved scene is prepared.

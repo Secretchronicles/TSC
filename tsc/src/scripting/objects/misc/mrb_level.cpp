@@ -471,7 +471,7 @@ static mrb_value Display_Info_Message(mrb_state* p_state, mrb_value self)
  *
  *   push_return( stackentry )
  *
- * Push a C<Level::StackEntry> onto the return level stack.
+ * Push a C<LevelClass::StackEntry> onto the return level stack.
  *
  * See L<LevelExit> for explanations on the return stack.
  */
@@ -490,11 +490,11 @@ static mrb_value Push_Return(mrb_state* p_state, mrb_value self)
 }
 
 /**
- * Method: LevelClass#pop_entry
+ * Method: LevelClass#pop_return
  *
- *   pop_entry() → a_stackentry or nil
+ *   pop_return() → a_stackentry or nil
  *
- * Pops the next available C<Level::StackEntry> object from the
+ * Pops the next available C<LevelClass::StackEntry> object from the
  * level return stack and returns it. If there is none, returns
  * C<nil>.
  *
@@ -505,7 +505,7 @@ static mrb_value Pop_Return(mrb_state* p_state, mrb_value self)
     std::string level, entry;
 
     if (pLevel_Player->Pop_Return(level, entry)) {
-        struct RClass* p_klass = mrb_class_get_under(p_state, mrb_class_get(p_state, "Level"), "StackEntry");
+        struct RClass* p_klass = mrb_class_get_under(p_state, mrb_class_get(p_state, "LevelClass"), "StackEntry");
         mrb_value args[2];
         args[0] = mrb_str_new_cstr(p_state, level.c_str());
         args[1] = mrb_str_new_cstr(p_state, entry.c_str());
@@ -537,7 +537,7 @@ static mrb_value Clear_Return(mrb_state* p_state, mrb_value self)
  *
  *   return_stack() → an_array
  *
- * Returns the current return stack as an array of Level::StackEntry
+ * Returns the current return stack as an array of LevelClass::StackEntry
  * instances.
  *
  * See L<LevelExit> for explanations on the return stack.
@@ -547,7 +547,7 @@ static mrb_value Get_Return_Stack(mrb_state* p_state, mrb_value self)
     mrb_value ary = mrb_ary_new(p_state);
 
     std::vector<LevelPlayerReturnEntry>::const_iterator iter;
-    struct RClass* p_klass = mrb_class_get_under(p_state, mrb_class_get(p_state, "Level"), "StackEntry");
+    struct RClass* p_klass = mrb_class_get_under(p_state, mrb_class_get(p_state, "LevelClass"), "StackEntry");
     for (iter=pLevel_Player->m_return_stack.begin(); iter != pLevel_Player->m_return_stack.end(); iter++) {
         LevelPlayerReturnEntry entry = *iter;
         mrb_value args[2];
@@ -632,7 +632,7 @@ static mrb_value Get_Fixed_Hor_Vel(mrb_state* p_state, mrb_value self)
  */
 
 /**
- * Method: Level::StackEntry::new
+ * Method: LevelClass::StackEntry::new
  *
  *   new( [ level [, entry ] ] ) → a_stack_entry
  *
@@ -668,7 +668,7 @@ static mrb_value SE_Initialize(mrb_state* p_state, mrb_value self)
 }
 
 /**
- * Method: Level::StackEntry#level
+ * Method: LevelClass::StackEntry#level
  *
  *   level() → a_string
  *
@@ -680,7 +680,7 @@ static mrb_value SE_Get_Level(mrb_state* p_state, mrb_value self)
 }
 
 /**
- * Method: Level::StackEntry#entry
+ * Method: LevelClass::StackEntry#entry
  *
  *   entry() → a_string
  *

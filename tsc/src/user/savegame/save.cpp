@@ -471,6 +471,7 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
 
     // default is world savegame
     unsigned int save_type = 2;
+    SaveLevel* active_saved_level = nullptr;
 
     // load levels
     if (!savegame->m_levels.empty()) {
@@ -513,6 +514,7 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
 
                 // level savegame
                 save_type = 1;
+                active_saved_level = save_level;
             }
 
             // Match runtime state by the saved UID even if a collision requires a new live UID.
@@ -600,10 +602,9 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
                     pLevel_Player->Get_Item(army->m_type, false, army);
             }
 
-            // Feed the data stored in the file back to the
-            // Saveload event. pSavegame holds the event
-            // table required for this.
-            level->Restore_Script_State(std::move(save_level->m_script_datas), !save_level->m_player_position);
+            // Suspended sublevels apply their saved scripts on entry.
+            if (!save_level->m_player_position)
+                level->Restore_Script_State(std::move(save_level->m_script_datas), true);
         }
     }
 
@@ -687,6 +688,10 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
             pLevel_Player->Push_Return(return_iter->m_level, return_iter->m_entry);
         }
     }
+
+    // The active level callback can now read the restored player, HUD and return stack.
+    if (active_saved_level)
+        pActive_Level->Restore_Script_State(std::move(active_saved_level->m_script_datas), false);
 
     if (save_type > 0)
         pPreferences->m_last_save_slot = static_cast<int>(save_slot);
