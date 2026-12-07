@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Move an actor's editor group together during a cinematic
+	  waypoint or segment.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Edit the selected cinematic waypoint's caption, script cue,
 	  sound and sound volume from the trigger timeline.
 		(by Lauri Ojansivu)

@@ -152,6 +152,7 @@ namespace TSC {
         int m_camera_sound_percent = 100;
         int m_camera_actor_uid = -1;
         bool m_camera_actor_follows = false;
+        bool m_camera_actor_group = false;
         std::string m_camera_actor_path;
         std::optional<float> m_camera_actor_rotation;
         std::optional<float> m_camera_actor_scale;
@@ -264,6 +265,7 @@ namespace TSC {
         CEGUI::Spinner* mp_camera_sound_percent = nullptr;
         CEGUI::Spinner* mp_camera_actor = nullptr;
         CEGUI::ToggleButton* mp_camera_actor_follows = nullptr;
+        CEGUI::ToggleButton* mp_camera_actor_group = nullptr;
         CEGUI::Editbox* mp_camera_actor_path = nullptr;
         CEGUI::Editbox* mp_camera_actor_rotation = nullptr;
         CEGUI::Editbox* mp_camera_actor_scale = nullptr;

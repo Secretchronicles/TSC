@@ -490,9 +490,24 @@ void Camera::Update(void)
                             position.m_y += actor_route->m_col_rect.m_y;
                         }
 
-                        if (auto* moving = dynamic_cast<MovingSprite*>(actor))
-                            moving->Reset_On_Ground();
-                        actor->Set_Pos(position.m_x, position.m_y);
+                        const auto move_actor = [](Sprite* sprite, float x, float y) {
+                            if (auto* moving = dynamic_cast<MovingSprite*>(sprite))
+                                moving->Reset_On_Ground();
+                            sprite->Set_Pos(x, y);
+                        };
+                        if (segment.m_camera_actor_group && actor->m_editor_group > 0) {
+                            const GLPoint displacement(position.m_x - actor->m_pos_x,
+                                                       position.m_y - actor->m_pos_y);
+                            for (auto* member : m_sprite_manager->objects) {
+                                // Keep group motion from moving the path itself.
+                                if (member == actor || member->m_auto_destroy ||
+                                    member->m_editor_group != actor->m_editor_group || dynamic_cast<Path*>(member))
+                                    continue;
+                                move_actor(member, member->m_pos_x + displacement.m_x,
+                                                   member->m_pos_y + displacement.m_y);
+                            }
+                        }
+                        move_actor(actor, position.m_x, position.m_y);
                         if (rotation)
                             actor->Set_Rotation_Z(*rotation);
                         if (scale)

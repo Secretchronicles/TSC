@@ -521,6 +521,7 @@ void Path::Load_Segments(XmlAttributes& attributes)
         obj.m_camera_sound_percent = std::clamp(attributes.fetch<int>("segment_" + str_pos + "_camera_sound_percent", 100), 0, 100);
         obj.m_camera_actor_uid = std::max(-1, attributes.fetch<int>("segment_" + str_pos + "_camera_actor_uid", -1));
         obj.m_camera_actor_follows = attributes.fetch<bool>("segment_" + str_pos + "_camera_actor_follows", false);
+        obj.m_camera_actor_group = attributes.fetch<bool>("segment_" + str_pos + "_camera_actor_group", false);
         obj.m_camera_actor_path = attributes.fetch<std::string>("segment_" + str_pos + "_camera_actor_path", "");
 
         const float rotation = attributes.fetch<float>("segment_" + str_pos + "_camera_actor_rotation",
@@ -636,6 +637,8 @@ void Path::Save_Path_Properties(xmlpp::Element* p_node) const
             Add_Property(p_node, "segment_" + str_pos + "_camera_actor_uid", m_segments[i].m_camera_actor_uid);
         if (m_segments[i].m_camera_actor_follows)
             Add_Property(p_node, "segment_" + str_pos + "_camera_actor_follows", true);
+        if (m_segments[i].m_camera_actor_group)
+            Add_Property(p_node, "segment_" + str_pos + "_camera_actor_group", true);
         if (!m_segments[i].m_camera_actor_path.empty())
             Add_Property(p_node, "segment_" + str_pos + "_camera_actor_path", m_segments[i].m_camera_actor_path);
         if (m_segments[i].m_camera_actor_rotation)
@@ -1100,6 +1103,14 @@ void Path::Editor_Activate(void)
     });
     pLevel_Editor->Add_Config_Widget(UTF8_("Actor follows segment"), UTF8_("Move the selected object while the camera crosses this segment."), mp_camera_actor_follows);
 
+    mp_camera_actor_group = static_cast<CEGUI::ToggleButton*>(wmgr.createWindow("TSCLook256/Checkbox", "path_segment_camera_actor_group"));
+    mp_camera_actor_group->setSelected(m_segments[m_editor_selected_segment].m_camera_actor_group);
+    mp_camera_actor_group->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged, [this](const CEGUI::EventArgs&) {
+        m_segments[m_editor_selected_segment].m_camera_actor_group = mp_camera_actor_group->isSelected();
+        return true;
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Move actor group"), UTF8_("Translate the other objects in the selected actor's editor group by the same amount."), mp_camera_actor_group);
+
     auto* actor_path = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "path_segment_camera_actor_path"));
     Add_Editor_Path_Items(*actor_path, *m_sprite_manager);
     mp_camera_actor_path = actor_path->getEditbox();
@@ -1188,6 +1199,7 @@ void Path::Editor_Deactivate(void)
     mp_camera_sound_percent = nullptr;
     mp_camera_actor = nullptr;
     mp_camera_actor_follows = nullptr;
+    mp_camera_actor_group = nullptr;
     mp_camera_actor_path = nullptr;
     mp_camera_actor_rotation = nullptr;
     mp_camera_actor_scale = nullptr;
@@ -1236,6 +1248,7 @@ void Path::Editor_State_Update(void)
     mp_camera_sound_percent->setCurrentValue(m_segments[m_editor_selected_segment].m_camera_sound_percent);
     mp_camera_actor->setCurrentValue(m_segments[m_editor_selected_segment].m_camera_actor_uid);
     mp_camera_actor_follows->setSelected(m_segments[m_editor_selected_segment].m_camera_actor_follows);
+    mp_camera_actor_group->setSelected(m_segments[m_editor_selected_segment].m_camera_actor_group);
     mp_camera_actor_path->setText(reinterpret_cast<const CEGUI::utf8*>(
         m_segments[m_editor_selected_segment].m_camera_actor_path.c_str()));
     const auto rotation = m_segments[m_editor_selected_segment].m_camera_actor_rotation;
@@ -1326,6 +1339,7 @@ bool Path::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
     new_segment.m_camera_sound_percent = 100;
     new_segment.m_camera_actor_uid = -1;
     new_segment.m_camera_actor_follows = false;
+    new_segment.m_camera_actor_group = false;
     new_segment.m_camera_actor_path.clear();
     new_segment.m_camera_actor_rotation.reset();
     new_segment.m_camera_actor_scale.reset();
