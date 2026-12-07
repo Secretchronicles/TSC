@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Spikepot artwork by Lauri Ojansivu, CC BY 4.0. Export the resting, warning and raised spike groups in turn. -->
+  <defs>
+    <linearGradient id="terracotta" x2=".28" y2="1">
+      <stop stop-color="#f8a66e"/><stop offset=".50" stop-color="#c05f48"/><stop offset="1" stop-color="#853f3c"/>
+    </linearGradient>
+    <radialGradient id="plant" cx=".23" cy=".29" r=".86">
+      <stop stop-color="#b9d479"/><stop offset=".55" stop-color="#749d56"/><stop offset="1" stop-color="#426e4e"/>
+    </radialGradient>
+    <linearGradient id="spine" x2=".6" y2="1">
+      <stop stop-color="#ffe8a3"/><stop offset="1" stop-color="#db804b"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#3c3540" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <g id="resting">
+      <path d="M37 49 34 39 44 43 Q47 34 54 34 L62 38 Q70 31 76 37 L81 43 90 40 90 50Z"
+            fill="url(#plant)"/>
+    </g>
+    <g id="warning" display="none">
+      <path d="M33 53 24 42 39 46 39 34 50 42 58 26 65 40 76 30 80 43 93 33 90 49 103 43 96 55Z"
+            fill="url(#spine)"/>
+      <path d="M46 35 46 40 M58 33 58 38 M76 36 76 41 M87 44 87 49"
+            fill="none" stroke="#fff1a7" stroke-width="1.5"/>
+    </g>
+    <g id="raised" display="none">
+      <path d="M27 64 13 44 32 48 24 27 45 39 45 18 58 37 67 13 75 37
+               90 19 89 42 107 29 99 53 116 48 101 67Z"
+            fill="url(#spine)"/>
+      <path d="M31 45 36 54 M48 34 52 46 M65 30 66 44 M82 36 79 48 M98 46 91 56"
+            fill="none" stroke="#fff2b0" stroke-width="1.8"/>
+    </g>
+    <path d="M30 73 Q23 65 30 51 Q36 39 50 42 Q63 32 76 42 Q92 42 99 55 Q106 72 92 79Z"
+          fill="url(#plant)"/>
+    <path d="M41 70 Q37 55 49 46 M84 46 Q96 58 90 72" fill="none" stroke="#a8c478" stroke-width="2.1"/>
+    <ellipse cx="53" cy="59" rx="4.3" ry="5.9" fill="#263e35" stroke="none"/>
+    <ellipse cx="75" cy="59" rx="4.3" ry="5.9" fill="#263e35" stroke="none"/>
+    <circle cx="52" cy="57" r="1.4" fill="#f3e7ad" stroke="none"/>
+    <circle cx="74" cy="57" r="1.4" fill="#f3e7ad" stroke="none"/>
+    <path d="M61 68 Q65 65 69 68" fill="none" stroke="#385342" stroke-width="2.2"/>
+    <path d="M32 79 96 79 87 109 Q83 115 64 116 Q45 115 41 110Z" fill="url(#terracotta)"/>
+    <path d="M44 94 Q63 101 86 93 M46 103 Q63 111 83 103"
+          fill="none" stroke="#8e4243" stroke-width="2"/>
+    <path d="M28 75 Q64 83 100 75 L99 86 Q63 96 29 86Z" fill="url(#terracotta)"/>
+    <path d="M33 80 Q64 87 94 80" fill="none" stroke="#ffbf90" stroke-width="2"/>
+    <path d="m60 97 5-3 5 3-5 5Z" fill="#f4ad78" stroke="#934c48" stroke-width="1"/>
+  </g>
+</svg>

@@ -256,6 +256,7 @@ namespace TSC {
         TYPE_LIGHT_SOURCE = 88,
         TYPE_PANGO = 89,
         TYPE_BOOK = 90,
+        TYPE_SPIKEPOT = 91,
         // items
         TYPE_POWERUP = 23,
         TYPE_BERRY_GROWTH = 25,

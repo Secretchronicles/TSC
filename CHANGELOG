@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Add Spikepot, a potted enemy that raises its spikes when Alex approaches.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Give the Army Boss a rising shell attack that dives toward Alex.
 		(by Lauri Ojansivu)
 
