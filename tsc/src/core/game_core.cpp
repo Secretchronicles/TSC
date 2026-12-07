@@ -309,7 +309,7 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
             cerr << "Error loading level: " << load_error << endl;
             gp_hud->Set_Text(_("Loading Level failed : ") + load_error);
 
-            pLevel_Manager->Finish_Level();
+            pLevel_Manager->Abandon_Level();
         }
     }
     if (action_data.exists("load_savegame")) {

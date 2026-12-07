@@ -186,3 +186,12 @@ if "$tsc" --upgrade-level "$scratch/invalid-version.smclvl" > "$scratch/refused"
 fi
 test ! -s "$scratch/refused"
 grep -q 'Invalid level engine version' "$scratch/error"
+
+
+printf '%s\n' '<level><sprite>' > "$scratch/malformed.smclvl"
+if "$tsc" --upgrade-level "$scratch/malformed.smclvl" > "$scratch/refused" 2>"$scratch/error"; then
+    echo "Unexpected conversion of a malformed level" >&2
+    exit 1
+fi
+test ! -s "$scratch/refused"
+grep -q 'Malformed level XML in .*malformed.smclvl' "$scratch/error"

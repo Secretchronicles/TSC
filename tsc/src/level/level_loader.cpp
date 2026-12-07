@@ -19,6 +19,7 @@
 #include <locale>
 #include <limits>
 #include <boost/filesystem/fstream.hpp>
+#include <libxml++/exceptions/parse_error.h>
 #include <libxml++/parsers/domparser.h>
 #include <libxml/tree.h>
 #include <sstream>
@@ -410,7 +411,12 @@ LevelLoader::Source LevelLoader::Parse_Source(const boost::filesystem::path& fil
     reader.m_levelfile = filename;
     reader.m_recorded_source = &source;
     std::istringstream input(xml);
-    reader.parse_stream(input);
+    try {
+        reader.parse_stream(input);
+    }
+    catch (const xmlpp::parse_error& error) {
+        throw InvalidLevelError("Malformed level XML in " + path_to_utf8(filename) + ": " + error.what());
+    }
     source.xml = std::move(xml);
     return source;
 }

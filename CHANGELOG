@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Report malformed level XML as a loading error and return to the
+	  menu or world without recording a level completion.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve the current level values and return stack if opening
 	  or creating a level fails.
 		(by Lauri Ojansivu)
