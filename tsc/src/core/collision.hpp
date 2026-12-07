@@ -42,7 +42,7 @@ namespace TSC {
         void Set_Direction(const Sprite* base, const Sprite* col);
 
         // Refresh the cached array index and reject a contact whose target is gone.
-        bool Resolve_Target(SpriteManager* manager, Sprite* active_player);
+        bool Resolve_Target(SpriteManager* manager);
 
         // valid type
         CollisionValidType m_valid_type;

@@ -620,6 +620,9 @@ namespace TSC {
 
     private:
         friend class MouseCursor;
+        friend class SpriteManager;
+
+        SpriteManager* m_player_scene = nullptr;
 
         struct AxisRotation {
             bool mirrored = false;

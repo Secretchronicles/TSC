@@ -747,7 +747,7 @@ void Level::Set_Sprite_Manager(void)
     pLevel_Manager->m_camera->Set_Limits(m_camera_limits);
     pLevel_Manager->m_camera->m_fixed_hor_vel = m_fixed_camera_hor_vel;
 
-    pLevel_Player->Set_Sprite_Manager(m_sprite_manager);
+    m_sprite_manager->Set_Scene_Player(pLevel_Player);
 }
 
 void Level::Enter(const GameMode old_mode /* = MODE_NOTHING */)

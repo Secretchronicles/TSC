@@ -400,8 +400,8 @@ void Init_Game(void)
     pLevel_Manager = new LevelManager();
     // set the first animation manager available
     pActive_Animation_Manager = pActive_Level->m_animation_manager;
-    // set the first active sprite manager available
-    pLevel_Player->Set_Sprite_Manager(pActive_Level->m_sprite_manager);
+    // Attach the level player to the initial scene.
+    pActive_Level->m_sprite_manager->Set_Scene_Player(pLevel_Player);
 
     // apply preferences
     TSC_DEBUG_LOG("Applying preferences\n");

@@ -54,6 +54,7 @@ MenuHandler::MenuHandler(void)
 
     m_camera = new Camera(m_level->m_sprite_manager);
     m_player = new Sprite(m_overlay_sprites.get());
+    m_overlay_sprites->Set_Scene_Player(m_player);
     m_player->Set_Massive_Type(MASS_PASSIVE);
     Reset();
 

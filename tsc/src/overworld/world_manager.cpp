@@ -129,7 +129,7 @@ bool OverworldManager::Set_Active(Overworld* world)
     pWorld_Editor->Set_World(world);
 
     m_camera->Set_Sprite_Manager(world->m_sprite_manager);
-    pOverworld_Player->Set_Sprite_Manager(world->m_sprite_manager);
+    world->m_sprite_manager->Set_Scene_Player(pOverworld_Player);
     pOverworld_Player->Set_Overworld(world);
     pOverworld_Player->Reset();
 

@@ -75,7 +75,8 @@ namespace TSC {
          */
         Sprite* Get_by_UID(int uid) const;
 
-        // The active player has a separate owner but must belong to this scene.
+        // Bind the externally owned player to this scene.
+        void Set_Scene_Player(Sprite* player);
         Sprite* Get_Scene_Player() const;
         // Test a region against living players managed by this scene.
         bool Has_Living_Player_In(const GLRect& region, bool include_ghosts = true) const;
@@ -195,6 +196,7 @@ namespace TSC {
     private:
         void Release_UID(Sprite* sprite);
         mrb_state* m_script_state = nullptr;
+        Sprite* m_scene_player = nullptr;
 
         void Add(Sprite* sprite, bool replace_destroyed);
         /* When multiple sprites of the same massivity are placed

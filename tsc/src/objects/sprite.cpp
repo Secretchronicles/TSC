@@ -72,7 +72,7 @@ void CollidingSprite::Handle_Collisions(void)
     // parse the given collisions
     for (ObjectCollisionList::iterator itr = col_list.begin(); itr != col_list.end(); ++itr) {
         // handle it
-        if ((*itr)->Resolve_Target(m_sprite_manager, pActive_Player))
+        if ((*itr)->Resolve_Target(m_sprite_manager))
             Handle_Collision(*itr);
     }
 
@@ -209,7 +209,7 @@ ObjectCollision* CollidingSprite::Get_Last_Collision(bool only_blocking /* = fal
             // get object pointer
             ObjectCollision* col = (*itr);
 
-            if (!col->Resolve_Target(m_sprite_manager, pActive_Player))
+            if (!col->Resolve_Target(m_sprite_manager))
                 continue;
             Sprite* col_obj = col->m_obj;
 
@@ -284,12 +284,12 @@ void CollidingSprite::Handle_Collision(ObjectCollision* collision)
                 Scripting::TouchEvent evt1(collision->m_obj);
                 evt1.Fire(pActive_Level->m_mruby, p_sprite);
                 // Script callbacks can remove a sprite or reorder the scene's management array.
-                if (p_sprite->m_auto_destroy || !collision->Resolve_Target(m_sprite_manager, pActive_Player))
+                if (p_sprite->m_auto_destroy || !collision->Resolve_Target(m_sprite_manager))
                     return;
 
                 Scripting::TouchEvent evt2(p_sprite);
                 evt2.Fire(pActive_Level->m_mruby, collision->m_obj);
-                if (p_sprite->m_auto_destroy || !collision->Resolve_Target(m_sprite_manager, pActive_Player))
+                if (p_sprite->m_auto_destroy || !collision->Resolve_Target(m_sprite_manager))
                     return;
             }
         }
@@ -356,6 +356,9 @@ Sprite::Sprite(XmlAttributes& attributes, SpriteManager* sprite_manager, const s
 
 Sprite::~Sprite(void)
 {
+    if (m_player_scene)
+        m_player_scene->Set_Scene_Player(nullptr);
+
     if (m_delete_image && m_image) {
         delete m_image;
         m_image = NULL;

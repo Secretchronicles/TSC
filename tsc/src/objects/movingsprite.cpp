@@ -1450,7 +1450,7 @@ void MovingSprite::Send_Collision(const ObjectCollision* collision, bool handle_
     }
 
     ObjectCollision target = *collision;
-    if (!target.Resolve_Target(m_sprite_manager, pActive_Player))
+    if (!target.Resolve_Target(m_sprite_manager))
         return;
     Sprite* target_obj = target.m_obj;
 

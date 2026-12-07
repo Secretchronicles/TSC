@@ -45,6 +45,7 @@ SpriteManager::SpriteManager(unsigned int reserve_items /* = 2000 */, unsigned i
 
 SpriteManager::~SpriteManager(void)
 {
+    Set_Scene_Player(nullptr);
     Delete_All();
 }
 
@@ -373,10 +374,30 @@ Sprite* SpriteManager::Get_by_UID(int uid) const
     return NULL;
 }
 
+void SpriteManager::Set_Scene_Player(Sprite* player)
+{
+    if (m_scene_player == player)
+        return;
+
+    if (m_scene_player) {
+        m_scene_player->m_player_scene = nullptr;
+        if (m_scene_player->m_sprite_manager == this)
+            m_scene_player->Set_Sprite_Manager(nullptr);
+    }
+
+    m_scene_player = player;
+    if (player) {
+        if (player->m_player_scene)
+            player->m_player_scene->Set_Scene_Player(nullptr);
+        player->m_player_scene = this;
+        player->Set_Sprite_Manager(this);
+    }
+}
+
 Sprite* SpriteManager::Get_Scene_Player() const
 {
-    if (pActive_Player && pActive_Player->m_sprite_manager == this && !pActive_Player->m_auto_destroy)
-        return pActive_Player;
+    if (m_scene_player && m_scene_player->m_sprite_manager == this && !m_scene_player->m_auto_destroy)
+        return m_scene_player;
     return nullptr;
 }
 
