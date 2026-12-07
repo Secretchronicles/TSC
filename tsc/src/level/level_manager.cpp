@@ -162,16 +162,6 @@ Level* LevelManager::Load(std::string levelname , bool loading_sublevel /* = fal
     return loaded;
 }
 
-Level* LevelManager::Load_Snapshot(const std::string& filename, const std::string& source, bool user_level)
-{
-    const auto basename = utf8_to_path(filename).filename();
-    const auto directory = user_level ? pResource_Manager->Get_User_Level_Directory()
-                                      : pResource_Manager->Get_Game_Level_Directory();
-    auto* level = Level::Load_From_File(directory / basename, source);
-    Add(level);
-    return level;
-}
-
 fs::path LevelManager::Resolve_Level_Path(const std::string& levelname)
 {
     const fs::path requested = utf8_to_path(levelname);

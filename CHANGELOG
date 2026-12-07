@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Prepare saved levels before replacing the current game. Report unreadable
+	  saves and broken level snapshots without discarding the active level.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve edge colors when downsampling partially transparent textures.
 	  Use a fresh cache path for textures generated with alpha weighting.
 		(by Lauri Ojansivu)

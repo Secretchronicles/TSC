@@ -300,7 +300,20 @@ mrb_value Save::Create_MRuby_Object(mrb_state* p_state)
 
 int Save::Load_Game(unsigned int save_slot)
 {
-    std::unique_ptr<Save> savegame(Load(save_slot));
+    std::unique_ptr<Save> savegame;
+    try {
+        savegame.reset(Load(save_slot));
+    }
+    catch (const std::exception& error) {
+        cerr << "Couldn't read Savegame " << save_slot << ": " << error.what() << endl;
+        gp_hud->Set_Text(_("Savegame loading failed"));
+        return 0;
+    }
+    catch (const Glib::Error& error) {
+        cerr << "Couldn't read Savegame " << save_slot << ": " << error.what() << endl;
+        gp_hud->Set_Text(_("Savegame loading failed"));
+        return 0;
+    }
 
     if (!savegame) {
         return 0;
@@ -311,11 +324,45 @@ int Save::Load_Game(unsigned int save_slot)
         cerr << "Warning : Savegame " << save_slot << " : Versions " << SAVEGAME_VERSION_UNSUPPORTED << " and below are unsupported" << endl;
     }
 
-    // Embedded levels are a fresh baseline. Do not mix them with any prior session's live levels.
-    if (!pLevel_Manager->objects.empty() &&
-        std::any_of(savegame->m_levels.begin(), savegame->m_levels.end(),
-                    [](const SaveLevel* level) { return !level->m_authored_source.empty(); }))
-        pLevel_Manager->Unload();
+    // Prepare a complete fresh baseline before replacing the current session.
+    const bool has_snapshots = std::any_of(savegame->m_levels.begin(), savegame->m_levels.end(),
+        [](const SaveLevel* level) { return !level->m_authored_source.empty(); });
+    std::vector<std::unique_ptr<Level>> prepared_levels;
+    if (has_snapshots) {
+        prepared_levels.reserve(savegame->m_levels.size());
+        for (const auto* saved_level : savegame->m_levels) {
+            try {
+                fs::path filename;
+                if (saved_level->m_authored_source.empty()) {
+                    filename = pLevel_Manager->Get_Path(saved_level->m_name);
+                }
+                else {
+                    const auto directory = saved_level->m_source_user_level
+                        ? pResource_Manager->Get_User_Level_Directory()
+                        : pResource_Manager->Get_Game_Level_Directory();
+                    filename = directory / utf8_to_path(saved_level->m_source_filename).filename();
+                }
+
+                std::unique_ptr<Level> level(Level::Load_From_File(filename, saved_level->m_authored_source));
+                if (!level)
+                    throw InvalidLevelError("Unsupported saved level file");
+                prepared_levels.push_back(std::move(level));
+            }
+            catch (const std::exception& error) {
+                cerr << "Couldn't restore Savegame Level " << saved_level->m_name << ": " << error.what() << endl;
+                gp_hud->Set_Text(_("Loading Level failed : ") + saved_level->m_name);
+                return 0;
+            }
+            catch (const Glib::Error& error) {
+                cerr << "Couldn't restore Savegame Level " << saved_level->m_name << ": " << error.what() << endl;
+                gp_hud->Set_Text(_("Loading Level failed : ") + saved_level->m_name);
+                return 0;
+            }
+        }
+
+        if (!pLevel_Manager->objects.empty())
+            pLevel_Manager->Unload();
+    }
 
     pLevel_Manager->m_game_values = savegame->m_game_values;
 
@@ -400,12 +447,18 @@ int Save::Load_Game(unsigned int save_slot)
 
     // load levels
     if (!savegame->m_levels.empty()) {
-        for (SaveLevelList::iterator itr = savegame->m_levels.begin(); itr != savegame->m_levels.end(); ++itr) {
-            SaveLevel* save_level = (*itr);
-            Level* level = save_level->m_authored_source.empty()
-                ? pLevel_Manager->Load(save_level->m_name, true)
-                : pLevel_Manager->Load_Snapshot(save_level->m_source_filename, save_level->m_authored_source,
-                                                save_level->m_source_user_level);
+        auto prepared = prepared_levels.begin();
+        for (auto* save_level : savegame->m_levels) {
+            Level* level;
+            if (has_snapshots) {
+                level = prepared->get();
+                pLevel_Manager->Add(level);
+                prepared->release();
+                ++prepared;
+            }
+            else {
+                level = pLevel_Manager->Load(save_level->m_name, true);
+            }
 
             if (!level) {
                 cerr << "Warning : Couldn't load Savegame Level " << save_level->m_name << endl;
