@@ -547,7 +547,7 @@ int Save::Load_Game(unsigned int save_slot)
                         level_object = found->second;
                 }
                 else {
-                    level_object = save_object->Find_Sprite(*level->m_sprite_manager, posx, posy);
+                    level_object = save_object->Find_Sprite(sprites, posx, posy, !save_level->m_authored_source.empty());
                 }
 
                 // if not anymore available

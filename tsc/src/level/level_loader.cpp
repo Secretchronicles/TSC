@@ -430,7 +430,9 @@ void LevelLoader::Load_Source(boost::filesystem::path filename, const Source& so
     mp_level = std::make_unique<Level>();
     // Resolve the format before creating any objects, regardless of XML tag order.
     mp_level->Set_File_Information(source.engine_version, 0);
+    m_authored_tag = 0;
     for (const auto& tag : source.tags) {
+        ++m_authored_tag;
         m_current_properties = tag.properties;
         Apply_Tag(tag.name);
     }
@@ -631,8 +633,12 @@ void LevelLoader::Parse_Level_Object_Tag(const std::string& name)
             sprite->m_authored_uid = sprite->m_uid;
         }
 
-        for (std::vector<Sprite*>::iterator iter = sprites.begin(); iter != sprites.end(); iter++)
-            mp_level->m_sprite_manager->Add_Loaded(*iter);
+        int part = 0;
+        for (auto* sprite : sprites) {
+            sprite->m_authored_tag = m_authored_tag;
+            sprite->m_authored_part = ++part;
+            mp_level->m_sprite_manager->Add_Loaded(sprite);
+        }
     }
 }
 

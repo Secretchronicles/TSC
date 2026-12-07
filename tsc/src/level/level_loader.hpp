@@ -87,6 +87,7 @@ namespace TSC {
         std::unique_ptr<Level> mp_level;
         Source* m_recorded_source = nullptr;
         bool m_seen_information = false;
+        int m_authored_tag = 0;
         // The file we’re parsing
         boost::filesystem::path m_levelfile;
         // The <property> results we found before the current tag. The

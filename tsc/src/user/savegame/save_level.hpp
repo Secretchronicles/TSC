@@ -62,7 +62,7 @@ namespace TSC {
         bool exists(const std::string& val_name);
         // Returns the value
         std::string Get_Value(const std::string& val_name);
-        Sprite* Find_Sprite(const SpriteManager& sprites, int posx, int posy);
+        Sprite* Find_Sprite(const SpriteManager& sprites, int posx, int posy, bool has_authored_source);
         SpriteType m_type;
         // object properties
         SaveLevelObjectPropertyList m_properties;

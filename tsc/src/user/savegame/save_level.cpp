@@ -66,8 +66,22 @@ std::string SaveLevelObject::Get_Value(const std::string& val_name)
     return "";
 }
 
-Sprite* SaveLevelObject::Find_Sprite(const SpriteManager& sprites, int posx, int posy)
+Sprite* SaveLevelObject::Find_Sprite(const SpriteManager& sprites, int posx, int posy, bool has_authored_source)
 {
+    if (has_authored_source && exists("authored_tag")) {
+        const int tag = string_to_int(Get_Value("authored_tag"));
+        const int part = string_to_int(Get_Value("authored_part"));
+        if (tag <= 0 || part <= 0)
+            return nullptr;
+
+        for (auto* sprite : sprites.objects) {
+            if (!sprite->m_spawned && sprite->m_type == m_type &&
+                sprite->m_authored_tag == tag && sprite->m_authored_part == part)
+                return sprite;
+        }
+        return nullptr;
+    }
+
     if (!exists("authored_uid"))
         return sprites.Get_from_Position(posx, posy, m_type);
 
@@ -182,10 +196,18 @@ void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
          * no saving shall be done, the created XML node is ignored and not
          * used. If the method returns true, we add in the created node. */
         if (p_sprite->Save_To_Savegame_XML_Node(p_object_node)) {
-            if (p_sprite->m_spawned)
+            if (p_sprite->m_spawned) {
                 Add_Property(p_object_node, "spawned_uid", p_sprite->m_uid);
-            else if (p_sprite->m_authored_uid > 0)
-                Add_Property(p_object_node, "authored_uid", p_sprite->m_authored_uid);
+            }
+            else {
+                if (p_sprite->m_authored_uid > 0)
+                    Add_Property(p_object_node, "authored_uid", p_sprite->m_authored_uid);
+                // The exact authored source is embedded with the snapshot.
+                if (!m_authored_source.empty() && p_sprite->m_authored_tag > 0) {
+                    Add_Property(p_object_node, "authored_tag", p_sprite->m_authored_tag);
+                    Add_Property(p_object_node, "authored_part", p_sprite->m_authored_part);
+                }
+            }
             p_objects_data_node->import_node(p_object_node);
         }
     }
