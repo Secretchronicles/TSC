@@ -325,18 +325,11 @@ void Editor::Add_Config_Widget(const CEGUI::String& name, const CEGUI::String& t
     p_settings_widget->setWidth(CEGUI::UDim(0.5f, 0));
     p_settings_widget->setHeight(CEGUI::UDim(0, obj_height * global_upscaley));
 
-    /* Combo boxes treat their height differently than other
-     * widgets. They use it for the height of the dropdown list, which
-     * means that we cannot simply set them to the uniform height of
-     * all other widgets, but must make them larger so that the
-     * dropdown list actually appears. We set the height in
-     * correspondance with the number of items in the list, assuming
-     * one line is `labelheight' pixels (times `global_upscaley' as
-     * always) high plus some guessing (* 3). */
-    CEGUI::Combobox* p_combo = NULL;
-    if ((p_combo = dynamic_cast<CEGUI::Combobox*>(p_settings_widget))) {
-        p_combo->setHeight(CEGUI::UDim(0, std::max(obj_height, p_combo->getItemCount() * 3 * labelheight) * global_upscaley));
-        //p_combo->setAutoSizeListHeightToContent(true); // While this would ease things, it does not work...
+    /* The combobox height includes the dropdown. Leave enough room to open
+     * an empty list and bound longer lists so their scrollbar is available. */
+    if (auto* combo = dynamic_cast<CEGUI::Combobox*>(p_settings_widget)) {
+        const float list_height = std::min(combo->getItemCount() * 3 * labelheight, 8 * labelheight);
+        combo->setHeight(CEGUI::UDim(0, std::max(obj_height, list_height) * global_upscaley));
     }
 
     // Calculate position on the scrollarea

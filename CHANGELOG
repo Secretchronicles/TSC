@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep long editor drop-down lists scrollable, including the
+	  cinematic actor picker in crowded levels.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Show actor actions, captions, sounds and pauses beside their
 	  waypoint times in the cinematic timeline.
 		(by Lauri Ojansivu)
