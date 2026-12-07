@@ -1230,13 +1230,13 @@
     <sprite >
         <property name="posx" value="584" />
         <property name="posy" value="-275" />
-        <property name="image" value="world/objects/pipe/grey_big.png" />
+        <property name="image" value="world/objects/stone/stone_2_small.png" />
         <property name="type" value="passive" />
     </sprite>
     <sprite >
         <property name="posx" value="666" />
         <property name="posy" value="-177" />
-        <property name="image" value="world/objects/pipe/yellow_big.png" />
+        <property name="image" value="world/objects/stone/stone.png" />
         <property name="type" value="passive" />
     </sprite>
     <sprite >

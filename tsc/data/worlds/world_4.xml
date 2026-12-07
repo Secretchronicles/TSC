@@ -98,7 +98,7 @@
     <property name="posx" value="1190"/>
     <property name="posy" value="-369"/>
     <property name="uid" value="12"/>
-    <property name="image" value="world/objects/pipe/blue_big.png"/>
+    <property name="image" value="world/objects/stone/stone_2_small.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
@@ -337,7 +337,7 @@
     <property name="posx" value="1048"/>
     <property name="posy" value="-447"/>
     <property name="uid" value="41"/>
-    <property name="image" value="world/objects/pipe/yellow_big.png"/>
+    <property name="image" value="world/objects/stone/stone.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
@@ -778,28 +778,21 @@
     <property name="posx" value="558"/>
     <property name="posy" value="-147"/>
     <property name="uid" value="104"/>
-    <property name="image" value="world/objects/pipe/green_big.png"/>
-    <property name="type" value="passive"/>
-  </sprite>
-  <sprite>
-    <property name="posx" value="574"/>
-    <property name="posy" value="-128"/>
-    <property name="uid" value="105"/>
-    <property name="image" value="world/objects/pipe/green_small.png"/>
+    <property name="image" value="world/objects/stone/stone_2_small.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
     <property name="posx" value="760"/>
     <property name="posy" value="-254"/>
     <property name="uid" value="106"/>
-    <property name="image" value="world/objects/pipe/blue_small.png"/>
+    <property name="image" value="world/objects/stone/stone.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
     <property name="posx" value="173"/>
     <property name="posy" value="-257"/>
     <property name="uid" value="107"/>
-    <property name="image" value="world/objects/pipe/yellow_big.png"/>
+    <property name="image" value="world/objects/stone/stone_2_small.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
@@ -827,7 +820,7 @@
     <property name="posx" value="775"/>
     <property name="posy" value="-325"/>
     <property name="uid" value="111"/>
-    <property name="image" value="world/objects/pipe/green_small.png"/>
+    <property name="image" value="world/objects/stone/stone.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>

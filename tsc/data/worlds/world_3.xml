@@ -99,14 +99,14 @@
     <property name="posx" value="752"/>
     <property name="posy" value="-429"/>
     <property name="uid" value="11"/>
-    <property name="image" value="world/objects/pipe/red_big.png"/>
+    <property name="image" value="world/objects/plants/medium_plant.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
     <property name="posx" value="653"/>
     <property name="posy" value="-369"/>
     <property name="uid" value="12"/>
-    <property name="image" value="world/objects/pipe/blue_big.png"/>
+    <property name="image" value="world/objects/stone/stone_2_small.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
@@ -323,14 +323,14 @@
     <property name="posx" value="761"/>
     <property name="posy" value="-333"/>
     <property name="uid" value="39"/>
-    <property name="image" value="world/objects/pipe/red_small.png"/>
+    <property name="image" value="world/objects/stone/stone.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
     <property name="posx" value="511"/>
     <property name="posy" value="-447"/>
     <property name="uid" value="40"/>
-    <property name="image" value="world/objects/pipe/yellow_big.png"/>
+    <property name="image" value="world/objects/plants/medium_plant.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>

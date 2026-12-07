@@ -326,70 +326,28 @@
     <property name="posx" value="541"/>
     <property name="posy" value="-142"/>
     <property name="uid" value="36"/>
-    <property name="image" value="world/objects/pipe/red_big.png"/>
-    <property name="type" value="passive"/>
-  </sprite>
-  <sprite>
-    <property name="posx" value="572"/>
-    <property name="posy" value="-219"/>
-    <property name="uid" value="37"/>
-    <property name="image" value="world/objects/pipe/blue_big.png"/>
-    <property name="type" value="passive"/>
-  </sprite>
-  <sprite>
-    <property name="posx" value="430"/>
-    <property name="posy" value="-142"/>
-    <property name="uid" value="38"/>
-    <property name="image" value="world/objects/pipe/red_big.png"/>
+    <property name="image" value="world/objects/plants/medium_plant.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
     <property name="posx" value="342"/>
     <property name="posy" value="-206"/>
     <property name="uid" value="39"/>
-    <property name="image" value="world/objects/pipe/red_small.png"/>
-    <property name="type" value="passive"/>
-  </sprite>
-  <sprite>
-    <property name="posx" value="413"/>
-    <property name="posy" value="-232"/>
-    <property name="uid" value="40"/>
-    <property name="image" value="world/objects/pipe/red_big.png"/>
-    <property name="type" value="passive"/>
-  </sprite>
-  <sprite>
-    <property name="posx" value="483"/>
-    <property name="posy" value="-114"/>
-    <property name="uid" value="41"/>
-    <property name="image" value="world/objects/pipe/yellow_big.png"/>
-    <property name="type" value="passive"/>
-  </sprite>
-  <sprite>
-    <property name="posx" value="499"/>
-    <property name="posy" value="-114"/>
-    <property name="uid" value="42"/>
-    <property name="image" value="world/objects/pipe/yellow_big.png"/>
+    <property name="image" value="world/objects/stone/stone.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
     <property name="posx" value="246"/>
     <property name="posy" value="-242"/>
     <property name="uid" value="43"/>
-    <property name="image" value="world/objects/pipe/red_big.png"/>
-    <property name="type" value="passive"/>
-  </sprite>
-  <sprite>
-    <property name="posx" value="361"/>
-    <property name="posy" value="-309"/>
-    <property name="uid" value="44"/>
-    <property name="image" value="world/objects/pipe/blue_big.png"/>
+    <property name="image" value="world/objects/plants/medium_plant.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
     <property name="posx" value="820"/>
     <property name="posy" value="-316"/>
     <property name="uid" value="45"/>
-    <property name="image" value="world/objects/pipe/red_small.png"/>
+    <property name="image" value="world/objects/stone/stone.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
@@ -459,14 +417,14 @@
     <property name="posx" value="268"/>
     <property name="posy" value="-478"/>
     <property name="uid" value="55"/>
-    <property name="image" value="world/objects/pipe/red_big.png"/>
+    <property name="image" value="world/objects/stone/stone_2_small.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
     <property name="posx" value="728"/>
     <property name="posy" value="-502"/>
     <property name="uid" value="56"/>
-    <property name="image" value="world/objects/pipe/blue_big.png"/>
+    <property name="image" value="world/objects/plants/medium_plant.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
@@ -648,7 +606,7 @@
     <property name="posx" value="578"/>
     <property name="posy" value="-132"/>
     <property name="uid" value="82"/>
-    <property name="image" value="world/objects/pipe/red_small.png"/>
+    <property name="image" value="world/objects/stone/stone.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
@@ -769,7 +727,7 @@
     <property name="posx" value="243"/>
     <property name="posy" value="-155"/>
     <property name="uid" value="97"/>
-    <property name="image" value="world/objects/pipe/yellow_big.png"/>
+    <property name="image" value="world/objects/plants/medium_plant.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
