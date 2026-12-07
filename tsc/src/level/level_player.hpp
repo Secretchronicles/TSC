@@ -17,6 +17,8 @@
 #ifndef TSC_LEVEL_PLAYER_HPP
 #define TSC_LEVEL_PLAYER_HPP
 
+#include <cstdint>
+#include <functional>
 #include <optional>
 
 #include "../core/global_basic.hpp"
@@ -189,6 +191,10 @@ namespace TSC {
         // Update held controls and dispatch their edges for a scene-managed player.
         void Set_Actor_Controls(unsigned int held);
 
+        // Bind input and feedback for an additional player without claiming the primary controller.
+        void Set_Actor_Controller(std::function<unsigned int()> read_controls,
+                                  std::function<void(std::uint16_t, std::uint16_t, unsigned int)> rumble = {});
+
         // Draw
         virtual void Draw(SurfaceRequest* request = NULL);
         /* Draw an animation using the given new type
@@ -269,6 +275,9 @@ namespace TSC {
         void Request_Rescue_Item();
         void Update_Oriented_Movement(float horizontal);
         std::optional<unsigned int> m_control_override;
+        std::function<unsigned int()> m_actor_controls;
+        std::function<void(std::uint16_t, std::uint16_t, unsigned int)> m_actor_rumble;
+        void Rumble_Controller(std::uint16_t low, std::uint16_t high, unsigned int milliseconds) const;
         friend class Army;
         friend class Ball;
         static LevelPlayer* Find_Projectile_Player(const SpriteManager* scene, const Ball::PlayerOwnerRef& owner);

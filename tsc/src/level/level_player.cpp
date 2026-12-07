@@ -180,8 +180,8 @@ bool LevelPlayer::Set_On_Ground(Sprite* obj, bool set_on_top /* = true */)
 
     // if valid ground
     if (valid) {
-        if (hard_landing && pJoystick)
-            pJoystick->Rumble(16000, 8000, 70);
+        if (hard_landing)
+            Rumble_Controller(16000, 8000, 70);
         // if moving
         if (m_velx) {
             if (m_state != STA_STAY && m_state != STA_RUN) {
@@ -235,8 +235,7 @@ void LevelPlayer::DownGrade_Player(bool delayed, bool force, bool ignore_invinci
     }
 
     if (!force && m_scuba_gear) {
-        if (pJoystick)
-            pJoystick->Rumble(34000, 22000, 135);
+        Rumble_Controller(34000, 22000, 135);
         m_scuba_gear = false;
         m_water_submerged /= scuba_air_multiplier;
         m_quicksand_submerged /= scuba_air_multiplier;
@@ -250,8 +249,7 @@ void LevelPlayer::DownGrade_Player(bool delayed, bool force, bool ignore_invinci
 
     // if not weakest state or not forced
     if (m_alex_type != ALEX_SMALL && !force) {
-        if (pJoystick)
-            pJoystick->Rumble(34000, 22000, 135);
+        Rumble_Controller(34000, 22000, 135);
         pAudio->Play_Sound("player/powerdown.ogg", RID_ALEX_POWERDOWN);
 
         // power down
@@ -283,8 +281,7 @@ void LevelPlayer::DownGrade_Player(bool delayed, bool force, bool ignore_invinci
         }
     }
 
-    if (pJoystick)
-        pJoystick->Rumble(46000, 28000, 200);
+    Rumble_Controller(46000, 28000, 200);
     m_scuba_gear = false;
     Set_Type(ALEX_DEAD, false, false);
     if (this != pLevel_Player) {
@@ -2114,6 +2111,28 @@ void LevelPlayer::Update_Oriented_Movement(float horizontal)
     }
 }
 
+void LevelPlayer::Set_Actor_Controller(std::function<unsigned int()> read_controls,
+                                       std::function<void(std::uint16_t, std::uint16_t, unsigned int)> rumble)
+{
+    if (this == pLevel_Player)
+        return;
+
+    Set_Actor_Controls(0);
+    m_actor_controls = std::move(read_controls);
+    m_actor_rumble = std::move(rumble);
+}
+
+void LevelPlayer::Rumble_Controller(std::uint16_t low, std::uint16_t high, unsigned int milliseconds) const
+{
+    if (this == pLevel_Player) {
+        if (pJoystick)
+            pJoystick->Rumble(low, high, milliseconds);
+    }
+    else if (m_actor_rumble) {
+        m_actor_rumble(low, high, milliseconds);
+    }
+}
+
 void LevelPlayer::Set_Actor_Controls(unsigned int held)
 {
     if (this == pLevel_Player)
@@ -2170,6 +2189,12 @@ void LevelPlayer::Update(void)
 {
     if (editor_enabled) {
         return;
+    }
+
+    if (m_actor_controls && this != pLevel_Player) {
+        const bool allow_input = m_active && !m_auto_destroy && m_alex_type != ALEX_DEAD &&
+            !Get_Level_Replay().Enabled() && (!gp_game_console || !gp_game_console->IsVisible());
+        Set_Actor_Controls(allow_input ? m_actor_controls() : 0);
     }
 
     Update_Blocked_Warp_Exits();
@@ -3228,8 +3253,7 @@ void LevelPlayer::Action_Jump(bool enemy_jump /* = false */)
 
     // enemy jump
     if (enemy_jump) {
-        if (pJoystick)
-            pJoystick->Rumble(8000, 16000, 55);
+        Rumble_Controller(8000, 16000, 55);
         m_force_jump = true;
         m_next_jump_sound = false;
         m_next_jump_power += 1.0f;

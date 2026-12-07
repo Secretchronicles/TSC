@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Allow additional player actors to sample their own controls and
+	  send feedback to their own controller.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Let Spika pursue the nearest living, non-ghost player within
 	  its existing detection regions.
 		(by Lauri Ojansivu)
