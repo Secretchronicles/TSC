@@ -353,21 +353,21 @@
     <property name="posx" value="5734"/>
     <property name="posy" value="-1230"/>
     <property name="uid" value="3143"/>
-    <property name="image" value="pipes/green/hor.png"/>
+    <property name="image" value="pipes/grey/hor_1.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
     <property name="posx" value="5573"/>
     <property name="posy" value="-1292"/>
     <property name="uid" value="3140"/>
-    <property name="image" value="pipes/green/ver.png"/>
+    <property name="image" value="pipes/grey/ver_1.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
     <property name="posx" value="5684"/>
     <property name="posy" value="-1230"/>
     <property name="uid" value="3141"/>
-    <property name="image" value="pipes/green/hor.png"/>
+    <property name="image" value="pipes/grey/hor_1.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
@@ -23466,14 +23466,14 @@
     <property name="posx" value="5573"/>
     <property name="posy" value="-1392"/>
     <property name="uid" value="3139"/>
-    <property name="image" value="pipes/green/ver.png"/>
+    <property name="image" value="pipes/grey/ver_1.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
     <property name="posx" value="5573"/>
     <property name="posy" value="-1342"/>
     <property name="uid" value="3138"/>
-    <property name="image" value="pipes/green/ver.png"/>
+    <property name="image" value="pipes/grey/ver_1.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
@@ -23816,28 +23816,28 @@
     <property name="posx" value="7096"/>
     <property name="posy" value="-1917"/>
     <property name="uid" value="3267"/>
-    <property name="image" value="pipes/green/ver.png"/>
+    <property name="image" value="pipes/grey/ver_1.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
     <property name="posx" value="7096"/>
     <property name="posy" value="-2017"/>
     <property name="uid" value="3265"/>
-    <property name="image" value="pipes/green/ver.png"/>
+    <property name="image" value="pipes/grey/ver_1.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
     <property name="posx" value="7037"/>
     <property name="posy" value="-2129"/>
     <property name="uid" value="3263"/>
-    <property name="image" value="pipes/green/hor.png"/>
+    <property name="image" value="pipes/grey/hor_1.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
     <property name="posx" value="6987"/>
     <property name="posy" value="-2129"/>
     <property name="uid" value="3264"/>
-    <property name="image" value="pipes/green/hor.png"/>
+    <property name="image" value="pipes/grey/hor_1.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
@@ -24201,7 +24201,7 @@
     <property name="posx" value="7096"/>
     <property name="posy" value="-1967"/>
     <property name="uid" value="3266"/>
-    <property name="image" value="pipes/green/ver.png"/>
+    <property name="image" value="pipes/grey/ver_1.png"/>
     <property name="type" value="passive"/>
   </sprite>
   <sprite>
