@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve Snapping Book and Flying Book attack phases and timers
+	  when saving a level, including the Flying Book's return point.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve spawned object UIDs when loading a save so level
 	  scripts can recover references to those objects.
 		(by Lauri Ojansivu)

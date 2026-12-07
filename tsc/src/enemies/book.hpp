@@ -9,6 +9,8 @@ class Book final : public Enemy {
 public:
     Book(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
+    void Load_From_Savegame(SaveLevelObject* save_object) override;
+    bool Save_To_Savegame_XML_Node(xmlpp::Element* element) const override;
     void DownGrade(bool force = false) override;
 
 protected:

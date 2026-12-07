@@ -9,6 +9,8 @@ class FlyingBook final : public Enemy {
 public:
     FlyingBook(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
+    void Load_From_Savegame(SaveLevelObject* save_object) override;
+    bool Save_To_Savegame_XML_Node(xmlpp::Element* element) const override;
     void Collide_Move() override;
     void DownGrade(bool force = false) override;
     void Handle_out_of_Level(ObjectDirection direction) override;

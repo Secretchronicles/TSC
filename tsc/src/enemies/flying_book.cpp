@@ -2,11 +2,14 @@
 
 #include "../core/collision.hpp"
 #include "../core/framerate.hpp"
+#include "../core/game_core.hpp"
 #include "../core/i18n.hpp"
+#include "../core/property_helper.hpp"
 #include "../core/xml_attributes.hpp"
 #include "../gui/hud.hpp"
 #include "../level/level_player.hpp"
 #include "../level/object_factory.hpp"
+#include "../user/savegame/save_level.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -48,6 +51,41 @@ void FlyingBook::Return_To_Perch()
     m_phase = Phase::Returning;
     m_velx = m_vely = 0.0f;
     Set_Image_Set("hover");
+}
+
+void FlyingBook::Load_From_Savegame(SaveLevelObject* save_object)
+{
+    Enemy::Load_From_Savegame(save_object);
+    if (m_dead) {
+        m_massive_type = MASS_PASSIVE;
+        return;
+    }
+    if (!save_object->exists("book_phase"))
+        return;
+
+    const int phase = string_to_int(save_object->Get_Value("book_phase"));
+    if (phase < 0 || phase > static_cast<int>(Phase::Returning))
+        return;
+    m_phase = static_cast<Phase>(phase);
+    m_wait = string_to_float(save_object->Get_Value("book_wait"));
+    if (m_phase != Phase::Hovering) {
+        m_perch = GLPoint(string_to_float(save_object->Get_Value("book_perch_x")),
+                          string_to_float(save_object->Get_Value("book_perch_y")));
+    }
+    const bool attacking = m_phase == Phase::Warning || m_phase == Phase::Diving;
+    Set_Image_Set(attacking ? "dive" : "hover");
+}
+
+bool FlyingBook::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
+{
+    Enemy::Save_To_Savegame_XML_Node(element);
+    Add_Property(element, "book_phase", static_cast<int>(m_phase));
+    Add_Property(element, "book_wait", m_wait);
+    if (m_phase != Phase::Hovering) {
+        Add_Property(element, "book_perch_x", m_perch.m_x);
+        Add_Property(element, "book_perch_y", m_perch.m_y);
+    }
+    return true;
 }
 
 void FlyingBook::Update()

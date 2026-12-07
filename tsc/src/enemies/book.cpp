@@ -2,11 +2,14 @@
 
 #include "../core/collision.hpp"
 #include "../core/framerate.hpp"
+#include "../core/game_core.hpp"
 #include "../core/i18n.hpp"
+#include "../core/property_helper.hpp"
 #include "../core/xml_attributes.hpp"
 #include "../gui/hud.hpp"
 #include "../level/level_player.hpp"
 #include "../level/object_factory.hpp"
+#include "../user/savegame/save_level.hpp"
 
 #include <cmath>
 
@@ -32,6 +35,33 @@ Book* Book::Create_Copy() const
     attributes["posx"] = float_to_string(m_start_pos_x);
     attributes["posy"] = float_to_string(m_start_pos_y);
     return new Book(attributes, m_sprite_manager);
+}
+
+void Book::Load_From_Savegame(SaveLevelObject* save_object)
+{
+    Enemy::Load_From_Savegame(save_object);
+    if (m_dead) {
+        m_massive_type = MASS_PASSIVE;
+        return;
+    }
+    if (!save_object->exists("book_phase"))
+        return;
+
+    const int phase = string_to_int(save_object->Get_Value("book_phase"));
+    if (phase < 0 || phase > static_cast<int>(Phase::Lunging))
+        return;
+    m_phase = static_cast<Phase>(phase);
+    m_wait = string_to_float(save_object->Get_Value("book_wait"));
+    Update_Rotation_Hor();
+    Set_Image_Set(m_phase == Phase::Resting ? "closed" : "open");
+}
+
+bool Book::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
+{
+    Enemy::Save_To_Savegame_XML_Node(element);
+    Add_Property(element, "book_phase", static_cast<int>(m_phase));
+    Add_Property(element, "book_wait", m_wait);
+    return true;
 }
 
 void Book::Update()
