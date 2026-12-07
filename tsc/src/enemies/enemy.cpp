@@ -643,10 +643,28 @@ void Enemy::Load_From_Savegame(SaveLevelObject* save_object)
             m_ghost_wave_phase = phase;
     }
 
-    // dead
-    if (save_object->exists("dead")) {
-        Set_Dead(string_to_int(save_object->Get_Value("dead")) > 0);
+    if (string_to_int(save_object->Get_Value("dead")) <= 0)
+        return;
+
+    // Restoring an existing death must not fire the gameplay event again.
+    m_dead = true;
+    m_can_be_ground = false;
+    m_massive_type = MASS_PASSIVE;
+    Update_Valid_Update();
+
+    const float elapsed = string_to_float(save_object->Get_Value("dying_elapsed"));
+    m_dying_counter = std::isfinite(elapsed) ? std::max(0.0f, elapsed) : 0.0f;
+    if (save_object->exists("dying_rotation")) {
+        const float rotation = string_to_float(save_object->Get_Value("dying_rotation"));
+        if (std::isfinite(rotation))
+            Set_Rotation_Z(rotation);
     }
+    const float scale_x = string_to_float(save_object->Get_Value("dying_scale_x"));
+    const float scale_y = string_to_float(save_object->Get_Value("dying_scale_y"));
+    if (std::isfinite(scale_x) && scale_x > 0.0f)
+        Set_Scale_X(scale_x);
+    if (std::isfinite(scale_y) && scale_y > 0.0f)
+        Set_Scale_Y(scale_y);
 }
 
 bool Enemy::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
@@ -657,9 +675,15 @@ bool Enemy::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     Save_Ghost_Settings(p_element, true);
 
 
-    // dead ( only save if needed )
+    // Inactive corpses only need the death flag.
     if (m_dead) {
-        Add_Property(p_element, "dead", int_to_string(m_dead));
+        Add_Property(p_element, "dead", 1);
+        if (m_active) {
+            Add_Property(p_element, "dying_elapsed", m_dying_counter);
+            Add_Property(p_element, "dying_rotation", m_rotation);
+            Add_Property(p_element, "dying_scale_x", m_scale_x);
+            Add_Property(p_element, "dying_scale_y", m_scale_y);
+        }
     }
 
     return true;
