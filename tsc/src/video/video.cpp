@@ -1452,7 +1452,7 @@ float Video::Get_Scale(const GLSurface* image, float width, float height, bool o
 void Video::Apply_Max_Texture_Size(int& width, int& height) const
 {
     if (width > m_max_texture_size) {
-        // change height to keep aspect ratio
+        // Preserve the aspect ratio as far as whole, nonzero dimensions allow.
         int scale_down = width / m_max_texture_size;
 
         if (scale_down < 1) {
@@ -1460,11 +1460,11 @@ void Video::Apply_Max_Texture_Size(int& width, int& height) const
             scale_down = 1;
         }
 
-        height = height / scale_down;
+        height = std::max(1, height / scale_down);
         width = m_max_texture_size;
     }
     if (height > m_max_texture_size) {
-        // change width to keep aspect ratio
+        // Preserve the aspect ratio as far as whole, nonzero dimensions allow.
         int scale_down = height / m_max_texture_size;
 
         if (scale_down < 1) {
@@ -1472,7 +1472,7 @@ void Video::Apply_Max_Texture_Size(int& width, int& height) const
             scale_down = 1;
         }
 
-        width = width / scale_down;
+        width = std::max(1, width / scale_down);
         height = m_max_texture_size;
     }
 }
