@@ -91,13 +91,20 @@ void CameraPathTrigger::Update()
     if (*m_delay_remaining > 0.0f)
         return;
 
+    const auto find_trigger = [source = this, manager = m_sprite_manager, uid = m_uid]() -> CameraPathTrigger* {
+        if (!pActive_Level || pActive_Level->m_sprite_manager != manager)
+            return nullptr;
+        auto* trigger = dynamic_cast<CameraPathTrigger*>(manager->Get_by_UID(uid));
+        return trigger == source && trigger->m_active && !trigger->m_auto_destroy ? trigger : nullptr;
+    };
     m_played = pActive_Camera->Play_Path(m_path, m_speed, m_hold_seconds * speedfactor_fps,
-        [source = this, manager = m_sprite_manager, uid = m_uid] {
-            if (!pActive_Level || pActive_Level->m_sprite_manager != manager)
-                return;
-            if (auto* trigger = dynamic_cast<CameraPathTrigger*>(manager->Get_by_UID(uid));
-                trigger == source && trigger->m_active && !trigger->m_auto_destroy)
+        [find_trigger] {
+            if (auto* trigger = find_trigger())
                 trigger->Complete();
+        },
+        [find_trigger](unsigned int waypoint) {
+            if (auto* trigger = find_trigger())
+                trigger->Reached_Waypoint(waypoint);
         });
     if (m_played)
         Started();
@@ -114,6 +121,23 @@ public:
 
 MRUBY_IMPLEMENT_EVENT(start);
 
+class Camera_Path_Waypoint_Event : public Scripting::Event {
+public:
+    explicit Camera_Path_Waypoint_Event(unsigned int waypoint) : m_waypoint(waypoint) {}
+    std::string Event_Name() override { return "waypoint"; }
+
+protected:
+    void Run_MRuby_Callback(Scripting::MRubyInterpreter* interpreter, mrb_value callback) override
+    {
+        mrb_funcall(interpreter->Get_MRuby_State(), callback, "call", 1, mrb_fixnum_value(m_waypoint));
+    }
+
+private:
+    unsigned int m_waypoint;
+};
+
+MRUBY_IMPLEMENT_EVENT(waypoint);
+
 class Camera_Path_Complete_Event : public Scripting::Event {
 public:
     std::string Event_Name() override { return "complete"; }
@@ -126,6 +150,12 @@ MRUBY_IMPLEMENT_EVENT(complete);
 void CameraPathTrigger::Started()
 {
     Camera_Path_Start_Event event;
+    event.Fire(pActive_Level->m_mruby, this);
+}
+
+void CameraPathTrigger::Reached_Waypoint(unsigned int waypoint)
+{
+    Camera_Path_Waypoint_Event event(waypoint);
     event.Fire(pActive_Level->m_mruby, this);
 }
 
@@ -149,6 +179,7 @@ void Scripting::Init_Camera_Path_Trigger(mrb_state* state)
     MRB_SET_INSTANCE_TT(klass, MRB_TT_DATA);
     mrb_undef_class_method(state, klass, "new");
     mrb_define_method(state, klass, "on_start", MRUBY_EVENT_HANDLER(start), MRB_ARGS_BLOCK());
+    mrb_define_method(state, klass, "on_waypoint", MRUBY_EVENT_HANDLER(waypoint), MRB_ARGS_BLOCK());
     mrb_define_method(state, klass, "on_complete", MRUBY_EVENT_HANDLER(complete), MRB_ARGS_BLOCK());
 }
 

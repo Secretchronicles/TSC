@@ -62,6 +62,7 @@ void Camera::Set_Sprite_Manager(SpriteManager* sprite_manager)
     if (m_sprite_manager != sprite_manager) {
         m_path.reset();
         m_path_completed = {};
+        m_path_waypoint = {};
     }
     m_sprite_manager = sprite_manager;
 }
@@ -350,7 +351,7 @@ void Camera::Update_Limit_Y(float& y) const
 }
 
 bool Camera::Play_Path(const std::string& identifier, float speed, float hold_ticks,
-                       std::function<void()> completed)
+                       std::function<void()> completed, std::function<void(unsigned int)> waypoint)
 {
     if (m_path || !m_sprite_manager || !std::isfinite(speed) || speed <= 0.0f ||
         !std::isfinite(hold_ticks) || hold_ticks < 0.0f)
@@ -367,6 +368,7 @@ bool Camera::Play_Path(const std::string& identifier, float speed, float hold_ti
     m_path_segment_hold_ticks = 0.0f;
     m_path_at_end = false;
     m_path_completed = std::move(completed);
+    m_path_waypoint = std::move(waypoint);
     m_x_offset = 0.0f;
     const auto& origin = m_path->m_path->m_col_rect;
     Set_Pos(origin.m_x + m_path->m_pos_x - game_res_w * 0.5f,
@@ -388,10 +390,21 @@ void Camera::Update(void)
                 else if (!m_path_at_end) {
                     const auto& origin = m_path->m_path->m_col_rect;
                     float waypoint_pause;
-                    m_path_at_end = !m_path->Path_Move(m_path_speed * pFramerate->m_speed_factor, &waypoint_pause);
+                    std::vector<unsigned int> waypoints;
+                    m_path_at_end = !m_path->Path_Move(m_path_speed * pFramerate->m_speed_factor,
+                        &waypoint_pause, m_path_waypoint ? &waypoints : nullptr);
                     m_path_segment_hold_ticks = waypoint_pause * speedfactor_fps;
                     Set_Pos(origin.m_x + m_path->m_pos_x - game_res_w * 0.5f,
                             origin.m_y + m_path->m_pos_y - game_res_h * 0.5f);
+                    if (!waypoints.empty()) {
+                        const auto notify = m_path_waypoint;
+                        const auto* path = m_path.get();
+                        for (const auto waypoint : waypoints) {
+                            notify(waypoint);
+                            if (m_path.get() != path)
+                                return;
+                        }
+                    }
                 }
                 else {
                     m_path_hold_ticks -= pFramerate->m_speed_factor;
@@ -399,6 +412,7 @@ void Camera::Update(void)
 
                 if (m_path_at_end && m_path_segment_hold_ticks <= 0.0f && m_path_hold_ticks <= 0.0f) {
                     auto completed = std::move(m_path_completed);
+                    m_path_waypoint = {};
                     m_path.reset();
                     if (completed)
                         completed();
@@ -407,6 +421,7 @@ void Camera::Update(void)
             }
             m_path.reset();
             m_path_completed = {};
+            m_path_waypoint = {};
 
             const auto& player = pLevel_Player->m_col_rect;
             const float feet = player.m_y + player.m_h;

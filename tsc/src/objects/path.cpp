@@ -235,7 +235,8 @@ void PathState::Move_From_Segment(unsigned int segment)
     }
 }
 
-bool PathState::Path_Move(float distance, float* camera_pause_seconds)
+bool PathState::Path_Move(float distance, float* camera_pause_seconds,
+                          std::vector<unsigned int>* camera_waypoints)
 {
     if (camera_pause_seconds)
         *camera_pause_seconds = 0.0f;
@@ -257,6 +258,12 @@ bool PathState::Path_Move(float distance, float* camera_pause_seconds)
         while (true) {
             // how much is left
             float remaining = obj.m_distance - m_current_segment_pos;
+
+            // Report exact arrivals on this step. The next step can still begin
+            // on the same segment boundary, so only report it once.
+            if (camera_waypoints && distance > 0.0f && distance >= remaining &&
+                (remaining > 0.0f || obj.m_distance == 0.0f))
+                camera_waypoints->push_back(m_current_segment + 1);
 
             const bool pause = camera_pause_seconds && obj.m_camera_pause_seconds > 0.0f &&
                 distance >= remaining;

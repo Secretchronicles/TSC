@@ -27,6 +27,7 @@ protected:
 private:
     std::string m_path;
     void Started();
+    void Reached_Waypoint(unsigned int waypoint);
     void Complete();
 
     float m_speed;
