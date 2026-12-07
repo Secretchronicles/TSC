@@ -76,8 +76,9 @@ namespace TSC {
         /* Returns true if it can move further, false if not.
          * May also return true once at end of path.
          * If distance is negative, walk backwards.
+         * A cinematic camera can stop at an authored forward waypoint pause.
         */
-        bool Path_Move(float distance);
+        bool Path_Move(float distance, float* camera_pause_seconds = nullptr);
 
         // the parent sprite manager
         SpriteManager* m_sprite_manager;
@@ -137,6 +138,8 @@ namespace TSC {
         float m_uy;
         // total distance
         float m_distance;
+        // Hold the cinematic camera at this segment's end.
+        float m_camera_pause_seconds = 0.0f;
     };
 
     /* *** *** *** *** *** *** *** Path class *** *** *** *** *** *** *** *** *** *** */
@@ -225,6 +228,7 @@ namespace TSC {
         CEGUI::Editbox* mp_x2_box;
         CEGUI::Editbox* mp_y1_box;
         CEGUI::Editbox* mp_y2_box;
+        CEGUI::Spinner* mp_camera_pause = nullptr;
 
         // string identifier (so objects can link to us)
         std::string m_identifier;

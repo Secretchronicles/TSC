@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Let level authors hold the cinematic camera at individual path
+	  waypoints before moving to the next segment.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Give newly kicked Army shells time to clear the player before resolving
 	  contacts, including when Alex has a lemon.
 		(by Lauri Ojansivu)

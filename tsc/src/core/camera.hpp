@@ -138,6 +138,7 @@ namespace TSC {
         std::unique_ptr<PathState> m_path;
         float m_path_speed = 0.0f;
         float m_path_hold_ticks = 0.0f;
+        float m_path_segment_hold_ticks = 0.0f;
         bool m_path_at_end = false;
         std::function<void()> m_path_completed;
     };
