@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <algorithm>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -21,6 +22,7 @@
 #include "../input/mouse.hpp"
 #include "../input/keyboard.hpp"
 #include "../core/game_core.hpp"
+#include "../core/main.hpp"
 #include "../level/level_settings.hpp"
 #include "../scene/scene.hpp"
 #include "../core/sprite_manager.hpp"
@@ -1971,27 +1973,38 @@ void MouseCursor::Mover_Update(int move_x, int move_y)
     }
 
     const sf::Vector2i center(m_mover_center_x, m_mover_center_y);
-    const auto delta = pVideo->Window_To_Game(sf::Vector2f(sf::Vector2i(move_x, move_y) - center));
+    const sf::Vector2i position(move_x, move_y);
+    if (position == center)
+        return;
+
+    const auto delta = pVideo->Window_To_Game(sf::Vector2f(position - center));
     const float zoom = pActive_Camera->Get_View_Zoom();
     pActive_Camera->Move(delta.x / zoom, delta.y / zoom);
 
-    // Keep the pointer anchored in window coordinates.
-    sf::Mouse::setPosition(center, *pVideo->mp_window);
+    while (!game_exit && m_mover_mode) {
+        const auto event = pVideo->PollEvent();
+        if (!event)
+            break;
 
-    while (std::optional<sf::Event> opt_event = pVideo->PollEvent()) {
-        const sf::Event& inEvent = *opt_event;
+        // Discard queued motion before warping the pointer back to the anchor.
+        if (event->is<sf::Event::MouseMoved>())
+            continue;
+        if (const auto* pressed = event->getIf<sf::Event::MouseButtonPressed>()) {
+            if (pressed->button == sf::Mouse::Button::Middle)
+                Toggle_Mover_Mode();
+            continue;
+        }
+        if (event->is<sf::Event::KeyPressed>())
+            Toggle_Mover_Mode();
+        Handle_Input_Global(*event);
+    }
 
-        if (const auto* mouseButtonPressed = inEvent.getIf<sf::Event::MouseButtonPressed>()) {
-            if (mouseButtonPressed->button == sf::Mouse::Button::Middle) {
-                m_mover_mode = false;
-            }
-        }
-        else if (const auto* keyPressed = inEvent.getIf<sf::Event::KeyPressed>()) {
-            m_mover_mode = false;
-            pKeyboard->Key_Down(inEvent);
-        }
-        else if (inEvent.is<sf::Event::Closed>()) {
-            game_exit = true;
+    if (m_mover_mode && !game_exit) {
+        const auto size = pVideo->mp_window->getSize();
+        if (size.x > 0 && size.y > 0) {
+            m_mover_center_x = std::clamp(m_mover_center_x, 0, static_cast<int>(size.x) - 1);
+            m_mover_center_y = std::clamp(m_mover_center_y, 0, static_cast<int>(size.y) - 1);
+            sf::Mouse::setPosition({m_mover_center_x, m_mover_center_y}, *pVideo->mp_window);
         }
     }
 }

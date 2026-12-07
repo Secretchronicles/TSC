@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep resize and input-release events working while panning
+	  the editor camera, and keep the pointer anchor in the window.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Use the window's mouse scale when panning the editor
 	  camera, including after resizing or zooming.
 		(by Lauri Ojansivu)
