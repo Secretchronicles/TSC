@@ -1300,22 +1300,19 @@ void MovingSprite::Handle_Move_Object_Collision(const ObjectCollision* collision
         return;
     }
 
-    // get object
-    MovingSprite* obj = NULL;
-
-    if (collision->m_array == ARRAY_ENEMY) {
-        obj = static_cast<MovingSprite*>(m_sprite_manager->Get_Pointer(collision->m_number));
-
-        // ignore these enemies
-        if (obj->m_type == TYPE_THROMP || obj->m_type == TYPE_EATO || obj->m_type == TYPE_FLYON || obj->m_type == TYPE_STATIC_ENEMY) {
-            return;
-        }
+    if (collision->m_array != ARRAY_ENEMY && collision->m_array != ARRAY_PLAYER) {
+        return;
     }
-    else if (collision->m_array == ARRAY_PLAYER) {
-        obj = static_cast<MovingSprite*>(pLevel_Player);
+
+    auto* obj = dynamic_cast<MovingSprite*>(collision->m_obj);
+    if (!obj) {
+        return;
     }
-    // not a valid type
-    else {
+
+    // These enemy types handle their own contacts with moving terrain.
+    if (collision->m_array == ARRAY_ENEMY &&
+        (obj->m_type == TYPE_THROMP || obj->m_type == TYPE_EATO ||
+         obj->m_type == TYPE_FLYON || obj->m_type == TYPE_STATIC_ENEMY)) {
         return;
     }
 
@@ -1336,7 +1333,7 @@ void MovingSprite::Handle_Move_Object_Collision(const ObjectCollision* collision
         // move with check on ground
         obj->Col_Move(m_velx, 0.0f, false, false);
 
-        // test if we could not move it upwards because something did block it
+        // A blocked sideways push crushes the object.
         if (Is_Float_Equal(obj->m_pos_x, posx_orig)) {
             // got crunched
             obj->DownGrade(true);

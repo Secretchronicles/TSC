@@ -221,7 +221,8 @@ void LevelPlayer::DownGrade_Player(bool delayed, bool force, bool ignore_invinci
         return;
     }
 
-    if (delayed) {
+    // The global downgrade action applies only to the primary player.
+    if (delayed && this == pLevel_Player) {
         Game_Action = GA_DOWNGRADE_PLAYER;
         if (out_of_air)
             Game_Action_Data_Middle.add("downgrade_out_of_air", "1");
@@ -288,6 +289,14 @@ void LevelPlayer::DownGrade_Player(bool delayed, bool force, bool ignore_invinci
         pJoystick->Rumble(46000, 28000, 200);
     m_scuba_gear = false;
     Set_Type(ALEX_DEAD, false, false);
+    if (this != pLevel_Player) {
+        // A scene-managed actor can die without ending the primary player's run.
+        Set_Image_Num(ALEX_IMG_DEAD);
+        Set_Massive_Type(MASS_PASSIVE);
+        Set_Active(false);
+        return;
+    }
+
     gp_hud->Reset_Elapsed_Time();
     // The score is NOT reset here. Losing a life costs the life and the level's
     // elapsed time; the points are what the whole playthrough has earned so far
