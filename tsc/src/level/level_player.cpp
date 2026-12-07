@@ -3030,7 +3030,7 @@ void LevelPlayer::Get_Item(SpriteType item_type, bool force /* = false */, Movin
     else if (item_type == TYPE_LEMON) {
         // todo : check if music is already playing
         pAudio->Play_Music("game/star.ogg", false, true, 500);
-        pAudio->Play_Music(pActive_Level->m_musicfile, true, false);
+        pActive_Level->Play_Music(false);
         gp_hud->Add_Points(1000, m_pos_x + (m_col_rect.m_w / 2), m_pos_y + 2);
         m_invincible = speedfactor_fps * 16.0f;
         m_invincible_lemon = speedfactor_fps * 15.0f;

@@ -345,8 +345,9 @@ void Audio::Apply_Music_Cue_Points(const fs::path& filename, bool loops)
     m_music.setPlayingOffset(start);
 }
 
-bool Audio::Play_Music(fs::path filename, bool loops /* = false */, bool force /* = true */, unsigned int fadein_ms /* = 0 */)
+bool Audio::Play_Music(fs::path filename, bool loops /* = false */, bool force /* = true */, unsigned int fadein_ms /* = 0 */, int volume_percent /* = 100 */)
 {
+    volume_percent = std::clamp(volume_percent, 0, 100);
     if (!filename.is_absolute())
         filename = pResource_Manager->Get_Game_Music_Directory() / filename;
 
@@ -358,6 +359,7 @@ bool Audio::Play_Music(fs::path filename, bool loops /* = false */, bool force /
 
     // save music filename
     m_music_filename = filename;
+    m_music_requested_volume_percent = volume_percent;
 
     if (!m_music_enabled || !m_initialised) {
         return false;
@@ -379,6 +381,7 @@ bool Audio::Play_Music(fs::path filename, bool loops /* = false */, bool force /
             return false;
         }
 
+        m_music_track_volume_percent = volume_percent;
         Apply_Music_Cue_Points(filename, loops);
         m_music.setLooping(loops);
         // set up fade in
@@ -388,12 +391,15 @@ bool Audio::Play_Music(fs::path filename, bool loops /* = false */, bool force /
             m_fade_time_start = std::chrono::high_resolution_clock::now();
             m_fade_time_total = fadein_ms;
         }
+        else {
+            m_music.setVolume(Effective_Music_Volume());
+        }
         m_music.play();
     }
     // music is playing and is not forced
     else {
         // put it in the queue of music to play next
-        m_next_music.emplace(filename, loops, fadein_ms);
+        m_next_music.emplace(filename, loops, fadein_ms, volume_percent);
     }
 
     return true;
@@ -465,7 +471,7 @@ void Audio::Toggle_Music(void)
 
     // play music
     if (m_music_enabled && !m_music_filename.empty()) {
-        Play_Music(m_music_filename, true, true, 2000);
+        Play_Music(m_music_filename, true, true, 2000, m_music_requested_volume_percent);
     }
 }
 
@@ -606,6 +612,11 @@ void Audio::Set_Music_Volume(uint8_t volume)
     m_music_volume = volume;
 }
 
+float Audio::Effective_Music_Volume() const
+{
+    return m_music_volume * (m_music_track_volume_percent / 100.0f);
+}
+
 bool Audio::Start_Music_Preview(const fs::path& filename, int volume_percent)
 {
     if (!m_music_enabled || !m_initialised || filename.empty())
@@ -667,7 +678,7 @@ void Audio::Update(void)
         // play the next song in the queue
         NextMusicInfo next = m_next_music.top();
         m_next_music.pop();
-        Play_Music(next.filename, next.loops, true, next.fadein_ms);
+        Play_Music(next.filename, next.loops, true, next.fadein_ms, next.volume_percent);
     }
     // if we are currently fading music
     else if (m_fade_direction != FadeDirection::NONE) {
@@ -678,19 +689,17 @@ void Audio::Update(void)
             if (m_fade_direction == FadeDirection::OUT) {
                 Halt_Music();
             }
-            m_music.setVolume(m_music_volume);
+            m_music.setVolume(Effective_Music_Volume());
             m_fade_direction = FadeDirection::NONE;
         } else {
             // update volume
-            float new_volume = m_music_volume * (static_cast<float>(passed_ms) / m_fade_time_total);
-            if (m_fade_direction == FadeDirection::OUT) {
-                new_volume = MAX_VOLUME - new_volume;
-            }
-            m_music.setVolume(new_volume);
+            const float progress = static_cast<float>(passed_ms) / m_fade_time_total;
+            const float gain = m_fade_direction == FadeDirection::OUT ? 1.0f - progress : progress;
+            m_music.setVolume(Effective_Music_Volume() * gain);
         }
     } else {
         // make sure current volume is up-to-date
-        m_music.setVolume(m_music_volume);
+        m_music.setVolume(Effective_Music_Volume());
     }
 }
 

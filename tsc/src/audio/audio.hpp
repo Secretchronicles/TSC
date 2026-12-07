@@ -96,11 +96,12 @@ namespace TSC {
         // Information to use in the queue of songs to play next.
         struct NextMusicInfo {
             NextMusicInfo(boost::filesystem::path filename, bool loops,
-                          unsigned int fadein_ms):
-                filename{filename}, loops{loops}, fadein_ms{fadein_ms} {}
+                          unsigned int fadein_ms, int volume_percent):
+                filename{filename}, loops{loops}, fadein_ms{fadein_ms}, volume_percent{volume_percent} {}
             boost::filesystem::path filename;
             bool loops;
             unsigned int fadein_ms;
+            int volume_percent;
         };
 
         Audio(void);
@@ -127,7 +128,7 @@ namespace TSC {
         // Play the given sound. `filename' should be relative to the sounds/ directory.
         bool Play_Sound(boost::filesystem::path filename, int res_id = -1, int volume = -1, bool loops = false);
         // If no forcing it will be played after the current music
-        bool Play_Music(boost::filesystem::path filename, bool loops = false, bool force = true, unsigned int fadein_ms = 0);
+        bool Play_Music(boost::filesystem::path filename, bool loops = false, bool force = true, unsigned int fadein_ms = 0, int volume_percent = 100);
 
         /* Returns a pointer to the sound if it is active.
          * The returned sound should not be deleted or modified.
@@ -213,9 +214,12 @@ namespace TSC {
         unsigned int m_max_sounds;
 
     private:
+        float Effective_Music_Volume() const;
         std::unique_ptr<sf::Music> m_music_preview;
         bool m_resume_music_after_preview = false;
         std::chrono::time_point<std::chrono::high_resolution_clock> m_music_preview_started;
+        int m_music_requested_volume_percent = 100;
+        int m_music_track_volume_percent = 100;
         void Report_Audio_File_Error(const fs::path& filename, const char* message, bool show_warning = true);
         std::set<fs::path> m_reported_audio_failures;
         void Apply_Music_Cue_Points(const fs::path& filename, bool loops);

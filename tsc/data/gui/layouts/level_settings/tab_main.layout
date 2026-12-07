@@ -131,6 +131,20 @@
             <Property name="Area" value="{{0.31,0},{0.51,0},{0.39,0},{0.56,0}}"/>
             <Property name="BackgroundEnabled" value="False"/>
         </Window>
+        <Window type="TSCLook256/StaticText" name="text_music_volume">
+            <Property name="Text" value="Music volume (%)"/>
+            <Property name="TooltipText" value="Relative to the player's music volume"/>
+            <Property name="FrameEnabled" value="False"/>
+            <Property name="BackgroundEnabled" value="False"/>
+            <Property name="Area" value="{{0.01,0},{0.19,0},{0.22,0},{0.24,0}}"/>
+        </Window>
+        <Window type="TSCLook256/Spinner" name="spinner_music_volume">
+            <Property name="StepSize" value="1"/>
+            <Property name="CurrentValue" value="100"/>
+            <Property name="MaximumValue" value="100"/>
+            <Property name="MinimumValue" value="0"/>
+            <Property name="Area" value="{{0.22,0},{0.19,0},{0.35,0},{0.24,0}}"/>
+        </Window>
         <Window type="TSCLook256/StaticText" name="text_description">
             <Property name="Text" value="Description"/>
             <Property name="HorzFormatting" value="CentreAligned"/>

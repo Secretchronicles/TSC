@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Allow level authors to lower the background music volume relative to the player’s setting.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep mouse positions, rendering and GUI aligned when the window size changes.
 		(by Lauri Ojansivu)
 

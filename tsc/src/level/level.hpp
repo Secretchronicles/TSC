@@ -135,6 +135,9 @@ namespace TSC {
         // Set the Music filename. `filename' must be relative to
         // the music/ directory.
         void Set_Music(boost::filesystem::path filename);
+        void Set_Music_Volume(int percent);
+        int Get_Music_Volume() const { return m_music_volume_percent; }
+        bool Play_Music(bool force, unsigned int fadein_ms = 0) const;
         /* Set the filename
          * rename_old : if set also rename the level file in the user folder
         */
@@ -203,6 +206,7 @@ namespace TSC {
         boost::filesystem::path m_musicfile;
         // valid music to play
         bool m_valid_music;
+        int m_music_volume_percent = 100;
         std::optional<float> m_boss_health;
         Level_Values m_scene_values;
 

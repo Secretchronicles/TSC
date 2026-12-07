@@ -385,6 +385,8 @@ void Level::Build_Save_Document(xmlpp::Document& doc, time_t saved_at)
     Add_Property(p_node, "lvl_author", m_author);
     Add_Property(p_node, "lvl_version", m_version);
     Add_Property(p_node, "lvl_music", Get_Music_Filename().generic_string());
+    if (m_music_volume_percent != 100)
+        Add_Property(p_node, "lvl_music_volume", m_music_volume_percent);
     Add_Property(p_node, "lvl_description", m_description);
     Add_Property(p_node, "lvl_difficulty", static_cast<int>(m_difficulty));
     Add_Property(p_node, "lvl_land_type", Get_Level_Land_Type_Name(m_land_type));
@@ -517,6 +519,7 @@ void Level::Reset_Settings(void)
     m_version.clear();
 
     // set default music
+    Set_Music_Volume(100);
     Set_Music(pResource_Manager->Get_Game_Music(LEVEL_DEFAULT_MUSIC));
 
     m_description.clear();
@@ -636,7 +639,7 @@ void Level::Enter(const GameMode old_mode /* = MODE_NOTHING */)
 
     // play music
     if (m_valid_music) {
-        pAudio->Play_Music(m_musicfile, true, false, 1000);
+        Play_Music(false, 1000);
     }
     else if (pAudio->m_music_enabled) {
         cerr << "Warning : Music file not found: " << path_to_utf8(pActive_Level->m_musicfile) << endl;
@@ -1127,6 +1130,16 @@ void Level::Set_Music(fs::path filename)
     m_musicfile = filename;
     // check if music is available
     m_valid_music = File_Exists(filename);
+}
+
+void Level::Set_Music_Volume(int percent)
+{
+    m_music_volume_percent = std::clamp(percent, 0, 100);
+}
+
+bool Level::Play_Music(bool force, unsigned int fadein_ms) const
+{
+    return pAudio->Play_Music(m_musicfile, true, force, fadein_ms, m_music_volume_percent);
 }
 
 void Level::Set_Filename(fs::path filename, bool rename_old /* = true */)

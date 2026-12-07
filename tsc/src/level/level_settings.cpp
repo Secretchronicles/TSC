@@ -213,17 +213,19 @@ void LevelSettings::Init(void)
     }
     combo_music_filename->setText(reinterpret_cast<const CEGUI::utf8*>(path_to_utf8(m_level->Get_Music_Filename()).c_str()));
     combo_music_filename->setReadOnly(true);
+    auto* volume = static_cast<CEGUI::Spinner*>(m_tabcontrol->getChild("level_settings_tab_main/spinner_music_volume"));
+    volume->setCurrentValue(static_cast<float>(m_level->Get_Music_Volume()));
     auto* preview = m_tabcontrol->getChild("level_settings_tab_main/button_music_preview");
     preview->setText(UTF8_("Preview"));
     preview->setEnabled(pAudio->m_music_enabled && !combo_music_filename->getText().empty());
     preview->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(
-        [preview, combo_music_filename](const CEGUI::EventArgs&) {
+        [preview, combo_music_filename, volume](const CEGUI::EventArgs&) {
             if (pAudio->Has_Music_Preview()) {
                 pAudio->Stop_Music_Preview();
                 preview->setText(UTF8_("Preview"));
             }
             else if (pAudio->Start_Music_Preview(utf8_to_path(combo_music_filename->getText().c_str()),
-                                                100)) {
+                                                static_cast<int>(volume->getCurrentValue()))) {
                 preview->setText(UTF8_("Stop"));
             }
             return true;
@@ -494,6 +496,16 @@ void LevelSettings::Leave(void)
     }
 
     // # Main Tab
+    const auto* volume = static_cast<CEGUI::Spinner*>(m_tabcontrol->getChild("level_settings_tab_main/spinner_music_volume"));
+    const int music_volume = static_cast<int>(volume->getCurrentValue());
+    const fs::path new_music = utf8_to_path(m_tabcontrol->getChild("level_settings_tab_main/combo_music_filename")->getText().c_str());
+    const bool music_changed = new_music != m_level->Get_Music_Filename();
+    if (pAudio->Is_Music_Playing() && (music_changed || music_volume != m_level->Get_Music_Volume()))
+        pAudio->Fadeout_Music(1000);
+    if (music_changed)
+        m_level->Set_Music(new_music);
+    m_level->Set_Music_Volume(music_volume);
+
     // filename
     fs::path level_filename = utf8_to_path(m_tabcontrol->getChild("level_settings_tab_main/editbox_level_filename")->getText().c_str());
     if (!level_filename.empty() && Trim_Filename(m_level->m_level_filename, false, false).compare(level_filename) != 0) {
@@ -501,13 +513,6 @@ void LevelSettings::Leave(void)
         if (Box_Question(_("Save ") + path_to_utf8(Trim_Filename(level_filename, false, false)) + " ?")) {
             m_level->Save();
         }
-    }
-    // music (relative to music/ directory)
-    fs::path new_music = utf8_to_path(m_tabcontrol->getChild("level_settings_tab_main/combo_music_filename")->getText().c_str());
-    // if the music is new
-    if (pAudio->Is_Music_Playing() && new_music.compare(m_level->Get_Music_Filename()) != 0) {
-        m_level->Set_Music(new_music);
-        pAudio->Fadeout_Music(1000);
     }
     // author
     m_level->Set_Author(m_tabcontrol->getChild("level_settings_tab_main/editbox_author")->getText().c_str());
