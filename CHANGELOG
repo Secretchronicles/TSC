@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Dispatch sprite touch callbacks through the Ruby interpreter
+	  of the scene where the collision occurred.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Bind the primary player to its scene's sprite manager so
 	  collisions and camera paths resolve it within that scene.
 		(by Lauri Ojansivu)

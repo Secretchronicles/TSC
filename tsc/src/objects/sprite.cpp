@@ -264,34 +264,23 @@ void CollidingSprite::Clear_Collisions(void)
 
 void CollidingSprite::Handle_Collision(ObjectCollision* collision)
 {
-    /* Issue the touch event, but only if we’re currently in
-     * a level (remember: Sprites are not only used in levels...)
-     * and that level is not being edited at the moment.
-     * Also needed as the MRuby interpreter is not initialized before
-     * Level construction. */
-    if (pActive_Level && pActive_Level->m_mruby && pLevel_Editor) {
-        if (!pLevel_Editor->m_enabled) {
-            /* For whatever reason, CollidingSprite is the superclass
-             * of Sprite (I’d expect it the other way round), so we have
-             * first to check whether we got a correct sprite object prior
-             * to handing it to the event (=> downcast). As all level-relevant
-             * sprites are real Sprites (rather than bare CollidingSprites),
-             * this doesn’t exclude important sprites from being listened to
-             * in MRuby. --Marvin Gülker (aka Quintus) */
-            Sprite* p_sprite = dynamic_cast<Sprite*>(this);
-            if (p_sprite) {
-                // Fire the event for both objects, eases registering
-                Scripting::TouchEvent evt1(collision->m_obj);
-                evt1.Fire(pActive_Level->m_mruby, p_sprite);
-                // Script callbacks can remove a sprite or reorder the scene's management array.
-                if (p_sprite->m_auto_destroy || !collision->Resolve_Target(m_sprite_manager))
-                    return;
+    // Only scenes with an interpreter can dispatch touch events. Suppress
+    // events while the level editor is active.
+    auto* interpreter = m_sprite_manager ? m_sprite_manager->Get_Script_Interpreter() : nullptr;
+    if (interpreter && pLevel_Editor && !pLevel_Editor->m_enabled) {
+        // Only concrete sprites can be passed as Ruby touch arguments.
+        if (auto* sprite = dynamic_cast<Sprite*>(this)) {
+            // Fire the event for both objects, eases registering
+            Scripting::TouchEvent evt1(collision->m_obj);
+            evt1.Fire(interpreter, sprite);
+            // Script callbacks can remove a sprite or reorder the scene's management array.
+            if (sprite->m_auto_destroy || !collision->Resolve_Target(m_sprite_manager))
+                return;
 
-                Scripting::TouchEvent evt2(p_sprite);
-                evt2.Fire(pActive_Level->m_mruby, collision->m_obj);
-                if (p_sprite->m_auto_destroy || !collision->Resolve_Target(m_sprite_manager))
-                    return;
-            }
+            Scripting::TouchEvent evt2(sprite);
+            evt2.Fire(interpreter, collision->m_obj);
+            if (sprite->m_auto_destroy || !collision->Resolve_Target(m_sprite_manager))
+                return;
         }
     }
 

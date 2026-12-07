@@ -23,6 +23,8 @@
 
 namespace TSC {
 
+    namespace Scripting { class MRubyInterpreter; }
+
     /* *** *** *** *** *** SpriteManager *** *** *** *** *** *** *** *** *** *** *** *** */
 
     class SpriteManager : public ObjectManager<Sprite> {
@@ -39,7 +41,8 @@ namespace TSC {
         bool Delete(size_t array_num, bool delete_data = true) override;
         bool Delete(Sprite* sprite, bool delete_data = true) override;
 
-        void Set_Script_State(mrb_state* state) { m_script_state = state; }
+        void Set_Script_Interpreter(Scripting::MRubyInterpreter* interpreter) { m_script_interpreter = interpreter; }
+        Scripting::MRubyInterpreter* Get_Script_Interpreter() const { return m_script_interpreter; }
 
 
         // Return a sprite copy
@@ -195,7 +198,7 @@ namespace TSC {
 
     private:
         void Release_UID(Sprite* sprite);
-        mrb_state* m_script_state = nullptr;
+        Scripting::MRubyInterpreter* m_script_interpreter = nullptr;
         Sprite* m_scene_player = nullptr;
 
         void Add(Sprite* sprite, bool replace_destroyed);

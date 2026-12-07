@@ -24,6 +24,7 @@
 #include "../enemies/enemy.hpp"
 #include "../core/global_basic.hpp"
 #include "../scripting/objects/mrb_uids.hpp"
+#include "../scripting/scripting.hpp"
 
 #include <algorithm>
 
@@ -122,8 +123,8 @@ void SpriteManager::Add(Sprite* sprite, bool replace_destroyed)
 
 void SpriteManager::Release_UID(Sprite* sprite)
 {
-    if (m_script_state)
-        Scripting::Invalidate_Cached_Sprite(m_script_state, sprite);
+    if (m_script_interpreter)
+        Scripting::Invalidate_Cached_Sprite(m_script_interpreter->Get_MRuby_State(), sprite);
     if (sprite->m_uid > 0) {
         // Put the freed UID back in the pool only after invalidating its Ruby binding.
         m_uid_pool.insert(sprite->m_uid);
@@ -279,8 +280,8 @@ void SpriteManager::Delete_All(bool delayed /* = false */)
         for (SpriteList::iterator itr = objects.begin(); itr != objects.end();) {
             // get object pointer
             Sprite* obj = (*itr);
-            if (m_script_state)
-                Scripting::Invalidate_Cached_Sprite(m_script_state, obj);
+            if (m_script_interpreter)
+                Scripting::Invalidate_Cached_Sprite(m_script_interpreter->Get_MRuby_State(), obj);
 
             if (obj->m_disallow_managed_delete) {
                 itr = objects.erase(itr);
