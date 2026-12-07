@@ -682,7 +682,8 @@ static mrb_value Preload_Image_Set(mrb_state* p_state, mrb_value self)
  *
  *   image=( path ) → path
  *
- * Change the sprite’s image to the given one.
+ * Change the sprite’s image to the given one. Raises C<ArgumentError>
+ * if the new artwork cannot be loaded and leaves the current image intact.
  *
  * =head4 Parameters
  *
@@ -699,9 +700,12 @@ static mrb_value Set_Image(mrb_state* p_state, mrb_value self)
     char* path = NULL;
     mrb_get_args(p_state, "z", &path);
 
-    Sprite* p_sprite = Get_Data_Ptr<Sprite>(p_state, self);
-    p_sprite->Set_Image(pVideo->Get_Surface(utf8_to_path(path), true));
+    auto* sprite = Get_Data_Ptr<Sprite>(p_state, self);
+    auto* image = pVideo->Get_Surface(utf8_to_path(path), false);
+    if (!image)
+        mrb_raisef(p_state, MRB_ARGUMENT_ERROR(p_state), "Cannot load sprite image '%s'.", path);
 
+    sprite->Set_Image(image);
     return mrb_str_new_cstr(p_state, path);
 }
 

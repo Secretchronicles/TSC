@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep a sprite's current artwork if a Ruby script requests
+	  a missing or unreadable replacement image.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Return the current artwork path from Ruby's Sprite#image
 	  and handle sprites without artwork safely.
 		(by Lauri Ojansivu)
