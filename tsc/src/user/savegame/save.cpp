@@ -312,7 +312,7 @@ mrb_value Save::Create_MRuby_Object(mrb_state* p_state)
     return mrb_obj_value(Data_Wrap_Struct(p_state, mrb_class_get(p_state, "LevelClass"), &Scripting::rtTSC_Scriptable, this));
 }
 
-int Save::Load_Game(unsigned int save_slot)
+int Save::Load_Game(unsigned int save_slot, bool reset_session)
 {
     std::unique_ptr<Save> savegame;
     try {
@@ -386,7 +386,9 @@ int Save::Load_Game(unsigned int save_slot)
         }
     }
 
-    if (has_snapshots && !pLevel_Manager->objects.empty())
+    if (reset_session)
+        pLevel_Player->Reset_Save();
+    else if (has_snapshots && !pLevel_Manager->objects.empty())
         pLevel_Manager->Unload();
 
     pLevel_Manager->m_game_values = savegame->m_game_values;
@@ -494,6 +496,7 @@ int Save::Load_Game(unsigned int save_slot)
             // active level
             if (save_level->m_player_position) {
                 pLevel_Manager->Set_Active(level);
+                pLevel_Player->Set_Sprite_Manager(level->m_sprite_manager);
                 level->m_scene_values = savegame->m_scene_values;
                 level->Init(false);
 

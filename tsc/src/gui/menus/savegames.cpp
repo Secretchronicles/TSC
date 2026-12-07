@@ -148,27 +148,13 @@ bool MenuSavegames::Button_Load_Clicked(const CEGUI::EventArgs& event)
         return true;
     }
 
-    // reset before actually loading the level to keep the level in the manager
-    pLevel_Player->Reset_Save();
-
     pAudio->Play_Sound("savegame_load.ogg");
-    std::string level_name = p_savegame->Get_Active_Level();
+    const auto level_name = p_savegame->Get_Active_Level();
     delete p_savegame;
-    p_savegame = NULL;
 
-    if (!level_name.empty()) {
-        Game_Action = GA_ENTER_LEVEL;
-        Level* level = pLevel_Manager->Load(level_name);
-        // only fade-out music if different
-        if (pActive_Level->Get_Music_Filename().compare(level->Get_Music_Filename()) != 0) {
-            Game_Action_Data_Start.add("music_fadeout", "1000");
-        }
-    }
-    else {
-        Game_Action = GA_ENTER_WORLD;
-        Game_Action_Data_Start.add("music_fadeout", "1000");
-    }
-
+    // The save may contain its own level XML even when its source is gone.
+    Game_Action = level_name.empty() ? GA_ENTER_WORLD : GA_ENTER_LEVEL;
+    Game_Action_Data_Start.add("music_fadeout", "1000");
     Game_Action_Data_Start.add("screen_fadeout", int_to_string(EFFECT_OUT_BLACK));
     Game_Action_Data_Start.add("screen_fadeout_speed", "3");
     Game_Action_Data_Middle.add("unload_menu", "1");

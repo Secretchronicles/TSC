@@ -202,6 +202,12 @@ void Handle_Game_Events(void)
             }
 
             Handle_Generic_Game_Events(current_game_action_data_start);
+            // Keep the menu alive until the selected save has been validated.
+            if (current_game_action_data_middle.exists("load_savegame") &&
+                !pSavegame->Load_Game(current_game_action_data_middle.getValueAsInteger("load_savegame"), true)) {
+                Handle_Generic_Game_Events(current_game_action_data_end);
+                return;
+            }
             Leave_Game_Mode(new_mode);
             Handle_Generic_Game_Events(current_game_action_data_middle);
             Enter_Game_Mode(new_mode);
@@ -311,9 +317,6 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
 
             pLevel_Manager->Abandon_Level();
         }
-    }
-    if (action_data.exists("load_savegame")) {
-        pSavegame->Load_Game(action_data.getValueAsInteger("load_savegame"));
     }
     if (action_data.exists("load_scene")) {
         pActive_Scene = Scene::Load_Scene(action_data.getValueAsString("load_scene"));

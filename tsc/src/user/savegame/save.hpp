@@ -57,7 +57,7 @@ namespace TSC {
         * 1 if level save
         * 2 if overworld save
         */
-        int Load_Game(unsigned int save_slot);
+        int Load_Game(unsigned int save_slot, bool reset_session = false);
         // Save the game with the given description
         bool Save_Game(unsigned int save_slot, std::string description);
 
