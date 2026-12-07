@@ -73,16 +73,16 @@ void GravityTrigger::Update()
         return;
     }
 
-    const bool player_inside = m_active && pLevel_Player && pLevel_Player->m_active &&
-        pLevel_Player->m_alex_type != ALEX_DEAD && pLevel_Player->m_sprite_manager == m_sprite_manager &&
-        m_col_rect.Intersects(pLevel_Player->m_col_rect);
+    auto* player = dynamic_cast<LevelPlayer*>(m_sprite_manager->Get_Scene_Player());
+    const bool player_inside = m_active && player && player->m_active &&
+        player->m_alex_type != ALEX_DEAD && m_col_rect.Intersects(player->m_col_rect);
     const bool entered = player_inside && !m_player_inside;
     m_player_inside = player_inside;
     if (!entered)
         return;
 
     if (m_target_uid == player_uid || m_target_uid == all_sprites)
-        pLevel_Player->Set_Gravity_Direction(m_direction);
+        player->Set_Gravity_Direction(m_direction);
 
     if (m_target_uid == all_sprites) {
         for (auto* object : m_sprite_manager->objects) {
