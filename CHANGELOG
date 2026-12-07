@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Add a Wind charm pickup that grants flight in custom levels.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Highlight Ruby keywords, comments, and strings in the level script editor.
 		(by Lauri Ojansivu)
 

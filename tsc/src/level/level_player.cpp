@@ -1744,7 +1744,7 @@ void LevelPlayer::Set_Type(Alex_type new_type, bool animation /* = true */, bool
             pAudio->Play_Sound("item/mushroom_blue.wav", RID_MUSHROOM_BLUE);
         }
         else if (new_type == ALEX_CAPE) {
-            pAudio->Play_Sound("item/feather.ogg", RID_FEATHER);
+            pAudio->Play_Sound("item/mushroom_blue.wav", RID_MUSHROOM_BLUE);
         }
         else if (new_type == ALEX_GHOST) {
             pAudio->Play_Sound("item/mushroom_ghost.ogg", RID_MUSHROOM_GHOST);

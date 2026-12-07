@@ -1,0 +1,20 @@
+#ifndef TSC_WIND_CHARM_HPP
+#define TSC_WIND_CHARM_HPP
+
+#include "powerup.hpp"
+
+namespace TSC {
+
+class WindCharm : public PowerUp {
+public:
+    WindCharm(XmlAttributes& attributes, SpriteManager* manager);
+    void Activate() override;
+
+protected:
+    WindCharm* Create_Copy() const override;
+    std::string Get_XML_Type_Name() override;
+};
+
+} // namespace TSC
+
+#endif

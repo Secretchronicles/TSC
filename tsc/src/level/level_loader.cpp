@@ -27,6 +27,7 @@
 #include "../objects/text_box.hpp"
 #include "../objects/jewel.hpp"
 #include "../objects/powerups/scuba_supply.hpp"
+#include "../objects/powerups/wind_charm.hpp"
 #include "../objects/powerups/berry.hpp"
 #include "../objects/powerups/fireplant.hpp"
 #include "../objects/powerups/cookie.hpp"
@@ -767,6 +768,7 @@ std::vector<Sprite*> LevelLoader::Create_Items_From_XML_Tag(const std::string& n
         {"cookie", Make_Sprite<Cookie>},
         {"scuba_gear", Make_Sprite<ScubaSupply>},
         {"air_bottle", Make_Sprite<ScubaSupply>},
+        {"wind_charm", Make_Sprite<WindCharm>},
         {"moon", Make_Sprite<Cookie>},
     };
     const auto& type = attributes["type"];

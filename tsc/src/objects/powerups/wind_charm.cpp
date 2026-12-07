@@ -1,0 +1,45 @@
+#include "wind_charm.hpp"
+
+#include "../../audio/audio.hpp"
+#include "../../core/i18n.hpp"
+#include "../../core/xml_attributes.hpp"
+#include "../../level/level_player.hpp"
+
+namespace TSC {
+
+WindCharm::WindCharm(XmlAttributes& attributes, SpriteManager* manager)
+    : PowerUp(manager)
+{
+    m_type = TYPE_WIND_CHARM;
+    m_name = _("Wind charm");
+    Set_Image(pVideo->Get_Surface("animation/particles/cloud.png"), true);
+    Set_Pos(attributes.fetch<float>("posx", 0), attributes.fetch<float>("posy", 0), true);
+}
+
+WindCharm* WindCharm::Create_Copy() const
+{
+    XmlAttributes attrs;
+    attrs["posx"] = float_to_string(m_start_pos_x);
+    attrs["posy"] = float_to_string(m_start_pos_y);
+    return new WindCharm(attrs, m_sprite_manager);
+}
+
+std::string WindCharm::Get_XML_Type_Name()
+{
+    return "wind_charm";
+}
+
+void WindCharm::Activate()
+{
+    if (!m_active)
+        return;
+
+    PowerUp::Activate();
+    pLevel_Player->Set_Type(ALEX_CAPE);
+    if (m_spawned)
+        Destroy();
+    else
+        Set_Active(false);
+}
+
+} // namespace TSC
