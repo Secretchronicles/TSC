@@ -17,6 +17,12 @@
 #include "doom_larry.hpp"
 #include "../core/xml_attributes.hpp"
 #include "../core/game_core.hpp"
+#include "../core/framerate.hpp"
+#include "../core/property_helper.hpp"
+#include "../audio/audio.hpp"
+#include "../gui/hud.hpp"
+#include "../scripting/events/downgrade_event.hpp"
+#include "../user/savegame/save_level.hpp"
 #include "../core/sprite_manager.hpp"
 #include "../core/i18n.hpp"
 #include "../level/level_player.hpp"
@@ -123,10 +129,129 @@ void DoomLarry::Kill_Objects_in_Explosion_Range()
     }
 }
 
+MegaLarry::MegaLarry(SpriteManager* manager) : DoomLarry(manager)
+{
+    Init();
+}
+
+MegaLarry::MegaLarry(XmlAttributes& attributes, SpriteManager* manager) : DoomLarry(attributes, manager)
+{
+    Init();
+}
+
+void MegaLarry::Init()
+{
+    m_type = TYPE_MEGA_LARRY;
+    m_name = "Mega Larry";
+    m_kill_points = 750;
+    Set_Custom_Scale(1.75f);
+}
+
+MegaLarry* MegaLarry::Create_Copy() const
+{
+    auto* copy = new MegaLarry(m_sprite_manager);
+    copy->Set_Pos(m_start_pos_x, m_start_pos_y, true);
+    copy->Set_Direction(m_start_direction);
+    return copy;
+}
+
+std::string MegaLarry::Get_XML_Type_Name()
+{
+    return "mega_larry";
+}
+
+void MegaLarry::Update_Health_Meter() const
+{
+    if (pActive_Level && pActive_Level->m_sprite_manager == m_sprite_manager && Game_Mode == MODE_LEVEL) {
+        const auto health = m_hits > 0
+            ? std::optional<float>(static_cast<float>(m_hits) / max_hits) : std::nullopt;
+        if (pActive_Level->m_boss_health != health) {
+            pActive_Level->m_boss_health = health;
+            gp_hud->Set_Boss_Health(health);
+        }
+    }
+}
+
+void MegaLarry::Update()
+{
+    m_hit_cooldown = std::max(0.0f, m_hit_cooldown - pFramerate->m_speed_factor);
+    if (m_dead) {
+        Enemy::Update();
+        return;
+    }
+    if (Can_Update_In_Range())
+        Update_Health_Meter();
+    Larry::Update();
+}
+
+void MegaLarry::DownGrade(bool)
+{
+    if (m_dead || m_hits == 0 || m_hit_cooldown > 0.0f)
+        return;
+
+    --m_hits;
+    m_hit_cooldown = 30.0f;
+    Update_Health_Meter();
+    Scripting::DowngradeEvent event(max_hits - m_hits, max_hits);
+    event.Fire(pActive_Level->m_mruby, this);
+
+    if (m_hits == 0) {
+        Larry::DownGrade(true);
+    }
+    else if (m_state != STA_RUN) {
+        m_explosion_counter = 0.0f;
+        Fuse();
+    }
+}
+
+void MegaLarry::On_Fuse_Expired()
+{
+    pAudio->Play_Sound(m_kill_sound);
+    Explosion_Animation();
+    m_explosion_counter = 0.0f;
+    Set_Moving_State(STA_WALK);
+    Kill_Objects_in_Explosion_Range();
+}
+
+void MegaLarry::Kill_Objects_in_Explosion_Range()
+{
+    // Use Larry's normal blast so surviving Alex can still finish the fight.
+    Larry::Kill_Objects_in_Explosion_Range();
+}
+
+void MegaLarry::Load_From_Savegame(SaveLevelObject* save)
+{
+    if (save->exists("boss_hits"))
+        m_hits = std::clamp(string_to_int(save->Get_Value("boss_hits")), 0, max_hits);
+    DoomLarry::Load_From_Savegame(save);
+    if (m_dead || m_hits == 0) {
+        m_hits = 0;
+        Set_Active(false);
+    }
+    else if (m_state == STA_RUN) {
+        // The base loader restores the raw state, so reselect the running images.
+        m_state = STA_STAY;
+        Set_Moving_State(STA_RUN);
+        m_velx_max = 3.0f;
+        m_explosion_counter = std::max(0.0f, string_to_float(save->Get_Value("boss_fuse")));
+    }
+}
+
+bool MegaLarry::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
+{
+    if (!DoomLarry::Save_To_Savegame_XML_Node(element))
+        return false;
+    Add_Property(element, "boss_hits", m_hits);
+    if (!m_dead && m_state == STA_RUN)
+        Add_Property(element, "boss_fuse", m_explosion_counter);
+    return true;
+}
+
 namespace TSC {
 namespace {
 
 const bool registered_doom_larry = Register_Level_Object<DoomLarry>("enemy", "doom_larry");
+const bool registered_mega_larry = Register_Level_Object<MegaLarry>("enemy", "mega_larry");
 
 } // namespace
 } // namespace TSC

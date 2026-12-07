@@ -139,7 +139,7 @@ void Larry::Update()
 
         constexpr float explosion_time = 200.0f;
         if (m_explosion_counter > explosion_time) {
-            DownGrade(true);
+            On_Fuse_Expired();
             return;
         }
 
@@ -402,6 +402,11 @@ void Larry::Kill_Objects_in_Explosion_Range()
     }
 }
 
+void Larry::On_Fuse_Expired()
+{
+    DownGrade(true);
+}
+
 void Larry::Explosion_Animation()
 {
     auto emit_smoke = [&](const char* image, unsigned int quota, float z_offset,
@@ -422,7 +427,7 @@ void Larry::Explosion_Animation()
     emit_smoke("animation/particles/smoke_grey_big.png", 6, 0.01f, 6.0f, 1.3f, 1.5f);
     emit_smoke("animation/particles/cloud.png", 4, 0.02f, 3.0f, 1.7f, 1.0f);
 
-    const std::string variant = m_type == TYPE_DOOM_LARRY ? "red" : "grey";
+    const std::string variant = (m_type == TYPE_DOOM_LARRY || m_type == TYPE_MEGA_LARRY) ? "red" : "grey";
     const bool mirrored = Is_Mirrored_Horizontally();
     const float angles[] = {225.0f, 315.0f, 135.0f, 45.0f};
     for (unsigned int piece = 0; piece < 4; ++piece) {

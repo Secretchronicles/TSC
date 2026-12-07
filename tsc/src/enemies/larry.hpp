@@ -57,6 +57,8 @@ namespace TSC {
     protected:
         virtual std::string Get_XML_Type_Name();
         virtual void Kill_Objects_in_Explosion_Range();
+        virtual void On_Fuse_Expired();
+        void Explosion_Animation();
 
         float m_explosion_counter;
         bool m_show_explosion_warning = false;
@@ -71,7 +73,6 @@ namespace TSC {
 
     private:
         void Init();
-        void Explosion_Animation();
 
         bool On_Editor_Direction_Select(const CEGUI::EventArgs& event);
     };

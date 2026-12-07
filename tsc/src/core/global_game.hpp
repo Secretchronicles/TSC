@@ -251,6 +251,7 @@ namespace TSC {
         TYPE_SCUBA_GEAR = 83,
         TYPE_AIR_BOTTLE = 84,
         TYPE_WIND_CHARM = 85,
+        TYPE_MEGA_LARRY = 86,
         // items
         TYPE_POWERUP = 23,
         TYPE_BERRY_GROWTH = 25,

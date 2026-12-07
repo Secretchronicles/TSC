@@ -35,6 +35,29 @@ namespace TSC {
         void Init();
     };
 
+    class MegaLarry final : public DoomLarry {
+    public:
+        MegaLarry(SpriteManager* manager);
+        MegaLarry(XmlAttributes& attributes, SpriteManager* manager);
+        MegaLarry* Create_Copy() const override;
+        void Update() override;
+        void DownGrade(bool force = false) override;
+        void Load_From_Savegame(SaveLevelObject* save) override;
+        bool Save_To_Savegame_XML_Node(xmlpp::Element* element) const override;
+
+    protected:
+        std::string Get_XML_Type_Name() override;
+        void On_Fuse_Expired() override;
+        void Kill_Objects_in_Explosion_Range() override;
+
+    private:
+        void Init();
+        void Update_Health_Meter() const;
+        static constexpr int max_hits = 3;
+        int m_hits = max_hits;
+        float m_hit_cooldown = 0.0f;
+    };
+
 }
 #endif
 
