@@ -356,7 +356,7 @@ void Camera::Update_Limit_Y(float& y) const
 
 bool Camera::Play_Path(const std::string& identifier, float speed, float hold_ticks,
                        std::function<void()> completed, std::function<void(unsigned int, const std::string&)> waypoint,
-                       unsigned int start_segment)
+                       unsigned int start_segment, const Sprite* owner, const CameraPathPlayback* restore)
 {
     if (m_path || !m_sprite_manager || !std::isfinite(speed) || speed <= 0.0f ||
         !std::isfinite(hold_ticks) || hold_ticks < 0.0f)
@@ -364,11 +364,14 @@ bool Camera::Play_Path(const std::string& identifier, float speed, float hold_ti
 
     auto path = std::make_unique<PathState>(m_sprite_manager);
     path->Set_Path_Identifier(identifier);
+    if (restore)
+        start_segment = restore->segment;
     if (!path->m_path || start_segment >= path->m_path->m_segments.size())
         return false;
 
     path->Move_From_Segment(start_segment);
     m_path = std::move(path);
+    m_path_owner = owner;
     m_path_speed = speed;
     m_path_hold_ticks = hold_ticks;
     m_path_segment_hold_ticks = 0.0f;
@@ -376,10 +379,31 @@ bool Camera::Play_Path(const std::string& identifier, float speed, float hold_ti
     m_path_completed = std::move(completed);
     m_path_waypoint = std::move(waypoint);
     m_x_offset = 0.0f;
-    const auto& origin = m_path->m_path->m_col_rect;
-    Set_Pos(origin.m_x + m_path->m_pos_x - game_res_w * 0.5f,
-            origin.m_y + m_path->m_pos_y - game_res_h * 0.5f);
+    if (restore) {
+        const auto& segment = m_path->m_path->m_segments[start_segment];
+        m_path->m_current_segment_pos = std::clamp(restore->distance, 0.0f, segment.m_distance);
+        m_path->m_pos_x = segment.m_x1 + segment.m_ux * m_path->m_current_segment_pos;
+        m_path->m_pos_y = segment.m_y1 + segment.m_uy * m_path->m_current_segment_pos;
+        m_path_segment_hold_ticks = restore->segment_hold_ticks;
+        m_path_hold_ticks = restore->end_hold_ticks;
+        m_path_at_end = restore->at_end;
+        Set_Pos(restore->x, restore->y);
+    }
+    else {
+        const auto& origin = m_path->m_path->m_col_rect;
+        Set_Pos(origin.m_x + m_path->m_pos_x - game_res_w * 0.5f,
+                origin.m_y + m_path->m_pos_y - game_res_h * 0.5f);
+    }
     return true;
+}
+
+std::optional<CameraPathPlayback> Camera::Get_Path_Playback(const Sprite& owner) const
+{
+    if (!m_path || !m_path->m_path || m_path_owner != &owner)
+        return std::nullopt;
+
+    return CameraPathPlayback{m_path->m_current_segment, m_path->m_current_segment_pos,
+        m_path_segment_hold_ticks, m_path_hold_ticks, m_x, m_y, m_path_at_end};
 }
 
 bool Camera::Toggle_Editor_Path_Preview(const std::string& path, float speed, float hold_ticks, unsigned int start_segment)

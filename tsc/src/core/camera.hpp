@@ -28,6 +28,17 @@
 namespace TSC {
 
     class PathState;
+    class Sprite;
+
+    struct CameraPathPlayback {
+        unsigned int segment;
+        float distance;
+        float segment_hold_ticks;
+        float end_hold_ticks;
+        float x;
+        float y;
+        bool at_end;
+    };
 
     /* *** *** *** *** *** *** *** How to move the camera *** *** *** *** *** *** *** *** */
     enum CameraMovement {
@@ -69,7 +80,9 @@ namespace TSC {
         void Update(void);
         bool Play_Path(const std::string& identifier, float speed, float hold_ticks = 0.0f,
                        std::function<void()> completed = {},
-                       std::function<void(unsigned int, const std::string&)> waypoint = {}, unsigned int start_segment = 0);
+                       std::function<void(unsigned int, const std::string&)> waypoint = {}, unsigned int start_segment = 0,
+                       const Sprite* owner = nullptr, const CameraPathPlayback* restore = nullptr);
+        std::optional<CameraPathPlayback> Get_Path_Playback(const Sprite& owner) const;
         bool Toggle_Editor_Path_Preview(const std::string& path, float speed, float hold_ticks, unsigned int start_segment);
         void Stop_Editor_Path_Preview();
 
@@ -142,6 +155,7 @@ namespace TSC {
         std::optional<GLPoint> m_editor_preview_origin;
         float m_editor_preview_offset = 0.0f;
         std::unique_ptr<PathState> m_path;
+        const Sprite* m_path_owner = nullptr;
         float m_path_speed = 0.0f;
         float m_path_hold_ticks = 0.0f;
         float m_path_segment_hold_ticks = 0.0f;

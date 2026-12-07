@@ -2,6 +2,7 @@
 #define TSC_CAMERA_PATH_TRIGGER_HPP
 
 #include "sprite.hpp"
+#include "../core/camera.hpp"
 
 #include <optional>
 
@@ -40,6 +41,7 @@ private:
     float m_hold_seconds;
     float m_delay_seconds;
     std::optional<float> m_delay_remaining;
+    std::optional<CameraPathPlayback> m_saved_playback;
     bool m_finish_level;
     bool m_script_only;
     bool m_played = false;

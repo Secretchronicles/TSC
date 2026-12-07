@@ -79,24 +79,54 @@ xmlpp::Element* CameraPathTrigger::Save_To_XML_Node(xmlpp::Element* parent)
 
 bool CameraPathTrigger::Save_To_Savegame_XML_Node(xmlpp::Element* node) const
 {
-    // Keep an armed countdown. A shot already in motion can be started again.
-    if (!m_completed && !m_delay_remaining)
+    auto playback = m_saved_playback;
+    if (m_played && !m_completed && pActive_Camera)
+        playback = pActive_Camera->Get_Path_Playback(*this);
+    if (!m_completed && !m_delay_remaining && !playback)
         return false;
 
     Sprite::Save_To_Savegame_XML_Node(node);
-    if (m_completed)
+    if (m_completed) {
         Add_Property(node, "camera_trigger_completed", true);
-    else
+    }
+    else if (playback) {
+        Add_Property(node, "camera_trigger_segment", playback->segment);
+        Add_Property(node, "camera_trigger_distance", playback->distance);
+        Add_Property(node, "camera_trigger_segment_hold", playback->segment_hold_ticks);
+        Add_Property(node, "camera_trigger_end_hold", playback->end_hold_ticks);
+        Add_Property(node, "camera_trigger_x", playback->x);
+        Add_Property(node, "camera_trigger_y", playback->y);
+        Add_Property(node, "camera_trigger_at_end", playback->at_end);
+    }
+    else {
         Add_Property(node, "camera_trigger_delay_ticks", std::max(0.0f, *m_delay_remaining));
+    }
     return true;
 }
 
 void CameraPathTrigger::Load_From_Savegame(SaveLevelObject* saved)
 {
     m_delay_remaining.reset();
+    m_saved_playback.reset();
     if (saved->Get_Value("camera_trigger_completed") == "1") {
         m_completed = true;
         m_played = true;
+    }
+    else if (saved->exists("camera_trigger_segment")) {
+        const CameraPathPlayback playback{
+            string_to_uint(saved->Get_Value("camera_trigger_segment")),
+            string_to_float(saved->Get_Value("camera_trigger_distance")),
+            string_to_float(saved->Get_Value("camera_trigger_segment_hold")),
+            string_to_float(saved->Get_Value("camera_trigger_end_hold")),
+            string_to_float(saved->Get_Value("camera_trigger_x")),
+            string_to_float(saved->Get_Value("camera_trigger_y")),
+            saved->Get_Value("camera_trigger_at_end") == "1",
+        };
+        if (std::isfinite(playback.distance) && playback.distance >= 0.0f &&
+            std::isfinite(playback.segment_hold_ticks) && playback.segment_hold_ticks >= 0.0f &&
+            std::isfinite(playback.end_hold_ticks) && playback.end_hold_ticks >= 0.0f &&
+            std::isfinite(playback.x) && std::isfinite(playback.y))
+            m_saved_playback = playback;
     }
     else if (!m_script_only && saved->exists("camera_trigger_delay_ticks")) {
         const float delay = string_to_float(saved->Get_Value("camera_trigger_delay_ticks"));
@@ -115,6 +145,10 @@ bool CameraPathTrigger::Can_Play() const
 
 void CameraPathTrigger::Update()
 {
+    if (m_saved_playback) {
+        Play();
+        return;
+    }
     if (m_script_only || editor_enabled || m_played || m_path.empty())
         return;
     if (!Can_Play()) {
@@ -149,6 +183,7 @@ bool CameraPathTrigger::Play()
         auto* trigger = dynamic_cast<CameraPathTrigger*>(manager->Get_by_UID(uid));
         return trigger == source && trigger->m_active && !trigger->m_auto_destroy ? trigger : nullptr;
     };
+    const auto* restore = m_saved_playback ? &*m_saved_playback : nullptr;
     m_played = pActive_Camera->Play_Path(m_path, m_speed, m_hold_seconds * speedfactor_fps,
         [find_trigger] {
             if (auto* trigger = find_trigger())
@@ -162,12 +197,15 @@ bool CameraPathTrigger::Play()
                 if (auto* trigger = find_trigger())
                     trigger->Reached_Cue(cue);
             }
-        });
+        }, 0, this, restore);
     if (!m_played)
         return false;
 
     m_delay_remaining.reset();
-    Started();
+    if (restore)
+        m_saved_playback.reset();
+    else
+        Started();
     return true;
 }
 
