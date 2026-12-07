@@ -100,7 +100,7 @@ bool Enemy::Has_Player_In_Region(const GLCircle& region, bool include_ghosts) co
 }
 
 std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertical_range, TargetAnchor anchor,
-                                           float min_horizontal_range) const
+                                           float min_horizontal_range, ObjectDirection facing) const
 {
     if (!m_sprite_manager)
         return std::nullopt;
@@ -119,6 +119,8 @@ std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertic
         const float dx = rect.m_x + rect.m_w * 0.5f - from.m_x;
         const float dy = rect.m_y + rect.m_h * vertical_anchor - (m_col_rect.m_y + m_col_rect.m_h * vertical_anchor);
         if (std::abs(dx) < min_horizontal_range || std::abs(dx) > horizontal_range || std::abs(dy) > vertical_range)
+            return;
+        if ((facing == DIR_LEFT && dx >= 0.0f) || (facing == DIR_RIGHT && dx <= 0.0f))
             return;
         const float distance = dx * dx + dy * dy;
         if (target && distance >= best_distance)

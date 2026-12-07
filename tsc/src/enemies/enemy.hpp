@@ -81,9 +81,10 @@ namespace TSC {
     protected:
         enum class TargetAnchor { Center, Feet };
 
-        // Find the nearest visible player in this scene within the inclusive ranges.
+        // Find the nearest visible player in this scene within the inclusive ranges and optional facing direction.
         std::optional<GLPoint> Player_Target(float horizontal_range, float vertical_range, TargetAnchor anchor,
-                                            float min_horizontal_range = 0.0f) const;
+                                            float min_horizontal_range = 0.0f,
+                                            ObjectDirection facing = DIR_UNDEFINED) const;
 
         // Test an attack region against living players in this scene.
         bool Has_Player_In_Region(const GLRect& region, bool include_ghosts = false) const;

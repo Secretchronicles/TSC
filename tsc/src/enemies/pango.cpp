@@ -10,8 +10,6 @@
 #include "../level/object_factory.hpp"
 #include "../objects/ball.hpp"
 
-#include <cmath>
-
 namespace TSC {
 
 Pango::Pango(XmlAttributes& attributes, SpriteManager* manager)
@@ -49,13 +47,7 @@ xmlpp::Element* Pango::Save_To_XML_Node(xmlpp::Element* parent)
 
 bool Pango::Sees_Player() const
 {
-    if (!pLevel_Player || !pLevel_Player->m_active || !m_ground_object)
-        return false;
-    const auto distance = pLevel_Player->m_pos_x - m_pos_x;
-    const auto forward = m_direction == DIR_LEFT ? -distance : distance;
-    return forward > 20.0f && forward < 180.0f &&
-        std::abs(pLevel_Player->m_col_rect.m_y + pLevel_Player->m_col_rect.m_h -
-                 (m_col_rect.m_y + m_col_rect.m_h)) < 30.0f;
+    return m_ground_object && Player_Target(180.0f, 30.0f, TargetAnchor::Feet, 20.0f, m_direction).has_value();
 }
 
 bool Pango::Is_Curled() const
@@ -86,7 +78,7 @@ void Pango::Update()
         break;
     case Phase::Windup:
         if (m_phase_ticks >= 18.0f)
-            Enter_Phase(Phase::Roll);
+            Enter_Phase(Sees_Player() ? Phase::Roll : Phase::Patrol);
         break;
     case Phase::Roll:
         if (m_phase_ticks >= 35.0f)
