@@ -522,22 +522,23 @@ CollisionValidType Flyon::Validate_Collision(Sprite* obj)
 
 void Flyon::Handle_Collision_Player(ObjectCollision* collision)
 {
+    auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj);
     // unknown direction
-    if (collision->m_direction == DIR_UNDEFINED) {
+    if (!player || collision->m_direction == DIR_UNDEFINED) {
         return;
     }
-    if (pLevel_Player->m_invincible) {
+    if (player->m_invincible) {
         DownGrade(true);
         return;
     }
 
-    if (pLevel_Player->m_alex_type != ALEX_SMALL && !pLevel_Player->m_invincible && collision->m_direction == m_direction) {
+    if (player->m_alex_type != ALEX_SMALL && !player->m_invincible && collision->m_direction == m_direction) {
         // todo : create again
         //pAudio->PlaySound( "player/alex_au.ogg", RID_ALEX_AU );
-        pLevel_Player->Action_Jump(true);
+        player->Action_Jump(true);
     }
 
-    pLevel_Player->DownGrade_Player();
+    player->DownGrade_Player();
 }
 
 void Flyon::Handle_out_of_Level(ObjectDirection dir)

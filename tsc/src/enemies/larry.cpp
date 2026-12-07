@@ -282,9 +282,10 @@ void Larry::Handle_Collision_Massive(ObjectCollision* p_collision)
 
 void Larry::Handle_Collision_Player(ObjectCollision* p_collision)
 {
-    if (p_collision->m_direction == DIR_UNDEFINED)
+    auto* player = dynamic_cast<LevelPlayer*>(p_collision->m_obj);
+    if (!player || p_collision->m_direction == DIR_UNDEFINED)
         return;
-    if (pLevel_Player->m_invincible) {
+    if (player->m_invincible) {
         DownGrade(true);
         return;
     }
@@ -292,13 +293,13 @@ void Larry::Handle_Collision_Player(ObjectCollision* p_collision)
     if (p_collision->m_direction == DIR_TOP) {
         if (m_state == STA_WALK) { //Only add points for the first jump that lights the fuse
             gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
-            pLevel_Player->Add_Kill_Multiplier();
+            player->Add_Kill_Multiplier();
         }
         DownGrade();
-        pLevel_Player->Action_Jump(true);
+        player->Action_Jump(true);
     }
     else
-        pLevel_Player->DownGrade_Player();
+        player->DownGrade_Player();
 
     if (p_collision->m_direction == DIR_LEFT || p_collision->m_direction == DIR_RIGHT)
         Turn_Around();

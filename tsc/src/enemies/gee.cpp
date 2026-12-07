@@ -507,37 +507,38 @@ CollisionValidType Gee::Validate_Collision(Sprite* obj)
 
 void Gee::Handle_Collision_Player(ObjectCollision* collision)
 {
+    auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj);
     // unknown direction
-    if (collision->m_direction == DIR_UNDEFINED) {
+    if (!player || collision->m_direction == DIR_UNDEFINED) {
         return;
     }
 
-    if (collision->m_direction == DIR_TOP && pLevel_Player->m_state != STA_FLY) {
+    if (collision->m_direction == DIR_TOP && player->m_state != STA_FLY) {
         pAudio->Play_Sound(m_kill_sound);
 
         DownGrade();
-        pLevel_Player->Action_Jump(true);
+        player->Action_Jump(true);
 
         gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
-        pLevel_Player->Add_Kill_Multiplier();
+        player->Add_Kill_Multiplier();
     }
-    else if (!pLevel_Player->m_invincible) {
-        if (pLevel_Player->m_alex_type != ALEX_SMALL) {
+    else if (!player->m_invincible) {
+        if (player->m_alex_type != ALEX_SMALL) {
             // todo : create again
             //pAudio->PlaySound( "player/alex_au.ogg", RID_ALEX_AU );
 
             if (collision->m_direction == DIR_BOTTOM) {
-                pLevel_Player->Action_Jump(true);
+                player->Action_Jump(true);
             }
             else if (collision->m_direction == DIR_LEFT) {
-                pLevel_Player->m_velx = -7.0f;
+                player->m_velx = -7.0f;
             }
             else if (collision->m_direction == DIR_RIGHT) {
-                pLevel_Player->m_velx = 7.0f;
+                player->m_velx = 7.0f;
             }
         }
 
-        pLevel_Player->DownGrade_Player();
+        player->DownGrade_Player();
 
         if (collision->m_direction == DIR_RIGHT || collision->m_direction == DIR_LEFT) {
             Turn_Around(collision->m_direction);

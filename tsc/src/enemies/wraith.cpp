@@ -57,7 +57,7 @@ bool Wraith::Can_Interact(const LevelPlayer& player) const
 
 CollisionValidType Wraith::Validate_Collision(Sprite* target)
 {
-    if (target == pLevel_Player && pLevel_Player && Can_Interact(*pLevel_Player))
+    if (auto* player = dynamic_cast<LevelPlayer*>(target); player && Can_Interact(*player))
         return COL_VTYPE_INTERNAL;
     return COL_VTYPE_NOT_VALID;
 }
@@ -105,17 +105,18 @@ void Wraith::DownGrade(bool force)
 
 void Wraith::Handle_Collision_Player(ObjectCollision* collision)
 {
-    if (!pLevel_Player || !Can_Interact(*pLevel_Player) || collision->m_direction == DIR_UNDEFINED)
+    auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj);
+    if (!player || !Can_Interact(*player) || collision->m_direction == DIR_UNDEFINED)
         return;
-    if (collision->m_direction == DIR_TOP && pLevel_Player->m_state != STA_FLY) {
+    if (collision->m_direction == DIR_TOP && player->m_state != STA_FLY) {
         DownGrade();
         pAudio->Play_Sound(m_kill_sound);
-        pLevel_Player->Action_Jump(true);
+        player->Action_Jump(true);
         gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y, "", white, true);
-        pLevel_Player->Add_Kill_Multiplier();
+        player->Add_Kill_Multiplier();
     }
-    else if (!pLevel_Player->m_invincible) {
-        pLevel_Player->DownGrade_Player();
+    else if (!player->m_invincible) {
+        player->DownGrade_Player();
     }
 }
 

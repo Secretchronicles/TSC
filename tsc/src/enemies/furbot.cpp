@@ -116,22 +116,23 @@ void Furbot::Handle_Collision_Massive(ObjectCollision* collision)
 
 void Furbot::Handle_Collision_Player(ObjectCollision* collision)
 {
-    if (collision->m_direction == DIR_UNDEFINED)
+    auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj);
+    if (!player || collision->m_direction == DIR_UNDEFINED)
         return;
-    if (collision->m_direction == DIR_TOP && pLevel_Player->m_state != STA_FLY) {
+    if (collision->m_direction == DIR_TOP && player->m_state != STA_FLY) {
         DownGrade();
-        pLevel_Player->Action_Jump(true);
+        player->Action_Jump(true);
         if (m_dead) {
             pAudio->Play_Sound(m_kill_sound);
             gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y, "", white, true);
-            pLevel_Player->Add_Kill_Multiplier();
+            player->Add_Kill_Multiplier();
         }
     }
-    else if (pLevel_Player->m_invincible) {
+    else if (player->m_invincible) {
         DownGrade(true);
     }
     else {
-        pLevel_Player->DownGrade_Player();
+        player->DownGrade_Player();
     }
 }
 

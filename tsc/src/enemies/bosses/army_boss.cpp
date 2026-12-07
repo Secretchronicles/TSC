@@ -797,13 +797,14 @@ CollisionValidType ArmyBoss::Validate_Collision(Sprite* obj)
 
 void ArmyBoss::Handle_Collision_Player(ObjectCollision* collision)
 {
-    if (collision->m_direction == DIR_UNDEFINED || (m_boss_state == ARMYBOSS_SHELL_RUN && m_player_counter > 0.0f) || m_state == STA_OBJ_LINKED) {
+    auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj);
+    if (!player || collision->m_direction == DIR_UNDEFINED || (m_boss_state == ARMYBOSS_SHELL_RUN && m_player_counter > 0.0f) || m_state == STA_OBJ_LINKED) {
         return;
     }
 
-    if (collision->m_direction == DIR_TOP && pLevel_Player->m_state != STA_FLY) {
+    if (collision->m_direction == DIR_TOP && player->m_state != STA_FLY) {
         if (m_boss_state == ARMYBOSS_WALK) {
-            gp_hud->Add_Points(250, pLevel_Player->m_pos_x, pLevel_Player->m_pos_y);
+            gp_hud->Add_Points(250, player->m_pos_x, player->m_pos_y);
 
             if (m_hits + 1 == m_max_hits) {
                 pAudio->Play_Sound("enemy/boss/turtle/big_hit.ogg");
@@ -813,11 +814,11 @@ void ArmyBoss::Handle_Collision_Player(ObjectCollision* collision)
             }
         }
         else if (m_boss_state == ARMYBOSS_SHELL_STAND) {
-            gp_hud->Add_Points(100, pLevel_Player->m_pos_x, pLevel_Player->m_pos_y);
+            gp_hud->Add_Points(100, player->m_pos_x, player->m_pos_y);
             pAudio->Play_Sound("enemy/army/shell/hit.ogg");
         }
         else if (m_boss_state == ARMYBOSS_SHELL_RUN) {
-            gp_hud->Add_Points(50, pLevel_Player->m_pos_x, pLevel_Player->m_pos_y);
+            gp_hud->Add_Points(50, player->m_pos_x, player->m_pos_y);
             pAudio->Play_Sound("enemy/army/shell/hit.ogg");
         }
 
@@ -836,7 +837,7 @@ void ArmyBoss::Handle_Collision_Player(ObjectCollision* collision)
         // if now running
         if (m_boss_state == ARMYBOSS_SHELL_RUN) {
             // if player is on the left side
-            if ((pLevel_Player->m_col_rect.m_w / 2) + pLevel_Player->m_pos_x < (m_col_rect.m_w / 2) + m_pos_x) {
+            if ((player->m_col_rect.m_w / 2) + player->m_pos_x < (m_col_rect.m_w / 2) + m_pos_x) {
                 Set_Direction(DIR_RIGHT);
                 m_velx = m_velx_max;
             }
@@ -847,11 +848,11 @@ void ArmyBoss::Handle_Collision_Player(ObjectCollision* collision)
             }
         }
 
-        pLevel_Player->Action_Jump(true);
+        player->Action_Jump(true);
     }
     else {
         if (m_boss_state == ARMYBOSS_WALK) {
-            pLevel_Player->DownGrade_Player();
+            player->DownGrade_Player();
             Turn_Around(collision->m_direction);
         }
         else if (m_boss_state == ARMYBOSS_SHELL_STAND) {
@@ -883,7 +884,7 @@ void ArmyBoss::Handle_Collision_Player(ObjectCollision* collision)
                 anim->Set_Direction_Range(180.0f, 180.0f);
 
                 // if player is on the left side
-                if ((pLevel_Player->m_col_rect.m_w / 2) + pLevel_Player->m_pos_x < (m_col_rect.m_w / 2) + m_pos_x) {
+                if ((player->m_col_rect.m_w / 2) + player->m_pos_x < (m_col_rect.m_w / 2) + m_pos_x) {
                     Set_Direction(DIR_RIGHT);
                     m_velx = m_velx_max;
                 }
@@ -895,7 +896,7 @@ void ArmyBoss::Handle_Collision_Player(ObjectCollision* collision)
 
                 // small upwards kick
                 if (collision->m_direction == DIR_BOTTOM) {
-                    m_vely = -5.0f + (pLevel_Player->m_vely * 0.3f);
+                    m_vely = -5.0f + (player->m_vely * 0.3f);
                 }
             }
 
@@ -907,11 +908,11 @@ void ArmyBoss::Handle_Collision_Player(ObjectCollision* collision)
             // bottom kicks upwards
             if (collision->m_direction == DIR_BOTTOM) {
                 // small upwards kick
-                m_vely = -5.0f + (pLevel_Player->m_vely * 0.3f);
+                m_vely = -5.0f + (player->m_vely * 0.3f);
             }
             // other directions downgrade
             else {
-                pLevel_Player->DownGrade_Player();
+                player->DownGrade_Player();
 
                 if (collision->m_direction == DIR_RIGHT || collision->m_direction == DIR_LEFT) {
                     Turn_Around(collision->m_direction);

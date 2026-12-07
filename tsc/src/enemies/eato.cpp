@@ -228,21 +228,22 @@ CollisionValidType Eato::Validate_Collision(Sprite* obj)
 
 void Eato::Handle_Collision_Player(ObjectCollision* collision)
 {
+    auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj);
     // unknown direction
-    if (collision->m_direction == DIR_UNDEFINED) {
+    if (!player || collision->m_direction == DIR_UNDEFINED) {
         return;
     }
 
     // only if not invincible
-    if (pLevel_Player->m_invincible <= 0.0f) {
+    if (player->m_invincible <= 0.0f) {
         // if player is big and not a bottom collision
-        if (pLevel_Player->m_alex_type != ALEX_SMALL && (collision->m_direction != DIR_BOTTOM)) {
+        if (player->m_alex_type != ALEX_SMALL && (collision->m_direction != DIR_BOTTOM)) {
             // todo : create again
             //pAudio->PlaySound( "player/alex_au.ogg", RID_ALEX_AU );
-            pLevel_Player->Action_Jump(true);
+            player->Action_Jump(true);
         }
 
-        pLevel_Player->DownGrade_Player();
+        player->DownGrade_Player();
     }
 }
 

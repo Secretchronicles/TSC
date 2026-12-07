@@ -303,12 +303,16 @@ CollisionValidType Spika::Validate_Collision(Sprite* obj)
 
 void Spika::Handle_Collision_Player(ObjectCollision* collision)
 {
-    if (pLevel_Player->m_invincible) {
+    auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj);
+    if (!player)
+        return;
+
+    if (player->m_invincible) {
         DownGrade(true);
         return;
     }
 
-    pLevel_Player->DownGrade_Player();
+    player->DownGrade_Player();
 
     if (collision->m_direction == DIR_LEFT || collision->m_direction == DIR_RIGHT) {
         m_velx = 0.0f;

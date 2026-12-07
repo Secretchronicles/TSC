@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Apply enemy contact effects to the player involved, including
+	  the eligibility rules for Snappy and hidden Wraiths.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Apply Beetle, Beetle Barrage, Pip and Krush contacts to the
 	  player who actually touched the enemy.
 		(by Lauri Ojansivu)

@@ -542,39 +542,40 @@ CollisionValidType Rokko::Validate_Collision(Sprite* obj)
 
 void Rokko::Handle_Collision_Player(ObjectCollision* collision)
 {
+    auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj);
     // if invalid
-    if (collision->m_direction == DIR_UNDEFINED) {
+    if (!player || collision->m_direction == DIR_UNDEFINED) {
         return;
     }
 
     if (m_direction == DIR_LEFT || m_direction == DIR_RIGHT) {
         // if invincible
-        if (pLevel_Player->m_invincible > 0.0f) {
+        if (player->m_invincible > 0.0f) {
             return;
         }
 
-        if (collision->m_direction == DIR_TOP && pLevel_Player->m_state != STA_FLY) {
+        if (collision->m_direction == DIR_TOP && player->m_state != STA_FLY) {
             gp_hud->Add_Points(m_kill_points, m_pos_x + m_rect.m_w / 3, m_pos_y - 10.0f, "", static_cast<uint8_t>(255), true);
             pAudio->Play_Sound(m_kill_sound);
-            pLevel_Player->Action_Jump(true);
+            player->Action_Jump(true);
 
-            pLevel_Player->Add_Kill_Multiplier();
+            player->Add_Kill_Multiplier();
             DownGrade();
         }
         else {
-            pLevel_Player->DownGrade_Player();
+            player->DownGrade_Player();
         }
     }
     else if (m_direction == DIR_UP || m_direction == DIR_DOWN) {
-        if ((collision->m_direction == DIR_LEFT || collision->m_direction == DIR_LEFT) && pLevel_Player->m_state == STA_FLY) {
+        if ((collision->m_direction == DIR_LEFT || collision->m_direction == DIR_LEFT) && player->m_state == STA_FLY) {
             gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
             pAudio->Play_Sound(m_kill_sound);
 
-            pLevel_Player->Add_Kill_Multiplier();
+            player->Add_Kill_Multiplier();
             DownGrade();
         }
         else {
-            pLevel_Player->DownGrade_Player();
+            player->DownGrade_Player();
         }
     }
 }

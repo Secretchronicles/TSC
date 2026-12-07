@@ -278,10 +278,14 @@ CollisionValidType StaticEnemy::Validate_Collision(Sprite* obj)
 
 void StaticEnemy::Handle_Collision_Player(ObjectCollision* collision)
 {
-    if (pLevel_Player->m_invincible)
+    auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj);
+    if (!player)
+        return;
+
+    if (player->m_invincible)
         DownGrade(true);
     else
-        pLevel_Player->DownGrade_Player();
+        player->DownGrade_Player();
 }
 
 void StaticEnemy::Handle_Collision_Enemy(ObjectCollision* collision)

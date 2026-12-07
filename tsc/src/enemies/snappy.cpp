@@ -123,8 +123,8 @@ void Snappy::DownGrade(bool force)
 
 CollisionValidType Snappy::Validate_Collision(Sprite* target)
 {
-    if (target == pLevel_Player)
-        return m_in_water && pLevel_Player->Is_Swimming() ? COL_VTYPE_INTERNAL : COL_VTYPE_NOT_VALID;
+    if (auto* player = dynamic_cast<LevelPlayer*>(target))
+        return m_in_water && player->Is_Swimming() ? COL_VTYPE_INTERNAL : COL_VTYPE_NOT_VALID;
     return Enemy::Validate_Collision(target);
 }
 
@@ -137,9 +137,10 @@ void Snappy::Handle_Collision_Massive(ObjectCollision* collision)
 
 void Snappy::Handle_Collision_Player(ObjectCollision* collision)
 {
-    if (m_in_water && collision->m_direction != DIR_UNDEFINED &&
-        pLevel_Player->Is_Swimming() && !pLevel_Player->m_invincible)
-        pLevel_Player->DownGrade_Player();
+    auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj);
+    if (player && m_in_water && collision->m_direction != DIR_UNDEFINED &&
+        player->Is_Swimming() && !player->m_invincible)
+        player->DownGrade_Player();
 }
 
 } // namespace TSC
