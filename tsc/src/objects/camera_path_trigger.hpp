@@ -3,6 +3,8 @@
 
 #include "sprite.hpp"
 
+#include <optional>
+
 namespace TSC {
 
 namespace Scripting {
@@ -24,10 +26,13 @@ protected:
 
 private:
     std::string m_path;
+    void Started();
     void Complete();
 
     float m_speed;
     float m_hold_seconds;
+    float m_delay_seconds;
+    std::optional<float> m_delay_remaining;
     bool m_finish_level;
     bool m_played = false;
 };

@@ -2,6 +2,7 @@
 
 #include "../core/camera.hpp"
 #include "../core/game_core.hpp"
+#include "../core/framerate.hpp"
 #include "../core/sprite_manager.hpp"
 #include "../level/level_settings.hpp"
 #include "../core/i18n.hpp"
@@ -23,12 +24,14 @@ CameraPathTrigger::CameraPathTrigger(XmlAttributes& attributes, SpriteManager* m
       m_path(attributes.fetch<std::string>("path", "")),
       m_speed(attributes.fetch<float>("speed", 6.0f)),
       m_hold_seconds(attributes.fetch<float>("hold_seconds", 0.0f)),
+      m_delay_seconds(attributes.fetch<float>("delay_seconds", 0.0f)),
       m_finish_level(attributes.fetch<bool>("finish_level", false))
 {
     if (!std::isfinite(m_speed))
         m_speed = 6.0f;
     m_speed = std::clamp(m_speed, 0.1f, 60.0f);
     m_hold_seconds = std::isfinite(m_hold_seconds) ? std::clamp(m_hold_seconds, 0.0f, 60.0f) : 0.0f;
+    m_delay_seconds = std::isfinite(m_delay_seconds) ? std::clamp(m_delay_seconds, 0.0f, 60.0f) : 0.0f;
 
     m_type = TYPE_CAMERA_PATH_TRIGGER;
     m_sprite_array = ARRAY_ACTIVE;
@@ -47,6 +50,7 @@ CameraPathTrigger* CameraPathTrigger::Create_Copy() const
     attributes["path"] = m_path;
     attributes["speed"] = float_to_string(m_speed);
     attributes["hold_seconds"] = float_to_string(m_hold_seconds);
+    attributes["delay_seconds"] = float_to_string(m_delay_seconds);
     attributes["finish_level"] = bool_to_string(m_finish_level);
     return new CameraPathTrigger(attributes, m_sprite_manager);
 }
@@ -58,6 +62,8 @@ xmlpp::Element* CameraPathTrigger::Save_To_XML_Node(xmlpp::Element* parent)
     Add_Property(node, "speed", m_speed);
     if (m_hold_seconds > 0.0f)
         Add_Property(node, "hold_seconds", m_hold_seconds);
+    if (m_delay_seconds > 0.0f)
+        Add_Property(node, "delay_seconds", m_delay_seconds);
     if (m_finish_level)
         Add_Property(node, "finish_level", true);
     return node;
@@ -67,20 +73,46 @@ void CameraPathTrigger::Update()
 {
     if (Game_Mode != MODE_LEVEL || editor_enabled || m_played || m_path.empty())
         return;
-    if (pActive_Camera && pLevel_Player && pLevel_Player->m_active &&
-        pLevel_Player->m_alex_type != ALEX_DEAD && m_col_rect.Intersects(pLevel_Player->m_col_rect)) {
-        m_played = pActive_Camera->Play_Path(m_path, m_speed, m_hold_seconds * speedfactor_fps,
-            [source = this, manager = m_sprite_manager, uid = m_uid] {
-                if (!pActive_Level || pActive_Level->m_sprite_manager != manager)
-                    return;
-                if (auto* trigger = dynamic_cast<CameraPathTrigger*>(manager->Get_by_UID(uid));
-                    trigger == source && trigger->m_active && !trigger->m_auto_destroy)
-                    trigger->Complete();
-            });
+    if (!pActive_Camera || !pActive_Level || pActive_Level->m_sprite_manager != m_sprite_manager ||
+        !pLevel_Player || !pLevel_Player->m_active || pLevel_Player->m_alex_type == ALEX_DEAD) {
+        m_delay_remaining.reset();
+        return;
     }
+
+    if (!m_delay_remaining) {
+        if (!m_col_rect.Intersects(pLevel_Player->m_col_rect))
+            return;
+        // Entering arms the shot even if Alex leaves before the delay ends.
+        m_delay_remaining = m_delay_seconds * speedfactor_fps;
+    }
+    else {
+        *m_delay_remaining -= pFramerate->m_speed_factor;
+    }
+    if (*m_delay_remaining > 0.0f)
+        return;
+
+    m_played = pActive_Camera->Play_Path(m_path, m_speed, m_hold_seconds * speedfactor_fps,
+        [source = this, manager = m_sprite_manager, uid = m_uid] {
+            if (!pActive_Level || pActive_Level->m_sprite_manager != manager)
+                return;
+            if (auto* trigger = dynamic_cast<CameraPathTrigger*>(manager->Get_by_UID(uid));
+                trigger == source && trigger->m_active && !trigger->m_auto_destroy)
+                trigger->Complete();
+        });
+    if (m_played)
+        Started();
+    else if (m_delay_seconds == 0.0f || !m_col_rect.Intersects(pLevel_Player->m_col_rect))
+        m_delay_remaining.reset();
 }
 
 namespace {
+
+class Camera_Path_Start_Event : public Scripting::Event {
+public:
+    std::string Event_Name() override { return "start"; }
+};
+
+MRUBY_IMPLEMENT_EVENT(start);
 
 class Camera_Path_Complete_Event : public Scripting::Event {
 public:
@@ -90,6 +122,12 @@ public:
 MRUBY_IMPLEMENT_EVENT(complete);
 
 } // namespace
+
+void CameraPathTrigger::Started()
+{
+    Camera_Path_Start_Event event;
+    event.Fire(pActive_Level->m_mruby, this);
+}
 
 void CameraPathTrigger::Complete()
 {
@@ -110,6 +148,7 @@ void Scripting::Init_Camera_Path_Trigger(mrb_state* state)
     auto* klass = mrb_define_class(state, "CameraPathTrigger", mrb_class_get(state, "Sprite"));
     MRB_SET_INSTANCE_TT(klass, MRB_TT_DATA);
     mrb_undef_class_method(state, klass, "new");
+    mrb_define_method(state, klass, "on_start", MRUBY_EVENT_HANDLER(start), MRB_ARGS_BLOCK());
     mrb_define_method(state, klass, "on_complete", MRUBY_EVENT_HANDLER(complete), MRB_ARGS_BLOCK());
 }
 
@@ -143,6 +182,18 @@ void CameraPathTrigger::Editor_Activate()
             return true;
         });
     pLevel_Editor->Add_Config_Widget(UTF8_("Camera speed"), UTF8_("Distance the camera travels per game tick."), speed);
+    auto* delay = static_cast<CEGUI::Spinner*>(windows.createWindow("TSCLook256/Spinner", "camera_trigger_delay"));
+    delay->setTextInputMode(CEGUI::Spinner::FloatingPoint);
+    delay->setMinimumValue(0.0f);
+    delay->setMaximumValue(60.0f);
+    delay->setStepSize(0.25f);
+    delay->setCurrentValue(m_delay_seconds);
+    delay->subscribeEvent(CEGUI::Spinner::EventValueChanged, [this, delay](const CEGUI::EventArgs&) {
+        m_delay_seconds = static_cast<float>(delay->getCurrentValue());
+        return true;
+    });
+    pLevel_Editor->Add_Config_Widget(UTF8_("Start delay"), UTF8_("Seconds to wait after Alex enters the trigger."), delay);
+
     auto* hold = static_cast<CEGUI::Spinner*>(windows.createWindow("TSCLook256/Spinner", "camera_trigger_hold"));
     hold->setTextInputMode(CEGUI::Spinner::FloatingPoint);
     hold->setMinimumValue(0.0f);

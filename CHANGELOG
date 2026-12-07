@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Add an editable start delay to camera path triggers, and let level
+	  scripts run an on_start handler when a camera shot begins.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve Snapping Book and Flying Book attack phases and timers
 	  when saving a level, including the Flying Book's return point.
 		(by Lauri Ojansivu)
