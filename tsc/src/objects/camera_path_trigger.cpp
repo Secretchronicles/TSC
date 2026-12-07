@@ -19,7 +19,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <set>
 
 namespace TSC {
 
@@ -247,14 +246,7 @@ void CameraPathTrigger::Editor_Activate()
 {
     auto& windows = CEGUI::WindowManager::getSingleton();
     auto* path = static_cast<CEGUI::Combobox*>(windows.createWindow("TSCLook256/Combobox", "camera_trigger_path"));
-    std::set<std::string> identifiers;
-    for (const auto* sprite : m_sprite_manager->objects) {
-        const auto* route = dynamic_cast<const Path*>(sprite);
-        if (route && !route->m_auto_destroy && !route->m_spawned && !route->m_identifier.empty())
-            identifiers.insert(route->m_identifier);
-    }
-    for (const auto& identifier : identifiers)
-        path->addItem(new CEGUI::ListboxTextItem(reinterpret_cast<const CEGUI::utf8*>(identifier.c_str())));
+    Path::Add_Editor_Path_Items(*path, *m_sprite_manager);
 
     // Keep the text editable for routes that a level script creates later.
     path->setText(reinterpret_cast<const CEGUI::utf8*>(m_path.c_str()));

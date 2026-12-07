@@ -37,6 +37,7 @@
 #include <cmath>
 #include <limits>
 #include <numeric>
+#include <set>
 
 namespace TSC {
 
@@ -804,6 +805,18 @@ bool Path::Is_Draw_Valid(void)
     return true;
 }
 
+void Path::Add_Editor_Path_Items(CEGUI::Combobox& chooser, const SpriteManager& sprites)
+{
+    std::set<std::string> identifiers;
+    for (const auto* sprite : sprites.objects) {
+        const auto* route = dynamic_cast<const Path*>(sprite);
+        if (route && !route->m_auto_destroy && !route->m_spawned && !route->m_identifier.empty())
+            identifiers.insert(route->m_identifier);
+    }
+    for (const auto& identifier : identifiers)
+        chooser.addItem(new CEGUI::ListboxTextItem(reinterpret_cast<const CEGUI::utf8*>(identifier.c_str())));
+}
+
 void Path::Editor_Activate(void)
 {
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
@@ -995,14 +1008,16 @@ void Path::Editor_Activate(void)
     });
     pLevel_Editor->Add_Config_Widget(UTF8_("Actor follows segment"), UTF8_("Move the selected object while the camera crosses this segment."), mp_camera_actor_follows);
 
-    mp_camera_actor_path = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "path_segment_camera_actor_path"));
+    auto* actor_path = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "path_segment_camera_actor_path"));
+    Add_Editor_Path_Items(*actor_path, *m_sprite_manager);
+    mp_camera_actor_path = actor_path->getEditbox();
     mp_camera_actor_path->setText(reinterpret_cast<const CEGUI::utf8*>(
         m_segments[m_editor_selected_segment].m_camera_actor_path.c_str()));
     mp_camera_actor_path->subscribeEvent(CEGUI::Editbox::EventTextChanged, [this](const CEGUI::EventArgs&) {
         m_segments[m_editor_selected_segment].m_camera_actor_path = mp_camera_actor_path->getText().c_str();
         return true;
     });
-    pLevel_Editor->Add_Config_Widget(UTF8_("Actor path"), UTF8_("Identifier of a separate path for the actor. Leave empty to use this camera segment."), mp_camera_actor_path);
+    pLevel_Editor->Add_Config_Widget(UTF8_("Actor path"), UTF8_("Identifier of a separate path for the actor. Leave empty to use this camera segment."), actor_path);
 
     mp_camera_actor_rotation = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "path_segment_camera_actor_rotation"));
     const auto rotation = m_segments[m_editor_selected_segment].m_camera_actor_rotation;

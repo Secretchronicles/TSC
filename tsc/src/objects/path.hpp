@@ -215,6 +215,7 @@ namespace TSC {
         virtual bool Is_Draw_Valid(void);
 
         // level editor activation
+        static void Add_Editor_Path_Items(CEGUI::Combobox& chooser, const SpriteManager& sprites);
         virtual void Editor_Activate(void);
         // level editor deactivation
         virtual void Editor_Deactivate(void);
