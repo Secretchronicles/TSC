@@ -1,3 +1,5 @@
+=encoding utf8
+
 =head1 TSC Scripting API documentation
 
 These are the Secret Chronicles of the Scripting API documentation,
@@ -150,6 +152,34 @@ register for the C<touch> event of a L<Furball>, which somewhere up the
 inheritance chain is a L<Sprite> (where the C<touch> event is initially
 defiend). Therefore, if you don’t find the event you’re looking for in
 your object’s class’ documentation, try the superclass’ documentation.
+
+=head2 Cinematic camera paths
+
+In the level editor, add a Path and give it an identifier. Add a Camera
+Path Trigger and enter the same identifier in its Camera path field.
+Select Script only if the trigger should wait for a script call.
+
+Look up the trigger by its UID and call C<play> to start the shot
+immediately. The Start delay setting applies to touch activation.
+C<play> returns C<true> when the shot starts and C<false> if it cannot
+start, for example when another shot is playing. Each trigger plays
+once per level run.
+
+Register C<on_start>, C<on_waypoint> and C<on_complete> blocks before
+starting the shot. C<on_waypoint> receives the one-based index of the
+segment that just ended. C<on_complete> runs after the final hold.
+
+For example, if UID 77 is the first camera trigger and UID 790 is a
+script-only trigger, play the second shot when the first ends.
+
+    intro = UIDS[77]
+    reveal = UIDS[790]
+
+    reveal.on_waypoint do |segment|
+      Level.display_info_message("The door is open.") if segment == 1
+    end
+
+    intro.on_complete { UIDS[790].play }
 
 =head2 Organisation of the documentation
 
