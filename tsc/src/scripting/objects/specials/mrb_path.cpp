@@ -223,7 +223,9 @@ static mrb_value Add_Segment(mrb_state* p_state, mrb_value self)
     }
 
     Path*         p_path    = Get_Data_Ptr<Path>(p_state, self);
-    PathSegment* p_segment = Get_Data_Ptr<PathSegment>(p_state, segment);
+    auto* p_segment = static_cast<PathSegment*>(mrb_data_get_ptr(p_state, segment, &rtTSC_Path_Segment));
+    if (!p_segment)
+        mrb_raise(p_state, MRB_TYPE_ERROR(p_state), "Uninitialized Path::Segment.");
 
     p_path->Add_Segment(*p_segment);
 
@@ -287,9 +289,8 @@ static mrb_value Each_Segment(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Segments(mrb_state* p_state, mrb_value self)
 {
-    mrb_value ary;
-
     Path* p_path = Get_Data_Ptr<Path>(p_state, self);
+    auto ary = mrb_ary_new_capa(p_state, p_path->m_segments.size());
 
     Path::PathList::const_iterator iter;
     struct RClass* p_rcPath_Segment = mrb_class_get_under(p_state, mrb_class_get(p_state, "Path"), "Segment");
@@ -347,12 +348,12 @@ static mrb_value Segments(mrb_state* p_state, mrb_value self)
  */
 static mrb_value PS_Initialize(mrb_state* p_state, mrb_value self)
 {
-    float startx, starty, targetx, targety;
+    mrb_float startx, starty, targetx, targety;
     mrb_get_args(p_state, "ffff", &startx, &starty, &targetx, &targety);
 
     PathSegment* p_segment = new PathSegment();
     DATA_PTR(self) = p_segment;
-    DATA_TYPE(self) = &rtTSC_Scriptable;
+    DATA_TYPE(self) = &rtTSC_Path_Segment;
 
     p_segment->Set_Pos(startx, starty, targetx, targety);
 

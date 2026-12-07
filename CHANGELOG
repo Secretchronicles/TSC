@@ -1,5 +1,10 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix creation and enumeration of path segments in level scripts.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Save path assignments changed by level scripts, including
 	  followers detached from their original paths.
 		(by Lauri Ojansivu)
