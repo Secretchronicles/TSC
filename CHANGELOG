@@ -1,5 +1,11 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
+	* Save the current orbit angle of circular moving platforms so
+	  they resume the same motion after loading.
+		(by Lauri Ojansivu)
+
+2026-12-07  Lauri Ojansivu  <x@xet7.org>
+
 	* Restore progress within a path segment for moving platforms and
 	  other followers, including saves using the old field spelling.
 		(by Lauri Ojansivu)

@@ -37,6 +37,7 @@
 #include "../level/level_settings.hpp"
 #include "../core/editor/editor.hpp"
 #include "../level/level_editor.hpp"
+#include <cmath>
 
 namespace TSC {
 
@@ -242,6 +243,12 @@ void MovingPlatform::Load_From_Savegame(SaveLevelObject* save_object)
         m_platform_state = static_cast<MovingPlatformState>(string_to_int(save_object->Get_Value("platform_state")));
     }
 
+    if (m_move_type == MOVING_PLATFORM_TYPE_CIRCLE && save_object->exists("moving_angle")) {
+        const float angle = string_to_float(save_object->Get_Value("moving_angle"));
+        if (std::isfinite(angle))
+            m_moving_angle = angle;
+    }
+
     // path state
     m_path_state.Load_From_Savegame(save_object);
 }
@@ -252,6 +259,9 @@ bool MovingPlatform::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 
     // platform state
     Add_Property(p_element, "platform_state", int_to_string(m_platform_state));
+
+    if (m_move_type == MOVING_PLATFORM_TYPE_CIRCLE)
+        Add_Property(p_element, "moving_angle", m_moving_angle);
 
     // path state
     m_path_state.Save_To_Savegame_XML_Node(p_element);
