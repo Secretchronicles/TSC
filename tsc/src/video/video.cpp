@@ -946,12 +946,15 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
             if (!cached_png.empty() && fs::is_regular_file(source_png)) {
                 boost::system::error_code cache_error;
                 boost::system::error_code source_error;
-                boost::system::error_code settings_error;
                 const auto cached_time = fs::last_write_time(cached_png, cache_error);
                 const auto source_time = fs::last_write_time(source_png, source_error);
-                const auto settings_time = fs::last_write_time(settings_file, settings_error);
-                if (!cache_error && !source_error && !settings_error &&
-                    cached_time >= source_time && cached_time >= settings_time &&
+                const auto cache_covers_settings = [&](const fs::path& dependency) {
+                    boost::system::error_code error;
+                    const auto settings_time = fs::last_write_time(dependency, error);
+                    return !error && cached_time >= settings_time;
+                };
+                if (!cache_error && !source_error && cached_time >= source_time &&
+                    std::all_of(settings->m_dependencies.begin(), settings->m_dependencies.end(), cache_covers_settings) &&
                     fs::is_regular_file(cached_png)) {
                     successfully_loaded = p_sf_image->loadFromFile(std::filesystem::path(cached_png.native()));
                     if (successfully_loaded)

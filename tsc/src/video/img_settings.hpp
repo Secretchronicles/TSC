@@ -21,6 +21,7 @@
 #include "../core/file_parser.hpp"
 #include "../video/gl_surface.hpp"
 #include "../core/math/rect.hpp"
+#include <vector>
 
 namespace TSC {
 
@@ -44,6 +45,8 @@ namespace TSC {
         boost::filesystem::path m_base_dir;
         // inherit base settings
         bool m_base_settings;
+        // Settings files read or sought during inheritance, including this file.
+        std::vector<boost::filesystem::path> m_dependencies;
 
         // internal drawing offset
         int m_int_x;
