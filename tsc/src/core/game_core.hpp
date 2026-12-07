@@ -103,11 +103,6 @@ namespace TSC {
 // Clear the complete input event queue
     void Clear_Input_Events(void);
 
-    /* Preload the common images into the image manager
-     * draw_gui : if set use the loading screen gui for drawing
-     */
-    void Preload_Images(bool draw_gui = false);
-
     /* Preload the common sounds into the sound manager
      * draw_gui : if set use the loading screen gui for drawing
      */

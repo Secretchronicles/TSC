@@ -180,14 +180,6 @@ void Editor::Init(void)
     parse_menu_file();
     populate_menu();
 
-    /* Fill in the creatable objects for each menu entry; first the
-     * image items (= static sprites with a .settings file), then the
-     * special items (= everything else, such as enemies).  The
-     * function menu entries are handled in the
-     * on_menu_selection_changed() event handler function. */
-    load_image_items();
-    load_special_items();
-
     mp_editor_tabpane->subscribeEvent(CEGUI::Window::EventMouseEntersArea, CEGUI::Event::Subscriber(&Editor::on_mouse_enter, this));
     mp_editor_tabpane->subscribeEvent(CEGUI::Window::EventMouseLeavesArea, CEGUI::Event::Subscriber(&Editor::on_mouse_leave, this));
 
@@ -206,6 +198,8 @@ void Editor::Unload(void)
     std::vector<EditorMenuEntry*>::iterator iter;
     for(iter=m_menu_entries.begin(); iter != m_menu_entries.end(); iter++)
         delete *iter;
+    m_menu_entries.clear();
+    m_item_catalog_loaded = false;
 
     if (mp_editor_root) {
         CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->removeChild(mp_editor_root);
@@ -233,6 +227,7 @@ void Editor::Enable(SpriteManager* p_edited_sprite_manager)
 
     // TRANS: displayed to the user when opening the editor
     Draw_Static_Text(_("Loading"), &orange, NULL, false);
+    Load_Item_Catalog();
 
     pAudio->Play_Sound("editor/enter.ogg");
     pMouseCursor->Set_Active(true);
@@ -1043,6 +1038,21 @@ void Editor::populate_menu()
         p_item->setUserData(*iter);
         mp_menu_listbox->addItem(p_item);
     }
+}
+
+void Editor::Load_Item_Catalog()
+{
+    if (m_item_catalog_loaded)
+        return;
+
+    /* Fill in the creatable objects for each menu entry; first the
+     * image items (= static sprites with a .settings file), then the
+     * special items (= everything else, such as enemies).  The
+     * function menu entries are handled in the
+     * on_menu_selection_changed() event handler function. */
+    load_image_items();
+    load_special_items();
+    m_item_catalog_loaded = true;
 }
 
 /// Load the static .settings-file based objects into the editor menu.

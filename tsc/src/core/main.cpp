@@ -327,11 +327,11 @@ void Init_Game(void)
     pMenuCore = new MenuCore();
     pSavegame = new Savegame();
 
-    // cache
-    TSC_DEBUG_LOG("Preloading images and sounds...\n");
-    Preload_Images(true);
+    // Level assets and alternate player forms load through the image cache
+    // when the level loader or the active form first requests them.
+    TSC_DEBUG_LOG("Preloading sounds...\n");
     Preload_Sounds(true);
-    TSC_DEBUG_LOG("Done preloading images and sounds.\n");
+    TSC_DEBUG_LOG("Done preloading sounds.\n");
     Loading_Screen_Exit();
 }
 

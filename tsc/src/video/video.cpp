@@ -489,8 +489,8 @@ float Video::Window_To_Game_Width(float width) const
 }
 
 /**
- * Create the cache of downscaled images. This function
- * expects to be run while the loading screen is active,
+ * Select the cache directory for this resolution. An explicit rebuild
+ * precomputes the downscaled images and runs while the loading screen is active,
  * i.e. the caller must make sure to have called Loading_Screen_Init()
  * prior to this function and has to call Loading_Screen_Exit() when
  * he is done with this function (and everything else he wants to
@@ -536,6 +536,12 @@ void Video::Init_Image_Cache(bool recreate /* = false */)
     }
     // cache available
     else {
+        m_imgcache_dir = imgcache_dir_active;
+        return;
+    }
+
+    // Normal startup creates entries only as textures are requested.
+    if (!recreate) {
         m_imgcache_dir = imgcache_dir_active;
         return;
     }
@@ -875,6 +881,18 @@ GLSurface* Video::Get_Surface(fs::path filename, bool print_errors /* = true */)
     return image;
 }
 
+fs::path Video::Image_Cache_Path(const fs::path& filename) const
+{
+    if (m_imgcache_dir.empty())
+        return {};
+
+    const auto relative = fs_relative(pResource_Manager->Get_Game_Data_Directory(), filename);
+    if (relative.empty() || relative.is_absolute() || *relative.begin() == "..")
+        return {};
+
+    return m_imgcache_dir / relative;
+}
+
 Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool load_settings /* = true */, bool print_errors /* = true */) const
 {
     // pixmaps dir must be given
@@ -903,23 +921,20 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
             }
 
             // The cache is generated only for images under the game data directory.
-            if (!m_imgcache_dir.empty() && fs::is_regular_file(source_png)) {
-                const auto relative = fs_relative(pResource_Manager->Get_Game_Data_Directory(), filename);
-                if (!relative.empty() && !relative.is_absolute() && *relative.begin() != "..") {
-                    const auto cached_png = m_imgcache_dir / relative;
-                    boost::system::error_code cache_error;
-                    boost::system::error_code source_error;
-                    boost::system::error_code settings_error;
-                    const auto cached_time = fs::last_write_time(cached_png, cache_error);
-                    const auto source_time = fs::last_write_time(source_png, source_error);
-                    const auto settings_time = fs::last_write_time(settings_file, settings_error);
-                    if (!cache_error && !source_error && !settings_error &&
-                        cached_time >= source_time && cached_time >= settings_time &&
-                        fs::is_regular_file(cached_png)) {
-                        successfully_loaded = p_sf_image->loadFromFile(path_to_utf8(cached_png));
-                        if (successfully_loaded)
-                            final_png_path = cached_png;
-                    }
+            const auto cached_png = Image_Cache_Path(filename);
+            if (!cached_png.empty() && fs::is_regular_file(source_png)) {
+                boost::system::error_code cache_error;
+                boost::system::error_code source_error;
+                boost::system::error_code settings_error;
+                const auto cached_time = fs::last_write_time(cached_png, cache_error);
+                const auto source_time = fs::last_write_time(source_png, source_error);
+                const auto settings_time = fs::last_write_time(settings_file, settings_error);
+                if (!cache_error && !source_error && !settings_error &&
+                    cached_time >= source_time && cached_time >= settings_time &&
+                    fs::is_regular_file(cached_png)) {
+                    successfully_loaded = p_sf_image->loadFromFile(path_to_utf8(cached_png));
+                    if (successfully_loaded)
+                        final_png_path = cached_png;
                 }
             }
         }
@@ -973,7 +988,15 @@ GLSurface* Video::Load_GL_Surface(boost::filesystem::path filename, bool use_set
         SizeInt size = settings->Get_Surface_Size(p_sf_image);
         Apply_Max_Texture_Size(size.m_width, size.m_height);
         // get basic settings surface
-        image = pVideo->Create_Texture(p_sf_image, settings->m_mipmap, size.m_width, size.m_height);
+        fs::path cache_path;
+        // Very low quality may shrink textures further. Preserve the cache
+        // at the standard size so other quality settings can reuse it.
+        if (settings->m_width > 0 && settings->m_height > 0 && m_texture_quality >= 0.25f) {
+            cache_path = Image_Cache_Path(filename);
+            if (software_image.m_real_png_path == cache_path)
+                cache_path.clear();
+        }
+        image = Create_Texture(p_sf_image, settings->m_mipmap, size.m_width, size.m_height, cache_path);
         // apply settings
         settings->Apply(image);
         delete settings;
@@ -1025,7 +1048,7 @@ sf::Image* Video::Convert_To_Final_Software_Image(sf::Image* p_sf_image) const
     return p_sf_image;
 }
 
-GLSurface* Video::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = false */, unsigned int force_width /* = 0 */, unsigned int force_height /* = 0 */) const
+GLSurface* Video::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = false */, unsigned int force_width /* = 0 */, unsigned int force_height /* = 0 */, const fs::path& cache_path) const
 {
     if (!p_sf_image) {
         return NULL;
@@ -1095,6 +1118,21 @@ GLSurface* Video::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = false *
         p_sf_image = p_new_image;
 
         free(new_pixels);
+
+        if (!cache_path.empty()) {
+            boost::system::error_code error;
+            fs::create_directories(cache_path.parent_path(), error);
+            if (!error) {
+                // Publish a complete PNG so another process cannot read a
+                // partially written entry.
+                const auto temporary = cache_path.parent_path() / fs::unique_path("texture-%%%%%%%%.png", error);
+                if (!error) {
+                    if (p_sf_image->saveToFile(path_to_utf8(temporary)))
+                        fs::rename(temporary, cache_path, error);
+                    fs::remove(temporary, error);
+                }
+            }
+        }
     }
 
     // use the generated texture

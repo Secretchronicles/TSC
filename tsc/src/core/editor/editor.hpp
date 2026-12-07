@@ -152,6 +152,8 @@ namespace TSC {
 
         void parse_menu_file();
         void populate_menu();
+        void Load_Item_Catalog();
+        bool m_item_catalog_loaded = false;
         void load_image_items();
         void load_special_items();
         std::vector<EditorMenuEntry*> find_target_menu_entries_for(const std::vector<std::string>& available_tags);

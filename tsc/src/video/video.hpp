@@ -149,7 +149,7 @@ namespace TSC {
          * mipmap : create texture mipmaps
          * force_width/height : force the given width and height
         */
-        GLSurface* Create_Texture(sf::Image* p_sf_image, bool mipmap = false, unsigned int force_width = 0, unsigned int force_height = 0) const;
+        GLSurface* Create_Texture(sf::Image* p_sf_image, bool mipmap = false, unsigned int force_width = 0, unsigned int force_height = 0, const boost::filesystem::path& cache_path = {}) const;
 
         /* Copy pixels to the bound GL texture
          * mipmap : create texture mipmaps
@@ -263,6 +263,7 @@ namespace TSC {
         bool m_initialised;
 
     private:
+        boost::filesystem::path Image_Cache_Path(const boost::filesystem::path& filename) const;
         sf::Vector2f m_window_to_game_scale{1.0f, 1.0f};
     };
 
