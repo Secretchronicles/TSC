@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Link DbgHelp for static CEGUI Debug builds under MSVC.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Link shlwapi for static CEGUI with Minizip on MinGW.
 		(by Lauri Ojansivu)
 
