@@ -55,23 +55,40 @@ macro(find_cegui_library LIBNAME)
   # CEGUI 0.8 scattered its libraries over /usr/lib and
   # /usr/lib/cegui-0.8, AND it sometimes has a "-0" appended
   # to the library name.
-  set(_CEGUI_names CEGUI${LIBNAME}_Static CEGUI${LIBNAME}-0_Static)
-  if (NOT _CEGUI_static)
-    set(_CEGUI_names CEGUI${LIBNAME} CEGUI${LIBNAME}-0 ${_CEGUI_names})
+  set(_CEGUI_shared_names CEGUI${LIBNAME} CEGUI${LIBNAME}-0)
+  set(_CEGUI_static_names CEGUI${LIBNAME}_Static CEGUI${LIBNAME}-0_Static)
+  if ("${LIBNAME}" STREQUAL "Base")
+    set(_CEGUI_names ${_CEGUI_shared_names} ${_CEGUI_static_names})
+  elseif (_CEGUI_static)
+    set(_CEGUI_names ${_CEGUI_static_names})
+  else()
+    set(_CEGUI_names ${_CEGUI_shared_names})
   endif()
   find_library( CEGUI_${LIBNAME}_LIBRARY
                 NAMES ${_CEGUI_names}
                 HINTS ${PKG_CEGUI_LIBRARY_DIRS}
                 PATH_SUFFIXES cegui-0.8 )
 
+  # find_library reuses cached paths, including user-supplied overrides.
+  # Reject a module of the wrong linkage even when it came from the cache.
+  if (CEGUI_${LIBNAME}_LIBRARY AND NOT "${LIBNAME}" STREQUAL "Base")
+    set(_CEGUI_module_static FALSE)
+    if (CEGUI_${LIBNAME}_LIBRARY MATCHES "${_CEGUI_static_suffix}")
+      set(_CEGUI_module_static TRUE)
+    endif()
+    if (NOT _CEGUI_module_static STREQUAL _CEGUI_static)
+      set(CEGUI_${LIBNAME}_LIBRARY "CEGUI_${LIBNAME}_LIBRARY-NOTFOUND")
+    endif()
+  endif()
   mark_as_advanced(CEGUI_${LIBNAME}_LIBRARY)
 endmacro()
 
 # The base library determines the linkage used to look for the other modules.
 # Windows uses .lib for both static archives and DLL import libraries.
+set(_CEGUI_static_suffix "_Static[.](a|lib)$")
 set(_CEGUI_static FALSE)
 find_cegui_library(Base)
-if (CEGUI_Base_LIBRARY MATCHES "_Static[.](a|lib)$")
+if (CEGUI_Base_LIBRARY MATCHES "${_CEGUI_static_suffix}")
   set(_CEGUI_static TRUE)
 endif()
 find_cegui_library(CoreWindowRendererSet)
