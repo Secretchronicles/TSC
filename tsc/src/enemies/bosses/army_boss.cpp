@@ -19,6 +19,13 @@
 #include "../../core/game_core.hpp"
 #include "../../objects/box.hpp"
 #include "../../objects/bonusbox.hpp"
+#include "../../objects/ball.hpp"
+#include "../../objects/enemystopper.hpp"
+#include "../flyon.hpp"
+#include "../gee.hpp"
+#include "../rokko.hpp"
+#include "../spikeball.hpp"
+#include "../static.hpp"
 #include "../../objects/spinbox.hpp"
 #include "../../video/animation.hpp"
 #include "../../level/level_player.hpp"
@@ -792,58 +799,32 @@ CollisionValidType ArmyBoss::Validate_Collision(Sprite* obj)
     }
 
     if (obj->m_massive_type == MASS_MASSIVE) {
-        switch (obj->m_type) {
-        case TYPE_PLAYER: {
+        if (const auto* player = dynamic_cast<const LevelPlayer*>(obj)) {
             // Ignore invincible players according to the player being tested.
-            const auto* player = dynamic_cast<const LevelPlayer*>(obj);
-            if (!player || player->m_invincible) {
+            if (player->m_invincible) {
                 return COL_VTYPE_NOT_VALID;
             }
-            // player counter is active
+            // Ignore contact while the kicked shell clears the player.
             if (m_boss_state == ARMYBOSS_SHELL_RUN && m_player_counter > 0.0f) {
                 return COL_VTYPE_NOT_VALID;
             }
-
-            break;
+            return COL_VTYPE_BLOCKING;
         }
-        case TYPE_FLYON: {
-            // if walking
+
+        const bool in_shell = m_boss_state == ARMYBOSS_SHELL_STAND || m_boss_state == ARMYBOSS_SHELL_RUN;
+        if (dynamic_cast<Flyon*>(obj)) {
             if (m_boss_state == ARMYBOSS_WALK) {
                 return COL_VTYPE_NOT_VALID;
             }
-            // shell
-            if (m_boss_state == ARMYBOSS_SHELL_STAND || m_boss_state == ARMYBOSS_SHELL_RUN) {
+            if (in_shell) {
                 return COL_VTYPE_INTERNAL;
             }
-
-            break;
         }
-        case TYPE_ROKKO: {
+        if (dynamic_cast<Gee*>(obj) || dynamic_cast<Spikeball*>(obj)) {
+            return in_shell ? COL_VTYPE_INTERNAL : COL_VTYPE_NOT_VALID;
+        }
+        if (dynamic_cast<Rokko*>(obj) || dynamic_cast<StaticEnemy*>(obj) || dynamic_cast<Ball*>(obj)) {
             return COL_VTYPE_NOT_VALID;
-        }
-        case TYPE_GEE: {
-            if (m_boss_state == ARMYBOSS_SHELL_STAND || m_boss_state == ARMYBOSS_SHELL_RUN) {
-                return COL_VTYPE_INTERNAL;
-            }
-
-            return COL_VTYPE_NOT_VALID;
-        }
-        case TYPE_STATIC_ENEMY: {
-            return COL_VTYPE_NOT_VALID;
-        }
-        case TYPE_SPIKEBALL: {
-            if (m_boss_state == ARMYBOSS_SHELL_STAND || m_boss_state == ARMYBOSS_SHELL_RUN) {
-                return COL_VTYPE_INTERNAL;
-            }
-
-            return COL_VTYPE_NOT_VALID;
-        }
-        case TYPE_BALL: {
-            return COL_VTYPE_NOT_VALID;
-        }
-        default: {
-            break;
-        }
         }
 
         if (obj->m_sprite_array == ARRAY_ENEMY) {
@@ -861,19 +842,8 @@ CollisionValidType ArmyBoss::Validate_Collision(Sprite* obj)
             return COL_VTYPE_BLOCKING;
         }
     }
-    else if (obj->m_massive_type == MASS_PASSIVE) {
-        switch (obj->m_type) {
-        case TYPE_ENEMY_STOPPER: {
-            if (m_boss_state == ARMYBOSS_WALK) {
-                return COL_VTYPE_BLOCKING;
-            }
-
-            return COL_VTYPE_NOT_VALID;
-        }
-        default: {
-            break;
-        }
-        }
+    else if (obj->m_massive_type == MASS_PASSIVE && dynamic_cast<EnemyStopper*>(obj)) {
+        return m_boss_state == ARMYBOSS_WALK ? COL_VTYPE_BLOCKING : COL_VTYPE_NOT_VALID;
     }
 
     return COL_VTYPE_NOT_VALID;
