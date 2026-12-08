@@ -904,10 +904,10 @@ ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const
             return col_list;
         objects = &m_sprite_manager->objects;
 
-        // Include the active player when managed separately from the scene's sprites.
-        if (m_type != TYPE_PLAYER)
-            scene_player = m_sprite_manager->Get_Scene_Player();
-        if (scene_player && scene_player->m_active && new_rect.Intersects(scene_player->m_col_rect)) {
+        // Include the separately managed scene player, excluding self-contact.
+        scene_player = m_sprite_manager->Get_Scene_Player();
+        if (scene_player && scene_player != this && scene_player->m_active &&
+            new_rect.Intersects(scene_player->m_col_rect)) {
             // validate
             CollisionValidType col_valid = Validate_Collision(scene_player);
             if (col_valid == COL_VTYPE_LIFT && !include_lift_contacts)

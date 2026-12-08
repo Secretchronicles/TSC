@@ -3910,8 +3910,8 @@ void LevelPlayer::Update_Kill_Multiplier(void)
 
 CollisionValidType LevelPlayer::Validate_Collision(Sprite* obj)
 {
-    // don't collide with anything if dead
-    if (m_alex_type == ALEX_DEAD) {
+    // Dead players ignore contacts. Living players can pass through each other.
+    if (m_alex_type == ALEX_DEAD || dynamic_cast<const LevelPlayer*>(obj)) {
         return COL_VTYPE_NOT_VALID;
     }
 
