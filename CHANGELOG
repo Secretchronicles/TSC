@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve editor groups when converting legacy terrain tiles.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Convert multiple older level files from the command line in one run.
 		(by Lauri Ojansivu)
 

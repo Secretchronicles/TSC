@@ -304,7 +304,7 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
 
                 // Match the loader's copies, including the authored UID on the first tile.
                 for (auto& copy : copies) {
-                    for (const auto* key : {"posy", "type", "conveyor_speed", "tile_rotation"}) {
+                    for (const auto* key : {"posy", "type", "conveyor_speed", "tile_rotation", "editor_group"}) {
                         const auto value = attributes.find(key);
                         if (value != attributes.end())
                             copy.emplace(key, value->second);
