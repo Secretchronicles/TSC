@@ -211,7 +211,12 @@ MRubyInterpreter::~MRubyInterpreter()
     pAudio->clear_event_handlers(mp_mruby);
     pKeyboard->clear_event_handlers(mp_mruby);
     pSavegame->clear_event_handlers(mp_mruby);
-    pLevel_Player->clear_event_handlers(mp_mruby);
+    if (pLevel_Player)
+        pLevel_Player->clear_event_handlers(mp_mruby);
+    if (auto* scene_player = mp_level->m_sprite_manager->Get_Scene_Player();
+        scene_player && scene_player != pLevel_Player) {
+        scene_player->clear_event_handlers(mp_mruby);
+    }
 
     // Get all the registered timers from mruby
     mrb_value klass = mrb_obj_value(mrb_class_get(mp_mruby, "Timer"));
