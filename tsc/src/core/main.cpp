@@ -110,21 +110,22 @@ int main(int argc, char** argv)
     const bool playback = argc >= 2 && arguments[1] == "--play-replay";
     const bool recording = argc >= 2 && arguments[1] == "--record-replay";
     if (playback || recording) {
-        const bool has_video_size = argc == 8 && arguments[6] == "--video-size";
-        const bool export_video = playback && (argc == 6 || has_video_size) && arguments[4] == "--video";
-        const bool has_seed = recording && argc == 6 && arguments[4] == "--seed";
-        if (argc != 4 && !export_video && !has_seed) {
-            cerr << arguments[1] << " requires a replay file and a level file";
+        const bool has_level = argc > 3 && (recording || arguments[3] != "--video");
+        const int option = has_level ? 4 : 3;
+        const bool has_video_size = argc == option + 4 && arguments[option + 2] == "--video-size";
+        const bool export_video = playback && (argc == option + 2 || has_video_size) && arguments[option] == "--video";
+        const bool has_seed = recording && argc == option + 2 && arguments[option] == "--seed";
+        if (argc < 3 || (recording && !has_level) || (argc != option && !export_video && !has_seed)) {
             if (playback)
-                cerr << " [--video FILE.y4m [--video-size WIDTHxHEIGHT]]";
+                cerr << "--play-replay FILE [LEVEL] [--video FILE.y4m [--video-size WIDTHxHEIGHT]]";
             else
-                cerr << " [--seed UINT32]";
+                cerr << "--record-replay FILE LEVEL [--seed UINT32]";
             cerr << endl;
             return EXIT_FAILURE;
         }
         std::optional<std::uint32_t> seed;
         if (has_seed) {
-            const auto& text = arguments[5];
+            const auto& text = arguments[option + 1];
             const char* end = text.data() + text.size();
             std::uint32_t value;
             const auto parsed = std::from_chars(text.data(), end, value);
@@ -135,10 +136,12 @@ int main(int argc, char** argv)
             seed = value;
         }
         try {
-            arguments[3] = path_to_utf8(boost::filesystem::absolute(utf8_to_path(arguments[3])));
-            replay.Open(utf8_to_path(arguments[2]), utf8_to_path(arguments[3]), playback, seed);
+            const auto filename = has_level ? boost::filesystem::absolute(utf8_to_path(arguments[3]))
+                                            : boost::filesystem::path();
+            replay.Open(utf8_to_path(arguments[2]), filename, playback, seed);
             if (export_video)
-                replay.Open_Video(utf8_to_path(arguments[5]), has_video_size ? std::optional(arguments[7]) : std::nullopt);
+                replay.Open_Video(utf8_to_path(arguments[option + 1]),
+                    has_video_size ? std::optional(arguments[option + 3]) : std::nullopt);
         }
         catch (const std::exception& error) {
             cerr << error.what() << endl;
@@ -160,7 +163,7 @@ int main(int argc, char** argv)
                 cout << "    --upgrade-level LEVEL\tWrite upgraded level XML to standard output" << endl;
                 cout << "-w, --world\tLoad the given world" << endl;
                 cout << "    --record-replay FILE LEVEL [--seed UINT32]\tRecord inputs for a custom level" << endl;
-                cout << "    --play-replay FILE LEVEL [--video FILE.y4m [--video-size WIDTHxHEIGHT]]\tPlay recorded inputs and optionally export video" << endl;
+                cout << "    --play-replay FILE [LEVEL] [--video FILE.y4m [--video-size WIDTHxHEIGHT]]\tPlay a replay, optionally overriding the embedded level or exporting video" << endl;
                 cout << "    --print-paths\tShow where the game looks for its files, and exit" << endl;
                 return EXIT_SUCCESS;
             }
@@ -265,7 +268,7 @@ int main(int argc, char** argv)
                 replay.Set_Recording_Always_Run(pPreferences->m_always_run);
             Game_Action = GA_ENTER_LEVEL;
             Game_Mode_Type = MODE_TYPE_LEVEL_CUSTOM;
-            Game_Action_Data_Middle.add("load_level", arguments[3]);
+            Game_Action_Data_Middle.add("load_level", path_to_utf8(replay.Initial_Level_File()));
         }
         // command line level entering
         else if (argc > 2 && (arguments[1] == "--level" || arguments[1] == "-l") && !arguments[2].empty()) {

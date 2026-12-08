@@ -1,6 +1,8 @@
 #include "replay.hpp"
 
 #include <boost/filesystem/operations.hpp>
+#include <glibmm/base64.h>
+#include "../core/property_helper.hpp"
 #include <array>
 #include <charconv>
 #include <ctime>
@@ -12,7 +14,8 @@
 namespace TSC {
 namespace {
 
-constexpr char replay_header[] = "TSC-LEVEL-REPLAY-5";
+constexpr char replay_header[] = "TSC-LEVEL-REPLAY-6";
+constexpr char dialog_replay_header[] = "TSC-LEVEL-REPLAY-5";
 constexpr char clock_replay_header[] = "TSC-LEVEL-REPLAY-4";
 constexpr char seeded_replay_header[] = "TSC-LEVEL-REPLAY-3";
 constexpr char checksummed_replay_header[] = "TSC-LEVEL-REPLAY-2";
@@ -21,6 +24,7 @@ constexpr unsigned int first_input = INP_UP;
 constexpr unsigned int last_input = INP_FLASHLIGHT;
 constexpr unsigned int valid_mask = (1u << (last_input + 1)) - (1u << first_input);
 constexpr std::size_t edge_limit = 1024;
+constexpr std::size_t embedded_level_limit = 32 * 1024 * 1024;
 
 // getline counts the newline in gcount(). Keep all bytes before it so
 // embedded nulls cannot hide trailing data from the record parser.
@@ -29,6 +33,14 @@ std::istringstream Replay_Record(const char* line, std::streamsize count)
     std::istringstream parser(std::string(line, static_cast<std::size_t>(count - 1)));
     parser.imbue(std::locale::classic());
     return parser;
+}
+
+std::uint64_t Level_Source_Hash(const std::string& source)
+{
+    std::uint64_t hash = 14695981039346656037ull;
+    for (const unsigned char byte : source)
+        hash = (hash ^ byte) * 1099511628211ull;
+    return hash;
 }
 
 std::uint64_t Level_File_Hash(const boost::filesystem::path& level_file)
@@ -79,7 +91,7 @@ bool LevelReplay::Take_Playback_Step()
 void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::filesystem::path& level_file, bool playback,
                        std::optional<std::uint32_t> seed)
 {
-    m_level_hash = Level_File_Hash(level_file);
+    m_initial_level_file = level_file;
     if (playback) {
         m_input.open(replay_file, std::ios::binary);
         m_input.imbue(std::locale::classic());
@@ -91,21 +103,56 @@ void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::
         std::uint64_t source_hash;
         unsigned int always_run;
         if (!(parser >> header >> source_hash >> m_seed >> always_run) ||
-            (header != replay_header && header != clock_replay_header && header != seeded_replay_header &&
+            (header != replay_header && header != dialog_replay_header && header != clock_replay_header && header != seeded_replay_header &&
              header != checksummed_replay_header && header != legacy_replay_header) ||
             always_run > 1 || !(parser >> std::ws).eof())
             throw std::runtime_error("Invalid or unsupported replay header");
-        if (source_hash != m_level_hash)
+        m_level_hash = source_hash;
+        if (header == replay_header) {
+            std::array<char, 8192> attachment{};
+            if (!m_input.getline(attachment.data(), attachment.size()) || m_input.eof())
+                throw std::runtime_error("Missing or invalid embedded replay level");
+
+            auto metadata = Replay_Record(attachment.data(), m_input.gcount());
+            std::string marker, encoded_name;
+            std::size_t size;
+            if (!(metadata >> marker >> encoded_name >> size) || marker != "S" || size == 0 ||
+                size > embedded_level_limit || !(metadata >> std::ws).eof())
+                throw std::runtime_error("Missing or invalid embedded replay level");
+
+            const auto name = Glib::Base64::decode(encoded_name);
+            if (name.empty() || name == "." || name == ".." ||
+                name.find_first_of("/\\") != std::string::npos || name.find('\0') != std::string::npos ||
+                Glib::Base64::encode(name) != encoded_name)
+                throw std::runtime_error("Invalid embedded replay level name");
+            const auto basename = utf8_to_path(name);
+            if (basename.has_root_path())
+                throw std::runtime_error("Invalid embedded replay level name");
+
+            std::string source(size, '\0');
+            if (!m_input.read(source.data(), size) || m_input.get() != '\n' || Level_Source_Hash(source) != source_hash)
+                throw std::runtime_error("Embedded replay level checksum mismatch");
+
+            if (level_file.empty()) {
+                m_initial_level_file = boost::filesystem::absolute(replay_file).parent_path() / basename;
+                m_embedded_initial_level = std::move(source);
+            }
+        }
+        else if (level_file.empty()) {
+            throw std::runtime_error("This replay requires a level file");
+        }
+        if (!level_file.empty() && Level_File_Hash(level_file) != source_hash)
             throw std::runtime_error("The replay was recorded with a different level file");
         m_always_run = always_run != 0;
         m_check_level_loads = header != legacy_replay_header;
-        m_require_end = header == replay_header || header == clock_replay_header || header == seeded_replay_header;
-        m_script_clock = header == replay_header || header == clock_replay_header;
-        m_presentation_dialogs = header == replay_header;
+        m_require_end = header == replay_header || header == dialog_replay_header || header == clock_replay_header || header == seeded_replay_header;
+        m_script_clock = header == replay_header || header == dialog_replay_header || header == clock_replay_header;
+        m_presentation_dialogs = header == replay_header || header == dialog_replay_header;
     }
     else {
         if (boost::filesystem::exists(replay_file))
             throw std::runtime_error("The replay output file already exists");
+        m_level_hash = Level_File_Hash(level_file);
         m_recording_path = replay_file;
         m_seed = seed ? *seed : static_cast<std::uint32_t>(std::time(nullptr));
     }
@@ -189,16 +236,20 @@ void LevelReplay::Check_Level_Load(const std::string& filename, const std::strin
     if (!m_enabled || !m_check_level_loads)
         return;
 
-    std::uint64_t hash = 14695981039346656037ull;
-    for (const unsigned char byte : source)
-        hash = (hash ^ byte) * 1099511628211ull;
+    const std::uint64_t hash = Level_Source_Hash(source);
 
     if (!m_playing) {
         // A failed initial level load must not leave a partial output file.
         if (!m_output.is_open()) {
             if (hash != m_level_hash)
                 throw ReplayLevelError("The level changed before replay recording started: " + filename);
+            if (source.empty() || source.size() > embedded_level_limit)
+                throw ReplayLevelError("The initial replay level is too large to embed");
             Start_Recording();
+            m_output << "S " << Glib::Base64::encode(path_to_utf8(m_initial_level_file.filename())) << ' '
+                     << source.size() << '\n';
+            m_output.write(source.data(), source.size());
+            m_output.put('\n');
         }
 
         if (m_recording_frame) {
@@ -223,6 +274,7 @@ void LevelReplay::Check_Level_Load(const std::string& filename, const std::strin
         throw ReplayLevelError("Unexpected level load during replay: " + filename);
     if (expected != hash)
         throw ReplayLevelError("Level changed since the replay was recorded: " + filename);
+    m_embedded_initial_level.clear();
 }
 
 bool LevelReplay::Read_Frame(ReplayFrame& frame)

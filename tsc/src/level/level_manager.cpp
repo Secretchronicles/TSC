@@ -136,7 +136,10 @@ Level* LevelManager::New(std::string levelname)
 
 Level* LevelManager::Load(std::string levelname, bool loading_sublevel)
 {
-    const auto filename = Resolve_Level_Path(levelname);
+    auto& replay = Get_Level_Replay();
+    const auto& embedded = replay.Embedded_Initial_Level();
+    const bool load_embedded = !loading_sublevel && !embedded.empty();
+    const auto filename = load_embedded ? replay.Initial_Level_File() : Resolve_Level_Path(levelname);
     if (loading_sublevel) {
         for (auto* level : objects) {
             if ((!filename.empty() && level->Get_Filename() == filename) ||
@@ -147,7 +150,7 @@ Level* LevelManager::Load(std::string levelname, bool loading_sublevel)
 
     std::unique_ptr<Level> level;
     try {
-        level.reset(Level::Load_From_File(filename));
+        level.reset(load_embedded ? Level::Load_From_File(filename, embedded) : Level::Load_From_File(filename));
     }
     catch (const InvalidLevelError& error) {
         if (Get_Level_Replay().Enabled())

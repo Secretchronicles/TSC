@@ -46,6 +46,8 @@ public:
 
     void Open(const boost::filesystem::path& replay_file, const boost::filesystem::path& level_file, bool playback,
               std::optional<std::uint32_t> seed = std::nullopt);
+    const boost::filesystem::path& Initial_Level_File() const { return m_initial_level_file; }
+    const std::string& Embedded_Initial_Level() const { return m_embedded_initial_level; }
     std::uint32_t Seed() const { return m_seed; }
     bool Always_Run() const { return m_always_run; }
     void Set_Recording_Always_Run(bool always_run) { m_always_run = always_run; }
@@ -68,6 +70,8 @@ private:
     void Start_Recording();
 
     boost::filesystem::path m_recording_path;
+    boost::filesystem::path m_initial_level_file;
+    std::string m_embedded_initial_level;
     boost::filesystem::ifstream m_input;
     boost::filesystem::ofstream m_output;
     boost::filesystem::ofstream m_video;

@@ -91,11 +91,35 @@ def test_replays(tsc, directory):
     original = retry.read_bytes()
     run("UTC", "--record-replay", retry, level, error="The replay output file already exists")
     assert retry.read_bytes() == original
-    records = replay.read_text(encoding="utf-8").splitlines()
-    assert records[0].startswith("TSC-LEVEL-REPLAY-5 "), records[0]
+    header, attachment, payload = replay.read_bytes().split(b"\n", 2)
+    marker, _, length = attachment.split()
+    assert marker == b"S"
+    length = int(length)
+    assert payload[:length] == level.read_bytes()
+    assert payload[length:length + 1] == b"\n"
+    snapshot = attachment + b"\n" + payload[:length + 1]
+    records = [header.decode(), *payload[length + 1:].decode().splitlines()]
+    assert records[0].startswith("TSC-LEVEL-REPLAY-6 "), records[0]
     assert records[-1] == "E 4", records
+
+    def write_records(path, lines):
+        path.write_bytes(lines[0].encode() + b"\n" + snapshot + ("\n".join(lines[1:]) + "\n").encode())
+
     run("Europe/Helsinki", "--play-replay", replay, level, "--video", video)
     check_video(video)
+    original_level = level.read_bytes()
+    level.write_text("<level/>", encoding="utf-8")
+    run("UTC", "--play-replay", replay, level, error="The replay was recorded with a different level file")
+    level.unlink()
+    portable_video = directory / "portable.y4m"
+    run("UTC", "--play-replay", replay, "--video", portable_video)
+    assert portable_video.read_bytes() == video.read_bytes()
+    level.write_bytes(original_level)
+
+    corrupted_level = directory / "corrupted-level.replay"
+    changed = bytes([payload[0] ^ 1]) + payload[1:]
+    corrupted_level.write_bytes(header + b"\n" + attachment + b"\n" + changed)
+    run("UTC", "--play-replay", corrupted_level, error="Embedded replay level checksum mismatch")
 
     for seed in ("0", "4294967295"):
         seeded = directory / f"seed-{seed}.replay"
@@ -147,8 +171,7 @@ def test_replays(tsc, directory):
 
     incompatible = directory / "incompatible.replay"
     bad_checksum = int(records[1].split()[1]) ^ 1
-    incompatible.write_text("\n".join([records[0], f"L {bad_checksum}", *records[2:]]) + "\n",
-                            encoding="utf-8")
+    write_records(incompatible, [records[0], f"L {bad_checksum}", *records[2:]])
     retry_video = directory / "retry.y4m"
     run("UTC", "--play-replay", incompatible, level, "--video", retry_video,
         error="Level changed since the replay was recorded")
@@ -169,7 +192,7 @@ def test_replays(tsc, directory):
     assert not rejected_video.exists()
 
     corrupt = directory / "corrupt.replay"
-    corrupt.write_text("\n".join([*records[:-1], "E 5"]) + "\n", encoding="utf-8")
+    write_records(corrupt, [*records[:-1], "E 5"])
     run("UTC", "--play-replay", corrupt, level, error="Invalid replay end record")
 
     for index, error in (
@@ -181,7 +204,7 @@ def test_replays(tsc, directory):
         malformed = directory / "embedded-null.replay"
         lines = records.copy()
         lines[index] += "\0x"
-        malformed.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        write_records(malformed, lines)
         run("UTC", "--play-replay", malformed, level, error=error)
 
     legacy_level = directory / "legacy.tsclvl"
@@ -197,6 +220,7 @@ def test_replays(tsc, directory):
             lines.append("E 1")
         legacy.write_text("\n".join(lines) + "\n", encoding="utf-8")
         run("UTC", "--play-replay", legacy, legacy_level)
+        run("UTC", "--play-replay", legacy, error="This replay requires a level file")
 
 
 if __name__ == "__main__":
@@ -204,4 +228,4 @@ if __name__ == "__main__":
         sys.exit(f"Usage: {sys.argv[0]} /path/to/tsc")
     with tempfile.TemporaryDirectory(prefix="tsc-replay-") as scratch:
         test_replays(Path(sys.argv[1]).resolve(), Path(scratch))
-    print("Replay recording, video export, footer validation, and v1–v4 playback passed.")
+    print("Replay recording, embedded level playback, video export, and v1–v5 compatibility passed.")
