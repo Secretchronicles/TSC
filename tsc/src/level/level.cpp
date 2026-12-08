@@ -614,8 +614,7 @@ fs::path Level::Save_To_File(fs::path filename /* = fs::path() */)
     // Write to file (raises xmlpp::exception on write error)
     doc.write_to_file_formatted(Glib::filename_from_utf8(path_to_utf8(filename)));
     m_authored_source = doc.write_to_string_formatted();
-    // The new document may have different tag positions. Track them after reload.
-    m_authored_object_keys.clear();
+    LevelLoader::Refresh_Authored_Object_Keys(*this, filename);
     TSC_DEBUG_LOG("Wrote level file '" << path_to_utf8(filename) << "'.\n");
 
     return filename;

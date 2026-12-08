@@ -421,6 +421,41 @@ LevelLoader::Source LevelLoader::Parse_Source(const boost::filesystem::path& fil
     return source;
 }
 
+void LevelLoader::Refresh_Authored_Object_Keys(Level& level, const boost::filesystem::path& filename)
+{
+    const auto source = Parse_Source(filename, level.m_authored_source);
+    auto& sprites = level.m_sprite_manager->objects;
+    level.m_authored_object_keys.clear();
+
+    SpriteList authored;
+    for (auto* sprite : sprites) {
+        sprite->m_authored_tag = 0;
+        sprite->m_authored_part = 0;
+        sprite->m_authored_uid = 0;
+        if (!sprite->m_spawned && !sprite->m_auto_destroy)
+            authored.push_back(sprite);
+    }
+
+    // The writer emits live objects in this order, including repeated UIDs.
+    auto sprite = authored.begin();
+    for (size_t index = 0; index < source.tags.size(); ++index) {
+        const auto& tag = source.tags[index];
+        if (!Is_Object_Tag(tag.name))
+            continue;
+
+        const auto uid = tag.properties.find("uid");
+        if (sprite == authored.end() || uid == tag.properties.end() ||
+            (*sprite)->m_uid != string_to_int(uid->second))
+            break;
+
+        (*sprite)->m_authored_uid = (*sprite)->m_uid;
+        (*sprite)->m_authored_tag = static_cast<int>(index + 1);
+        (*sprite)->m_authored_part = 1;
+        level.m_authored_object_keys.emplace((*sprite)->m_authored_tag, (*sprite)->m_authored_part);
+        ++sprite;
+    }
+}
+
 void LevelLoader::Load_Source(boost::filesystem::path filename, const Source& source)
 {
     if (mp_level)
