@@ -24,6 +24,7 @@
 #include "../core/game_core.hpp"
 #include "../objects/box.hpp"
 #include "../objects/bonusbox.hpp"
+#include "../objects/crate.hpp"
 #include "../objects/enemystopper.hpp"
 #include "../objects/spinbox.hpp"
 #include "../video/animation.hpp"
@@ -980,13 +981,13 @@ void Army::Handle_Collision_Massive(ObjectCollision* collision)
         return;
     }
 
-    if (col_object->m_type == TYPE_BALL) {
+    if (dynamic_cast<Ball*>(col_object)) {
         return;
     }
-    else if (col_object->m_type == TYPE_CRATE && collision->m_direction == DIR_TOP) {
+    if (auto* crate = dynamic_cast<Crate*>(col_object); crate && collision->m_direction == DIR_TOP) {
         // Ouch. Crate from above
         DownGrade(true);
-        static_cast<MovingSprite*>(col_object)->Reset_On_Ground();
+        crate->Reset_On_Ground();
     }
 
     if (collision->m_direction == DIR_TOP) {

@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Recognize actual crates and projectiles in Army impact handling.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Use actual object classes for special Army collision rules.
 		(by Lauri Ojansivu)
 
