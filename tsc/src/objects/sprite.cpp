@@ -283,21 +283,27 @@ void CollidingSprite::Handle_Collision(ObjectCollision* collision)
 {
     // Only scenes with an interpreter can dispatch touch events. Suppress
     // events while the level editor is active.
-    auto* interpreter = m_sprite_manager ? m_sprite_manager->Get_Script_Interpreter() : nullptr;
+    auto* scene = m_sprite_manager;
+    auto* interpreter = scene ? scene->Get_Script_Interpreter() : nullptr;
     if (!collision->m_touch_notified && interpreter && pLevel_Editor && !pLevel_Editor->m_enabled) {
         // Only concrete sprites can be passed as Ruby touch arguments.
         if (auto* sprite = dynamic_cast<Sprite*>(this)) {
+            // Each callback can deactivate either participant or move it to another scene.
+            const auto still_colliding = [&] {
+                return sprite->m_active && !sprite->m_auto_destroy && m_sprite_manager == scene &&
+                    scene->Get_Script_Interpreter() == interpreter && collision->Resolve_Target(scene);
+            };
+
             collision->m_touch_notified = true;
             // Fire the event for both objects, eases registering
             Scripting::TouchEvent evt1(collision->m_obj);
             evt1.Fire(interpreter, sprite);
-            // Script callbacks can remove a sprite or reorder the scene's management array.
-            if (sprite->m_auto_destroy || !collision->Resolve_Target(m_sprite_manager))
+            if (!still_colliding())
                 return;
 
             Scripting::TouchEvent evt2(sprite);
             evt2.Fire(interpreter, collision->m_obj);
-            if (sprite->m_auto_destroy || !collision->Resolve_Target(m_sprite_manager))
+            if (!still_colliding())
                 return;
         }
     }
