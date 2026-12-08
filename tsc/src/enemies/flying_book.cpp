@@ -60,19 +60,14 @@ void FlyingBook::Load_From_Savegame(SaveLevelObject* save_object)
         m_massive_type = MASS_PASSIVE;
         return;
     }
-    if (!save_object->exists("book_phase"))
+    const auto phase = save_object->Read_Int("book_phase");
+    if (!phase || *phase < 0 || *phase > static_cast<int>(Phase::Returning))
         return;
-
-    const int phase = string_to_int(save_object->Get_Value("book_phase"));
-    if (phase < 0 || phase > static_cast<int>(Phase::Returning))
-        return;
-    m_phase = static_cast<Phase>(phase);
-    m_wait = string_to_float(save_object->Get_Value("book_wait"));
+    m_phase = static_cast<Phase>(*phase);
+    m_wait = save_object->Read_Float("book_wait").value_or(0.0f);
     if (m_phase != Phase::Hovering) {
-        const float x = save_object->m_properties.fetch<float>("book_perch_x", m_start_pos_x);
-        const float y = save_object->m_properties.fetch<float>("book_perch_y", m_start_pos_y);
-        m_perch = GLPoint(std::isfinite(x) ? x : m_start_pos_x,
-                          std::isfinite(y) ? y : m_start_pos_y);
+        m_perch = GLPoint(save_object->Read_Float("book_perch_x").value_or(m_start_pos_x),
+                          save_object->Read_Float("book_perch_y").value_or(m_start_pos_y));
     }
     const bool attacking = m_phase == Phase::Warning || m_phase == Phase::Diving;
     Set_Image_Set(attacking ? "dive" : "hover");
@@ -82,10 +77,10 @@ bool FlyingBook::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
 {
     Enemy::Save_To_Savegame_XML_Node(element);
     Add_Property(element, "book_phase", static_cast<int>(m_phase));
-    Add_Property(element, "book_wait", m_wait);
+    SaveLevelObject::Write_Float(element, "book_wait", m_wait);
     if (m_phase != Phase::Hovering) {
-        Add_Property(element, "book_perch_x", m_perch.m_x);
-        Add_Property(element, "book_perch_y", m_perch.m_y);
+        SaveLevelObject::Write_Float(element, "book_perch_x", m_perch.m_x);
+        SaveLevelObject::Write_Float(element, "book_perch_y", m_perch.m_y);
     }
     return true;
 }

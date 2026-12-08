@@ -11,8 +11,6 @@
 #include "../level/object_factory.hpp"
 #include "../user/savegame/save_level.hpp"
 
-#include <cmath>
-
 namespace TSC {
 
 Book::Book(XmlAttributes& attributes, SpriteManager* manager)
@@ -44,14 +42,11 @@ void Book::Load_From_Savegame(SaveLevelObject* save_object)
         m_massive_type = MASS_PASSIVE;
         return;
     }
-    if (!save_object->exists("book_phase"))
+    const auto phase = save_object->Read_Int("book_phase");
+    if (!phase || *phase < 0 || *phase > static_cast<int>(Phase::Lunging))
         return;
-
-    const int phase = string_to_int(save_object->Get_Value("book_phase"));
-    if (phase < 0 || phase > static_cast<int>(Phase::Lunging))
-        return;
-    m_phase = static_cast<Phase>(phase);
-    m_wait = string_to_float(save_object->Get_Value("book_wait"));
+    m_phase = static_cast<Phase>(*phase);
+    m_wait = save_object->Read_Float("book_wait").value_or(0.0f);
     Update_Rotation_Hor();
     Set_Image_Set(m_phase == Phase::Resting ? "closed" : "open");
 }
@@ -60,7 +55,7 @@ bool Book::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
 {
     Enemy::Save_To_Savegame_XML_Node(element);
     Add_Property(element, "book_phase", static_cast<int>(m_phase));
-    Add_Property(element, "book_wait", m_wait);
+    SaveLevelObject::Write_Float(element, "book_wait", m_wait);
     return true;
 }
 
