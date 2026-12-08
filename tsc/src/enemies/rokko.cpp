@@ -33,8 +33,6 @@
 #include "../level/level_editor.hpp"
 #include "../user/savegame/save_level.hpp"
 
-#include <charconv>
-
 using namespace std;
 
 namespace TSC {
@@ -143,17 +141,10 @@ void Rokko::Load_From_Savegame(SaveLevelObject* save_object)
             Set_Active(true);
         if (m_active) {
             if (Set_Image_Set("break")) {
-                const auto read_nonnegative = [save_object](const char* key) {
-                    const auto text = save_object->Get_Value(key);
-                    const auto* end = text.data() + text.size();
-                    int value = 0;
-                    const auto parsed = std::from_chars(text.data(), end, value);
-                    return parsed.ec == std::errc{} && parsed.ptr == end && value >= 0 ? value : 0;
-                };
-                const int frame = read_nonnegative("rokko_break_frame");
-                if (frame <= m_anim_img_end - m_anim_img_start) {
+                const int frame = save_object->Read_Int("rokko_break_frame").value_or(0);
+                if (frame >= 0 && frame <= m_anim_img_end - m_anim_img_start) {
                     Set_Image_Num(m_anim_img_start + frame);
-                    m_anim_counter = read_nonnegative("rokko_break_elapsed");
+                    m_anim_counter = std::max(0, save_object->Read_Int("rokko_break_elapsed").value_or(0));
                     if (m_curr_img == m_break_end && save_object->Get_Value("rokko_break_finished") == "1")
                         Set_Animation(false);
                 }

@@ -21,6 +21,7 @@
 #include "../../core/sprite_manager.hpp"
 #include "../../level/level_loader.hpp"
 
+#include <charconv>
 #include <cmath>
 #include <iomanip>
 #include <limits>
@@ -39,6 +40,21 @@ std::string SaveLevelObject::Get_Value(const std::string& val_name) const
 {
     const auto property = m_properties.find(val_name);
     return property != m_properties.end() ? property->second : std::string{};
+}
+
+std::optional<int> SaveLevelObject::Read_Int(const std::string& name) const
+{
+    const auto property = m_properties.find(name);
+    if (property == m_properties.end())
+        return std::nullopt;
+
+    const auto& text = property->second;
+    const auto* end = text.data() + text.size();
+    int value = 0;
+    const auto parsed = std::from_chars(text.data(), end, value);
+    if (parsed.ec == std::errc{} && parsed.ptr == end)
+        return value;
+    return std::nullopt;
 }
 
 std::optional<float> SaveLevelObject::Read_Float(const std::string& name) const

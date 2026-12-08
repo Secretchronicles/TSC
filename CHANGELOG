@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Resume spinning boxes at the saved animation frame and time.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Resume Rokko’s breaking animation from the saved frame.
 		(by Lauri Ojansivu)
 

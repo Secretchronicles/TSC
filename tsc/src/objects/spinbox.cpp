@@ -15,7 +15,6 @@
 */
 
 #include <algorithm>
-#include <cmath>
 
 #include "../level/object_factory.hpp"
 #include "../objects/spinbox.hpp"
@@ -103,9 +102,12 @@ void SpinBox::Load_From_Savegame(SaveLevelObject* save_object)
     if (save_object->exists("spin_counter")) {
         // Restore the spin without firing the activation event or using another charge.
         Start_Spinning();
-        const float counter = string_to_float(save_object->Get_Value("spin_counter"));
-        if (std::isfinite(counter))
-            m_spin_counter = std::max(0.0f, counter);
+        m_spin_counter = std::max(0.0f, save_object->Read_Float("spin_counter").value_or(0.0f));
+        const int frame = save_object->Read_Int("spin_frame").value_or(0);
+        if (frame >= 0 && frame <= m_anim_img_end - m_anim_img_start) {
+            Set_Image_Num(m_anim_img_start + frame);
+            m_anim_counter = std::max(0, save_object->Read_Int("spin_frame_elapsed").value_or(0));
+        }
     }
     else if (m_spin) {
         Stop();
@@ -124,7 +126,11 @@ bool SpinBox::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 
     // spin counter
     if (m_spin) {
-        Add_Property(p_element, "spin_counter", float_to_string(m_spin_counter));
+        SaveLevelObject::Write_Float(p_element, "spin_counter", m_spin_counter);
+        if (m_curr_img >= m_anim_img_start && m_curr_img <= m_anim_img_end) {
+            Add_Property(p_element, "spin_frame", m_curr_img - m_anim_img_start);
+            Add_Property(p_element, "spin_frame_elapsed", m_anim_counter);
+        }
     }
 
     return true;
