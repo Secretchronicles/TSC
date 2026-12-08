@@ -542,8 +542,9 @@ void MovingPlatform::Update(void)
                 Add_Rotation_Z(-1.5f * pFramerate->m_speed_factor);
             }
 
-            // below screen (+300 to be sure nothing can collide with it anymore)
-            if (m_col_rect.m_y > pActive_Camera->m_limit_rect.m_y + game_res_h + 300.0f) {
+            // Leave a margin below the scene before deactivating the platform.
+            if (const auto* bounds = Get_Movement_Bounds();
+                bounds && m_col_rect.m_y > bounds->m_y + game_res_h + 300.0f) {
                 m_platform_state = MOVING_PLATFORM_STAY;
                 m_can_be_ground = false;
                 Set_Active(false);

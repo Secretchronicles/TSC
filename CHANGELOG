@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Use each falling platform’s own scene bounds to determine when it deactivates.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Match Flying Book dive warnings to collisions at the edges of one-way platforms.
 		(by Lauri Ojansivu)
 
