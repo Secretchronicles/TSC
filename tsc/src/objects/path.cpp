@@ -682,6 +682,14 @@ void Path::Save_Path_Properties(xmlpp::Element* p_node) const
 
 void Path::Load_From_Savegame(SaveLevelObject* save_object)
 {
+    auto& saved = save_object->m_properties;
+    if (saved.exists("new_posx") || saved.exists("new_posy")) {
+        const float x = saved.fetch<float>("new_posx", m_pos_x);
+        const float y = saved.fetch<float>("new_posy", m_pos_y);
+        Set_Pos(std::isfinite(x) ? x : m_pos_x, std::isfinite(y) ? y : m_pos_y);
+    }
+
+
     if (!save_object->exists("identifier"))
         return;
 
@@ -696,11 +704,17 @@ void Path::Load_From_Savegame(SaveLevelObject* save_object)
 
 bool Path::Save_To_Savegame_XML_Node(xmlpp::Element* node) const
 {
-    // Spawned paths already store their live geometry in the spawned object XML.
-    if (m_spawned)
+    const bool moved = m_pos_x != m_start_pos_x || m_pos_y != m_start_pos_y;
+    // Spawned paths already store their geometry in the spawned object XML.
+    if (m_spawned && !moved)
         return false;
     Sprite::Save_To_Savegame_XML_Node(node);
-    Save_Path_Properties(node);
+    if (moved) {
+        Add_Property(node, "new_posx", m_pos_x);
+        Add_Property(node, "new_posy", m_pos_y);
+    }
+    if (!m_spawned)
+        Save_Path_Properties(node);
     return true;
 }
 

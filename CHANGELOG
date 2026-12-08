@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve the live origin of moved paths in savegames.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Use the level XML defaults when restoring ghost enemy
 	  settings from an incomplete save record.
 		(by Lauri Ojansivu)
