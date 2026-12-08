@@ -242,13 +242,25 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
         }
     }
     else if (name == "property" || name == "Property") {
+        // A property is a leaf belonging directly to a record.
+        m_ignored_subtree_depth = depth;
+        if (depth < 3)
+            return;
+        const auto& parent = m_elements[depth - 2];
+        const bool root_properties = depth == 3 &&
+            (parent == "information" || parent == "Information" ||
+             parent == "player" || parent == "Player" ||
+             parent == "return" || parent == "Overworld_Data" ||
+             Is_Saved_Level(parent) || Is_Saved_Overworld(parent));
+        const bool waypoint_properties = depth == 4 &&
+            (parent == "waypoint" || parent == "Overworld_Level");
+        const bool object_properties = !m_object_scopes.empty() &&
+            (Is_Object_State_Element(parent) || LevelLoader::Is_Object_Tag(parent.raw()));
+        if (!root_properties && !waypoint_properties && !object_properties)
+            return;
+
         std::string key;
         std::string value;
-
-        /* Collect all the <property> elements for the surrounding
-         * mayor element (like <settings> or <sprite>). When the
-         * surrounding element is closed, the results are handled
-         * in on_end_element(). */
         for (xmlpp::SaxParser::AttributeList::const_iterator iter = properties.begin(); iter != properties.end(); iter++) {
             xmlpp::SaxParser::Attribute attr = *iter;
 
