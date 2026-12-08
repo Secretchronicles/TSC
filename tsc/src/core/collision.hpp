@@ -63,7 +63,7 @@ namespace TSC {
         Sprite* m_obj;
         // colliding object number
         int m_number;
-        // Runtime identity remains distinct when a level UID or address is reused.
+        // Runtime identity changes when the target leaves its scene or is replaced.
         std::uint64_t m_target_id = 0;
 
         // direction

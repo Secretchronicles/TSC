@@ -85,8 +85,14 @@ CollidingSprite::~CollidingSprite(void)
 void CollidingSprite::Set_Sprite_Manager(SpriteManager* sprite_manager)
 {
     if (m_sprite_manager != sprite_manager)
-        Clear_Collisions();
+        Invalidate_Scene_Collisions();
     m_sprite_manager = sprite_manager;
+}
+
+void CollidingSprite::Invalidate_Scene_Collisions()
+{
+    Clear_Collisions();
+    m_collision_id = Next_Collision_Id();
 }
 
 void CollidingSprite::Handle_Collisions(void)
@@ -100,9 +106,10 @@ void CollidingSprite::Handle_Collisions(void)
 
     const auto* source = dynamic_cast<const Sprite*>(this);
     auto* scene = m_sprite_manager;
+    const auto source_id = Get_Collision_Id();
     for (auto* collision : col_list) {
         // A handler can deactivate the moving object or move it to another scene.
-        if (m_sprite_manager != scene || (source && (!source->m_active || source->m_auto_destroy)))
+        if (Get_Collision_Id() != source_id || (source && (!source->m_active || source->m_auto_destroy)))
             break;
         if (collision->Resolve_Target(scene))
             Handle_Collision(collision);
@@ -289,8 +296,9 @@ void CollidingSprite::Handle_Collision(ObjectCollision* collision)
         // Only concrete sprites can be passed as Ruby touch arguments.
         if (auto* sprite = dynamic_cast<Sprite*>(this)) {
             // Each callback can deactivate either participant or move it to another scene.
+            const auto source_id = Get_Collision_Id();
             const auto still_colliding = [&] {
-                return sprite->m_active && !sprite->m_auto_destroy && m_sprite_manager == scene &&
+                return sprite->m_active && !sprite->m_auto_destroy && Get_Collision_Id() == source_id &&
                     scene->Get_Script_Interpreter() == interpreter && collision->Resolve_Target(scene);
             };
 

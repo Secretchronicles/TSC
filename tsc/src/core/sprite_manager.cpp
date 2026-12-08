@@ -161,10 +161,14 @@ bool SpriteManager::Delete(size_t array_num, bool delete_data)
     sprite->Release_Riders();
     objects.erase(objects.begin() + array_num);
     Release_UID(sprite);
-    if (delete_data)
+    if (delete_data) {
         delete sprite;
-    else if (auto* moving = dynamic_cast<MovingSprite*>(sprite))
-        moving->Reset_On_Ground();
+    }
+    else {
+        sprite->Invalidate_Scene_Collisions();
+        if (auto* moving = dynamic_cast<MovingSprite*>(sprite))
+            moving->Reset_On_Ground();
+    }
     return true;
 }
 
