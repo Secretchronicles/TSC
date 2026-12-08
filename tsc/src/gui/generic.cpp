@@ -121,9 +121,14 @@ std::string DialogBoxText::Enter(std::string default_text, std::string title_tex
 
     finished = false;
 
-    while (!finished) {
+    while (!finished && !game_exit) {
         while (std::optional<sf::Event> opt_event = pVideo->PollEvent()) {
             const sf::Event& input_event = *opt_event;
+
+            if (input_event.is<sf::Event::Closed>()) {
+                Handle_Input_Global(input_event);
+                break;
+            }
 
             if (const auto* textEntered = input_event.getIf<sf::Event::TextEntered>()) {
                 pKeyboard->Text_Entered(input_event);
@@ -154,11 +159,13 @@ std::string DialogBoxText::Enter(std::string default_text, std::string title_tex
             }
         }
 
-        Update();
-        Draw();
+        if (!game_exit) {
+            Update();
+            Draw();
+        }
     }
 
-    std::string return_string = box_editbox->getText().c_str();
+    std::string return_string = game_exit ? "" : box_editbox->getText().c_str();
     Exit();
     return return_string;
 }
@@ -240,11 +247,16 @@ int DialogBoxQuestion::Enter(std::string text, bool with_cancel /* = false */)
 
     finished = false;
 
-    while (!finished) {
+    while (!finished && !game_exit) {
         Draw();
 
         while (std::optional<sf::Event> opt_event = pVideo->PollEvent()) {
             const sf::Event& input_event = *opt_event;
+
+            if (input_event.is<sf::Event::Closed>()) {
+                Handle_Input_Global(input_event);
+                break;
+            }
 
             if (const auto* textEntered = input_event.getIf<sf::Event::TextEntered>()) {
                 pKeyboard->Text_Entered(input_event);
@@ -294,12 +306,13 @@ int DialogBoxQuestion::Enter(std::string text, bool with_cancel /* = false */)
             }
         }
 
-        Update();
+        if (!game_exit)
+            Update();
     }
 
     Exit();
 
-    return return_value;
+    return game_exit ? (with_cancel ? -1 : 0) : return_value;
 }
 
 bool DialogBoxQuestion::Button_yes_clicked(const CEGUI::EventArgs& event)
@@ -371,7 +384,7 @@ void Draw_Static_Text(const std::string& text, const Color* color_text /* = &whi
     // set window height
     text_default->setHeight(CEGUI::UDim(0, text_height + (12 * global_upscaley)));
 
-    while (draw) {
+    while (draw && !game_exit) {
         Draw_Game();
 
         // draw background
@@ -391,6 +404,10 @@ void Draw_Static_Text(const std::string& text, const Color* color_text /* = &whi
         if (wait_for_input) {
             while (std::optional<sf::Event> opt_event = pVideo->PollEvent()) {
                 const sf::Event& input_event = *opt_event;
+                if (input_event.is<sf::Event::Closed>()) {
+                    Handle_Input_Global(input_event);
+                    break;
+                }
                 if (input_event.is<sf::Event::KeyPressed>() || input_event.is<sf::Event::JoystickButtonPressed>() || input_event.is<sf::Event::MouseButtonPressed>()) {
                     draw = false;
                 }
@@ -409,7 +426,7 @@ void Draw_Static_Text(const std::string& text, const Color* color_text /* = &whi
     }
 
     // Clear possible active input
-    if (wait_for_input) {
+    if (wait_for_input && !game_exit) {
         Clear_Input_Events();
     }
 

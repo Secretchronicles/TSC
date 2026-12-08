@@ -15,6 +15,7 @@
 */
 
 #include "../../core/global_basic.hpp"
+#include "../../core/main.hpp"
 #include "../../gui/menu_data.hpp"
 #include "../../core/game_core.hpp"
 #include "../../gui/generic.hpp"
@@ -149,6 +150,10 @@ void MenuOptions::Set_Shortcut(std::string name, void* data, bool joystick /* = 
             continue;
         }
         const sf::Event& input_event = *opt_event;
+        if (input_event.is<sf::Event::Closed>()) {
+            Handle_Input_Global(input_event);
+            return;
+        }
 
         if (const auto* keyPressed = input_event.getIf<sf::Event::KeyPressed>()) {
             if (keyPressed->code == sf::Keyboard::Key::Escape || keyPressed->code == sf::Keyboard::Key::Backspace) {
