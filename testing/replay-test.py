@@ -105,6 +105,15 @@ def test_replays(tsc, directory):
     video = directory / "clock.y4m"
     level.write_text(LEVEL_START + CLOCK_SCRIPT + "</level>\n", encoding="utf-8")
     run("Pacific/Honolulu", "--record-replay", replay, level, summary="Recorded 4 frames (0:00.125)")
+    if hasattr(os, "mkfifo"):
+        pipe = directory / "replay-pipe"
+        os.mkfifo(pipe)
+        run("UTC", "--play-replay", pipe, error="Cannot read the replay header")
+        run("UTC", "--play-replay", replay, pipe, error="Cannot read the replay's level file")
+        pipe_output = directory / "pipe-output.replay"
+        run("UTC", "--record-replay", pipe_output, pipe, error="Cannot read the replay's level file")
+        assert not pipe_output.exists()
+
     run("UTC", "--record-replay", retry, level)
     original = retry.read_bytes()
     run("UTC", "--record-replay", retry, level, error="The replay output file already exists")

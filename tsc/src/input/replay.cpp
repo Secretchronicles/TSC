@@ -126,6 +126,10 @@ std::uint64_t Replay_Path_Hash(const boost::filesystem::path& path)
 
 std::uint64_t Level_File_Hash(const boost::filesystem::path& level_file)
 {
+    boost::system::error_code status_error;
+    if (!boost::filesystem::is_regular_file(level_file, status_error))
+        throw std::runtime_error("Cannot read the replay's level file");
+
     boost::filesystem::ifstream source(level_file, std::ios::binary);
     if (!source)
         throw std::runtime_error("Cannot read the replay's level file");
@@ -280,6 +284,11 @@ void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::
     m_external_initial_level = !level_file.empty();
     m_replay_path = replay_file;
     if (playback) {
+        // Playback reads the footer by seeking. Opening a named pipe can block.
+        boost::system::error_code status_error;
+        if (!boost::filesystem::is_regular_file(replay_file, status_error))
+            throw std::runtime_error("Cannot read the replay header");
+
         m_input.open(replay_file, std::ios::binary);
         m_input.imbue(std::locale::classic());
         std::array<char, 128> line{};
