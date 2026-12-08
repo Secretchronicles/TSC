@@ -29,7 +29,9 @@ the **Right arrow** advances one frame, and **Home** restarts playback at frame
 zero. **V** exports the remaining frames as a silent `.y4m` video beside the
 replay, adding a number if the video already exists. **Esc** returns to the title menu.
 In windowed mode, the title displays the current frame and elapsed replay
-time. Run `tsc --help` for recording and playback from the command line.
+time. Press **I** to show the main player’s held controls and the presses (+)
+and releases (-) recorded for the current frame. Run `tsc --help` for recording
+and playback from the command line.
 
 Links
 -----

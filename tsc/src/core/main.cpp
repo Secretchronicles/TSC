@@ -62,15 +62,57 @@ namespace {
 
 bool menu_replay_active = false;
 bool replay_level_seen = false;
+bool replay_show_inputs = false;
+ReplayFrame replay_inspected_frame;
+
+const char* Replay_Input_Label(InputIdentifier input)
+{
+    switch (input) {
+    case INP_UP: return _("Up");
+    case INP_DOWN: return _("Down");
+    case INP_LEFT: return _("Left");
+    case INP_RIGHT: return _("Right");
+    case INP_JUMP: return _("Jump");
+    case INP_SHOOT: return _("Shoot");
+    case INP_ACTION: return _("Action");
+    case INP_ITEM: return _("Item");
+    case INP_EXIT: return _("Exit");
+    case INP_FLASHLIGHT: return _("Flashlight");
+    default: return "";
+    }
+}
+
 
 void Update_Replay_Window_Title()
 {
     const auto frame = Get_Level_Replay().Frame_Count();
     const auto seconds = frame / speedfactor_fps;
     const auto millis = frame % speedfactor_fps * 1000 / speedfactor_fps;
-    pVideo->Set_Window_Title(string_format(_("Replay - Frame %llu (%llu:%02llu.%03llu)"),
+    auto title = string_format(_("Replay - Frame %llu (%llu:%02llu.%03llu)"),
         static_cast<unsigned long long>(frame), static_cast<unsigned long long>(seconds / 60),
-        static_cast<unsigned long long>(seconds % 60), static_cast<unsigned long long>(millis)));
+        static_cast<unsigned long long>(seconds % 60), static_cast<unsigned long long>(millis));
+    if (replay_show_inputs) {
+        std::string held;
+        for (int input = INP_UP; input <= INP_FLASHLIGHT; ++input) {
+            if (replay_inspected_frame.held & (1u << input)) {
+                if (!held.empty())
+                    held += " ";
+                held += Replay_Input_Label(static_cast<InputIdentifier>(input));
+            }
+        }
+        title += string_format(_(" | Held: %s"), held.empty() ? _("None") : held.c_str());
+        if (!replay_inspected_frame.edges.empty()) {
+            std::string changes;
+            for (const auto& edge : replay_inspected_frame.edges) {
+                if (!changes.empty())
+                    changes += " ";
+                changes += edge.pressed ? '+' : '-';
+                changes += Replay_Input_Label(edge.input);
+            }
+            title += string_format(_(" | Changes: %s"), changes.c_str());
+        }
+    }
+    pVideo->Set_Window_Title(title);
 }
 
 void Clear_Replay_Game_Actions()
@@ -85,6 +127,8 @@ void Return_From_Menu_Replay()
 {
     menu_replay_active = false;
     replay_level_seen = false;
+    replay_show_inputs = false;
+    replay_inspected_frame = {};
     Get_Level_Replay() = LevelReplay{};
     pVideo->Set_Window_Title(CAPTION);
     pFramerate->Set_Fixed_Speedfacor(0.0f);
@@ -426,6 +470,7 @@ void Start_Menu_Replay(const std::string& filename)
     Get_Level_Replay() = std::move(replay);
     menu_replay_active = true;
     replay_level_seen = false;
+    replay_inspected_frame = {};
     Clear_Replay_Game_Actions();
     Game_Action = GA_ENTER_LEVEL;
     Game_Mode_Type = MODE_TYPE_LEVEL_CUSTOM;
@@ -782,6 +827,10 @@ void Update_Game(void)
                         replay.Toggle_Playback_Pause();
                     else if (key->code == sf::Keyboard::Key::Right)
                         replay.Step_Playback();
+                    else if (key->code == sf::Keyboard::Key::I) {
+                        replay_show_inputs = !replay_show_inputs;
+                        Update_Replay_Window_Title();
+                    }
                     else if (menu_replay_active && key->code == sf::Keyboard::Key::Home) {
                         try {
                             Start_Menu_Replay(path_to_utf8(replay.Replay_File()));
@@ -851,8 +900,8 @@ void Update_Game(void)
         pFramerate->Update();
     }
 
+    ReplayFrame frame;
     if (replay_frame && replay.Playing()) {
-        ReplayFrame frame;
         if (!replay.Read_Frame(frame)) {
             Finish_Replay_Playback();
             return;
@@ -914,6 +963,7 @@ void Update_Game(void)
     if (replay_frame) {
         if (replay.Playing()) {
             replay.End_Playback_Frame();
+            replay_inspected_frame = std::move(frame);
             replay.Mark_Video_Frame();
             if (!replay.Exporting_Video())
                 Update_Replay_Window_Title();
