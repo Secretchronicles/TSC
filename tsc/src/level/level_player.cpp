@@ -2677,7 +2677,7 @@ void LevelPlayer::Draw_Animation(AlexType new_mtype)
     float posx_old = m_pos_x;
     float posy_old = m_pos_y;
 
-    // Change_Size needs new state size
+    // Load the starting form before calculating the animation positions.
     m_alex_type = alex_type_old;
     Parachute(parachute_old);
     Load_Images();
@@ -2686,9 +2686,36 @@ void LevelPlayer::Draw_Animation(AlexType new_mtype)
     if (alex_type_old == ALEX_SMALL && (new_mtype == ALEX_BIG || new_mtype == ALEX_FIRE || new_mtype == ALEX_ICE || new_mtype == ALEX_CAPE || new_mtype == ALEX_GHOST)) {
         Change_Size(-5.0f, -12.0f);
     }
-    // correct position for small alex
-    else if ((alex_type_old == ALEX_BIG || alex_type_old == ALEX_FIRE || alex_type_old == ALEX_ICE || alex_type_old == ALEX_CAPE || alex_type_old == ALEX_GHOST) && new_mtype == ALEX_SMALL) {
-        Change_Size(5.0f, 12.0f);
+    // Check clearance with the smaller collision box and keep the gravity-side edge in place.
+    else if (new_mtype == ALEX_SMALL) {
+        const auto previous = m_col_rect;
+        m_alex_type = new_mtype;
+        Parachute(false);
+        Load_Images();
+
+        float x = previous.m_x - m_col_rect.m_x + (previous.m_w - m_col_rect.m_w) * 0.5f;
+        float y = previous.m_y - m_col_rect.m_y + (previous.m_h - m_col_rect.m_h) * 0.5f;
+        switch (Get_Gravity_Direction()) {
+        case DIR_LEFT:
+            x = previous.m_x - m_col_rect.m_x;
+            break;
+        case DIR_RIGHT:
+            x = (previous.m_x + previous.m_w) - (m_col_rect.m_x + m_col_rect.m_w);
+            break;
+        case DIR_UP:
+            y = previous.m_y - m_col_rect.m_y;
+            break;
+        default:
+            y = (previous.m_y + previous.m_h) - (m_col_rect.m_y + m_col_rect.m_h);
+            break;
+        }
+
+        const std::unique_ptr<ObjectCollisionType> contacts(
+            Collision_Check_Relative(x, y, 0.0f, 0.0f, COLLIDE_ONLY_BLOCKING));
+        if (contacts->empty())
+            Set_Pos(m_pos_x + x, m_pos_y + y);
+        else
+            Change_Size(x, y);
     }
 
     float posx_new = m_pos_x;

@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Check clearance with Alex's smaller collision box during
+	  a downgrade and keep the gravity-side edge in place.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Resolve recorded sublevel paths with Windows separators
 	  when playing an embedded replay on another platform.
 		(by Lauri Ojansivu)
