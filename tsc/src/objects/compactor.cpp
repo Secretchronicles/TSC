@@ -47,11 +47,13 @@ xmlpp::Element* Compactor::Save_To_XML_Node(xmlpp::Element* parent)
 
 void Compactor::Load_From_Savegame(SaveLevelObject* save)
 {
-    const float x = save->m_properties.fetch<float>("new_posx", m_pos_x);
-    const float offset = string_to_float(save->Get_Value("compactor_offset"));
-    const float y = std::isfinite(offset) ? m_start_pos_y + std::clamp(offset, 0.0f, m_stroke) : m_pos_y;
-    Set_Pos(std::isfinite(x) ? x : m_pos_x, y);
-    m_extending = save->Get_Value("compactor_retracting") != "1" && m_pos_y < m_start_pos_y + m_stroke;
+    const float end = m_start_pos_y + m_stroke;
+    const auto x = save->Read_Float("new_posx");
+    const auto y = save->Read_Float("new_posy");
+    const auto offset = save->Read_Float("compactor_offset");
+    const float saved_y = y.value_or(offset ? m_start_pos_y + std::clamp(*offset, 0.0f, m_stroke) : m_pos_y);
+    Set_Runtime_Pos(x.value_or(m_pos_x), std::clamp(saved_y, m_start_pos_y, end));
+    m_extending = save->Get_Value("compactor_retracting") != "1" && m_pos_y < end;
     if (save->Get_Value("active") == "0")
         Set_Active(false);
 }
@@ -64,9 +66,9 @@ bool Compactor::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
         return false;
 
     Sprite::Save_To_Savegame_XML_Node(element);
-    Add_Property(element, "compactor_offset", offset);
-    if (moved_horizontally)
-        Add_Property(element, "new_posx", m_pos_x);
+    // Retain the stroke offset for older save readers. Absolute coordinates avoid cancellation near zero.
+    SaveLevelObject::Write_Float(element, "compactor_offset", offset);
+    Save_Changed_Position(element);
     if (!m_active)
         Add_Property(element, "active", 0);
     if (!m_extending)
