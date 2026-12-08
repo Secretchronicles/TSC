@@ -853,6 +853,13 @@ void Army::Handle_Collision_Enemy(ObjectCollision* collision)
         }
     }
     else if (m_army_state == ARMY_SHELL_RUN) {
+        // The boss resists ordinary shells and decides what happens to the
+        // shell on contact, including when the shell detected the collision.
+        if (enemy->m_type == TYPE_ARMY_BOSS) {
+            Send_Collision(collision);
+            return;
+        }
+
         const bool hit = Hit_Enemy(enemy);
         if (enemy->m_type == TYPE_FURBALL_BOSS && !enemy->m_dead) {
             if (collision->m_direction == DIR_RIGHT) {
