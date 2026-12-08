@@ -219,6 +219,8 @@ namespace TSC {
 
         // level editor activation
         static void Add_Editor_Path_Items(CEGUI::Combobox& chooser, const SpriteManager& sprites);
+        static void Add_Editor_Actor_Items(CEGUI::Combobox& chooser, const SpriteManager& sprites, const Sprite* excluded);
+        static void Select_Editor_Actor(CEGUI::Combobox& chooser, int uid);
         virtual void Editor_Activate(void);
         // level editor deactivation
         virtual void Editor_Deactivate(void);
