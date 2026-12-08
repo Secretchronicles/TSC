@@ -384,7 +384,8 @@ void CameraPathTrigger::Editor_Activate()
                     cues += ", ";
                 cues += cue;
             };
-            if (segment.m_camera_actor_uid >= 0 || segment.m_camera_second_actor_uid >= 0)
+            if (segment.m_camera_actor_uid >= 0 || std::any_of(segment.m_camera_actor_tracks.begin(),
+                segment.m_camera_actor_tracks.end(), [](const auto& track) { return track.uid >= 0; }))
                 add_cue(UTF8_("Actor"));
             if (!segment.m_camera_caption.empty())
                 add_cue(UTF8_("Caption"));
@@ -511,11 +512,101 @@ void CameraPathTrigger::Editor_Activate()
         return picker;
     };
     auto* waypoint_actor = actor_picker("camera_trigger_waypoint_actor", &PathSegment::m_camera_actor_uid);
-    auto* second_actor = actor_picker("camera_trigger_waypoint_second_actor", &PathSegment::m_camera_second_actor_uid);
-    auto* second_actor_path = static_cast<CEGUI::Combobox*>(
-        windows.createWindow("TSCLook256/Combobox", "camera_trigger_waypoint_second_actor_path"));
-    Path::Add_Editor_Path_Items(*second_actor_path, *m_sprite_manager);
-    bind_segment_text(second_actor_path, second_actor_path->getEditbox(), &PathSegment::m_camera_second_actor_path);
+    auto* track_index = static_cast<CEGUI::Spinner*>(
+        windows.createWindow("TSCLook256/Spinner", "camera_trigger_actor_track_index"));
+    track_index->setTextInputMode(CEGUI::Spinner::Integer);
+    track_index->setMinimumValue(0);
+    track_index->setStepSize(1);
+    auto* track_actor = static_cast<CEGUI::Combobox*>(
+        windows.createWindow("TSCLook256/Combobox", "camera_trigger_actor_track_actor"));
+    Path::Add_Editor_Actor_Items(*track_actor, *m_sprite_manager, find_path());
+    auto* track_path = static_cast<CEGUI::Combobox*>(
+        windows.createWindow("TSCLook256/Combobox", "camera_trigger_actor_track_path"));
+    Path::Add_Editor_Path_Items(*track_path, *m_sprite_manager);
+    auto* track_editbox = track_path->getEditbox();
+    auto* add_track = windows.createWindow("TSCLook256/Button", "camera_trigger_add_actor_track");
+    add_track->setText(UTF8_("Add actor track"));
+    auto* remove_track = windows.createWindow("TSCLook256/Button", "camera_trigger_remove_actor_track");
+    remove_track->setText(UTF8_("Remove actor track"));
+
+    const auto selected_track = [selected_segment, track_index]() -> PathSegment::ActorTrack* {
+        auto* segment = selected_segment();
+        const auto index = static_cast<size_t>(track_index->getCurrentValue());
+        if (!segment || index == 0 || index > segment->m_camera_actor_tracks.size())
+            return nullptr;
+        return &segment->m_camera_actor_tracks[index - 1];
+    };
+    const auto refresh_track = [selected_track, track_actor, track_path, track_editbox, remove_track] {
+        const auto* track = selected_track();
+        Path::Select_Editor_Actor(*track_actor, track ? track->uid : -1);
+        track_editbox->setMutedState(true);
+        track_editbox->setText(reinterpret_cast<const CEGUI::utf8*>(track ? track->path.c_str() : ""));
+        track_editbox->setMutedState(false);
+        track_actor->setEnabled(track != nullptr);
+        track_path->setEnabled(track != nullptr);
+        remove_track->setEnabled(track != nullptr);
+    };
+    const auto select_track = [selected_segment, track_index, add_track, refresh_track](size_t index) {
+        const auto* segment = selected_segment();
+        const size_t count = segment ? segment->m_camera_actor_tracks.size() : 0;
+        track_index->setMutedState(true);
+        track_index->setMinimumValue(0);
+        track_index->setMaximumValue(count);
+        track_index->setMinimumValue(count ? 1 : 0);
+        track_index->setCurrentValue(count ? std::clamp(index, size_t{1}, count) : 0);
+        track_index->setMutedState(false);
+        track_index->setEnabled(count != 0);
+        add_track->setEnabled(segment != nullptr);
+        refresh_track();
+    };
+    select_track(0);
+    timeline->subscribeEvent(CEGUI::MultiColumnList::EventSelectionChanged,
+        [select_track](const CEGUI::EventArgs&) {
+            select_track(1);
+            return true;
+        });
+    track_index->subscribeEvent(CEGUI::Spinner::EventValueChanged, [refresh_track](const CEGUI::EventArgs&) {
+        refresh_track();
+        return true;
+    });
+    add_track->subscribeEvent(CEGUI::PushButton::EventClicked, [selected_segment, select_track](const CEGUI::EventArgs&) {
+        auto* segment = selected_segment();
+        if (!segment)
+            return false;
+        segment->m_camera_actor_tracks.emplace_back();
+        select_track(segment->m_camera_actor_tracks.size());
+        return true;
+    });
+    remove_track->subscribeEvent(CEGUI::PushButton::EventClicked,
+        [selected_segment, selected_track, select_track, update_timing](const CEGUI::EventArgs&) {
+            auto* track = selected_track();
+            if (!track)
+                return false;
+            auto& tracks = selected_segment()->m_camera_actor_tracks;
+            const auto index = track - tracks.data();
+            tracks.erase(tracks.begin() + index);
+            select_track(static_cast<size_t>(index) + 1);
+            update_timing();
+            return true;
+        });
+    track_actor->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted,
+        [selected_track, track_actor, update_timing](const CEGUI::EventArgs&) {
+            auto* track = selected_track();
+            const auto* actor = track_actor->getSelectedItem();
+            if (!track || !actor)
+                return false;
+            track->uid = static_cast<int>(static_cast<long long>(actor->getID()) - 1);
+            update_timing();
+            return true;
+        });
+    track_editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged,
+        [selected_track, track_editbox](const CEGUI::EventArgs&) {
+            auto* track = selected_track();
+            if (!track)
+                return false;
+            track->path = track_editbox->getText().c_str();
+            return true;
+        });
 
     auto* waypoint_actor_follows = static_cast<CEGUI::ToggleButton*>(
         windows.createWindow("TSCLook256/Checkbox", "camera_trigger_waypoint_actor_follows"));
@@ -733,10 +824,13 @@ void CameraPathTrigger::Editor_Activate()
     pLevel_Editor->Add_Config_Widget(UTF8_("Actor path"),
         UTF8_("Path followed by the selected waypoint's moving actor. Leave empty to use the camera segment."), waypoint_actor_path);
     pLevel_Editor->Add_Config_Widget("-", UTF8_("Create or open the selected waypoint's actor path."), edit_actor_path);
-    pLevel_Editor->Add_Config_Widget(UTF8_("Second actor"),
-        UTF8_("Choose another object to move during the same segment."), second_actor);
-    pLevel_Editor->Add_Config_Widget(UTF8_("Second actor path"),
-        UTF8_("Path followed by the second actor. Leave empty to use the camera segment."), second_actor_path);
+    pLevel_Editor->Add_Config_Widget(UTF8_("Additional actor track"),
+        UTF8_("Select an additional actor track to edit on this waypoint."), track_index);
+    pLevel_Editor->Add_Config_Widget("-", UTF8_("Add another actor track to the selected waypoint."), add_track);
+    pLevel_Editor->Add_Config_Widget("-", UTF8_("Remove the selected actor track."), remove_track);
+    pLevel_Editor->Add_Config_Widget(UTF8_("Track actor"), UTF8_("Object moved by the selected track."), track_actor);
+    pLevel_Editor->Add_Config_Widget(UTF8_("Track path"),
+        UTF8_("Leave empty to move this actor along the camera segment."), track_path);
     pLevel_Editor->Add_Config_Widget(UTF8_("Caption"),
         UTF8_("Message shown at the selected waypoint."), waypoint_caption);
     pLevel_Editor->Add_Config_Widget(UTF8_("Script cue"),

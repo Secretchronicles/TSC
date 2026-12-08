@@ -525,8 +525,23 @@ void Path::Load_Segments(XmlAttributes& attributes)
         obj.m_camera_actor_follows = attributes.fetch<bool>("segment_" + str_pos + "_camera_actor_follows", false);
         obj.m_camera_actor_group = attributes.fetch<bool>("segment_" + str_pos + "_camera_actor_group", false);
         obj.m_camera_actor_path = attributes.fetch<std::string>("segment_" + str_pos + "_camera_actor_path", "");
-        obj.m_camera_second_actor_uid = std::max(-1, attributes.fetch<int>("segment_" + str_pos + "_camera_second_actor_uid", -1));
-        obj.m_camera_second_actor_path = attributes.fetch<std::string>("segment_" + str_pos + "_camera_second_actor_path", "");
+        const std::string track_prefix = "segment_" + str_pos + "_camera_actor_track_";
+        if (attributes.exists(track_prefix + "count")) {
+            const int stored_count = std::max(0, attributes.fetch<int>(track_prefix + "count", 0));
+            const auto count = std::min(static_cast<size_t>(stored_count), attributes.size());
+            for (size_t index = 0; index < count; ++index) {
+                const auto key = track_prefix + std::to_string(index);
+                const int uid = std::max(-1, attributes.fetch<int>(key + "_uid", -1));
+                obj.m_camera_actor_tracks.push_back({uid, attributes.fetch<std::string>(key + "_path", "")});
+            }
+        }
+        else {
+            const auto legacy = "segment_" + str_pos + "_camera_second_actor_";
+            const int uid = std::max(-1, attributes.fetch<int>(legacy + "uid", -1));
+            const auto path = attributes.fetch<std::string>(legacy + "path", "");
+            if (uid >= 0 || !path.empty())
+                obj.m_camera_actor_tracks.push_back({uid, path});
+        }
 
         const float rotation = attributes.fetch<float>("segment_" + str_pos + "_camera_actor_rotation",
             std::numeric_limits<float>::quiet_NaN());
@@ -645,10 +660,17 @@ void Path::Save_Path_Properties(xmlpp::Element* p_node) const
             Add_Property(p_node, "segment_" + str_pos + "_camera_actor_group", true);
         if (!m_segments[i].m_camera_actor_path.empty())
             Add_Property(p_node, "segment_" + str_pos + "_camera_actor_path", m_segments[i].m_camera_actor_path);
-        if (m_segments[i].m_camera_second_actor_uid >= 0)
-            Add_Property(p_node, "segment_" + str_pos + "_camera_second_actor_uid", m_segments[i].m_camera_second_actor_uid);
-        if (!m_segments[i].m_camera_second_actor_path.empty())
-            Add_Property(p_node, "segment_" + str_pos + "_camera_second_actor_path", m_segments[i].m_camera_second_actor_path);
+        const auto& tracks = m_segments[i].m_camera_actor_tracks;
+        if (!tracks.empty()) {
+            const std::string track_prefix = "segment_" + str_pos + "_camera_actor_track_";
+            Add_Property(p_node, track_prefix + "count", std::to_string(tracks.size()));
+            for (size_t index = 0; index < tracks.size(); ++index) {
+                const auto key = track_prefix + std::to_string(index);
+                Add_Property(p_node, key + "_uid", tracks[index].uid);
+                if (!tracks[index].path.empty())
+                    Add_Property(p_node, key + "_path", tracks[index].path);
+            }
+        }
         if (m_segments[i].m_camera_actor_rotation)
             Add_Property(p_node, "segment_" + str_pos + "_camera_actor_rotation", *m_segments[i].m_camera_actor_rotation);
         if (m_segments[i].m_camera_actor_scale)
@@ -1323,8 +1345,10 @@ bool Path::Editor_Commit_Identifier(const CEGUI::EventArgs& event)
                 for (auto& segment : path->m_segments) {
                     if (segment.m_camera_actor_path == m_identifier)
                         segment.m_camera_actor_path = identifier;
-                    if (segment.m_camera_second_actor_path == m_identifier)
-                        segment.m_camera_second_actor_path = identifier;
+                    for (auto& track : segment.m_camera_actor_tracks) {
+                        if (track.path == m_identifier)
+                            track.path = identifier;
+                    }
                 }
             }
         }
@@ -1396,8 +1420,7 @@ bool Path::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
     new_segment.m_camera_actor_follows = false;
     new_segment.m_camera_actor_group = false;
     new_segment.m_camera_actor_path.clear();
-    new_segment.m_camera_second_actor_uid = -1;
-    new_segment.m_camera_second_actor_path.clear();
+    new_segment.m_camera_actor_tracks.clear();
     new_segment.m_camera_actor_rotation.reset();
     new_segment.m_camera_actor_scale.reset();
     new_segment.m_camera_actor_opacity.reset();
