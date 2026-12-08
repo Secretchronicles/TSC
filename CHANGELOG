@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Update local exit references when renaming a camera path
+	  in a level other than the active one.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Ignore queued level exits from a different scene.
 		(by Lauri Ojansivu)
 

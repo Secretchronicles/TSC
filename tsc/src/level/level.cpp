@@ -112,7 +112,7 @@ Level::Level(void)
     m_mruby = NULL; // Initialized in Init()
     m_mruby_has_been_initialized = false;
 
-    m_sprite_manager = new SpriteManager();
+    m_sprite_manager = new SpriteManager(*this);
 
     // Settings include the sunlight stored in the scene’s sprite manager.
     Reset_Settings();

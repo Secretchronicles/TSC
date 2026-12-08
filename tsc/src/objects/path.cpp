@@ -1382,8 +1382,8 @@ bool Path::Editor_Commit_Identifier(const CEGUI::EventArgs& event)
         for (auto* state : m_linked_path_states)
             state->m_path_identifier = identifier;
 
-        const bool in_active_level = pActive_Level && pActive_Level->m_sprite_manager == m_sprite_manager;
-        const std::string level_name = in_active_level ? pActive_Level->Get_Level_Name() : std::string();
+        const auto* level = m_sprite_manager->Get_Owning_Level();
+        const std::string level_name = level ? level->Get_Level_Name() : std::string();
         for (auto* object : m_sprite_manager->objects) {
             if (object->m_auto_destroy)
                 continue;
@@ -1392,7 +1392,7 @@ bool Path::Editor_Commit_Identifier(const CEGUI::EventArgs& event)
             // Ghost routes may still be waiting for their first movement update.
             if (auto* enemy = dynamic_cast<Enemy*>(object))
                 enemy->Update_Ghost_Path_Reference(m_identifier, identifier);
-            if (auto* exit = dynamic_cast<LevelExit*>(object); exit && in_active_level)
+            if (auto* exit = dynamic_cast<LevelExit*>(object); exit && level)
                 exit->Update_Local_Path_Reference(level_name, m_identifier, identifier);
             if (auto* path = dynamic_cast<Path*>(object)) {
                 for (auto& segment : path->m_segments) {
