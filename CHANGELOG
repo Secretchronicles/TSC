@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep UTF-8 path names intact in level editor fields.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep camera, actor, and follower references when renaming
 	  a path in the level editor.
 		(by Lauri Ojansivu)

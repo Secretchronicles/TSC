@@ -1005,7 +1005,7 @@ void MovingPlatform::Editor_Activate(void)
     mp_path_box = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_moving_platform_path_identifier"));
     pLevel_Editor->Add_Config_Widget(UTF8_("Path Identifier"), UTF8_("Name of the Path to move along."), mp_path_box);
 
-    mp_path_box->setText(m_path_state.m_path_identifier.c_str());
+    mp_path_box->setText(reinterpret_cast<const CEGUI::utf8*>(m_path_state.m_path_identifier.c_str()));
     mp_path_box->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&MovingPlatform::Editor_Path_Identifier_Text_Changed, this));
 
     // direction

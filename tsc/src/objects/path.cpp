@@ -837,7 +837,7 @@ void Path::Editor_Activate(void)
     CEGUI::Editbox* editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "path_identifier"));
     pLevel_Editor->Add_Config_Widget(UTF8_("Identifier"), UTF8_("Enter a unique path name, then press Enter or leave the field to update its references."), editbox);
 
-    editbox->setText(m_identifier.c_str());
+    editbox->setText(reinterpret_cast<const CEGUI::utf8*>(m_identifier.c_str()));
     editbox->subscribeEvent(CEGUI::Editbox::EventTextAccepted, CEGUI::Event::Subscriber(&Path::Editor_Commit_Identifier, this));
     editbox->subscribeEvent(CEGUI::Window::EventDeactivated, CEGUI::Event::Subscriber(&Path::Editor_Commit_Identifier, this));
 

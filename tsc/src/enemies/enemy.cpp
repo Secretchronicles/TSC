@@ -527,7 +527,7 @@ void Enemy::Add_Ghost_Controls()
 
     auto* path = static_cast<CEGUI::Editbox*>(manager.createWindow("TSCLook256/Editbox", "editor_enemy_ghost_path"));
     if (m_ghost_path)
-        path->setText(m_ghost_path->m_path_identifier);
+        path->setText(reinterpret_cast<const CEGUI::utf8*>(m_ghost_path->m_path_identifier.c_str()));
     path->subscribeEvent(CEGUI::Editbox::EventTextChanged, [this, path](const CEGUI::EventArgs&) {
         return Set_Ghost_Path(path->getText().c_str(), m_ghost_path_speed);
     });

@@ -346,7 +346,7 @@ void StaticEnemy::Editor_Activate(void)
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_static_enemy_path_identifier"));
     pLevel_Editor->Add_Config_Widget(UTF8_("Path Identifier"), UTF8_("Name of the Path to move along."), editbox);
 
-    editbox->setText(m_path_state.m_path_identifier.c_str());
+    editbox->setText(reinterpret_cast<const CEGUI::utf8*>(m_path_state.m_path_identifier.c_str()));
     editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&StaticEnemy::Editor_Path_Identifier_Text_Changed, this));
 
     // speed
