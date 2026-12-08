@@ -53,6 +53,27 @@ grep -q 'name="engine_version" value="1000"' "$scratch/nested.tsclvl"
 grep -q 'name="posy" value="-200"' "$scratch/nested.tsclvl"
 grep -Fq '<![CDATA[$left = 1 < 2]]>' "$scratch/nested.tsclvl"
 
+artwork="$scratch/Custom Gold.png"
+if command -v cygpath >/dev/null 2>&1; then
+    artwork="$(cygpath -m "$artwork")"
+fi
+artwork="$(printf '%s' "$artwork" | sed 's/&/\&amp;/g; s/"/\&quot;/g; s/</\&lt;/g')"
+cat > "$scratch/absolute-artwork.smclvl" <<XML
+<level>
+  <information><property name="engine_version" value="21"/></information>
+  <sprite><property name="image" value="$artwork"/><property name="posy" value="400"/></sprite>
+  <moving_platform><property name="image_top_left" value="$artwork"/></moving_platform>
+  <particle_emitter><property name="file" value="$artwork"/></particle_emitter>
+  <global_effect><property name="image" value="$artwork"/></global_effect>
+</level>
+XML
+"$tsc" --upgrade-level "$scratch/absolute-artwork.smclvl" > "$scratch/absolute-artwork.tsclvl"
+"$tsc" --check-level "$scratch/absolute-artwork.tsclvl" | grep -q 'engine version 48'
+test "$(grep -o 'Custom Gold.png' "$scratch/absolute-artwork.tsclvl" | wc -l)" -eq 4
+grep -q 'name="posy" value="-206"' "$scratch/absolute-artwork.tsclvl"
+"$tsc" --upgrade-level "$scratch/absolute-artwork.tsclvl" > "$scratch/absolute-again.tsclvl"
+cmp "$scratch/absolute-artwork.tsclvl" "$scratch/absolute-again.tsclvl"
+
 cat > "$scratch/old-effects.smclvl" <<'XML'
 <level>
   <information><Property name="engine_version" value="35"/></information>

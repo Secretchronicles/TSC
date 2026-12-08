@@ -22,6 +22,7 @@
 #include <libxml++/exceptions/parse_error.h>
 #include <libxml++/parsers/domparser.h>
 #include <libxml/tree.h>
+#include <optional>
 #include <sstream>
 #include <unordered_map>
 
@@ -169,14 +170,6 @@ std::string Serialize_Level_Position(float position)
     return result.str();
 }
 
-void Check_Relative_Artwork_Path(const std::string& value)
-{
-    // An absolute path may refer to a replacement asset outside the shipped game data.
-    if ((!value.empty() && (value.front() == '/' || value.front() == '\\')) ||
-        (value.size() > 1 && value[1] == ':'))
-        throw InvalidLevelError("Use relative image paths before converting legacy artwork");
-}
-
 template<class Upgrade>
 void Upgrade_Object_Properties(xmlpp::Element* object, Upgrade upgrade)
 {
@@ -274,6 +267,26 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
     if (versions.size() > 1)
         throw InvalidLevelError("Expected at most one engine version property in the level information");
 
+    std::optional<fs::path> pixmaps;
+    const auto check_artwork_path = [&](const std::string& value) {
+        const auto artwork = utf8_to_path(value);
+        if (!artwork.is_absolute()) {
+            if (artwork.has_root_path())
+                throw InvalidLevelError("Use a full path for drive-relative legacy artwork");
+            return;
+        }
+
+        // External artwork never participates in the bundled artwork renames.
+        if (!pixmaps) {
+            const auto directory = pResource_Manager ? pResource_Manager->Get_Game_Pixmaps_Directory()
+                                                     : ResourceManager().Get_Game_Pixmaps_Directory();
+            pixmaps = fs::absolute(directory).lexically_normal();
+        }
+        const auto relative = artwork.lexically_normal().lexically_relative(*pixmaps);
+        if (!relative.empty() && *relative.begin() != "..")
+            throw InvalidLevelError("Use relative paths before converting bundled legacy artwork");
+    };
+
     if (source.engine_version < 35) {
         for (auto* node : root->find("settings")) {
             Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
@@ -302,7 +315,7 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
         for (auto* node : root->find("sprite")) {
             std::vector<XmlAttributes> copies;
             Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
-                Check_Relative_Artwork_Path(attributes.fetch<std::string>("image", ""));
+                check_artwork_path(attributes.fetch<std::string>("image", ""));
                 Sprite::Upgrade_Artwork_Paths(attributes, source.engine_version);
                 if (source.engine_version >= 32)
                     return;
@@ -384,9 +397,9 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
 
     if (source.engine_version < 32) {
         for (auto* node : root->find("moving_platform|falling_platform")) {
-            Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [](XmlAttributes& attributes) {
+            Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
                 for (const auto* key : {"image_top_left", "image_top_middle", "image_top_right"})
-                    Check_Relative_Artwork_Path(attributes.fetch<std::string>(key, ""));
+                    check_artwork_path(attributes.fetch<std::string>(key, ""));
                 attributes.Upgrade_Grey_Slider_Artwork(true);
             });
         }
@@ -402,7 +415,7 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
         Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
             ParticleEmitter::Upgrade_Emitter_Geometry(attributes, source.engine_version);
             if (source.engine_version < 37)
-                Check_Relative_Artwork_Path(attributes.fetch<std::string>("file", ""));
+                check_artwork_path(attributes.fetch<std::string>("file", ""));
             ParticleEmitter::Upgrade_Artwork_Paths(attributes, source.engine_version, false);
         });
     }
@@ -411,7 +424,7 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
         auto* effect = static_cast<xmlpp::Element*>(node);
         Upgrade_Object_Properties(effect, [&](XmlAttributes& attributes) {
             if (source.engine_version < 37) {
-                Check_Relative_Artwork_Path(attributes.fetch<std::string>("particle_image",
+                check_artwork_path(attributes.fetch<std::string>("particle_image",
                     attributes.fetch<std::string>("image", "")));
             }
             ParticleEmitter::Upgrade_Global_Effect(attributes, source.engine_version);
