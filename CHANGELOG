@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Restore Army shell timers, kick protection and rotation from saved games.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep Army and Army Boss shell credit consistent after loading a save.
 		(by Lauri Ojansivu)
 

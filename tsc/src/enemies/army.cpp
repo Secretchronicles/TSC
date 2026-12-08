@@ -35,6 +35,8 @@
 #include "../core/global_basic.hpp"
 #include "../scripting/events/downgrade_event.hpp"
 
+#include <cmath>
+
 using namespace std;
 
 namespace TSC {
@@ -129,10 +131,12 @@ namespace TSC {
             //Note: if the army object is in a linked status (STA_OBJ_LINKED), we are holding it and do not want to call
             //Set_Army_Moving_State, since it will destroy this linked state
             if (m_state != STA_OBJ_LINKED && (mov_state == ARMY_SHELL_STAND || mov_state == ARMY_SHELL_RUN)) {
+                // Changing the shell image can shift the sprite. Keep its saved position.
+                const GLPoint saved_position(m_pos_x, m_pos_y);
                 Set_Army_Moving_State(mov_state);
-                // set shell image without position changes
-                if(m_shell_start >= 0)
+                if (m_shell_start >= 0)
                     Sprite::Set_Image(m_images[m_shell_start].m_image);
+                Set_Pos(saved_position.m_x, saved_position.m_y);
             }
         }
 
@@ -140,6 +144,18 @@ namespace TSC {
             m_shell_player = LevelPlayer::Load_Shell_Player(*save_object);
         else
             Update_Rotation_Hor();
+
+        if (!m_dead && (m_army_state == ARMY_SHELL_STAND || m_army_state == ARMY_SHELL_RUN)) {
+            const auto timer = [&save_object](const char* key) {
+                const float value = save_object->m_properties.fetch<float>(key, 0.0f);
+                return std::isfinite(value) && value > 0.0f ? value : 0.0f;
+            };
+            m_counter = timer("army_shell_elapsed");
+            m_player_counter = timer("army_kick_cooldown");
+            const float rotation = save_object->m_properties.fetch<float>("army_shell_rotation", 0.0f);
+            if (std::isfinite(rotation))
+                Set_Rotation_Z(rotation);
+        }
     }
 
     bool Army::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
@@ -158,8 +174,14 @@ namespace TSC {
             Add_Property(p_element, "army_state", int_to_string(m_army_state));
         }
 
-        if (m_army_state == ARMY_SHELL_RUN)
-            LevelPlayer::Save_Shell_Player(p_element, m_sprite_manager, m_shell_player);
+        if (!m_dead && (m_army_state == ARMY_SHELL_STAND || m_army_state == ARMY_SHELL_RUN)) {
+            Add_Property(p_element, "army_shell_elapsed", m_counter);
+            Add_Property(p_element, "army_shell_rotation", m_rotation);
+            if (m_army_state == ARMY_SHELL_RUN) {
+                Add_Property(p_element, "army_kick_cooldown", m_player_counter);
+                LevelPlayer::Save_Shell_Player(p_element, m_sprite_manager, m_shell_player);
+            }
+        }
 
         return true;
     }
