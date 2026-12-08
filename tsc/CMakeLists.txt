@@ -75,13 +75,14 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Include CEGUI's weird location into the runtime library search path.
 set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
 
-# -Wall for better code quality, and -Wno-deprecated-delcarations to prevent
-# useless warnings from not-yet-c++11-ready dependencies (glibmm!).
-# The _DEBUG macro is used in TSC's own codebase for debugging code.
-add_compile_options(-Wall -Wno-deprecated-declarations)
-if (CMAKE_BUILD_TYPE MATCHES "Debug")
-  add_compile_options(-fno-inline)
-  add_definitions(-D_DEBUG=1)
+# MSVC's /Wall includes warnings from system headers. Use /W4 and suppress
+# deprecation warnings from dependencies on both compiler families.
+if (MSVC)
+  add_compile_options(/W4 /wd4996 "$<$<CONFIG:Debug>:/Ob0>")
+else()
+  # TSC uses _DEBUG for diagnostics. MSVC supplies it with its debug runtime.
+  add_compile_options(-Wall -Wno-deprecated-declarations
+    "$<$<CONFIG:Debug>:-fno-inline>" "$<$<CONFIG:Debug>:-D_DEBUG=1>")
 endif()
 
 # Some libxml++ 2.6 headers still declare std::auto_ptr. TSC uses the

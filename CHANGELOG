@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Use the compiler’s archive names and build configuration for bundled CEGUI.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Check that the packaged Windows game starts without MSYS2 on its DLL search path.
 		(by Lauri Ojansivu)
 
