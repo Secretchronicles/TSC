@@ -87,6 +87,8 @@ namespace TSC {
         bool Is_Collision_Included(std::uint64_t id) const;
         // Clear the Collision list
         void Clear_Collisions(void);
+        // Discard both outgoing and incoming contacts from before a discontinuous change.
+        void Invalidate_Collisions();
 
         // default collision handler
         virtual void Handle_Collision(ObjectCollision* collision);
@@ -124,9 +126,6 @@ namespace TSC {
         SpriteManager* m_sprite_manager;
         // object collision list
         ObjectCollisionList m_collisions;
-
-    protected:
-        void Invalidate_Collisions();
 
     private:
         friend class SpriteManager;

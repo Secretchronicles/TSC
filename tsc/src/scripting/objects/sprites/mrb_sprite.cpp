@@ -95,6 +95,12 @@
 using namespace TSC;
 using namespace TSC::Scripting;
 
+static void Invalidate_Contacts_Before_Relocation(Sprite& sprite, float x, float y)
+{
+    if (sprite.m_pos_x != x || sprite.m_pos_y != y)
+        sprite.Invalidate_Collisions();
+}
+
 
 MRUBY_IMPLEMENT_EVENT(touch);
 
@@ -332,6 +338,7 @@ mrb_value Set_X(mrb_state* p_state, mrb_value self)
     mrb_int x;
     mrb_get_args(p_state, "i", &x);
 
+    Invalidate_Contacts_Before_Relocation(*p_sprite, x, p_sprite->m_pos_y);
     p_sprite->Set_Pos_X(x);
 
     return mrb_fixnum_value(x);
@@ -350,6 +357,7 @@ mrb_value Set_Y(mrb_state* p_state, mrb_value self)
     mrb_int y;
     mrb_get_args(p_state, "i", &y);
 
+    Invalidate_Contacts_Before_Relocation(*p_sprite, p_sprite->m_pos_x, y);
     p_sprite->Set_Pos_Y(y);
 
     return mrb_fixnum_value(y);
@@ -396,6 +404,7 @@ static mrb_value Set_Start_X(mrb_state* p_state, mrb_value self)
     mrb_int start_x;
     mrb_get_args(p_state, "i", &start_x);
 
+    Invalidate_Contacts_Before_Relocation(*p_sprite, start_x, p_sprite->m_pos_y);
     p_sprite->Set_Pos_X(start_x, true);
 
     return mrb_fixnum_value(start_x);
@@ -414,6 +423,7 @@ static mrb_value Set_Start_Y(mrb_state* p_state, mrb_value self)
     mrb_int start_y;
     mrb_get_args(p_state, "i", &start_y);
 
+    Invalidate_Contacts_Before_Relocation(*p_sprite, p_sprite->m_pos_x, start_y);
     p_sprite->Set_Pos_Y(start_y, true);
 
     return mrb_fixnum_value(start_y);
@@ -548,6 +558,7 @@ static mrb_value Warp(mrb_state* p_state, mrb_value self)
     mrb_int y;
     mrb_get_args(p_state, "ii", &x, &y);
 
+    Invalidate_Contacts_Before_Relocation(*p_sprite, x, y);
     p_sprite->Set_Pos(x, y);
 
     return mrb_nil_value();
@@ -577,6 +588,7 @@ static mrb_value Start_At(mrb_state* p_state, mrb_value self)
     mrb_int start_y;
     mrb_get_args(p_state, "ii", &start_x, &start_y);
 
+    Invalidate_Contacts_Before_Relocation(*p_sprite, start_x, start_y);
     p_sprite->Set_Pos(start_x, start_y, true);
 
     return mrb_nil_value();

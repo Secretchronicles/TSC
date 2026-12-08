@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Discard old collision contacts when a Ruby script relocates a sprite.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Refresh a grounded actor’s support after warping the actor itself.
 		(by Lauri Ojansivu)
 
