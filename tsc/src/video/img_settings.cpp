@@ -20,6 +20,7 @@
 #include "../core/math/utilities.hpp"
 #include "../core/math/size.hpp"
 #include "../core/filesystem/filesystem.hpp"
+#include "../core/filesystem/resource_manager.hpp"
 #include "../core/global_basic.hpp"
 
 #include <charconv>
@@ -308,13 +309,31 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
             m_settings_temp->m_base_settings = true;
 
             if (m_load_base) {
-                fs::path settings_file = fs::absolute(m_settings_temp->m_base, m_settings_temp->m_base_dir);
-                if (Lowercase_File_Extension(settings_file) != ".settings")
-                    settings_file.replace_extension(".settings");
-
-                boost::system::error_code error;
-                const fs::path base_key = fs::canonical(settings_file, error);
-                if (!error) {
+                const auto local_base = fs::absolute(m_settings_temp->m_base, m_settings_temp->m_base_dir);
+                auto settings_file = Find_File_With_Extension(local_base, ".settings");
+                const auto settings_key = [](const fs::path& filename) {
+                    boost::system::error_code error;
+                    if (!fs::is_regular_file(filename, error))
+                        return fs::path();
+                    return fs::canonical(filename, error);
+                };
+                auto base_key = settings_key(settings_file);
+                if (base_key.empty() && !m_settings_temp->m_base.is_absolute() && pResource_Manager) {
+                    const auto local_png = Find_File_With_Extension(local_base, ".png");
+                    boost::system::error_code local_error;
+                    if (!fs::is_regular_file(local_png, local_error)) {
+                        const auto game_base = pResource_Manager->Get_Game_Pixmaps_Directory() / m_settings_temp->m_base;
+                        const auto game_settings = Find_File_With_Extension(game_base, ".settings");
+                        if (game_settings != settings_file) {
+                            // A later local sidecar must be able to override this fallback.
+                            m_settings_temp->m_dependencies.push_back(settings_file);
+                            settings_file = game_settings;
+                            base_key = settings_key(settings_file);
+                        }
+                    }
+                }
+                if (!base_key.empty()) {
+                    boost::system::error_code error;
                     ImageSettingsParser parser;
                     parser.m_base_chain = m_base_chain;
                     const fs::path current_key = fs::canonical(data_file, error);

@@ -48,6 +48,10 @@ namespace TSC {
 
     std::string Lowercase_File_Extension(const boost::filesystem::path& path);
 
+    // Prefer the requested spelling, then look for the same stem with a matching extension.
+    // Returns the requested path with the given extension if no file can be found.
+    boost::filesystem::path Find_File_With_Extension(boost::filesystem::path path, const char* extension);
+
     /* Get all files from the directory.
      * dir : the directory to scan
      * file_type : if set only this files with this file extension (with dot) are returned

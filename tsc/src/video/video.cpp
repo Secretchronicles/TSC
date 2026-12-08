@@ -939,36 +939,17 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
         return fs::is_regular_file(path, error) && !error;
     };
 
-    const auto find_sibling = [&](fs::path path, const char* extension) {
-        path.replace_extension(extension);
-        if (is_regular_candidate(path))
-            return path;
-
-        boost::system::error_code error;
-        fs::path candidate;
-        const auto stem = path.stem();
-        const fs::directory_iterator end;
-        for (fs::directory_iterator entry(path.parent_path(), error); !error && entry != end; entry.increment(error)) {
-            const auto& sibling = entry->path();
-            if (sibling.stem() == stem && Lowercase_File_Extension(sibling) == extension &&
-                is_regular_candidate(sibling) && (candidate.empty() || sibling < candidate))
-                candidate = sibling;
-        }
-        return candidate.empty() ? path : candidate;
-    };
-
     const auto png_for_path = [&](const fs::path& path) {
         const auto extension = Lowercase_File_Extension(path);
         if (extension == ".settings" || (extension == ".png" && !is_regular_candidate(path)))
-            return find_sibling(path, ".png");
+            return Find_File_With_Extension(path, ".png");
         return path;
     };
 
     filename = png_for_path(filename);
     fs::path source_png = filename;
     if (load_settings) {
-        if (!explicit_settings)
-            settings_file = find_sibling(settings_file, ".settings");
+        settings_file = Find_File_With_Extension(settings_file, ".settings");
 
         if (is_regular_candidate(settings_file)) {
             settings = pSettingsParser->Get(settings_file);

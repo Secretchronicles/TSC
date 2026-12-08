@@ -104,6 +104,36 @@ std::string Lowercase_File_Extension(const fs::path& path)
     return boost::algorithm::to_lower_copy(path_to_utf8(path.extension()), std::locale::classic());
 }
 
+fs::path Find_File_With_Extension(fs::path path, const char* extension)
+{
+    if (Lowercase_File_Extension(path) != extension)
+        path.replace_extension(extension);
+
+    const auto is_regular = [](const fs::path& candidate) {
+        boost::system::error_code error;
+        return fs::is_regular_file(candidate, error);
+    };
+    if (is_regular(path))
+        return path;
+
+    auto conventional = path;
+    conventional.replace_extension(extension);
+    if (conventional != path && is_regular(conventional))
+        return conventional;
+
+    boost::system::error_code error;
+    fs::path candidate;
+    const auto stem = path.stem();
+    const fs::directory_iterator end;
+    for (fs::directory_iterator entry(path.parent_path(), error); !error && entry != end; entry.increment(error)) {
+        const auto& sibling = entry->path();
+        if (sibling.stem() == stem && Lowercase_File_Extension(sibling) == extension &&
+            is_regular(sibling) && (candidate.empty() || sibling < candidate))
+            candidate = sibling;
+    }
+    return candidate.empty() ? path : candidate;
+}
+
 vector<fs::path> Get_Directory_Files(const fs::path& dir, const std::string& file_type /* = "" */, bool with_directories /* = false */, bool search_in_sub_directories /* = true */)
 {
     vector<fs::path> valid_files;
