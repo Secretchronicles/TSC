@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve texture proportions when limiting custom sprite texture sizes.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Prefer generated libxml++ headers from the selected library installation.
 		(by Lauri Ojansivu)
 

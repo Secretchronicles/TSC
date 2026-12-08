@@ -38,6 +38,7 @@
 
 #include <CEGUI/Logger.h>
 #include <boost/filesystem/fstream.hpp>
+#include <cstdint>
 #include <filesystem>
 #include <iostream>
 
@@ -1463,30 +1464,16 @@ float Video::Get_Scale(const GLSurface* image, float width, float height, bool o
 
 void Video::Apply_Max_Texture_Size(int& width, int& height) const
 {
-    if (width > m_max_texture_size) {
-        // Preserve the aspect ratio as far as whole, nonzero dimensions allow.
-        int scale_down = width / m_max_texture_size;
+    const int longest_side = std::max(width, height);
+    if (longest_side <= m_max_texture_size)
+        return;
 
-        if (scale_down < 1) {
-            TSC_DEBUG_LOG("Warning : image height scale down " << scale_down << " is invalid\n");
-            scale_down = 1;
-        }
-
-        height = std::max(1, height / scale_down);
-        width = m_max_texture_size;
-    }
-    if (height > m_max_texture_size) {
-        // Preserve the aspect ratio as far as whole, nonzero dimensions allow.
-        int scale_down = height / m_max_texture_size;
-
-        if (scale_down < 1) {
-            TSC_DEBUG_LOG("Warning : image width scale down " << scale_down << " is invalid\n");
-            scale_down = 1;
-        }
-
-        width = std::max(1, width / scale_down);
-        height = m_max_texture_size;
-    }
+    // Apply the same ratio to both sides, keeping even very thin textures valid.
+    const auto scaled = [longest_side, this](int side) {
+        return std::max(1, static_cast<int>(static_cast<std::int64_t>(side) * m_max_texture_size / longest_side));
+    };
+    width = scaled(width);
+    height = scaled(height);
 }
 
 /* Adapted from Jonathan Dummer's image helper functions (MIT license). */
