@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Validate saved player forms and movement states before restoring a game.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Validate legacy save levels before applying them to a running session.
 		(by Lauri Ojansivu)
 

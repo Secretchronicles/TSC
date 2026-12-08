@@ -125,6 +125,17 @@ void SavegameLoader::on_end_document()
     if (!m_seen_information || !m_seen_player)
         throw xmlpp::parse_error("Savegame must contain information and player sections");
 
+    const auto is_player_form = [](int form) { return form >= ALEX_DEAD && form <= ALEX_GHOST; };
+    if (mp_save->m_version < 8) {
+        // Older versions saved the player form in the state field.
+        if (!is_player_form(mp_save->m_player_state))
+            throw xmlpp::parse_error("Invalid legacy player form in savegame");
+    }
+    else if (!is_player_form(mp_save->m_player_type) || !is_player_form(mp_save->m_player_type_temp_power) ||
+             mp_save->m_player_state < STA_STAY || mp_save->m_player_state > STA_OBJ_LINKED) {
+        throw xmlpp::parse_error("Invalid player form or movement state in savegame");
+    }
+
     // if no description is set
     if (mp_save->m_description.empty())
         mp_save->m_description = _("No description");
@@ -288,7 +299,10 @@ void SavegameLoader::on_end_element(const Glib::ustring& name)
 
 void SavegameLoader::handle_information()
 {
-    mp_save->m_version              = m_current_properties.retrieve<int>("version");
+    const auto version = SaveLevelObject::Read_Int(m_current_properties, "version");
+    if (!version || *version < 0)
+        throw xmlpp::parse_error("Invalid version in savegame");
+    mp_save->m_version              = *version;
     mp_save->m_level_engine_version = m_current_properties.fetch<int>("level_engine_version", mp_save->m_level_engine_version);
     mp_save->m_save_time            = string_to_int64(m_current_properties["save_time"]);
     mp_save->m_description          = m_current_properties["description"];
@@ -412,8 +426,16 @@ void SavegameLoader::handle_player()
         }
     }
     mp_save->m_jewels                   = m_current_properties.retrieve<int>("goldpieces");
-    mp_save->m_player_type              = m_current_properties.fetch<int>("type", ALEX_BIG);
-    mp_save->m_player_type_temp_power   = m_current_properties.fetch<int>("type_temp_power", ALEX_SMALL);
+    const auto read_player_form = [this](const char* key, int fallback) {
+        if (!m_current_properties.exists(key))
+            return fallback;
+        const auto form = SaveLevelObject::Read_Int(m_current_properties, key);
+        if (!form)
+            throw xmlpp::parse_error("Invalid player form in savegame");
+        return *form;
+    };
+    mp_save->m_player_type = read_player_form("type", ALEX_BIG);
+    mp_save->m_player_type_temp_power = read_player_form("type_temp_power", ALEX_SMALL);
     mp_save->m_invincible = std::max(0.0f, SaveLevelObject::Read_Float(m_current_properties, "invincible").value_or(0.0f));
     mp_save->m_invincible_lemon = std::max(0.0f, SaveLevelObject::Read_Float(m_current_properties, "invincible_star").value_or(0.0f));
     // Pre-2.0 saves lacked a ghost timer. Give ghost Alex ten seconds to avoid
@@ -426,7 +448,10 @@ void SavegameLoader::handle_player()
     mp_save->m_scuba_gear = m_current_properties.fetch<bool>("scuba_gear", false);
     mp_save->m_water_submerged = std::max(0.0f, SaveLevelObject::Read_Float(m_current_properties, "water_submerged").value_or(0.0f));
     mp_save->m_quicksand_submerged = std::max(0.0f, SaveLevelObject::Read_Float(m_current_properties, "quicksand_submerged").value_or(0.0f));
-    mp_save->m_player_state             = m_current_properties.retrieve<int>("state");
+    const auto state = SaveLevelObject::Read_Int(m_current_properties, "state");
+    if (!state)
+        throw xmlpp::parse_error("Invalid player state in savegame");
+    mp_save->m_player_state = *state;
     const auto velx = SaveLevelObject::Read_Float(m_current_properties, "player_velx");
     const auto vely = SaveLevelObject::Read_Float(m_current_properties, "player_vely");
     if (velx && vely)
