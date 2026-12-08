@@ -595,9 +595,6 @@ bool Handle_Input_Global(const sf::Event& ev)
         // handle on all handlers ?
         return false;
     }
-    else if (const sf::Event::Resized* resized = ev.getIf<sf::Event::Resized>()) {
-        pVideo->Window_Resized(resized->size);
-    }
     else if (ev.is<sf::Event::TextEntered>()) {
         if (pKeyboard->Text_Entered(ev)) {
             return true;
@@ -644,9 +641,6 @@ bool Handle_Input_Global(const sf::Event& ev)
             }
             if (focusin_event->is<sf::Event::FocusGained>()) {
                 break;
-            }
-            else if (const auto* resized = focusin_event->getIf<sf::Event::Resized>()) {
-                pVideo->Window_Resized(resized->size);
             }
             else if (focusin_event->is<sf::Event::Closed>()) {
                 // Window was closed while it didn't have the focus; exit game now
@@ -698,7 +692,7 @@ void Update_Game(void)
     if (replay.Playing()) {
         // Playback only accepts window events and spectator controls.
         while (std::optional<sf::Event> event = pVideo->PollEvent()) {
-            if (event->is<sf::Event::Closed>() || event->is<sf::Event::Resized>()) {
+            if (event->is<sf::Event::Closed>()) {
                 Handle_Input_Global(*event);
             }
             else if (!replay.Exporting_Video()) {

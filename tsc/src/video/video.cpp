@@ -499,8 +499,8 @@ void Video::Window_Resized(sf::Vector2u size)
 
     Render_Finish();
     Update_Render_Size(size);
-    CEGUI::System::getSingleton().notifyDisplaySizeChanged(
-        CEGUI::Sizef(static_cast<float>(size.x), static_cast<float>(size.y)));
+    if (auto* gui = CEGUI::System::getSingletonPtr())
+        gui->notifyDisplaySizeChanged(CEGUI::Sizef(static_cast<float>(size.x), static_cast<float>(size.y)));
     if (gp_hud)
         gp_hud->Screen_Size_Changed();
 }
@@ -1670,9 +1670,13 @@ void Video::Save_Surface(const fs::path& filename, const unsigned char* data, un
     fclose(fp);
 }
 
-static void Handle_Important_Events(const sf::Event& event)
+static void Handle_Important_Events(Video& video, const sf::Event& event)
 {
-    if (event.is<sf::Event::JoystickConnected>() || event.is<sf::Event::JoystickDisconnected>()) {
+    // Modal loops and level loading also poll events without running the usual input handlers.
+    if (const auto* resized = event.getIf<sf::Event::Resized>()) {
+        video.Window_Resized(resized->size);
+    }
+    else if (event.is<sf::Event::JoystickConnected>() || event.is<sf::Event::JoystickDisconnected>()) {
         pJoystick->Init();
     }
 }
@@ -1680,7 +1684,7 @@ static void Handle_Important_Events(const sf::Event& event)
 std::optional<sf::Event> Video::PollEvent() {
     std::optional<sf::Event> opt_event = mp_window->pollEvent();
     if (opt_event) {
-        Handle_Important_Events(*opt_event);
+        Handle_Important_Events(*this, *opt_event);
     }
     return opt_event;
 }
@@ -1688,7 +1692,7 @@ std::optional<sf::Event> Video::PollEvent() {
 std::optional<sf::Event> Video::WaitEvent() {
     std::optional<sf::Event> opt_event = mp_window->waitEvent();
     if (opt_event) {
-        Handle_Important_Events(*opt_event);
+        Handle_Important_Events(*this, *opt_event);
     }
     return opt_event;
 }

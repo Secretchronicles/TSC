@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Update rendering and input coordinates when the window is
+	  resized during dialogs, level loading or focus changes.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Find inherited image settings with mixed-case extensions
 	  and when the base image is found in the game pixmaps directory.
 		(by Lauri Ojansivu)

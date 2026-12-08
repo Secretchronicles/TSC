@@ -242,9 +242,6 @@ public:
                 game_exit = true;
                 return;
             }
-            if (const auto* resized = event->getIf<sf::Event::Resized>()) {
-                pVideo->Window_Resized(resized->size);
-            }
         }
 
         if (!m_visible && now - m_started >= std::chrono::milliseconds(150)) {

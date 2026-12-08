@@ -195,12 +195,10 @@ namespace TSC {
         // Save data as png image
         void Save_Surface(const boost::filesystem::path& filename, const unsigned char* data, unsigned int width, unsigned int height, unsigned int bpp = 4, bool reverse_data = false) const;
 
-        /* A wrapper over mp_window->pollEvent that prevents important events (e.g. joystick
-        * events).
-        */
         void Window_Resized(sf::Vector2u size);
+        // Keep window size and joystick state current when an event is retrieved.
         std::optional<sf::Event> PollEvent();
-        // Same as above, but for waitEvent.
+        // Apply the same updates when waiting for input.
         std::optional<sf::Event> WaitEvent();
 
         // available OpenGL version
