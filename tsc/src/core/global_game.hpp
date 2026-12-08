@@ -348,7 +348,9 @@ namespace TSC {
         // blocking
         COL_VTYPE_BLOCKING = 2,
         // no validation possible for a sub-function
-        COL_VTYPE_NOT_POSSIBLE = 3
+        COL_VTYPE_NOT_POSSIBLE = 3,
+        // A rider can board on a committed upward movement step.
+        COL_VTYPE_RIDER = 4
     };
 
     /* *** Input identifier *** */

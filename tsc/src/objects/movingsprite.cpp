@@ -440,7 +440,9 @@ ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y,
             }
 
             // collision check
-            ObjectCollisionType* col_list_temp = Collision_Check_Relative(0.0f, y_step, 0.0f, 0.0f, COLLIDE_COMPLETE, &sprite_list);
+            GLRect next_rect(m_col_rect);
+            next_rect.m_y += y_step;
+            auto* col_list_temp = Collision_Check(next_rect, COLLIDE_COMPLETE, &sprite_list, y_step < 0.0f);
 
             bool collision_found = false;
 
@@ -481,6 +483,22 @@ ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y,
                         }
                     }
                 }
+            }
+
+            if (!stop_on_internal) {
+                auto& contacts = col_list_temp->objects;
+                contacts.erase(std::remove_if(contacts.begin(), contacts.end(), [&](ObjectCollision* contact) {
+                    if (contact->m_valid_type != COL_VTYPE_RIDER)
+                        return false;
+                    // Boarding is a movement effect, never a speculative query result.
+                    if (!collision_found) {
+                        auto* rider = static_cast<MovingSprite*>(contact->m_obj);
+                        rider->Track_Ground(*this);
+                        sprite_list.erase(std::remove(sprite_list.begin(), sprite_list.end(), rider), sprite_list.end());
+                    }
+                    delete contact;
+                    return true;
+                }), contacts.end());
             }
 
             if (y_step != 0.0f) {
@@ -885,7 +903,8 @@ bool MovingSprite::Ignores_Terrain(const Sprite* sprite) const
         (sprite->m_massive_type == MASS_MASSIVE || sprite->m_massive_type == MASS_HALFMASSIVE);
 }
 
-ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const ColCheckType check_type /* = COLLIDE_COMPLETE */, SpriteList* objects /* = NULL */)
+ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const ColCheckType check_type,
+                                                   SpriteList* objects, bool include_riders)
 {
     // blocking collisions list
     ObjectCollisionType* col_list = new ObjectCollisionType();
@@ -906,6 +925,8 @@ ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const
         if (scene_player && scene_player->m_active && new_rect.Intersects(scene_player->m_col_rect)) {
             // validate
             CollisionValidType col_valid = Validate_Collision(scene_player);
+            if (col_valid == COL_VTYPE_RIDER && !include_riders)
+                col_valid = COL_VTYPE_NOT_VALID;
 
             // ignore internal collisions
             if (check_type == COLLIDE_ONLY_BLOCKING) {
@@ -959,7 +980,7 @@ ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const
         CollisionValidType col_valid = Validate_Collision(level_object);
 
         // not a valid collision
-        if (col_valid == COL_VTYPE_NOT_VALID) {
+        if (col_valid == COL_VTYPE_NOT_VALID || (col_valid == COL_VTYPE_RIDER && !include_riders)) {
             continue;
         }
 
@@ -1474,7 +1495,7 @@ CollisionValidType MovingSprite::Validate_Rider_Collision(Sprite* sprite, Collis
 
     // A platform's artwork direction can differ from its velocity on a path.
     if (m_vely < 0.0f && rider->m_vely > m_vely && rider->m_gravity_direction == DIR_DOWN &&
-        rider->m_can_be_on_ground && rider->Is_On_Top(this)) {
+        rider->m_can_be_on_ground && Is_Collision_Top(m_col_rect, rider->m_col_rect)) {
         // halfmassive
         if (m_massive_type == MASS_HALFMASSIVE) {
             // only if no ground
@@ -1485,10 +1506,8 @@ CollisionValidType MovingSprite::Validate_Rider_Collision(Sprite* sprite, Collis
         // massive
         else if (m_massive_type == MASS_MASSIVE) {
             // always pick up
-            if (rider->m_ground_object != this) {
-                rider->Track_Ground(*this);
-                return COL_VTYPE_NOT_VALID;
-            }
+            if (rider->m_ground_object != this)
+                return COL_VTYPE_RIDER;
         }
     }
 
