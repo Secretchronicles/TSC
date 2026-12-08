@@ -181,10 +181,7 @@ void FlyingBook::Handle_Collision_Player(ObjectCollision* collision)
     if (!player || collision->m_direction == DIR_UNDEFINED || m_dead)
         return;
 
-    if (player->m_invincible) {
-        DownGrade(true);
-    }
-    else if (collision->m_direction == DIR_TOP && player->m_state != STA_FLY) {
+    if (collision->m_direction == DIR_TOP && player->m_state != STA_FLY) {
         DownGrade();
         player->Action_Jump(true);
         pAudio->Play_Sound(m_kill_sound);
