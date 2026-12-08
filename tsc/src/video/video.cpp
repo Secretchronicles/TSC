@@ -928,6 +928,7 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
     bool successfully_loaded = false;
     ImageSettingsData* settings = NULL;
     const bool explicit_settings = Lowercase_File_Extension(filename) == ".settings";
+    const auto requested_filename = filename;
     auto settings_file = filename;
     fs::path final_png_path;
 
@@ -938,29 +939,36 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
         return fs::is_regular_file(path, error) && !error;
     };
 
-    const auto png_for_path = [&](fs::path path) {
-        if (Lowercase_File_Extension(path) != ".settings")
-            return path;
-
-        path.replace_extension(".png");
+    const auto find_sibling = [&](fs::path path, const char* extension) {
+        path.replace_extension(extension);
         if (is_regular_candidate(path))
             return path;
 
-        const auto files = Get_Directory_Files(path.parent_path(), "", false, false);
+        boost::system::error_code error;
         fs::path candidate;
-        for (const auto& sibling : files) {
-            if (sibling.stem() == path.stem() && Lowercase_File_Extension(sibling) == ".png" &&
+        const auto stem = path.stem();
+        const fs::directory_iterator end;
+        for (fs::directory_iterator entry(path.parent_path(), error); !error && entry != end; entry.increment(error)) {
+            const auto& sibling = entry->path();
+            if (sibling.stem() == stem && Lowercase_File_Extension(sibling) == extension &&
                 is_regular_candidate(sibling) && (candidate.empty() || sibling < candidate))
                 candidate = sibling;
         }
         return candidate.empty() ? path : candidate;
     };
 
+    const auto png_for_path = [&](const fs::path& path) {
+        const auto extension = Lowercase_File_Extension(path);
+        if (extension == ".settings" || (extension == ".png" && !is_regular_candidate(path)))
+            return find_sibling(path, ".png");
+        return path;
+    };
+
     filename = png_for_path(filename);
     fs::path source_png = filename;
     if (load_settings) {
         if (!explicit_settings)
-            settings_file.replace_extension(".settings");
+            settings_file = find_sibling(settings_file, ".settings");
 
         if (is_regular_candidate(settings_file)) {
             settings = pSettingsParser->Get(settings_file);
@@ -972,7 +980,7 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
             }
 
             // The cache is generated only for images under the game data directory.
-            const auto cached_png = Image_Cache_Path(filename);
+            const auto cached_png = Image_Cache_Path(requested_filename);
             if (!explicit_settings && !cached_png.empty() && is_regular_candidate(source_png)) {
                 boost::system::error_code cache_error;
                 boost::system::error_code source_error;
