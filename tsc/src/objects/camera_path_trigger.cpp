@@ -242,6 +242,15 @@ void CameraPathTrigger::Destroy()
         Stop();
 }
 
+void CameraPathTrigger::Set_Active(bool enabled)
+{
+    Sprite::Set_Active(enabled);
+    if (!enabled) {
+        m_delay_remaining.reset();
+        Stop();
+    }
+}
+
 bool CameraPathTrigger::Stop()
 {
     if (!pActive_Camera || !pActive_Camera->Stop_Path(*this))
