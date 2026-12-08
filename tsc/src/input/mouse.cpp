@@ -1560,11 +1560,12 @@ void MouseCursor::ArtworkState::Restore(Sprite& sprite) &&
     sprite.Set_Animation(animated);
 }
 
-void MouseCursor::Replace_Artwork(const SpriteList& sprites, const fs::path& filename)
+bool MouseCursor::Replace_Artwork(const SpriteList& sprites, const fs::path& filename)
 {
     if (filename.empty())
-        return;
+        return true;
 
+    bool loaded = true;
     std::vector<ObjectEdit> edit;
     for (auto* sprite : sprites) {
         if (!sprite->Is_Basic_Sprite() || sprite->Get_Artwork_Path() == filename)
@@ -1573,7 +1574,11 @@ void MouseCursor::Replace_Artwork(const SpriteList& sprites, const fs::path& fil
         // Normal sprite artwork is owned by the image cache. An image the
         // sprite owns itself would be deleted by Set_Artwork().
         auto original = sprite->m_delete_image ? nullptr : std::make_unique<ArtworkState>(*sprite);
-        if (!sprite->Set_Artwork(filename) || !original)
+        if (!sprite->Set_Artwork(filename)) {
+            loaded = false;
+            continue;
+        }
+        if (!original)
             continue;
 
         ObjectEdit change{sprite, sprite->m_uid, {}, {}, EditKind::Artwork};
@@ -1582,6 +1587,7 @@ void MouseCursor::Replace_Artwork(const SpriteList& sprites, const fs::path& fil
         edit.push_back(std::move(change));
     }
     Record_Object_Edit(edit);
+    return loaded;
 }
 
 bool MouseCursor::Is_Edit_Object_Present(const Sprite* sprite, int uid) const

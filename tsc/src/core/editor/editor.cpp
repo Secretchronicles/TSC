@@ -1599,8 +1599,8 @@ void Editor::replace_sprites(void)
                                       static_cast<int>(selection_size));
 
     const auto artwork = Choose_Artwork(pMouseCursor->m_selected_objects[0]->m_obj->Get_Artwork_Path(), i18nstr);
-    if (!artwork.empty())
-        pMouseCursor->Replace_Artwork(pMouseCursor->Get_Selected_Objects(), artwork);
+    if (!pMouseCursor->Replace_Artwork(pMouseCursor->Get_Selected_Objects(), artwork))
+        Show_Status_Message(_("Could not load sprite artwork"));
 }
 
 void Editor::Show_Status_Message(const std::string& message)

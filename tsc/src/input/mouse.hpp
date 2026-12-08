@@ -234,7 +234,7 @@ namespace TSC {
         void Move_Selected_Objects(int dx, int dy);
         bool Rotate_Selected_Tiles();
         void Cycle_Selected_Massive_Type();
-        void Replace_Artwork(const SpriteList& sprites, const fs::path& filename);
+        bool Replace_Artwork(const SpriteList& sprites, const fs::path& filename);
         void Record_Added_Objects(const SpriteList& objects, Sprite* placing = nullptr);
         void Record_Added_Object_With_Link(Sprite& added, Sprite& owner,
                                            std::function<void(Sprite&, const Sprite&)> restore_link);

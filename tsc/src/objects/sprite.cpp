@@ -1766,7 +1766,12 @@ bool Sprite::Editor_Image_Text_Changed(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
 
-    pMouseCursor->Replace_Artwork({this}, utf8_to_path(str_text));
+    if (!pMouseCursor->Replace_Artwork({this}, utf8_to_path(str_text))) {
+        if (pLevel_Editor->m_enabled)
+            pLevel_Editor->Show_Status_Message(_("Could not load sprite artwork"));
+        else if (pWorld_Editor->m_enabled)
+            pWorld_Editor->Show_Status_Message(_("Could not load sprite artwork"));
+    }
 
     return true;
 }
