@@ -121,9 +121,12 @@ void MenuBase::Draw(void)
     pVideo->Clear_Screen();
 
     if (m_exit_to_gamemode == MODE_LEVEL) {
-        pActive_Level->m_sprite_manager->Update_Items_Valid_Draw();
+        auto* sprites = pActive_Level->m_sprite_manager;
+        sprites->Update_Items_Valid_Draw();
         // draw level layer 1
         pActive_Level->Draw_Layer_1();
+        if (auto* player = sprites->Get_Scene_Player())
+            player->Draw();
         pActive_Level->Draw_Lighting();
         // Dim the scene after the lighting pass.
         pVideo->Draw_Rect(NULL, 0.51f, &blackalpha128);
@@ -132,9 +135,12 @@ void MenuBase::Draw(void)
         pMenuCore->m_handler->Draw(false);
     }
     else if (m_exit_to_gamemode == MODE_OVERWORLD) {
-        pActive_Overworld->m_sprite_manager->Update_Items_Valid_Draw();
+        auto* sprites = pActive_Overworld->m_sprite_manager;
+        sprites->Update_Items_Valid_Draw();
         // draw world layer 1
         pActive_Overworld->Draw_Layer_1();
+        if (auto* player = sprites->Get_Scene_Player())
+            player->Draw();
         // draw alpha rect
         pVideo->Draw_Rect(NULL, 0.125f, &blackalpha128);
 
