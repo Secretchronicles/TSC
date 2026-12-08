@@ -1253,10 +1253,27 @@ void MovingSprite::Move_With_Ground(void)
         return;
     }
 
-    // check ground first because of the moving object velocity
+    // Check support again before applying the platform's movement.
     Check_on_Ground();
-    // save posx for possible can not move test
-    float posy_orig = m_pos_y;
+    const bool lost_support = m_ground_object != moving_ground_object;
+    if (lost_support) {
+        if (m_ground_object || m_gravity_direction != DIR_DOWN || !m_can_be_on_ground ||
+            m_state == STA_FLY || m_state == STA_OBJ_LINKED)
+            return;
+
+        // The platform may already have moved this frame. Follow it only if
+        // applying the same movement would bring our feet back onto it.
+        const float speed = pFramerate->m_speed_factor;
+        const GLRect feet(m_col_rect.m_x + moving_ground_object->m_velx * speed,
+                          m_col_rect.m_y + m_col_rect.m_h + moving_ground_object->m_vely * speed,
+                          m_col_rect.m_w, 1.0f);
+        if (!moving_ground_object->m_active || !moving_ground_object->m_can_be_ground ||
+            !moving_ground_object->m_col_rect.Intersects(feet))
+            return;
+    }
+
+    // Save the vertical position to detect a blocked upward move.
+    const float posy_orig = m_pos_y;
     /* stop object from getting stopped of the moving object which did not yet move itself
      * for example the player always moves as last
     */
@@ -1271,6 +1288,8 @@ void MovingSprite::Move_With_Ground(void)
     if (is_massive) {
         moving_ground_object->m_massive_type = MASS_MASSIVE;
     }
+    if (lost_support)
+        Check_on_Ground();
     // if ground object is moving up
     if (moving_ground_object->m_vely < -0.01f) {
         // test if we could not move upwards because something did block us in Col_Move()
@@ -1453,8 +1472,9 @@ CollisionValidType MovingSprite::Validate_Rider_Collision(Sprite* sprite, Collis
     if (player && player->m_jump_power > 6.0f)
         return fallback;
 
-    // don't handle if not moving upwards or slower
-    if (rider->Is_On_Top(this) && m_direction == DIR_UP && rider->m_vely > m_vely && rider->m_can_be_on_ground) {
+    // A platform's artwork direction can differ from its velocity on a path.
+    if (m_vely < 0.0f && rider->m_vely > m_vely && rider->m_gravity_direction == DIR_DOWN &&
+        rider->m_can_be_on_ground && rider->Is_On_Top(this)) {
         // halfmassive
         if (m_massive_type == MASS_HALFMASSIVE) {
             // only if no ground

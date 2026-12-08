@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Stop carrying riders when their support ends, and use
+	  upward platform velocity to pick up riders on a path.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve runtime gravity, camera zoom and lighting when
 	  restoring active or suspended levels from a save.
 		(by Lauri Ojansivu)
