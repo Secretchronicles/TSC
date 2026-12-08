@@ -54,7 +54,7 @@ public:
     void Advance_Script_Clock() { ++m_script_clock_frame; }
 
     void Toggle_Playback_Pause();
-    void Step_Playback();
+    void Step_Playback(unsigned int frames = 1);
     bool Take_Playback_Step();
 
     void Open(const boost::filesystem::path& replay_file, const boost::filesystem::path& level_file, bool playback,

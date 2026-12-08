@@ -24,10 +24,11 @@ Watching replays
 ----------------
 
 Choose **Open replay** from the title menu and enter the path to a replay
-that contains its level. Playback starts paused. **Space** pauses or resumes,
-the **Right arrow** advances one frame, and **Home** restarts playback at frame
-zero. **V** exports the remaining frames as a silent `.y4m` video beside the
-replay, adding a number if the video already exists. **Esc** returns to the title menu.
+that contains its level. Playback starts paused. **Space** pauses or resumes
+and **Home** restarts playback at frame zero. While paused, the **Right arrow**
+advances one frame and **Page Down** advances one second of game time. **V**
+exports the remaining frames as a silent `.y4m` video beside the replay, adding
+a number if the video already exists. **Esc** returns to the title menu.
 In windowed mode, the title displays the current frame and elapsed replay
 time. Press **I** to show the main player’s held controls and the presses (+)
 and releases (-) recorded for the current frame. Run `tsc --help` for recording

@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Advance a paused replay by one second with Page Down.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep players, enemies, crates and powerups inside the
 	  horizontal boundaries of their own scene.
 		(by Lauri Ojansivu)

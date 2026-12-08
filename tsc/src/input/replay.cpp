@@ -11,6 +11,7 @@
 #include <charconv>
 #include <cinttypes>
 #include <ctime>
+#include <limits>
 #include <locale>
 #include <sstream>
 #include <stdexcept>
@@ -195,10 +196,10 @@ void LevelReplay::Toggle_Playback_Pause()
     m_pending_steps = 0;
 }
 
-void LevelReplay::Step_Playback()
+void LevelReplay::Step_Playback(unsigned int frames)
 {
     if (m_playback_paused)
-        ++m_pending_steps;
+        m_pending_steps += std::min(frames, std::numeric_limits<unsigned int>::max() - m_pending_steps);
 }
 
 bool LevelReplay::Take_Playback_Step()

@@ -258,7 +258,8 @@ int main(int argc, char** argv)
                 cout << "-w, --world\tLoad the given world" << endl;
                 cout << "    --record-replay FILE LEVEL [--seed UINT32]\tRecord inputs for a custom level" << endl;
                 cout << "    --play-replay FILE [LEVEL] [--paused | --video FILE.y4m [--video-size WIDTHxHEIGHT]]\tPlay a replay, optionally overriding the embedded level or exporting video" << endl;
-                cout << "      Space pauses or resumes, Right advances one frame, V exports the remaining frames to FILE.y4m" << endl;
+                cout << "      Space pauses or resumes, Right advances one frame, Page Down advances one second while paused" << endl;
+                cout << "      V exports the remaining frames to FILE.y4m" << endl;
                 cout << "    --print-paths\tShow where the game looks for its files, and exit" << endl;
                 return EXIT_SUCCESS;
             }
@@ -827,6 +828,8 @@ void Update_Game(void)
                         replay.Toggle_Playback_Pause();
                     else if (key->code == sf::Keyboard::Key::Right)
                         replay.Step_Playback();
+                    else if (key->code == sf::Keyboard::Key::PageDown)
+                        replay.Step_Playback(speedfactor_fps);
                     else if (key->code == sf::Keyboard::Key::I) {
                         replay_show_inputs = !replay_show_inputs;
                         Update_Replay_Window_Title();
