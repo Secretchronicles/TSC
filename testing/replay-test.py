@@ -100,6 +100,12 @@ def test_replays(tsc, directory):
     run("UTC", "--record-replay", retry, bad_level, error="Malformed level XML")
     assert not retry.exists()
 
+    if os.name == "posix":
+        invalid_name = directory / "with\\\\backslash.tsclvl"
+        invalid_name.write_text(LEVEL_START + CLOCK_SCRIPT + "</level>\n", encoding="utf-8")
+        run("UTC", "--record-replay", retry, invalid_name, error="Cannot embed this filename in a replay")
+        assert not retry.exists()
+
     level = directory / "clock.tsclvl"
     replay = directory / "clock.replay"
     video = directory / "clock.y4m"

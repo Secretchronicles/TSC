@@ -144,6 +144,21 @@ std::uint64_t Level_File_Hash(const boost::filesystem::path& level_file)
 }
 
 
+bool Valid_Embedded_Source_Name(const std::string& name)
+{
+    return !name.empty() && name != "." && name != ".." &&
+        name.find_first_of("/\\\\") == std::string::npos && name.find('\0') == std::string::npos &&
+        !utf8_to_path(name).has_root_path();
+}
+
+std::string Embedded_Source_Name(const boost::filesystem::path& filename)
+{
+    auto name = path_to_utf8(filename.filename());
+    if (!Valid_Embedded_Source_Name(name))
+        throw ReplayLevelError("Cannot embed this filename in a replay: " + name);
+    return name;
+}
+
 ReplaySource Read_Embedded_Source(boost::filesystem::ifstream& input, std::uint64_t expected_hash,
                                  std::size_t limit = embedded_level_limit, bool script = false)
 {
@@ -160,13 +175,9 @@ ReplaySource Read_Embedded_Source(boost::filesystem::ifstream& input, std::uint6
         throw ReplayLevelError("Missing or invalid embedded replay level");
 
     const auto name = Glib::Base64::decode(encoded_name);
-    if (name.empty() || name == "." || name == ".." ||
-        name.find_first_of("/\\") != std::string::npos || name.find('\0') != std::string::npos ||
-        Glib::Base64::encode(name) != encoded_name)
+    if (!Valid_Embedded_Source_Name(name) || Glib::Base64::encode(name) != encoded_name)
         throw ReplayLevelError("Invalid embedded replay level name");
     const auto basename = utf8_to_path(name);
-    if (basename.has_root_path())
-        throw ReplayLevelError("Invalid embedded replay level name");
 
     std::string source(size, '\0');
     if (!input.read(source.data(), size) || input.get() != '\n' || Level_Source_Hash(source) != expected_hash)
@@ -193,7 +204,7 @@ std::uint64_t Read_Level_Checksum(boost::filesystem::ifstream& input, const std:
 
 void Write_Embedded_Source(std::FILE* output, const boost::filesystem::path& filename, const std::string& source)
 {
-    const auto name = Glib::Base64::encode(path_to_utf8(filename.filename()));
+    const auto name = Glib::Base64::encode(Embedded_Source_Name(filename));
     if (std::fprintf(output, "S %s %zu\n", name.c_str(), source.size()) < 0 ||
         std::fwrite(source.data(), 1, source.size(), output) != source.size() ||
         std::fputc('\n', output) == EOF)
@@ -343,6 +354,7 @@ void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::
     else {
         if (boost::filesystem::exists(replay_file))
             throw std::runtime_error("The replay output file already exists");
+        Embedded_Source_Name(level_file);
         m_level_hash = Level_File_Hash(level_file);
         m_embeds_scripts = true;
         m_seed = seed ? *seed : static_cast<std::uint32_t>(std::time(nullptr));

@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Reject filenames that replay playback cannot read when recording.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Remove incomplete replay recordings when writing fails.
 		(by Lauri Ojansivu)
 
