@@ -14,7 +14,6 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <sstream>
 #include <vector>
 
 #include <boost/filesystem.hpp>
@@ -67,21 +66,29 @@ bool Fileparser::Parse(const fs::path& filename, bool strict)
 
 bool Fileparser::Parse_Line(std::string str_line, int line_num)
 {
-    std::istringstream input(str_line);
-    std::string part;
-
-    // Ignore blank lines and lines whose first token starts a comment.
-    if (!(input >> part) || part.front() == '#') {
-        return true;
+    constexpr auto whitespace = " \t\r\n\v\f";
+    std::vector<std::string> parts;
+    auto start = str_line.find_first_not_of(whitespace);
+    while (start != std::string::npos && str_line[start] != '#') {
+        if (str_line[start] == '"') {
+            // Quotes delimit paths containing spaces. Backslashes remain path characters.
+            const auto close = str_line.find('"', start + 1);
+            if (close == std::string::npos || close == start + 1 ||
+                (close + 1 < str_line.size() && str_line.find_first_of(whitespace, close + 1) != close + 1))
+                return false;
+            parts.emplace_back(str_line.substr(start + 1, close - start - 1));
+            start = str_line.find_first_not_of(whitespace, close + 1);
+        }
+        else {
+            const auto end = str_line.find_first_of(whitespace, start);
+            parts.emplace_back(str_line.substr(start, end - start));
+            if (end == std::string::npos)
+                break;
+            start = str_line.find_first_not_of(whitespace, end);
+        }
     }
 
-    // Treat consecutive spaces and tabs as a single parameter separator.
-    std::vector<std::string> parts{part};
-    while (input >> part) {
-        parts.push_back(part);
-    }
-
-    return HandleMessage(parts.data(), parts.size(), line_num);
+    return parts.empty() || HandleMessage(parts.data(), parts.size(), line_num);
 }
 
 bool Fileparser::HandleMessage(const std::string* parts, unsigned int count, unsigned int line)

@@ -20,6 +20,8 @@ name brown
 - `base IMAGE INHERIT` loads a different image. TSC looks beside the
   `.settings` file first, then in the game's `pixmaps` directory. With
   `INHERIT` set to `1`, TSC also reads the base image's `.settings` file.
+  Use double quotes around paths containing spaces, for example
+  `base "forest tiles/green.png" 1`.
   Write overrides after the `base` line because inheritance is applied when
   that line is read. Use `0` to reuse only the image.
 - `width W` and `height H` set the sprite's logical dimensions in game

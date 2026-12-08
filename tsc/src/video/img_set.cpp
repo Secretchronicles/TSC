@@ -70,14 +70,6 @@ bool Read_Frame_Time(const std::string* parts, unsigned int count, uint32_t& min
 
 bool ImageSet::Parser::HandleMessage(const std::string* parts, unsigned int count, unsigned int /*line*/)
 {
-    for (unsigned int index = 0; index < count; ++index) {
-        if (parts[index].front() == '#') {
-            count = index;
-            break;
-        }
-    }
-    if (count == 0)
-        return true;
     if (parts[0] == "time")
         return Read_Frame_Time(parts + 1, count - 1, m_time_min, m_time_max);
 

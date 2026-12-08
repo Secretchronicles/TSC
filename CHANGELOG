@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Read quoted artwork paths in settings and image sets,
+	  including paths with spaces and Windows separators.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Match PNG files and their settings sidecars even when the
 	  extension capitalization differs on a case-sensitive disk.
 		(by Lauri Ojansivu)

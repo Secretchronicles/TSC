@@ -6,7 +6,8 @@ the set of images that the animation uses as well as timing and branching
 information for the set of images.  Each line is a space separated list of
 terms, where the first term is either a filename of the image for a frame
 or an action term.  A filename can be followed by a set of informational
-terms.  By convention, these image set files have the extension ".imgset"
+terms. Use double quotes around filenames containing spaces. By convention, these
+image set files have the extension ".imgset".
 
 Here is an example of an image set file:
 
@@ -38,7 +39,7 @@ time 180 360
 1.png
 2.png time 360 480
 3.png
-4.png time 360
+"frame 4.png" time 360
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 It is possible for a branch to occur after a frame has be displayed.  To
