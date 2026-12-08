@@ -17,6 +17,7 @@
 #include "../user/savegame/save_level.hpp"
 
 #include <algorithm>
+#include <charconv>
 #include <cmath>
 #include <type_traits>
 
@@ -93,15 +94,15 @@ bool CameraPathTrigger::Save_To_Savegame_XML_Node(xmlpp::Element* node) const
     }
     else if (playback) {
         Add_Property(node, "camera_trigger_segment", playback->segment);
-        Add_Property(node, "camera_trigger_distance", playback->distance);
-        Add_Property(node, "camera_trigger_segment_hold", playback->segment_hold_ticks);
-        Add_Property(node, "camera_trigger_end_hold", playback->end_hold_ticks);
-        Add_Property(node, "camera_trigger_x", playback->x);
-        Add_Property(node, "camera_trigger_y", playback->y);
+        SaveLevelObject::Write_Float(node, "camera_trigger_distance", playback->distance);
+        SaveLevelObject::Write_Float(node, "camera_trigger_segment_hold", playback->segment_hold_ticks);
+        SaveLevelObject::Write_Float(node, "camera_trigger_end_hold", playback->end_hold_ticks);
+        SaveLevelObject::Write_Float(node, "camera_trigger_x", playback->x);
+        SaveLevelObject::Write_Float(node, "camera_trigger_y", playback->y);
         Add_Property(node, "camera_trigger_at_end", playback->at_end);
     }
     else if (m_delay_remaining) {
-        Add_Property(node, "camera_trigger_delay_ticks", std::max(0.0f, *m_delay_remaining));
+        SaveLevelObject::Write_Float(node, "camera_trigger_delay_ticks", std::max(0.0f, *m_delay_remaining));
     }
     return true;
 }
@@ -119,25 +120,26 @@ void CameraPathTrigger::Load_From_Savegame(SaveLevelObject* saved)
         m_played = true;
     }
     else if (saved->exists("camera_trigger_segment")) {
-        const CameraPathPlayback playback{
-            string_to_uint(saved->Get_Value("camera_trigger_segment")),
-            string_to_float(saved->Get_Value("camera_trigger_distance")),
-            string_to_float(saved->Get_Value("camera_trigger_segment_hold")),
-            string_to_float(saved->Get_Value("camera_trigger_end_hold")),
-            string_to_float(saved->Get_Value("camera_trigger_x")),
-            string_to_float(saved->Get_Value("camera_trigger_y")),
-            saved->Get_Value("camera_trigger_at_end") == "1",
-        };
-        if (std::isfinite(playback.distance) && playback.distance >= 0.0f &&
-            std::isfinite(playback.segment_hold_ticks) && playback.segment_hold_ticks >= 0.0f &&
-            std::isfinite(playback.end_hold_ticks) && playback.end_hold_ticks >= 0.0f &&
-            std::isfinite(playback.x) && std::isfinite(playback.y))
-            m_saved_playback = playback;
+        const auto text = saved->Get_Value("camera_trigger_segment");
+        const auto* end = text.data() + text.size();
+        unsigned int segment;
+        const auto index = std::from_chars(text.data(), end, segment);
+        const auto distance = saved->Read_Float("camera_trigger_distance");
+        const auto segment_hold = saved->Read_Float("camera_trigger_segment_hold");
+        const auto end_hold = saved->Read_Float("camera_trigger_end_hold");
+        const auto x = saved->Read_Float("camera_trigger_x");
+        const auto y = saved->Read_Float("camera_trigger_y");
+        if (index.ec == std::errc{} && index.ptr == end && distance && *distance >= 0.0f &&
+            segment_hold && *segment_hold >= 0.0f && end_hold && *end_hold >= 0.0f && x && y) {
+            m_saved_playback = CameraPathPlayback{
+                segment, *distance, *segment_hold, *end_hold, *x, *y,
+                saved->Get_Value("camera_trigger_at_end") == "1"
+            };
+        }
     }
-    else if (!m_script_only && saved->exists("camera_trigger_delay_ticks")) {
-        const float delay = string_to_float(saved->Get_Value("camera_trigger_delay_ticks"));
-        if (std::isfinite(delay))
-            m_delay_remaining = std::clamp(delay, 0.0f, m_delay_seconds * speedfactor_fps);
+    else if (!m_script_only) {
+        if (const auto delay = saved->Read_Float("camera_trigger_delay_ticks"))
+            m_delay_remaining = std::clamp(*delay, 0.0f, m_delay_seconds * speedfactor_fps);
     }
 }
 

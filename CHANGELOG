@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve precise camera progress and cue timing in saved games.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Save cinematic actor poses precisely without changing their level origins.
 		(by Lauri Ojansivu)
 
