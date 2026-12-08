@@ -196,6 +196,18 @@ void LevelReplay::Toggle_Playback_Pause()
     m_pending_steps = 0;
 }
 
+void LevelReplay::Pause_After_Frame(std::uint64_t frame)
+{
+    if (frame == m_frame_count) {
+        m_playback_paused = true;
+        m_pending_steps = 0;
+        m_pause_frame.reset();
+    }
+    else {
+        m_pause_frame = frame;
+    }
+}
+
 void LevelReplay::Step_Playback(unsigned int frames)
 {
     if (m_playback_paused)
@@ -374,11 +386,16 @@ unsigned int LevelReplay::Actor_Controls(unsigned int live)
     return live;
 }
 
-void LevelReplay::End_Playback_Frame()
+bool LevelReplay::End_Playback_Frame()
 {
     if (m_playing_actor_frame && m_actor_control_index != m_actor_controls.size())
         throw ReplayLevelError("Unused additional player controls in the replay frame");
     m_playing_actor_frame = false;
+    if (m_pause_frame != m_frame_count)
+        return false;
+
+    Pause_After_Frame(m_frame_count);
+    return true;
 }
 
 void LevelReplay::End_Record_Frame()
@@ -610,6 +627,7 @@ void LevelReplay::Open_Video(const boost::filesystem::path& filename, std::optio
     if (boost::filesystem::exists(boost::filesystem::symlink_status(output)))
         throw std::runtime_error("The video output file already exists");
     m_video_path = output;
+    m_pause_frame.reset();
 }
 
 void LevelReplay::Cancel_Video()

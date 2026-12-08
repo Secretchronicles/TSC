@@ -143,6 +143,9 @@ def test_replays(tsc, directory):
     run("Europe/Helsinki", "--play-replay", replay, level, "--video", video,
         summary="Played 4 frames (0:00.125)")
     check_video(video)
+    run("UTC", "--play-replay", replay, "--pause-at", "99", summary="Played 4 frames (0:00.125)")
+    run("UTC", "--play-replay", replay, level, "--pause-at", "-1",
+        error="Replay pause frame must be an unsigned 64-bit decimal integer")
     original_level = level.read_bytes()
     level.write_text("<level/>", encoding="utf-8")
     run("UTC", "--play-replay", replay, level, error="The replay was recorded with a different level file")

@@ -54,6 +54,7 @@ public:
     void Advance_Script_Clock() { ++m_script_clock_frame; }
 
     void Toggle_Playback_Pause();
+    void Pause_After_Frame(std::uint64_t frame);
     void Step_Playback(unsigned int frames = 1);
     bool Take_Playback_Step();
 
@@ -70,7 +71,7 @@ public:
     void Record_Input(InputIdentifier input, bool pressed, bool notify_script);
     void End_Record_Frame();
     unsigned int Actor_Controls(unsigned int live);
-    void End_Playback_Frame();
+    bool End_Playback_Frame();
     bool Finish_Recording();
     bool Read_Frame(ReplayFrame& frame);
     void Verify_End();
@@ -112,6 +113,7 @@ private:
     bool m_enabled = false;
     bool m_playing = false;
     bool m_playback_paused = false;
+    std::optional<std::uint64_t> m_pause_frame;
     unsigned int m_pending_steps = 0;
     bool m_recording_frame = false;
     bool m_check_level_loads = true;

@@ -36,6 +36,8 @@ and playback from the command line using the same playback keys. **Esc**
 returns to the title menu when the replay was opened there. The title menu
 shows the total frames and game time after a replay finishes. The command line
 prints the total frames and game time after recording or playing a replay.
+Use \`tsc --play-replay FILE --pause-at FRAME\` to pause after a particular
+frame. Frame zero pauses before playback begins.
 
 Links
 -----

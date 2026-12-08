@@ -231,15 +231,17 @@ int main(int argc, char** argv)
     const bool playback = argc >= 2 && arguments[1] == "--play-replay";
     const bool recording = argc >= 2 && arguments[1] == "--record-replay";
     if (playback || recording) {
-        const bool has_level = argc > 3 && (recording || (arguments[3] != "--video" && arguments[3] != "--paused"));
+        const bool has_level = argc > 3 &&
+            (recording || (arguments[3] != "--video" && arguments[3] != "--paused" && arguments[3] != "--pause-at"));
         const int option = has_level ? 4 : 3;
         const bool has_video_size = argc == option + 4 && arguments[option + 2] == "--video-size";
         const bool export_video = playback && (argc == option + 2 || has_video_size) && arguments[option] == "--video";
         const bool start_paused = playback && argc == option + 1 && arguments[option] == "--paused";
+        const bool has_pause_frame = playback && argc == option + 2 && arguments[option] == "--pause-at";
         const bool has_seed = recording && argc == option + 2 && arguments[option] == "--seed";
-        if (argc < 3 || (recording && !has_level) || (argc != option && !export_video && !start_paused && !has_seed)) {
+        if (argc < 3 || (recording && !has_level) || (argc != option && !export_video && !start_paused && !has_pause_frame && !has_seed)) {
             if (playback)
-                cerr << "--play-replay FILE [LEVEL] [--paused | --video FILE.y4m [--video-size WIDTHxHEIGHT]]";
+                cerr << "--play-replay FILE [LEVEL] [--paused | --pause-at FRAME | --video FILE.y4m [--video-size WIDTHxHEIGHT]]";
             else
                 cerr << "--record-replay FILE LEVEL [--seed UINT32]";
             cerr << endl;
@@ -257,12 +259,24 @@ int main(int argc, char** argv)
             }
             seed = value;
         }
+        std::optional<std::uint64_t> pause_frame;
+        if (has_pause_frame) {
+            const auto& text = arguments[option + 1];
+            const char* end = text.data() + text.size();
+            std::uint64_t value;
+            const auto parsed = std::from_chars(text.data(), end, value);
+            if (parsed.ec != std::errc{} || parsed.ptr != end) {
+                cerr << "Replay pause frame must be an unsigned 64-bit decimal integer" << endl;
+                return EXIT_FAILURE;
+            }
+            pause_frame = value;
+        }
         try {
             const auto filename = has_level ? boost::filesystem::absolute(utf8_to_path(arguments[3]))
                                             : boost::filesystem::path();
             replay.Open(utf8_to_path(arguments[2]), filename, playback, seed);
-            if (start_paused)
-                replay.Toggle_Playback_Pause();
+            if (start_paused || pause_frame)
+                replay.Pause_After_Frame(pause_frame.value_or(0));
             if (export_video)
                 replay.Open_Video(utf8_to_path(arguments[option + 1]),
                     has_video_size ? std::optional(arguments[option + 3]) : std::nullopt);
@@ -287,7 +301,7 @@ int main(int argc, char** argv)
                 cout << "    --upgrade-level LEVEL\tWrite upgraded level XML to standard output" << endl;
                 cout << "-w, --world\tLoad the given world" << endl;
                 cout << "    --record-replay FILE LEVEL [--seed UINT32]\tRecord inputs for a custom level" << endl;
-                cout << "    --play-replay FILE [LEVEL] [--paused | --video FILE.y4m [--video-size WIDTHxHEIGHT]]\tPlay a replay, optionally overriding the embedded level or exporting video" << endl;
+                cout << "    --play-replay FILE [LEVEL] [--paused | --pause-at FRAME | --video FILE.y4m [--video-size WIDTHxHEIGHT]]\tPlay a replay, optionally overriding the embedded level or exporting video" << endl;
                 cout << "      Space pauses or resumes, Right advances one frame, Page Down advances one second while paused" << endl;
                 cout << "      Home restarts paused at frame zero, V exports the remaining frames to FILE.y4m" << endl;
                 cout << "    --print-paths\tShow where the game looks for its files, and exit" << endl;
@@ -989,7 +1003,10 @@ void Update_Game(void)
 
     if (replay_frame) {
         if (replay.Playing()) {
-            replay.End_Playback_Frame();
+            if (replay.End_Playback_Frame()) {
+                const auto frames = replay.Frame_Count();
+                std::cout << "Paused at frame " << frames << " (" << Replay_Duration(frames) << ")" << std::endl;
+            }
             replay_inspected_frame = std::move(frame);
             replay.Mark_Video_Frame();
             if (!replay.Exporting_Video())
