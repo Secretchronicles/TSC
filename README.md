@@ -20,8 +20,18 @@ available packages. For macOS, use the disk image for your Mac’s
 architecture when one is available, or follow the
 [macOS build instructions](INSTALL.md#vii-building-on-macos).
 
-Watching replays
-----------------
+Recording and watching replays
+------------------------------
+
+To record a custom level, run the first command and play the level. Finish the
+level to complete the recording. The replay embeds the level, so you can play
+it back or export a silent video without passing the original level file.
+
+    tsc --record-replay run.replay level.tsclvl
+    tsc --play-replay run.replay
+    tsc --play-replay run.replay --video run.y4m
+
+The optional recording flag `--seed UINT32` sets the random seed for the run.
 
 Choose **Open replay** from the title menu and enter the path to a replay
 that contains its level. Playback starts paused. **Space** pauses or resumes
@@ -40,7 +50,7 @@ and playback from the command line using the same playback keys. **Esc**
 returns to the title menu when the replay was opened there. The title menu
 shows the total frames and game time after a replay finishes. The command line
 prints the total frames and game time after recording or playing a replay.
-Use \`tsc --play-replay FILE --pause-at FRAME\` to pause after a particular
+Use `tsc --play-replay FILE --pause-at FRAME` to pause after a particular
 frame. Frame zero pauses before playback begins.
 
 Converting older levels
