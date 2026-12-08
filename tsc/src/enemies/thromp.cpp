@@ -134,22 +134,33 @@ xmlpp::Element* Thromp::Save_To_XML_Node(xmlpp::Element* p_element)
 
 void Thromp::Load_From_Savegame(SaveLevelObject* save_object)
 {
+    const auto direction = Get_Direction_Id(save_object->Get_Value("thromp_start_direction"));
+    if (direction == DIR_UP || direction == DIR_DOWN || direction == DIR_LEFT || direction == DIR_RIGHT)
+        Set_Direction(direction);
+
+    const auto image_dir = save_object->Get_Value("thromp_image_dir");
+    if (!image_dir.empty() && image_dir != path_to_utf8(m_img_dir))
+        Set_Image_Dir(utf8_to_path(image_dir));
+
     Enemy::Load_From_Savegame(save_object);
+    Set_Speed(save_object->Read_Float("thromp_speed").value_or(m_speed));
+    Set_Max_Distance(save_object->Read_Float("thromp_max_distance").value_or(m_max_distance));
 
-    // Don't activate if dead
-    if (m_dead) {
-        return;
-    }
-
-    // move_back
-    if (save_object->exists("move_back")) {
-        m_move_back = string_to_int(save_object->Get_Value("move_back")) > 0;
+    // Restore the attack image without activating or changing the saved velocity.
+    if (!m_dead) {
+        m_move_back = save_object->Read_Int("move_back").value_or(0) > 0;
+        Set_Image_Set(m_state == STA_FLY && !m_move_back ? "active" : "main");
     }
 }
 
 bool Thromp::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 {
     Enemy::Save_To_Savegame_XML_Node(p_element);
+
+    Add_Property(p_element, "thromp_start_direction", Get_Direction_Name(m_start_direction));
+    Add_Property(p_element, "thromp_image_dir", path_to_utf8(m_img_dir));
+    SaveLevelObject::Write_Float(p_element, "thromp_speed", m_speed);
+    SaveLevelObject::Write_Float(p_element, "thromp_max_distance", m_max_distance);
 
     // move_back ( only save if needed )
     if (m_move_back) {
