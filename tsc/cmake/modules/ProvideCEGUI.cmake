@@ -40,13 +40,7 @@ else()
 endif()
 message(STATUS "GLEW links as: ${TSC_GLEW_LIBRARIES}")
 
-# No cmake module for glm, do it manually. CEGUI needs glm.
-find_path(GLM_HEADER NAMES glm/glm.hpp glm.hpp)
-if (GLM_HEADER)
-  message(STATUS "Found GLM: ${GLM_HEADER}")
-else()
-  message(SEND_ERROR "GLM header not found")
-endif()
+find_package(GLM REQUIRED)
 
 # Use the platform's static archive name and CEGUI's Debug suffix when its
 # sub-build follows the parent configuration.
@@ -89,7 +83,7 @@ endforeach()
 # default. The deployment target and sysroot travel with it for the same reason -
 # a sub-build that targets a different macOS version than its parent produces
 # libraries the parent cannot link either.
-set(TSC_CEGUI_PLATFORM_ARGS "")
+set(TSC_CEGUI_PLATFORM_ARGS "-DGLM_H_PATH=${GLM_HEADER}")
 if (APPLE)
   # Use the caller's dependency exclusions so CEGUI cannot pick a library
   # for the other CPU from a system-default prefix.
