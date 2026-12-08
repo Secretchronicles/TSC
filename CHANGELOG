@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep PNG cache and screenshot write errors from aborting the game.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Recognize text and spin box classes when handling shell hits and activation particles.
 		(by Lauri Ojansivu)
 
