@@ -161,17 +161,20 @@ AuthoredObjectIndex TSC::Index_Authored_Objects(const SpriteManager& sprites)
 
 Sprite* SaveLevelObject::Find_Sprite(const SpriteManager& sprites, int posx, int posy, const AuthoredObjectIndex* authored) const
 {
-    if (authored && exists("authored_tag")) {
-        const int tag = string_to_int(Get_Value("authored_tag"));
-        const int part = string_to_int(Get_Value("authored_part"));
-        const auto found = authored->find({tag, part});
+    if (authored && (exists("authored_tag") || exists("authored_part"))) {
+        const auto tag = Read_Int("authored_tag");
+        const auto part = Read_Int("authored_part");
+        if (!tag || !part)
+            return nullptr;
+
+        const auto found = authored->find({*tag, *part});
         if (found != authored->end() && found->second && Matches_Type(*found->second))
             return found->second;
         return nullptr;
     }
 
     const bool has_uid = exists("authored_uid");
-    const int uid = has_uid ? string_to_int(Get_Value("authored_uid")) : 0;
+    const int uid = Read_Int("authored_uid").value_or(0);
     if (has_uid && uid <= 0)
         return nullptr;
 

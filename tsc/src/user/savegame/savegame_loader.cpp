@@ -349,17 +349,16 @@ void SavegameLoader::handle_script_data()
 
 std::unique_ptr<SaveLevelObject> SavegameLoader::read_level_object()
 {
-    int type = m_current_properties.retrieve<int>("type");
-    if (type <= 0) {
-        cerr << "Warning: Unknown level object type '" << type << "'" << endl;
+    auto p_object = std::make_unique<SaveLevelObject>();
+    p_object->m_properties = std::move(m_current_properties);
+    const auto type = p_object->Read_Int("type");
+    if (!type || *type <= 0) {
+        cerr << "Warning: Unknown level object type '" << p_object->Get_Value("type") << "'" << endl;
         return nullptr;
     }
 
-    auto p_object = std::make_unique<SaveLevelObject>();
-
-    p_object->m_type = static_cast<SpriteType>(type);
-    m_current_properties.erase("type");
-    p_object->m_properties = std::move(m_current_properties);
+    p_object->m_type = static_cast<SpriteType>(*type);
+    p_object->m_properties.erase("type");
 
     return p_object;
 }

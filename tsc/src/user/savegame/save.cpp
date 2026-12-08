@@ -594,7 +594,7 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
 
                 Sprite* level_object = nullptr;
                 if (save_object->exists("spawned_uid")) {
-                    const auto found = spawned_by_saved_uid.find(string_to_int(save_object->Get_Value("spawned_uid")));
+                    const auto found = spawned_by_saved_uid.find(save_object->Read_Int("spawned_uid").value_or(0));
                     if (found != spawned_by_saved_uid.end() && found->second && save_object->Matches_Type(*found->second))
                         level_object = found->second;
                 }
