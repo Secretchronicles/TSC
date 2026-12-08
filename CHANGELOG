@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Let a Flying Book return to its perch after diving across a lower level corner.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Recreate the bundled CEGUI source copy before patching so repeated builds retain the regex matcher.
 		(by Lauri Ojansivu)
 	* Fall back to the CMake libxml++ finder when pkg-config returns incomplete build metadata.

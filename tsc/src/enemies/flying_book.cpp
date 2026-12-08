@@ -166,7 +166,8 @@ void FlyingBook::Handle_out_of_Level(ObjectDirection direction)
     // A dive into an open edge ends the attack just as a dive into a wall does.
     if (!m_dead && m_phase == Phase::Diving)
         Return_To_Perch();
-    else
+    // A diagonal move can cross two edges before the return begins.
+    else if (m_dead || m_phase != Phase::Returning)
         Enemy::Handle_out_of_Level(direction);
 }
 
