@@ -210,6 +210,10 @@ void Save::Write_To_File(fs::path filepath)
     }
     Add_Property(p_node, "overworld_active", m_overworld_active);
     Add_Property(p_node, "overworld_current_waypoint", m_overworld_current_waypoint);
+    if (m_overworld_waypoint) {
+        Add_Property(p_node, "overworld_waypoint_destination", m_overworld_waypoint->destination);
+        Add_Property(p_node, "overworld_waypoint_uid", m_overworld_waypoint->uid);
+    }
     // </player>
 
     // player return stack
@@ -255,7 +259,7 @@ void Save::Write_To_File(fs::path filepath)
             SaveOverworldWaypoint* p_wp = *wpiter;
 
             // skip empty waypoints
-            if (p_wp->m_destination.empty())
+            if (p_wp->m_reference.destination.empty())
                 continue;
 
             // <waypoint>
@@ -264,9 +268,9 @@ void Save::Write_To_File(fs::path filepath)
 #else
             xmlpp::Element* p_waypoint_node = p_node->add_child("waypoint");
 #endif
-            Add_Property(p_waypoint_node, "destination", p_wp->m_destination);
-            if (p_wp->m_waypoint_uid >= 0)
-                Add_Property(p_waypoint_node, "waypoint_uid", p_wp->m_waypoint_uid);
+            Add_Property(p_waypoint_node, "destination", p_wp->m_reference.destination);
+            if (p_wp->m_reference.uid >= 0)
+                Add_Property(p_waypoint_node, "waypoint_uid", p_wp->m_reference.uid);
             Add_Property(p_waypoint_node, "access", p_wp->m_access);
 
             for (const auto& [index, locked] : p_wp->m_exit_locks)
@@ -445,11 +449,11 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
                 // get savegame waypoint pointer
                 SaveOverworldWaypoint* save_waypoint = (*wp_itr);
 
-                auto* waypoint = save_waypoint->Find_Waypoint(*overworld);
+                auto* waypoint = save_waypoint->m_reference.Find_Waypoint(*overworld);
 
                 // not found
                 if (!waypoint) {
-                    cerr << "Warning : Savegame " << save_slot << " : Overworld " << save_overworld->m_name << " Waypoint " << save_waypoint->m_destination << " not found" << endl;
+                    cerr << "Warning : Savegame " << save_slot << " : Overworld " << save_overworld->m_name << " Waypoint " << save_waypoint->m_reference.destination << " not found" << endl;
                     continue;
                 }
 
@@ -467,14 +471,21 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
 
     // if an overworld is active
     if (!savegame->m_overworld_active.empty()) {
-        // Set active overworld
-        if (!pOverworld_Manager->Set_Active(savegame->m_overworld_active)) {
-            cerr << "Warning : Savegame " << save_slot << " : Couldn't set Overworld active " << savegame->m_overworld_active << endl;
+        if (pOverworld_Manager->Set_Active(savegame->m_overworld_active)) {
+            int index = savegame->m_overworld_current_waypoint;
+            if (const auto& reference = savegame->m_overworld_waypoint) {
+                const auto* waypoint = reference->Find_Waypoint(*pActive_Overworld);
+                const auto& waypoints = pActive_Overworld->m_waypoints;
+                const auto found = std::find(waypoints.begin(), waypoints.end(), waypoint);
+                index = found == waypoints.end() ? -1 : static_cast<int>(found - waypoints.begin());
+            }
+            if (!pOverworld_Player->Set_Waypoint(index)) {
+                cerr << "Warning : Savegame " << save_slot << " : Overworld Current Waypoint is invalid" << endl;
+                pOverworld_Player->Set_Waypoint(pActive_Overworld->m_player_start_waypoint);
+            }
         }
-
-        // Current waypoint
-        if (!pOverworld_Player->Set_Waypoint(savegame->m_overworld_current_waypoint)) {
-            cerr << "Warning : Savegame " << save_slot << " : Overworld Current Waypoint " << savegame->m_overworld_current_waypoint << " is invalid" << endl;
+        else {
+            cerr << "Warning : Savegame " << save_slot << " : Couldn't set Overworld active " << savegame->m_overworld_active << endl;
         }
     }
     // overworld is not active
@@ -883,8 +894,8 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
             SaveOverworldWaypoint* save_waypoint = new SaveOverworldWaypoint();
 
             // destination
-            save_waypoint->m_destination = waypoint->Get_Destination();
-            save_waypoint->m_waypoint_uid = waypoint->m_uid;
+            save_waypoint->m_reference.destination = waypoint->Get_Destination();
+            save_waypoint->m_reference.uid = waypoint->m_uid;
             // set access
             save_waypoint->m_access = waypoint->m_access;
             // waypoint exits and their (un)lock state
@@ -902,10 +913,9 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
         // set overworld name
         savegame->m_overworld_active = pActive_Overworld->Get_Name();
 
-        // if valid waypoint
-        if (pOverworld_Player->m_current_waypoint >= 0) {
-            // set current waypoint
+        if (const auto* waypoint = pActive_Overworld->Get_Waypoint(pOverworld_Player->m_current_waypoint)) {
             savegame->m_overworld_current_waypoint = pOverworld_Player->m_current_waypoint;
+            savegame->m_overworld_waypoint = SavedWaypointReference{waypoint->Get_Destination(), waypoint->m_uid};
         }
     }
 

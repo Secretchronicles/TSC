@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Restore the current overworld waypoint by identity so reordering map points does not move the player.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Avoid restoring overworld waypoint state to the wrong exit when destinations are shared.
 		(by Lauri Ojansivu)
 

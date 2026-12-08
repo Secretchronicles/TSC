@@ -25,16 +25,20 @@ namespace TSC {
 
     class Overworld;
 
+    struct SavedWaypointReference {
+        std::string destination;
+        int uid = -1;
+
+        Waypoint* Find_Waypoint(const Overworld& world) const;
+    };
+
     /* *** *** *** *** *** *** *** SaveOverworldWaypoint *** *** *** *** *** *** *** *** *** *** */
     // Overworld Waypoint save data
     class SaveOverworldWaypoint {
     public:
         SaveOverworldWaypoint(void);
         ~SaveOverworldWaypoint(void);
-        Waypoint* Find_Waypoint(const Overworld& world) const;
-
-        std::string m_destination;
-        int m_waypoint_uid = -1;
+        SavedWaypointReference m_reference;
         bool m_access;
         std::map<std::size_t, bool> m_exit_locks;
     };

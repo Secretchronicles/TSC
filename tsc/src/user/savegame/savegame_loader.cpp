@@ -589,6 +589,12 @@ void SavegameLoader::handle_player()
     if (!m_is_old_format) {
         mp_save->m_overworld_active = m_current_properties["overworld_active"];
         mp_save->m_overworld_current_waypoint = m_current_properties.retrieve<int>("overworld_current_waypoint");
+        if (m_current_properties.exists("overworld_waypoint_destination")) {
+            mp_save->m_overworld_waypoint = SavedWaypointReference{
+                m_current_properties["overworld_waypoint_destination"],
+                SaveLevelObject::Read_Int(m_current_properties, "overworld_waypoint_uid").value_or(-1)
+            };
+        }
     }
 }
 
@@ -629,14 +635,14 @@ void SavegameLoader::handle_overworld_waypoint()
 
     // destination ( level_name and world_name is pre V.0.99.6 )
     if (m_current_properties.exists("world_name"))
-        p_waypoint->m_destination = m_current_properties["world_name"];
+        p_waypoint->m_reference.destination = m_current_properties["world_name"];
     else if (m_current_properties.exists("level_name"))
-        p_waypoint->m_destination = m_current_properties["level_name"];
+        p_waypoint->m_reference.destination = m_current_properties["level_name"];
     else // default
-        p_waypoint->m_destination = m_current_properties["destination"];
+        p_waypoint->m_reference.destination = m_current_properties["destination"];
 
     p_waypoint->m_access = m_current_properties.retrieve<bool>("access");
-    p_waypoint->m_waypoint_uid = SaveLevelObject::Read_Int(m_current_properties, "waypoint_uid").value_or(-1);
+    p_waypoint->m_reference.uid = SaveLevelObject::Read_Int(m_current_properties, "waypoint_uid").value_or(-1);
 
     // Since 2.1.0: alternate path lock state
     for (std::size_t i = 0; i < MAX_WAYPOINT_EXITS; ++i) {

@@ -31,18 +31,18 @@ SaveOverworldWaypoint::~SaveOverworldWaypoint(void)
     //
 }
 
-Waypoint* SaveOverworldWaypoint::Find_Waypoint(const Overworld& world) const
+Waypoint* SavedWaypointReference::Find_Waypoint(const Overworld& world) const
 {
     Waypoint* uid_match = nullptr;
     Waypoint* destination_match = nullptr;
     bool duplicate_destination = false;
     for (auto* candidate : world.m_waypoints) {
-        if (candidate->m_auto_destroy || candidate->Get_Destination() != m_destination)
+        if (candidate->m_auto_destroy || candidate->Get_Destination() != destination)
             continue;
 
         duplicate_destination |= destination_match != nullptr;
         destination_match = candidate;
-        if (m_waypoint_uid >= 0 && candidate->m_uid == m_waypoint_uid) {
+        if (uid >= 0 && candidate->m_uid == uid) {
             if (uid_match)
                 return nullptr;
             uid_match = candidate;

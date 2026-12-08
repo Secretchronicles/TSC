@@ -155,7 +155,8 @@ namespace TSC {
         */
         std::string m_overworld_active;
         // current waypoint
-        unsigned int m_overworld_current_waypoint;
+        int m_overworld_current_waypoint;
+        std::optional<SavedWaypointReference> m_overworld_waypoint;
 
         // overworld data
         SaveOverworldList m_overworlds;
