@@ -102,8 +102,9 @@ void FlyingBook::Update()
     case Phase::Warning: {
         if (m_wait > 0.0f)
             return;
-        const auto target = Player_Target(170.0f, 160.0f, TargetAnchor::Center);
-        if (!target || target->m_y < 22.0f) {
+        const auto target = Player_Target(170.0f, 160.0f, TargetAnchor::Center, 0.0f,
+                                          DIR_UNDEFINED, TargetVisibility::Require, 22.0f);
+        if (!target) {
             if (m_phase == Phase::Warning)
                 Hover();
             return;

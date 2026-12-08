@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Let flying books target players below them even when a
+	  closer player is above.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep a Shooterplant aiming at the same side during its windup.
 		(by Lauri Ojansivu)
 

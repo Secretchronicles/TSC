@@ -85,7 +85,8 @@ namespace TSC {
         std::optional<GLPoint> Player_Target(float horizontal_range, float vertical_range, TargetAnchor anchor,
                                             float min_horizontal_range = 0.0f,
                                             ObjectDirection facing = DIR_UNDEFINED,
-                                            TargetVisibility visibility = TargetVisibility::Require) const;
+                                            TargetVisibility visibility = TargetVisibility::Require,
+                                            std::optional<float> min_vertical_offset = std::nullopt) const;
 
         // Find the closest non-ghost player's vertical centerline in the approach regions.
         ObjectDirection Player_Direction_In_Regions(const GLRect& left, const GLRect& right) const;
