@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Release riders immediately when a falling platform moves too fast to carry them.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Discard queued contacts after a script changes a sprite’s collision type.
 		(by Lauri Ojansivu)
 

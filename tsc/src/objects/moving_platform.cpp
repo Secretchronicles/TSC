@@ -536,6 +536,7 @@ void MovingPlatform::Update(void)
             // drop objects when falling fast
             if (m_can_be_ground && m_vely > fall_support_limit) {
                 m_can_be_ground = false;
+                Release_Riders();
             }
 
             if (m_pos_x > m_start_pos_x) {
