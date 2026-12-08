@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Convert legacy gold, empty, and invisible boxes to bonus boxes.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve editor groups when converting legacy terrain tiles.
 		(by Lauri Ojansivu)
 

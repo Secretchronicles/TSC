@@ -70,6 +70,29 @@ int Read_Engine_Version(const XmlAttributes& properties, const fs::path& filenam
     return static_cast<int>(version);
 }
 
+void Upgrade_Box_Properties(XmlAttributes& attributes)
+{
+    const auto type = attributes.fetch<std::string>("type", "");
+    if (type == "gold") {
+        // Update old values
+        attributes["type"]      = "bonus";
+        attributes["animation"] = "Default";
+        attributes["item"]      = int_to_string(TYPE_JEWEL);
+
+        // Renamed old values
+        if (attributes.exists("color")) {
+            attributes["gold_color"] = attributes["color"];
+            attributes.erase("color");
+        }
+    }
+    else if (type == "empty" || type == "invisible") {
+        if (type == "invisible")
+            attributes["invisible"] = "1";
+        attributes["type"] = "bonus";
+        attributes["item"] = "0";
+    }
+}
+
 void Upgrade_Enemy_Properties(XmlAttributes& attributes, int engine_version)
 {
     const auto type = attributes.fetch<std::string>("type", "");
@@ -261,6 +284,9 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
             });
         }
     }
+
+    for (auto* node : root->find("box"))
+        Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), Upgrade_Box_Properties);
 
     if (source.engine_version < 47) {
         for (auto* node : root->find("sprite")) {
@@ -698,32 +724,6 @@ const std::string& Object_Tag(const std::string& name)
     return name == "powerup" ? item : name;
 }
 
-void Normalize_Box(XmlAttributes& attributes, int engine_version)
-{
-    // If V1.9 and lower: Move Y coordinate bottom to 0
-    attributes.Upgrade_Level_Y_Property(engine_version);
-
-    auto& type = attributes["type"];
-    if (type == "gold") {
-        // Update old values
-        attributes["type"]      = "bonus";
-        attributes["animation"] = "Default";
-        attributes["item"]      = int_to_string(TYPE_JEWEL);
-
-        // Renamed old values
-        if (attributes.exists("color")) {
-            attributes["gold_color"] = attributes["color"];
-            attributes.erase("color");
-        }
-    }
-    else if (type == "empty" || type == "invisible") {
-        if (type == "invisible")
-            attributes["invisible"] = "1";
-        type = "bonus";
-        attributes["item"] = "0";
-    }
-}
-
 void Normalize_Item(XmlAttributes& attributes, int engine_version)
 {
     // if V.1.9 and lower : move y coordinate bottom to 0
@@ -769,8 +769,10 @@ std::vector<Sprite*> LevelLoader::Create_Level_Objects_From_XML_Tag(const std::s
         return create_objects(constructor->second);
 
     // Normalize old typed elements before looking up the current object class.
-    if (tag == "box")
-        Normalize_Box(attributes, engine_version);
+    if (tag == "box") {
+        attributes.Upgrade_Level_Y_Property(engine_version);
+        Upgrade_Box_Properties(attributes);
+    }
     else if (tag == "enemy") {
         Upgrade_Enemy_Properties(attributes, engine_version);
         // V1.9 and lower used a different vertical origin.
