@@ -134,8 +134,22 @@ void Rokko::Load_From_Savegame(SaveLevelObject* save_object)
 
     m_manual = save_object->Get_Value("rokko_manual") == "1";
 
-    // Don't activate if dead or still waiting to launch.
-    if (m_dead || m_state != STA_FLY)
+    const auto smoke_phase = save_object->Read_Float("rokko_smoke_phase");
+    if (m_dead) {
+        // Saves omit the active flag while the wreck is still visible.
+        if (!save_object->exists("active"))
+            Set_Active(true);
+        if (m_active) {
+            Set_Image_Set("break");
+            if (!save_object->Read_Float("actor_gravity_max"))
+                m_gravity_max = 26.0f;
+            m_smoke_counter = std::clamp(smoke_phase.value_or(0.0f), 0.0f, 2.0f);
+        }
+        return;
+    }
+
+    // Don't activate if still waiting to launch.
+    if (m_state != STA_FLY)
         return;
 
     const float vx = m_velx;
@@ -149,11 +163,7 @@ void Rokko::Load_From_Savegame(SaveLevelObject* save_object)
         Set_Velocity(vx, vy);
     if (save_object->exists("active"))
         Set_Active(active);
-    if (has_smoke_phase) {
-        const float phase = string_to_float(save_object->Get_Value("rokko_smoke_phase"));
-        if (std::isfinite(phase))
-            m_smoke_counter = std::clamp(phase, 0.0f, 1.0f);
-    }
+    m_smoke_counter = std::clamp(smoke_phase.value_or(0.0f), 0.0f, 1.0f);
 }
 
 bool Rokko::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
@@ -163,8 +173,8 @@ bool Rokko::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
 
     if (m_manual)
         Add_Property(element, "rokko_manual", 1);
-    if (!m_dead && m_state == STA_FLY)
-        Add_Property(element, "rokko_smoke_phase", m_smoke_counter);
+    if (m_dead ? m_active : m_state == STA_FLY)
+        SaveLevelObject::Write_Float(element, "rokko_smoke_phase", m_smoke_counter);
     return true;
 }
 
