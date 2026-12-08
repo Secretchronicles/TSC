@@ -53,10 +53,12 @@ void LevelSaveLoadEvent::Run_MRuby_Callback(MRubyInterpreter* p_mruby, mrb_value
 
     if (m_is_save) {
         mrb_funcall(p_state, callback, "call", 2, storage, mrb_true_value());
-        auto* data = Get_Data_Ptr<ScriptData>(p_state, storage);
-        m_cpp_storage.push_back(*data);
+        // Keep the handler's slot even if it failed, so later unnamed records still match.
+        auto& record = m_cpp_storage.emplace_back();
+        if (!p_state->exc)
+            record = std::move(*Get_Data_Ptr<ScriptData>(p_state, storage));
         if (name)
-            m_cpp_storage.back()[handler_name_key] = {"string", *name};
+            record[handler_name_key] = {"string", *name};
     }
     else {
         const auto found = std::find_if(m_cpp_storage.begin(), m_cpp_storage.end(), [name](const auto& data) {

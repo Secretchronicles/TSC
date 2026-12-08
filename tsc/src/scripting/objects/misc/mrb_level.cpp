@@ -128,7 +128,8 @@
  * When writing a B<save_load> event handler, it is recommended to
  * extensively test it. Any exceptions raised during save and
  * load operations will be printed to the game console (which
- * can be made visible by pressing [F7] in a level).
+ * can be made visible by pressing [F7] in a level). A handler that
+ * fails while saving leaves an empty entry for loading.
  *
  * Use C<Level.on_save_load("switches")> to give a handler a stable
  * name. Its saved data follows that name even when named handlers are

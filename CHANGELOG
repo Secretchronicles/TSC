@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Discard incomplete Ruby saves from failed handlers and keep later records aligned.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Let Ruby scripts give save/load handlers stable names for their saved data.
 		(by Lauri Ojansivu)
 
