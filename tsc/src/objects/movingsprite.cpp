@@ -34,6 +34,8 @@
 #include <cmath>
 #include <iterator>
 #include <limits>
+#include <locale>
+#include <sstream>
 
 namespace TSC {
 
@@ -103,6 +105,24 @@ void MovingSprite::Load_From_Savegame(SaveLevelObject* save_object)
 {
     Sprite::Load_From_Savegame(save_object);
 
+    // Apply orientation through the virtual setter before restoring position.
+    const auto read_gravity = [save_object](const char* key, auto& value) {
+        if (!save_object->exists(key))
+            return false;
+        std::istringstream input(save_object->Get_Value(key));
+        input.imbue(std::locale::classic());
+        return (input >> value) && (input >> std::ws).eof();
+    };
+    int direction;
+    if (read_gravity("actor_gravity_direction", direction) && direction >= DIR_LEFT && direction <= DIR_DOWN)
+        Set_Gravity_Direction(static_cast<ObjectDirection>(direction));
+    float gravity_scale;
+    if (read_gravity("actor_gravity_scale", gravity_scale) && std::isfinite(gravity_scale) && gravity_scale >= 0.0f)
+        Set_Gravity_Scale(gravity_scale);
+    float gravity_max;
+    if (read_gravity("actor_gravity_max", gravity_max) && std::isfinite(gravity_max))
+        m_gravity_max = gravity_max;
+
     // state
     if (save_object->exists("state")) {
         m_state = static_cast<MovingSpriteState>(string_to_int(save_object->Get_Value("state")));
@@ -153,6 +173,19 @@ bool MovingSprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     Sprite::Save_To_Savegame_XML_Node(p_element);
 
     Add_Property(p_element, "state", int_to_string(m_state));
+    if (m_gravity_direction != DIR_DOWN)
+        Add_Property(p_element, "actor_gravity_direction", static_cast<int>(m_gravity_direction));
+    // Gravity multipliers can be smaller than the fixed precision of an XML float property.
+    const auto write_gravity = [p_element](const char* key, float value) {
+        std::ostringstream output;
+        output.imbue(std::locale::classic());
+        output.precision(std::numeric_limits<float>::max_digits10);
+        output << value;
+        Add_Property(p_element, key, output.str());
+    };
+    if (m_gravity_scale != 1.0f)
+        write_gravity("actor_gravity_scale", m_gravity_scale);
+    write_gravity("actor_gravity_max", m_gravity_max);
 
     // Spawned objects are reconstructed from XML with whole-pixel starting positions.
     if (m_spawned || m_start_pos_x != m_pos_x || m_start_pos_y != m_pos_y) {
