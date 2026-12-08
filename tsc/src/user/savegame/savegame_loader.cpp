@@ -78,6 +78,13 @@ std::optional<Level::RuntimeSettings> Read_Runtime_Settings(const std::string& v
     return settings;
 }
 
+bool In_Level_Script_Data(const std::vector<Glib::ustring>& elements)
+{
+    return elements.size() >= 4 &&
+        (elements[1] == "level" || elements[1] == "Level") &&
+        elements[2] == "mruby_data" && elements[3] == "script_data";
+}
+
 bool Is_Object_State_Element(const Glib::ustring& name)
 {
     return name == "object" || name == "Level_Object";
@@ -151,10 +158,13 @@ void SavegameLoader::on_end_document()
 
 void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
 {
-    if (m_element_depth++ == 0 && name != "savegame" && name != "Savegame")
+    m_elements.push_back(name);
+    if (m_elements.size() == 1 && name != "savegame" && name != "Savegame")
         throw xmlpp::parse_error("Expected a savegame XML document");
 
     if (name == "scoped_value") {
+        if (m_elements.size() != 2)
+            return;
         std::string scope, encoded_key, encoded_level, value;
         for (const auto& attr : properties) {
             if (attr.name == "scope")
@@ -205,6 +215,9 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
         m_current_properties[key] = value;
     }
     else if (name == "script_data_entry") {
+        if (m_elements.size() != 5 || !In_Level_Script_Data(m_elements))
+            return;
+
         std::string key;
         std::string type;
         std::string value;
@@ -248,7 +261,9 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
 
 void SavegameLoader::on_end_element(const Glib::ustring& name)
 {
-    --m_element_depth;
+    const bool level_script_data = name == "script_data" && m_elements.size() == 4 &&
+        In_Level_Script_Data(m_elements);
+    m_elements.pop_back();
 
     // Already handled
     if (name == "property" || name == "Property" || name == "scoped_value")
@@ -259,7 +274,7 @@ void SavegameLoader::on_end_element(const Glib::ustring& name)
         return;
 
     if (name == "information" || name == "Information") {
-        if (m_element_depth != 1 || m_seen_information)
+        if (m_elements.size() != 1 || m_seen_information)
             throw xmlpp::parse_error("Unexpected information section in savegame");
         handle_information();
         m_seen_information = true;
@@ -273,7 +288,8 @@ void SavegameLoader::on_end_element(const Glib::ustring& name)
     else if (name == "mruby_data")
         return; // idon't clear attributes for <level>
     else if (name == "script_data") {
-        handle_script_data();
+        if (level_script_data)
+            handle_script_data();
         return; // don't clear attributes for <level>
     }
     else if (name == "script_data_entry")
@@ -295,7 +311,7 @@ void SavegameLoader::on_end_element(const Glib::ustring& name)
         return;
     }
     else if (name == "player" || name == "Player") {
-        if (m_element_depth != 1 || m_seen_player)
+        if (m_elements.size() != 1 || m_seen_player)
             throw xmlpp::parse_error("Unexpected player section in savegame");
         handle_player();
         m_seen_player = true;
