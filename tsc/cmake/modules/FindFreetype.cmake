@@ -134,11 +134,53 @@ if(FREETYPE_INCLUDE_DIR_freetype2 AND FREETYPE_H)
 endif()
 
 
+# Static archives do not carry the dependencies enabled in FreeType's build.
+set(_freetype_dependencies)
+set(_freetype_required_dependencies)
+if (FREETYPE_LIBRARY MATCHES "[.]a$" AND NOT FREETYPE_LIBRARY MATCHES "[.]dll[.]a$")
+  set(_freetype_options_header "${FREETYPE_INCLUDE_DIR_freetype2}/freetype/config/ftoption.h")
+  if (NOT EXISTS "${_freetype_options_header}")
+    set(_freetype_options_header "${FREETYPE_INCLUDE_DIR_freetype2}/config/ftoption.h")
+  endif()
+  if (EXISTS "${_freetype_options_header}")
+    file(STRINGS "${_freetype_options_header}" _freetype_options
+      REGEX "^[ \t]*#[ \t]*define[ \t]+FT_CONFIG_OPTION_(USE_PNG|USE_BZIP2|USE_BROTLI|SYSTEM_ZLIB|HVF)([ \t]|$)")
+    if (_freetype_options MATCHES "FT_CONFIG_OPTION_USE_PNG([ \t;]|$)")
+      find_package(PNG QUIET)
+      list(APPEND _freetype_required_dependencies PNG_FOUND)
+      list(APPEND _freetype_dependencies PNG::PNG)
+    endif()
+    if (_freetype_options MATCHES "FT_CONFIG_OPTION_USE_BZIP2([ \t;]|$)")
+      find_package(BZip2 QUIET)
+      list(APPEND _freetype_required_dependencies BZIP2_FOUND)
+      list(APPEND _freetype_dependencies BZip2::BZip2)
+    endif()
+    if (_freetype_options MATCHES "FT_CONFIG_OPTION_USE_BROTLI([ \t;]|$)")
+      find_library(FREETYPE_BROTLI_DEC_LIBRARY NAMES brotlidec)
+      find_library(FREETYPE_BROTLI_COMMON_LIBRARY NAMES brotlicommon)
+      mark_as_advanced(FREETYPE_BROTLI_DEC_LIBRARY FREETYPE_BROTLI_COMMON_LIBRARY)
+      list(APPEND _freetype_required_dependencies FREETYPE_BROTLI_DEC_LIBRARY FREETYPE_BROTLI_COMMON_LIBRARY)
+      list(APPEND _freetype_dependencies "${FREETYPE_BROTLI_DEC_LIBRARY}" "${FREETYPE_BROTLI_COMMON_LIBRARY}")
+    endif()
+    if (APPLE AND _freetype_options MATCHES "FT_CONFIG_OPTION_HVF([ \t;]|$)")
+      find_library(FREETYPE_HVF_LIBRARY NAMES hvf)
+      mark_as_advanced(FREETYPE_HVF_LIBRARY)
+      list(APPEND _freetype_required_dependencies FREETYPE_HVF_LIBRARY)
+      list(APPEND _freetype_dependencies "${FREETYPE_HVF_LIBRARY}")
+    endif()
+    if (_freetype_options MATCHES "FT_CONFIG_OPTION_SYSTEM_ZLIB([ \t;]|$)")
+      find_package(ZLIB QUIET)
+      list(APPEND _freetype_required_dependencies ZLIB_FOUND)
+      list(APPEND _freetype_dependencies ZLIB::ZLIB)
+    endif()
+  endif()
+endif()
+
 # handle the QUIETLY and REQUIRED arguments and set FREETYPE_FOUND to TRUE if
 # all listed variables are TRUE
 include(FindPackageHandleStandardArgs)
 FIND_PACKAGE_HANDLE_STANDARD_ARGS(Freetype
-                                  REQUIRED_VARS FREETYPE_LIBRARY FREETYPE_INCLUDE_DIRS
+                                  REQUIRED_VARS FREETYPE_LIBRARY FREETYPE_INCLUDE_DIRS ${_freetype_required_dependencies}
                                   VERSION_VAR FREETYPE_VERSION_STRING)
 
 mark_as_advanced(FREETYPE_LIBRARY FREETYPE_INCLUDE_DIR_freetype2 FREETYPE_INCLUDE_DIR_ft2build)
@@ -149,7 +191,8 @@ if (Freetype_FOUND)
     add_library(freetype UNKNOWN IMPORTED)
     set_target_properties(freetype PROPERTIES
       IMPORTED_LOCATION "${FREETYPE_LIBRARY}"
-      INTERFACE_INCLUDE_DIRECTORIES "${FREETYPE_INCLUDE_DIRS}")
+      INTERFACE_INCLUDE_DIRECTORIES "${FREETYPE_INCLUDE_DIRS}"
+      INTERFACE_LINK_LIBRARIES "${_freetype_dependencies}")
   endif()
   if (NOT TARGET Freetype::Freetype)
     add_library(Freetype::Freetype INTERFACE IMPORTED)

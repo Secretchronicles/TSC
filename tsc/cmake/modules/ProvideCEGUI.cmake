@@ -207,7 +207,7 @@ ExternalProject_Add(
 
 set(CEGUI_LIBRARIES ${CEGUI_LIBRARIES}
   "${EXPAT_LIBRARIES}"
-  "${FREETYPE_LIBRARIES}"
+  Freetype::Freetype
   ${TSC_GLEW_LIBRARIES})
 
 set(CEGUI_INCLUDE_DIR "${TSC_BINARY_DIR}/cegui-install/include/cegui-0")
