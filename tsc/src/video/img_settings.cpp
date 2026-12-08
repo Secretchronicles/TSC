@@ -293,9 +293,13 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
 {
     auto read_integer = [&](unsigned int index, int& value) {
         const auto& text = parts[index];
-        const char* end = text.data() + text.size();
+        const char* begin = text.data();
+        const char* end = begin + text.size();
+        // from_chars accepts a minus sign, but needs an explicit skip for a leading plus.
+        if (text.size() > 1 && text[0] == '+' && text[1] >= '0' && text[1] <= '9')
+            ++begin;
         int parsed;
-        const auto result = std::from_chars(text.data(), end, parsed);
+        const auto result = std::from_chars(begin, end, parsed);
         if (result.ec != std::errc{} || result.ptr != end) {
             cerr << path_to_utf8(data_file) << " : line " << line
                  << " Error : " << text << " is not a valid integer value" << endl;
