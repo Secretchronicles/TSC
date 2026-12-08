@@ -162,9 +162,9 @@ void Clear_Replay_Game_Actions()
     Game_Action_ptr = nullptr;
 }
 
-void Queue_Paused_Replay(LevelReplay replay)
+void Queue_Paused_Replay(LevelReplay replay, std::uint64_t frame = 0)
 {
-    replay.Toggle_Playback_Pause();
+    replay.Pause_After_Frame(frame);
     Get_Level_Replay() = std::move(replay);
     replay_level_seen = false;
     replay_reset_pending = true;
@@ -367,7 +367,7 @@ int main(int argc, char** argv)
                 cout << "-w, --world\tLoad the given world" << endl;
                 cout << "    --record-replay FILE LEVEL [--seed UINT32]\tRecord inputs for a custom level" << endl;
                 cout << "    --play-replay FILE [LEVEL] [--paused | --pause-at FRAME | --video FILE.y4m [--video-size WIDTHxHEIGHT]]\tPlay a replay, optionally overriding the embedded level or exporting video" << endl;
-                cout << "      Space pauses or resumes, Right advances one frame, Page Down advances one second while paused" << endl;
+                cout << "      Space pauses or resumes. While paused, Right and Left step one frame, and Page Down advances one second" << endl;
                 cout << "      Home restarts paused at frame zero, V exports the remaining frames to FILE.y4m" << endl;
                 cout << "      I shows windowed input details, Tab cycles the recorded player inputs" << endl;
                 cout << "    --print-paths\tShow where the game looks for its files, and exit" << endl;
@@ -941,9 +941,13 @@ void Update_Game(void)
                         replay_input_slot = (replay_input_slot + 1) % (replay.Additional_Player_Inputs().size() + 1);
                         Update_Replay_Window_Title();
                     }
-                    else if (key->code == sf::Keyboard::Key::Home) {
+                    else if (key->code == sf::Keyboard::Key::Home ||
+                             (key->code == sf::Keyboard::Key::Left && replay.Playback_Paused() &&
+                              replay.Frame_Count() > 0)) {
+                        const auto frame = key->code == sf::Keyboard::Key::Home ? 0 : replay.Frame_Count() - 1;
                         try {
-                            Queue_Paused_Replay(replay.Restarted());
+                            // Rebuild the previous frame from the replay's initial state.
+                            Queue_Paused_Replay(replay.Restarted(), frame);
                             return;
                         }
                         catch (const std::exception& error) {

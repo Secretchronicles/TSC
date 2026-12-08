@@ -58,6 +58,7 @@ public:
     std::uint64_t Script_Clock_Frame() const { return m_script_clock_frame; }
     void Advance_Script_Clock() { ++m_script_clock_frame; }
 
+    bool Playback_Paused() const { return m_playback_paused; }
     void Toggle_Playback_Pause();
     void Pause_After_Frame(std::uint64_t frame);
     void Step_Playback(unsigned int frames = 1);
