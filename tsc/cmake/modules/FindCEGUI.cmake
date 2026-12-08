@@ -52,8 +52,6 @@ find_path( CEGUI_INCLUDE_DIR CEGUI/CEGUI.h
 # We need to find a lot of libraries, so this macro
 # does the main work here.
 macro(find_cegui_library LIBNAME)
-  message("-- Searching for ${LIBNAME} CEGUI library")
-
   # CEGUI 0.8 scattered its libraries over /usr/lib and
   # /usr/lib/cegui-0.8, AND it sometimes has a "-0" appended
   # to the library name.
@@ -62,12 +60,7 @@ macro(find_cegui_library LIBNAME)
                 HINTS ${PKG_CEGUI_LIBRARY_DIRS}
                 PATH_SUFFIXES cegui-0.8 )
 
-  # Error message if not found
-  if(CEGUI_${LIBNAME}_LIBRARY)
-    message("--   found: ${CEGUI_${LIBNAME}_LIBRARY}")
-  else()
-    message(SEND_ERROR "CEGUI${LIBNAME} library not found!")
-  endif()
+  mark_as_advanced(CEGUI_${LIBNAME}_LIBRARY)
 endmacro()
 
 # CEGUI consists of a wealth of libraries.
@@ -76,40 +69,37 @@ find_cegui_library(CoreWindowRendererSet)
 find_cegui_library(STBImageCodec)
 
 if (CEGUI_USE_EXPAT)
-  message(STATUS "Configuring to link with CEGUI's expat parser instead of libxml2")
-  find_cegui_library(ExpatParser)
+  set(_CEGUI_parser ExpatParser)
 else()
-  find_cegui_library(LibXMLParser)
+  set(_CEGUI_parser LibXMLParser)
 endif()
+find_cegui_library(${_CEGUI_parser})
 
 ########################################
 # The renderers
 
-# User is required to selected a renderer.
-# (CEGUI_FIND_COMPONENTS is set by package_handle_standard_args())
-if( "${CEGUI_FIND_COMPONENTS}" STREQUAL "" )
-  message(SEND_ERROR(" No renderer selected; try ...COMPENENTS OpenGL"))
-endif()
-
+# Require at least one renderer. Let CMake report unavailable required
+# components while allowing an unavailable optional renderer.
+set(_CEGUI_has_renderer FALSE)
 set(CEGUI_RENDERER_LIBRARIES "")
-foreach(COMPONENT ${CEGUI_FIND_COMPONENTS})
+foreach(COMPONENT IN LISTS CEGUI_FIND_COMPONENTS)
   find_cegui_library("${COMPONENT}Renderer")
-  list(APPEND CEGUI_RENDERER_LIBRARIES ${CEGUI_${COMPONENT}Renderer_LIBRARY})
-endforeach(COMPONENT)
+  if(CEGUI_${COMPONENT}Renderer_LIBRARY)
+    set(_CEGUI_has_renderer TRUE)
+    set(CEGUI_${COMPONENT}_FOUND TRUE)
+    list(APPEND CEGUI_RENDERER_LIBRARIES ${CEGUI_${COMPONENT}Renderer_LIBRARY})
+  else()
+    set(CEGUI_${COMPONENT}_FOUND FALSE)
+  endif()
+endforeach()
 
-# Now collect all the libraries in a single variable
+# Keep the renderer libraries ahead of the common libraries for static linking.
 set(CEGUI_LIBRARIES
   ${CEGUI_RENDERER_LIBRARIES}
   ${CEGUI_Base_LIBRARY}
   ${CEGUI_CoreWindowRendererSet_LIBRARY}
   ${CEGUI_STBImageCodec_LIBRARY}
- )
-
-if(CEGUI_USE_EXPAT)
-  list(APPEND CEGUI_LIBRARIES ${CEGUI_ExpatParser_LIBRARY})
-else()
-  list(APPEND CEGUI_LIBRARIES ${CEGUI_LibXMLParser_LIBRARY})
-endif()
+  ${CEGUI_${_CEGUI_parser}_LIBRARY})
 
 ########################################
 # Flags
@@ -123,21 +113,20 @@ set(CEGUI_DEFINITIONS ${PKG_CEGUI_CFLAGS})
 ########################################
 # Package boilerplate
 
-# Register as a CMake module. This sets CEGUI_FIND_COMPONENTS
-# to the list supplied by the calling user after COMPONENTS.
+# Validate each mandatory library independently. A list can be nonempty
+# even when an entry is missing.
 include(FindPackageHandleStandardArgs)
 find_package_handle_standard_args(CEGUI
-  DEFAULT_MSG
-  CEGUI_INCLUDE_DIR
-  CEGUI_LIBRARIES)
+  REQUIRED_VARS
+    CEGUI_INCLUDE_DIR
+    CEGUI_Base_LIBRARY
+    CEGUI_CoreWindowRendererSet_LIBRARY
+    CEGUI_STBImageCodec_LIBRARY
+    CEGUI_${_CEGUI_parser}_LIBRARY
+    _CEGUI_has_renderer
+  HANDLE_COMPONENTS
+  REASON_FAILURE_MESSAGE "Select an available renderer with COMPONENTS, for example OpenGL.")
 
 # These variables may be set by the configuring user if
 # he knows what he is doing.
-mark_as_advanced(CEGUI_INCLUDE_DIR
-  CEGUI_BASE_LIBRARY
-  CEGUI_CORE_WINDOW_RENDERER_SET_LIBRARY
-  CEGUI_DEVIL_CODEC_LIBRARY
-  CEGUI_LIBXML_PARSER_LIBRARY
-  CEGUI_EXPAT_PARSER_LIBRARY
-  CEGUI_RENDERER_LIBRARIES
-  CEGUI_LIBRARIES)
+mark_as_advanced(CEGUI_INCLUDE_DIR)
