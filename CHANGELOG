@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Limit the last collision step to the requested movement
+	  so obstacles past the destination cannot block it.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Lift balls during actual upward platform movement so they
 	  stay above the surface and collision probes leave them in place.
 		(by Lauri Ojansivu)

@@ -320,11 +320,10 @@ ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y,
                 continue;
             }
 
+            const float remaining_x = final_pos_x - m_pos_x;
+            const float x_step = std::clamp(step_size_x, std::min(0.0f, remaining_x), std::max(0.0f, remaining_x));
             float slope_shift = 0.0f;
-            float x_step = step_size_x;
             if (!slopes.empty()) {
-                const float remaining = final_pos_x - m_pos_x;
-                x_step = std::clamp(step_size_x, std::min(0.0f, remaining), std::max(0.0f, remaining));
                 const float feet = m_col_rect.m_y + m_col_rect.m_h;
                 const auto current = Find_Slope_Surface(slopes, m_col_rect.m_x, m_col_rect.m_w,
                                                         feet - slope_contact, feet + slope_contact);
@@ -428,11 +427,11 @@ ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y,
                 continue;
             }
 
-            float y_step = step_size_y;
+            const float remaining_y = final_pos_y - m_pos_y;
+            float y_step = std::clamp(step_size_y, std::min(0.0f, remaining_y), std::max(0.0f, remaining_y));
             SlopeSurface landing;
             if (!slopes.empty() && step_size_y > 0.0f) {
                 const float feet = m_col_rect.m_y + m_col_rect.m_h;
-                y_step = std::min(step_size_y, std::max(0.0f, final_pos_y - m_pos_y));
                 landing = Find_Slope_Surface(slopes, m_col_rect.m_x, m_col_rect.m_w,
                                              feet - slope_contact, feet + y_step + slope_gap);
                 if (landing.slope)
