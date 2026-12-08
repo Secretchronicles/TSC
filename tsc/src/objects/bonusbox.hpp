@@ -119,6 +119,8 @@ namespace TSC {
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);
 
     private:
+        void Activate_With_Player(LevelPlayer* player);
+
         // Ruby and the editor can change a box's contents without replacing the box.
         struct JewelContents {
             DefaultColor color = COL_BLUE;

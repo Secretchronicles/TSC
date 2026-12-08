@@ -322,13 +322,33 @@ std::optional<DefaultColor> BonusBox::Get_Jewel_Color() const
 
 void BonusBox::Activate(void)
 {
-    if (pLevel_Player)
-        Activate_For_Player(*pLevel_Player);
+    auto* scene_player = m_sprite_manager ? m_sprite_manager->Get_Scene_Player() : nullptr;
+    Activate_With_Player(dynamic_cast<LevelPlayer*>(scene_player));
 }
 
 void BonusBox::Activate_For_Player(LevelPlayer& player)
 {
+    if (player.m_sprite_manager == m_sprite_manager)
+        Activate_With_Player(&player);
+}
+
+void BonusBox::Activate_With_Player(LevelPlayer* player)
+{
+    auto* scene = m_sprite_manager;
+    if (!scene || !m_active || m_auto_destroy || m_useable_count == 0)
+        return;
+
+    ObjectCollision credit;
+    if (player)
+        credit.Set_Target(*player, player == scene->Get_Scene_Player() ? -1 : scene->Get_Array_Num(player));
+
+    const auto source_id = Get_Collision_Id();
     BaseBox::Activate();
+    if (Get_Collision_Id() != source_id || !m_active || m_auto_destroy)
+        return;
+
+    if (!credit.Resolve_Target(scene))
+        player = nullptr;
 
     bool random = false;
 
@@ -355,18 +375,9 @@ void BonusBox::Activate_For_Player(LevelPlayer& player)
         random = true;
     }
 
-    AlexType current_alex_type;
-
-    // use original type
-    if (player.m_alex_type == ALEX_GHOST) {
-        current_alex_type = player.m_alex_type_temp_power;
-    }
-    // already using original type
-    else {
-        current_alex_type = player.m_alex_type;
-    }
-
-    const bool has_reserve = &player == pLevel_Player && gp_hud->Get_Item();
+    const auto current_alex_type = !player ? ALEX_BIG
+        : player->m_alex_type == ALEX_GHOST ? player->m_alex_type_temp_power : player->m_alex_type;
+    const bool has_reserve = player && player == pLevel_Player && gp_hud && gp_hud->Get_Item();
 
     // the item from this box
     MovingSprite* box_item = NULL;
@@ -376,7 +387,7 @@ void BonusBox::Activate_For_Player(LevelPlayer& player)
         pAudio->Play_Sound("item/empty_box.wav");
     }
     // check if lower item should be used if no force best item
-    else if (!m_force_best_item && (box_type == TYPE_FIREPLANT || box_type == TYPE_BERRY_ICE) &&
+    else if (player && !m_force_best_item && (box_type == TYPE_FIREPLANT || box_type == TYPE_BERRY_ICE) &&
              (current_alex_type == ALEX_SMALL || ((current_alex_type == ALEX_FIRE || current_alex_type == ALEX_ICE) && !has_reserve))) {
         pAudio->Play_Sound("sprout_1.ogg");
 
