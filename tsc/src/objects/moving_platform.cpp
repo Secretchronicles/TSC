@@ -1297,6 +1297,23 @@ std::string MovingPlatform::Create_Name(void) const
 } // namespace TSC
 
 namespace TSC {
+void MovingPlatform::Upgrade_Falling_Platform(XmlAttributes& attributes)
+{
+    // it's not moving
+    attributes["speed"] = "0";
+
+    // renamed time_fall to touch_time and change to the new value
+    if (attributes.exists("time_fall")) {
+        attributes["touch_time"] = float_to_string(string_to_float(attributes["time_fall"]) * speedfactor_fps);
+        attributes.erase("time_fall");
+    }
+    else
+        attributes["touch_time"] = "48";
+
+    // enable falling
+    attributes["shake_time"] = "12";
+}
+
 namespace {
 
 std::vector<Sprite*> Create_Moving_Platforms_From_XML(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager)
@@ -1331,19 +1348,7 @@ std::vector<Sprite*> Create_Falling_Platforms_From_XML(XmlAttributes& attributes
 {
     std::vector<Sprite*> result;
 
-    // it's not moving
-    attributes["speed"] = "0";
-
-    // renamed time_fall to touch_time and change to the new value
-    if (attributes.exists("time_fall")) {
-        attributes["touch_time"] = float_to_string(string_to_float(attributes["time_fall"]) * speedfactor_fps);
-        attributes.erase("time_fall");
-    }
-    else
-        attributes["touch_time"] = "48";
-
-    // enable falling
-    attributes["shake_time"] = "12";
+    MovingPlatform::Upgrade_Falling_Platform(attributes);
 
     // if V.1.7 and lower : change slider grey_1 to green_1 brown slider image paths
     if (engine_version < 32)

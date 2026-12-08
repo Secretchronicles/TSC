@@ -92,7 +92,8 @@ cat > "$scratch/old-slider.smclvl" <<'XML'
   <sprite><property name="image" value="slider/grey_1/slider_left.png"/><property name="posx" value="100.03125"/><property name="uid" value="41"/></sprite>
   <sprite><property name="image" value="ground/green_1/slider/1/brown/right.png"/><property name="posx" value="180"/><property name="uid" value="52"/></sprite>
   <moving_platform><property name="image_top_left" value="slider/grey_1/slider_left.png"/></moving_platform>
-  <falling_platform><property name="image_top_right" value="slider/grey_1/slider_right.png"/></falling_platform>
+  <falling_platform><property name="image_top_right" value="slider/grey_1/slider_right.png"/><property name="time_fall" value="0.75"/><property name="speed" value="3"/><property name="uid" value="53"/></falling_platform>
+  <falling_platform><property name="touch_time" value="10"/><property name="shake_time" value="4"/><property name="uid" value="54"/></falling_platform>
 </level>
 XML
 "$tsc" --upgrade-level "$scratch/old-slider.smclvl" > "$scratch/new-slider.tsclvl"
@@ -102,6 +103,12 @@ grep -q '<sprite><property name="image" value="ground/green_1/slider/1/brown/mid
 grep -q '<sprite><property name="image" value="ground/green_1/slider/1/brown/middle.png"/><property name="posx" value="180"/><property name="uid" value="52"/></sprite><sprite>.*name="posx" value="198"' "$scratch/new-slider.tsclvl"
 grep -q 'name="image_top_left" value="ground/green_1/slider/1/brown/left.png"' "$scratch/new-slider.tsclvl"
 grep -q 'name="image_top_right" value="ground/green_1/slider/1/brown/right.png"' "$scratch/new-slider.tsclvl"
+test "$(grep -o '<moving_platform>' "$scratch/new-slider.tsclvl" | wc -l)" -eq 3
+if grep -Eq '<falling_platform>|name="time_fall"' "$scratch/new-slider.tsclvl"; then
+    exit 1
+fi
+grep -q '<moving_platform>.*name="speed" value="0".*name="uid" value="53".*name="shake_time" value="12".*name="touch_time" value="24.000000"' "$scratch/new-slider.tsclvl"
+grep -q '<moving_platform>.*name="touch_time" value="48".*name="shake_time" value="12".*name="uid" value="54".*name="speed" value="0"' "$scratch/new-slider.tsclvl"
 
 cat > "$scratch/old-slope.smclvl" <<'XML'
 <level>

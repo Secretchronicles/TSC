@@ -31,6 +31,7 @@
 #include "level_loader.hpp"
 #include "object_factory.hpp"
 #include "level_player.hpp"
+#include "../objects/moving_platform.hpp"
 #include "../objects/level_exit.hpp"
 #include "../video/animation.hpp"
 #include "../core/sprite_manager.hpp"
@@ -376,6 +377,12 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
                 attributes.Upgrade_Grey_Slider_Artwork(true);
             });
         }
+    }
+
+    for (auto* node : root->find("falling_platform")) {
+        auto* platform = static_cast<xmlpp::Element*>(node);
+        Upgrade_Object_Properties(platform, MovingPlatform::Upgrade_Falling_Platform);
+        platform->set_name("moving_platform");
     }
 
     for (auto* node : root->find("particle_emitter")) {
