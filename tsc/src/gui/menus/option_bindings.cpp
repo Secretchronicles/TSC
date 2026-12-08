@@ -15,7 +15,6 @@
 */
 
 #include "../../core/global_basic.hpp"
-#include "../../core/main.hpp"
 #include "../../gui/menu_data.hpp"
 #include "../../core/game_core.hpp"
 #include "../../gui/generic.hpp"
@@ -130,59 +129,27 @@ void MenuOptions::Build_Shortcut_List(bool joystick /* = false */)
 
 void MenuOptions::Set_Shortcut(std::string name, void* data, bool joystick /* = false */)
 {
-    std::string info_text;
+    const std::string info_text = joystick ? _("Press a button") : _("Press a key");
+    const auto capture = [data, joystick](const sf::Event& event) {
+        if (const auto* pressed = event.getIf<sf::Event::KeyPressed>())
+            return pressed->code == sf::Keyboard::Key::Escape || pressed->code == sf::Keyboard::Key::Backspace;
 
-    if (!joystick) {
-        info_text += _("Press a key");
-    }
-    else {
-        info_text += _("Press a button");
-    }
-
-    Draw_Static_Text(info_text + _(" for ") + name + _(". Press ESC to cancel."), &orange, NULL, false);
-
-    bool sub_done = false;
-
-    while (!sub_done) {
-        // no event
-        std::optional<sf::Event> opt_event = pVideo->PollEvent();
-        if (!opt_event) {
-            continue;
-        }
-        const sf::Event& input_event = *opt_event;
-        if (input_event.is<sf::Event::Closed>()) {
-            Handle_Input_Global(input_event);
-            return;
-        }
-
-        if (const auto* keyPressed = input_event.getIf<sf::Event::KeyPressed>()) {
-            if (keyPressed->code == sf::Keyboard::Key::Escape || keyPressed->code == sf::Keyboard::Key::Backspace) {
-                sub_done = true;
-                break;
+        if (joystick) {
+            if (const auto* pressed = event.getIf<sf::Event::JoystickButtonPressed>()) {
+                *static_cast<uint8_t*>(data) = static_cast<uint8_t>(pressed->button);
+                return true;
             }
         }
-
-        if (!joystick) {
-            if (!input_event.is<sf::Event::KeyReleased>()) {
-                continue;
-            }
-            const auto* keyReleased = input_event.getIf<sf::Event::KeyReleased>();
-            sf::Keyboard::Key* key = static_cast<sf::Keyboard::Key*>(data);
-            *key = keyReleased->code;
+        else if (const auto* released = event.getIf<sf::Event::KeyReleased>()) {
+            *static_cast<sf::Keyboard::Key*>(data) = released->code;
+            return true;
         }
-        else {
-            if (!input_event.is<sf::Event::JoystickButtonPressed>()) {
-                continue;
-            }
-            const auto* joyButtonPressed = input_event.getIf<sf::Event::JoystickButtonPressed>();
-            uint8_t* button = static_cast<uint8_t*>(data);
-            *button = static_cast<uint8_t>(joyButtonPressed->button);
-        }
+        return false;
+    };
 
-        sub_done = true;
-    }
-
-    Build_Shortcut_List(joystick);
+    Draw_Static_Text(info_text + _(" for ") + name + _(". Press ESC to cancel."), &orange, nullptr, true, capture);
+    if (!game_exit)
+        Build_Shortcut_List(joystick);
 }
 
 void MenuOptions::Joy_Default(unsigned int index)

@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep binding prompts visible while waiting and center
+	  static messages when the window changes size.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Honor window close requests in dialogs and while assigning
 	  a keyboard or joystick shortcut.
 		(by Lauri Ojansivu)

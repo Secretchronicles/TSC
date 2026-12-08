@@ -17,6 +17,8 @@
 #ifndef TSC_GENERIC_HPP
 #define TSC_GENERIC_HPP
 
+#include <functional>
+
 namespace TSC {
 
     /* *** *** *** *** *** *** *** *** DialogBox *** *** *** *** *** *** *** *** *** */
@@ -100,9 +102,10 @@ namespace TSC {
     void Gui_Handle_Time(void);
 
     /* Draw a Statictext
-     * if wait_for_input is given draws the text until the user pressed a key
+     * If waiting for input, dismiss on a press or when the supplied callback accepts an event.
      */
-    void Draw_Static_Text(const std::string& text, const Color* color_text = &white, const Color* color_bg = NULL, bool wait_for_input = true);
+    void Draw_Static_Text(const std::string& text, const Color* color_text = &white, const Color* color_bg = nullptr,
+                          bool wait_for_input = true, const std::function<bool(const sf::Event&)>& accept_input = {});
 
     /* CEGUI EditBox with header
      *

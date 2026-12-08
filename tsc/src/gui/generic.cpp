@@ -353,7 +353,8 @@ void Gui_Handle_Time(void)
     last_time_pulse = t;
 }
 
-void Draw_Static_Text(const std::string& text, const Color* color_text /* = &white */, const Color* color_bg /* = NULL */, bool wait_for_input /* = true */)
+void Draw_Static_Text(const std::string& text, const Color* color_text, const Color* color_bg, bool wait_for_input,
+                      const std::function<bool(const sf::Event&)>& accept_input)
 {
     // fixme : Can't handle multiple lines of text. Change to MultiLineEditbox or use HorzFormatting=WordWrapLeftAligned property.
     bool draw = true;
@@ -373,10 +374,9 @@ void Draw_Static_Text(const std::string& text, const Color* color_text /* = &whi
 
     // align text
     const CEGUI::Font* font = text_default->getFont();
-    float text_width = pVideo->Window_To_Game_Width(font->getTextExtent(gui_text));
-
-    text_default->setWidth(CEGUI::UDim(0, (text_width + 15) * global_upscalex));
-    text_default->setXPosition(CEGUI::UDim(0, (game_res_w * 0.5f - text_width * 0.5f) * global_upscalex));
+    const float text_width = font->getTextExtent(gui_text) + 15 * global_upscalex;
+    text_default->setWidth(CEGUI::UDim(0, text_width));
+    text_default->setXPosition(CEGUI::UDim(0.5f, -text_width * 0.5f));
     text_default->moveToFront();
 
     float text_height = font->getLineSpacing();
@@ -408,8 +408,12 @@ void Draw_Static_Text(const std::string& text, const Color* color_text /* = &whi
                     Handle_Input_Global(input_event);
                     break;
                 }
-                if (input_event.is<sf::Event::KeyPressed>() || input_event.is<sf::Event::JoystickButtonPressed>() || input_event.is<sf::Event::MouseButtonPressed>()) {
+                const bool accepted = accept_input ? accept_input(input_event)
+                    : input_event.is<sf::Event::KeyPressed>() || input_event.is<sf::Event::JoystickButtonPressed>()
+                      || input_event.is<sf::Event::MouseButtonPressed>();
+                if (accepted) {
                     draw = false;
+                    break;
                 }
             }
 
@@ -426,7 +430,7 @@ void Draw_Static_Text(const std::string& text, const Color* color_text /* = &whi
     }
 
     // Clear possible active input
-    if (wait_for_input && !game_exit) {
+    if (wait_for_input && !accept_input && !game_exit) {
         Clear_Input_Events();
     }
 
