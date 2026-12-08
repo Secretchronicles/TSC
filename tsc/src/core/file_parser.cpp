@@ -14,7 +14,13 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <iterator>
+#include <memory>
+#include <sstream>
+#include <string_view>
 #include <vector>
+
+#include <glib.h>
 
 #include <boost/filesystem.hpp>
 #include <boost/filesystem/fstream.hpp>
@@ -41,30 +47,54 @@ Fileparser::~Fileparser(void)
 
 bool Fileparser::Parse(const fs::path& filename, bool strict)
 {
-    fs::ifstream ifs(filename, ios::in);
-
+    fs::ifstream ifs(filename, ios::binary);
     if (!ifs) {
         cerr << "Could not load data file : " << path_to_utf8(filename) << endl;
         return false;
     }
 
     data_file = filename;
-
-    std::string line;
-    unsigned int line_num = 0;
-
-    while (std::getline(ifs, line)) {
-        line_num++;
-        // Some editors prefix UTF-8 files with a byte order mark.
-        if (line_num == 1 && line.compare(0, 3, "\xEF\xBB\xBF") == 0)
-            line.erase(0, 3);
-        if (!Parse_Line(line, line_num) && strict) {
-            cerr << path_to_utf8(filename) << " : line " << line_num << " : Invalid data" << endl;
-            return false;
+    const auto parse_lines = [this, strict, &filename](std::istream& source) {
+        std::string line;
+        unsigned int line_num = 0;
+        while (std::getline(source, line)) {
+            ++line_num;
+            if (!Parse_Line(line, line_num) && strict) {
+                cerr << path_to_utf8(filename) << " : line " << line_num << " : Invalid data" << endl;
+                return false;
+            }
         }
+        return !strict || (source.eof() && !source.bad());
+    };
+
+    // Detect editor-supplied byte order marks before splitting into lines.
+    char prefix[3]{};
+    ifs.read(prefix, sizeof(prefix));
+    const std::string_view bom(prefix, static_cast<std::size_t>(ifs.gcount()));
+    ifs.clear();
+    const char* encoding = nullptr;
+    if (bom.substr(0, 2) == "\xFF\xFE")
+        encoding = "UTF-16LE";
+    else if (bom.substr(0, 2) == "\xFE\xFF")
+        encoding = "UTF-16BE";
+
+    if (!encoding) {
+        ifs.seekg(bom == "\xEF\xBB\xBF" ? 3 : 0);
+        return parse_lines(ifs);
     }
 
-    return !strict || (ifs.eof() && !ifs.bad());
+    ifs.seekg(2);
+    const std::string utf16((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
+    gsize consumed = 0;
+    gsize written = 0;
+    const std::unique_ptr<gchar, decltype(&g_free)> utf8(
+        g_convert(utf16.data(), utf16.size(), "UTF-8", encoding, &consumed, &written, nullptr), &g_free);
+    if (!utf8 || consumed != utf16.size()) {
+        cerr << path_to_utf8(filename) << " : Invalid UTF-16 data" << endl;
+        return false;
+    }
+    std::istringstream converted(std::string(utf8.get(), written));
+    return parse_lines(converted);
 }
 
 bool Fileparser::Parse_Line(std::string str_line, int line_num)
