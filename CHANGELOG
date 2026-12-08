@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Continue Ruby event dispatch after a callback raises an exception.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep Ruby event dispatch stable when a handler registers another callback.
 		(by Lauri Ojansivu)
 

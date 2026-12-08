@@ -45,17 +45,29 @@ void Event::Fire(MRubyInterpreter* p_mruby, Scripting::ScriptableObject* p_obj)
 
     // Keep the original handlers alive and in order while Ruby can register more.
     const int arena = mrb_gc_arena_save(p_state);
+    auto* caller_jump = p_state->jmp;
+    auto* caller_exception = p_state->exc;
+    if (caller_exception)
+        mrb_gc_protect(p_state, mrb_obj_value(caller_exception));
+    p_state->exc = nullptr;
+
     const auto count = static_cast<mrb_int>(callbacks.size());
     const auto snapshot = mrb_ary_new_from_values(p_state, count, callbacks.data());
     const int snapshot_arena = mrb_gc_arena_save(p_state);
     for (mrb_int index = 0; index < count; ++index) {
+        // With no outer jump target, mruby's call API catches the callback's exception
+        // locally, including when a Ruby script triggered this event.
+        p_state->jmp = nullptr;
         Run_MRuby_Callback(p_mruby, mrb_ary_ref(p_state, snapshot, index));
         if (p_state->exc) {
             cerr << "Warning: Error running mruby handler:" << endl;
             mrb_print_error(p_state);
+            p_state->exc = nullptr;
         }
+        p_state->jmp = caller_jump;
         mrb_gc_arena_restore(p_state, snapshot_arena);
     }
+    p_state->exc = caller_exception;
     mrb_gc_arena_restore(p_state, arena);
 }
 
