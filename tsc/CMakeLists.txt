@@ -152,7 +152,6 @@ find_package(Boost 1.50.0 COMPONENTS filesystem chrono thread REQUIRED)
 set(Boost_COMPONENTS Boost::filesystem Boost::chrono Boost::thread)
 
 # Libraries we can build ourselves under certain cirumstances if missing
-include("ProvidePodParser")
 include("ProvideMRuby")
 
 ########################################
@@ -176,7 +175,6 @@ configure_file(${TSC_SOURCE_DIR}/src/core/credits.cpp.in ${TSC_BINARY_DIR}/credi
 include_directories(
   ${Boost_INCLUDE_DIRS}
   ${LibXmlPP_INCLUDE_DIRS}
-  ${PodParser_INCLUDE_DIRS}
   ${CEGUI_INCLUDE_DIR}
   ${OPENGL_INCLUDE_DIR}
   ${MRuby_INCLUDE_DIR}
@@ -383,6 +381,7 @@ if (NOT USE_SYSTEM_CEGUI)
 endif()
 
 if (ENABLE_SCRIPT_DOCS)
+  include("ProvidePodParser")
   add_executable(scrdg ${scrdg_sources})
   target_link_libraries(scrdg ${Boost_COMPONENTS} ${PodParser_LIBRARIES})
 

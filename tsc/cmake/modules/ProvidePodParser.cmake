@@ -1,7 +1,6 @@
 if (USE_SYSTEM_PODPARSER)
-  find_path(PodParser_INCLUDE_DIRS pod.hpp)
-  find_library(PodParser_LIBRARIES pod-cpp)
-  message("-- Found pod-cpp at ${PodParser_LIBRARIES}")
+  find_package(PodParser REQUIRED)
+  set(PodParser_LIBRARIES PodParser::PodParser)
 else()
   message("-- Building pod-cpp statically")
   add_library(podparser STATIC
@@ -9,5 +8,5 @@ else()
     "${TSC_SOURCE_DIR}/../pod-parser/pod.hpp")
 
   set(PodParser_LIBRARIES podparser)
-  set(PodParser_INCLUDE_DIRS "${TSC_SOURCE_DIR}/../pod-parser")
+  target_include_directories(podparser PUBLIC "${TSC_SOURCE_DIR}/../pod-parser")
 endif()
