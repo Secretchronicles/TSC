@@ -116,6 +116,7 @@ namespace TSC {
         // player moving state
         unsigned int m_player_state;
         std::optional<GLPoint> m_player_velocity;
+        std::optional<bool> m_player_on_ground;
         std::optional<ObjectDirection> m_player_gravity;
         struct PlayerGravityTuning {
             float scale;

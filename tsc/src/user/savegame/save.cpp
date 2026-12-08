@@ -185,6 +185,8 @@ void Save::Write_To_File(fs::path filepath)
             Add_Property(p_node, "player_velx", m_player_velocity->m_x);
             Add_Property(p_node, "player_vely", m_player_velocity->m_y);
         }
+        if (m_player_on_ground)
+            Add_Property(p_node, "player_on_ground", *m_player_on_ground);
         if (m_player_gravity)
             Add_Property(p_node, "player_gravity", static_cast<int>(*m_player_gravity));
         if (m_player_gravity_tuning) {
@@ -676,6 +678,13 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
     if (save_type == 1 && savegame->m_player_cinematic_pose)
         savegame->m_player_cinematic_pose->Restore(*pLevel_Player);
 
+    // Platforms and other surfaces have their saved positions by this point.
+    if (save_type == 1 && savegame->m_player_on_ground) {
+        pLevel_Player->Reset_On_Ground();
+        if (*savegame->m_player_on_ground)
+            pLevel_Player->Check_on_Ground();
+    }
+
     //Set invincibility time and lemon time for player
     pLevel_Player -> m_invincible = savegame->m_invincible;
     pLevel_Player -> m_invincible_lemon = savegame->m_invincible_lemon;
@@ -769,6 +778,7 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
 
     savegame->m_player_state = pLevel_Player->m_state;
     savegame->m_player_velocity = GLPoint(pLevel_Player->m_velx, pLevel_Player->m_vely);
+    savegame->m_player_on_ground = pLevel_Player->m_ground_object != nullptr;
     savegame->m_player_gravity = pLevel_Player->Get_Gravity_Direction();
     savegame->m_player_gravity_tuning = PlayerGravityTuning{
         pLevel_Player->Get_Gravity_Scale(), pLevel_Player->m_gravity_max, pLevel_Player->m_parachute

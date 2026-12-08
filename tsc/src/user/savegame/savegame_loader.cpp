@@ -386,6 +386,8 @@ void SavegameLoader::handle_player()
         if (std::isfinite(velx) && std::isfinite(vely))
             mp_save->m_player_velocity.emplace(velx, vely);
     }
+    if (m_current_properties.exists("player_on_ground"))
+        mp_save->m_player_on_ground = m_current_properties.retrieve<bool>("player_on_ground");
     const int gravity = m_current_properties.fetch<int>("player_gravity", DIR_UNDEFINED);
     if (gravity == DIR_DOWN || gravity == DIR_UP || gravity == DIR_LEFT || gravity == DIR_RIGHT)
         mp_save->m_player_gravity = static_cast<ObjectDirection>(gravity);
