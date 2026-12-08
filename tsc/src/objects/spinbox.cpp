@@ -15,6 +15,7 @@
 */
 
 #include <algorithm>
+#include <cmath>
 
 #include "../level/object_factory.hpp"
 #include "../objects/spinbox.hpp"
@@ -89,16 +90,27 @@ xmlpp::Element* SpinBox::Save_To_XML_Node(xmlpp::Element* p_element)
 
 void SpinBox::Load_From_Savegame(SaveLevelObject* save_object)
 {
-    if (m_breakable) {
+    MovingSprite::Load_From_Savegame(save_object);
+    if (save_object->exists("useable_count"))
         BaseBox::Load_From_Savegame(save_object);
+
+    if (m_breakable) {
         if (save_object->exists("broken") && string_to_int(save_object->Get_Value("broken")))
             Set_Broken();
         return;
     }
-    if(save_object->exists("spin_counter")) {
-    // Let Activate do the work, then just set the counter
-        Activate();
-        m_spin_counter = string_to_float(save_object->Get_Value("spin_counter"));
+    if (save_object->exists("spin_counter")) {
+        // Restore the spin without firing the activation event or using another charge.
+        Start_Spinning();
+        const float counter = string_to_float(save_object->Get_Value("spin_counter"));
+        if (std::isfinite(counter))
+            m_spin_counter = std::max(0.0f, counter);
+    }
+    else if (m_spin) {
+        Stop();
+    }
+    else if (m_useable_count == 0) {
+        Set_Image_Set("disabled");
     }
 }
 
@@ -164,7 +176,11 @@ void SpinBox::Activate(void)
     }
 
     BaseBox::Activate();
+    Start_Spinning();
+}
 
+void SpinBox::Start_Spinning()
+{
     m_spin = true;
     Update_Valid_Update();
     // passive box for spinning

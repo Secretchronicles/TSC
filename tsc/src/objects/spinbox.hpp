@@ -75,6 +75,7 @@ namespace TSC {
     private:
         void Set_Breakable(bool enabled);
         void Set_Broken();
+        void Start_Spinning();
         bool m_breakable = false;
         bool m_broken = false;
     };

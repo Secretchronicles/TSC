@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Restore a spin box’s remaining uses and spin time without
+	  activating it again.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep a spinning box open while any overlapping item blocks it.
 		(by Lauri Ojansivu)
 
