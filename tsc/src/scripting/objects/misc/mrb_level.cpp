@@ -771,9 +771,9 @@ static mrb_value SL_Initialize(mrb_state* p_state, mrb_value self)
 static mrb_value SL_Set(mrb_state* p_state, mrb_value self)
 {
     ScriptData* p_storage = Get_Data_Ptr<ScriptData>(p_state, self);
-    char* key;
+    mrb_value key;
     mrb_value obj;
-    mrb_get_args(p_state, "zo", &key, &obj);
+    mrb_get_args(p_state, "So", &key, &obj);
 
     std::string type;
     std::ostringstream value;
@@ -814,7 +814,7 @@ static mrb_value SL_Set(mrb_state* p_state, mrb_value self)
         }
     }
 
-    (*p_storage)[key] = std::make_pair(type, value.str());
+    (*p_storage)[std::string(RSTRING_PTR(key), RSTRING_LEN(key))] = {type, value.str()};
     return obj;
 }
 
@@ -870,17 +870,15 @@ static mrb_value sl_convert_cpp_to_mrb(mrb_state* p_state, const std::string& ty
 static mrb_value SL_Get(mrb_state* p_state, mrb_value self)
 {
     ScriptData* p_storage = Get_Data_Ptr<ScriptData>(p_state, self);
-    char* key;
-    mrb_get_args(p_state, "z", &key);
+    mrb_value key;
+    mrb_get_args(p_state, "S", &key);
 
-    if (p_storage->count(key) > 0) {
-        std::string type = std::get<0>((*p_storage)[key]);
-        std::string value = std::get<1>((*p_storage)[key]);
-        return sl_convert_cpp_to_mrb(p_state, type, value);
-    }
-    else {
+    const auto found = p_storage->find(std::string(RSTRING_PTR(key), RSTRING_LEN(key)));
+    if (found == p_storage->end())
         return mrb_nil_value();
-    }
+
+    const auto& [type, value] = found->second;
+    return sl_convert_cpp_to_mrb(p_state, type, value);
 }
 
 /**
@@ -904,7 +902,7 @@ static mrb_value SL_Each(mrb_state* p_state, mrb_value self)
         std::string value = std::get<1>(iter->second);
 
         mrb_value ary = mrb_ary_new(p_state);
-        mrb_ary_push(p_state, ary, mrb_str_new_cstr(p_state, key.c_str()));
+        mrb_ary_push(p_state, ary, mrb_str_new(p_state, key.data(), key.size()));
         mrb_ary_push(p_state, ary, sl_convert_cpp_to_mrb(p_state, type, value));
         mrb_yield(p_state, block, ary);
     }

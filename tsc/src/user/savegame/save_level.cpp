@@ -47,6 +47,17 @@ bool Is_XML_Text(const std::string& value)
     return true;
 }
 
+void Write_Script_Attribute(xmlpp::Element* node, const char* label, const char* encoded_label,
+                            const std::string& value)
+{
+    const bool xml_text = Is_XML_Text(value);
+    if (xml_text)
+        node->set_attribute(label, value);
+    // SAX parsers can report escaped ampersands differently in attributes.
+    if (!xml_text || value.find('&') != std::string::npos)
+        node->set_attribute(encoded_label, Glib::Base64::encode(value));
+}
+
 } // namespace
 
 /* *** *** *** *** *** *** *** SaveLevelObject *** *** *** *** *** *** *** *** *** *** */
@@ -354,14 +365,9 @@ void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
                 auto* node = section->add_child("script_data_entry");
 #endif
                 const auto& [type, value] = entry;
-                node->set_attribute("name", key);
+                Write_Script_Attribute(node, "name", "name_base64", key);
                 node->set_attribute("type", type);
-                const bool xml_text = Is_XML_Text(value);
-                if (xml_text)
-                    node->set_attribute("value", value);
-                // SAX parsers can report escaped ampersands differently in attributes.
-                if (!xml_text || value.find('&') != std::string::npos)
-                    node->set_attribute("value_base64", Glib::Base64::encode(value));
+                Write_Script_Attribute(node, "value", "value_base64", value);
             }
         }
     }

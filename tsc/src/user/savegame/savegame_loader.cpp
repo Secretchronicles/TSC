@@ -173,6 +173,7 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
         std::string key;
         std::string type;
         std::string value;
+        std::optional<std::string> encoded_key;
         std::optional<std::string> encoded_value;
 
         for (xmlpp::SaxParser::AttributeList::const_iterator iter = properties.begin(); iter != properties.end(); iter++) {
@@ -180,6 +181,8 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
 
             if (attr.name == "name")
                 key = attr.value;
+            else if (attr.name == "name_base64")
+                encoded_key = attr.value.raw();
             else if (attr.name == "type")
                 type = attr.value;
             else if (attr.name == "value")
@@ -188,6 +191,8 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
                 encoded_value = attr.value.raw();
         }
 
+        if (encoded_key)
+            key = Glib::Base64::decode(*encoded_key);
         if (encoded_value)
             value = Glib::Base64::decode(*encoded_value);
         m_current_script_data[key] = std::make_pair(type, value);
