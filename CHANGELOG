@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Check the actual bonus and spin box classes when Army shells activate boxes.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Check actual box classes when Army shells hit hidden boxes from below.
 		(by Lauri Ojansivu)
 

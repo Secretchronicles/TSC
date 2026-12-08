@@ -19,6 +19,8 @@
 #include "../enemies/army.hpp"
 #include "../core/game_core.hpp"
 #include "../objects/box.hpp"
+#include "../objects/bonusbox.hpp"
+#include "../objects/spinbox.hpp"
 #include "../video/animation.hpp"
 #include "../level/level_player.hpp"
 #include "../level/level.hpp"
@@ -964,20 +966,19 @@ void Army::Handle_Collision_Massive(ObjectCollision* collision)
         if (m_state == STA_OBJ_LINKED || m_vely < -5.0f) {
             // active object box collision
             if (collision->m_array == ARRAY_ACTIVE) {
-                if (col_object->m_type == TYPE_BONUS_BOX || col_object->m_type == TYPE_SPIN_BOX) {
-                    // get basebox
-                    BaseBox* box = static_cast<BaseBox*>(col_object);
+                // Only usable bonus and spin boxes react to a stationary shell.
+                BaseBox* box = dynamic_cast<BonusBox*>(col_object);
+                if (!box) {
+                    box = dynamic_cast<SpinBox*>(col_object);
+                }
+                if (box && box->m_useable_count != 0) {
+                    Send_Collision(collision);
 
-                    // if useable
-                    if (box->m_useable_count != 0) {
-                        Send_Collision(collision);
-
-                        if (m_state == STA_OBJ_LINKED) {
-                            DownGrade(true);
-                        }
-                        else {
-                            m_vely = 0.0f;
-                        }
+                    if (m_state == STA_OBJ_LINKED) {
+                        DownGrade(true);
+                    }
+                    else {
+                        m_vely = 0.0f;
                     }
                 }
             }

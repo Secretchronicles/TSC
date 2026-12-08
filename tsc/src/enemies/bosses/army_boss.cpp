@@ -18,6 +18,8 @@
 #include "../../enemies/bosses/army_boss.hpp"
 #include "../../core/game_core.hpp"
 #include "../../objects/box.hpp"
+#include "../../objects/bonusbox.hpp"
+#include "../../objects/spinbox.hpp"
 #include "../../video/animation.hpp"
 #include "../../level/level_player.hpp"
 #include "../../level/level.hpp"
@@ -1085,16 +1087,15 @@ void ArmyBoss::Handle_Collision_Massive(ObjectCollision* collision)
                 // get colliding object
                 Sprite* col_object = m_sprite_manager->Get_Pointer(collision->m_number);
 
-                if (col_object->m_type == TYPE_BONUS_BOX || col_object->m_type == TYPE_SPIN_BOX) {
-                    // get basebox
-                    BaseBox* box = static_cast<BaseBox*>(col_object);
-
-                    // if useable
-                    if (box->m_useable_count != 0) {
-                        gp_hud->Add_Points(50, m_pos_x + m_image->m_w / 3, m_pos_y - 5.0f);
-                        Send_Collision(collision);
-                        DownGrade(true);
-                    }
+                // Only usable bonus and spin boxes react to a stationary shell.
+                BaseBox* box = dynamic_cast<BonusBox*>(col_object);
+                if (!box) {
+                    box = dynamic_cast<SpinBox*>(col_object);
+                }
+                if (box && box->m_useable_count != 0) {
+                    gp_hud->Add_Points(50, m_pos_x + m_image->m_w / 3, m_pos_y - 5.0f);
+                    Send_Collision(collision);
+                    DownGrade(true);
                 }
             }
         }
