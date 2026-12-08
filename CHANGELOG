@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Open embedded replays from the title menu, with controls
+	  for pausing, stepping, exporting and returning to the menu.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Stop dispatching cinematic events after the route is removed
 	  or a script stops its camera trigger.
 		(by Lauri Ojansivu)

@@ -20,6 +20,7 @@
 #include "../../level/level_manager.hpp"
 #include "../generic.hpp"
 #include "../../core/game_core.hpp"
+#include "../../core/main.hpp"
 #include "../../core/i18n.hpp"
 
 namespace TSC {
@@ -77,6 +78,8 @@ void MenuMain::Init_GUI()
     add("start", UTF8_("Start"), Action::Start);
     add("options", UTF8_("Options"), Action::Options);
     add("load", UTF8_("Load"), Action::Load);
+    if (title)
+        add("replay", UTF8_("Open replay"), Action::Replay);
     if (!title)
         add("save", UTF8_("Save"), Action::Save);
     if (m_exit_to_gamemode == MODE_LEVEL && pActive_Level && pActive_Level->Is_Loaded())
@@ -135,6 +138,18 @@ void MenuMain::Update()
     case Action::Load:
         next_menu = MENU_LOAD;
         break;
+    case Action::Replay: {
+        const auto filename = Box_Text_Input("", _("Replay file. Space plays, V exports, Esc returns."), false);
+        if (!filename.empty() && !game_exit) {
+            try {
+                Start_Menu_Replay(filename);
+            }
+            catch (const std::exception& error) {
+                Draw_Static_Text(error.what(), &orange);
+            }
+        }
+        return;
+    }
     case Action::Save:
         next_menu = MENU_SAVE;
         break;

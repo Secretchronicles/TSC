@@ -57,6 +57,36 @@ using namespace std;
 // TSC namespace is set later to exclude main() from it
 using namespace TSC;
 
+namespace {
+
+bool menu_replay_active = false;
+bool replay_level_seen = false;
+
+void Return_From_Menu_Replay()
+{
+    menu_replay_active = false;
+    replay_level_seen = false;
+    Get_Level_Replay() = LevelReplay{};
+    pFramerate->Set_Fixed_Speedfacor(0.0f);
+    pLevel_Player->Set_Replay_Control_Mask(std::nullopt);
+    Game_Action_Data_Start = {};
+    Game_Action_Data_Middle = {};
+    Game_Action_Data_End = {};
+    Game_Action_ptr = nullptr;
+    Game_Action = GA_ENTER_MENU;
+    Game_Action_Data_Middle.add("load_menu", int_to_string(MENU_MAIN));
+}
+
+void Finish_Replay_Playback()
+{
+    if (menu_replay_active)
+        Return_From_Menu_Replay();
+    else
+        game_exit = true;
+}
+
+} // namespace
+
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 int main(int argc, char** argv)
@@ -299,20 +329,28 @@ int main(int argc, char** argv)
         // game loop
         try {
             while (!game_exit and !game_reset) {
-                // update
-                Update_Game();
-                // draw
-                Draw_Game();
+                try {
+                    // update
+                    Update_Game();
+                    // draw
+                    Draw_Game();
 
-                // render
+                    // render
 #ifdef TSC_RENDER_THREAD_TEST
-                pVideo->Render(!replay.Exporting_Video());
+                    pVideo->Render(!replay.Exporting_Video());
 #else
-                pVideo->Render();
+                    pVideo->Render();
 #endif
 
-                // update speedfactor
-                pFramerate->Update();
+                    // update speedfactor
+                    pFramerate->Update();
+                }
+                catch (const ReplayLevelError& error) {
+                    if (!menu_replay_active)
+                        throw;
+                    Return_From_Menu_Replay();
+                    Draw_Static_Text(error.what(), &orange);
+                }
             }
             if (recording)
                 replay.Finish_Recording();
@@ -353,6 +391,22 @@ int main(int argc, char** argv)
 
 // namespace is set here to exclude main() from it
 namespace TSC {
+
+void Start_Menu_Replay(const std::string& filename)
+{
+    // Validate the archive before changing the current game or input mode.
+    LevelReplay replay;
+    replay.Open(utf8_to_path(filename), {}, true);
+    replay.Toggle_Playback_Pause();
+    Get_Level_Replay() = std::move(replay);
+    menu_replay_active = true;
+    replay_level_seen = false;
+    Game_Action = GA_ENTER_LEVEL;
+    Game_Mode_Type = MODE_TYPE_LEVEL_CUSTOM;
+    Game_Action_Data_Middle.add("reset_save", "1");
+    Game_Action_Data_Middle.add("unload_menu", "1");
+    Game_Action_Data_Middle.add("load_level", path_to_utf8(Get_Level_Replay().Initial_Level_File()));
+}
 
 void Init_Game(void)
 {
@@ -695,8 +749,12 @@ void Update_Game(void)
             if (event->is<sf::Event::Closed>()) {
                 Handle_Input_Global(*event);
             }
-            else if (!replay.Exporting_Video()) {
-                if (const auto* key = event->getIf<sf::Event::KeyReleased>()) {
+            else if (const auto* key = event->getIf<sf::Event::KeyReleased>()) {
+                if (menu_replay_active && key->code == sf::Keyboard::Key::Escape) {
+                    Return_From_Menu_Replay();
+                    return;
+                }
+                if (!replay.Exporting_Video()) {
                     if (key->code == sf::Keyboard::Key::Space)
                         replay.Toggle_Playback_Pause();
                     else if (key->code == sf::Keyboard::Key::Right)
@@ -728,15 +786,22 @@ void Update_Game(void)
         pVideo->Render_Finish();
     }
 
+    // Seed at the level transition, after any title-menu rendering has finished.
+    if (menu_replay_active && !replay_level_seen && Game_Action == GA_ENTER_LEVEL) {
+        Seed_Random(replay.Seed());
+        pLevel_Player->m_omega_mode = false;
+        pFramerate->Set_Fixed_Speedfacor(1.0f);
+        pFramerate->Update();
+    }
+
     // ## game events
     Handle_Game_Events();
 
-    static bool replay_level_seen = false;
     const bool replay_frame = replay.Enabled() && Game_Mode == MODE_LEVEL;
     if (replay.Enabled() && replay_level_seen && !replay_frame) {
         if (replay.Playing())
             replay.Verify_End();
-        game_exit = true;
+        Finish_Replay_Playback();
         return;
     }
     const bool first_replay_frame = replay_frame && !replay_level_seen;
@@ -754,7 +819,7 @@ void Update_Game(void)
     if (replay_frame && replay.Playing()) {
         ReplayFrame frame;
         if (!replay.Read_Frame(frame)) {
-            game_exit = true;
+            Finish_Replay_Playback();
             return;
         }
         pLevel_Player->Set_Replay_Control_Mask(frame.held);

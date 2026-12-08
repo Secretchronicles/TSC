@@ -17,6 +17,8 @@
 #ifndef TSC_MAIN_HPP
 #define TSC_MAIN_HPP
 
+#include <string>
+
 namespace TSC {
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
@@ -24,6 +26,9 @@ namespace TSC {
 // Initialize everything, called before everything else
 // Seed random numbers, init SFML, OpenGL, CEGUI, load preferences, and create globals
     void Init_Game(void);
+
+// Open an embedded replay from the title menu.
+    void Start_Menu_Replay(const std::string& filename);
 
 // Save preferences, delete globals
     void Exit_Game(void);

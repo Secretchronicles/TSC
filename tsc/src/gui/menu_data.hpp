@@ -93,7 +93,7 @@ namespace TSC {
         void Update() override;
 
     private:
-        enum class Action { Resume, Start, Options, Load, Save, Leave, Credits, Quit };
+        enum class Action { Resume, Start, Options, Load, Replay, Save, Leave, Credits, Quit };
 
         struct Entry {
             CEGUI::Window* button;
