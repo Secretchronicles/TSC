@@ -23,6 +23,7 @@
 #include "../core/filesystem/resource_manager.hpp"
 #include "../core/global_basic.hpp"
 
+#include <algorithm>
 #include <charconv>
 #include <memory>
 
@@ -316,8 +317,25 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
             return false;
         }
 
-        auto base = utf8_to_path(parts[1]);
+        auto base_name = parts[1];
+        auto base = utf8_to_path(base_name);
         auto base_dir = fs::absolute(data_file).parent_path();
+#ifndef _WIN32
+        if (!base.is_absolute() && base_name.find('\\') != std::string::npos && base_name.front() != '\\' &&
+            !(base_name.size() > 1 && base_name[1] == ':')) {
+            const auto has_local_asset = [&](const fs::path& directory) {
+                boost::system::error_code error;
+                return fs::is_regular_file(Find_File_With_Extension(directory / base, ".png"), error) ||
+                       fs::is_regular_file(Find_File_With_Extension(directory / base, ".settings"), error);
+            };
+            // Prefer a real Unix filename containing backslashes over a Windows-style path.
+            if (!has_local_asset(base_dir) &&
+                !(pResource_Manager && has_local_asset(pResource_Manager->Get_Game_Pixmaps_Directory()))) {
+                std::replace(base_name.begin(), base_name.end(), '\\', '/');
+                base = utf8_to_path(base_name);
+            }
+        }
+#endif
         std::unique_ptr<ImageSettingsData> base_settings;
         if (inherit && m_load_base) {
             const auto local_base = fs::absolute(base, base_dir);
