@@ -22,10 +22,7 @@
 #include "../core/i18n.hpp"
 #include "../core/sprite_manager.hpp"
 #include "../level/level_player.hpp"
-#include "../level/level.hpp"
 #include "beetle.hpp"
-#include "../core/sprite_manager.hpp"
-#include "../level/level.hpp"
 #include "../level/level_settings.hpp"
 #include "../core/editor/editor.hpp"
 #include "../level/level_editor.hpp"
@@ -328,7 +325,7 @@ void BeetleBarrage::Generate_Beetles()
         p_beetle->Do_Beetle_Barrage_Generation(m_beetle_fly_distance);
         p_beetle->Set_Active(true);
 
-        pActive_Level->m_sprite_manager->Add(p_beetle);
+        m_sprite_manager->Add(p_beetle);
     }
 }
 
