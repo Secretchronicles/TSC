@@ -285,7 +285,11 @@ void BaseBox::Activate_Collision(ObjectDirection col_direction, LevelPlayer* pla
     m_move_col_dir = col_direction;
     Update_Valid_Update();
 
-    Check_Collision(Get_Opposite_Direction(m_move_col_dir), player);
+    const auto source_id = Get_Collision_Id();
+    player = Check_Collision(Get_Opposite_Direction(m_move_col_dir), player);
+    if (Get_Collision_Id() != source_id || !m_active || m_auto_destroy)
+        return;
+
     if (player)
         Activate_For_Player(*player);
     else
@@ -349,11 +353,18 @@ void BaseBox::Update_Collision(void)
     }
 }
 
-void BaseBox::Check_Collision(ObjectDirection col_direction, LevelPlayer* player)
+LevelPlayer* BaseBox::Check_Collision(ObjectDirection col_direction, LevelPlayer* player)
 {
-    // Actorless hits historically belong to the primary player, if present in this scene.
-    if (!player && m_sprite_manager && pLevel_Player && pLevel_Player->m_sprite_manager == m_sprite_manager)
-        player = pLevel_Player;
+    auto* scene = m_sprite_manager;
+    if (!scene)
+        return nullptr;
+
+    // Actorless hits historically belong to the primary player in this scene.
+    auto* scene_player = scene->Get_Scene_Player();
+    auto* credited_player = player ? player : dynamic_cast<LevelPlayer*>(scene_player);
+    ObjectCollision credit;
+    if (credited_player)
+        credit.Set_Target(*credited_player, credited_player == scene_player ? -1 : scene->Get_Array_Num(credited_player));
 
     // additional direction based check position
     float check_x = 0.0f;
@@ -373,19 +384,21 @@ void BaseBox::Check_Collision(ObjectDirection col_direction, LevelPlayer* player
         check_x -= 5.0f;
     }
 
-    // collision count
-    ObjectCollisionType* col_list = Collision_Check_Relative(check_x, check_y, m_col_rect.m_w - (check_x * 0.5f), m_col_rect.m_h - (check_y * 0.5f));
+    const std::unique_ptr<ObjectCollisionType> contacts(
+        Collision_Check_Relative(check_x, check_y, m_col_rect.m_w - (check_x * 0.5f),
+                                 m_col_rect.m_h - (check_y * 0.5f)));
 
-    // handle collisions
-    for (ObjectCollisionList::iterator itr = col_list->objects.begin(); itr != col_list->objects.end(); ++itr) {
-        ObjectCollision* col_obj = (*itr);
-
-        // send box collision
-        Dispatch_Box_Collision(*col_obj->m_obj, Get_Opposite_Direction(col_obj->m_direction), &m_col_rect, player);
-
+    // Earlier hits can run scripts that remove or disable a later target or the credited player.
+    const auto source_id = Get_Collision_Id();
+    for (auto* contact : contacts->objects) {
+        if (Get_Collision_Id() != source_id || !m_active || m_auto_destroy)
+            break;
+        if (contact->Resolve_Target(scene))
+            Dispatch_Box_Collision(*contact->m_obj, Get_Opposite_Direction(contact->m_direction),
+                                   &m_col_rect, credit.Resolve_Target(scene) ? credited_player : nullptr);
     }
 
-    delete col_list;
+    return player && credit.Resolve_Target(scene) ? player : nullptr;
 }
 
 void BaseBox::Activate(void)

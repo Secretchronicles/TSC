@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Recheck box hits after callbacks and credit the player in the box’s scene.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Discard old contacts when a sprite is disabled or enabled again.
 		(by Lauri Ojansivu)
 
