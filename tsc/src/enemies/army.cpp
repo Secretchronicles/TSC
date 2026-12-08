@@ -136,9 +136,10 @@ namespace TSC {
             }
         }
 
-        if (m_army_state != ARMY_SHELL_RUN) {
+        if (m_army_state == ARMY_SHELL_RUN)
+            m_shell_player = LevelPlayer::Load_Shell_Player(*save_object);
+        else
             Update_Rotation_Hor();
-        }
     }
 
     bool Army::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
@@ -156,6 +157,9 @@ namespace TSC {
         if (m_army_state != ARMY_WALK) {
             Add_Property(p_element, "army_state", int_to_string(m_army_state));
         }
+
+        if (m_army_state == ARMY_SHELL_RUN)
+            LevelPlayer::Save_Shell_Player(p_element, m_sprite_manager, m_shell_player);
 
         return true;
     }

@@ -21,6 +21,7 @@
 #include "../core/game_core.hpp"
 #include "../core/filesystem/resource_manager.hpp"
 #include "../user/preferences.hpp"
+#include "../user/savegame/save_level.hpp"
 #include "../input/replay.hpp"
 #include "../input/joystick.hpp"
 #include "../core/sprite_manager.hpp"
@@ -3834,6 +3835,27 @@ LevelPlayer* LevelPlayer::Find_Projectile_Player(const SpriteManager* scene, con
             return player;
     }
     return nullptr;
+}
+
+void LevelPlayer::Save_Shell_Player(xmlpp::Element* element, const SpriteManager* scene, const Ball::PlayerOwnerRef& owner)
+{
+    if (!owner)
+        return;
+
+    const auto* player = Find_Projectile_Player(scene, owner);
+    Add_Property(element, "shell_kicker", Glib::ustring(player && player == pLevel_Player ? "primary" : "unavailable"));
+}
+
+Ball::PlayerOwnerRef LevelPlayer::Load_Shell_Player(SaveLevelObject& save_object)
+{
+    if (!save_object.exists("shell_kicker"))
+        return std::nullopt;
+    if (save_object.Get_Value("shell_kicker") == "primary" && pLevel_Player)
+        return std::weak_ptr<const Ball::PlayerOwner>{pLevel_Player->m_projectile_owner};
+
+    // Additional players are not restored by the save. An expired token
+    // preserves their lack of credit rather than falling back to the primary.
+    return std::weak_ptr<const Ball::PlayerOwner>{};
 }
 
 void LevelPlayer::Ball_Clear(void) const

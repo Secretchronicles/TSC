@@ -289,6 +289,8 @@ namespace TSC {
         friend class ArmyBoss;
         friend class Ball;
         static LevelPlayer* Find_Projectile_Player(const SpriteManager* scene, const Ball::PlayerOwnerRef& owner);
+        static void Save_Shell_Player(xmlpp::Element* element, const SpriteManager* scene, const Ball::PlayerOwnerRef& owner);
+        static Ball::PlayerOwnerRef Load_Shell_Player(SaveLevelObject& save_object);
         std::shared_ptr<const Ball::PlayerOwner> m_projectile_owner = std::make_shared<Ball::PlayerOwner>();
         void Notify_Type_Change(AlexType previous);
         bool m_notifying_type_change = false;

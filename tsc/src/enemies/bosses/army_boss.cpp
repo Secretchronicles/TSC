@@ -189,6 +189,7 @@ void ArmyBoss::Load_From_Savegame(SaveLevelObject* save_object)
     Update_Rotation_Hor();
 
     if (m_boss_state == ARMYBOSS_SHELL_RUN) {
+        m_shell_player = LevelPlayer::Load_Shell_Player(*save_object);
         const int attack = properties.fetch<int>("army_boss_shell_attack", 0);
         if (attack >= static_cast<int>(ShellAttack::Rolling) && attack <= static_cast<int>(ShellAttack::Diving))
             m_shell_attack = static_cast<ShellAttack>(attack);
@@ -209,6 +210,7 @@ bool ArmyBoss::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
         Add_Property(element, "army_boss_downgrades", m_downgrade_count);
         Add_Property(element, "army_boss_phase_elapsed", m_counter);
         if (m_boss_state == ARMYBOSS_SHELL_RUN) {
+            LevelPlayer::Save_Shell_Player(element, m_sprite_manager, m_shell_player);
             Add_Property(element, "army_boss_shell_elapsed", m_run_time_counter);
             Add_Property(element, "army_boss_kick_cooldown", m_player_counter);
             Add_Property(element, "army_boss_shell_attack", static_cast<int>(m_shell_attack));
