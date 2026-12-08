@@ -126,9 +126,9 @@ xmlpp::Element* BaseBox::Save_To_XML_Node(xmlpp::Element* p_element)
 
 void BaseBox::Load_From_Savegame(SaveLevelObject* save_object)
 {
-    // useable count
-    int save_useable_count = string_to_int(save_object->Get_Value("useable_count"));
-    Set_Useable_Count(save_useable_count);
+    if (save_object->exists("useable_count"))
+        Set_Useable_Count(string_to_int(save_object->Get_Value("useable_count")));
+    MovingSprite::Load_From_Savegame(save_object);
 }
 
 bool BaseBox::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const

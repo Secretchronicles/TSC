@@ -90,9 +90,7 @@ xmlpp::Element* SpinBox::Save_To_XML_Node(xmlpp::Element* p_element)
 
 void SpinBox::Load_From_Savegame(SaveLevelObject* save_object)
 {
-    MovingSprite::Load_From_Savegame(save_object);
-    if (save_object->exists("useable_count"))
-        BaseBox::Load_From_Savegame(save_object);
+    BaseBox::Load_From_Savegame(save_object);
 
     if (m_breakable) {
         if (save_object->exists("broken") && string_to_int(save_object->Get_Value("broken")))
