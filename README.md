@@ -33,7 +33,8 @@ In windowed mode, the title displays the current frame and elapsed replay
 time. Press **I** to show the main player’s held controls and the presses (+)
 and releases (-) recorded for the current frame. Run `tsc --help` for recording
 and playback from the command line using the same playback keys. **Esc**
-returns to the title menu when the replay was opened there.
+returns to the title menu when the replay was opened there. The command line
+prints the total frames and game time after recording or playing a replay.
 
 Links
 -----

@@ -84,14 +84,19 @@ const char* Replay_Input_Label(InputIdentifier input)
 }
 
 
+std::string Replay_Duration(std::uint64_t frame)
+{
+    const auto seconds = frame / speedfactor_fps;
+    const auto millis = frame % speedfactor_fps * 1000 / speedfactor_fps;
+    return string_format("%llu:%02llu.%03llu", static_cast<unsigned long long>(seconds / 60),
+        static_cast<unsigned long long>(seconds % 60), static_cast<unsigned long long>(millis));
+}
+
 void Update_Replay_Window_Title()
 {
     const auto frame = Get_Level_Replay().Frame_Count();
-    const auto seconds = frame / speedfactor_fps;
-    const auto millis = frame % speedfactor_fps * 1000 / speedfactor_fps;
-    auto title = string_format(_("Replay - Frame %llu (%llu:%02llu.%03llu)"),
-        static_cast<unsigned long long>(frame), static_cast<unsigned long long>(seconds / 60),
-        static_cast<unsigned long long>(seconds % 60), static_cast<unsigned long long>(millis));
+    auto title = string_format(_("Replay - Frame %llu (%s)"),
+        static_cast<unsigned long long>(frame), Replay_Duration(frame).c_str());
     if (replay_show_inputs) {
         std::string held;
         for (int input = INP_UP; input <= INP_FLASHLIGHT; ++input) {
@@ -157,10 +162,14 @@ void Return_From_Menu_Replay()
 
 void Finish_Replay_Playback()
 {
-    if (menu_replay_active)
+    if (menu_replay_active) {
         Return_From_Menu_Replay();
-    else
+    }
+    else {
+        const auto frames = Get_Level_Replay().Frame_Count();
+        std::cout << "Played " << frames << " frames (" << Replay_Duration(frames) << ")" << std::endl;
         game_exit = true;
+    }
 }
 
 } // namespace
@@ -439,8 +448,10 @@ int main(int argc, char** argv)
                     Draw_Static_Text(error.what(), &orange);
                 }
             }
-            if (recording)
-                replay.Finish_Recording();
+            if (recording && replay.Finish_Recording()) {
+                const auto frames = replay.Frame_Count();
+                std::cout << "Recorded " << frames << " frames (" << Replay_Duration(frames) << ")" << std::endl;
+            }
         }
         catch (const ReplayLevelError& error) {
             std::cerr << error.what() << std::endl;

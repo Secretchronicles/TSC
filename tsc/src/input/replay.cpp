@@ -408,16 +408,17 @@ void LevelReplay::End_Record_Frame()
     ++m_frame_count;
 }
 
-void LevelReplay::Finish_Recording()
+bool LevelReplay::Finish_Recording()
 {
     if (!m_output)
-        return;
+        return false;
     if (m_recording_frame)
         throw ReplayLevelError("Cannot finish an incomplete replay frame");
     const int written = std::fprintf(m_output.get(), "E %" PRIu64 "\n", m_frame_count);
     const int closed = std::fclose(m_output.release());
     if (written < 0 || closed != 0)
         throw ReplayLevelError("Cannot finish writing the replay");
+    return true;
 }
 
 void LevelReplay::Verify_End()

@@ -71,7 +71,7 @@ public:
     void End_Record_Frame();
     unsigned int Actor_Controls(unsigned int live);
     void End_Playback_Frame();
-    void Finish_Recording();
+    bool Finish_Recording();
     bool Read_Frame(ReplayFrame& frame);
     void Verify_End();
     void Check_Level_Load(const std::string& filename, const std::string& source);

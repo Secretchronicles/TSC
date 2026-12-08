@@ -78,10 +78,12 @@ def test_replays(tsc, directory):
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=30,
         )
 
-    def run(zone, *args, error=None):
+    def run(zone, *args, error=None, summary=None):
         result = invoke(zone, *args)
         if error is None:
             assert result.returncode == 0, result.stdout
+            if summary is not None:
+                assert summary in result.stdout.splitlines(), result.stdout
         else:
             assert result.returncode != 0 and error in result.stdout, result.stdout
 
@@ -102,7 +104,7 @@ def test_replays(tsc, directory):
     replay = directory / "clock.replay"
     video = directory / "clock.y4m"
     level.write_text(LEVEL_START + CLOCK_SCRIPT + "</level>\n", encoding="utf-8")
-    run("Pacific/Honolulu", "--record-replay", replay, level)
+    run("Pacific/Honolulu", "--record-replay", replay, level, summary="Recorded 4 frames (0:00.125)")
     run("UTC", "--record-replay", retry, level)
     original = retry.read_bytes()
     run("UTC", "--record-replay", retry, level, error="The replay output file already exists")
@@ -138,7 +140,8 @@ def test_replays(tsc, directory):
         scripts = library if include_library else b""
         path.write_bytes(lines[0].encode() + b"\n" + snapshot + scripts + ("\n".join(lines[1:]) + "\n").encode())
 
-    run("Europe/Helsinki", "--play-replay", replay, level, "--video", video)
+    run("Europe/Helsinki", "--play-replay", replay, level, "--video", video,
+        summary="Played 4 frames (0:00.125)")
     check_video(video)
     original_level = level.read_bytes()
     level.write_text("<level/>", encoding="utf-8")
