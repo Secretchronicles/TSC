@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep exact sprite positions, velocities, and freeze time in saved games.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep full path position precision in saved games.
 		(by Lauri Ojansivu)
 

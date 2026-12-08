@@ -41,6 +41,30 @@ std::string SaveLevelObject::Get_Value(const std::string& val_name) const
     return property != m_properties.end() ? property->second : std::string{};
 }
 
+std::optional<float> SaveLevelObject::Read_Float(const std::string& name) const
+{
+    const auto property = m_properties.find(name);
+    if (property == m_properties.end())
+        return std::nullopt;
+
+    std::istringstream input(property->second);
+    input.imbue(std::locale::classic());
+    float value;
+    if ((input >> value) && (input >> std::ws).eof() && std::isfinite(value))
+        return value;
+    return std::nullopt;
+}
+
+void SaveLevelObject::Write_Float(xmlpp::Element* element, const char* name, float value)
+{
+    std::ostringstream output;
+    output.imbue(std::locale::classic());
+    output.precision(std::numeric_limits<float>::max_digits10);
+    output << value;
+    Add_Property(element, name, output.str());
+}
+
+
 bool SaveLevelObject::Matches_Type(const Sprite& sprite) const
 {
     if (sprite.m_type == m_type ||

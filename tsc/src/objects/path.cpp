@@ -38,10 +38,8 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-#include <locale>
 #include <numeric>
 #include <set>
-#include <sstream>
 
 namespace TSC {
 
@@ -75,30 +73,17 @@ void PathState::Load_From_Savegame(SaveLevelObject* save_object)
             Set_Path_Identifier(identifier);
     }
 
-    const auto read_position = [save_object](const char* key, float& position) {
-        if (!save_object->exists(key))
-            return;
-
-        std::istringstream input(save_object->Get_Value(key));
-        input.imbue(std::locale::classic());
-        float value;
-        if ((input >> value) && (input >> std::ws).eof() && std::isfinite(value))
-            position = value;
-    };
-
     // path position
-    read_position("new_pos_x", m_pos_x);
-    read_position("new_pos_y", m_pos_y);
+    m_pos_x = save_object->Read_Float("new_pos_x").value_or(m_pos_x);
+    m_pos_y = save_object->Read_Float("new_pos_y").value_or(m_pos_y);
 
     // current segment
     if (save_object->exists("current_segment")) {
         m_current_segment = string_to_int(save_object->Get_Value("current_segment"));
     }
-    if (save_object->exists("current_segment_pos"))
-        read_position("current_segment_pos", m_current_segment_pos);
-    else
-        // Older saves used this spelling for the same offset.
-        read_position("current_segmant_pos", m_current_segment_pos);
+    // Older saves used current_segmant_pos for the same offset.
+    const auto* offset = save_object->exists("current_segment_pos") ? "current_segment_pos" : "current_segmant_pos";
+    m_current_segment_pos = save_object->Read_Float(offset).value_or(m_current_segment_pos);
     if (save_object->exists("forward")) {
         m_forward = string_to_int(save_object->Get_Value("forward")) > 0;
     }
@@ -113,24 +98,15 @@ bool PathState::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     // Store empty identifiers too, so a script can detach a follower.
     Add_Property(p_element, "path_state_identifier", m_path_identifier);
 
-    // Retain every significant digit, even for offsets smaller than a pixel.
-    const auto write_position = [p_element](const char* key, float position) {
-        std::ostringstream output;
-        output.imbue(std::locale::classic());
-        output.precision(std::numeric_limits<float>::max_digits10);
-        output << position;
-        Add_Property(p_element, key, output.str());
-    };
-
     // path position
-    write_position("new_pos_x", m_pos_x);
-    write_position("new_pos_y", m_pos_y);
+    SaveLevelObject::Write_Float(p_element, "new_pos_x", m_pos_x);
+    SaveLevelObject::Write_Float(p_element, "new_pos_y", m_pos_y);
 
     // current segment
     Add_Property(p_element, "current_segment", int_to_string(m_current_segment));
 
     // current segment position
-    write_position("current_segment_pos", m_current_segment_pos);
+    SaveLevelObject::Write_Float(p_element, "current_segment_pos", m_current_segment_pos);
 
     // forward
     Add_Property(p_element, "forward", int_to_string(static_cast<int>(m_forward)));

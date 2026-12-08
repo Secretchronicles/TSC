@@ -128,30 +128,16 @@ void MovingSprite::Load_From_Savegame(SaveLevelObject* save_object)
         m_state = static_cast<MovingSpriteState>(string_to_int(save_object->Get_Value("state")));
     }
 
-    // new position x
-    if (save_object->exists("new_posx")) {
-        Set_Pos_X(string_to_float(save_object->Get_Value("new_posx")));
-    }
-
-    // new position y
-    if (save_object->exists("new_posy")) {
-        Set_Pos_Y(string_to_float(save_object->Get_Value("new_posy")));
-    }
+    Restore_Saved_Position(*save_object);
 
     // direction
     if (save_object->exists("direction")) {
         m_direction = static_cast<ObjectDirection>(string_to_int(save_object->Get_Value("direction")));
     }
 
-    // velocity x
-    if (save_object->exists("velx")) {
-        m_velx = string_to_float(save_object->Get_Value("velx"));
-    }
-
-    // velocity y
-    if (save_object->exists("vely")) {
-        m_vely = string_to_float(save_object->Get_Value("vely"));
-    }
+    // velocity
+    m_velx = save_object->Read_Float("velx").value_or(m_velx);
+    m_vely = save_object->Read_Float("vely").value_or(m_vely);
 
     // active
     if (save_object->exists("active")) {
@@ -159,8 +145,7 @@ void MovingSprite::Load_From_Savegame(SaveLevelObject* save_object)
     }
 
     // The remaining duration already accounts for ice resistance.
-    const float freeze = string_to_float(save_object->Get_Value("freeze_remaining"));
-    m_freeze_counter = std::isfinite(freeze) ? std::max(0.0f, freeze) : 0.0f;
+    m_freeze_counter = std::max(0.0f, save_object->Read_Float("freeze_remaining").value_or(0.0f));
     Update_Valid_Update();
 }
 
@@ -175,31 +160,23 @@ bool MovingSprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     Add_Property(p_element, "state", int_to_string(m_state));
     if (m_gravity_direction != DIR_DOWN)
         Add_Property(p_element, "actor_gravity_direction", static_cast<int>(m_gravity_direction));
-    // Gravity multipliers can be smaller than the fixed precision of an XML float property.
-    const auto write_gravity = [p_element](const char* key, float value) {
-        std::ostringstream output;
-        output.imbue(std::locale::classic());
-        output.precision(std::numeric_limits<float>::max_digits10);
-        output << value;
-        Add_Property(p_element, key, output.str());
-    };
     if (m_gravity_scale != 1.0f)
-        write_gravity("actor_gravity_scale", m_gravity_scale);
-    write_gravity("actor_gravity_max", m_gravity_max);
+        SaveLevelObject::Write_Float(p_element, "actor_gravity_scale", m_gravity_scale);
+    SaveLevelObject::Write_Float(p_element, "actor_gravity_max", m_gravity_max);
 
     // Spawned objects are reconstructed from XML with whole-pixel starting positions.
     if (m_spawned || m_start_pos_x != m_pos_x || m_start_pos_y != m_pos_y) {
-        Add_Property(p_element, "new_posx", m_pos_x);
-        Add_Property(p_element, "new_posy", m_pos_y);
+        SaveLevelObject::Write_Float(p_element, "new_posx", m_pos_x);
+        SaveLevelObject::Write_Float(p_element, "new_posy", m_pos_y);
     }
 
     // direction
     Add_Property(p_element, "direction", int_to_string(m_direction));
 
     // velocity (only if needed)
-    if(!Is_Float_Equal(m_velx, 0.0) || !Is_Float_Equal(m_vely, 0.0)) {
-        Add_Property(p_element, "velx", float_to_string(m_velx));
-        Add_Property(p_element, "vely", float_to_string(m_vely));
+    if (m_velx != 0.0f || m_vely != 0.0f) {
+        SaveLevelObject::Write_Float(p_element, "velx", m_velx);
+        SaveLevelObject::Write_Float(p_element, "vely", m_vely);
     }
 
     // active ( only save if needed )
@@ -208,7 +185,7 @@ bool MovingSprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     }
 
     if (m_freeze_counter > 0.0f)
-        Add_Property(p_element, "freeze_remaining", m_freeze_counter);
+        SaveLevelObject::Write_Float(p_element, "freeze_remaining", m_freeze_counter);
     if (m_can_be_on_ground)
         Add_Property(p_element, "actor_on_ground", m_ground_object != nullptr);
 

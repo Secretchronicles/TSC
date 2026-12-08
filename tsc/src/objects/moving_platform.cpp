@@ -305,9 +305,9 @@ bool MovingPlatform::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     Add_Property(p_element, "platform_middle_count", m_middle_count);
 
     // Applying speed on load may set velocity even when the platform was stopped.
-    if (Is_Float_Equal(m_velx, 0.0f) && Is_Float_Equal(m_vely, 0.0f)) {
-        Add_Property(p_element, "velx", m_velx);
-        Add_Property(p_element, "vely", m_vely);
+    if (m_velx == 0.0f && m_vely == 0.0f) {
+        Add_Property(p_element, "velx", 0);
+        Add_Property(p_element, "vely", 0);
     }
 
     // platform state

@@ -624,9 +624,10 @@ void Sprite::Load_From_Savegame(SaveLevelObject* save)
 
 void Sprite::Restore_Saved_Position(SaveLevelObject& save)
 {
-    const float x = save.m_properties.fetch<float>("new_posx", m_pos_x);
-    const float y = save.m_properties.fetch<float>("new_posy", m_pos_y);
-    Set_Pos(std::isfinite(x) ? x : m_pos_x, std::isfinite(y) ? y : m_pos_y);
+    if (const auto x = save.Read_Float("new_posx"))
+        Set_Pos_X(*x);
+    if (const auto y = save.Read_Float("new_posy"))
+        Set_Pos_Y(*y);
 }
 
 bool Sprite::Save_Changed_Position(xmlpp::Element* node) const
@@ -634,8 +635,8 @@ bool Sprite::Save_Changed_Position(xmlpp::Element* node) const
     if (m_pos_x == m_start_pos_x && m_pos_y == m_start_pos_y)
         return false;
 
-    Add_Property(node, "new_posx", m_pos_x);
-    Add_Property(node, "new_posy", m_pos_y);
+    SaveLevelObject::Write_Float(node, "new_posx", m_pos_x);
+    SaveLevelObject::Write_Float(node, "new_posy", m_pos_y);
     return true;
 }
 
