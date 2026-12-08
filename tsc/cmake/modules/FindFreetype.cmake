@@ -53,6 +53,33 @@
 # wants explicit full paths and this trickery doesn't work too well.
 # I'm going to attempt to cut out the middleman and hope
 # everything still works.
+find_library(FREETYPE_LIBRARY
+  NAMES freetype libfreetype freetype219
+  HINTS
+    ENV FREETYPE_DIR
+  PATH_SUFFIXES lib
+  PATHS
+    /usr/X11R6
+    /usr/local/X11R6
+    /usr/local/X11
+    /usr/freeware
+    ENV GTKMM_BASEPATH
+    [HKEY_CURRENT_USER\\SOFTWARE\\gtkmm\\2.4;Path]
+    [HKEY_LOCAL_MACHINE\\SOFTWARE\\gtkmm\\2.4;Path]
+)
+
+# The installed options header describes the selected library's build.
+# Prefer that installation before searching split include packages.
+if (FREETYPE_LIBRARY)
+  get_filename_component(_freetype_library_dir "${FREETYPE_LIBRARY}" DIRECTORY)
+  set(_freetype_include_candidates
+    "${_freetype_library_dir}/../include" "${_freetype_library_dir}/../../include")
+  find_path(FREETYPE_INCLUDE_DIR_ft2build ft2build.h
+    PATHS ${_freetype_include_candidates} PATH_SUFFIXES freetype2 NO_DEFAULT_PATH)
+  find_path(FREETYPE_INCLUDE_DIR_freetype2 NAMES freetype/config/ftheader.h config/ftheader.h
+    PATHS ${_freetype_include_candidates} PATH_SUFFIXES freetype2 freetype NO_DEFAULT_PATH)
+endif()
+
 find_path(FREETYPE_INCLUDE_DIR_ft2build ft2build.h
   HINTS
     ENV FREETYPE_DIR
@@ -82,21 +109,6 @@ find_path(FREETYPE_INCLUDE_DIR_freetype2
     [HKEY_CURRENT_USER\\SOFTWARE\\gtkmm\\2.4;Path]
     [HKEY_LOCAL_MACHINE\\SOFTWARE\\gtkmm\\2.4;Path]
   PATH_SUFFIXES include/freetype2 freetype2 freetype include
-)
-
-find_library(FREETYPE_LIBRARY
-  NAMES freetype libfreetype freetype219
-  HINTS
-    ENV FREETYPE_DIR
-  PATH_SUFFIXES lib
-  PATHS
-    /usr/X11R6
-    /usr/local/X11R6
-    /usr/local/X11
-    /usr/freeware
-    ENV GTKMM_BASEPATH
-    [HKEY_CURRENT_USER\\SOFTWARE\\gtkmm\\2.4;Path]
-    [HKEY_LOCAL_MACHINE\\SOFTWARE\\gtkmm\\2.4;Path]
 )
 
 # set the user variables
