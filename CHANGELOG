@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Check sprite visibility safely when no camera is active.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Use each dying enemy’s own scene bounds to end its fall.
 		(by Lauri Ojansivu)
 

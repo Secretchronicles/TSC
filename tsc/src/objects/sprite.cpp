@@ -1560,6 +1560,9 @@ bool Sprite::Is_On_Top(const Sprite* obj) const
 
 bool Sprite::Is_Visible_On_Screen(void) const
 {
+    if (!m_no_camera && !pActive_Camera)
+        return false;
+
     const GLRect view = m_no_camera ? GLRect(0, 0, game_res_w, game_res_h)
                                    : pActive_Camera->Get_View_Rect();
     return m_rect.m_x + m_rect.m_w >= view.m_x &&
@@ -1570,8 +1573,8 @@ bool Sprite::Is_Visible_On_Screen(void) const
 
 bool Sprite::Is_In_Range(void) const
 {
-    // no camera range set
-    if (m_camera_range < 300) {
+    // Without a camera, only screen-space sprites have a visible range.
+    if (!pActive_Camera || m_camera_range < 300) {
         return Is_Visible_On_Screen();
     }
 
