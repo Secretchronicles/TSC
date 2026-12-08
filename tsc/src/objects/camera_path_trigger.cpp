@@ -212,12 +212,13 @@ bool CameraPathTrigger::Play(float elapsed_ticks)
         }
     }
 
-    const auto find_trigger = [source = this, manager = m_sprite_manager, level = pActive_Level,
+    const auto find_trigger = [source_id = Get_Collision_Id(), manager = m_sprite_manager, level = pActive_Level,
                                camera = pActive_Camera, uid = m_uid]() -> CameraPathTrigger* {
         if (pActive_Level != level || pActive_Camera != camera || camera->m_sprite_manager != manager)
             return nullptr;
         auto* trigger = dynamic_cast<CameraPathTrigger*>(manager->Get_by_UID(uid));
-        return trigger == source && trigger->m_active && !trigger->m_auto_destroy ? trigger : nullptr;
+        return trigger && trigger->Get_Collision_Id() == source_id &&
+            trigger->m_active && !trigger->m_auto_destroy ? trigger : nullptr;
     };
     const auto* restore = m_saved_playback ? &*m_saved_playback : nullptr;
     m_played = pActive_Camera->Play_Path(m_path, m_speed, m_hold_seconds * speedfactor_fps,
@@ -255,11 +256,12 @@ void CameraPathTrigger::Destroy()
 
 void CameraPathTrigger::Set_Active(bool enabled)
 {
-    Sprite::Set_Active(enabled);
     if (!enabled) {
         m_delay_remaining.reset();
+        // Cancel the shot before Set_Active invalidates the collision identity.
         Stop();
     }
+    Sprite::Set_Active(enabled);
 }
 
 bool CameraPathTrigger::Stop()

@@ -178,7 +178,7 @@ namespace TSC {
         std::vector<PreviewActorPose> m_preview_actor_poses;
         std::unique_ptr<PathState> m_path;
         std::uint64_t m_path_generation = 0;
-        const Sprite* m_path_owner = nullptr;
+        std::uint64_t m_path_owner_id = 0;
         float m_path_speed = 0.0f;
         float m_path_elapsed_ticks = 0.0f;
         float m_path_hold_ticks = 0.0f;

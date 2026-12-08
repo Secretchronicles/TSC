@@ -389,7 +389,7 @@ bool Camera::Play_Path(const std::string& identifier, float speed, float hold_ti
     path->Move_From_Segment(start_segment);
     m_path = std::move(path);
     ++m_path_generation;
-    m_path_owner = owner;
+    m_path_owner_id = owner ? owner->Get_Collision_Id() : 0;
     m_path_speed = speed;
     m_path_elapsed_ticks = elapsed_ticks;
     m_path_hold_ticks = hold_ticks;
@@ -419,7 +419,7 @@ bool Camera::Play_Path(const std::string& identifier, float speed, float hold_ti
 void Camera::Clear_Path_Playback()
 {
     m_path.reset();
-    m_path_owner = nullptr;
+    m_path_owner_id = 0;
     m_path_elapsed_ticks = 0.0f;
     m_path_completed = {};
     m_path_waypoint = {};
@@ -427,7 +427,7 @@ void Camera::Clear_Path_Playback()
 
 bool Camera::Stop_Path(const Sprite& owner)
 {
-    if (!m_path || m_path_owner != &owner)
+    if (!m_path || m_path_owner_id != owner.Get_Collision_Id())
         return false;
     Clear_Path_Playback();
     return true;
@@ -435,7 +435,7 @@ bool Camera::Stop_Path(const Sprite& owner)
 
 std::optional<CameraPathPlayback> Camera::Get_Path_Playback(const Sprite& owner) const
 {
-    if (!m_path || !m_path->m_path || m_path->m_path->m_auto_destroy || m_path_owner != &owner)
+    if (!m_path || !m_path->m_path || m_path->m_path->m_auto_destroy || m_path_owner_id != owner.Get_Collision_Id())
         return std::nullopt;
 
     return CameraPathPlayback{m_path->m_current_segment, m_path->m_current_segment_pos,
