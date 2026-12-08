@@ -84,6 +84,10 @@ endforeach()
 # a sub-build that targets a different macOS version than its parent produces
 # libraries the parent cannot link either.
 set(TSC_CEGUI_PLATFORM_ARGS "-DGLM_H_PATH=${GLM_HEADER}")
+if (DEFINED CMAKE_DISABLE_FIND_PACKAGE_PkgConfig)
+  list(APPEND TSC_CEGUI_PLATFORM_ARGS
+    "-DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig:BOOL=${CMAKE_DISABLE_FIND_PACKAGE_PkgConfig}")
+endif()
 if (APPLE)
   # Use the caller's dependency exclusions so CEGUI cannot pick a library
   # for the other CPU from a system-default prefix.

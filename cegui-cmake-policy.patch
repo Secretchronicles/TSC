@@ -14,3 +14,17 @@
  
  if (APPLE AND NOT CMAKE_OSX_ARCHITECTURES)
      set( CMAKE_OSX_ARCHITECTURES x86_64 CACHE STRING "Build architectures for Mac OS X")
+--- a/cmake/CEGUIFindHelpers.cmake
++++ b/cmake/CEGUIFindHelpers.cmake
+@@ -54,6 +54,8 @@
+ macro(cegui_find_package _PREFIX _LIB _H _H_SUFFIXES _PC_MOD)
+     # Do pkg-config lookup
+-    if (NOT _PC_MOD STREQUAL "")
+-        find_package(PkgConfig)
+-        pkg_check_modules(PC_${_PREFIX} ${_PC_MOD})
++    if (NOT "${_PC_MOD}" STREQUAL "")
++        find_package(PkgConfig QUIET)
++        if (PkgConfig_FOUND)
++            pkg_check_modules(PC_${_PREFIX} QUIET ${_PC_MOD})
++        endif()
+     endif()
