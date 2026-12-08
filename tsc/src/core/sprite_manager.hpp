@@ -105,6 +105,7 @@ namespace TSC {
         Sprite* Get_Scene_Player() const;
         // Test a region against living players managed by this scene.
         bool Has_Living_Player_In(const GLRect& region, bool include_ghosts = true) const;
+        bool Has_Ghost_Player() const;
 
         /* Get a sorted Objects Array
          * editor_sort : if set sorts from editor z pos

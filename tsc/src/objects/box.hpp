@@ -105,6 +105,7 @@ namespace TSC {
         virtual CollisionValidType Validate_Collision(Sprite* obj);
     protected:
         void Load_Box_Properties(XmlAttributes& attributes);
+        bool Is_Visible_To_Ghost() const;
 
         // handle the basic box player collision
         virtual void Handle_Collision_Player(ObjectCollision* collision);

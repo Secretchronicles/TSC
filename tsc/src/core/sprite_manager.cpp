@@ -447,6 +447,19 @@ bool SpriteManager::Has_Living_Player_In(const GLRect& region, bool include_ghos
     });
 }
 
+bool SpriteManager::Has_Ghost_Player() const
+{
+    const auto is_ghost = [&](const Sprite* sprite) {
+        const auto* player = dynamic_cast<const LevelPlayer*>(sprite);
+        return player && player->m_sprite_manager == this && player->m_active && !player->m_auto_destroy &&
+            player->m_alex_type == ALEX_GHOST;
+    };
+
+    return is_ghost(Get_Scene_Player()) || std::any_of(objects.begin(), objects.end(), [&](const Sprite* sprite) {
+        return sprite->m_sprite_array == ARRAY_PLAYER && is_ghost(sprite);
+    });
+}
+
 void SpriteManager::Get_Objects_sorted(SpriteList& new_objects, bool editor_sort /* = false */, bool with_player /* = false */) const
 {
     new_objects = objects;

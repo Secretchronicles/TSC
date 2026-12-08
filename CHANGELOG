@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Reveal ghost boxes when any player in their scene is a ghost.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Bundle macOS libraries found through inherited runtime search paths.
 		(by Lauri Ojansivu)
 

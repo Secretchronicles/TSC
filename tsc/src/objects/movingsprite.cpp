@@ -1508,8 +1508,9 @@ CollisionValidType MovingSprite::Validate_Collision_Ghost(Sprite* obj)
                 return COL_VTYPE_NOT_VALID;
             }
 
-            // alex is not ghost
-            if (pLevel_Player->m_alex_type != ALEX_GHOST) {
+            // Non-player objects follow ghost visibility in their own scene.
+            if (!m_sprite_manager || m_sprite_manager != box->m_sprite_manager ||
+                !m_sprite_manager->Has_Ghost_Player()) {
                 return COL_VTYPE_NOT_VALID;
             }
         }

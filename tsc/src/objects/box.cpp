@@ -406,10 +406,15 @@ void BaseBox::Activate_For_Player(LevelPlayer&)
     Activate();
 }
 
+bool BaseBox::Is_Visible_To_Ghost() const
+{
+    return m_box_invisible == BOX_GHOST && m_sprite_manager && m_sprite_manager->Has_Ghost_Player();
+}
+
 void BaseBox::Update(void)
 {
     // animate only a visible box or an activated invisible box
-    if (m_box_invisible == BOX_VISIBLE || (m_box_invisible == BOX_GHOST && pLevel_Player->m_alex_type == ALEX_GHOST) || m_useable_count != m_start_useable_count) {
+    if (m_box_invisible == BOX_VISIBLE || Is_Visible_To_Ghost() || m_useable_count != m_start_useable_count) {
         // Set_Image in Update_Animation overwrites col_pos
         GLPoint col_pos_temp = m_col_pos;
 
@@ -431,7 +436,7 @@ void BaseBox::Draw(SurfaceRequest* request /* = NULL */)
     // editor disabled
     if (!editor_level_enabled) {
         // visible box or activated invisible box
-        if (m_box_invisible == BOX_VISIBLE || (m_box_invisible == BOX_GHOST && pLevel_Player->m_alex_type == ALEX_GHOST) || m_useable_count != m_start_useable_count) {
+        if (m_box_invisible == BOX_VISIBLE || Is_Visible_To_Ghost() || m_useable_count != m_start_useable_count) {
             MovingSprite::Draw(request);
         }
     }
@@ -577,13 +582,8 @@ bool BaseBox::Is_Draw_Valid(void)
             return false;
         }
 
-        // ghost
-        if (m_box_invisible == BOX_GHOST) {
-            // alex is not ghost
-            if (pLevel_Player->m_alex_type != ALEX_GHOST) {
-                return false;
-            }
-        }
+        if (m_box_invisible == BOX_GHOST && !Is_Visible_To_Ghost())
+            return false;
     }
     // editor enabled
     else {
