@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Ignore invalid overworld exit lock values in savegames.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Save the last overworld waypoint when the player is walking between points.
 		(by Lauri Ojansivu)
 

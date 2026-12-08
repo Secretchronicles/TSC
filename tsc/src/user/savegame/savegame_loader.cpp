@@ -647,8 +647,10 @@ void SavegameLoader::handle_overworld_waypoint()
     // Since 2.1.0: alternate path lock state
     for (std::size_t i = 0; i < MAX_WAYPOINT_EXITS; ++i) {
         const auto key = "waypoint_exit_" + std::to_string(i) + "_locked";
-        if (m_current_properties.exists(key))
-            p_waypoint->m_exit_locks.emplace(i, m_current_properties.fetch<bool>(key, true));
+        // Only apply the two values written by the savegame serializer.
+        const auto value = m_current_properties.fetch<std::string>(key, "");
+        if (value == "0" || value == "1")
+            p_waypoint->m_exit_locks.emplace(i, value == "1");
     }
 
     m_waypoints.push_back(p_waypoint.get());
