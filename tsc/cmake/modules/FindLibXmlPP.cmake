@@ -40,11 +40,25 @@ find_library(LibXmlPP_Glib_LIBRARY NAMES glib-2.0)
 find_library(LibXmlPP_GObject_LIBRARY NAMES gobject-2.0)
 find_library(LibXmlPP_SigC_LIBRARY NAMES sigc-2.0)
 
-find_path(LibXmlPP_${_xmlpp_abi_key}_INCLUDE_DIR libxml++/document.h PATH_SUFFIXES "${_xmlpp_abi}")
+# Find public headers beside the selected library before considering other
+# installations. The extra parent covers multiarch lib directories.
+function(_xmlpp_find_public_headers result library header suffix)
+  if (library)
+    get_filename_component(_libdir "${library}" DIRECTORY)
+    find_path(${result} "${header}"
+      PATHS "${_libdir}/../include" "${_libdir}/../../include"
+      PATH_SUFFIXES "${suffix}" NO_DEFAULT_PATH)
+  endif()
+  if (NOT ${result})
+    find_path(${result} "${header}" PATH_SUFFIXES "${suffix}")
+  endif()
+endfunction()
+
+_xmlpp_find_public_headers(LibXmlPP_${_xmlpp_abi_key}_INCLUDE_DIR "${LibXmlPP_LIBRARY}" libxml++/document.h "${_xmlpp_abi}")
 set(LibXmlPP_INCLUDE_DIR "${LibXmlPP_${_xmlpp_abi_key}_INCLUDE_DIR}")
-find_path(LibXmlPP_GlibMM_INCLUDE_DIR glibmm/ustring.h PATH_SUFFIXES glibmm-2.4)
-find_path(LibXmlPP_Glib_INCLUDE_DIR glib.h PATH_SUFFIXES glib-2.0)
-find_path(LibXmlPP_SigC_INCLUDE_DIR sigc++/sigc++.h PATH_SUFFIXES sigc++-2.0)
+_xmlpp_find_public_headers(LibXmlPP_GlibMM_INCLUDE_DIR "${LibXmlPP_GlibMM_LIBRARY}" glibmm/ustring.h glibmm-2.4)
+_xmlpp_find_public_headers(LibXmlPP_Glib_INCLUDE_DIR "${LibXmlPP_Glib_LIBRARY}" glib.h glib-2.0)
+_xmlpp_find_public_headers(LibXmlPP_SigC_INCLUDE_DIR "${LibXmlPP_SigC_LIBRARY}" sigc++/sigc++.h sigc++-2.0)
 
 # Generated headers live alongside the corresponding libraries. Using
 # that directory also handles multiarch lib directories.
