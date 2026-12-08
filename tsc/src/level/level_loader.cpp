@@ -29,6 +29,7 @@
 #include "../core/errors.hpp"
 #include "../enemies/enemy.hpp"
 #include "../enemies/thromp.hpp"
+#include "../objects/path.hpp"
 #include "level_loader.hpp"
 #include "object_factory.hpp"
 #include "level_player.hpp"
@@ -330,6 +331,9 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
             attributes.Normalize_Relative_Asset_Path("file", GAME_SOUNDS_DIR);
         });
     }
+
+    for (auto* node : root->find("path"))
+        Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), Path::Normalize_Segment_Sound_Paths);
 
     for (auto* node : root->find("background|sprite")) {
         Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [](XmlAttributes& attributes) {

@@ -261,6 +261,11 @@ cat > "$scratch/old-offset.smclvl" <<'XML'
   <information><property name="engine_version" value="21"/></information>
   <settings><property name="lvl_music" value="story\theme_1.ogg"/></settings>
   <sound><property name="file" value="player\jump_small.ogg"/><property name="posy" value="400"/></sound>
+  <path><property name="segment_0_x1" value="0"/><property name="segment_0_y1" value="0"/>
+    <property name="segment_0_x2" value="100"/><property name="segment_0_y2" value="20"/>
+    <property name="segment_0_camera_sound" value="player\jump_small.ogg"/>
+    <property name="segment_0_camera_sound_percent" value="37"/>
+  </path>
   <background><property name="type" value="2"/><property name="image" value="game\background\blue_hills_1.png"/></background>
   <sprite><property name="image" value="pipes\green\ver.png"/><property name="posx" value="20"/><property name="posy" value="400"/></sprite>
   <sprite><property name="image" value="pipes/blue/hor.png"/><property name="posx" value="30"/><property name="posy" value="400"/></sprite>
@@ -276,6 +281,8 @@ grep -q 'pipes/blue/hor_1.png".*name="posx" value="30".*name="posy" value="-212"
 grep -q 'hills/green_1/head.settings".*name="posy" value="-200' "$scratch/new-offset.tsclvl"
 grep -q 'name="lvl_music" value="story/theme_1.ogg"' "$scratch/new-offset.tsclvl"
 grep -q 'name="file" value="player/jump_small.ogg".*name="posy" value="-200' "$scratch/new-offset.tsclvl"
+grep -q 'name="segment_0_camera_sound" value="player/jump_small.ogg"' "$scratch/new-offset.tsclvl"
+grep -q 'name="segment_0_camera_sound_percent" value="37"' "$scratch/new-offset.tsclvl"
 grep -q 'name="emitter_interval" value="0.064' "$scratch/new-offset.tsclvl"
 
 cat > "$scratch/old-spawn.smclvl" <<'XML'

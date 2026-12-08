@@ -181,6 +181,7 @@ namespace TSC {
         Path(SpriteManager* sprite_manager);
         // create from stream
         Path(XmlAttributes& attributes, SpriteManager* sprite_manager);
+        static void Normalize_Segment_Sound_Paths(XmlAttributes& attributes);
         // destructor
         virtual ~Path(void);
 

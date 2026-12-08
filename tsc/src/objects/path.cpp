@@ -517,8 +517,19 @@ Path::Path(XmlAttributes& attributes, SpriteManager* sprite_manager)
     Load_Segments(attributes);
 }
 
+void Path::Normalize_Segment_Sound_Paths(XmlAttributes& attributes)
+{
+    for (unsigned int index = 0; ; ++index) {
+        const auto prefix = "segment_" + std::to_string(index);
+        if (!attributes.exists(prefix + "_x1"))
+            break;
+        attributes.Normalize_Relative_Asset_Path(prefix + "_camera_sound", GAME_SOUNDS_DIR);
+    }
+}
+
 void Path::Load_Segments(XmlAttributes& attributes)
 {
+    Normalize_Segment_Sound_Paths(attributes);
     m_segments.clear();
     // load segments
     unsigned int count = 0;
