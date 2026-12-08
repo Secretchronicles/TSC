@@ -175,6 +175,20 @@ bool MouseCursor::Handle_Event(const sf::Event& ev)
         Update_Position(position);
     };
 
+    if (const auto* resized = ev.getIf<sf::Event::Resized>(); resized && Game_Mode == MODE_MENU) {
+        if (resized->size.x == 0 || resized->size.y == 0) {
+            return true;
+        }
+
+        // A resize can change the title menu item beneath a stationary pointer.
+        const auto position = sf::Mouse::getPosition(*pVideo->mp_window);
+        if (!sf::IntRect({0, 0}, sf::Vector2i(resized->size)).contains(position)) {
+            return true;
+        }
+        update_event_position(position);
+        return false;
+    }
+
     if (ev.is<sf::Event::MouseLeft>()) {
         gui_context.injectMouseLeaves();
         Clear_Hovered_Object();

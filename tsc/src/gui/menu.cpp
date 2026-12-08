@@ -308,7 +308,8 @@ MenuCore::~MenuCore(void)
 
 bool MenuCore::Handle_Event(const sf::Event& evt)
 {
-    if (evt.is<sf::Event::MouseMoved>() || evt.is<sf::Event::MouseEntered>()) {
+    if (evt.is<sf::Event::MouseMoved>() || evt.is<sf::Event::MouseEntered>() ||
+        evt.is<sf::Event::Resized>()) {
         m_handler->Update_Mouse();
     }
 
