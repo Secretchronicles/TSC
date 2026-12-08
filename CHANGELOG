@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep savegame object records in their level or spawned object definition.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep savegame script entries and scoped values within their XML sections.
 		(by Lauri Ojansivu)
 

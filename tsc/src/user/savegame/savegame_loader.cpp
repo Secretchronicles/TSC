@@ -78,10 +78,14 @@ std::optional<Level::RuntimeSettings> Read_Runtime_Settings(const std::string& v
     return settings;
 }
 
+bool In_Saved_Level(const std::vector<Glib::ustring>& elements)
+{
+    return elements.size() >= 2 && (elements[1] == "level" || elements[1] == "Level");
+}
+
 bool In_Level_Script_Data(const std::vector<Glib::ustring>& elements)
 {
-    return elements.size() >= 4 &&
-        (elements[1] == "level" || elements[1] == "Level") &&
+    return elements.size() >= 4 && In_Saved_Level(elements) &&
         elements[2] == "mruby_data" && elements[3] == "script_data";
 }
 
@@ -295,15 +299,23 @@ void SavegameLoader::on_end_element(const Glib::ustring& name)
     else if (name == "script_data_entry")
         return; // don't clear attributes for <level>
     else if (Is_Object_State_Element(name) || LevelLoader::Is_Object_Tag(name.raw())) {
+        const bool in_level = In_Saved_Level(m_elements);
+        const bool in_spawned_objects = in_level && m_elements.size() >= 3 && m_elements[2] == "spawned_objects";
         if (Is_Object_State_Element(name)) {
-            if (auto state = read_level_object()) {
-                if (m_object_scopes.size() > 1 && m_object_scopes[m_object_scopes.size() - 2].definition)
-                    m_object_scopes[m_object_scopes.size() - 2].state = std::move(state);
-                else
-                    m_level_objects.push_back(std::move(state));
+            const bool authored = in_level && (m_elements.size() == 2 ||
+                (m_elements.size() == 3 && m_elements[2] == "objects_data"));
+            const bool spawned = in_spawned_objects && m_elements.size() == 4 &&
+                m_object_scopes.size() == 2 && m_object_scopes.front().definition;
+            if (authored || spawned) {
+                if (auto state = read_level_object()) {
+                    if (authored)
+                        m_level_objects.push_back(std::move(state));
+                    else if (!m_object_scopes.front().state)
+                        m_object_scopes.front().state = std::move(state);
+                }
             }
         }
-        else {
+        else if (in_spawned_objects && m_elements.size() == 3) {
             handle_level_spawned_object(name);
         }
         m_current_properties = std::move(m_object_scopes.back().parent_properties);
