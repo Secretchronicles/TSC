@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Build local macOS disk images from Release builds by default.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Package macOS apps with no bundled third-party dynamic libraries.
 		(by Lauri Ojansivu)
 

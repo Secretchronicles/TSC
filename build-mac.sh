@@ -2,6 +2,7 @@
 
 # Build and install TSC on macOS, then package the release in tsc/build.
 # Apple Silicon builds both architectures by default; TSC_MAC_ARCH selects one.
+# TSC_MAC_BUILD_TYPE overrides Release, for example with Debug.
 # TSC_MAC_SIGN_IDENTITY selects a codesign identity from the macOS keychain.
 set -euo pipefail
 
@@ -133,7 +134,7 @@ mkdir "$log_dir"
 
     # Match build-tsc.sh's generator for this shared build directory.
     cmake --fresh -S "$source_dir" -B "$build_dir" -G 'Unix Makefiles' \
-        -DCMAKE_BUILD_TYPE="${TSC_MAC_BUILD_TYPE:-Debug}" \
+        -DCMAKE_BUILD_TYPE="${TSC_MAC_BUILD_TYPE:-Release}" \
         -DCMAKE_OSX_ARCHITECTURES="$arch_target" \
         -DCMAKE_PREFIX_PATH="$prefixes" \
         -DCMAKE_INSTALL_PREFIX="$install_dir"
