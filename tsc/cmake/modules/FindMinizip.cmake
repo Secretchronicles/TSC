@@ -5,6 +5,10 @@ if (PkgConfig_FOUND)
 endif()
 
 find_path(Minizip_INCLUDE_DIR minizip/unzip.h HINTS ${PC_Minizip_INCLUDE_DIRS})
+if (NOT Minizip_INCLUDE_DIR)
+  # Classic Minizip is also installed with its headers directly under include.
+  find_path(Minizip_INCLUDE_DIR unzip.h HINTS ${PC_Minizip_INCLUDE_DIRS})
+endif()
 find_library(Minizip_LIBRARY NAMES minizip HINTS ${PC_Minizip_LIBRARY_DIRS})
 find_package(ZLIB QUIET)
 
