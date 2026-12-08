@@ -722,12 +722,9 @@ void MovingPlatform::Update(void)
                     }
                 }
 
-                // get difference
-                float diff_x = (m_path_state.m_path->m_start_pos_x + m_path_state.m_pos_x) - m_pos_x;
-                float diff_y = (m_path_state.m_path->m_start_pos_y + m_path_state.m_pos_y) - m_pos_y;
-
-                // move to position
-                Set_Velocity(diff_x, diff_y);
+                // Move toward the current position on the linked route.
+                const auto position = m_path_state.Get_World_Position();
+                Set_Velocity(position.m_x - m_pos_x, position.m_y - m_pos_y);
             }
         }
     }

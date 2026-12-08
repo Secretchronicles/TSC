@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep moving platforms and enemies on their routes when
+	  a path is moved during play.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve the live origin of moved paths in savegames.
 		(by Lauri Ojansivu)
 

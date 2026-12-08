@@ -53,6 +53,8 @@ namespace TSC {
 
         // Get the level path object with the given identifier
         Path* Get_Path_Object(const std::string& identifier) const;
+        // Current position in level coordinates. Requires a linked path.
+        GLPoint Get_World_Position() const;
 
         /* Set the parent path identifier
          * sets the position back to the start

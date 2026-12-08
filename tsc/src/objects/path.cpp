@@ -122,13 +122,20 @@ void PathState::Set_Sprite_Manager(SpriteManager* sprite_manager)
     m_sprite_manager = sprite_manager;
 }
 
+GLPoint PathState::Get_World_Position() const
+{
+    return GLPoint(m_path->m_col_rect.m_x + m_pos_x, m_path->m_col_rect.m_y + m_pos_y);
+}
+
 void PathState::Draw(void)
 {
     if (!m_path) {
         return;
     }
 
-    pVideo->Draw_Rect(m_path->m_col_rect.m_x + m_pos_x - 4 - pActive_Camera->m_x, m_path->m_col_rect.m_y + m_pos_y - 4 - pActive_Camera->m_y, 8, 8, m_path->m_editor_pos_z + 0.00002f, &orange);
+    const auto position = Get_World_Position();
+    pVideo->Draw_Rect(position.m_x - 4 - pActive_Camera->m_x, position.m_y - 4 - pActive_Camera->m_y,
+                      8, 8, m_path->m_editor_pos_z + 0.00002f, &orange);
 }
 
 Path* PathState::Get_Path_Object(const std::string& identifier) const

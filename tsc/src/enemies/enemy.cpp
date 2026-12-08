@@ -405,12 +405,11 @@ void Enemy::Collide_Ghost_Path()
     const auto position_y = route.m_pos_y;
     const bool forward = route.m_forward;
     const bool can_continue = route.Path_Move(m_ghost_path_speed * pFramerate->m_speed_factor);
-    const float target_x = route.m_path->m_start_pos_x + route.m_pos_x;
-    const float target_y = route.m_path->m_start_pos_y + route.m_pos_y;
-    Col_Move(target_x - m_pos_x, target_y - m_pos_y, true, false, false);
+    const auto target = route.Get_World_Position();
+    Col_Move(target.m_x - m_pos_x, target.m_y - m_pos_y, true, false, false);
     if (m_ghost_path != current_route || !route.m_path)
         return;
-    if (!Is_Float_Equal(m_pos_x, target_x) || !Is_Float_Equal(m_pos_y, target_y)) {
+    if (!Is_Float_Equal(m_pos_x, target.m_x) || !Is_Float_Equal(m_pos_y, target.m_y)) {
         route.m_current_segment = segment;
         route.m_current_segment_pos = offset;
         route.m_pos_x = position_x;
