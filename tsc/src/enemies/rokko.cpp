@@ -33,6 +33,8 @@
 #include "../level/level_editor.hpp"
 #include "../user/savegame/save_level.hpp"
 
+#include <charconv>
+
 using namespace std;
 
 namespace TSC {
@@ -140,7 +142,22 @@ void Rokko::Load_From_Savegame(SaveLevelObject* save_object)
         if (!save_object->exists("active"))
             Set_Active(true);
         if (m_active) {
-            Set_Image_Set("break");
+            if (Set_Image_Set("break")) {
+                const auto read_nonnegative = [save_object](const char* key) {
+                    const auto text = save_object->Get_Value(key);
+                    const auto* end = text.data() + text.size();
+                    int value = 0;
+                    const auto parsed = std::from_chars(text.data(), end, value);
+                    return parsed.ec == std::errc{} && parsed.ptr == end && value >= 0 ? value : 0;
+                };
+                const int frame = read_nonnegative("rokko_break_frame");
+                if (frame <= m_anim_img_end - m_anim_img_start) {
+                    Set_Image_Num(m_anim_img_start + frame);
+                    m_anim_counter = read_nonnegative("rokko_break_elapsed");
+                    if (m_curr_img == m_break_end && save_object->Get_Value("rokko_break_finished") == "1")
+                        Set_Animation(false);
+                }
+            }
             if (!save_object->Read_Float("actor_gravity_max"))
                 m_gravity_max = 26.0f;
             m_smoke_counter = std::clamp(smoke_phase.value_or(0.0f), 0.0f, 2.0f);
@@ -175,6 +192,12 @@ bool Rokko::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
         Add_Property(element, "rokko_manual", 1);
     if (m_dead ? m_active : m_state == STA_FLY)
         SaveLevelObject::Write_Float(element, "rokko_smoke_phase", m_smoke_counter);
+    if (m_dead && m_active && m_curr_img >= m_anim_img_start && m_curr_img <= m_anim_img_end) {
+        Add_Property(element, "rokko_break_frame", m_curr_img - m_anim_img_start);
+        Add_Property(element, "rokko_break_elapsed", m_anim_counter);
+        if (!m_anim_enabled && m_curr_img == m_break_end)
+            Add_Property(element, "rokko_break_finished", 1);
+    }
     return true;
 }
 
