@@ -66,6 +66,7 @@ public:
     bool Plays_Embedded_Transitions() const { return m_playing && m_embeds_transitions; }
     bool Uses_Recorded_Level_Path() const { return Plays_Embedded_Transitions() && m_initial_level_checked; }
     boost::filesystem::path Recorded_Level_Path(const std::string& levelname) const;
+    bool Matches_Recorded_Initial_Path(const std::string& levelname) const;
     std::optional<ReplaySource> Read_Embedded_Transition(const std::string& levelname);
     const std::vector<ReplaySource>* Embedded_Script_Library();
 
@@ -92,6 +93,7 @@ private:
     bool m_video_frame_pending = false;
     std::uint32_t m_seed = 0;
     std::uint64_t m_level_hash = 0;
+    std::optional<std::uint64_t> m_initial_path_hash;
     bool m_always_run = false;
     bool m_enabled = false;
     bool m_playing = false;

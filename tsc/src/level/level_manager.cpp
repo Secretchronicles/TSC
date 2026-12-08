@@ -143,6 +143,8 @@ Level* LevelManager::Load(std::string levelname, bool loading_sublevel)
     auto filename = load_initial ? replay.Initial_Level_File()
         : recorded_path ? replay.Recorded_Level_Path(levelname) : Resolve_Level_Path(levelname);
     if (loading_sublevel) {
+        if (recorded_path && replay.Matches_Recorded_Initial_Path(levelname))
+            filename = replay.Initial_Level_File();
         const auto requested_name = recorded_path ? path_to_utf8(Trim_Filename(filename, false, false)) : levelname;
         const bool name_only = recorded_path && levelname.find_first_of("/\\") == std::string::npos;
         for (auto* level : objects) {

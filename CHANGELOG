@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep absolute returns to the starting level working when
+	  a replay is moved. Version 9 records a path fingerprint.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Align the rendered gameplay camera to screen pixels so
 	  scrolling does not change the texture sampling phase.
 		(by Lauri Ojansivu)

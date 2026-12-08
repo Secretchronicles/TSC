@@ -115,7 +115,7 @@ def test_replays(tsc, directory):
         remaining = script_payload[script_size + 1:]
     library = after_level[:len(after_level) - len(remaining)]
     records = [header.decode(), *remaining.decode().splitlines()]
-    assert records[0].startswith("TSC-LEVEL-REPLAY-8 "), records[0]
+    assert records[0].startswith("TSC-LEVEL-REPLAY-9 "), records[0]
     assert records[-1] == "E 4", records
 
     def write_records(path, lines, include_library=True):
@@ -133,9 +133,10 @@ def test_replays(tsc, directory):
     assert portable_video.read_bytes() == video.read_bytes()
     level.write_bytes(original_level)
 
-    for version in (6, 7):
+    for version in (6, 7, 8):
         older = directory / f"version-{version}.replay"
-        write_records(older, [records[0].replace("REPLAY-8", f"REPLAY-{version}"), *records[1:]], include_library=False)
+        legacy_header = records[0].rsplit(" ", 1)[0].replace("REPLAY-9", f"REPLAY-{version}")
+        write_records(older, [legacy_header, *records[1:]], include_library=version == 8)
         run("UTC", "--play-replay", older)
 
     if os.name != "nt":
@@ -176,7 +177,7 @@ def test_replays(tsc, directory):
           <property name="uid" value="77"/>
           <property name="type" value="2"/>
           <property name="level_name" value="{child.as_posix()}"/>
-          <property name="return_level_name" value="replay-parent"/>
+          <property name="return_level_name" value="{parent.as_posix()}"/>
         </levelexit>
         <script>
           Timer.every(31) do
@@ -213,8 +214,11 @@ def test_replays(tsc, directory):
     transitions.rename(portable_transitions)
     run("Europe/Helsinki", "--play-replay", portable_transitions)
 
-    # Simulate the absolute Windows destination path carried in a recording.
-    foreign_parent = original_parent.replace(child.as_posix().encode(), b"C:\\recordings\\replay-child.tsclvl")
+    # Simulate absolute Windows paths for both the destination and the cached return.
+    foreign_parent = (
+        original_parent.replace(child.as_posix().encode(), b"C:\\recordings\\replay-child.tsclvl")
+        .replace(parent.as_posix().encode(), b"C:\\recordings\\replay-parent.tsclvl")
+    )
     assert foreign_parent != original_parent
     transition_header, source_metadata, transition_payload = data.split(b"\n", 2)
     checksum = str(source_hash(original_parent)).encode()
@@ -222,8 +226,12 @@ def test_replays(tsc, directory):
     tail = transition_payload[len(original_parent) + 1:]
     assert tail.count(b"L " + checksum + b"\n") == 1
     foreign_replay = portable_directory / "windows-path.replay"
+    path_hash = str(source_hash(b"C:/recordings/replay-parent.tsclvl")).encode()
+    foreign_header = transition_header.rsplit(b" ", 1)[0].replace(
+        b" " + checksum + b" ", b" " + foreign_checksum + b" ", 1
+    )
     foreign_replay.write_bytes(
-        transition_header.replace(b" " + checksum + b" ", b" " + foreign_checksum + b" ", 1)
+        foreign_header + b" " + path_hash
         + b"\n" + source_metadata.rsplit(b" ", 1)[0] + b" " + str(len(foreign_parent)).encode()
         + b"\n" + foreign_parent + b"\n"
         + tail.replace(b"L " + checksum + b"\n", b"L " + foreign_checksum + b"\n", 1)
@@ -344,4 +352,4 @@ if __name__ == "__main__":
         sys.exit(f"Usage: {sys.argv[0]} /path/to/tsc")
     with tempfile.TemporaryDirectory(prefix="tsc-replay-") as scratch:
         test_replays(Path(sys.argv[1]).resolve(), Path(scratch))
-    print("Replay recording, embedded levels and scripts, video export, and v1–v7 compatibility passed.")
+    print("Replay recording, embedded levels and scripts, video export, and v1–v8 compatibility passed.")

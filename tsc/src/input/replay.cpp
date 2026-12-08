@@ -17,7 +17,8 @@
 namespace TSC {
 namespace {
 
-constexpr char replay_header[] = "TSC-LEVEL-REPLAY-8";
+constexpr char replay_header[] = "TSC-LEVEL-REPLAY-9";
+constexpr char script_replay_header[] = "TSC-LEVEL-REPLAY-8";
 constexpr char transition_replay_header[] = "TSC-LEVEL-REPLAY-7";
 constexpr char initial_level_replay_header[] = "TSC-LEVEL-REPLAY-6";
 constexpr char dialog_replay_header[] = "TSC-LEVEL-REPLAY-5";
@@ -48,6 +49,17 @@ std::uint64_t Level_Source_Hash(const std::string& source)
     for (const unsigned char byte : source)
         hash = (hash ^ byte) * 1099511628211ull;
     return hash;
+}
+
+boost::filesystem::path Normalize_Replay_Path(std::string path)
+{
+    std::replace(path.begin(), path.end(), '\\', '/');
+    return utf8_to_path(path).lexically_normal();
+}
+
+std::uint64_t Replay_Path_Hash(const boost::filesystem::path& path)
+{
+    return Level_Source_Hash(path_to_utf8(path.generic_path()));
 }
 
 std::uint64_t Level_File_Hash(const boost::filesystem::path& level_file)
@@ -199,12 +211,20 @@ void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::
         std::uint64_t source_hash;
         unsigned int always_run;
         if (!(parser >> header >> source_hash >> m_seed >> always_run) ||
-            (header != replay_header && header != transition_replay_header && header != initial_level_replay_header && header != dialog_replay_header && header != clock_replay_header && header != seeded_replay_header &&
+            (header != replay_header && header != script_replay_header && header != transition_replay_header && header != initial_level_replay_header && header != dialog_replay_header && header != clock_replay_header && header != seeded_replay_header &&
              header != checksummed_replay_header && header != legacy_replay_header) ||
-            always_run > 1 || !(parser >> std::ws).eof())
+            always_run > 1)
+            throw std::runtime_error("Invalid or unsupported replay header");
+        if (header == replay_header) {
+            std::uint64_t path_hash;
+            if (!(parser >> path_hash))
+                throw std::runtime_error("Invalid replay level path identifier");
+            m_initial_path_hash = path_hash;
+        }
+        if (!(parser >> std::ws).eof())
             throw std::runtime_error("Invalid or unsupported replay header");
         m_level_hash = source_hash;
-        m_embeds_scripts = header == replay_header;
+        m_embeds_scripts = header == replay_header || header == script_replay_header;
         m_embeds_transitions = m_embeds_scripts || header == transition_replay_header;
         const bool embeds_initial = m_embeds_transitions || header == initial_level_replay_header;
         if (embeds_initial) {
@@ -288,7 +308,8 @@ void LevelReplay::Start_Recording()
     if (!m_output)
         throw ReplayLevelError("Cannot open the replay output file");
     m_output.imbue(std::locale::classic());
-    m_output << replay_header << ' ' << m_level_hash << ' ' << m_seed << ' ' << m_always_run << '\n';
+    m_output << replay_header << ' ' << m_level_hash << ' ' << m_seed << ' ' << m_always_run << ' '
+             << Replay_Path_Hash(Normalize_Replay_Path(path_to_utf8(m_initial_level_file))) << '\n';
     if (!m_output.flush())
         throw ReplayLevelError("Cannot write the replay header");
 }
@@ -397,10 +418,14 @@ void LevelReplay::Check_Level_Load(const std::string& filename, const std::strin
 
 boost::filesystem::path LevelReplay::Recorded_Level_Path(const std::string& levelname) const
 {
-    auto normalized = levelname;
-    std::replace(normalized.begin(), normalized.end(), '\\', '/');
-    const auto requested = utf8_to_path(normalized);
+    const auto requested = Normalize_Replay_Path(levelname);
     return (requested.is_absolute() ? requested : m_initial_level_file.parent_path() / requested).lexically_normal();
+}
+
+bool LevelReplay::Matches_Recorded_Initial_Path(const std::string& levelname) const
+{
+    // The fingerprint lets a moved replay recognize its original initial level's path.
+    return m_initial_path_hash && *m_initial_path_hash == Replay_Path_Hash(Normalize_Replay_Path(levelname));
 }
 
 std::optional<ReplaySource> LevelReplay::Read_Embedded_Transition(const std::string& levelname)
