@@ -320,6 +320,12 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
     for (auto* node : root->find("box"))
         Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), Upgrade_Box_Properties);
 
+    for (auto* node : root->find("background|sprite")) {
+        Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [](XmlAttributes& attributes) {
+            attributes.Normalize_Relative_Artwork_Path("image");
+        });
+    }
+
     if (source.engine_version < 47) {
         for (auto* node : root->find("sprite")) {
             std::vector<XmlAttributes> copies;
