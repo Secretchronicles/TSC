@@ -10,6 +10,8 @@ public:
     Spikepot(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
     void DownGrade(bool force = false) override;
+    void Load_From_Savegame(SaveLevelObject* save_object) override;
+    bool Save_To_Savegame_XML_Node(xmlpp::Element* element) const override;
 
 protected:
     Spikepot* Create_Copy() const override;
@@ -18,6 +20,7 @@ protected:
 
 private:
     enum class Phase { Resting, Warning, Raised };
+    void Set_Phase(Phase phase, float wait);
 
     Phase m_phase = Phase::Resting;
     float m_wait = 0.0f;

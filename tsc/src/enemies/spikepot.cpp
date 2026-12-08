@@ -2,11 +2,13 @@
 
 #include "../core/collision.hpp"
 #include "../core/framerate.hpp"
+#include "../core/game_core.hpp"
 #include "../core/i18n.hpp"
 #include "../core/xml_attributes.hpp"
 #include "../gui/hud.hpp"
 #include "../level/level_player.hpp"
 #include "../level/object_factory.hpp"
+#include "../user/savegame/save_level.hpp"
 
 #include <cmath>
 
@@ -35,6 +37,41 @@ Spikepot* Spikepot::Create_Copy() const
     return new Spikepot(attributes, m_sprite_manager);
 }
 
+void Spikepot::Set_Phase(Phase phase, float wait)
+{
+    static constexpr const char* images[] = {"resting", "warning", "raised"};
+    m_phase = phase;
+    m_wait = wait;
+    Set_Image_Set(images[static_cast<int>(phase)]);
+}
+
+void Spikepot::Load_From_Savegame(SaveLevelObject* save_object)
+{
+    Enemy::Load_From_Savegame(save_object);
+    if (m_dead)
+        return;
+
+    auto& properties = save_object->m_properties;
+    const int phase = properties.fetch<int>("spikepot_phase", -1);
+    if (phase < static_cast<int>(Phase::Resting) || phase > static_cast<int>(Phase::Raised))
+        return;
+
+    const GLPoint saved_position(m_pos_x, m_pos_y);
+    const float wait = properties.fetch<float>("spikepot_wait", 0.0f);
+    Set_Phase(static_cast<Phase>(phase), std::isfinite(wait) && wait > 0.0f ? wait : 0.0f);
+    Set_Pos(saved_position.m_x, saved_position.m_y);
+}
+
+bool Spikepot::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
+{
+    Enemy::Save_To_Savegame_XML_Node(element);
+    if (!m_dead) {
+        Add_Property(element, "spikepot_phase", static_cast<int>(m_phase));
+        Add_Property(element, "spikepot_wait", m_wait);
+    }
+    return true;
+}
+
 void Spikepot::Update()
 {
     Enemy::Update();
@@ -49,20 +86,14 @@ void Spikepot::Update()
     case Phase::Resting: {
         if (!Player_Target(100.0f, 65.0f, TargetAnchor::Feet))
             return;
-        m_phase = Phase::Warning;
-        m_wait = 18.0f;
-        Set_Image_Set("warning");
+        Set_Phase(Phase::Warning, 18.0f);
         break;
     }
     case Phase::Warning:
-        m_phase = Phase::Raised;
-        m_wait = 42.0f;
-        Set_Image_Set("raised");
+        Set_Phase(Phase::Raised, 42.0f);
         break;
     case Phase::Raised:
-        m_phase = Phase::Resting;
-        m_wait = 35.0f;
-        Set_Image_Set("resting");
+        Set_Phase(Phase::Resting, 35.0f);
         break;
     }
 }
