@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Place objects from the editor palette in the scene bound
+	  to the editor cursor.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Spawn Beetle Barrage beetles in their parent enemy’s scene.
 		(by Lauri Ojansivu)
 

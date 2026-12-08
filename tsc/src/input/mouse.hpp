@@ -77,6 +77,7 @@ namespace TSC {
 
         // Bind editor hit-testing and edits to the current scene.
         void Set_Editor_Sprite_Manager(SpriteManager* sprites);
+        SpriteManager* Get_Editor_Sprite_Manager() const { return m_editor_sprites; }
 
         // Set active/visible
         virtual void Set_Active(bool enabled);

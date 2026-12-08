@@ -1337,6 +1337,10 @@ bool EditorMenuEntry::on_image_mouse_down(const CEGUI::EventArgs& ev)
     // see http://static.cegui.org.uk/docs/0.8.7/classCEGUI_1_1Window.html#a073c0f8e07cad39c21dce04cc2e49b3c.
     const CEGUI::MouseEventArgs& event = static_cast<const CEGUI::MouseEventArgs&>(ev);
 
+    auto* sprites = pMouseCursor->Get_Editor_Sprite_Manager();
+    if (!sprites)
+        return false;
+
     const Sprite* p_template_sprite = static_cast<const Sprite*>(event.window->getUserData());
 
     // Create the new sprite
@@ -1348,14 +1352,8 @@ bool EditorMenuEntry::on_image_mouse_down(const CEGUI::EventArgs& ev)
 
     // Add the new sprite to the level / world and attach it to the mouse cursor,
     // ensuring the cursor is centered on the object.
-    if (Game_Mode == MODE_LEVEL) {
-        p_new_sprite->Set_Sprite_Manager(pActive_Level->m_sprite_manager);
-        pActive_Level->m_sprite_manager->Add(p_new_sprite);
-    }
-    else {
-        p_new_sprite->Set_Sprite_Manager(pActive_Overworld->m_sprite_manager);
-        pActive_Overworld->m_sprite_manager->Add(p_new_sprite);
-    }
+    p_new_sprite->Set_Sprite_Manager(sprites);
+    sprites->Add(p_new_sprite);
 
     pMouseCursor->Record_Added_Objects({p_new_sprite}, p_new_sprite);
     pMouseCursor->Set_Hovered_Object(p_new_sprite);
