@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Find the full system MRuby runtime after discarding a cached core library.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Recognize actual Army shells and bosses when handling shell impacts.
 		(by Lauri Ojansivu)
 
