@@ -830,13 +830,17 @@ void Sprite::Set_Runtime_Pos(float x, float y)
     m_pos_y = y;
     Update_Position_Rect();
 
-    if (relocated && !m_ground_riders.empty()) {
-        // A direct relocation bypasses movement collision checks. Rechecking
-        // a rider may remove it from this list or assign it to another sprite.
-        const auto riders = m_ground_riders;
-        for (auto* rider : riders)
-            rider->Check_on_Ground();
-    }
+    if (!relocated)
+        return;
+
+    // A direct relocation bypasses movement collision checks.
+    if (auto* moving = dynamic_cast<MovingSprite*>(this); moving && moving->Has_Ground_Contact())
+        moving->Check_on_Ground();
+
+    // Rechecking a rider may remove it from this list or assign it to another sprite.
+    const auto riders = m_ground_riders;
+    for (auto* rider : riders)
+        rider->Check_on_Ground();
 }
 
 void Sprite::Set_Pos_X(float x, bool new_startpos /* = false */)
