@@ -69,8 +69,10 @@ void FlyingBook::Load_From_Savegame(SaveLevelObject* save_object)
     m_phase = static_cast<Phase>(phase);
     m_wait = string_to_float(save_object->Get_Value("book_wait"));
     if (m_phase != Phase::Hovering) {
-        m_perch = GLPoint(string_to_float(save_object->Get_Value("book_perch_x")),
-                          string_to_float(save_object->Get_Value("book_perch_y")));
+        const float x = save_object->m_properties.fetch<float>("book_perch_x", m_start_pos_x);
+        const float y = save_object->m_properties.fetch<float>("book_perch_y", m_start_pos_y);
+        m_perch = GLPoint(std::isfinite(x) ? x : m_start_pos_x,
+                          std::isfinite(y) ? y : m_start_pos_y);
     }
     const bool attacking = m_phase == Phase::Warning || m_phase == Phase::Diving;
     Set_Image_Set(attacking ? "dive" : "hover");

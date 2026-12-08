@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Use a flying book’s original perch when an older save
+	  omits its return position.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Let flying books target players below them even when a
 	  closer player is above.
 		(by Lauri Ojansivu)
