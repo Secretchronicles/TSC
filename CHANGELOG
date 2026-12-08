@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Edit the actor path of a selected waypoint directly in the
+	  cinematic trigger timeline.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep same-level exit camera routes when renaming a path
 	  in the level editor.
 		(by Lauri Ojansivu)

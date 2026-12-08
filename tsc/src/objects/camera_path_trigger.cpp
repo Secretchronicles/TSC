@@ -447,12 +447,11 @@ void CameraPathTrigger::Editor_Activate()
     auto* waypoint_volume = segment_number("camera_trigger_waypoint_volume",
         CEGUI::Spinner::Integer, 0, 100, 5, &PathSegment::m_camera_sound_percent);
 
-    const auto segment_text = [&windows, timeline, selected_segment, update_timing]
-        (const char* name, std::string PathSegment::* setting) {
-        auto* field = static_cast<CEGUI::Editbox*>(windows.createWindow("TSCLook256/Editbox", name));
-        field->setEnabled(false);
+    const auto bind_segment_text = [timeline, selected_segment, update_timing]
+        (CEGUI::Window* control, CEGUI::Editbox* field, std::string PathSegment::* setting) {
+        control->setEnabled(false);
         timeline->subscribeEvent(CEGUI::MultiColumnList::EventSelectionChanged,
-            [selected_segment, field, setting](const CEGUI::EventArgs&) {
+            [selected_segment, control, field, setting](const CEGUI::EventArgs&) {
                 const auto* segment = selected_segment();
                 field->setMutedState(true);
                 if (segment)
@@ -460,7 +459,7 @@ void CameraPathTrigger::Editor_Activate()
                 else
                     field->setText("");
                 field->setMutedState(false);
-                field->setEnabled(segment != nullptr);
+                control->setEnabled(segment != nullptr);
                 return true;
             });
         field->subscribeEvent(CEGUI::Editbox::EventTextChanged,
@@ -472,12 +471,20 @@ void CameraPathTrigger::Editor_Activate()
                 update_timing();
                 return true;
             });
+    };
+    const auto segment_text = [&windows, bind_segment_text]
+        (const char* name, std::string PathSegment::* setting) {
+        auto* field = static_cast<CEGUI::Editbox*>(windows.createWindow("TSCLook256/Editbox", name));
+        bind_segment_text(field, field, setting);
         return field;
     };
     auto* waypoint_caption = segment_text("camera_trigger_waypoint_caption", &PathSegment::m_camera_caption);
     auto* waypoint_cue = segment_text("camera_trigger_waypoint_cue", &PathSegment::m_camera_cue);
     auto* waypoint_sound = segment_text("camera_trigger_waypoint_sound", &PathSegment::m_camera_sound);
-
+    auto* waypoint_actor_path = static_cast<CEGUI::Combobox*>(
+        windows.createWindow("TSCLook256/Combobox", "camera_trigger_waypoint_actor_path"));
+    Path::Add_Editor_Path_Items(*waypoint_actor_path, *m_sprite_manager);
+    bind_segment_text(waypoint_actor_path, waypoint_actor_path->getEditbox(), &PathSegment::m_camera_actor_path);
 
     const auto update_path_button = [edit_path, find_path] {
         edit_path->setText(find_path() ? UTF8_("Edit path") : UTF8_("Create path"));
@@ -612,6 +619,8 @@ void CameraPathTrigger::Editor_Activate()
         UTF8_("Select a waypoint below to set the speed of the segment ending there as a percentage of the trigger speed."), waypoint_speed);
     pLevel_Editor->Add_Config_Widget(UTF8_("Waypoint pause"),
         UTF8_("Select a waypoint below to set how long the camera waits there in seconds."), waypoint_pause);
+    pLevel_Editor->Add_Config_Widget(UTF8_("Actor path"),
+        UTF8_("Path followed by the selected waypoint's moving actor. Leave empty to use the camera segment."), waypoint_actor_path);
     pLevel_Editor->Add_Config_Widget(UTF8_("Caption"),
         UTF8_("Message shown at the selected waypoint."), waypoint_caption);
     pLevel_Editor->Add_Config_Widget(UTF8_("Script cue"),
