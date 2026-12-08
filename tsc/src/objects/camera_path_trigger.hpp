@@ -18,6 +18,7 @@ class CameraPathTrigger final : public Sprite {
 public:
     CameraPathTrigger(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
+    void Destroy() override;
     bool Play(float elapsed_ticks = 0.0f);
     bool Stop();
     void Update_Path_Reference(const std::string& previous, const std::string& identifier);

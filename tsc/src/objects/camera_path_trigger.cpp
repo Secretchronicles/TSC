@@ -233,6 +233,13 @@ bool CameraPathTrigger::Play(float elapsed_ticks)
     return true;
 }
 
+void CameraPathTrigger::Destroy()
+{
+    Sprite::Destroy();
+    if (m_auto_destroy)
+        Stop();
+}
+
 bool CameraPathTrigger::Stop()
 {
     if (!pActive_Camera || !pActive_Camera->Stop_Path(*this))
