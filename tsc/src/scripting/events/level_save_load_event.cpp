@@ -14,8 +14,17 @@
 
 #include "level_save_load_event.hpp"
 
+#include <algorithm>
+
 using namespace TSC;
 using namespace TSC::Scripting;
+
+
+namespace {
+
+constexpr char handler_name_key[] = "__tsc_save_handler";
+
+}
 
 /**
  * `is_save' specifies if this is a save operation (true) or
@@ -38,24 +47,29 @@ void LevelSaveLoadEvent::Run_MRuby_Callback(MRubyInterpreter* p_mruby, mrb_value
     // interact with `storage' (type Level::SaveSerializer) as the
     // mruby interface.
     mrb_state* p_state = p_mruby->Get_MRuby_State();
+    const auto* name = p_mruby->Get_Save_Handler_Name(callback);
     mrb_value storage  = mrb_obj_new(p_state, mrb_class_get(p_state, "SaveSerializer"), 0, nullptr);
     mrb_int key        = p_mruby->Protect_From_GC(storage); // Ensure `storage' is not garbage-collected during callback run
 
     if (m_is_save) {
         mrb_funcall(p_state, callback, "call", 2, storage, mrb_true_value());
-        ScriptData* p_data = Get_Data_Ptr<ScriptData>(p_state, storage);
-        m_cpp_storage.push_back(*p_data);
+        auto* data = Get_Data_Ptr<ScriptData>(p_state, storage);
+        m_cpp_storage.push_back(*data);
+        if (name)
+            m_cpp_storage.back()[handler_name_key] = {"string", *name};
     }
     else {
-        // Exchange the wrapped C++ object with the one set with
-        // Set_Storage() to make the loaded data vailable.
-        if (m_cpp_storage.size() > 0) {
-            delete Get_Data_Ptr<ScriptData>(p_state, storage);
-            DATA_PTR(storage) = new ScriptData(m_cpp_storage.front());
-            m_cpp_storage.erase(m_cpp_storage.begin());
-        }
-        else {
-            std::cerr << "Warning: Malformed script storage in save file, providing empty storage for this handler" << std::endl;
+        const auto found = std::find_if(m_cpp_storage.begin(), m_cpp_storage.end(), [name](const auto& data) {
+            const auto marker = data.find(handler_name_key);
+            if (!name)
+                return marker == data.end();
+            return marker != data.end() && marker->second.second == *name;
+        });
+        if (found != m_cpp_storage.end()) {
+            auto* data = Get_Data_Ptr<ScriptData>(p_state, storage);
+            *data = std::move(*found);
+            data->erase(handler_name_key);
+            m_cpp_storage.erase(found);
         }
 
         mrb_funcall(p_state, callback, "call", 2, storage, mrb_false_value());

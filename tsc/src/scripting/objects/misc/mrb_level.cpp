@@ -130,26 +130,15 @@
  * load operations will be printed to the game console (which
  * can be made visible by pressing [F7] in a level).
  *
- * Handlers for the B<save_load> event B<must not> be defined in a
- * conditional clause of any kind. To comply with this restriction,
- * simply define any handlers on the level script's toplevel. If
- * you need conditional saving/loading, place the conditional
- * I<inside> the B<save_load> event handler.
+ * Use C<Level.on_save_load("switches")> to give a handler a stable
+ * name. Its saved data follows that name even when named handlers are
+ * reordered, added, or removed. Names must be unique within the level.
+ * A new named handler receives empty storage when a save has no entry
+ * for that name.
  *
- * The reason for this restriction is that the game assumes that
- * one entry in the savegame's script data section corresponds to
- * exactly one B<save_load> handler. On savegame loading, it
- * deconstructs the savegame's script data entries one by one and
- * passes each deserialised entry to the next event handler defined.
- * If B<save_load> handlers are defined under a condition, the
- * assumption breaks and it is not foreseeable which event handler
- * receives which storage entry.
- *
- * It is recommended to not register more than one event handler
- * for the B<save_load> event. It is possible, but complicates
- * compliance with the above restrictions. Registration of additional
- * event handlers for B<save_load> is mostly useful for scripts that
- * are part of the SSL.
+ * Handlers without a name retain the legacy behavior and read unnamed
+ * entries in registration order. Keep the order of those handlers
+ * stable when existing saves should remain compatible.
  *
  * =head2 Internal note
  *
@@ -193,7 +182,30 @@ using namespace TSC::Scripting;
  * Events
  ***************************************/
 
-MRUBY_IMPLEMENT_EVENT(save_load);
+static mrb_value On_Save_Load(mrb_state* state, mrb_value self)
+{
+    const char* name = nullptr;
+    auto callback = mrb_nil_value();
+    mrb_get_args(state, "|z&", &name, &callback);
+    if (mrb_nil_p(callback))
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "A save/load handler block is required");
+
+    auto* interpreter = Get_Script_Sprite_Manager(state)->Get_Script_Interpreter();
+    if (interpreter->Get_Save_Handler_Name(callback))
+        mrb_raise(state, MRB_ARGUMENT_ERROR(state), "A named save/load handler block cannot be registered twice");
+
+    if (name) {
+        const auto& callbacks = pSavegame->event_handlers(state, "save_load");
+        const bool registered = std::any_of(callbacks.begin(), callbacks.end(), [&](mrb_value other) {
+            return mrb_obj_eq(state, callback, other);
+        });
+        if (!*name || registered || !interpreter->Register_Save_Handler_Name(callback, name))
+            mrb_raise(state, MRB_ARGUMENT_ERROR(state), "A save/load handler requires a unique, nonempty name and block");
+    }
+
+    auto event = mrb_str_new_lit(state, "save_load");
+    return mrb_funcall_with_block(state, self, mrb_intern_cstr(state, "bind"), 1, &event, callback);
+}
 
 static Level& Script_Level(mrb_state* state)
 {
@@ -1302,7 +1314,7 @@ void TSC::Scripting::Init_Level(mrb_state* p_state)
 
     mrb_define_method(p_state, p_rcLevel, "data", Get_Data, MRB_ARGS_REQ(2));
     mrb_define_method(p_state, p_rcLevel, "set_data", Set_Data, MRB_ARGS_REQ(3));
-    mrb_define_method(p_state, p_rcLevel, "on_save_load", MRUBY_EVENT_HANDLER(save_load), MRB_ARGS_NONE());
+    mrb_define_method(p_state, p_rcLevel, "on_save_load", On_Save_Load, MRB_ARGS_OPT(1) | MRB_ARGS_BLOCK());
 
     struct RClass* p_rcLevel_StackEntry = mrb_define_class_under(p_state, p_rcLevel, "StackEntry", p_state->object_class);
 

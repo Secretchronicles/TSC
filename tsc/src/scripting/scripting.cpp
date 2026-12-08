@@ -386,6 +386,21 @@ void MRubyInterpreter::Load_Scripts()
 
 }
 
+bool MRubyInterpreter::Register_Save_Handler_Name(mrb_value callback, const std::string& name)
+{
+    if (std::any_of(m_save_handler_names.begin(), m_save_handler_names.end(),
+                    [&name](const auto& entry) { return entry.second == name; }))
+        return false;
+
+    return m_save_handler_names.emplace(mrb_obj_id(callback), name).second;
+}
+
+const std::string* MRubyInterpreter::Get_Save_Handler_Name(mrb_value callback) const
+{
+    const auto found = m_save_handler_names.find(mrb_obj_id(callback));
+    return found == m_save_handler_names.end() ? nullptr : &found->second;
+}
+
 void MRubyInterpreter::Register_Callback(mrb_value callback, std::shared_ptr<const bool> enabled)
 {
     // Note we need to lock the access to the list of callbacks

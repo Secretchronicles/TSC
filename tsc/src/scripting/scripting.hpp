@@ -95,6 +95,8 @@ namespace TSC {
             void Evaluate_Timer_Callbacks();
             void Set_Timers_Paused(bool paused);
             bool Timers_Paused() const { return m_timers_paused; }
+            bool Register_Save_Handler_Name(mrb_value callback, const std::string& name);
+            const std::string* Get_Save_Handler_Name(mrb_value callback) const;
             // Returns the underlying mrb_state*.
             mrb_state* Get_MRuby_State();
             // Returns the game console execution context.
@@ -116,6 +118,7 @@ namespace TSC {
             std::vector<PendingCallback> m_callbacks;
             // Level entry or leaving the editor enables script timers.
             bool m_timers_paused = true;
+            std::map<mrb_int, std::string> m_save_handler_names;
             boost::mutex m_callback_mutex;
 
             // Load all MRuby wrapper classes for the C++ classes
