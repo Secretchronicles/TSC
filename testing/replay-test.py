@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise replay recording, playback, and export with a built TSC and a display."""
 
+from concurrent.futures import ThreadPoolExecutor
 import os
 import shutil
 from pathlib import Path
@@ -336,6 +337,22 @@ def test_replays(tsc, directory):
     run("UTC", "--play-replay", replay, "--video", missing_directory_video,
         error="The replay video output directory does not exist")
     assert not missing_directory_video.parent.exists()
+
+    shared_video = directory / "concurrent.y4m"
+
+    def export_shared():
+        return subprocess.run(
+            [tsc, "--play-replay", replay, "--video", shared_video],
+            cwd=directory, env={**environment, "TZ": "UTC"},
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=30,
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as exports:
+        first, second = [exports.submit(export_shared) for _ in range(2)]
+        results = sorted((first.result(), second.result()), key=lambda result: result.returncode)
+    assert [result.returncode for result in results] == [0, 1], [result.stdout for result in results]
+    assert "The video output file already exists" in results[1].stdout, results[1].stdout
+    check_video(shared_video)
 
     sized_video = directory / "clock-801x601.y4m"
     run("UTC", "--play-replay", replay, level, "--video", sized_video, "--video-size", "801x601")

@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Prevent concurrent replay exports from writing the same video file.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep a title-menu replay open and paused if video export fails.
 		(by Lauri Ojansivu)
 

@@ -7,6 +7,7 @@
 #include "../core/filesystem/resource_manager.hpp"
 #include <algorithm>
 #include <array>
+#include <cerrno>
 #include <charconv>
 #include <ctime>
 #include <locale>
@@ -487,9 +488,9 @@ bool LevelReplay::Read_Frame(ReplayFrame& frame)
         if (m_input.eof() && !m_input.bad() && m_input.gcount() == 0) {
             if (m_require_end)
                 throw ReplayLevelError("The replay is missing its end record");
-            if (m_video.is_open() && !m_video.flush())
-                throw ReplayLevelError("Cannot finish writing the replay video");
             m_playback_finished = true;
+            if (m_video && std::fclose(m_video.release()) != 0)
+                throw ReplayVideoError("Cannot finish writing the replay video");
             return false;
         }
         throw ReplayLevelError("Truncated or oversized replay frame");
@@ -504,9 +505,9 @@ bool LevelReplay::Read_Frame(ReplayFrame& frame)
         if (!(parser >> record >> frames) || record != "E" || frames != m_frame_count ||
             !(parser >> std::ws).eof() || m_input.peek() != std::char_traits<char>::eof() || m_input.bad())
             throw ReplayLevelError("Invalid replay end record or unexpected data after it");
-        if (m_video.is_open() && !m_video.flush())
-            throw ReplayLevelError("Cannot finish writing the replay video");
         m_playback_finished = true;
+        if (m_video && std::fclose(m_video.release()) != 0)
+            throw ReplayVideoError("Cannot finish writing the replay video");
         return false;
     }
 
@@ -581,9 +582,7 @@ void LevelReplay::Open_Video(const boost::filesystem::path& filename, std::optio
 
 void LevelReplay::Cancel_Video()
 {
-    if (m_video.is_open())
-        m_video.close();
-    m_video.clear();
+    m_video.reset();
     m_video_path.clear();
     m_requested_video_size.reset();
     m_video_width = 0;
@@ -602,19 +601,22 @@ void LevelReplay::Write_Video_Frame(unsigned int width, unsigned int height, con
         if (m_requested_video_size && *m_requested_video_size != sf::Vector2u(width, height))
             throw ReplayVideoError("The window could not provide the requested replay video size");
         // A failed level load or an invalid first frame leaves no video file.
-        boost::system::error_code error;
-        if (boost::filesystem::exists(boost::filesystem::symlink_status(m_video_path, error)))
-            throw ReplayVideoError("The video output file already exists");
-        if (error && error != boost::system::errc::no_such_file_or_directory)
-            throw ReplayVideoError("Cannot check the replay video output file");
-        m_video.open(m_video_path, std::ios::binary);
-        if (!m_video)
+        // Create the file exclusively so a concurrent export cannot truncate it.
+#ifdef _WIN32
+        m_video.reset(_wfopen(m_video_path.c_str(), L"wbx"));
+#else
+        m_video.reset(std::fopen(m_video_path.c_str(), "wbx"));
+#endif
+        if (!m_video) {
+            if (errno == EEXIST)
+                throw ReplayVideoError("The video output file already exists");
             throw ReplayVideoError("Cannot open the replay video");
-        m_video.imbue(std::locale::classic());
+        }
         m_video_width = width;
         m_video_height = height;
-        m_video << "YUV4MPEG2 W" << width << " H" << height << " F" << speedfactor_fps
-                << ":1 Ip A1:1 C444 XCOLORRANGE=LIMITED\n";
+        if (std::fprintf(m_video.get(), "YUV4MPEG2 W%u H%u F%d:1 Ip A1:1 C444 XCOLORRANGE=LIMITED\n",
+                         width, height, speedfactor_fps) < 0)
+            throw ReplayVideoError("Cannot write the replay video");
     }
     else if (width != m_video_width || height != m_video_height) {
         throw ReplayVideoError("Window size changed during replay video export");
@@ -636,9 +638,8 @@ void LevelReplay::Write_Video_Frame(unsigned int width, unsigned int height, con
         }
     }
 
-    m_video << "FRAME\n";
-    m_video.write(reinterpret_cast<const char*>(planes.data()), static_cast<std::streamsize>(planes.size()));
-    if (!m_video)
+    if (std::fputs("FRAME\n", m_video.get()) == EOF ||
+        std::fwrite(planes.data(), 1, planes.size(), m_video.get()) != planes.size())
         throw ReplayVideoError("Cannot write the replay video");
 }
 

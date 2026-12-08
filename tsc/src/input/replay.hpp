@@ -5,6 +5,8 @@
 #include <boost/filesystem/fstream.hpp>
 #include <optional>
 #include <cstdint>
+#include <cstdio>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -96,7 +98,7 @@ private:
     std::string m_embedded_initial_level;
     boost::filesystem::ifstream m_input;
     boost::filesystem::ofstream m_output;
-    boost::filesystem::ofstream m_video;
+    std::unique_ptr<std::FILE, decltype(&std::fclose)> m_video{nullptr, &std::fclose};
     boost::filesystem::path m_video_path;
     std::optional<sf::Vector2u> m_requested_video_size;
     unsigned int m_video_width = 0;
