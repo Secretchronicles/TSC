@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Restore Army Boss's health, shell phase and attack timers from saved games.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Stop dispatching a collision when its Ruby callback deactivates a sprite.
 		(by Lauri Ojansivu)
 

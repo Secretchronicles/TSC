@@ -33,6 +33,7 @@
 #include "../../core/editor/editor.hpp"
 #include "../../level/level_editor.hpp"
 #include "../../scripting/events/downgrade_event.hpp"
+#include "../../user/savegame/save_level.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -145,6 +146,77 @@ xmlpp::Element* ArmyBoss::Save_To_XML_Node(xmlpp::Element* p_element)
     Add_Property(p_node, "level_ends_if_killed", m_level_ends_if_killed);
 
     return p_node;
+}
+
+void ArmyBoss::Load_From_Savegame(SaveLevelObject* save_object)
+{
+    auto& properties = save_object->m_properties;
+    const int state = properties.fetch<int>("army_boss_state", -1);
+    const bool has_phase = state >= ARMYBOSS_WALK && state <= ARMYBOSS_STAND_ANGRY;
+    if (has_phase) {
+        m_hits = std::clamp(properties.fetch<int>("army_boss_hits", 0), 0, std::max(0, m_max_hits - 1));
+        m_downgrade_count = std::clamp(properties.fetch<int>("army_boss_downgrades", 0),
+                                       0, std::max(0, m_max_downgrade_count - 1));
+        // Select the phase's image before restoring position and velocity.
+        Set_Boss_Moving_State(static_cast<ArmyBossState>(state));
+        Update_Velocity_Max();
+    }
+
+    Enemy::Load_From_Savegame(save_object);
+    m_shell_attack = ShellAttack::Rolling;
+    m_shell_player.reset();
+
+    if (m_dead) {
+        if (m_active && m_scale_x > 0.1f) {
+            Set_Image_Set("dead");
+            Set_Scale_Affects_Rect(true);
+        }
+        else {
+            MovingSprite::Set_Image(nullptr, false, false);
+        }
+        return;
+    }
+    if (!has_phase)
+        return;
+
+    const auto timer = [&properties](const char* key) {
+        const float value = properties.fetch<float>(key, 0.0f);
+        return std::isfinite(value) ? std::max(0.0f, value) : 0.0f;
+    };
+    m_counter = timer("army_boss_phase_elapsed");
+    m_run_time_counter = timer("army_boss_shell_elapsed");
+    m_player_counter = timer("army_boss_kick_cooldown");
+    Update_Rotation_Hor();
+
+    if (m_boss_state == ARMYBOSS_SHELL_RUN) {
+        const int attack = properties.fetch<int>("army_boss_shell_attack", 0);
+        if (attack >= static_cast<int>(ShellAttack::Rolling) && attack <= static_cast<int>(ShellAttack::Diving))
+            m_shell_attack = static_cast<ShellAttack>(attack);
+        if (m_shell_attack == ShellAttack::Diving) {
+            const float rotation = properties.fetch<float>("army_boss_shell_rotation", 0.0f);
+            if (std::isfinite(rotation))
+                Set_Rotation_Z(rotation);
+        }
+    }
+}
+
+bool ArmyBoss::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
+{
+    Enemy::Save_To_Savegame_XML_Node(element);
+    if (!m_dead) {
+        Add_Property(element, "army_boss_state", static_cast<int>(m_boss_state));
+        Add_Property(element, "army_boss_hits", m_hits);
+        Add_Property(element, "army_boss_downgrades", m_downgrade_count);
+        Add_Property(element, "army_boss_phase_elapsed", m_counter);
+        if (m_boss_state == ARMYBOSS_SHELL_RUN) {
+            Add_Property(element, "army_boss_shell_elapsed", m_run_time_counter);
+            Add_Property(element, "army_boss_kick_cooldown", m_player_counter);
+            Add_Property(element, "army_boss_shell_attack", static_cast<int>(m_shell_attack));
+            if (m_shell_attack == ShellAttack::Diving)
+                Add_Property(element, "army_boss_shell_rotation", m_rotation);
+        }
+    }
+    return true;
 }
 
 void ArmyBoss::Set_Max_Hits(int nmax_hits)
