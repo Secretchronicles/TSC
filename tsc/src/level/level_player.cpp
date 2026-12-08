@@ -34,6 +34,9 @@
 #include "../enemies/rokko.hpp"
 #include "../enemies/spika.hpp"
 #include "../enemies/shell.hpp"
+#include "../objects/jewel.hpp"
+#include "../objects/powerups/cookie.hpp"
+#include "../objects/powerups/fireplant.hpp"
 #include "../objects/powerups/powerup.hpp"
 #include "../objects/rescue_item.hpp"
 #include "../objects/text_box.hpp"
@@ -3913,6 +3916,13 @@ void LevelPlayer::Update_Kill_Multiplier(void)
     }
 }
 
+// These pickups receive contact from the player. Animated jewels handle their own contacts.
+static bool Is_Player_Contact_Pickup(const Sprite& object)
+{
+    return dynamic_cast<const FirePlant*>(&object) ||
+        dynamic_cast<const Cookie*>(&object) || typeid(object) == typeid(Jewel);
+}
+
 CollisionValidType LevelPlayer::Validate_Collision(Sprite* obj)
 {
     // Dead players ignore contacts. Living players can pass through each other.
@@ -4084,20 +4094,8 @@ CollisionValidType LevelPlayer::Validate_Collision(Sprite* obj)
 
             return COL_VTYPE_NOT_VALID;
         }
-        switch (obj->m_type) {
-        case TYPE_FIREPLANT:
-        case TYPE_JEWEL:
-        case TYPE_COOKIE: {
-            if (!obj->m_active) {
-                return COL_VTYPE_NOT_VALID;
-            }
-
-            return COL_VTYPE_INTERNAL;
-        }
-        default: {
-            break;
-        }
-        }
+        if (Is_Player_Contact_Pickup(*obj))
+            return obj->m_active ? COL_VTYPE_INTERNAL : COL_VTYPE_NOT_VALID;
     }
 
     return COL_VTYPE_NOT_VALID;
@@ -4280,7 +4278,7 @@ void LevelPlayer::Handle_Collision_Massive(ObjectCollision* collision)
     }
 
     // send back if item
-    if (col_obj->m_type == TYPE_FIREPLANT || col_obj->m_type == TYPE_JEWEL || col_obj->m_type == TYPE_COOKIE) {
+    if (Is_Player_Contact_Pickup(*col_obj)) {
         Send_Collision(collision);
         return;
     }
