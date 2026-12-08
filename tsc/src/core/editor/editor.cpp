@@ -61,7 +61,8 @@ public:
         }), paths.end());
         std::sort(paths.begin(), paths.end());
         for (const auto& path : paths) {
-            auto* item = new CEGUI::ListboxTextItem(path_to_utf8(path.lexically_relative(directory)));
+            const auto label = path_to_utf8(path.lexically_relative(directory).generic_path());
+            auto* item = new CEGUI::ListboxTextItem(reinterpret_cast<const CEGUI::utf8*>(label.c_str()));
             item->setSelectionBrushImage("TSCLook256/MultiListSelectionBrush");
             files->addItem(item);
         }

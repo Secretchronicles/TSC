@@ -48,6 +48,22 @@ using namespace std;
 
 namespace TSC {
 
+namespace {
+
+std::string Artwork_Path_Text(const fs::path& path)
+{
+    if (path.is_absolute()) {
+        const auto pixmaps = pResource_Manager->Get_Game_Pixmaps_Directory().lexically_normal();
+        const auto relative = path.lexically_normal().lexically_relative(pixmaps);
+        // Keep bundled artwork portable and retain the actual path of external files.
+        if (!relative.empty() && !relative.is_absolute() && *relative.begin() != "..")
+            return path_to_utf8(relative.generic_path());
+    }
+    return path_to_utf8(path.generic_path());
+}
+
+} // namespace
+
 /* *** *** *** *** *** *** *** *** CollidingSprite *** *** *** *** *** *** *** *** *** */
 
 CollidingSprite::CollidingSprite(SpriteManager* sprite_manager)
@@ -542,16 +558,11 @@ xmlpp::Element* Sprite::Save_To_XML_Node(xmlpp::Element* p_element)
         Add_Property(p_node, "editor_group", m_editor_group);
 
     // image
-    auto img_filename = Get_Artwork_Path();
+    const auto img_filename = Get_Artwork_Path();
     if (img_filename.empty())
         cerr << "Warnung: Sprite::Save_To_XML_Node() no image from type '" << m_type << "'" << endl;
 
-    // Only save the relative part of the filename -- otherwise the
-    // generated levels wouldn’t be portable.
-    if (img_filename.is_absolute())
-        img_filename = fs::relative(img_filename, pResource_Manager->Get_Game_Pixmaps_Directory());
-
-    Add_Property(p_node, "image", img_filename.generic_string());
+    Add_Property(p_node, "image", Artwork_Path_Text(img_filename));
 
     if (m_conveyor_speed != 0.0f)
         Add_Property(p_node, "conveyor_speed", m_conveyor_speed);
@@ -623,12 +634,8 @@ bool Sprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
         Add_Property(p_element, "active", 0);
 
     const bool replaced_image = !m_anim_enabled && m_image && m_image != m_start_image && !m_image->m_path.empty();
-    if (replaced_image) {
-        auto path = m_image->m_path;
-        if (path.is_absolute())
-            path = fs::relative(path, pResource_Manager->Get_Game_Pixmaps_Directory());
-        Add_Property(p_element, "sprite_image", path.generic_string());
-    }
+    if (replaced_image)
+        Add_Property(p_element, "sprite_image", Artwork_Path_Text(m_image->m_path));
     // Spawned sprite definitions already contain their current collision mode.
     const bool changed_collision = !m_spawned && m_massive_type != m_start_massive_type;
     if (changed_collision)
@@ -1676,10 +1683,8 @@ void Sprite::Editor_Activate(void)
 
     p_editor->Add_Config_Widget(UTF8_("Image"), UTF8_("Image filename"), editbox);
 
-    auto rel = Get_Artwork_Path();
-    if (rel.is_absolute())
-        rel = fs::relative(rel, pResource_Manager->Get_Game_Pixmaps_Directory());
-    editbox->setText(path_to_utf8(rel));
+    const auto artwork_text = Artwork_Path_Text(Get_Artwork_Path());
+    editbox->setText(reinterpret_cast<const CEGUI::utf8*>(artwork_text.c_str()));
     editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&Sprite::Editor_Image_Text_Changed, this));
 
     auto* browse = wmgr.createWindow("TSCLook256/Button", "editor_sprite_browse");
@@ -1687,8 +1692,10 @@ void Sprite::Editor_Activate(void)
     browse->subscribeEvent(CEGUI::PushButton::EventClicked, CEGUI::Event::Subscriber(
         [p_editor, editbox](const CEGUI::EventArgs&) {
             const auto path = p_editor->Choose_Artwork(utf8_to_path(editbox->getText().c_str()), _("Choose artwork"));
-            if (!path.empty())
-                editbox->setText(path_to_utf8(path));
+            if (!path.empty()) {
+                const auto artwork_text = Artwork_Path_Text(path);
+                editbox->setText(reinterpret_cast<const CEGUI::utf8*>(artwork_text.c_str()));
+            }
             return true;
         }));
     p_editor->Add_Config_Widget(UTF8_("Artwork"), UTF8_("Choose artwork"), browse);

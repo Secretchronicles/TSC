@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep external sprite artwork paths intact in the editor and
+	  save files, including Unicode filenames.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Honor zero coordinates in collision queries so movement
 	  correctly detects obstacles when either coordinate is zero.
 		(by Lauri Ojansivu)
