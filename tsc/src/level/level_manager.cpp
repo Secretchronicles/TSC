@@ -137,33 +137,42 @@ Level* LevelManager::New(std::string levelname)
 Level* LevelManager::Load(std::string levelname, bool loading_sublevel)
 {
     auto& replay = Get_Level_Replay();
-    const auto& embedded = replay.Embedded_Initial_Level();
-    const bool load_embedded = !loading_sublevel && !embedded.empty();
-    const auto filename = load_embedded ? replay.Initial_Level_File() : Resolve_Level_Path(levelname);
+    const auto& initial = replay.Embedded_Initial_Level();
+    const bool load_initial = !loading_sublevel && !initial.empty();
+    auto filename = load_initial ? replay.Initial_Level_File() : Resolve_Level_Path(levelname);
     if (loading_sublevel) {
+        const auto requested = utf8_to_path(levelname);
+        const bool use_embedded_name = replay.Plays_Embedded_Transitions() && !requested.is_absolute();
+        const auto requested_name = use_embedded_name
+            ? path_to_utf8(Trim_Filename(requested, false, false)) : levelname;
         for (auto* level : objects) {
             if ((!filename.empty() && level->Get_Filename() == filename) ||
-                (filename.empty() && level->Get_Level_Name() == levelname))
+                (replay.Plays_Embedded_Transitions() && requested.is_absolute() && level->Get_Filename() == requested) ||
+                ((filename.empty() || use_embedded_name) && level->Get_Level_Name() == requested_name))
                 return level;
         }
     }
 
+    auto transition = replay.Read_Embedded_Transition(levelname);
+    if (transition)
+        filename = transition->filename;
+    const auto& source = transition ? transition->source : initial;
     std::unique_ptr<Level> level;
     try {
-        level.reset(load_embedded ? Level::Load_From_File(filename, embedded) : Level::Load_From_File(filename));
+        level.reset(Level::Load_From_File(filename, source));
     }
     catch (const InvalidLevelError& error) {
-        if (Get_Level_Replay().Enabled())
+        if (replay.Enabled())
             throw ReplayLevelError(error.what());
         throw;
     }
     if (!level) {
-        if (Get_Level_Replay().Enabled())
+        if (replay.Enabled())
             throw ReplayLevelError("Cannot load replay level: " + path_to_utf8(filename));
         return nullptr;
     }
-    if (Get_Level_Replay().Enabled())
-        Get_Level_Replay().Check_Level_Load(path_to_utf8(filename), level->Get_Authored_Source());
+    if (replay.Enabled() && !transition)
+        replay.Check_Level_Load(path_to_utf8(filename), level->Get_Authored_Source());
 
     if (!loading_sublevel)
         return Start_Fresh_Run(std::move(level));
@@ -306,6 +315,9 @@ fs::path LevelManager::Get_Path(const std::string& levelname, bool check_only_us
 
 void LevelManager::Preload_Nearby_Exit()
 {
+    if (Get_Level_Replay().Plays_Embedded_Transitions())
+        return;
+
     const auto now = std::chrono::steady_clock::now();
     if (now < m_next_exit_preload_check)
         return;

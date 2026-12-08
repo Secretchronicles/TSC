@@ -24,6 +24,11 @@ struct ReplayFrame {
     std::vector<ReplayInput> edges;
 };
 
+struct ReplayLevelSource {
+    boost::filesystem::path filename;
+    std::string source;
+};
+
 class ReplayLevelError : public std::runtime_error {
 public:
     using std::runtime_error::runtime_error;
@@ -58,6 +63,8 @@ public:
     bool Read_Frame(ReplayFrame& frame);
     void Verify_End();
     void Check_Level_Load(const std::string& filename, const std::string& source);
+    bool Plays_Embedded_Transitions() const { return m_playing && m_embeds_transitions; }
+    std::optional<ReplayLevelSource> Read_Embedded_Transition(const std::string& levelname);
 
     void Open_Video(const boost::filesystem::path& filename, std::optional<std::string> size = std::nullopt);
     std::optional<sf::Vector2u> Requested_Video_Size() const { return m_requested_video_size; }
@@ -89,13 +96,15 @@ private:
     unsigned int m_pending_steps = 0;
     bool m_recording_frame = false;
     bool m_check_level_loads = true;
+    bool m_initial_level_checked = false;
+    bool m_embeds_transitions = false;
     bool m_require_end = true;
     bool m_script_clock = true;
     bool m_presentation_dialogs = true;
     std::uint64_t m_script_clock_frame = 0;
     bool m_playback_finished = false;
     std::uint64_t m_frame_count = 0;
-    std::vector<std::uint64_t> m_frame_level_hashes;
+    std::vector<ReplayLevelSource> m_frame_level_loads;
     ReplayFrame m_recorded;
 };
 

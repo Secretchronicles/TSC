@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Embed levels loaded during replay recording, including
+	  sublevels entered after the starting level.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Embed the initial level in new replays so they can be
 	  played or exported without the original level file.
 		(by Lauri Ojansivu)

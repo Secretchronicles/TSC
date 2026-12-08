@@ -99,7 +99,7 @@ def test_replays(tsc, directory):
     assert payload[length:length + 1] == b"\n"
     snapshot = attachment + b"\n" + payload[:length + 1]
     records = [header.decode(), *payload[length + 1:].decode().splitlines()]
-    assert records[0].startswith("TSC-LEVEL-REPLAY-6 "), records[0]
+    assert records[0].startswith("TSC-LEVEL-REPLAY-7 "), records[0]
     assert records[-1] == "E 4", records
 
     def write_records(path, lines):
@@ -115,6 +115,54 @@ def test_replays(tsc, directory):
     run("UTC", "--play-replay", replay, "--video", portable_video)
     assert portable_video.read_bytes() == video.read_bytes()
     level.write_bytes(original_level)
+
+    v6 = directory / "version-6.replay"
+    write_records(v6, [records[0].replace("REPLAY-7", "REPLAY-6"), *records[1:]])
+    run("UTC", "--play-replay", v6)
+
+    parent = directory / "replay-parent.tsclvl"
+    child = directory / "replay-child.tsclvl"
+    parent.write_text(
+        LEVEL_START + f"""<levelexit>
+          <property name="uid" value="77"/>
+          <property name="type" value="2"/>
+          <property name="level_name" value="{child.as_posix()}"/>
+          <property name="return_level_name" value="replay-parent"/>
+        </levelexit>
+        <script>
+          Timer.every(31) do
+            if $went
+              Level.finish(false)
+            else
+              $went = true
+              UIDS[77].activate
+            end
+          end
+        </script></level>""",
+        encoding="utf-8",
+    )
+    child.write_text(
+        LEVEL_START + """<levelexit>
+          <property name="uid" value="78"/>
+          <property name="type" value="2"/>
+        </levelexit>
+        <script>Timer.every(31) { UIDS[78].activate }</script></level>""",
+        encoding="utf-8",
+    )
+    transitions = directory / "transitions.replay"
+    run("UTC", "--record-replay", transitions, parent)
+    # Enter the child once, then return to the cached parent.
+    data = transitions.read_bytes()
+    assert data.count(b"\nS ") == 2 and child.read_bytes() in data
+    run("UTC", "--play-replay", transitions, parent)
+    parent.unlink()
+    child.unlink()
+    portable_directory = directory / "portable"
+    portable_directory.mkdir()
+    portable_transitions = portable_directory / transitions.name
+    transitions.rename(portable_transitions)
+    run("Europe/Helsinki", "--play-replay", portable_transitions)
+
 
     corrupted_level = directory / "corrupted-level.replay"
     changed = bytes([payload[0] ^ 1]) + payload[1:]
@@ -228,4 +276,4 @@ if __name__ == "__main__":
         sys.exit(f"Usage: {sys.argv[0]} /path/to/tsc")
     with tempfile.TemporaryDirectory(prefix="tsc-replay-") as scratch:
         test_replays(Path(sys.argv[1]).resolve(), Path(scratch))
-    print("Replay recording, embedded level playback, video export, and v1–v5 compatibility passed.")
+    print("Replay recording, embedded level transitions, video export, and v1–v6 compatibility passed.")
