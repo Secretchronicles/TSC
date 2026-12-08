@@ -695,35 +695,17 @@ namespace TSC {
             }
         }
         else if (obj->m_massive_type == MASS_PASSIVE) {
-            switch (obj->m_type) {
-            case TYPE_ENEMY_STOPPER: {
-                if (m_army_state == ARMY_WALK) {
+            if (obj->m_type == TYPE_ENEMY_STOPPER) {
+                return m_army_state == ARMY_WALK ? COL_VTYPE_BLOCKING : COL_VTYPE_NOT_VALID;
+            }
+
+            // Shells can hit invisible semi-massive boxes from below.
+            if (m_army_state == ARMY_SHELL_STAND || m_army_state == ARMY_SHELL_RUN) {
+                if (auto* box = dynamic_cast<BaseBox*>(obj);
+                    box && box->m_box_invisible == BOX_INVISIBLE_SEMI_MASSIVE &&
+                    m_vely <= 0.0f && box->Is_On_Top(this)) {
                     return COL_VTYPE_BLOCKING;
                 }
-
-                return COL_VTYPE_NOT_VALID;
-            }
-            case TYPE_BONUS_BOX:
-            case TYPE_SPIN_BOX:
-            case TYPE_TEXT_BOX: {
-                // if shell
-                if (m_army_state == ARMY_SHELL_STAND || m_army_state == ARMY_SHELL_RUN) {
-                    BaseBox* box = static_cast<BaseBox*>(obj);
-
-                    // invisible semi massive
-                    if (box->m_box_invisible == BOX_INVISIBLE_SEMI_MASSIVE) {
-                        // if moving upwards and the object is on top
-                        if (m_vely <= 0.0f && obj->Is_On_Top(this)) {
-                            return COL_VTYPE_BLOCKING;
-                        }
-                    }
-                }
-
-                break;
-            }
-            default: {
-                break;
-            }
             }
         }
 
