@@ -172,7 +172,7 @@ std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertic
         if (target && distance >= best_distance)
             return;
 
-        if (visibility == TargetVisibility::Require) {
+        if (visibility != TargetVisibility::Ignore) {
             // Range may be measured at the feet, but visibility is checked between the bodies.
             const auto to = rect.Get_pos_middle();
             const GLRect bounds(std::min(from.m_x, to.m_x), std::min(from.m_y, to.m_y),
@@ -180,11 +180,22 @@ std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertic
             objects.clear();
             m_sprite_manager->Get_Colliding_Objects(objects, bounds, false, this);
             for (const auto* object : objects) {
-                // One-way platforms and slopes have no solid rectangular volume.
-                if (object->m_active && object->m_massive_type == MASS_MASSIVE && object->m_type != TYPE_SLOPE &&
-                    (object->m_sprite_array == ARRAY_MASSIVE || object->m_sprite_array == ARRAY_ACTIVE) &&
-                    Intersects_Sight_Line(object->m_col_rect, from, to))
+                if (!object->m_active || object->m_type == TYPE_SLOPE ||
+                    (object->m_sprite_array != ARRAY_MASSIVE && object->m_sprite_array != ARRAY_ACTIVE))
+                    continue;
+
+                const auto& obstacle = object->m_col_rect;
+                if (object->m_massive_type == MASS_MASSIVE && Intersects_Sight_Line(obstacle, from, to))
                     return;
+
+                // One-way platforms only block a dive crossing their top from above.
+                if (visibility == TargetVisibility::Require_Clear_Dive && object->m_massive_type == MASS_HALFMASSIVE &&
+                    from.m_y < obstacle.m_y && to.m_y >= obstacle.m_y) {
+                    const float fraction = (obstacle.m_y - from.m_y) / (to.m_y - from.m_y);
+                    const float x_at_top = from.m_x + fraction * (to.m_x - from.m_x);
+                    if (x_at_top >= obstacle.m_x && x_at_top <= obstacle.m_x + obstacle.m_w)
+                        return;
+                }
             }
         }
 

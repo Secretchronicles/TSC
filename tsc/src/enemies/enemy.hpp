@@ -79,7 +79,7 @@ namespace TSC {
         virtual void Handle_Collision(ObjectCollision* collision);
     protected:
         enum class TargetAnchor { Center, Feet };
-        enum class TargetVisibility { Require, Ignore };
+        enum class TargetVisibility { Require, Require_Clear_Dive, Ignore };
 
         // Find the nearest player in this scene within the inclusive ranges, normally with clear sight.
         std::optional<GLPoint> Player_Target(float horizontal_range, float vertical_range, TargetAnchor anchor,

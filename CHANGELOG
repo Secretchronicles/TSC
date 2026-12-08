@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep Flying Books from attempting a dive through one-way platforms that would stop them.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Let a Flying Book return to its perch after diving across a lower level corner.
 		(by Lauri Ojansivu)
 
