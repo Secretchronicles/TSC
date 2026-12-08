@@ -74,6 +74,7 @@ namespace TSC {
         // Return the surface by path
         GLSurface* Get_Pointer(const boost::filesystem::path& path);
 
+        GLSurface* Fireball_Frame(std::size_t index);
         const std::array<GLSurface*, 4>& Fireball_Frames();
 
         // Return the copied image

@@ -94,18 +94,24 @@ GLSurface* ImageManager::Get_Pointer(const fs::path& path)
     }
 }
 
-const std::array<GLSurface*, 4>& ImageManager::Fireball_Frames()
+GLSurface* ImageManager::Fireball_Frame(std::size_t index)
 {
     static constexpr std::array<const char*, 4> filenames = {
-        "animation/particles/fire_4.png",
-        "animation/particles/fire_3.png",
+        "animation/particles/fire_1.png",
         "animation/particles/fire_2.png",
-        "animation/particles/fire_1.png"
+        "animation/particles/fire_3.png",
+        "animation/particles/fire_4.png"
     };
-    for (std::size_t i = 0; i < filenames.size(); ++i) {
-        if (!m_fireball_frames[i])
-            m_fireball_frames[i] = pVideo->Get_Surface(filenames[i]);
-    }
+    auto& frame = m_fireball_frames[index];
+    if (!frame)
+        frame = pVideo->Get_Surface(filenames[index]);
+    return frame;
+}
+
+const std::array<GLSurface*, 4>& ImageManager::Fireball_Frames()
+{
+    for (std::size_t remaining = m_fireball_frames.size(); remaining > 0; --remaining)
+        Fireball_Frame(remaining - 1);
     return m_fireball_frames;
 }
 

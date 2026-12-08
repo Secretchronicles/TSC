@@ -325,10 +325,14 @@ void AnimationFireball::Draw(SurfaceRequest* request /* = NULL */)
     const auto* particles = Particles();
     for (unsigned int i = 0; i < m_particle_count; ++i) {
         const auto& particle = particles[i];
+        // Bursts start with the last flame image and fade toward the first.
+        auto* image = m_frames[m_frames.size() - 1 - particle.frame];
+        if (!image)
+            continue;
         auto* particle_request = new SurfaceRequest();
-        m_frames[particle.frame]->Blit(particle.x - (pActive_Camera->m_x - m_pos_x),
-                                       particle.y - (pActive_Camera->m_y - m_pos_y),
-                                       particle.z, particle_request);
+        image->Blit(particle.x - (pActive_Camera->m_x - m_pos_x),
+                    particle.y - (pActive_Camera->m_y - m_pos_y),
+                    particle.z, particle_request);
         particle_request->m_scale_x = particle.scale;
         particle_request->m_scale_y = particle.scale;
         particle_request->m_color = m_color;

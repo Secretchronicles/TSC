@@ -28,6 +28,7 @@
 #include "../enemies/spika.hpp"
 #include "../level/level_player.hpp"
 #include "../video/animation.hpp"
+#include "../video/img_manager.hpp"
 #include "../level/level.hpp"
 #include "../gui/hud.hpp"
 #include "../core/sprite_manager.hpp"
@@ -345,17 +346,8 @@ void Ball::Generate_Particles(ParticleEmitter* anim /* = NULL */) const
     anim->Set_Emitter_Rect(m_col_rect);
     anim->Set_Pos_Z(m_pos_z + 0.0001f);
     if (m_ball_type == FIREBALL_DEFAULT) {
-        unsigned int rand_image = Presentation_Random(3);
-
-        if (rand_image == 0) {
-            anim->Set_Image(pVideo->Get_Surface("animation/particles/fire_1.png"));
-        }
-        else if (rand_image == 1) {
-            anim->Set_Image(pVideo->Get_Surface("animation/particles/fire_2.png"));
-        }
-        else {
-            anim->Set_Image(pVideo->Get_Surface("animation/particles/fire_4.png"));
-        }
+        static constexpr std::array<std::size_t, 3> trail_frames = {0, 1, 3};
+        anim->Set_Image(pImage_Manager->Fireball_Frame(trail_frames[Presentation_Random(trail_frames.size())]));
 
         anim->Set_Time_to_Live(0.2f);
         anim->Set_Color(Color(static_cast<uint8_t>(150 + (m_glim_counter * 100)), 50, 50), Color(static_cast<uint8_t>(0), 200, 200, 0));
