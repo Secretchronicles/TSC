@@ -345,6 +345,9 @@ def main():
 
     meta = gh_json(tag)
     assets = [a["name"] for a in meta.get("assets", [])]
+    if not any(classify(name, version) for name in assets):
+        print("No downloadable packages for %s; leaving the beta tables unchanged." % tag)
+        return
     stamp = meta.get("publishedAt") or meta.get("createdAt") or ""
     date = stamp[:10] if stamp else ""
 

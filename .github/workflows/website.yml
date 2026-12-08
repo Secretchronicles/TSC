@@ -1,6 +1,6 @@
 name: Website
 
-# Make the download pages say exactly what the GitHub releases hold. Nothing else.
+# Keep the download pages in sync with GitHub release assets.
 #
 # Two things, both about the same promise - "here is the file, here is its
 # checksum": every file that IS on its release gets its checksums shown, and a row
@@ -15,18 +15,17 @@ name: Website
 # Windows rows said nothing while the .sha256sum files sat on the release), or a
 # row in the hand-written stable tables, which a beta rewrite never touches.
 #
-# So this does exactly one thing: walk en/es/fi/download/index.html and reconcile
+# By default, walk en/es/fi/download/index.html and reconcile
 # every row that links a release asset with what that release actually has. No
 # checksum shown and the file is there -> put one in, from the release's own
 # checksum file or by downloading the file and computing it. File not there ->
-# drop the row and name it in the log. Rows that already have a checksum are never
-# rewritten, and neither is anything else on the page.
+# drop the row and name it in the log. An explicit tag also refreshes the beta
+# tables so packages such as a newly uploaded macOS disk image get download links.
 #
 # `keep_missing` reports the rows for absent files without removing them, for a
 # run that only wants to look.
 #
-# It changes NOTHING about the packages. No build, no release, no repository
-# rebuild.
+# The tag refresh does not build packages or rebuild package repositories.
 #
 # WHAT IT NEEDS. WEBSITE_TOKEN to push to
 # Secretchronicles/secretchronicles.github.io. Without it the run still does the
@@ -44,6 +43,11 @@ name: Website
 on:
   workflow_dispatch:
     inputs:
+      tag:
+        description: 'Refresh beta download tables for this release tag (empty = reconcile existing links)'
+        required: false
+        default: ''
+        type: string
       dry_run:
         description: 'Only report what is missing; change nothing'
         required: false
@@ -68,6 +72,11 @@ on:
   # the pages without anybody remembering to run this.
   workflow_call:
     inputs:
+      tag:
+        description: 'Refresh beta download tables for this release tag (empty = reconcile existing links)'
+        required: false
+        default: ''
+        type: string
       dry_run:
         required: false
         default: false
@@ -113,6 +122,7 @@ jobs:
           WEBSITE_TOKEN: ${{ secrets.WEBSITE_TOKEN }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.tag }}
           DRY_RUN: ${{ inputs.dry_run }}
           UPLOAD: ${{ inputs.upload_checksums }}
           LIMIT_MB: ${{ inputs.limit_mb }}
@@ -131,6 +141,10 @@ jobs:
               https://github.com/Secretchronicles/secretchronicles.github.io.git website
           fi
 
+          if [ -n "$RELEASE_TAG" ]; then
+            python3 .github/scripts/update-download-pages.py "$RELEASE_TAG" website
+          fi
+
           args=(website --limit-mb "${LIMIT_MB:-400}")
           [ "${UPLOAD}" = "true" ] && args+=(--upload)
           [ "${DRY_RUN}" = "true" ] && args+=(--dry-run)
@@ -139,12 +153,12 @@ jobs:
 
           cd website
           if git diff --quiet; then
-            echo "Every download link already shows a checksum; nothing to change."
+            echo "The download pages are already up to date."
             exit 0
           fi
           echo "===== what changed ====="
           git --no-pager diff --stat
-          git --no-pager diff | head -200
+          git --no-pager diff | sed -n '1,200p'
 
           if [ "${DRY_RUN}" = "true" ]; then
             echo "dry run: not committing."

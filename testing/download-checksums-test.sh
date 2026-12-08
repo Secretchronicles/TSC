@@ -33,7 +33,7 @@
 # by its content, a row whose asset is not on the release (removed, and its
 # neighbours left intact), --keep-missing leaving that row alone, and a row that
 # already has a checksum (never touched). Then the workflow wiring: website.yml
-# exists and does only this, and both release workflows call it.
+# exists, refreshes tagged tables and is called by both release workflows.
 #
 # Run: testing/download-checksums-test.sh
 
@@ -42,7 +42,7 @@ set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$here/.."
 script="$root/.github/scripts/fill-download-checksums.py"
-work="$(mktemp -d)"
+work="$(mktemp -d "${TMPDIR:-/tmp}/tsc-download-checksums.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 
 passed=0
@@ -92,7 +92,11 @@ case "$2" in
   view)
     tag="$3"
     [ -f "$rel/.tags/$tag" ] || exit 1
-    while read -r n; do echo "$n"; done < "$rel/.tags/$tag"
+    if [[ "$*" == *"--jq"* ]]; then
+      cat "$rel/.tags/$tag"
+    else
+      python3 -c 'import json, sys; print(json.dumps({"assets": [{"name": name} for name in sys.stdin.read().splitlines()]}))' < "$rel/.tags/$tag"
+    fi
     ;;
   download)
     tag="$3"; dir=""; pats=()
@@ -274,6 +278,30 @@ GH_FAKE_RELEASE="$rel" GH_REPO="$REPO" PATH="$work/bin:$PATH" \
   && ok "--dry-run reports without writing" || fail "--dry-run wrote to the page"
 cp "$work/keep.html" "$site/index.html"
 
+# A newly published disk image needs a link even when there was no macOS table.
+refresh="$root/.github/scripts/update-download-pages.py"
+mkdir -p "$work/new-site/en/download"
+new_page="$work/new-site/en/download/index.html"
+printf '%s\n' '<h2 id="beta-version">Beta</h2>' '<p>Old beta</p>' '<h2>Stable</h2>' > "$new_page"
+cp "$new_page" "$work/before.html"
+touch "$rel/.tags/v2.2.0-beta3"
+if GH_FAKE_RELEASE="$rel" GH_REPO="$REPO" PATH="$work/bin:$PATH" python3 "$refresh" v2.2.0-beta3 "$work/new-site" && cmp -s "$work/before.html" "$new_page"; then
+    ok "empty releases preserve the beta table"
+else
+    fail "empty releases erase the beta table"
+fi
+dmg=TSC-2.2.0-beta3-macos-universal.dmg
+printf '%s  %s\n' "$PUB_SHA" "$dmg" > "$rel/$dmg.sha256sum"
+printf '%s\n' "$dmg" "$dmg.sha256sum" > "$rel/.tags/v2.2.0-beta3"
+if GH_FAKE_RELEASE="$rel" GH_REPO="$REPO" PATH="$work/bin:$PATH" python3 "$refresh" v2.2.0-beta3 "$work/new-site" &&
+   grep -q 'id="beta-mac"' "$new_page" &&
+   grep -qF "/releases/download/v2.2.0-beta3/$dmg" "$new_page" &&
+   grep -qF "$PUB_SHA" "$new_page"; then
+    ok "tag refresh creates a macOS download link and shows its checksum"
+else
+    fail "tag refresh misses the new macOS download link or checksum"
+fi
+
 # ── the workflows ────────────────────────────────────────────────────────────
 wf="$root/.github/workflows/website.yml"
 if [ -f "$wf" ]; then
@@ -284,11 +312,11 @@ fi
 if [ -f "$wf" ]; then
     grep -q "fill-download-checksums.py" "$wf" \
       && ok "and it runs the filler" || fail "website.yml does not run the filler"
-    # ONLY checksums: it must not build packages or rebuild the repositories.
-    if grep -qE "build-(deb|appimage|flatpak|tsc)\.sh|update-download-pages\.py|site/apt" "$wf"; then
-        fail "website.yml does more than fill checksums"
+    # The website workflow does not build packages or repositories.
+    if grep -qE "build-(deb|appimage|flatpak|tsc)\.sh|site/apt" "$wf"; then
+        fail "website.yml builds packages or repositories"
     else
-        ok "and does nothing else - no builds, no repository rebuild, no table rewrite"
+        ok "no builds or repository rebuilds"
     fi
     grep -q "workflow_call" "$wf" \
       && ok "it is callable by the release workflows" || fail "website.yml has no workflow_call"

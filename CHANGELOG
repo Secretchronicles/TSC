@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Refresh beta download links even when package repository builds are skipped.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep architecture-specific libraries when assembling the universal macOS disk image.
 		(by Lauri Ojansivu)
 

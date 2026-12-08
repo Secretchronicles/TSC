@@ -263,18 +263,18 @@ jobs:
     with:
       tag: ${{ needs.plan.outputs.tag }}
 
-  # The download pages' checksums, on their own - see the same job in
-  # release-all.yml. A run that filled in one missing package should also put that
-  # package's checksum on the page, and this does it without depending on the
-  # repository rebuild.
+  # Repos.yml normally refreshes the beta tables. Run after it and refresh
+  # them here when the package repository build was skipped or failed.
   website:
-    name: download-page checksums
-    needs: [plan, deb, appimage, flatpak, windows, mac]
-    if: ${{ always() && needs.plan.outputs.total != '0' }}
+    name: download pages
+    needs: [plan, deb, appimage, flatpak, windows, mac, repos]
+    if: ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.total != '0' }}
     uses: ./.github/workflows/website.yml
     permissions:
       contents: write
     secrets: inherit
+    with:
+      tag: ${{ needs.repos.result != 'success' && needs.plan.outputs.tag || '' }}
 
   done:
     name: what is still missing
