@@ -144,8 +144,15 @@ if (_CEGUI_static)
 
   # The archives do not carry the link interface of CEGUI's build targets.
   # Use its installed config header to find the enabled optional libraries.
-  file(STRINGS "${CEGUI_INCLUDE_DIR}/CEGUI/Config.h" _CEGUI_features
-    REGEX "^#define CEGUI_(HAS_FREETYPE|HAS_PCRE_REGEX|USE_FRIBIDI|HAS_MINIZIP_RESOURCE_PROVIDER|USE_GLEW)([ 	]|$)")
+  unset(_CEGUI_features)
+  set(_CEGUI_config_header "${CEGUI_INCLUDE_DIR}/CEGUI/Config.h")
+  if (EXISTS "${_CEGUI_config_header}")
+    file(STRINGS "${_CEGUI_config_header}" _CEGUI_features
+      REGEX "^#define CEGUI_(HAS_FREETYPE|HAS_PCRE_REGEX|USE_FRIBIDI|HAS_MINIZIP_RESOURCE_PROVIDER|USE_GLEW|USE_EPOXY)([ \t]|$)")
+  else()
+    set(_CEGUI_config_header "")
+  endif()
+  list(APPEND _CEGUI_static_requirements _CEGUI_config_header)
   macro(_cegui_static_dependency feature)
     if (_CEGUI_features MATCHES "#define CEGUI_${feature}([ 	;]|$)")
       find_library(CEGUI_${feature}_LIBRARY NAMES ${ARGN} HINTS ${PKG_CEGUI_STATIC_LIBRARY_DIRS})
@@ -159,6 +166,14 @@ if (_CEGUI_static)
   _cegui_static_dependency(USE_FRIBIDI fribidi)
   _cegui_static_dependency(HAS_MINIZIP_RESOURCE_PROVIDER minizip)
   _cegui_static_dependency(USE_GLEW GLEW glew32 glew32s glew)
+
+  if (CEGUI_OpenGL_FOUND AND _CEGUI_features MATCHES "#define CEGUI_USE_EPOXY([ \t;]|$)")
+    find_package(Epoxy QUIET)
+    list(APPEND _CEGUI_static_requirements Epoxy_FOUND)
+    if (Epoxy_FOUND)
+      list(APPEND CEGUI_LIBRARIES Epoxy::Epoxy)
+    endif()
+  endif()
 
   if (CEGUI_USE_EXPAT)
     find_package(EXPAT QUIET)

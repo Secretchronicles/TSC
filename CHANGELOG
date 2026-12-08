@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Find libepoxy when linking a static CEGUI OpenGL renderer.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve exact player protection, ghost and air counters in saved games.
 		(by Lauri Ojansivu)
 
