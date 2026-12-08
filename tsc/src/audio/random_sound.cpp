@@ -18,6 +18,7 @@
 #include "../level/object_factory.hpp"
 #include "../audio/random_sound.hpp"
 #include "../core/game_core.hpp"
+#include "../core/filesystem/resource_manager.hpp"
 #include "../core/framerate.hpp"
 #include "../audio/audio.hpp"
 #include "../video/renderer.hpp"
@@ -48,7 +49,6 @@ RandomSound::RandomSound(XmlAttributes& attributes, SpriteManager* sprite_manage
     RandomSound::Init();
 
     // filename
-    attributes.Normalize_Relative_Asset_Path("file", GAME_SOUNDS_DIR);
     Set_Filename(attributes["file"]);
 
     // position
@@ -164,6 +164,7 @@ void RandomSound::Set_Filename(const std::string& str)
     }
 
     m_filename = str;
+    Normalize_Relative_Game_Asset_Path(m_filename, GAME_SOUNDS_DIR);
 }
 
 std::string RandomSound::Get_Filename(void) const
