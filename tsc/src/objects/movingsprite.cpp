@@ -22,6 +22,7 @@
 #include "../user/savegame/save.hpp"
 #include "../audio/audio.hpp"
 #include "../level/level_player.hpp"
+#include "../level/level.hpp"
 #include "../enemies/army.hpp"
 #include "../objects/box.hpp"
 #include "slope.hpp"
@@ -978,9 +979,6 @@ ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const
 
 void MovingSprite::Check_And_Handle_Out_Of_Level(const float move_x, const float move_y)
 {
-    if (!m_sprite_manager || !pActive_Camera)
-        return;
-
     if (Is_Out_Of_Level_Left(move_x)) {
         Handle_out_of_Level(DIR_LEFT);
     }
@@ -996,40 +994,48 @@ void MovingSprite::Check_And_Handle_Out_Of_Level(const float move_x, const float
     }
 }
 
+const GLRect* MovingSprite::Get_Movement_Bounds() const
+{
+    if (!m_sprite_manager)
+        return nullptr;
+    if (pActive_Camera && pActive_Camera->m_sprite_manager == m_sprite_manager)
+        return &pActive_Camera->m_limit_rect;
+    if (const auto* level = m_sprite_manager->Get_Owning_Level())
+        return &level->Get_Camera_Limits();
+    return nullptr;
+}
+
 bool MovingSprite::Is_Out_Of_Level_Left(const float move_x) const
 {
-    if (m_col_rect.m_x < pActive_Camera->m_limit_rect.m_x && m_col_rect.m_x - (move_x - 0.00001f) >= pActive_Camera->m_limit_rect.m_x) {
-        return true;
-    }
-
-    return false;
+    const auto* bounds = Get_Movement_Bounds();
+    return bounds && m_col_rect.m_x < bounds->m_x &&
+           m_col_rect.m_x - (move_x - 0.00001f) >= bounds->m_x;
 }
 
 bool MovingSprite::Is_Out_Of_Level_Right(const float move_x) const
 {
-    if (m_col_rect.m_x + m_col_rect.m_w > pActive_Camera->m_limit_rect.m_x + pActive_Camera->m_limit_rect.m_w && m_col_rect.m_x + m_col_rect.m_w - (move_x + 0.00001f) <= pActive_Camera->m_limit_rect.m_x + pActive_Camera->m_limit_rect.m_w) {
-        return true;
-    }
-
-    return false;
+    const auto* bounds = Get_Movement_Bounds();
+    if (!bounds)
+        return false;
+    const float right = bounds->m_x + bounds->m_w;
+    const float edge = m_col_rect.m_x + m_col_rect.m_w;
+    return edge > right && edge - (move_x + 0.00001f) <= right;
 }
 
 bool MovingSprite::Is_Out_Of_Level_Top(const float move_y) const
 {
-    if (m_col_rect.m_y < pActive_Camera->m_limit_rect.m_y + pActive_Camera->m_limit_rect.m_h && m_col_rect.m_y - (move_y - 0.00001f) >= pActive_Camera->m_limit_rect.m_h + pActive_Camera->m_limit_rect.m_y) {
-        return true;
-    }
-
-    return false;
+    const auto* bounds = Get_Movement_Bounds();
+    if (!bounds)
+        return false;
+    const float top = bounds->m_y + bounds->m_h;
+    return m_col_rect.m_y < top && m_col_rect.m_y - (move_y - 0.00001f) >= top;
 }
 
 bool MovingSprite::Is_Out_Of_Level_Bottom(const float move_y) const
 {
-    if (m_col_rect.m_y + m_col_rect.m_h > pActive_Camera->m_limit_rect.m_y && m_col_rect.m_y + m_col_rect.m_h - (move_y + 0.00001f) <= pActive_Camera->m_limit_rect.m_y) {
-        return true;
-    }
-
-    return false;
+    const auto* bounds = Get_Movement_Bounds();
+    const float edge = m_col_rect.m_y + m_col_rect.m_h;
+    return bounds && edge > bounds->m_y && edge - (move_y + 0.00001f) <= bounds->m_y;
 }
 
 void MovingSprite::Reset_On_Ground()

@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Check moving sprites against their own level’s boundaries.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Allow moving sprites to be repositioned before they join a scene.
 		(by Lauri Ojansivu)
 

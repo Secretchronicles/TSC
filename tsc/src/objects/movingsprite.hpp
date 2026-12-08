@@ -220,7 +220,7 @@ namespace TSC {
         bool Is_Out_Of_Level_Left(const float move_x) const;
         bool Is_Out_Of_Level_Right(const float move_x) const;
         bool Is_Out_Of_Level_Top(const float move_y) const;
-        bool Is_Out_Of_Level_Bottom(const float move_x) const;
+        bool Is_Out_Of_Level_Bottom(const float move_y) const;
         // Set the ground object
         virtual bool Set_On_Ground(Sprite* obj, bool set_on_top = true);
         // Check if the Object is onground and sets the state to onground
@@ -320,6 +320,7 @@ namespace TSC {
         bool m_passthrough_terrain = false;
 
     private:
+        const GLRect* Get_Movement_Bounds() const;
         void Track_Ground(Sprite& support);
         float m_gravity_scale = 1.0f;
         ObjectDirection m_gravity_direction = DIR_DOWN;
