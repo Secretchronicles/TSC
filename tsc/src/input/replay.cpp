@@ -500,9 +500,27 @@ bool LevelReplay::Finish_Recording()
         throw ReplayLevelError("Cannot finish an incomplete replay frame");
     const int written = std::fprintf(m_output.get(), "E %" PRIu64 "\n", m_frame_count);
     const int closed = std::fclose(m_output.release());
-    if (written < 0 || closed != 0)
+    if (written < 0 || closed != 0) {
+        Remove_Unfinished_Recording();
         throw ReplayLevelError("Cannot finish writing the replay");
+    }
     return true;
+}
+
+void LevelReplay::Cancel_Recording()
+{
+    // An exclusive open must have succeeded before we remove anything.
+    if (!m_output)
+        return;
+
+    m_output.reset();
+    Remove_Unfinished_Recording();
+}
+
+void LevelReplay::Remove_Unfinished_Recording()
+{
+    boost::system::error_code error;
+    boost::filesystem::remove(m_replay_path, error);
 }
 
 void LevelReplay::Verify_End()

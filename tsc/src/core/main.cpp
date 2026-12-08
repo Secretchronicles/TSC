@@ -548,6 +548,7 @@ int main(int argc, char** argv)
             }
         }
         catch (const ReplayLevelError& error) {
+            replay.Cancel_Recording();
             std::cerr << error.what() << std::endl;
             Exit_Game();
             return EXIT_FAILURE;
@@ -562,6 +563,7 @@ int main(int argc, char** argv)
              * statement below, which is not useful at all. In debug
              * mode, the original exception needs to terminate the
              * programme so debugging the problem is easier. */
+            replay.Cancel_Recording();
             std::cerr << "Uncought exception. You might want to file a bug; see <https://secretchronicles.org/>." << std::endl;
             Exit_Game();
             throw;

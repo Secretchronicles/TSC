@@ -81,6 +81,7 @@ public:
     const std::vector<ReplayActorInput>& Additional_Player_Inputs() const { return m_actor_controls; }
     bool End_Playback_Frame();
     bool Finish_Recording();
+    void Cancel_Recording();
     bool Read_Frame(ReplayFrame& frame);
     void Verify_End();
     void Check_Level_Load(const std::string& filename, const std::string& source);
@@ -103,6 +104,7 @@ public:
 
 private:
     void Start_Recording();
+    void Remove_Unfinished_Recording();
     void Finish_Video();
 
     boost::filesystem::path m_replay_path;

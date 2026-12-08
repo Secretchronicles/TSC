@@ -72,10 +72,10 @@ def test_replays(tsc, directory):
     environment = dict(os.environ)
     environment.setdefault("TSC_DATA_DIR", str(Path(__file__).resolve().parents[1] / "tsc/data"))
 
-    def invoke(zone, *args):
+    def invoke(zone, *args, **options):
         return subprocess.run(
             [tsc, *args], cwd=directory, env={**environment, "TZ": zone},
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=30,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=30, **options,
         )
 
     def run(zone, *args, error=None, summary=None):
@@ -105,6 +105,29 @@ def test_replays(tsc, directory):
     video = directory / "clock.y4m"
     level.write_text(LEVEL_START + CLOCK_SCRIPT + "</level>\n", encoding="utf-8")
     run("Pacific/Honolulu", "--record-replay", replay, level, summary="Recorded 4 frames (0:00.125)")
+    if os.name == "posix":
+        import resource
+        import signal
+
+        def limit_recording_size(size):
+            signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+            resource.setrlimit(resource.RLIMIT_FSIZE, (size, size))
+
+        limited = directory / "limited.replay"
+        failure = invoke("UTC", "--record-replay", limited, level, "--seed", "42",
+                         preexec_fn=lambda: limit_recording_size(4096))
+        assert failure.returncode != 0 and "Cannot write the replay" in failure.stdout, failure.stdout
+        assert not limited.exists()
+        run("UTC", "--record-replay", limited, level, "--seed", "42")
+        run("UTC", "--play-replay", limited)
+
+        unfinished = directory / "missing-recording-footer.replay"
+        footer_limit = limited.stat().st_size - 1
+        failure = invoke("UTC", "--record-replay", unfinished, level, "--seed", "42",
+                         preexec_fn=lambda: limit_recording_size(footer_limit))
+        assert failure.returncode != 0 and "Cannot finish writing the replay" in failure.stdout, failure.stdout
+        assert not unfinished.exists()
+
     if hasattr(os, "mkfifo"):
         pipe = directory / "replay-pipe"
         os.mkfifo(pipe)
