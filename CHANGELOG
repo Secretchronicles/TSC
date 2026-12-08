@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep a registered player attached to its scene after giving up the scene-player role.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Reuse the registered Ruby object for the same player at UID zero.
 		(by Lauri Ojansivu)
 

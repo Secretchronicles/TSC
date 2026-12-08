@@ -100,7 +100,7 @@ namespace TSC {
         SunLight Get_Sun_Light() const { return m_sun; }
         void Set_Sun_Light(SunLight sun) { m_sun = sun; }
 
-        // Bind the externally owned player to this scene.
+        // Set the scene player. Actors registered in another scene must be removed there first.
         void Set_Scene_Player(Sprite* player);
         Sprite* Get_Scene_Player() const;
         // Test a region against living players managed by this scene.

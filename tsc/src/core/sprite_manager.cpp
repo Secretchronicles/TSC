@@ -158,6 +158,8 @@ bool SpriteManager::Delete(size_t array_num, bool delete_data)
     sprite->Release_Riders();
     objects.erase(objects.begin() + array_num);
     Release_UID(sprite);
+    if (m_scene_player == sprite)
+        Set_Scene_Player(nullptr);
     if (delete_data) {
         delete sprite;
     }
@@ -409,16 +411,23 @@ void SpriteManager::Set_Scene_Player(Sprite* player)
     if (m_scene_player == player)
         return;
 
+    // A registered object must leave its original scene before it can move.
+    if (player && player->m_sprite_manager && player->m_sprite_manager != this &&
+        player->m_sprite_manager->Get_Array_Num(player) >= 0) {
+        return;
+    }
+
     if (m_scene_player) {
+        const bool registered = Get_Array_Num(m_scene_player) >= 0;
         if (m_script_interpreter) {
             auto* state = m_script_interpreter->Get_MRuby_State();
             Scripting::Invalidate_Cached_Scene_Player(state);
             // The primary player keeps callbacks for returning to this level.
-            if (m_scene_player != pLevel_Player && Get_Array_Num(m_scene_player) < 0)
+            if (m_scene_player != pLevel_Player && !registered)
                 m_scene_player->clear_event_handlers(state);
         }
         m_scene_player->m_player_scene = nullptr;
-        if (m_scene_player->m_sprite_manager == this)
+        if (!registered && m_scene_player->m_sprite_manager == this)
             m_scene_player->Set_Sprite_Manager(nullptr);
     }
 
