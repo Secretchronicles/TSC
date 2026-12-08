@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Find Minizip and its zlib dependency for static CEGUI builds.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Pass GLEW headers to consumers of static CEGUI OpenGL builds.
 		(by Lauri Ojansivu)
 
