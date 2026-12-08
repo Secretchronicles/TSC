@@ -12,7 +12,7 @@
 #include "../level/object_factory.hpp"
 #include "../user/savegame/save_level.hpp"
 
-#include <cmath>
+#include <algorithm>
 
 namespace TSC {
 
@@ -45,7 +45,7 @@ bool Shooterplant::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
         if (m_aiming)
             Add_Property(element, "shooterplant_aiming", true);
         if (m_wait > 0.0f)
-            Add_Property(element, "shooterplant_wait", m_wait);
+            SaveLevelObject::Write_Float(element, "shooterplant_wait", m_wait);
     }
     return true;
 }
@@ -59,8 +59,7 @@ void Shooterplant::Load_From_Savegame(SaveLevelObject* save_object)
     }
 
     m_aiming = save_object->Get_Value("shooterplant_aiming") == "1";
-    const auto wait = string_to_float(save_object->Get_Value("shooterplant_wait"));
-    m_wait = std::isfinite(wait) && wait > 0.0f ? wait : 0.0f;
+    m_wait = std::max(0.0f, save_object->Read_Float("shooterplant_wait").value_or(0.0f));
     Update_Rotation_Hor();
     Set_Image_Set(m_aiming ? "aim" : "rest");
 }
