@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Show the current frame and elapsed simulation time in the
+	  replay window title.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Open embedded replays from the title menu, with controls
 	  for pausing, stepping, exporting and returning to the menu.
 		(by Lauri Ojansivu)

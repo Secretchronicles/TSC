@@ -195,6 +195,7 @@ namespace TSC {
         // Save data as png image
         void Save_Surface(const boost::filesystem::path& filename, const unsigned char* data, unsigned int width, unsigned int height, unsigned int bpp = 4, bool reverse_data = false) const;
 
+        void Set_Window_Title(const std::string& title);
         void Window_Resized(sf::Vector2u size);
         // Keep window size and joystick state current when an event is retrieved.
         std::optional<sf::Event> PollEvent();

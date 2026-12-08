@@ -39,6 +39,7 @@ class LevelReplay {
 public:
     bool Enabled() const { return m_enabled; }
     bool Playing() const { return m_playing; }
+    std::uint64_t Frame_Count() const { return m_frame_count; }
     bool Uses_Deterministic_Scripts() const { return m_enabled && m_require_end; }
     bool Uses_Script_Clock() const { return m_enabled && m_script_clock; }
     bool Uses_Presentation_Dialogs() const { return m_enabled && m_presentation_dialogs; }

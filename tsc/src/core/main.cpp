@@ -17,6 +17,7 @@
 #include <charconv>
 
 #include "math/random.hpp"
+#include "string_format.hpp"
 #include "../core/global_basic.hpp"
 #include "../core/game_core.hpp"
 #include "../core/main.hpp"
@@ -62,11 +63,22 @@ namespace {
 bool menu_replay_active = false;
 bool replay_level_seen = false;
 
+void Update_Replay_Window_Title()
+{
+    const auto frame = Get_Level_Replay().Frame_Count();
+    const auto seconds = frame / speedfactor_fps;
+    const auto millis = frame % speedfactor_fps * 1000 / speedfactor_fps;
+    pVideo->Set_Window_Title(string_format(_("Replay - Frame %llu (%llu:%02llu.%03llu)"),
+        static_cast<unsigned long long>(frame), static_cast<unsigned long long>(seconds / 60),
+        static_cast<unsigned long long>(seconds % 60), static_cast<unsigned long long>(millis)));
+}
+
 void Return_From_Menu_Replay()
 {
     menu_replay_active = false;
     replay_level_seen = false;
     Get_Level_Replay() = LevelReplay{};
+    pVideo->Set_Window_Title(CAPTION);
     pFramerate->Set_Fixed_Speedfacor(0.0f);
     pLevel_Player->Set_Replay_Control_Mask(std::nullopt);
     Game_Action_Data_Start = {};
@@ -807,6 +819,8 @@ void Update_Game(void)
     const bool first_replay_frame = replay_frame && !replay_level_seen;
     replay_level_seen |= replay_frame;
     // Load the scene even if playback starts paused, then wait before frame zero.
+    if (first_replay_frame && replay.Playing() && !replay.Exporting_Video())
+        Update_Replay_Window_Title();
     if (first_replay_frame && replay.Playing() && !replay.Take_Playback_Step()) {
         pAudio->Pause_Music();
         return;
@@ -880,6 +894,8 @@ void Update_Game(void)
         if (replay.Playing()) {
             replay.End_Playback_Frame();
             replay.Mark_Video_Frame();
+            if (!replay.Exporting_Video())
+                Update_Replay_Window_Title();
         }
         else {
             replay.End_Record_Frame();

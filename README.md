@@ -27,7 +27,8 @@ Choose **Open replay** from the title menu and enter the path to a replay
 that contains its level. Playback starts paused. **Space** pauses or resumes,
 the **Right arrow** advances one frame, **V** exports the remaining frames
 as a silent `.y4m` video beside the replay, and **Esc** returns to the title menu.
-Run `tsc --help` for recording and playback from the command line.
+In windowed mode, the title displays the current frame and elapsed replay
+time. Run `tsc --help` for recording and playback from the command line.
 
 Links
 -----

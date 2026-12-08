@@ -1681,6 +1681,11 @@ static void Handle_Important_Events(Video& video, const sf::Event& event)
     }
 }
 
+void Video::Set_Window_Title(const std::string& title)
+{
+    mp_window->setTitle(sf::String::fromUtf8(title.begin(), title.end()));
+}
+
 std::optional<sf::Event> Video::PollEvent() {
     std::optional<sf::Event> opt_event = mp_window->pollEvent();
     if (opt_event) {
