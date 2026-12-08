@@ -48,6 +48,7 @@ namespace TSC {
         virtual bool Is_Draw_Valid(void);
 
         void Activate(void);
+        void Dismiss_Message();
         void Set_Rect(GLRect rect, bool new_start_pos = false);
 
         virtual void Editor_Activate(void);

@@ -211,6 +211,7 @@ bool LevelManager::Set_Active(Level* level)
                 objects.erase(previous);
             }
         }
+        pActive_Level->Dismiss_Secret_Area_Messages();
         pActive_Level->m_scene_values.clear();
     }
     pActive_Level = level;

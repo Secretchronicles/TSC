@@ -22,6 +22,7 @@
 #include <memory>
 #include "../video/loading_screen.hpp"
 #include "../level/level.hpp"
+#include "../objects/secret_area.hpp"
 #include "level_settings.hpp"
 #include "../core/sprite_manager.hpp"
 #include "../level/level_editor.hpp"
@@ -876,6 +877,14 @@ void Level::Enable_Flashlight(float seconds, float range)
     m_flashlight_capacity = static_cast<std::int64_t>(seconds * 1000000.0);
     m_flashlight_range = range;
     m_scene_values.try_emplace(flashlight_battery_key, m_flashlight_capacity);
+}
+
+void Level::Dismiss_Secret_Area_Messages()
+{
+    for (auto* object : m_sprite_manager->objects) {
+        if (auto* area = dynamic_cast<SecretArea*>(object))
+            area->Dismiss_Message();
+    }
 }
 
 void Level::Set_Boss_Health(std::optional<float> health)

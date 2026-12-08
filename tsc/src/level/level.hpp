@@ -135,6 +135,7 @@ namespace TSC {
         float Get_Authored_Ambient_Light() const { return m_authored_ambient_light; }
         void Set_Ambient_Light(float brightness) { m_ambient_light = brightness; }
         void Set_Light(unsigned int slot, const LevelLight& light) { m_lights.at(slot) = light; }
+        void Dismiss_Secret_Area_Messages();
         std::optional<float> Get_Boss_Health() const { return m_boss_health; }
         void Set_Boss_Health(std::optional<float> health);
         float Get_Gravity_Scale() const;

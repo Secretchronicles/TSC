@@ -53,6 +53,11 @@ SecretArea::SecretArea(XmlAttributes& attributes, SpriteManager* sprite_manager)
 
 SecretArea::~SecretArea(void)
 {
+    Dismiss_Message();
+}
+
+void SecretArea::Dismiss_Message()
+{
     if (mp_msg_window) {
         CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->removeChild(mp_msg_window);
         CEGUI::WindowManager::getSingleton().destroyWindow(mp_msg_window);
@@ -107,9 +112,7 @@ void SecretArea::Update(void)
     if (mp_msg_window) {
         const static float alpha_max = 1.0f /* max alpha*/ / 100.0f /* max time */;
         if (m_transparency_counter >= 100.0f) {
-            CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->removeChild(mp_msg_window);
-            CEGUI::WindowManager::getSingleton().destroyWindow(mp_msg_window);
-            mp_msg_window = NULL;
+            Dismiss_Message();
         }
         else {
             mp_msg_window->setAlpha(1.0f - m_transparency_counter * alpha_max);
