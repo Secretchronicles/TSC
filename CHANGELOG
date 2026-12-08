@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Reject invalid UTF-8 and embedded NULs in sprite artwork metadata.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Limit nested sprite settings inheritance to prevent stack exhaustion.
 		(by Lauri Ojansivu)
 

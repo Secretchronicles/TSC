@@ -59,6 +59,14 @@ bool Fileparser::Parse(const fs::path& filename, bool strict)
         unsigned int line_num = 0;
         while (std::getline(source, line)) {
             ++line_num;
+            // Validate before passing names and paths to the platform APIs.
+            // An explicit length also makes GLib reject embedded NUL bytes.
+            if (!g_utf8_validate(line.data(), line.size(), nullptr)) {
+                cerr << path_to_utf8(filename) << " : line " << line_num << " : Invalid UTF-8 data" << endl;
+                if (strict)
+                    return false;
+                continue;
+            }
             if (!Parse_Line(line, line_num) && strict) {
                 cerr << path_to_utf8(filename) << " : line " << line_num << " : Invalid data" << endl;
                 return false;
