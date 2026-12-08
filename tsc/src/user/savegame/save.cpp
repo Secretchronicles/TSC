@@ -913,8 +913,10 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
         // set overworld name
         savegame->m_overworld_active = pActive_Overworld->Get_Name();
 
-        if (const auto* waypoint = pActive_Overworld->Get_Waypoint(pOverworld_Player->m_current_waypoint)) {
-            savegame->m_overworld_current_waypoint = pOverworld_Player->m_current_waypoint;
+        const int position = pOverworld_Player->Get_Waypoint_For_Save();
+        const auto index = position >= 0 ? static_cast<unsigned int>(position) : pActive_Overworld->m_player_start_waypoint;
+        if (const auto* waypoint = pActive_Overworld->Get_Waypoint(index)) {
+            savegame->m_overworld_current_waypoint = static_cast<int>(index);
             savegame->m_overworld_waypoint = SavedWaypointReference{waypoint->Get_Destination(), waypoint->m_uid};
         }
     }

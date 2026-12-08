@@ -88,6 +88,8 @@ namespace TSC {
         bool Set_Waypoint(int waypoint, bool new_startpos = false);
         // Get current Waypoint
         Waypoint* Get_Waypoint(void);
+        // The last waypoint reached is the save position during line walks.
+        int Get_Waypoint_For_Save() const;
 
         // Returns the current Waypoint front line
         LayerLinePointStart* Get_Front_Line(ObjectDirection dir) const;
@@ -141,6 +143,7 @@ namespace TSC {
         void Update_Direct_Walk();
 
         int m_direct_target_uid = -1;
+        int m_last_waypoint = -1;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

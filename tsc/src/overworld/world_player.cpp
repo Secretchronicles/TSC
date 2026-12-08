@@ -231,6 +231,7 @@ void OverworldPlayer::Draw_Debug_Text(void)
 void OverworldPlayer::Reset(void)
 {
     m_current_waypoint = -2;
+    m_last_waypoint = -1;
     m_line_waypoint = 0;
     m_current_line = -2;
 
@@ -647,6 +648,7 @@ bool OverworldPlayer::Set_Waypoint(int waypoint, bool new_startpos /* = false */
 
     Set_Pos(wp->m_rect.m_x - m_col_pos.m_x + ((wp->m_rect.m_w - m_col_rect.m_w) * 0.5f), wp->m_rect.m_y - m_col_pos.m_y + ((wp->m_rect.m_h - m_col_rect.m_h) * 0.5f), new_startpos);
     m_current_waypoint = waypoint;
+    m_last_waypoint = waypoint;
     m_preload_waypoint = true;
 
     // Update Camera
@@ -664,6 +666,11 @@ Waypoint* OverworldPlayer::Get_Waypoint(void)
     }
 
     return m_overworld->Get_Waypoint(m_current_waypoint);
+}
+
+int OverworldPlayer::Get_Waypoint_For_Save() const
+{
+    return m_current_waypoint >= 0 ? m_current_waypoint : m_last_waypoint;
 }
 
 LayerLinePointStart* OverworldPlayer::Get_Front_Line(ObjectDirection dir) const
