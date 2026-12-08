@@ -161,6 +161,7 @@ namespace TSC {
         Sprite* Get_Scene_Player() const;
         void Restore_Editor_Path_Preview();
         void Clear_Path_Playback();
+        bool Has_Playable_Path() const;
 
         float m_editor_zoom = 1.0f;
         std::optional<GLPoint> m_editor_preview_origin;

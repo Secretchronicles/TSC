@@ -433,9 +433,15 @@ bool Camera::Stop_Path(const Sprite& owner)
     return true;
 }
 
+bool Camera::Has_Playable_Path() const
+{
+    return m_path && m_path->m_path && !m_path->m_path->m_auto_destroy &&
+        m_path->m_current_segment < m_path->m_path->m_segments.size();
+}
+
 std::optional<CameraPathPlayback> Camera::Get_Path_Playback(const Sprite& owner) const
 {
-    if (!m_path || !m_path->m_path || m_path->m_path->m_auto_destroy || m_path_owner_id != owner.Get_Collision_Id())
+    if (!Has_Playable_Path() || m_path_owner_id != owner.Get_Collision_Id())
         return std::nullopt;
 
     return CameraPathPlayback{m_path->m_current_segment, m_path->m_current_segment_pos,
@@ -520,8 +526,7 @@ void Camera::Update(void)
         const bool preview = m_editor_preview_origin.has_value();
         if (!editor_enabled || preview) {
             auto* player = dynamic_cast<LevelPlayer*>(Get_Scene_Player());
-            if (m_path && m_path->m_path && !m_path->m_path->m_auto_destroy &&
-                (preview || (player && player->m_alex_type != ALEX_DEAD))) {
+            if (Has_Playable_Path() && (preview || (player && player->m_alex_type != ALEX_DEAD))) {
                 // Spend only the remaining hold time before continuing this update.
                 float ticks = std::max(0.0f, pFramerate->m_speed_factor - elapsed_ticks);
                 if (preview && m_editor_preview_delay > 0.0f) {
@@ -698,7 +703,7 @@ void Camera::Update(void)
                             // A callback can start a different shot using the same route.
                             if (m_path_generation != generation || !m_path || m_path->m_path != route)
                                 return;
-                            if (route->m_auto_destroy) {
+                            if (!Has_Playable_Path()) {
                                 Clear_Path_Playback();
                                 return;
                             }
