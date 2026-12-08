@@ -47,6 +47,13 @@ Fileparser::~Fileparser(void)
 
 bool Fileparser::Parse(const fs::path& filename, bool strict)
 {
+    // Metadata needs a seekable file. Opening a named pipe can block the editor.
+    boost::system::error_code status_error;
+    if (!fs::is_regular_file(filename, status_error)) {
+        cerr << "Could not load data file : " << path_to_utf8(filename) << endl;
+        return false;
+    }
+
     fs::ifstream ifs(filename, ios::binary);
     if (!ifs) {
         cerr << "Could not load data file : " << path_to_utf8(filename) << endl;

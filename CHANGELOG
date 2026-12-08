@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Skip non-regular files when opening sprite metadata.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Convert legacy global effects to camera-relative particle emitters.
 		(by Lauri Ojansivu)
 
