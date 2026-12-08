@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Prevent nested box activations from consuming extra uses or spawning duplicate prizes.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Choose bonus prizes using the player in the box’s scene and respect exhausted boxes.
 		(by Lauri Ojansivu)
 

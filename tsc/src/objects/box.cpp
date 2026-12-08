@@ -283,7 +283,7 @@ void BaseBox::Set_Invisible(BoxInvisibleType type)
 void BaseBox::Activate_Collision(ObjectDirection col_direction, LevelPlayer* player)
 {
     // if already active ignore event
-    if (m_move_col_dir != DIR_UNDEFINED) {
+    if (m_move_col_dir != DIR_UNDEFINED || m_activation_in_progress) {
         return;
     }
 
@@ -441,6 +441,21 @@ LevelPlayer* BaseBox::Check_Collision(ObjectDirection col_direction, LevelPlayer
 
 void BaseBox::Activate(void)
 {
+    Run_Activation();
+}
+
+bool BaseBox::Run_Activation()
+{
+    if (m_activation_in_progress)
+        return false;
+
+    // A Ruby activation callback can activate other boxes, including this one.
+    m_activation_in_progress = true;
+    struct Reset_Activation_Flag {
+        bool& active;
+        ~Reset_Activation_Flag() { active = false; }
+    } reset{m_activation_in_progress};
+
     if (m_useable_count > 0 || m_useable_count == -1) {
         Scripting::ActivateEvent evt;
         evt.Fire(*this);
@@ -450,6 +465,7 @@ void BaseBox::Activate(void)
     if (m_useable_count > 0) {
         Set_Useable_Count(m_useable_count - 1);
     }
+    return true;
 }
 
 void BaseBox::Activate_For_Player(LevelPlayer&)

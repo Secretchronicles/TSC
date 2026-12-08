@@ -120,7 +120,9 @@ void TextBox::Activate(void)
 
 void TextBox::Activate_For(double seconds)
 {
-    BaseBox::Activate();
+    if (!Run_Activation())
+        return;
+
     std::string language;
     const auto& text = Get_Text(&language);
     Show_Dialog(*this, text, language, seconds);

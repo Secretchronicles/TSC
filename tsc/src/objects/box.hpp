@@ -128,6 +128,9 @@ namespace TSC {
         // leveleditor item image
         GLSurface* m_item_image;
 
+        bool Run_Activation();
+        bool m_activation_in_progress = false;
+
         void Set_Bump_Direction(ObjectDirection direction);
 
         // moving direction when activated

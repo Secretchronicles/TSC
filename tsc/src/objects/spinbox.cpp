@@ -155,10 +155,10 @@ void SpinBox::Set_Broken()
 void SpinBox::Activate(void)
 {
     if (m_breakable) {
-        if (m_broken)
+        if (m_broken || m_activation_in_progress)
             return;
         Set_Broken();
-        BaseBox::Activate();
+        Run_Activation();
 
         pAudio->Play_Sound("stomp_1.ogg");
         auto debris = std::make_unique<ParticleEmitter>(m_sprite_manager);
@@ -177,13 +177,13 @@ void SpinBox::Activate(void)
         return;
     }
 
-    // already spinning
-    if (m_spin) {
+    // An exhausted box cannot start spinning again.
+    if (m_spin || m_useable_count == 0)
         return;
-    }
 
-    BaseBox::Activate();
-    Start_Spinning();
+    const auto source_id = Get_Collision_Id();
+    if (Run_Activation() && Get_Collision_Id() == source_id)
+        Start_Spinning();
 }
 
 void SpinBox::Start_Spinning()

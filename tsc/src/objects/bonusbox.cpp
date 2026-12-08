@@ -343,8 +343,7 @@ void BonusBox::Activate_With_Player(LevelPlayer* player)
         credit.Set_Target(*player, player == scene->Get_Scene_Player() ? -1 : scene->Get_Array_Num(player));
 
     const auto source_id = Get_Collision_Id();
-    BaseBox::Activate();
-    if (Get_Collision_Id() != source_id || !m_active || m_auto_destroy)
+    if (!Run_Activation() || Get_Collision_Id() != source_id || !m_active || m_auto_destroy)
         return;
 
     if (!credit.Resolve_Target(scene))
