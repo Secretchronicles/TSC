@@ -20,7 +20,8 @@
 namespace TSC {
 namespace {
 
-constexpr char replay_header[] = "TSC-LEVEL-REPLAY-10";
+constexpr char replay_header[] = "TSC-LEVEL-REPLAY-11";
+constexpr char actor_replay_header[] = "TSC-LEVEL-REPLAY-10";
 constexpr char path_replay_header[] = "TSC-LEVEL-REPLAY-9";
 constexpr char script_replay_header[] = "TSC-LEVEL-REPLAY-8";
 constexpr char transition_replay_header[] = "TSC-LEVEL-REPLAY-7";
@@ -241,11 +242,12 @@ void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::
         std::uint64_t source_hash;
         unsigned int always_run;
         if (!(parser >> header >> source_hash >> m_seed >> always_run) ||
-            (header != replay_header && header != path_replay_header && header != script_replay_header && header != transition_replay_header && header != initial_level_replay_header && header != dialog_replay_header && header != clock_replay_header && header != seeded_replay_header &&
+            (header != replay_header && header != actor_replay_header && header != path_replay_header && header != script_replay_header && header != transition_replay_header && header != initial_level_replay_header && header != dialog_replay_header && header != clock_replay_header && header != seeded_replay_header &&
              header != checksummed_replay_header && header != legacy_replay_header) ||
             always_run > 1)
             throw std::runtime_error("Invalid or unsupported replay header");
-        m_has_actor_controls = header == replay_header;
+        m_has_actor_uids = header == replay_header;
+        m_has_actor_controls = m_has_actor_uids || header == actor_replay_header;
         if (m_has_actor_controls || header == path_replay_header) {
             std::uint64_t path_hash;
             if (!(parser >> path_hash))
@@ -368,7 +370,7 @@ void LevelReplay::Record_Input(InputIdentifier input, bool pressed, bool notify_
     m_recorded.edges.push_back({input, pressed, notify_script});
 }
 
-unsigned int LevelReplay::Actor_Controls(unsigned int live)
+unsigned int LevelReplay::Actor_Controls(int uid, unsigned int live)
 {
     // Sample additional players in the order the scene updates them.
     if (m_playing) {
@@ -376,12 +378,17 @@ unsigned int LevelReplay::Actor_Controls(unsigned int live)
             return 0;
         if (m_actor_control_index == m_actor_controls.size())
             throw ReplayLevelError("Missing additional player controls in the replay frame");
-        return m_actor_controls[m_actor_control_index++];
+        const auto& input = m_actor_controls[m_actor_control_index++];
+        if (m_has_actor_uids && input.uid != uid)
+            throw ReplayLevelError("Additional player identity does not match the replay frame");
+        return input.held;
     }
     if (m_recording_frame) {
         if (m_actor_controls.size() == actor_limit)
             throw ReplayLevelError("Too many additional player inputs in the replay frame");
-        m_actor_controls.push_back(live & actor_mask);
+        if (uid <= 0)
+            throw ReplayLevelError("Cannot record controls for a player without a scene UID");
+        m_actor_controls.push_back({uid, live & actor_mask});
     }
     return live;
 }
@@ -407,8 +414,8 @@ void LevelReplay::End_Record_Frame()
     for (const auto& edge : m_recorded.edges)
         frame << ' ' << 4 * edge.input + 2 * edge.pressed + edge.notify_script;
     frame << ' ' << m_actor_controls.size();
-    for (const auto held : m_actor_controls)
-        frame << ' ' << held;
+    for (const auto& input : m_actor_controls)
+        frame << ' ' << input.uid << ' ' << input.held;
     frame << '\n';
     if (std::fputs(frame.str().c_str(), m_output.get()) == EOF)
         throw ReplayLevelError("Cannot write the replay frame");
@@ -529,7 +536,7 @@ bool LevelReplay::Read_Frame(ReplayFrame& frame)
         return false;
 
     // Bound the input buffer before reading from a replay supplied by the user.
-    std::array<char, 5 * edge_limit + 4 * actor_limit + 40> line{};
+    std::array<char, 5 * edge_limit + 15 * actor_limit + 40> line{};
     if (!m_input.getline(line.data(), line.size()) || m_input.eof()) {
         if (m_input.eof() && !m_input.bad() && m_input.gcount() == 0) {
             if (m_require_end)
@@ -573,10 +580,12 @@ bool LevelReplay::Read_Frame(ReplayFrame& frame)
             throw ReplayLevelError("Invalid additional player count in the replay frame");
         m_actor_controls.clear();
         for (std::size_t i = 0; i < actors; ++i) {
-            unsigned int held;
-            if (!(parser >> held) || (held & ~actor_mask) != 0)
+            ReplayActorInput input;
+            if (m_has_actor_uids && (!(parser >> input.uid) || input.uid <= 0))
+                throw ReplayLevelError("Invalid additional player identity in the replay frame");
+            if (!(parser >> input.held) || (input.held & ~actor_mask) != 0)
                 throw ReplayLevelError("Invalid additional player controls in the replay frame");
-            m_actor_controls.push_back(held);
+            m_actor_controls.push_back(input);
         }
         m_actor_control_index = 0;
         m_playing_actor_frame = true;

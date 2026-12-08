@@ -21,6 +21,11 @@ struct ReplayInput {
     bool notify_script;
 };
 
+struct ReplayActorInput {
+    int uid = 0;
+    unsigned int held = 0;
+};
+
 struct ReplayFrame {
     unsigned int held = 0;
     std::vector<ReplayInput> edges;
@@ -70,8 +75,8 @@ public:
     void Begin_Record_Frame(unsigned int held);
     void Record_Input(InputIdentifier input, bool pressed, bool notify_script);
     void End_Record_Frame();
-    unsigned int Actor_Controls(unsigned int live);
-    const std::vector<unsigned int>& Additional_Player_Inputs() const { return m_actor_controls; }
+    unsigned int Actor_Controls(int uid, unsigned int live);
+    const std::vector<ReplayActorInput>& Additional_Player_Inputs() const { return m_actor_controls; }
     bool End_Playback_Frame();
     bool Finish_Recording();
     bool Read_Frame(ReplayFrame& frame);
@@ -132,8 +137,9 @@ private:
     std::vector<ReplaySource> m_frame_level_loads;
     ReplayFrame m_recorded;
     bool m_has_actor_controls = false;
+    bool m_has_actor_uids = false;
     bool m_playing_actor_frame = false;
-    std::vector<unsigned int> m_actor_controls;
+    std::vector<ReplayActorInput> m_actor_controls;
     std::size_t m_actor_control_index = 0;
 };
 

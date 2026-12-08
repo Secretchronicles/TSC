@@ -103,7 +103,7 @@ void Update_Replay_Window_Title()
         const auto& additional = replay.Additional_Player_Inputs();
         if (replay_input_slot > additional.size())
             replay_input_slot = 0;
-        const auto held_mask = replay_input_slot == 0 ? replay_inspected_frame.held : additional[replay_input_slot - 1];
+        const auto held_mask = replay_input_slot == 0 ? replay_inspected_frame.held : additional[replay_input_slot - 1].held;
         if (replay_input_slot != 0)
             title += string_format(_(" | Additional input %zu"), replay_input_slot);
 

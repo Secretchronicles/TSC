@@ -2284,7 +2284,7 @@ void LevelPlayer::Update(void)
         auto& replay = Get_Level_Replay();
         const bool allow_input = !replay.Playing() && m_active && !m_auto_destroy && m_alex_type != ALEX_DEAD &&
             (!gp_game_console || !gp_game_console->IsVisible());
-        Set_Actor_Controls(replay.Actor_Controls(allow_input ? m_actor_controls() : 0u));
+        Set_Actor_Controls(replay.Actor_Controls(m_uid, allow_input ? m_actor_controls() : 0u));
     }
 
     Update_Blocked_Warp_Exits();

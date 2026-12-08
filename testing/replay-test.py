@@ -133,7 +133,7 @@ def test_replays(tsc, directory):
         remaining = script_payload[script_size + 1:]
     library = after_level[:len(after_level) - len(remaining)]
     records = [header.decode(), *remaining.decode().splitlines()]
-    assert records[0].startswith("TSC-LEVEL-REPLAY-10 "), records[0]
+    assert records[0].startswith("TSC-LEVEL-REPLAY-11 "), records[0]
     assert records[-1] == "E 4", records
 
     def write_records(path, lines, include_library=True):
@@ -155,12 +155,12 @@ def test_replays(tsc, directory):
     assert portable_video.read_bytes() == video.read_bytes()
     level.write_bytes(original_level)
 
-    for version in (6, 7, 8, 9):
+    for version in (6, 7, 8, 9, 10):
         older = directory / f"version-{version}.replay"
-        legacy_header = records[0].replace("REPLAY-10", f"REPLAY-{version}")
+        legacy_header = records[0].replace("REPLAY-11", f"REPLAY-{version}")
         if version < 9:
             legacy_header = legacy_header.rsplit(" ", 1)[0]
-        legacy_frames = [frame.rsplit(" ", 1)[0] for frame in records[2:-1]]
+        legacy_frames = records[2:-1] if version == 10 else [frame.rsplit(" ", 1)[0] for frame in records[2:-1]]
         write_records(older, [legacy_header, records[1], *legacy_frames, records[-1]], include_library=version >= 8)
         run("UTC", "--play-replay", older)
 
@@ -181,7 +181,22 @@ def test_replays(tsc, directory):
     intro, first, *rest = actor_replay.read_bytes().rsplit(b"\n", 6)
     fields = first.split()
     controls = 2 + int(fields[1])
-    assert len(fields) == controls + 2 and fields[controls] == b"1", fields
+    assert len(fields) == controls + 3 and fields[controls] == b"1", fields
+    assert int(fields[controls + 1]) > 0, fields
+    bad_actor_replay = directory / "wrong-actor-identity.replay"
+    wrong_actor = b" ".join([*fields[:controls + 1], str(int(fields[controls + 1]) + 1).encode(), fields[-1]])
+    bad_actor_replay.write_bytes(b"\n".join([intro, wrong_actor, *rest]))
+    run("UTC", "--play-replay", bad_actor_replay, error="Additional player identity does not match")
+
+    legacy_actor_replay = directory / "legacy-actor-controls.replay"
+    intro_v10 = intro.replace(b"TSC-LEVEL-REPLAY-11 ", b"TSC-LEVEL-REPLAY-10 ", 1)
+    legacy_actors = []
+    for frame in [first, *rest[:-2]]:
+        fields_v10 = frame.split()
+        uid = 3 + int(fields_v10[1])
+        legacy_actors.append(b" ".join(fields_v10[:uid] + fields_v10[uid + 1:]))
+    legacy_actor_replay.write_bytes(b"\n".join([intro_v10, *legacy_actors, *rest[-2:]]))
+    run("UTC", "--play-replay", legacy_actor_replay)
     missing_actor_replay = directory / "missing-actor-controls.replay"
     missing = b" ".join([*fields[:controls], b"0"])
     missing_actor_replay.write_bytes(b"\n".join([intro, missing, *rest]))
@@ -411,4 +426,4 @@ if __name__ == "__main__":
         sys.exit(f"Usage: {sys.argv[0]} /path/to/tsc")
     with tempfile.TemporaryDirectory(prefix="tsc-replay-") as scratch:
         test_replays(Path(sys.argv[1]).resolve(), Path(scratch))
-    print("Replay recording, embedded levels and scripts, video export, and v1–v9 compatibility passed.")
+    print("Replay recording, embedded levels and scripts, video export, and v1–v10 compatibility passed.")
