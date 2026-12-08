@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Read unsigned XML route indices so enemies can resume
+	  their saved ghost paths.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Add and remove independent actor tracks per cinematic
 	  waypoint and load existing two-actor scenes.
 		(by Lauri Ojansivu)

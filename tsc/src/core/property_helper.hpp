@@ -151,6 +151,12 @@ namespace TSC {
     }
 
     template<>
+    inline unsigned int string_to_type(const std::string& value)
+    {
+        return string_to_uint(value);
+    }
+
+    template<>
     inline long string_to_type(const std::string& value)
     {
         return string_to_long(value);
