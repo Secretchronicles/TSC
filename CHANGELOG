@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Step back one second in paused replay playback with Page Up.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Step back one frame in paused replay playback.
 		(by Lauri Ojansivu)
 
