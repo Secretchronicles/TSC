@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Embed the Ruby scripting library and installed script
+	  expansions in new replays for repeatable playback.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Embed levels loaded during replay recording, including
 	  sublevels entered after the starting level.
 		(by Lauri Ojansivu)

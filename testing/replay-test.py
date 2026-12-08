@@ -2,6 +2,7 @@
 """Exercise replay recording, playback, and export with a built TSC and a display."""
 
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -98,12 +99,24 @@ def test_replays(tsc, directory):
     assert payload[:length] == level.read_bytes()
     assert payload[length:length + 1] == b"\n"
     snapshot = attachment + b"\n" + payload[:length + 1]
-    records = [header.decode(), *payload[length + 1:].decode().splitlines()]
-    assert records[0].startswith("TSC-LEVEL-REPLAY-7 "), records[0]
+    after_level = payload[length + 1:]
+    library_header, remaining = after_level.split(b"\n", 1)
+    library_type, script_count = library_header.split()
+    assert library_type == b"R" and int(script_count) > 0
+    for _ in range(int(script_count)):
+        script_checksum, script_header, script_payload = remaining.split(b"\n", 2)
+        assert script_checksum.startswith(b"H ") and script_header.startswith(b"S ")
+        script_size = int(script_header.split()[2])
+        assert script_payload[script_size:script_size + 1] == b"\n"
+        remaining = script_payload[script_size + 1:]
+    library = after_level[:len(after_level) - len(remaining)]
+    records = [header.decode(), *remaining.decode().splitlines()]
+    assert records[0].startswith("TSC-LEVEL-REPLAY-8 "), records[0]
     assert records[-1] == "E 4", records
 
-    def write_records(path, lines):
-        path.write_bytes(lines[0].encode() + b"\n" + snapshot + ("\n".join(lines[1:]) + "\n").encode())
+    def write_records(path, lines, include_library=True):
+        scripts = library if include_library else b""
+        path.write_bytes(lines[0].encode() + b"\n" + snapshot + scripts + ("\n".join(lines[1:]) + "\n").encode())
 
     run("Europe/Helsinki", "--play-replay", replay, level, "--video", video)
     check_video(video)
@@ -116,9 +129,41 @@ def test_replays(tsc, directory):
     assert portable_video.read_bytes() == video.read_bytes()
     level.write_bytes(original_level)
 
-    v6 = directory / "version-6.replay"
-    write_records(v6, [records[0].replace("REPLAY-7", "REPLAY-6"), *records[1:]])
-    run("UTC", "--play-replay", v6)
+    for version in (6, 7):
+        older = directory / f"version-{version}.replay"
+        write_records(older, [records[0].replace("REPLAY-8", f"REPLAY-{version}"), *records[1:]], include_library=False)
+        run("UTC", "--play-replay", older)
+
+    if os.name != "nt":
+        # Give the recorder a library the playback installation does not have.
+        installed_data = Path(environment["TSC_DATA_DIR"]).resolve()
+        recording_data = directory / "recording-data"
+        recording_data.mkdir()
+        for asset in installed_data.iterdir():
+            if asset.name != "scripting":
+                (recording_data / asset.name).symlink_to(asset, target_is_directory=asset.is_dir())
+        shutil.copytree(installed_data / "scripting", recording_data / "scripting")
+        script = recording_data / "scripting" / "zz_replay_library_test.rb"
+        script.write_text("def replay_library_test; 42; end\n", encoding="utf-8")
+        library_level = directory / "script-library.tsclvl"
+        library_level.write_text(
+            LEVEL_START
+            + "<script>Timer.every(31) { Level.finish(false) if replay_library_test == 42 }</script></level>",
+            encoding="utf-8",
+        )
+        custom_replay = directory / "script-library.replay"
+        environment["TSC_DATA_DIR"] = str(recording_data)
+        run("UTC", "--record-replay", custom_replay, library_level)
+        environment["TSC_DATA_DIR"] = str(installed_data)
+        script.unlink()
+        library_level.unlink()
+        run("UTC", "--play-replay", custom_replay)
+        broken_library = directory / "broken-library.replay"
+        original_script = b"def replay_library_test; 42; end"
+        captured = custom_replay.read_bytes()
+        assert captured.count(original_script) == 1
+        broken_library.write_bytes(captured.replace(original_script, b"def replay_library_test; 43; end"))
+        run("UTC", "--play-replay", broken_library, error="Embedded replay script checksum mismatch")
 
     parent = directory / "replay-parent.tsclvl"
     child = directory / "replay-child.tsclvl"
@@ -153,7 +198,7 @@ def test_replays(tsc, directory):
     run("UTC", "--record-replay", transitions, parent)
     # Enter the child once, then return to the cached parent.
     data = transitions.read_bytes()
-    assert data.count(b"\nS ") == 2 and child.read_bytes() in data
+    assert data.count(parent.read_bytes()) == 1 and data.count(child.read_bytes()) == 1
     run("UTC", "--play-replay", transitions, parent)
     parent.unlink()
     child.unlink()
@@ -276,4 +321,4 @@ if __name__ == "__main__":
         sys.exit(f"Usage: {sys.argv[0]} /path/to/tsc")
     with tempfile.TemporaryDirectory(prefix="tsc-replay-") as scratch:
         test_replays(Path(sys.argv[1]).resolve(), Path(scratch))
-    print("Replay recording, embedded level transitions, video export, and v1–v6 compatibility passed.")
+    print("Replay recording, embedded levels and scripts, video export, and v1–v7 compatibility passed.")

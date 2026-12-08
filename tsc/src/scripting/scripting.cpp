@@ -318,6 +318,16 @@ bool MRubyInterpreter::Run_File(const boost::filesystem::path& filepath)
 
 void MRubyInterpreter::Load_Scripts()
 {
+    if (const auto* scripts = Get_Level_Replay().Embedded_Script_Library()) {
+        for (const auto& script : *scripts) {
+            const auto filename = path_to_utf8(script.filename);
+            if (!Run_Code(script.source, filename.c_str()))
+                std::cerr << "Scripting engine: error loading replay script '" << filename << "'!" << std::endl;
+        }
+        return;
+    }
+
+
     // Load the SSL (Standard Scripting Library)
     std::vector<boost::filesystem::path> scriptfiles;
 
