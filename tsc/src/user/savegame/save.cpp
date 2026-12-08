@@ -358,6 +358,7 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
     // Prepare a complete fresh baseline before replacing the current session.
     const bool has_snapshots = std::any_of(savegame->m_levels.begin(), savegame->m_levels.end(),
         [](const SaveLevel* level) { return !level->m_authored_source.empty(); });
+    const bool prepare_fresh_levels = has_snapshots || reset_session;
     struct PreparedLevel {
         std::unique_ptr<Level> level;
         std::vector<PreparedSpawnedObject> spawned;
@@ -367,7 +368,7 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
     for (const auto* saved_level : savegame->m_levels) {
         try {
             PreparedLevel prepared;
-            if (has_snapshots) {
+            if (prepare_fresh_levels) {
                 fs::path filename;
                 if (saved_level->m_authored_source.empty()) {
                     filename = pLevel_Manager->Get_Path(saved_level->m_name);
@@ -497,7 +498,7 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
         for (auto* save_level : savegame->m_levels) {
             Level* level;
             auto spawned = std::move(prepared->spawned);
-            if (has_snapshots) {
+            if (prepared->level) {
                 level = prepared->level.get();
                 pLevel_Manager->Add(level);
                 prepared->level.release();
