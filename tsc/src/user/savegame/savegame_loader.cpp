@@ -389,6 +389,16 @@ void SavegameLoader::handle_player()
     const int gravity = m_current_properties.fetch<int>("player_gravity", DIR_UNDEFINED);
     if (gravity == DIR_DOWN || gravity == DIR_UP || gravity == DIR_LEFT || gravity == DIR_RIGHT)
         mp_save->m_player_gravity = static_cast<ObjectDirection>(gravity);
+    if (m_current_properties.exists("player_gravity_tuning")) {
+        std::istringstream input(m_current_properties["player_gravity_tuning"]);
+        input.imbue(std::locale::classic());
+        float scale;
+        float terminal_velocity;
+        bool parachute;
+        if ((input >> scale >> terminal_velocity >> parachute) && (input >> std::ws).eof() &&
+            std::isfinite(scale) && scale >= 0.0f && std::isfinite(terminal_velocity))
+            mp_save->m_player_gravity_tuning = Save::PlayerGravityTuning{scale, terminal_velocity, parachute};
+    }
     const int direction = m_current_properties.fetch<int>("player_direction", DIR_UNDEFINED);
     if (direction == DIR_LEFT || direction == DIR_RIGHT)
         mp_save->m_player_direction = static_cast<ObjectDirection>(direction);

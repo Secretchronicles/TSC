@@ -117,6 +117,12 @@ namespace TSC {
         unsigned int m_player_state;
         std::optional<GLPoint> m_player_velocity;
         std::optional<ObjectDirection> m_player_gravity;
+        struct PlayerGravityTuning {
+            float scale;
+            float terminal_velocity;
+            bool parachute;
+        };
+        std::optional<PlayerGravityTuning> m_player_gravity_tuning;
         std::optional<ObjectDirection> m_player_direction;
         std::optional<SavedCinematicPose> m_player_cinematic_pose;
         // item in the itembox

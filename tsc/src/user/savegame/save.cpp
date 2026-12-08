@@ -23,8 +23,11 @@
 
 #include "../../core/string_format.hpp"
 #include "../preferences.hpp"
+#include <limits>
+#include <locale>
 #include <map>
 #include <memory>
+#include <sstream>
 #include "../../core/obj_manager.hpp"
 #include "../../core/errors.hpp"
 #include "../../level/level.hpp"
@@ -184,6 +187,14 @@ void Save::Write_To_File(fs::path filepath)
         }
         if (m_player_gravity)
             Add_Property(p_node, "player_gravity", static_cast<int>(*m_player_gravity));
+        if (m_player_gravity_tuning) {
+            std::ostringstream tuning;
+            tuning.imbue(std::locale::classic());
+            tuning.precision(std::numeric_limits<float>::max_digits10);
+            tuning << m_player_gravity_tuning->scale << ' ' << m_player_gravity_tuning->terminal_velocity
+                   << ' ' << m_player_gravity_tuning->parachute;
+            Add_Property(p_node, "player_gravity_tuning", tuning.str());
+        }
         if (m_player_direction)
             Add_Property(p_node, "player_direction", static_cast<int>(*m_player_direction));
         if (m_player_cinematic_pose)
@@ -646,6 +657,12 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
         if (save_type == 1 && savegame->m_player_direction)
             pLevel_Player->Set_Direction(*savegame->m_player_direction);
         pLevel_Player -> Set_Moving_State(static_cast<MovingSpriteState>(savegame->m_player_state));
+        if (save_type == 1 && savegame->m_player_gravity_tuning) {
+            const auto& tuning = *savegame->m_player_gravity_tuning;
+            pLevel_Player->Parachute(tuning.parachute);
+            pLevel_Player->Set_Gravity_Scale(tuning.scale);
+            pLevel_Player->m_gravity_max = tuning.terminal_velocity;
+        }
         if (save_type == 1 && savegame->m_player_velocity) {
             pLevel_Player->m_velx = savegame->m_player_velocity->m_x;
             pLevel_Player->m_vely = savegame->m_player_velocity->m_y;
@@ -749,6 +766,9 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
     savegame->m_player_state = pLevel_Player->m_state;
     savegame->m_player_velocity = GLPoint(pLevel_Player->m_velx, pLevel_Player->m_vely);
     savegame->m_player_gravity = pLevel_Player->Get_Gravity_Direction();
+    savegame->m_player_gravity_tuning = PlayerGravityTuning{
+        pLevel_Player->Get_Gravity_Scale(), pLevel_Player->m_gravity_max, pLevel_Player->m_parachute
+    };
     savegame->m_player_direction = pLevel_Player->m_direction;
     savegame->m_player_cinematic_pose = SavedCinematicPose::Capture(*pLevel_Player);
     savegame->m_itembox_item = gp_hud->Get_Item();
