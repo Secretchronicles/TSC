@@ -198,8 +198,12 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
         Is_Saved_Overworld(name) || name == "Overworld_Data";
     const bool waypoint = name == "waypoint" || name == "Overworld_Level";
     const auto depth = m_elements.size();
+    const bool level_container = name == "objects_data" || name == "spawned_objects" || name == "mruby_data";
+    const bool script_container = name == "script_data";
     if ((root_record && depth != 2) ||
-        (waypoint && (depth != 3 || !Is_Saved_Overworld(m_elements[1])))) {
+        (waypoint && (depth != 3 || !Is_Saved_Overworld(m_elements[1]))) ||
+        (level_container && (depth != 3 || !In_Saved_Level(m_elements))) ||
+        (script_container && (depth != 4 || !In_Level_Script_Data(m_elements)))) {
         m_ignored_subtree_depth = depth;
         return;
     }
@@ -316,8 +320,7 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
         m_current_properties.clear();
     }
     else if (depth != 1 && !root_record && name != "information" && name != "Information" &&
-             name != "player" && name != "Player" && name != "objects_data" &&
-             name != "spawned_objects" && name != "mruby_data" && name != "script_data") {
+             name != "player" && name != "Player" && !level_container && !script_container) {
         // An unknown extension cannot supply or clear an enclosing record's properties.
         cerr << "Warning: Unknown savegame element '" << name << "'" << endl;
         m_ignored_subtree_depth = depth;
