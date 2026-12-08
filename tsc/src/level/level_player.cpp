@@ -28,6 +28,11 @@
 #include "../core/framerate.hpp"
 #include "../audio/audio.hpp"
 #include "../enemies/army.hpp"
+#include "../enemies/eato.hpp"
+#include "../enemies/flyon.hpp"
+#include "../enemies/gee.hpp"
+#include "../enemies/rokko.hpp"
+#include "../enemies/spika.hpp"
 #include "../enemies/shell.hpp"
 #include "../objects/powerups/powerup.hpp"
 #include "../objects/rescue_item.hpp"
@@ -3929,8 +3934,7 @@ CollisionValidType LevelPlayer::Validate_Collision(Sprite* obj)
     }
 
     if (obj->m_massive_type == MASS_MASSIVE) {
-        switch (obj->m_type) {
-        case TYPE_FLYON: {
+        if (dynamic_cast<const Flyon*>(obj)) {
             if (m_invincible_lemon > 0.0f) {
                 return COL_VTYPE_INTERNAL;
             }
@@ -3942,7 +3946,7 @@ CollisionValidType LevelPlayer::Validate_Collision(Sprite* obj)
             // internal as it could be frozen
             return COL_VTYPE_INTERNAL;
         }
-        case TYPE_GEE: {
+        if (dynamic_cast<const Gee*>(obj)) {
             if (m_invincible_lemon > 0.0f) {
                 return COL_VTYPE_INTERNAL;
             }
@@ -3959,7 +3963,7 @@ CollisionValidType LevelPlayer::Validate_Collision(Sprite* obj)
             // internal as it could be frozen
             return COL_VTYPE_INTERNAL;
         }
-        case TYPE_ROKKO: {
+        if (dynamic_cast<const Rokko*>(obj)) {
             // block if on top (for walking on it)
             if (m_vely >= 0.0f && Is_On_Top(obj)) {
                 return COL_VTYPE_BLOCKING;
@@ -3971,8 +3975,7 @@ CollisionValidType LevelPlayer::Validate_Collision(Sprite* obj)
 
             return COL_VTYPE_NOT_VALID;
         }
-        case TYPE_SPIKA:
-        case TYPE_EATO: {
+        if (dynamic_cast<const Spika*>(obj) || dynamic_cast<const Eato*>(obj)) {
             // block if on top (for walking on it)
             if (m_vely >= 0.0f && Is_On_Top(obj)) {
                 return COL_VTYPE_BLOCKING;
@@ -3987,10 +3990,6 @@ CollisionValidType LevelPlayer::Validate_Collision(Sprite* obj)
             }
 
             return COL_VTYPE_BLOCKING;
-        }
-        default: {
-            break;
-        }
         }
 
         if (const auto* army = dynamic_cast<const Army*>(obj)) {
