@@ -114,7 +114,8 @@ namespace TSC {
                 std::shared_ptr<const bool> enabled;
             };
             std::vector<PendingCallback> m_callbacks;
-            bool m_timers_paused = false;
+            // Level entry or leaving the editor enables script timers.
+            bool m_timers_paused = true;
             boost::mutex m_callback_mutex;
 
             // Load all MRuby wrapper classes for the C++ classes

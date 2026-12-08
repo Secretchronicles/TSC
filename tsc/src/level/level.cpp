@@ -816,8 +816,8 @@ void Level::Enter(const GameMode old_mode /* = MODE_NOTHING */)
         pLevel_Manager->m_camera->Center();
     }
 
-    // Continue timers
-    Continue_All_Timers();
+    // Gameplay resumes timers, but entering with the editor open keeps them paused.
+    Pause_All_Timers(pLevel_Editor->m_enabled);
 
     // play music
     if (m_valid_music) {
