@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Choose an available fullscreen mode when saved display settings are unsupported.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Release mouse capture and finish editor drags when the window loses focus.
 		(by Lauri Ojansivu)
 

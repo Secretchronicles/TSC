@@ -243,21 +243,33 @@ void Video::Init_Video(bool reload_textures_from_file /* = false */, bool use_pr
     const auto video_size = replay.Requested_Video_Size();
     if (video_size)
         videomode.size = *video_size;
-    const bool fullscreen = !video_size && pPreferences->m_video_fullscreen;
+    bool fullscreen = !video_size && pPreferences->m_video_fullscreen;
     // A window can have dimensions that are unavailable as a fullscreen display mode.
     if (fullscreen && !videomode.isValid()) {
-        cerr << "Warning : Video Resolution " << videomode.size.x << "x" << videomode.size.y << " is not supported" << endl;
-        cerr << "Falling back to lowest available settings." << endl;
+        cerr << "Warning : Video Resolution " << videomode.size.x << "x" << videomode.size.y
+             << " is not supported in fullscreen mode." << endl;
 
-        // set lowest available settings
-        videomode.size.x = 640;
-        videomode.size.y = 480;
-        videomode.bitsPerPixel = 16;
+        const auto& modes = sf::VideoMode::getFullscreenModes();
+        if (modes.empty()) {
+            fullscreen = false;
+            videomode = sf::VideoMode({800, 600});
+        }
+        else {
+            // Keep the requested resolution if only its colour depth was unsupported.
+            const auto same_size = std::find_if(modes.begin(), modes.end(), [&](const sf::VideoMode& mode) {
+                return mode.size == videomode.size;
+            });
+            if (same_size != modes.end())
+                videomode = *same_size;
+            else
+                videomode = desktopmode.isValid() ? desktopmode : modes.front();
+        }
 
-        // overwrite user settings
         if (use_preferences) {
+            pPreferences->m_video_fullscreen = fullscreen;
             pPreferences->m_video_screen_w = videomode.size.x;
             pPreferences->m_video_screen_h = videomode.size.y;
+            pPreferences->m_video_screen_bpp = videomode.bitsPerPixel;
         }
     }
 
