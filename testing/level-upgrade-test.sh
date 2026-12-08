@@ -89,6 +89,28 @@ grep -q 'name="posy" value="-206"' "$scratch/absolute-artwork.tsclvl"
 "$tsc" --upgrade-level "$scratch/absolute-artwork.tsclvl" > "$scratch/absolute-again.tsclvl"
 cmp "$scratch/absolute-artwork.tsclvl" "$scratch/absolute-again.tsclvl"
 
+case "$(uname -s)" in
+    Darwin|Linux|*BSD)
+        bundled_data="$scratch/bundled-data"
+        mkdir -p "$bundled_data/pixmaps"
+        pixmaps="$(printf '%s' "$bundled_data/pixmaps" | sed 's/&/\&amp;/g; s/"/\&quot;/g; s/</\&lt;/g')"
+        cat > "$scratch/absolute-bundled.smclvl" <<XML
+<level>
+  <information><property name="engine_version" value="21"/></information>
+  <sprite><property name="image" value="$pixmaps/pipes/green/ver.png"/><property name="posx" value="20"/></sprite>
+  <moving_platform><property name="image_top_left" value="$pixmaps/slider/grey_1/slider_left.png"/></moving_platform>
+  <particle_emitter><property name="file" value="$pixmaps/animation/fire_1/4.png"/></particle_emitter>
+  <global_effect><property name="image" value="$pixmaps/animation/fire_1/4.png"/></global_effect>
+</level>
+XML
+        TSC_DATA_DIR="$bundled_data" "$tsc" --upgrade-level "$scratch/absolute-bundled.smclvl" \
+            > "$scratch/absolute-bundled.tsclvl"
+        grep -q 'name="image" value="pipes/grey/ver_1.png".*name="posx" value="14"' "$scratch/absolute-bundled.tsclvl"
+        grep -q 'name="image_top_left" value="ground/green_1/slider/1/brown/left.png"' "$scratch/absolute-bundled.tsclvl"
+        test "$(grep -c 'name="particle_image" value="animation/particles/fire_4.png"' "$scratch/absolute-bundled.tsclvl")" -eq 2
+        ;;
+esac
+
 cat > "$scratch/old-effects.smclvl" <<'XML'
 <level>
   <information><Property name="engine_version" value="35"/></information>

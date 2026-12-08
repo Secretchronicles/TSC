@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Convert absolute paths to bundled legacy artwork into portable relative paths.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Reject duplicate engine version declarations when reading a level.
 		(by Lauri Ojansivu)
 

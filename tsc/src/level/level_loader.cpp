@@ -272,8 +272,11 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
         throw InvalidLevelError("Expected at most one engine version property in the level information");
 
     std::optional<fs::path> pixmaps;
-    const auto check_artwork_path = [&](const std::string& value) {
-        const auto artwork = utf8_to_path(value);
+    const auto normalize_artwork_path = [&](XmlAttributes& attributes, const char* key) {
+        const auto entry = attributes.find(key);
+        if (entry == attributes.end())
+            return;
+        const auto artwork = utf8_to_path(entry->second);
         if (!artwork.is_absolute()) {
             if (artwork.has_root_path())
                 throw InvalidLevelError("Use a full path for drive-relative legacy artwork");
@@ -287,8 +290,10 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
             pixmaps = fs::absolute(directory).lexically_normal();
         }
         const auto relative = artwork.lexically_normal().lexically_relative(*pixmaps);
+        if (relative == ".")
+            throw InvalidLevelError("Legacy artwork path must name a file");
         if (!relative.empty() && *relative.begin() != "..")
-            throw InvalidLevelError("Use relative paths before converting bundled legacy artwork");
+            entry->second = path_to_utf8(relative.generic_path());
     };
 
     if (source.engine_version < 35) {
@@ -319,8 +324,8 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
         for (auto* node : root->find("sprite")) {
             std::vector<XmlAttributes> copies;
             Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
+                normalize_artwork_path(attributes, "image");
                 const auto image_name = attributes.fetch<std::string>("image", "");
-                check_artwork_path(image_name);
                 const auto pipe_offset = Sprite::Legacy_Pipe_Offset(utf8_to_path(image_name), source.engine_version);
                 if (pipe_offset.m_x != 0.0f)
                     attributes["posx"] = Serialize_Level_Position(attributes.fetch<float>("posx", 0.0f) + pipe_offset.m_x);
@@ -409,7 +414,7 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
         for (auto* node : root->find("moving_platform|falling_platform")) {
             Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
                 for (const auto* key : {"image_top_left", "image_top_middle", "image_top_right"})
-                    check_artwork_path(attributes.fetch<std::string>(key, ""));
+                    normalize_artwork_path(attributes, key);
                 MovingPlatform::Upgrade_Grey_Slider(attributes);
             });
         }
@@ -425,7 +430,7 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
         Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
             ParticleEmitter::Upgrade_Emitter_Geometry(attributes, source.engine_version);
             if (source.engine_version < 37)
-                check_artwork_path(attributes.fetch<std::string>("file", ""));
+                normalize_artwork_path(attributes, "file");
             ParticleEmitter::Upgrade_Artwork_Paths(attributes, source.engine_version, false);
         });
     }
@@ -434,8 +439,7 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
         auto* effect = static_cast<xmlpp::Element*>(node);
         Upgrade_Object_Properties(effect, [&](XmlAttributes& attributes) {
             if (source.engine_version < 37) {
-                check_artwork_path(attributes.fetch<std::string>("particle_image",
-                    attributes.fetch<std::string>("image", "")));
+                normalize_artwork_path(attributes, attributes.exists("particle_image") ? "particle_image" : "image");
             }
             ParticleEmitter::Upgrade_Global_Effect(attributes, source.engine_version);
         });
