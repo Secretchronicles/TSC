@@ -370,6 +370,14 @@ unsigned int string_to_version_number(std::string str)
     return ver;
 }
 
+std::string decode_sax_attribute(std::string text)
+{
+    // Entity substitution is disabled. Preserve literal entity-like text
+    // by undoing only the outer ampersand escape.
+    string_replace_all(text, "&#38;", "&");
+    return text;
+}
+
 std::string xml_string_to_string(std::string str)
 {
     while (true) {

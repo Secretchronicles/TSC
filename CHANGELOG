@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve ampersands in original and saved level XML properties.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve ampersands in Ruby data loaded from older saved games.
 		(by Lauri Ojansivu)
 

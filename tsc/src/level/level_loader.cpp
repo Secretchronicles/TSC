@@ -549,9 +549,9 @@ void LevelLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxPa
             xmlpp::SaxParser::Attribute attr = *iter;
 
             if (attr.name == "name")
-                key = attr.value;
+                key = decode_sax_attribute(attr.value.raw());
             else if (attr.name == "value")
-                value = attr.value;
+                value = decode_sax_attribute(attr.value.raw());
         }
 
         m_current_properties[key] = value;

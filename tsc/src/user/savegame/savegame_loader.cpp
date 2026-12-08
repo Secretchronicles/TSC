@@ -38,15 +38,6 @@ using namespace TSC;
 
 namespace {
 
-std::string Read_Text_Attribute(const Glib::ustring& attribute)
-{
-    std::string text = attribute.raw();
-    // SAX leaves ampersands escaped in attributes when entity substitution
-    // is disabled. Decode one layer and preserve literal entity-like text.
-    string_replace_all(text, "&#38;", "&");
-    return text;
-}
-
 std::optional<Level::RuntimeSettings> Read_Runtime_Settings(const std::string& value)
 {
     std::istringstream input(value);
@@ -173,9 +164,9 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
             xmlpp::SaxParser::Attribute attr = *iter;
 
             if (attr.name == "name" || attr.name == "Name")
-                key = Read_Text_Attribute(attr.value);
+                key = decode_sax_attribute(attr.value.raw());
             else if (attr.name == "value" || attr.name == "Value")
-                value = Read_Text_Attribute(attr.value);
+                value = decode_sax_attribute(attr.value.raw());
         }
 
         m_current_properties[key] = value;
@@ -191,13 +182,13 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
             xmlpp::SaxParser::Attribute attr = *iter;
 
             if (attr.name == "name")
-                key = Read_Text_Attribute(attr.value);
+                key = decode_sax_attribute(attr.value.raw());
             else if (attr.name == "name_base64")
                 encoded_key = attr.value.raw();
             else if (attr.name == "type")
                 type = attr.value;
             else if (attr.name == "value")
-                value = Read_Text_Attribute(attr.value);
+                value = decode_sax_attribute(attr.value.raw());
             else if (attr.name == "value_base64")
                 encoded_value = attr.value.raw();
         }

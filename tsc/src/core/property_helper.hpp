@@ -90,6 +90,8 @@ namespace TSC {
     bool string_to_bool(const std::string& str);
 // Return the version number
     unsigned int string_to_version_number(std::string str);
+// Decode the single ampersand escape layer in SAX attributes.
+    std::string decode_sax_attribute(std::string text);
 // Replaces the <br/> found in XML strings with \n.
     std::string xml_string_to_string(std::string str);
 #ifdef _WIN32
