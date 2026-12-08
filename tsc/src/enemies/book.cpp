@@ -127,7 +127,7 @@ void Book::DownGrade(bool force)
 void Book::Handle_Collision_Player(ObjectCollision* collision)
 {
     auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj);
-    if (!player || collision->m_direction == DIR_UNDEFINED)
+    if (!player || collision->m_direction == DIR_UNDEFINED || m_dead)
         return;
     if (collision->m_direction == DIR_TOP && player->m_state != STA_FLY) {
         DownGrade();
