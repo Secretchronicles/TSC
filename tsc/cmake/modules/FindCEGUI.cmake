@@ -55,16 +55,25 @@ macro(find_cegui_library LIBNAME)
   # CEGUI 0.8 scattered its libraries over /usr/lib and
   # /usr/lib/cegui-0.8, AND it sometimes has a "-0" appended
   # to the library name.
+  set(_CEGUI_names CEGUI${LIBNAME}_Static CEGUI${LIBNAME}-0_Static)
+  if (NOT _CEGUI_static)
+    set(_CEGUI_names CEGUI${LIBNAME} CEGUI${LIBNAME}-0 ${_CEGUI_names})
+  endif()
   find_library( CEGUI_${LIBNAME}_LIBRARY
-                NAMES CEGUI${LIBNAME} CEGUI${LIBNAME}-0 CEGUI${LIBNAME}_Static CEGUI${LIBNAME}-0_Static
+                NAMES ${_CEGUI_names}
                 HINTS ${PKG_CEGUI_LIBRARY_DIRS}
                 PATH_SUFFIXES cegui-0.8 )
 
   mark_as_advanced(CEGUI_${LIBNAME}_LIBRARY)
 endmacro()
 
-# CEGUI consists of a wealth of libraries.
+# The base library determines the linkage used to look for the other modules.
+# Windows uses .lib for both static archives and DLL import libraries.
+set(_CEGUI_static FALSE)
 find_cegui_library(Base)
+if (CEGUI_Base_LIBRARY MATCHES "_Static[.](a|lib)$")
+  set(_CEGUI_static TRUE)
+endif()
 find_cegui_library(CoreWindowRendererSet)
 find_cegui_library(STBImageCodec)
 
@@ -109,6 +118,50 @@ set(CEGUI_LIBRARIES
 # Windows headers would declare DLL imports for the static CEGUI library.
 set(CEGUI_DEFINITIONS ${PKG_CEGUI_CFLAGS_OTHER})
 
+set(_CEGUI_static_requirements)
+if (_CEGUI_static)
+  list(APPEND CEGUI_DEFINITIONS -DCEGUI_STATIC)
+  # Put the base archive after the modules that reference it.
+  list(REMOVE_ITEM CEGUI_LIBRARIES "${CEGUI_Base_LIBRARY}")
+  list(APPEND CEGUI_LIBRARIES "${CEGUI_Base_LIBRARY}")
+
+  # The archives do not carry the link interface of CEGUI's build targets.
+  # Use its installed config header to find the enabled optional libraries.
+  file(STRINGS "${CEGUI_INCLUDE_DIR}/CEGUI/Config.h" _CEGUI_features
+    REGEX "^#define CEGUI_(HAS_FREETYPE|HAS_PCRE_REGEX|USE_FRIBIDI|HAS_MINIZIP_RESOURCE_PROVIDER|USE_GLEW)([ 	]|$)")
+  macro(_cegui_static_dependency feature)
+    if (_CEGUI_features MATCHES "#define CEGUI_${feature}([ 	;]|$)")
+      find_library(CEGUI_${feature}_LIBRARY NAMES ${ARGN} HINTS ${PKG_CEGUI_STATIC_LIBRARY_DIRS})
+      mark_as_advanced(CEGUI_${feature}_LIBRARY)
+      list(APPEND _CEGUI_static_requirements CEGUI_${feature}_LIBRARY)
+      list(APPEND CEGUI_LIBRARIES ${CEGUI_${feature}_LIBRARY})
+    endif()
+  endmacro()
+  _cegui_static_dependency(HAS_FREETYPE freetype)
+  _cegui_static_dependency(HAS_PCRE_REGEX pcre)
+  _cegui_static_dependency(USE_FRIBIDI fribidi)
+  _cegui_static_dependency(HAS_MINIZIP_RESOURCE_PROVIDER minizip)
+  _cegui_static_dependency(USE_GLEW GLEW glew32 glew32s glew)
+
+  if (CEGUI_USE_EXPAT)
+    find_package(EXPAT QUIET)
+    list(APPEND _CEGUI_static_requirements EXPAT_FOUND)
+    list(APPEND CEGUI_LIBRARIES ${EXPAT_LIBRARIES})
+  else()
+    find_package(LibXml2 QUIET)
+    list(APPEND _CEGUI_static_requirements LIBXML2_FOUND)
+    list(APPEND CEGUI_LIBRARIES ${LIBXML2_LIBRARIES})
+  endif()
+  if (WIN32)
+    list(APPEND CEGUI_LIBRARIES winmm)
+  else()
+    find_package(Iconv QUIET)
+    list(APPEND _CEGUI_static_requirements Iconv_FOUND)
+    list(APPEND CEGUI_LIBRARIES ${Iconv_LIBRARIES} ${CMAKE_DL_LIBS})
+  endif()
+endif()
+
+
 ########################################
 # Package boilerplate
 
@@ -123,6 +176,7 @@ find_package_handle_standard_args(CEGUI
     CEGUI_STBImageCodec_LIBRARY
     CEGUI_${_CEGUI_parser}_LIBRARY
     _CEGUI_has_renderer
+    ${_CEGUI_static_requirements}
   HANDLE_COMPONENTS
   REASON_FAILURE_MESSAGE "Select an available renderer with COMPONENTS, for example OpenGL.")
 
