@@ -1127,7 +1127,7 @@ void MovingSprite::Check_on_Ground(void)
         return;
     }
 
-    if (m_type != TYPE_PLAYER && m_sprite_array != ARRAY_ENEMY && m_sprite_array != ARRAY_ACTIVE) {
+    if (m_sprite_array != ARRAY_ENEMY && m_sprite_array != ARRAY_ACTIVE && !dynamic_cast<LevelPlayer*>(this)) {
         return;
     }
 
