@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Convert multiple older level files from the command line in one run.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Verify additional player identities during replay playback.
 		(by Lauri Ojansivu)
 

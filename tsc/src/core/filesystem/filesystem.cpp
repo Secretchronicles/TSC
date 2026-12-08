@@ -37,6 +37,15 @@ fs::path Trim_Filename(fs::path filename, bool keep_dir /* = true */, bool keep_
     return filename;
 }
 
+std::FILE* Open_Exclusive(const boost::filesystem::path& path)
+{
+#ifdef _WIN32
+    return _wfopen(path.c_str(), L"wbx");
+#else
+    return std::fopen(path.c_str(), "wbx");
+#endif
+}
+
 bool File_Exists(const fs::path& filename)
 {
     fs::file_type type = fs::status(filename).type();

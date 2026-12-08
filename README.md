@@ -41,6 +41,15 @@ prints the total frames and game time after recording or playing a replay.
 Use \`tsc --play-replay FILE --pause-at FRAME\` to pause after a particular
 frame. Frame zero pauses before playback begins.
 
+Converting older levels
+-----------------------
+
+Run `tsc --upgrade-level LEVEL` to write the converted XML to standard output.
+Use `tsc --upgrade-levels DIRECTORY LEVEL...` to convert several levels. The
+destination directory must already exist. Output files use the original base
+names with a `.tsclvl` extension. Existing outputs are skipped with an error,
+and the converter continues processing the other files.
+
 Links
 -----
 

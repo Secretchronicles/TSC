@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <cerrno>
 #include <charconv>
 
 #include "math/random.hpp"
@@ -130,6 +131,29 @@ void Update_Replay_Window_Title()
     pVideo->Set_Window_Title(title);
 }
 
+void Write_Upgraded_Level(const boost::filesystem::path& input, const boost::filesystem::path& directory)
+{
+    const auto xml = LevelLoader::Upgrade_Level_XML(input);
+    auto basename = input.filename();
+    basename.replace_extension(".tsclvl");
+    const auto output = directory / basename;
+    auto* stream = Open_Exclusive(output);
+    if (!stream) {
+        const auto error = errno;
+        const auto reason = error == EEXIST ? "Output already exists: " : "Cannot create output: ";
+        throw std::runtime_error(reason + path_to_utf8(output));
+    }
+
+    const auto written = std::fwrite(xml.data(), 1, xml.size(), stream);
+    const auto closed = std::fclose(stream);
+    if (written != xml.size() || closed != 0) {
+        boost::system::error_code cleanup_error;
+        boost::filesystem::remove(output, cleanup_error);
+        throw std::runtime_error("Cannot write output: " + path_to_utf8(output));
+    }
+    cout << path_to_utf8(input) << " -> " << path_to_utf8(output) << endl;
+}
+
 void Clear_Replay_Game_Actions()
 {
     Game_Action_Data_Start = {};
@@ -237,6 +261,36 @@ int main(int argc, char** argv)
         return EXIT_FAILURE;
     }
 
+    if (argc >= 2 && arguments[1] == "--upgrade-levels") {
+        if (argc < 4) {
+            cerr << "--upgrade-levels requires an output directory and at least one level file" << endl;
+            return EXIT_FAILURE;
+        }
+
+        const auto output = utf8_to_path(arguments[2]);
+        boost::system::error_code error;
+        if (!boost::filesystem::is_directory(output, error)) {
+            cerr << "The level conversion output directory is unavailable: " << arguments[2] << endl;
+            return EXIT_FAILURE;
+        }
+
+        int status = EXIT_SUCCESS;
+        for (auto iter = arguments.begin() + 3; iter != arguments.end(); ++iter) {
+            try {
+                Write_Upgraded_Level(utf8_to_path(*iter), output);
+            }
+            catch (const std::exception& failure) {
+                cerr << *iter << ": " << failure.what() << endl;
+                status = EXIT_FAILURE;
+            }
+            catch (const Glib::Error& failure) {
+                cerr << *iter << ": " << failure.what() << endl;
+                status = EXIT_FAILURE;
+            }
+        }
+        return status;
+    }
+
     auto& replay = Get_Level_Replay();
     const bool playback = argc >= 2 && arguments[1] == "--play-replay";
     const bool recording = argc >= 2 && arguments[1] == "--record-replay";
@@ -309,6 +363,7 @@ int main(int argc, char** argv)
                 cout << "-l, --level\tLoad the given level" << endl;
                 cout << "    --check-level LEVEL...\tCheck engine compatibility of level files" << endl;
                 cout << "    --upgrade-level LEVEL\tWrite upgraded level XML to standard output" << endl;
+                cout << "    --upgrade-levels DIRECTORY LEVEL...\tWrite upgraded level files to an existing directory" << endl;
                 cout << "-w, --world\tLoad the given world" << endl;
                 cout << "    --record-replay FILE LEVEL [--seed UINT32]\tRecord inputs for a custom level" << endl;
                 cout << "    --play-replay FILE [LEVEL] [--paused | --pause-at FRAME | --video FILE.y4m [--video-size WIDTHxHEIGHT]]\tPlay a replay, optionally overriding the embedded level or exporting video" << endl;

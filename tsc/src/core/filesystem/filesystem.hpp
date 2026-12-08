@@ -18,6 +18,7 @@
 #define TSC_FILESYSTEM_HPP
 
 #include "../../core/global_basic.hpp"
+#include <cstdio>
 
 namespace TSC {
 
@@ -30,6 +31,9 @@ namespace TSC {
     bool File_Exists(const boost::filesystem::path& filename);
 // Check if the directory exists
     bool Dir_Exists(const boost::filesystem::path& dir);
+
+    // Create a binary file for writing without replacing an existing entry.
+    std::FILE* Open_Exclusive(const boost::filesystem::path& path);
 
     /* Deletes the given directory, which must be empty.
      * Use with caution.

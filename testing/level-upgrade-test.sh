@@ -7,7 +7,7 @@ if [[ $# != 1 ]]; then
     exit 2
 fi
 tsc=$1
-scratch=$(mktemp -d)
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/tsc-level-upgrade.XXXXXX")
 trap 'rm -rf -- "$scratch"' EXIT
 
 cat > "$scratch/old.smclvl" <<'XML'
@@ -195,3 +195,21 @@ if "$tsc" --upgrade-level "$scratch/malformed.smclvl" > "$scratch/refused" 2>"$s
 fi
 test ! -s "$scratch/refused"
 grep -q 'Malformed level XML in .*malformed.smclvl' "$scratch/error"
+
+mkdir "$scratch/converted levels"
+cp "$scratch/old-effects.smclvl" "$scratch/other level.smclvl"
+"$tsc" --upgrade-levels "$scratch/converted levels" "$scratch/old.smclvl" "$scratch/other level.smclvl"
+cmp "$scratch/new.tsclvl" "$scratch/converted levels/old.tsclvl"
+cmp "$scratch/new-effects.tsclvl" "$scratch/converted levels/other level.tsclvl"
+
+if "$tsc" --upgrade-levels "$scratch/converted levels" "$scratch/old.smclvl" "$scratch/malformed.smclvl" \
+        "$scratch/old-spawn.smclvl" >"$scratch/batch-log" 2>"$scratch/batch-error"; then
+    echo "Expected a failing status from a batch with rejected inputs" >&2
+    exit 1
+fi
+grep -q 'Output already exists' "$scratch/batch-error"
+grep -q 'Malformed level XML' "$scratch/batch-error"
+cmp "$scratch/new.tsclvl" "$scratch/converted levels/old.tsclvl"
+cmp "$scratch/new-spawn.tsclvl" "$scratch/converted levels/old-spawn.tsclvl"
+test ! -e "$scratch/converted levels/malformed.tsclvl"
+cmp "$scratch/old.smclvl" "$scratch/original"

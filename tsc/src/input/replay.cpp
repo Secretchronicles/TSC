@@ -131,15 +131,6 @@ std::uint64_t Read_Level_Checksum(boost::filesystem::ifstream& input, const std:
     return expected;
 }
 
-std::FILE* Open_Exclusive(const boost::filesystem::path& path)
-{
-#ifdef _WIN32
-    return _wfopen(path.c_str(), L"wbx");
-#else
-    return std::fopen(path.c_str(), "wbx");
-#endif
-}
-
 void Write_Embedded_Source(std::FILE* output, const boost::filesystem::path& filename, const std::string& source)
 {
     const auto name = Glib::Base64::encode(path_to_utf8(filename.filename()));
