@@ -279,6 +279,12 @@ bool Enemy::Set_Ghost_Path(const std::string& path, float speed)
     return true;
 }
 
+void Enemy::Update_Ghost_Path_Reference(const std::string& previous, const std::string& identifier)
+{
+    if (m_ghost_path && m_ghost_path->m_path_identifier == previous)
+        m_ghost_path->m_path_identifier = identifier;
+}
+
 bool Enemy::Set_Ghost_Flight(float speed, bool pursue, float amplitude, float period)
 {
     if (!std::isfinite(speed) || speed < 0.0f || !std::isfinite(amplitude) || amplitude < 0.0f ||

@@ -1298,6 +1298,9 @@ bool Path::Editor_Commit_Identifier(const CEGUI::EventArgs& event)
                 continue;
             if (auto* trigger = dynamic_cast<CameraPathTrigger*>(object))
                 trigger->Update_Path_Reference(m_identifier, identifier);
+            // Ghost routes may still be waiting for their first movement update.
+            if (auto* enemy = dynamic_cast<Enemy*>(object))
+                enemy->Update_Ghost_Path_Reference(m_identifier, identifier);
             if (auto* path = dynamic_cast<Path*>(object)) {
                 for (auto& segment : path->m_segments) {
                     if (segment.m_camera_actor_path == m_identifier)

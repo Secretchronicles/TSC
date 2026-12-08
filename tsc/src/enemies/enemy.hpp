@@ -116,6 +116,7 @@ namespace TSC {
         bool Set_Ghost_Style(GhostTint tint, float opacity, bool flicker);
         void Set_Ghost_Motion(bool ignore_gravity, bool pause_animation, bool passthrough_terrain = false);
         bool Set_Ghost_Path(const std::string& path, float speed);
+        void Update_Ghost_Path_Reference(const std::string& previous, const std::string& identifier);
         bool Set_Ghost_Flight(float speed, bool pursue, float amplitude, float period);
         void Load_Ghost_Settings(XmlAttributes& attributes);
         void Collide_Move() override;
