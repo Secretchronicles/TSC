@@ -973,16 +973,18 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
             // The cache is generated only for images under the game data directory.
             const auto cached_png = Image_Cache_Path(requested_filename);
             if (!explicit_settings && !cached_png.empty() && is_regular_candidate(source_png)) {
-                boost::system::error_code cache_error;
-                boost::system::error_code source_error;
-                const auto cached_time = fs::last_write_time(cached_png, cache_error);
-                const auto source_time = fs::last_write_time(source_png, source_error);
+                // Keep subsecond timestamps so a quick source or sidecar edit
+                // invalidates a cache entry written in the same second.
+                std::error_code cache_error;
+                std::error_code source_error;
+                const auto cached_time = std::filesystem::last_write_time(cached_png.native(), cache_error);
+                const auto source_time = std::filesystem::last_write_time(source_png.native(), source_error);
                 const auto cache_covers_settings = [&](const fs::path& dependency) {
-                    boost::system::error_code error;
-                    const auto settings_time = fs::last_write_time(dependency, error);
-                    return !error && cached_time >= settings_time;
+                    std::error_code error;
+                    const auto settings_time = std::filesystem::last_write_time(dependency.native(), error);
+                    return !error && cached_time > settings_time;
                 };
-                if (!cache_error && !source_error && cached_time >= source_time &&
+                if (!cache_error && !source_error && cached_time > source_time &&
                     std::all_of(settings->m_dependencies.begin(), settings->m_dependencies.end(), cache_covers_settings) &&
                     is_regular_candidate(cached_png)) {
                     successfully_loaded = p_sf_image->loadFromFile(std::filesystem::path(cached_png.native()));
