@@ -16,6 +16,7 @@
 
 #include "../level/object_factory.hpp"
 #include "../objects/path.hpp"
+#include "../objects/camera_path_trigger.hpp"
 #include "../core/game_core.hpp"
 #include "../core/i18n.hpp"
 #include "../core/xml_attributes.hpp"
@@ -834,10 +835,11 @@ void Path::Editor_Activate(void)
 
     // identifier
     CEGUI::Editbox* editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "path_identifier"));
-    pLevel_Editor->Add_Config_Widget(UTF8_("Identifier"), UTF8_("Identifier name of the Path. This is needed for objects that can link to this."), editbox);
+    pLevel_Editor->Add_Config_Widget(UTF8_("Identifier"), UTF8_("Enter a unique path name, then press Enter or leave the field to update its references."), editbox);
 
     editbox->setText(m_identifier.c_str());
-    editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&Path::Editor_Identifier_Text_Changed, this));
+    editbox->subscribeEvent(CEGUI::Editbox::EventTextAccepted, CEGUI::Event::Subscriber(&Path::Editor_Commit_Identifier, this));
+    editbox->subscribeEvent(CEGUI::Window::EventDeactivated, CEGUI::Event::Subscriber(&Path::Editor_Commit_Identifier, this));
 
     // show path moving line
     CEGUI::Combobox* combobox_line = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "path_show_line"));
@@ -1267,13 +1269,45 @@ void Path::Editor_State_Update(void)
     }
 }
 
-bool Path::Editor_Identifier_Text_Changed(const CEGUI::EventArgs& event)
+bool Path::Editor_Commit_Identifier(const CEGUI::EventArgs& event)
 {
-    const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
-    std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
+    const auto& args = static_cast<const CEGUI::WindowEventArgs&>(event);
+    auto* field = static_cast<CEGUI::Editbox*>(args.window);
+    const std::string identifier = field->getText().c_str();
+    if (identifier == m_identifier)
+        return true;
 
-    Set_Identifier(str_text);
+    const auto used_by_another_path = [this](const std::string& name) {
+        return std::any_of(m_sprite_manager->objects.begin(), m_sprite_manager->objects.end(),
+            [this, &name](const Sprite* sprite) {
+                const auto* path = dynamic_cast<const Path*>(sprite);
+                return path && path != this && !path->m_auto_destroy && path->m_identifier == name;
+            });
+    };
+    if (!identifier.empty() && used_by_another_path(identifier)) {
+        field->setText(reinterpret_cast<const CEGUI::utf8*>(m_identifier.c_str()));
+        return true;
+    }
 
+    if (!identifier.empty() && !m_identifier.empty() && !used_by_another_path(m_identifier)) {
+        for (auto* state : m_linked_path_states)
+            state->m_path_identifier = identifier;
+
+        for (auto* object : m_sprite_manager->objects) {
+            if (object->m_auto_destroy)
+                continue;
+            if (auto* trigger = dynamic_cast<CameraPathTrigger*>(object))
+                trigger->Update_Path_Reference(m_identifier, identifier);
+            if (auto* path = dynamic_cast<Path*>(object)) {
+                for (auto& segment : path->m_segments) {
+                    if (segment.m_camera_actor_path == m_identifier)
+                        segment.m_camera_actor_path = identifier;
+                }
+            }
+        }
+    }
+
+    Set_Identifier(identifier);
     return true;
 }
 

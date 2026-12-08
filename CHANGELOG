@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep camera, actor, and follower references when renaming
+	  a path in the level editor.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Preview cinematic actors in the level editor and restore
 	  their original poses when the preview ends.
 		(by Lauri Ojansivu)

@@ -135,6 +135,12 @@ void CameraPathTrigger::Load_From_Savegame(SaveLevelObject* saved)
     }
 }
 
+void CameraPathTrigger::Update_Path_Reference(const std::string& previous, const std::string& identifier)
+{
+    if (m_path == previous)
+        m_path = identifier;
+}
+
 bool CameraPathTrigger::Can_Play() const
 {
     return Game_Mode == MODE_LEVEL && !editor_enabled && !m_played && !m_path.empty() &&

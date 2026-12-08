@@ -225,7 +225,7 @@ namespace TSC {
         // editor state update
         virtual void Editor_State_Update(void);
         // editor identifier text changed event
-        bool Editor_Identifier_Text_Changed(const CEGUI::EventArgs& event);
+        bool Editor_Commit_Identifier(const CEGUI::EventArgs& event);
         // editor show line option selected event
         bool Editor_Show_Line_Select(const CEGUI::EventArgs& event);
         // editor move type option selected event

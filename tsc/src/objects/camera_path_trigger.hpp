@@ -17,6 +17,7 @@ public:
     CameraPathTrigger(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
     bool Play();
+    void Update_Path_Reference(const std::string& previous, const std::string& identifier);
     mrb_value Create_MRuby_Object(mrb_state* state) override;
     void Draw(SurfaceRequest* request = nullptr) override;
     void Editor_Activate() override;
