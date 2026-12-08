@@ -145,6 +145,9 @@ void Camera::Move(const float move_x, const float move_y)
 
 bool Camera::Move_to_Position_Gradually(const float pos_x, const float pos_y, const unsigned int frames /* = 200 */)
 {
+    if (!m_sprite_manager)
+        return false;
+
     for (float i = 0.0f; i < frames; i += pFramerate->m_speed_factor) {
         if (Step_to_Position_Gradually(pos_x, pos_y) == 0) {
             return false;
