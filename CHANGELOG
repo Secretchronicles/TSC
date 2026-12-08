@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Resolve extensionless sprite artwork references to matching PNG files.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep support for explicitly positive integers in sprite settings.
 		(by Lauri Ojansivu)
 

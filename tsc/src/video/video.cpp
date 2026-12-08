@@ -951,7 +951,8 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
 
     const auto png_for_path = [&](const fs::path& path) {
         const auto extension = Lowercase_File_Extension(path);
-        if (extension == ".settings" || (extension == ".png" && !is_regular_candidate(path)))
+        if (extension == ".settings" ||
+            ((extension.empty() || extension == ".png") && !is_regular_candidate(path)))
             return Find_File_With_Extension(path, ".png");
         return path;
     };
