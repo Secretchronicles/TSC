@@ -165,7 +165,23 @@ if (_CEGUI_static)
   _cegui_static_dependency(HAS_PCRE_REGEX pcre)
   _cegui_static_dependency(USE_FRIBIDI fribidi)
   _cegui_static_dependency(HAS_MINIZIP_RESOURCE_PROVIDER minizip)
-  _cegui_static_dependency(USE_GLEW GLEW glew32 glew32s glew)
+  if (CEGUI_OpenGL_FOUND AND _CEGUI_features MATCHES "#define CEGUI_USE_GLEW([ \t;]|$)")
+    find_library(CEGUI_USE_GLEW_LIBRARY NAMES GLEW glew32 glew32s glew
+      HINTS ${PKG_CEGUI_STATIC_LIBRARY_DIRS})
+    find_path(CEGUI_USE_GLEW_INCLUDE_DIR GL/glew.h
+      HINTS ${PKG_CEGUI_INCLUDE_DIRS})
+    mark_as_advanced(CEGUI_USE_GLEW_LIBRARY CEGUI_USE_GLEW_INCLUDE_DIR)
+    list(APPEND _CEGUI_static_requirements CEGUI_USE_GLEW_LIBRARY CEGUI_USE_GLEW_INCLUDE_DIR)
+    if (CEGUI_USE_GLEW_LIBRARY AND CEGUI_USE_GLEW_INCLUDE_DIR)
+      if (NOT TARGET CEGUI::GLEW)
+        add_library(CEGUI::GLEW UNKNOWN IMPORTED)
+        set_target_properties(CEGUI::GLEW PROPERTIES
+          IMPORTED_LOCATION "${CEGUI_USE_GLEW_LIBRARY}"
+          INTERFACE_INCLUDE_DIRECTORIES "${CEGUI_USE_GLEW_INCLUDE_DIR}")
+      endif()
+      list(APPEND CEGUI_LIBRARIES CEGUI::GLEW)
+    endif()
+  endif()
 
   if (CEGUI_OpenGL_FOUND AND _CEGUI_features MATCHES "#define CEGUI_USE_EPOXY([ \t;]|$)")
     find_package(Epoxy QUIET)
