@@ -46,6 +46,21 @@ std::optional<std::string> Decode_Save_Base64(const std::string& encoded)
     return decoded;
 }
 
+// Each value in a saved settings record occupies one whitespace-delimited field.
+template <typename... Values>
+bool Read_Settings_Fields(std::istream& input, Values&... values)
+{
+    const auto read_field = [&input](auto& value) {
+        std::string text;
+        if (!(input >> text))
+            return false;
+        std::istringstream field(text);
+        field.imbue(std::locale::classic());
+        return (field >> value) && field.eof();
+    };
+    return (read_field(values) && ...);
+}
+
 std::optional<Level::RuntimeSettings> Read_Runtime_Settings(const std::string& value)
 {
     std::istringstream input(value);
@@ -54,8 +69,8 @@ std::optional<Level::RuntimeSettings> Read_Runtime_Settings(const std::string& v
     const auto in_range = [](float value, float low, float high) {
         return std::isfinite(value) && value >= low && value <= high;
     };
-    if (!(input >> settings.gravity_scale >> settings.ambient_light >> settings.camera_zoom
-                >> settings.sun.angle >> settings.sun.strength) ||
+    if (!Read_Settings_Fields(input, settings.gravity_scale, settings.ambient_light, settings.camera_zoom,
+                              settings.sun.angle, settings.sun.strength) ||
         !in_range(settings.gravity_scale, 0.0f, std::numeric_limits<float>::max()) ||
         !in_range(settings.ambient_light, 0.0f, 1.0f) ||
         !in_range(settings.camera_zoom, 0.5f, 2.0f) ||
@@ -65,10 +80,10 @@ std::optional<Level::RuntimeSettings> Read_Runtime_Settings(const std::string& v
 
     constexpr float light_limit = std::numeric_limits<float>::max() / 4;
     while (!(input >> std::ws).eof()) {
-        unsigned int slot;
+        int slot;
         LevelLight light;
-        if (!(input >> slot >> light.x >> light.y >> light.radius >> light.strength) ||
-            slot >= settings.lights.size() || settings.lights[slot].radius > 0.0f ||
+        if (!Read_Settings_Fields(input, slot, light.x, light.y, light.radius, light.strength) ||
+            slot < 0 || static_cast<std::size_t>(slot) >= settings.lights.size() || settings.lights[slot].radius > 0.0f ||
             !in_range(light.x, -light_limit, light_limit) || !in_range(light.y, -light_limit, light_limit) ||
             !in_range(light.radius, 0.0f, light_limit) || light.radius == 0.0f ||
             !in_range(light.strength, 0.0f, 1.0f))
@@ -408,7 +423,7 @@ void SavegameLoader::handle_level()
         std::istringstream settings(m_current_properties["flashlight_config"]);
         settings.imbue(std::locale::classic());
         Level::FlashlightConfig config;
-        if (settings >> config.capacity >> config.range && (settings >> std::ws).eof() &&
+        if (Read_Settings_Fields(settings, config.capacity, config.range) && (settings >> std::ws).eof() &&
             config.capacity > 0 && config.capacity <= 3600000000LL &&
             std::isfinite(config.range) && config.range >= 1.0f && config.range <= 4096.0f)
             p_savelevel->m_flashlight_config = config;
