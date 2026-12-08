@@ -230,8 +230,16 @@ bool Camera::Step_to_Position_Gradually(const float pos_x, const float pos_y)
     return true;
 }
 
+Sprite* Camera::Get_Scene_Player() const
+{
+    return m_sprite_manager ? m_sprite_manager->Get_Scene_Player() : nullptr;
+}
+
 void Camera::Center(const ObjectDirection direction /* = DIR_ALL */)
 {
+    if (!Get_Scene_Player())
+        return;
+
     // Center camera on a not changing player position
     if (direction == DIR_VERTICAL) {
         Set_Pos_X(Get_Center_Pos_X());
@@ -246,13 +254,15 @@ void Camera::Center(const ObjectDirection direction /* = DIR_ALL */)
 
 float Camera::Get_Center_Pos_X(void) const
 {
-    return pActive_Player->m_col_rect.m_x + 5.0f - (game_res_w * 0.5f);
+    const auto* player = Get_Scene_Player();
+    return player ? player->m_col_rect.m_x + 5.0f - (game_res_w * 0.5f) : m_x;
 }
 
 float Camera::Get_Center_Pos_Y(void) const
 {
     const float ground_fraction = Game_Mode == MODE_LEVEL ? 0.70f : 0.50f;
-    return pActive_Player->m_col_rect.m_y + pActive_Player->m_col_rect.m_h - 5.0f - game_res_h * ground_fraction;
+    const auto* player = Get_Scene_Player();
+    return player ? player->m_col_rect.m_y + player->m_col_rect.m_h - 5.0f - game_res_h * ground_fraction : m_y;
 }
 
 GLRect Camera::Get_Rect(void) const
@@ -486,8 +496,7 @@ void Camera::Restore_Editor_Path_Preview()
     m_y = m_editor_preview_origin->m_y;
     m_x_offset = m_editor_preview_offset;
     m_editor_preview_origin.reset();
-    if (pMouseCursor && pActive_Player)
-        Update_Position();
+    Update_Position();
 }
 
 void Camera::Update(void)
@@ -500,8 +509,9 @@ void Camera::Update(void)
         // In the editor only an explicit preview advances the camera path.
         const bool preview = m_editor_preview_origin.has_value();
         if (!editor_enabled || preview) {
+            auto* player = dynamic_cast<LevelPlayer*>(Get_Scene_Player());
             if (m_path && m_path->m_path && !m_path->m_path->m_auto_destroy &&
-                (preview || pLevel_Player->m_alex_type != ALEX_DEAD)) {
+                (preview || (player && player->m_alex_type != ALEX_DEAD))) {
                 // Spend only the remaining hold time before continuing this update.
                 float ticks = pFramerate->m_speed_factor;
                 if (preview && m_editor_preview_delay > 0.0f) {
@@ -733,8 +743,10 @@ void Camera::Update(void)
             }
             Clear_Path_Playback();
 
-            const auto& player = pLevel_Player->m_col_rect;
-            const float feet = player.m_y + player.m_h;
+            if (!player)
+                return;
+            const auto& player_rect = player->m_col_rect;
+            const float feet = player_rect.m_y + player_rect.m_h;
             const float screen_feet = feet - m_y;
             const float distance = screen_feet -
                 std::clamp(screen_feet, game_res_h * 0.25f, game_res_h * 0.78f);
@@ -744,8 +756,8 @@ void Camera::Update(void)
             float next_y = m_y + distance * response;
 
             // Fast motion can outpace the easing near the viewport edges.
-            if (player.m_h <= game_res_h) {
-                next_y = std::clamp(next_y, feet - game_res_h, player.m_y);
+            if (player_rect.m_h <= game_res_h) {
+                next_y = std::clamp(next_y, feet - game_res_h, player_rect.m_y);
             }
 
             if (m_fixed_hor_vel) {
@@ -758,32 +770,32 @@ void Camera::Update(void)
                 // scrolls to the right
                 if (m_fixed_hor_vel > 0.0f) {
                     // out of camera on the left side
-                    if (pLevel_Player->m_col_rect.m_x + pLevel_Player->m_col_rect.m_w < m_x) {
-                        pLevel_Player->DownGrade_Player(true, true);
+                    if (player->m_col_rect.m_x + player->m_col_rect.m_w < m_x) {
+                        player->DownGrade_Player(true, true);
                     }
                 }
                 // scrolls to the left
                 else {
                     // out of camera on the right side
-                    if (pLevel_Player->m_col_rect.m_x - game_res_w > m_x) {
-                        pLevel_Player->DownGrade_Player(true, true);
+                    if (player->m_col_rect.m_x - game_res_w > m_x) {
+                        player->DownGrade_Player(true, true);
                     }
                 }
             }
             else {
                 // player is moving horizontal
-                if (pLevel_Player->m_velx != 0 && m_hor_offset_speed > 0.0f) {
-                    pLevel_Player->m_no_velx_counter = 0.0f;
+                if (player->m_velx != 0 && m_hor_offset_speed > 0.0f) {
+                    player->m_no_velx_counter = 0.0f;
 
-                    if ((m_x_offset < 200.0f && pLevel_Player->m_velx > 0.0f) || (m_x_offset > -200.0f && pLevel_Player->m_velx < 0.0f)) {
-                        m_x_offset += (pLevel_Player->m_velx * m_hor_offset_speed) * pFramerate->m_speed_factor;
+                    if ((m_x_offset < 200.0f && player->m_velx > 0.0f) || (m_x_offset > -200.0f && player->m_velx < 0.0f)) {
+                        m_x_offset += (player->m_velx * m_hor_offset_speed) * pFramerate->m_speed_factor;
                     }
                 }
                 // slowly remove offset
                 else {
-                    pLevel_Player->m_no_velx_counter += pFramerate->m_speed_factor;
+                    player->m_no_velx_counter += pFramerate->m_speed_factor;
 
-                    if (pLevel_Player->m_no_velx_counter > 10.0f && (m_x_offset > 40.0f || m_x_offset < -40.0f)) {
+                    if (player->m_no_velx_counter > 10.0f && (m_x_offset > 40.0f || m_x_offset < -40.0f)) {
                         m_x_offset += -(m_x_offset / 50) * pFramerate->m_speed_factor;
                     }
                 }
@@ -794,42 +806,43 @@ void Camera::Update(void)
     }
     // world
     else if (Game_Mode == MODE_OVERWORLD) {
+        const auto* player = Get_Scene_Player();
+        if (!player)
+            return;
+
         // Left
-        if (pActive_Player->m_pos_x - m_x < game_res_w * 0.4f) {
-            Set_Pos_X(pActive_Player->m_pos_x - game_res_w * 0.4f);
+        if (player->m_pos_x - m_x < game_res_w * 0.4f) {
+            Set_Pos_X(player->m_pos_x - game_res_w * 0.4f);
         }
         // Right
-        else if (pActive_Player->m_pos_x - m_x > game_res_w * 0.6f) {
-            Set_Pos_X(pActive_Player->m_pos_x - game_res_w * 0.6f);
+        else if (player->m_pos_x - m_x > game_res_w * 0.6f) {
+            Set_Pos_X(player->m_pos_x - game_res_w * 0.6f);
         }
 
         // Up
-        if (pActive_Player->m_pos_y - m_y < game_res_h * 0.4f) {
-            Set_Pos_Y(pActive_Player->m_pos_y - game_res_h * 0.4f);
+        if (player->m_pos_y - m_y < game_res_h * 0.4f) {
+            Set_Pos_Y(player->m_pos_y - game_res_h * 0.4f);
         }
         // Down
-        else if (pActive_Player->m_pos_y - m_y > game_res_h * 0.6f) {
-            Set_Pos_Y(pActive_Player->m_pos_y - game_res_h * 0.6f);
+        else if (player->m_pos_y - m_y > game_res_h * 0.6f) {
+            Set_Pos_Y(player->m_pos_y - game_res_h * 0.6f);
         }
     }
 }
 
 void Camera::Update_Position(void) const
 {
+    if (pActive_Camera != this)
+        return;
+
     // Reproject the last pointer sample when the camera moves, including
     // during a queued mouse-wheel event whose coordinates are already known.
-    pMouseCursor->Refresh_Position_From_Last_Input();
+    if (pMouseCursor)
+        pMouseCursor->Refresh_Position_From_Last_Input();
 
-    if (Game_Mode == MODE_LEVEL || Game_Mode == MODE_OVERWORLD) {
-        // update player
-        pActive_Player->Update_Valid_Draw();
-        // update sprite manager
-        m_sprite_manager->Update_Items_Valid_Draw();
-    }
-    else if (Game_Mode == MODE_MENU) {
-        // update player
-        pActive_Player->Update_Valid_Draw();
-        // update sprite manager
+    if (m_sprite_manager && (Game_Mode == MODE_LEVEL || Game_Mode == MODE_OVERWORLD || Game_Mode == MODE_MENU)) {
+        if (auto* player = Get_Scene_Player())
+            player->Update_Valid_Draw();
         m_sprite_manager->Update_Items_Valid_Draw();
     }
 }

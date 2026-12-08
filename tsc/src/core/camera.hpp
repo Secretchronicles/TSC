@@ -89,6 +89,7 @@ namespace TSC {
         bool Toggle_Editor_Path_Preview(const std::string& path, float speed, float hold_ticks,
                                         unsigned int start_segment, bool preview_actors = false, float delay_ticks = 0.0f,
                                         bool preview_sound = false);
+        bool Has_Editor_Path_Preview() const { return m_editor_preview_origin.has_value(); }
         void Stop_Editor_Path_Preview();
 
         // center on the player with the given direction ( DIR_HORIZONTAL, DIR_VERTICAL and DIR_ALL )
@@ -156,6 +157,7 @@ namespace TSC {
         static const GLRect m_default_limits;
 
     private:
+        Sprite* Get_Scene_Player() const;
         void Restore_Editor_Path_Preview();
         void Clear_Path_Playback();
 

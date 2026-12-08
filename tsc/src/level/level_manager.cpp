@@ -202,6 +202,10 @@ bool LevelManager::Set_Active(Level* level)
     }
 
     if (pActive_Level && pActive_Level != level) {
+        // Restore the preview actors before attaching the player to the next scene.
+        if (m_camera->Has_Editor_Path_Preview())
+            m_camera->Stop_Editor_Path_Preview();
+
         if (pActive_Level->Unloads_After_Exit()) {
             const auto previous = std::find(objects.begin(), objects.end(), pActive_Level);
             if (previous != objects.end()) {
