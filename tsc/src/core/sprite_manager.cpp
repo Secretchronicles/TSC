@@ -103,17 +103,9 @@ void SpriteManager::Add(Sprite* sprite, bool replace_destroyed)
         sprite->m_uid = Generate_UID();
     }
     else { // UID set
-        // Ensure the pool knows about new maximum UIDs
-        if (sprite->m_uid >= m_max_uid_mark) {
-            // Allocate till our new mark
-            Allocate_UIDs(static_cast<long>(sprite->m_uid) + 1);
-        }
-
-//#ifdef _DEBUG
-//        // This slows down performance, so only check this in debug mode
-//        if (Is_UID_In_Use(sprite->m_uid))
-//            std::cerr << "Warning : UID collision : UID " << sprite->m_uid << " is already in use." << std::endl;
-//#endif
+        // A saved or authored UID may be far ahead of the generated range.
+        if (sprite->m_uid >= m_max_uid_mark)
+            m_sparse_uids.insert(sprite->m_uid);
 
         // Mark the sprite’s UID as taken
         m_uid_pool.erase(sprite->m_uid);
@@ -149,7 +141,12 @@ void SpriteManager::Release_UID(Sprite* sprite)
     if (m_script_interpreter)
         Scripting::Invalidate_Cached_Sprite(m_script_interpreter->Get_MRuby_State(), sprite);
     // Legacy levels may assign the same UID to several objects.
-    if (sprite->m_uid > 0 && !Get_by_UID(sprite->m_uid))
+    if (sprite->m_uid <= 0 || Get_by_UID(sprite->m_uid))
+        return;
+
+    if (sprite->m_uid >= m_max_uid_mark)
+        m_sparse_uids.erase(sprite->m_uid);
+    else if (!m_loaded_uid_reservations.count(sprite->m_uid))
         m_uid_pool.insert(sprite->m_uid);
 }
 
@@ -327,6 +324,7 @@ void SpriteManager::Delete_All(bool delayed /* = false */)
 
     // Empty the UID pool, we have no sprites anymore
     m_uid_pool.clear();
+    m_sparse_uids.clear();
     m_loaded_uid_reservations.clear();
 
     // clear z position data
@@ -594,7 +592,7 @@ void SpriteManager::Allocate_UIDs(long new_max_uid_mark)
 
     // Actually allocate the numbers for the UID pool
     for (int i = m_max_uid_mark; i < static_cast<int>(new_max_uid_mark); i++) { // new_max_uid_mark is guaranteed to be < INT_MAX
-        if (!m_loaded_uid_reservations.count(i))
+        if (!m_sparse_uids.erase(i) && !m_loaded_uid_reservations.count(i))
             m_uid_pool.insert(i);
     }
 
@@ -609,10 +607,8 @@ bool SpriteManager::Is_UID_In_Use(int uid)
     if (uid == 0)
         return true;
 
-    // If the UID is in the pool, it is free. If it is greater or equal to
-    // the pool border marker, it is free. Otherwise, it is in use.
     if (uid >= m_max_uid_mark)
-        return false;
+        return m_sparse_uids.count(uid) || m_loaded_uid_reservations.count(uid);
 
     if (m_uid_pool.find(uid) == m_uid_pool.end())
         return true;

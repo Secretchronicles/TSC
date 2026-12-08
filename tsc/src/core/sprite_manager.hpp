@@ -182,6 +182,8 @@ namespace TSC {
         // This set holds the not-yet-used UIDs so we can easily
         // find the next free one.
         std::set<int> m_uid_pool;
+        // Explicit UIDs beyond the range covered by the free pool.
+        std::set<int> m_sparse_uids;
         // The UID pool is filled as needed. This is always the first
         // non-yet allocated UID.
         int m_max_uid_mark;
