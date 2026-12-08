@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep the world camera and current walk when resuming from pause.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep the level camera in place when resuming from pause.
 		(by Lauri Ojansivu)
 

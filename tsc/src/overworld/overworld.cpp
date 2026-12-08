@@ -269,6 +269,10 @@ void Overworld::Enter(const GameMode old_mode /* = MODE_NOTHING */)
         return;
     }
 
+    const bool resuming = old_mode == MODE_MENU && pActive_Camera == pOverworld_Manager->m_camera &&
+                          pMouseCursor->Get_Editor_Sprite_Manager() == m_sprite_manager &&
+                          pOverworld_Player->m_current_waypoint != -2;
+
     // set active camera
     pActive_Camera = pOverworld_Manager->m_camera;
     // set active player
@@ -277,7 +281,7 @@ void Overworld::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     pMouseCursor->Set_Editor_Sprite_Manager(m_sprite_manager);
 
     // if player start waypoint not set
-    if (pOverworld_Player->m_current_waypoint < 0) {
+    if (!resuming && pOverworld_Player->m_current_waypoint < 0) {
         pOverworld_Player->Reset();
         pOverworld_Player->Set_Waypoint(m_player_start_waypoint, true);
     }
@@ -288,7 +292,7 @@ void Overworld::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     }
 
     // if on start waypoint
-    if (pOverworld_Player->m_current_waypoint == static_cast<int>(m_player_start_waypoint)) {
+    if (!resuming && pOverworld_Player->m_current_waypoint == static_cast<int>(m_player_start_waypoint)) {
         // if player state is walk
         if (m_player_moving_state == STA_WALK) {
             // walk to the next Waypoint
@@ -301,8 +305,10 @@ void Overworld::Enter(const GameMode old_mode /* = MODE_NOTHING */)
         pOverworld_Manager->m_camera->Set_Limit_Y(0);
     }
 
-    Update_Camera();
-    pOverworld_Manager->m_camera->Reset_Pos();
+    if (!resuming) {
+        Update_Camera();
+        pOverworld_Manager->m_camera->Reset_Pos();
+    }
 
     // play music
     pAudio->Play_Music(m_musicfile, true, false, 3000);
