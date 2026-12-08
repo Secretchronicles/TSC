@@ -83,8 +83,10 @@ mkdir "$log_dir"
 
     if [[ "$arch_target" == x86_64 ]]; then
         brew_bin=/usr/local/bin/brew
+        ignored_prefixes="/opt/homebrew;/opt/local"
     else
         brew_bin=/opt/homebrew/bin/brew
+        ignored_prefixes="/usr/local;/opt/local"
     fi
     if [[ ! -x "$brew_bin" ]]; then
         echo "Installing Homebrew for $arch_target at $brew_bin."
@@ -126,7 +128,9 @@ mkdir "$log_dir"
         prefixes="$prefixes;$prefix"
         pkg_config_path="${pkg_config_path:+$pkg_config_path:}$prefix/lib/pkgconfig:$prefix/share/pkgconfig"
     done
+    # pkgconf must not search a caller-supplied path for the other CPU.
     export PKG_CONFIG_PATH="$pkg_config_path"
+    export PKG_CONFIG_LIBDIR="$pkg_config_path:$brew_prefix/lib/pkgconfig:$brew_prefix/share/pkgconfig"
     export PATH="$("$brew_bin" --prefix bison)/bin:$("$brew_bin" --prefix ruby)/bin:$PATH"
 
     echo "Building TSC for macOS $(sw_vers -productVersion) ($(uname -m))"
@@ -137,6 +141,7 @@ mkdir "$log_dir"
         -DCMAKE_BUILD_TYPE="${TSC_MAC_BUILD_TYPE:-Release}" \
         -DCMAKE_OSX_ARCHITECTURES="$arch_target" \
         -DCMAKE_PREFIX_PATH="$prefixes" \
+        -DCMAKE_IGNORE_PREFIX_PATH="$ignored_prefixes" \
         -DCMAKE_INSTALL_PREFIX="$install_dir"
     cmake --build "$build_dir" --parallel "$(sysctl -n hw.logicalcpu)"
     cmake --install "$build_dir"

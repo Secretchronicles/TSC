@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep macOS package builds on their selected Homebrew architecture.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Treat an empty level music selection as intentional silence.
 		(by Lauri Ojansivu)
 

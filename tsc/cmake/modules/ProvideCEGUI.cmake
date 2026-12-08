@@ -78,7 +78,10 @@ set(CEGUI_LIBRARIES "${TSC_BINARY_DIR}/cegui-install/lib/libCEGUIOpenGLRenderer-
 # libraries the parent cannot link either.
 set(TSC_CEGUI_PLATFORM_ARGS "")
 if (APPLE)
-  foreach (osx_var CMAKE_OSX_ARCHITECTURES CMAKE_OSX_DEPLOYMENT_TARGET CMAKE_OSX_SYSROOT)
+  # Use the caller's dependency exclusions so CEGUI cannot pick a library
+  # for the other CPU from a system-default prefix.
+  foreach (osx_var CMAKE_OSX_ARCHITECTURES CMAKE_OSX_DEPLOYMENT_TARGET CMAKE_OSX_SYSROOT
+                   CMAKE_IGNORE_PREFIX_PATH)
     if (${osx_var})
       # A multi-arch architecture value is a cmake LIST - "arm64;x86_64" - and a
       # list expanded into CMAKE_ARGS splits at the semicolon into two separate
