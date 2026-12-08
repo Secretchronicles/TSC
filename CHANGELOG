@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Reject named pipes and other non-file inputs when reading levels and saves.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Enter the mode restored by the save and play confirmation only after loading.
 		(by Lauri Ojansivu)
 

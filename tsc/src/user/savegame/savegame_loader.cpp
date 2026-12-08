@@ -143,6 +143,10 @@ Save* SavegameLoader::Take_Save()
 
 void SavegameLoader::parse_file(fs::path filename)
 {
+    boost::system::error_code status_error;
+    if (!fs::is_regular_file(filename, status_error))
+        throw xmlpp::parse_error("Cannot read savegame: " + path_to_utf8(filename));
+
     m_savefile = filename;
 
     //Note: If changes are made to the .tscsav format but not the .smcsav format, the below logic will need to change

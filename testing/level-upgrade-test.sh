@@ -24,6 +24,21 @@ cp "$scratch/old.smclvl" "$scratch/original"
 "$tsc" --upgrade-level "$scratch/old.smclvl" > "$scratch/new.tsclvl"
 cmp "$scratch/old.smclvl" "$scratch/original"
 "$tsc" --check-level "$scratch/new.tsclvl" | grep -q 'engine version 48'
+
+case "$(uname -s)" in
+    Darwin|Linux|*BSD)
+        mkfifo "$scratch/pipe.tsclvl"
+        ln -s "pipe.tsclvl" "$scratch/pipe-link.tsclvl"
+        ln -s "new.tsclvl" "$scratch/level-link.tsclvl"
+        if "$tsc" --check-level "$scratch/pipe.tsclvl" "$scratch/pipe-link.tsclvl" \
+                "$scratch/level-link.tsclvl" > "$scratch/checked-special.log" 2>&1; then
+            echo "Expected the level checker to reject named pipes" >&2
+            exit 1
+        fi
+        test "$(grep -c 'Cannot read level:' "$scratch/checked-special.log")" -eq 2
+        grep -q 'level-link.tsclvl: engine version 48' "$scratch/checked-special.log"
+        ;;
+esac
 grep -q 'pipes/grey/ver_1.png' "$scratch/new.tsclvl"
 grep -q 'ground/underground/switch/blue_active.png' "$scratch/new.tsclvl"
 grep -q 'name="posy" value="-230"' "$scratch/new.tsclvl"

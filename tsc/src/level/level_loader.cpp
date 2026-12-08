@@ -242,6 +242,10 @@ void LevelLoader::Parse_Text(const boost::filesystem::path& filename, const std:
 
 LevelLoader::Source LevelLoader::Read_Source(const boost::filesystem::path& filename)
 {
+    boost::system::error_code status_error;
+    if (!fs::is_regular_file(filename, status_error))
+        throw InvalidLevelError("Cannot read level: " + path_to_utf8(filename));
+
     boost::filesystem::ifstream input(filename, std::ios::binary);
     if (!input)
         throw InvalidLevelError("Cannot read level: " + path_to_utf8(filename));
