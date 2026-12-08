@@ -31,6 +31,28 @@ grep -Fq '<![CDATA[$left = 1 < 2]]>' "$scratch/new.tsclvl"
 grep -q '<custom property="retained"/>' "$scratch/new.tsclvl"
 grep -q 'Keep authored comments' "$scratch/new.tsclvl"
 
+cat > "$scratch/nested.smclvl" <<'XML'
+<Level>
+  <information><Property name="engine_version" value="21"/></information>
+  <player>
+    <property name="posx" value="144"/>
+    <notes><property name="posy" value="999"/></notes>
+    <property name="posy" value="400"/>
+  </player>
+  <notes>
+    <information><property name="engine_version" value="1000"/></information>
+    <script><![CDATA[raise "these notes are not a level script"]]></script>
+  </notes>
+  <script><![CDATA[$left = 1 < 2]]></script>
+</Level>
+XML
+"$tsc" --check-level "$scratch/nested.smclvl" | grep -q 'engine version 21'
+"$tsc" --upgrade-level "$scratch/nested.smclvl" > "$scratch/nested.tsclvl"
+"$tsc" --check-level "$scratch/nested.tsclvl" | grep -q 'engine version 48'
+grep -q 'name="engine_version" value="1000"' "$scratch/nested.tsclvl"
+grep -q 'name="posy" value="-200"' "$scratch/nested.tsclvl"
+grep -Fq '<![CDATA[$left = 1 < 2]]>' "$scratch/nested.tsclvl"
+
 cat > "$scratch/old-effects.smclvl" <<'XML'
 <level>
   <information><Property name="engine_version" value="35"/></information>

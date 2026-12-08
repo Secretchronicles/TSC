@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Ignore nested extension metadata when reading level properties and scripts.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Build bundled mruby with Visual C++ and separate its Debug and Release libraries.
 		(by Lauri Ojansivu)
 

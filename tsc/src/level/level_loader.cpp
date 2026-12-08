@@ -537,12 +537,14 @@ void LevelLoader::Load_Source(boost::filesystem::path filename, const Source& so
 
 void LevelLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
 {
-    if (!m_seen_root) {
-        m_seen_root = true;
+    ++m_xml_depth;
+    if (m_xml_depth == 1) {
         if (name != "level" && name != "Level")
             throw InvalidLevelError("Expected a level XML document: " + path_to_utf8(m_levelfile));
+        return;
     }
-    if (name == "property" || name == "Property") {
+    // A property's owner is a direct child of the level, as in the converter.
+    if (m_xml_depth == 3 && (name == "property" || name == "Property")) {
         std::string key;
         std::string value;
 
@@ -561,7 +563,7 @@ void LevelLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxPa
 
         m_current_properties[key] = value;
     }
-    else if (name == "script") {
+    else if (m_xml_depth == 2 && name == "script") {
         // Indicate a script tag has opened, so we can retrieve
         // its and only its text.
         m_in_script_tag = true;
@@ -570,10 +572,8 @@ void LevelLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxPa
 
 void LevelLoader::on_end_element(const Glib::ustring& name)
 {
-    // <property> tags are parsed cumulatively in on_start_element()
-    // so all have been collected when the surrounding element
-    // terminates here.
-    if (name == "property" || name == "Property")
+    // Only direct children can contribute top-level settings or objects.
+    if (m_xml_depth-- != 2 || name == "property" || name == "Property")
         return;
 
     if (name == "information") {
@@ -582,7 +582,7 @@ void LevelLoader::on_end_element(const Glib::ustring& name)
         m_seen_information = true;
         m_recorded_source->engine_version = Read_Engine_Version(m_current_properties, m_levelfile);
     }
-    if (name != "level" && name != "Level" && name != "script")
+    if (name != "script")
         m_recorded_source->tags.push_back({name, std::move(m_current_properties)});
     if (name == "script")
         m_in_script_tag = false;
@@ -619,7 +619,7 @@ void LevelLoader::on_characters(const Glib::ustring& text)
     /* If we’re currently in the <script> tag, read its
      * text (may be called multiple times for each token,
      * so append rather then set directly). */
-    if (m_in_script_tag)
+    if (m_in_script_tag && m_xml_depth == 2)
         m_recorded_source->script.append(text);
 }
 

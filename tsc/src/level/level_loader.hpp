@@ -97,7 +97,7 @@ namespace TSC {
         XmlAttributes m_current_properties;
         // True if we’re currently parsing a <script> tag.
         bool m_in_script_tag;
-        bool m_seen_root = false;
+        unsigned int m_xml_depth = 0;
     };
 
 }
