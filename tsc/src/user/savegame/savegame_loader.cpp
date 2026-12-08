@@ -21,6 +21,7 @@
 #include "../../overworld/world_manager.hpp"
 #include "savegame_loader.hpp"
 #include <cmath>
+#include <limits>
 #include <locale>
 #include <sstream>
 #include "save.hpp"
@@ -34,6 +35,38 @@ using namespace std;
 using namespace TSC;
 
 namespace {
+
+std::optional<Level::RuntimeSettings> Read_Runtime_Settings(const std::string& value)
+{
+    std::istringstream input(value);
+    input.imbue(std::locale::classic());
+    Level::RuntimeSettings settings{};
+    const auto in_range = [](float value, float low, float high) {
+        return std::isfinite(value) && value >= low && value <= high;
+    };
+    if (!(input >> settings.gravity_scale >> settings.ambient_light >> settings.camera_zoom
+                >> settings.sun.angle >> settings.sun.strength) ||
+        !in_range(settings.gravity_scale, 0.0f, std::numeric_limits<float>::max()) ||
+        !in_range(settings.ambient_light, 0.0f, 1.0f) ||
+        !in_range(settings.camera_zoom, 0.5f, 2.0f) ||
+        !in_range(settings.sun.angle, 0.0f, 360.0f) ||
+        !in_range(settings.sun.strength, 0.0f, 1.0f))
+        return std::nullopt;
+
+    constexpr float light_limit = std::numeric_limits<float>::max() / 4;
+    while (!(input >> std::ws).eof()) {
+        unsigned int slot;
+        LevelLight light;
+        if (!(input >> slot >> light.x >> light.y >> light.radius >> light.strength) ||
+            slot >= settings.lights.size() || settings.lights[slot].radius > 0.0f ||
+            !in_range(light.x, -light_limit, light_limit) || !in_range(light.y, -light_limit, light_limit) ||
+            !in_range(light.radius, 0.0f, light_limit) || light.radius == 0.0f ||
+            !in_range(light.strength, 0.0f, 1.0f))
+            return std::nullopt;
+        settings.lights[slot] = light;
+    }
+    return settings;
+}
 
 bool Is_Object_State_Element(const Glib::ustring& name)
 {
@@ -264,6 +297,9 @@ void SavegameLoader::handle_level()
             std::isfinite(config.range) && config.range >= 1.0f && config.range <= 4096.0f)
             p_savelevel->m_flashlight_config = config;
     }
+
+    if (m_current_properties.exists("runtime_settings"))
+        p_savelevel->m_runtime_settings = Read_Runtime_Settings(m_current_properties["runtime_settings"]);
 
     /* Restore object lists. Note the lists in `p_savelevel' are
      * currently empty (it’s a new object) and hence swapping

@@ -456,6 +456,7 @@ void Level::Unload(bool delayed /* = false */)
     m_flashlight_capacity = 0;
     m_flashlight_key_held = false;
     m_pending_flashlight_config.reset();
+    m_pending_runtime_settings.reset();
     m_gravity_scale = 1.0f;
     m_camera_zoom = 1.0f;
 
@@ -742,6 +743,15 @@ void Level::Init(bool apply_pending_script_state)
         Reinitialize_MRuby_Interpreter();
         m_mruby_has_been_initialized = true;
     }
+    if (m_pending_runtime_settings) {
+        const auto& settings = *m_pending_runtime_settings;
+        m_gravity_scale = settings.gravity_scale;
+        m_ambient_light = settings.ambient_light;
+        m_camera_zoom = settings.camera_zoom;
+        m_sun = settings.sun;
+        m_lights = settings.lights;
+        m_pending_runtime_settings.reset();
+    }
     if (m_pending_flashlight_config) {
         m_flashlight_capacity = m_pending_flashlight_config->capacity;
         m_flashlight_range = m_pending_flashlight_config->range;
@@ -868,6 +878,21 @@ void Level::Enable_Flashlight(float seconds, float range)
     m_flashlight_capacity = static_cast<std::int64_t>(seconds * 1000000.0);
     m_flashlight_range = range;
     m_scene_values.try_emplace(flashlight_battery_key, m_flashlight_capacity);
+}
+
+std::optional<Level::RuntimeSettings> Level::Get_Runtime_Settings() const
+{
+    if (m_pending_runtime_settings)
+        return m_pending_runtime_settings;
+    if (m_mruby_has_been_initialized)
+        return RuntimeSettings{m_gravity_scale, m_ambient_light, m_camera_zoom, m_sun, m_lights};
+    return std::nullopt;
+}
+
+void Level::Restore_Runtime_Settings(std::optional<RuntimeSettings> settings)
+{
+    // Apply after script defaults and before the save-load callbacks.
+    m_pending_runtime_settings = std::move(settings);
 }
 
 std::optional<Level::FlashlightConfig> Level::Get_Flashlight_Config() const

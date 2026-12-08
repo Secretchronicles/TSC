@@ -498,6 +498,7 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
             }
 
             level->Restore_Flashlight_Config(save_level->m_flashlight_config);
+            level->Restore_Runtime_Settings(std::move(save_level->m_runtime_settings));
 
             // active level
             if (save_level->m_player_position) {
@@ -790,6 +791,7 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
             // Custom data for every loaded level, including suspended sublevels.
             save_level->m_script_datas = level->Save_Script_State();
             save_level->m_flashlight_config = level->Get_Flashlight_Config();
+            save_level->m_runtime_settings = level->Get_Runtime_Settings();
 
             save_level->m_removed_authored_objects = level->Get_Authored_Object_Keys();
 

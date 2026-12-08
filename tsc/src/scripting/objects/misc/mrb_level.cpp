@@ -1051,8 +1051,7 @@ static mrb_value Get_Gravity_Scale(mrb_state* state, mrb_value)
  *   gravity_scale=(scale)
  *
  * Multiply gravity for the entire scene. Zero disables gravity.
- * This is a runtime setting, so reapply it in a save-load callback
- * if it depends on saved progress.
+ * Saved games preserve the current scene gravity.
  */
 static mrb_value Set_Gravity_Scale(mrb_state* state, mrb_value)
 {
@@ -1071,7 +1070,7 @@ static mrb_value Set_Gravity_Scale(mrb_state* state, mrb_value)
  *   ambient_light=(brightness)
  *
  * Set the scene's ambient brightness from 0.0 (dark) to 1.0 (normal).
- * Apply dynamic changes again in a save-load callback when needed.
+ * Saved games preserve the current scene brightness.
  */
 static mrb_value Set_Ambient_Light(mrb_state* state, mrb_value)
 {

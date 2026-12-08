@@ -242,6 +242,21 @@ void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
         Add_Property(p_node, "flashlight_config", settings.str());
     }
 
+    if (m_runtime_settings) {
+        const auto& state = *m_runtime_settings;
+        std::ostringstream settings;
+        settings.imbue(std::locale::classic());
+        settings << std::setprecision(std::numeric_limits<float>::max_digits10)
+                 << state.gravity_scale << ' ' << state.ambient_light << ' ' << state.camera_zoom
+                 << ' ' << state.sun.angle << ' ' << state.sun.strength;
+        for (std::size_t slot = 0; slot < state.lights.size(); ++slot) {
+            const auto& light = state.lights[slot];
+            if (light.radius > 0.0f)
+                settings << ' ' << slot << ' ' << light.x << ' ' << light.y << ' ' << light.radius << ' ' << light.strength;
+        }
+        Add_Property(p_node, "runtime_settings", settings.str());
+    }
+
     /* Custom data a script writer wants to store; empty if the
      * script writer didn’t hook into the on_load and on_save
      * events. */

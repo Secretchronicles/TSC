@@ -90,6 +90,7 @@ namespace TSC {
         // Only the active level stores the player position.
         std::optional<GLPoint> m_player_position;
         std::optional<Level::FlashlightConfig> m_flashlight_config;
+        std::optional<Level::RuntimeSettings> m_runtime_settings;
 
         // Live objects borrowed while writing a save.
         std::vector<const Sprite*> m_authored_objects;

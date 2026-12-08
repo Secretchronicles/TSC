@@ -109,6 +109,16 @@ namespace TSC {
         void Set_Player_Start(const GLPoint& position, ObjectDirection direction);
         const GLRect& Get_Camera_Limits() const { return m_camera_limits; }
         void Set_Camera_Limits(const GLRect& limits) { m_camera_limits = limits; }
+        struct RuntimeSettings {
+            float gravity_scale;
+            float ambient_light;
+            float camera_zoom;
+            SunLight sun;
+            LevelLights lights;
+        };
+        std::optional<RuntimeSettings> Get_Runtime_Settings() const;
+        void Restore_Runtime_Settings(std::optional<RuntimeSettings> settings);
+
         struct FlashlightConfig {
             std::int64_t capacity;
             float range;
@@ -291,6 +301,7 @@ namespace TSC {
         float m_flashlight_range = 240.0f;
         bool m_flashlight_key_held = false;
         std::optional<FlashlightConfig> m_pending_flashlight_config;
+        std::optional<RuntimeSettings> m_pending_runtime_settings;
 
         CourseClearThresholds m_course_clear_thresholds = no_course_clear_thresholds;
 
