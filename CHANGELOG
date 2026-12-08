@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Discard pending contacts when a sprite is deactivated or changes scenes.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Ignore queued level exits that have disappeared from the active scene.
 		(by Lauri Ojansivu)
 

@@ -77,6 +77,8 @@ CollidingSprite::~CollidingSprite(void)
 
 void CollidingSprite::Set_Sprite_Manager(SpriteManager* sprite_manager)
 {
+    if (m_sprite_manager != sprite_manager)
+        Clear_Collisions();
     m_sprite_manager = sprite_manager;
 }
 
@@ -86,11 +88,17 @@ void CollidingSprite::Handle_Collisions(void)
     ObjectCollisionList col_list;
     m_collisions.swap(col_list);
 
-    // parse the given collisions
-    for (ObjectCollisionList::iterator itr = col_list.begin(); itr != col_list.end(); ++itr) {
-        // handle it
-        if ((*itr)->Resolve_Target(m_sprite_manager))
-            Handle_Collision(*itr);
+    if (col_list.empty())
+        return;
+
+    const auto* source = dynamic_cast<const Sprite*>(this);
+    auto* scene = m_sprite_manager;
+    for (auto* collision : col_list) {
+        // A handler can deactivate the moving object or move it to another scene.
+        if (m_sprite_manager != scene || (source && (!source->m_active || source->m_auto_destroy)))
+            break;
+        if (collision->Resolve_Target(scene))
+            Handle_Collision(collision);
     }
 
     // clear
