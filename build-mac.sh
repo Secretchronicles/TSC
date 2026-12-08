@@ -144,11 +144,15 @@ mkdir "$log_dir"
         -DCMAKE_IGNORE_PREFIX_PATH="$ignored_prefixes" \
         -DCMAKE_INSTALL_PREFIX="$install_dir"
     cmake --build "$build_dir" --parallel "$(sysctl -n hw.logicalcpu)"
-    cmake --install "$build_dir"
+    # Stage a clean install so files left by earlier builds cannot ship.
+    package_install_dir="$(mktemp -d "$TMPDIR/tsc-mac-install.XXXXXX")"
+    trap 'rm -rf -- "$package_install_dir"' EXIT
+    cmake --install "$build_dir" --prefix "$package_install_dir"
 
-    # Check that the installed executable resolves its resources before launch.
+    # Keep the normal local install and its CMake install manifest.
+    cmake --install "$build_dir"
     "$install_dir/bin/tsc" --print-paths
-    lipo -verify_arch "$arch_target" "$install_dir/bin/tsc"
-    bash "$repo_dir/.github/scripts/package-macos.sh" "$install_dir" "$build_dir" "$release_dir"
+    lipo -verify_arch "$arch_target" "$package_install_dir/bin/tsc"
+    bash "$repo_dir/.github/scripts/package-macos.sh" "$package_install_dir" "$build_dir" "$release_dir"
     printf 'Run TSC with: %q\n' "$install_dir/bin/tsc"
 ) 2>&1 | tee "$log_dir/build.log"

@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Package macOS releases from a clean install so removed game files cannot ship again.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Report when a replay video export has no frames to write.
 		(by Lauri Ojansivu)
 
