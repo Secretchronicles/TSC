@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Play the fireball impact sound only once per destroyed projectile.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Report when a replay ends before its requested pause frame.
 		(by Lauri Ojansivu)
 

@@ -213,11 +213,11 @@ bool Ball::Has_Lost_Player_Owner() const
 
 void Ball::Destroy_Ball(bool with_sound /* = false */)
 {
-    if (with_sound) {
-        if (m_ball_type == FIREBALL_DEFAULT) {
-            pAudio->Play_Sound("item/fireball_explode.wav");
-        }
-    }
+    if (m_auto_destroy)
+        return;
+
+    if (with_sound && m_ball_type == FIREBALL_DEFAULT)
+        pAudio->Play_Sound("item/fireball_explode.wav");
 
     Destroy();
 }
