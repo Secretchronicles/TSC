@@ -276,11 +276,9 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
         }
         // Only these object factories use the old level origin.
         for (auto* node : root->find("sprite|enemy|item|powerup|box|path|level_entry|levelexit|"
-                                    "enemystopper|moving_platform|falling_platform|sound|particle_emitter")) {
-            auto* object = static_cast<xmlpp::Element*>(node);
-            Upgrade_Object_Properties(object, [&](XmlAttributes& attributes) {
-                const bool legacy_emitter_y = object->get_name() == "particle_emitter" && attributes.exists("pos_y");
-                attributes.Upgrade_Level_Y_Property(source.engine_version, legacy_emitter_y ? "pos_y" : "posy");
+                                    "enemystopper|moving_platform|falling_platform|sound")) {
+            Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
+                attributes.Upgrade_Level_Y_Property(source.engine_version);
             });
         }
     }
@@ -378,6 +376,12 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
                 attributes.Upgrade_Grey_Slider_Artwork(true);
             });
         }
+    }
+
+    for (auto* node : root->find("particle_emitter")) {
+        Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
+            ParticleEmitter::Upgrade_Emitter_Geometry(attributes, source.engine_version);
+        });
     }
 
     if (source.engine_version < 38) {

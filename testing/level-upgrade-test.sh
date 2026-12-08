@@ -58,7 +58,7 @@ cat > "$scratch/old-origin.smclvl" <<'XML'
   <settings><property name="cam_limit_h" value="1020"/></settings>
   <player><property name="posx" value="50"/></player>
   <sprite><property name="image" value="ground/green_1/ground/up.png"/><property name="posy" value="170"/></sprite>
-  <particle_emitter><property name="pos_y" value="110"/><property name="posy" value="130"/></particle_emitter>
+  <particle_emitter><property name="pos_x" value="90"/><property name="pos_y" value="110"/><property name="posy" value="130"/><property name="size_x" value="25"/><property name="size_y" value="35"/></particle_emitter>
   <global_effect><property name="posy" value="150"/></global_effect>
   <path><property name="posy" value="190"/><property name="segment_0_y1" value="20"/></path>
   <moving_platform><property name="posy" value="210"/></moving_platform>
@@ -71,12 +71,20 @@ grep -q 'name="cam_limit_h" value="420' "$scratch/new-origin.tsclvl"
 grep -q 'name="posy" value="-900' "$scratch/new-origin.tsclvl"
 grep -q 'ground/green_3/ground/top/1.png' "$scratch/new-origin.tsclvl"
 grep -q 'name="posy" value="-430' "$scratch/new-origin.tsclvl"
-grep -q 'name="pos_y" value="-490' "$scratch/new-origin.tsclvl"
+grep -q 'name="posy" value="-490' "$scratch/new-origin.tsclvl"
+grep -q 'name="posx" value="90"' "$scratch/new-origin.tsclvl"
+grep -q 'name="sizex" value="25"' "$scratch/new-origin.tsclvl"
+grep -q 'name="sizey" value="35"' "$scratch/new-origin.tsclvl"
+if grep -Eq 'name="(pos_[xy]|size_[xy])"' "$scratch/new-origin.tsclvl"; then
+    exit 1
+fi
 grep -q 'name="posy" value="150"' "$scratch/new-origin.tsclvl"
 grep -q 'name="posy" value="-410' "$scratch/new-origin.tsclvl"
 grep -q 'name="segment_0_y1" value="20"' "$scratch/new-origin.tsclvl"
 grep -q 'name="posy" value="-390' "$scratch/new-origin.tsclvl"
 grep -q 'name="posy" value="-380' "$scratch/new-origin.tsclvl"
+"$tsc" --upgrade-level "$scratch/new-origin.tsclvl" > "$scratch/origin-again.tsclvl"
+cmp "$scratch/new-origin.tsclvl" "$scratch/origin-again.tsclvl"
 
 cat > "$scratch/old-slider.smclvl" <<'XML'
 <level>

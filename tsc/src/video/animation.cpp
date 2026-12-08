@@ -2196,6 +2196,24 @@ void AnimationManager::Add(Animation* animation)
 } // namespace TSC
 
 namespace TSC {
+void ParticleEmitter::Upgrade_Emitter_Geometry(XmlAttributes& attributes, int engine_version)
+{
+    // Legacy aliases take precedence when a level supplies both spellings.
+    for (const auto* legacy_name : {"pos_x", "pos_y", "size_x", "size_y"}) {
+        const auto legacy = attributes.find(legacy_name);
+        if (legacy == attributes.end())
+            continue;
+
+        std::string name = legacy_name;
+        name.erase(name.find('_'), 1);
+        attributes[name] = legacy->second;
+        attributes.erase(legacy_name);
+    }
+
+    // V1.9 and lower used a different vertical origin.
+    attributes.Upgrade_Level_Y_Property(engine_version);
+}
+
 void ParticleEmitter::Upgrade_Global_Effect_Timing(XmlAttributes& attributes, int engine_version)
 {
     // if V.0.99.4 and lower : change lifetime mod to time to live
@@ -2249,19 +2267,7 @@ std::vector<Sprite*> Create_Particle_Emitters_From_XML(XmlAttributes& attributes
 {
     std::vector<Sprite*> result;
 
-    //Fix old emitter definitions
-    if (attributes.exists("pos_x"))
-        attributes["posx"] =  attributes["pos_x"];
-    if (attributes.exists("pos_y"))
-        attributes["posy"] =  attributes["pos_y"];
-    if (attributes.exists("size_x"))
-        attributes["sizex"] =  attributes["size_x"];
-    if (attributes.exists("size_y"))
-        attributes["sizey"] =  attributes["size_y"];
-
-    // if V.1.9 and lower : move y coordinate bottom to 0
-    attributes.Upgrade_Level_Y_Property(engine_version);
-
+    ParticleEmitter::Upgrade_Emitter_Geometry(attributes, engine_version);
     ParticleEmitter::Upgrade_Artwork_Paths(attributes, engine_version, false);
 
     ParticleEmitter* p_emitter = new ParticleEmitter(attributes, p_sprite_manager);
