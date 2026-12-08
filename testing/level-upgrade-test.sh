@@ -158,6 +158,7 @@ grep -q '<sprite><property name="image" value="ground/green_1/slider/1/brown/mid
 grep -q 'name="image_top_left" value="ground/green_1/slider/1/brown/left.png"' "$scratch/new-slider.tsclvl"
 grep -q 'name="image_top_right" value="ground/green_1/slider/1/brown/right.png"' "$scratch/new-slider.tsclvl"
 test "$(grep -o '<moving_platform>' "$scratch/new-slider.tsclvl" | wc -l)" -eq 3
+grep -q '<moving_platform>.*name="image_top_left" value="ground/green_1/slider/1/brown/left.png".*name="middle_img_count" value="5"' "$scratch/new-slider.tsclvl"
 if grep -Eq '<falling_platform>|name="time_fall"' "$scratch/new-slider.tsclvl"; then
     exit 1
 fi

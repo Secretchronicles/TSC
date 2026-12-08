@@ -1282,6 +1282,24 @@ std::string MovingPlatform::Create_Name(void) const
 } // namespace TSC
 
 namespace TSC {
+void MovingPlatform::Upgrade_Grey_Slider(XmlAttributes& attributes)
+{
+    attributes.Upgrade_Grey_Slider_Artwork(true);
+
+    const auto left = attributes.fetch<std::string>("image_top_left", "");
+    const auto matches_end = [&](const std::string& filename) {
+        return left == filename ||
+               (pResource_Manager && left == path_to_utf8(pResource_Manager->Get_Game_Pixmap(filename)));
+    };
+
+    // The replacement slider ends are half as wide, so add one middle image.
+    if (matches_end("ground/green_1/slider/1/brown/left.png") ||
+        matches_end("ground/green_1/slider/1/brown/right.png")) {
+        const auto count = static_cast<unsigned int>(attributes.fetch<int>("middle_img_count", 4));
+        attributes["middle_img_count"] = std::to_string(count < 128 ? count + 1 : 128);
+    }
+}
+
 void MovingPlatform::Upgrade_Falling_Platform(XmlAttributes& attributes)
 {
     // it's not moving
@@ -1305,23 +1323,13 @@ std::vector<Sprite*> Create_Moving_Platforms_From_XML(XmlAttributes& attributes,
 {
     std::vector<Sprite*> result;
 
-    // if V.1.7 and lower : change slider grey_1 to green_1 brown slider image paths
+    // if V.1.7 and lower : replace grey slider artwork and preserve the platform width
     if (engine_version < 32)
-        attributes.Upgrade_Grey_Slider_Artwork(true);
+        MovingPlatform::Upgrade_Grey_Slider(attributes);
     // if V.1.9 and lower : move y coordinate bottom to 0
     attributes.Upgrade_Level_Y_Property(engine_version);
 
     MovingPlatform* p_moving_platform = new MovingPlatform(attributes, p_sprite_manager);
-
-    // if V.1.7 and lower : change new slider middle count because start and end image is now half the width
-    if (engine_version < 32) {
-        if ( !(p_moving_platform->m_left_filename.empty() && p_moving_platform->m_middle_filename.empty() && p_moving_platform->m_right_filename.empty())) {
-            if (p_moving_platform->m_left_filename.compare(pResource_Manager->Get_Game_Pixmap("ground/green_1/slider/1/brown/left.png")) == 0)
-                p_moving_platform->Set_Middle_Count(p_moving_platform->m_middle_count + 1);
-            else if (p_moving_platform->m_left_filename.compare(pResource_Manager->Get_Game_Pixmap("ground/green_1/slider/1/brown/right.png")) == 0)
-                p_moving_platform->Set_Middle_Count(p_moving_platform->m_middle_count + 1);
-        }
-    }
 
     result.push_back(p_moving_platform);
     return result;
@@ -1335,22 +1343,14 @@ std::vector<Sprite*> Create_Falling_Platforms_From_XML(XmlAttributes& attributes
 
     MovingPlatform::Upgrade_Falling_Platform(attributes);
 
-    // if V.1.7 and lower : change slider grey_1 to green_1 brown slider image paths
+    // if V.1.7 and lower : replace grey slider artwork and preserve the platform width
     if (engine_version < 32)
-        attributes.Upgrade_Grey_Slider_Artwork(true);
+        MovingPlatform::Upgrade_Grey_Slider(attributes);
 
     // if V.1.9 and lower : move y coordinate bottom to 0
     attributes.Upgrade_Level_Y_Property(engine_version);
 
     MovingPlatform* p_moving_platform = new MovingPlatform(attributes, p_sprite_manager);
-
-    // if V.1.7 and lower : change new slider middle count because start and end image is now half the width
-    if (engine_version < 32) {
-        if (p_moving_platform->m_left_filename.compare(pResource_Manager->Get_Game_Pixmap("ground/green_1/slider/1/brown/left.png")) == 0)
-            p_moving_platform->Set_Middle_Count(p_moving_platform->m_middle_count + 1);
-        else if (p_moving_platform->m_left_filename.compare(pResource_Manager->Get_Game_Pixmap("ground/green_1/slider/1/brown/right.png")) == 0)
-            p_moving_platform->Set_Middle_Count(p_moving_platform->m_middle_count + 1);
-    }
 
     result.push_back(p_moving_platform);
     return result;

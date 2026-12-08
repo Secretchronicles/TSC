@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve legacy grey slider platform widths when loading or converting levels.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve absolute paths to external artwork when converting legacy levels.
 		(by Lauri Ojansivu)
 

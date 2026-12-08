@@ -57,6 +57,7 @@ namespace TSC {
         // destructor
         ~MovingPlatform(void);
 
+        static void Upgrade_Grey_Slider(XmlAttributes& attributes);
         static void Upgrade_Falling_Platform(XmlAttributes& attributes);
 
         // init defaults

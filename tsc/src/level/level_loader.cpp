@@ -400,7 +400,7 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
             Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
                 for (const auto* key : {"image_top_left", "image_top_middle", "image_top_right"})
                     check_artwork_path(attributes.fetch<std::string>(key, ""));
-                attributes.Upgrade_Grey_Slider_Artwork(true);
+                MovingPlatform::Upgrade_Grey_Slider(attributes);
             });
         }
     }
