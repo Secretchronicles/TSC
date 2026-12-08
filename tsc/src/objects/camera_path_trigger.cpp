@@ -118,7 +118,7 @@ void CameraPathTrigger::Load_From_Savegame(SaveLevelObject* saved)
     m_saved_playback.reset();
     m_completed = saved->Get_Value("camera_trigger_completed") == "1";
     m_played = m_completed;
-    if (m_completed)
+    if (m_completed || !m_active)
         return;
 
     if (saved->exists("camera_trigger_segment")) {
