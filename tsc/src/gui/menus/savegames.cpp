@@ -200,16 +200,13 @@ bool MenuSavegames::Button_Save_Clicked(const CEGUI::EventArgs& event)
         return true;
     }
 
-    pAudio->Play_Sound("savegame_save.ogg");
-
-    // save
-    pSavegame->Save_Game(slot, description);
-
-    Game_Action = GA_ENTER_MENU;
-    Game_Action_Data_Middle.add("load_menu", int_to_string(MENU_MAIN));
-    if (m_exit_to_gamemode != MODE_NOTHING) {
-        Game_Action_Data_Middle.add("menu_exit_back_to", int_to_string(m_exit_to_gamemode));
+    if (!pSavegame->Save_Game(slot, description)) {
+        pAudio->Play_Sound("error.ogg");
+        return true;
     }
+
+    pAudio->Play_Sound("savegame_save.ogg");
+    Exit();
 
     return true;
 }
