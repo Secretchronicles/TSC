@@ -67,8 +67,14 @@ static mrb_value _Index(mrb_state* p_state, mrb_value cache, mrb_value ruid)
 
         // Preserve the identity of the legacy Player constant in its own scene.
         const auto primary = mrb_const_get(p_state, mrb_obj_value(p_state->object_class), mrb_intern_cstr(p_state, "Player"));
-        const auto wrapper = mrb_data_p(primary) && DATA_PTR(primary) == player
-            ? primary : player->Create_MRuby_Object(p_state);
+        auto wrapper = primary;
+        if (!mrb_data_p(primary) || DATA_PTR(primary) != player) {
+            // A player also present in the object list has a canonical UID wrapper.
+            if (player->m_uid > 0 && level->m_sprite_manager->Get_Array_Num(player) >= 0)
+                wrapper = _Index(p_state, cache, mrb_fixnum_value(player->m_uid));
+            else
+                wrapper = player->Create_MRuby_Object(p_state);
+        }
         mrb_hash_set(p_state, cache, ruid, wrapper);
         return wrapper;
     }
@@ -268,8 +274,16 @@ void TSC::Scripting::Invalidate_Cached_Scene_Player(mrb_state* p_state)
     const auto wrapper = mrb_hash_delete_key(p_state, cache, mrb_fixnum_value(0));
     const auto primary = mrb_const_get(p_state, mrb_obj_value(p_state->object_class), mrb_intern_cstr(p_state, "Player"));
     // The global Player remains a valid legacy reference across level changes.
-    if (mrb_data_p(wrapper) && !mrb_obj_eq(p_state, wrapper, primary))
-        DATA_PTR(wrapper) = nullptr;
+    if (!mrb_data_p(wrapper) || mrb_obj_eq(p_state, wrapper, primary))
+        return;
+
+    const auto* actor = static_cast<const Sprite*>(DATA_PTR(wrapper));
+    // Removing UID 0 does not invalidate a wrapper still owned by a positive UID.
+    if (actor && actor->m_uid > 0 &&
+        mrb_obj_eq(p_state, wrapper, mrb_hash_get(p_state, cache, mrb_fixnum_value(actor->m_uid))))
+        return;
+
+    DATA_PTR(wrapper) = nullptr;
 }
 
 void TSC::Scripting::Init_UIDS(mrb_state* p_state)
