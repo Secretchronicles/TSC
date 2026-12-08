@@ -18,6 +18,7 @@
 #include <glibmm/base64.h>
 #include "../../core/errors.hpp"
 #include "../../core/i18n.hpp"
+#include "../../core/property_helper.hpp"
 #include "../../level/level_loader.hpp"
 #include "../../overworld/world_manager.hpp"
 #include "savegame_loader.hpp"
@@ -168,6 +169,10 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
                 value = attr.value;
         }
 
+        // SAX leaves ampersands escaped in attributes when entity substitution
+        // is disabled. Decode one layer and preserve literal entity-like text.
+        string_replace_all(key, "&#38;", "&");
+        string_replace_all(value, "&#38;", "&");
         m_current_properties[key] = value;
     }
     else if (name == "script_data_entry") {
