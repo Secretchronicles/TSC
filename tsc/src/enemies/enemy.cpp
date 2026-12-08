@@ -618,8 +618,8 @@ void Enemy::Draw(SurfaceRequest* request)
 void Enemy::Load_From_Savegame(SaveLevelObject* save_object)
 {
     MovingSprite::Load_From_Savegame(save_object);
-    if (save_object->exists("custom_scale"))
-        Set_Custom_Scale(string_to_float(save_object->Get_Value("custom_scale")));
+    if (const auto scale = save_object->Read_Float("custom_scale"))
+        Set_Custom_Scale(*scale);
 
     Load_Ghost_Settings(save_object->m_properties);
 
@@ -632,26 +632,20 @@ void Enemy::Load_From_Savegame(SaveLevelObject* save_object)
     m_massive_type = MASS_PASSIVE;
     Update_Valid_Update();
 
-    const float elapsed = string_to_float(save_object->Get_Value("dying_elapsed"));
-    m_dying_counter = std::isfinite(elapsed) ? std::max(0.0f, elapsed) : 0.0f;
-    if (save_object->exists("dying_rotation")) {
-        const float rotation = string_to_float(save_object->Get_Value("dying_rotation"));
-        if (std::isfinite(rotation))
-            Set_Rotation_Z(rotation);
-    }
-    const float scale_x = string_to_float(save_object->Get_Value("dying_scale_x"));
-    const float scale_y = string_to_float(save_object->Get_Value("dying_scale_y"));
-    if (std::isfinite(scale_x) && scale_x > 0.0f)
-        Set_Scale_X(scale_x);
-    if (std::isfinite(scale_y) && scale_y > 0.0f)
-        Set_Scale_Y(scale_y);
+    m_dying_counter = std::max(0.0f, save_object->Read_Float("dying_elapsed").value_or(0.0f));
+    if (const auto rotation = save_object->Read_Float("dying_rotation"))
+        Set_Rotation_Z(*rotation);
+    if (const auto scale = save_object->Read_Float("dying_scale_x"); scale && *scale > 0.0f)
+        Set_Scale_X(*scale);
+    if (const auto scale = save_object->Read_Float("dying_scale_y"); scale && *scale > 0.0f)
+        Set_Scale_Y(*scale);
 }
 
 bool Enemy::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 {
     MovingSprite::Save_To_Savegame_XML_Node(p_element);
     if (m_custom_scale != 1.0f)
-        Add_Property(p_element, "custom_scale", m_custom_scale);
+        SaveLevelObject::Write_Float(p_element, "custom_scale", m_custom_scale);
     Save_Ghost_Settings(p_element, true);
 
 
@@ -659,10 +653,10 @@ bool Enemy::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     if (m_dead) {
         Add_Property(p_element, "dead", 1);
         if (m_active) {
-            Add_Property(p_element, "dying_elapsed", m_dying_counter);
-            Add_Property(p_element, "dying_rotation", m_rotation);
-            Add_Property(p_element, "dying_scale_x", m_scale_x);
-            Add_Property(p_element, "dying_scale_y", m_scale_y);
+            SaveLevelObject::Write_Float(p_element, "dying_elapsed", m_dying_counter);
+            SaveLevelObject::Write_Float(p_element, "dying_rotation", m_rotation);
+            SaveLevelObject::Write_Float(p_element, "dying_scale_x", m_scale_x);
+            SaveLevelObject::Write_Float(p_element, "dying_scale_y", m_scale_y);
         }
     }
 
