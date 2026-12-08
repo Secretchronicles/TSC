@@ -125,9 +125,11 @@ namespace TSC {
         // object collision list
         ObjectCollisionList m_collisions;
 
+    protected:
+        void Invalidate_Collisions();
+
     private:
         friend class SpriteManager;
-        void Invalidate_Scene_Collisions();
         std::uint64_t m_collision_id;
     };
 

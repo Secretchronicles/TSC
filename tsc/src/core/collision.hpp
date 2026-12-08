@@ -63,7 +63,7 @@ namespace TSC {
         Sprite* m_obj;
         // colliding object number
         int m_number;
-        // Runtime identity changes when the target leaves its scene or is replaced.
+        // Runtime identity changes when the target leaves its scene, changes active state, or is replaced.
         std::uint64_t m_target_id = 0;
 
         // direction

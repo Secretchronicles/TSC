@@ -85,11 +85,11 @@ CollidingSprite::~CollidingSprite(void)
 void CollidingSprite::Set_Sprite_Manager(SpriteManager* sprite_manager)
 {
     if (m_sprite_manager != sprite_manager)
-        Invalidate_Scene_Collisions();
+        Invalidate_Collisions();
     m_sprite_manager = sprite_manager;
 }
 
-void CollidingSprite::Invalidate_Scene_Collisions()
+void CollidingSprite::Invalidate_Collisions()
 {
     Clear_Collisions();
     m_collision_id = Next_Collision_Id();
@@ -108,7 +108,7 @@ void CollidingSprite::Handle_Collisions(void)
     auto* scene = m_sprite_manager;
     const auto source_id = Get_Collision_Id();
     for (auto* collision : col_list) {
-        // A handler can deactivate the moving object or move it to another scene.
+        // A handler can change the moving object's active state or scene.
         if (Get_Collision_Id() != source_id || (source && (!source->m_active || source->m_auto_destroy)))
             break;
         if (collision->Resolve_Target(scene))
@@ -861,6 +861,7 @@ void Sprite::Set_Active(bool enabled)
 
     if (!enabled)
         Release_Riders();
+    Invalidate_Collisions();
     m_active = enabled;
 
     Update_Valid_Draw();

@@ -165,7 +165,7 @@ bool SpriteManager::Delete(size_t array_num, bool delete_data)
         delete sprite;
     }
     else {
-        sprite->Invalidate_Scene_Collisions();
+        sprite->Invalidate_Collisions();
         if (auto* moving = dynamic_cast<MovingSprite*>(sprite))
             moving->Reset_On_Ground();
     }

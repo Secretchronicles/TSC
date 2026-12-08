@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Discard old contacts when a sprite is disabled or enabled again.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Discard queued contacts when a sprite leaves and rejoins a scene.
 		(by Lauri Ojansivu)
 
