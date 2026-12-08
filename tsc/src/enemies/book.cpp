@@ -65,6 +65,10 @@ void Book::Update()
     if (m_dead || !m_active || m_freeze_counter > 0.0f || !Can_Update_In_Range())
         return;
 
+    // A script can move the support while the book is standing still.
+    if (m_ground_object && m_phase != Phase::Lunging)
+        Check_on_Ground();
+
     if (m_wait > 0.0f)
         m_wait -= pFramerate->m_speed_factor;
 
