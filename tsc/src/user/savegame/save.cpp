@@ -169,10 +169,10 @@ void Save::Write_To_File(fs::path filepath)
     Add_Property(p_node, "goldpieces", m_jewels);
     Add_Property(p_node, "type", m_player_type);
     Add_Property(p_node, "type_temp_power", m_player_type_temp_power);
-    Add_Property(p_node, "invincible_star", m_invincible_lemon);
-    Add_Property(p_node, "invincible", m_invincible);
-    Add_Property(p_node, "ghost_time", m_ghost_time);
-    Add_Property(p_node, "ghost_time_mod", m_ghost_time_mod);
+    SaveLevelObject::Write_Float(p_node, "invincible_star", m_invincible_lemon);
+    SaveLevelObject::Write_Float(p_node, "invincible", m_invincible);
+    SaveLevelObject::Write_Float(p_node, "ghost_time", m_ghost_time);
+    SaveLevelObject::Write_Float(p_node, "ghost_time_mod", m_ghost_time_mod);
     if (m_scuba_gear)
         Add_Property(p_node, "scuba_gear", true);
 
@@ -202,9 +202,9 @@ void Save::Write_To_File(fs::path filepath)
         if (m_player_cinematic_pose)
             m_player_cinematic_pose->Write(p_node);
         if (m_water_submerged > 0.0f)
-            Add_Property(p_node, "water_submerged", m_water_submerged);
+            SaveLevelObject::Write_Float(p_node, "water_submerged", m_water_submerged);
         if (m_quicksand_submerged > 0.0f)
-            Add_Property(p_node, "quicksand_submerged", m_quicksand_submerged);
+            SaveLevelObject::Write_Float(p_node, "quicksand_submerged", m_quicksand_submerged);
     }
     Add_Property(p_node, "overworld_active", m_overworld_active);
     Add_Property(p_node, "overworld_current_waypoint", m_overworld_current_waypoint);

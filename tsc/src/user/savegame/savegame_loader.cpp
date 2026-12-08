@@ -384,19 +384,18 @@ void SavegameLoader::handle_player()
     mp_save->m_jewels                   = m_current_properties.retrieve<int>("goldpieces");
     mp_save->m_player_type              = m_current_properties.fetch<int>("type", ALEX_BIG);
     mp_save->m_player_type_temp_power   = m_current_properties.fetch<int>("type_temp_power", ALEX_SMALL);
-    mp_save->m_invincible               = m_current_properties.fetch<float>("invincible", 0);
-    mp_save->m_invincible_lemon         = m_current_properties.fetch<float>("invincible_star", 0);
-    //Pre Version 2.0 files did not save the ghost time.  For such files, default the ghost time to 10 seconds if the saved player type is a ghost type and 0 it not
-    //Properly setting this prevents a weird display color for Alex for old save files that saved with ghost Alex
-    mp_save->m_ghost_time               = m_current_properties.fetch<float>("ghost_time", (mp_save ->m_player_type == ALEX_GHOST ? speedfactor_fps * 10 : 0));
-    mp_save->m_ghost_time_mod           = m_current_properties.fetch<float>("ghost_time_mod", 0);
-    mp_save->m_scuba_gear               = m_current_properties.fetch<bool>("scuba_gear", false);
-    const float water_submerged = m_current_properties.fetch<float>("water_submerged", 0.0f);
-    if (std::isfinite(water_submerged) && water_submerged > 0.0f)
-        mp_save->m_water_submerged = water_submerged;
-    const float quicksand_submerged = m_current_properties.fetch<float>("quicksand_submerged", 0.0f);
-    if (std::isfinite(quicksand_submerged) && quicksand_submerged > 0.0f)
-        mp_save->m_quicksand_submerged = quicksand_submerged;
+    mp_save->m_invincible = std::max(0.0f, SaveLevelObject::Read_Float(m_current_properties, "invincible").value_or(0.0f));
+    mp_save->m_invincible_lemon = std::max(0.0f, SaveLevelObject::Read_Float(m_current_properties, "invincible_star").value_or(0.0f));
+    // Pre-2.0 saves lacked a ghost timer. Give ghost Alex ten seconds to avoid
+    // displaying the wrong color when loading one of those saves.
+    const float ghost_default = mp_save->m_player_type == ALEX_GHOST ? speedfactor_fps * 10.0f : 0.0f;
+    mp_save->m_ghost_time = std::max(0.0f, SaveLevelObject::Read_Float(m_current_properties, "ghost_time").value_or(ghost_default));
+    // The ghost fade lasts at most three seconds and is converted to an integer when drawn.
+    mp_save->m_ghost_time_mod = std::clamp(SaveLevelObject::Read_Float(m_current_properties, "ghost_time_mod").value_or(0.0f),
+                                          0.0f, speedfactor_fps * 3.0f);
+    mp_save->m_scuba_gear = m_current_properties.fetch<bool>("scuba_gear", false);
+    mp_save->m_water_submerged = std::max(0.0f, SaveLevelObject::Read_Float(m_current_properties, "water_submerged").value_or(0.0f));
+    mp_save->m_quicksand_submerged = std::max(0.0f, SaveLevelObject::Read_Float(m_current_properties, "quicksand_submerged").value_or(0.0f));
     mp_save->m_player_state             = m_current_properties.retrieve<int>("state");
     const auto velx = SaveLevelObject::Read_Float(m_current_properties, "player_velx");
     const auto vely = SaveLevelObject::Read_Float(m_current_properties, "player_vely");
