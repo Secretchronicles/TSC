@@ -37,7 +37,7 @@ cat > "$scratch/old-effects.smclvl" <<'XML'
   <levelexit><property name="motion" value="1"/><property name="posy" value="-230"/></levelexit>
   <particle_emitter><property name="file" value="animation/fire_1/1.png"/></particle_emitter>
   <particle_emitter><property name="image" value="animation/particles/light.png"/></particle_emitter>
-  <global_effect><property name="image" value="animation/fire_1/4.png"/></global_effect>
+  <global_effect><property name="image" value="animation/fire_1/4.png"/><property name="type" value="0"/><property name="rect_y" value="100"/><property name="pos_y" value="5"/><property name="clip_h" value="3"/></global_effect>
 </level>
 XML
 "$tsc" --upgrade-level "$scratch/old-effects.smclvl" > "$scratch/new-effects.tsclvl"
@@ -46,6 +46,17 @@ grep -q 'name="camera_motion" value="2"' "$scratch/new-effects.tsclvl"
 grep -q 'name="posy" value="-230"' "$scratch/new-effects.tsclvl"
 grep -q 'name="particle_image" value="animation/particles/fire_1.png"' "$scratch/new-effects.tsclvl"
 grep -q 'name="particle_image" value="animation/particles/fire_4.png"' "$scratch/new-effects.tsclvl"
+test "$(grep -o '<particle_emitter>' "$scratch/new-effects.tsclvl" | wc -l)" -eq 3
+if grep -Eq '<global_effect>|name="(rect_y|pos_y)"' "$scratch/new-effects.tsclvl"; then
+    exit 1
+fi
+grep -q 'name="posy" value="-500"' "$scratch/new-effects.tsclvl"
+grep -q 'name="quota" value="0"' "$scratch/new-effects.tsclvl"
+grep -q 'name="emitter_based_on_camera_pos" value="1"' "$scratch/new-effects.tsclvl"
+grep -q 'name="clip_w" value="800"' "$scratch/new-effects.tsclvl"
+grep -q 'name="clip_h" value="500"' "$scratch/new-effects.tsclvl"
+"$tsc" --upgrade-level "$scratch/new-effects.tsclvl" > "$scratch/effects-again.tsclvl"
+cmp "$scratch/new-effects.tsclvl" "$scratch/effects-again.tsclvl"
 grep -q 'name="particle_image" value="animation/particles/light.png"' "$scratch/new-effects.tsclvl"
 if grep -Eq 'name="(motion|file)"' "$scratch/new-effects.tsclvl"; then
     echo "Legacy properties were retained in the converted file" >&2
@@ -78,7 +89,7 @@ grep -q 'name="sizey" value="35"' "$scratch/new-origin.tsclvl"
 if grep -Eq 'name="(pos_[xy]|size_[xy])"' "$scratch/new-origin.tsclvl"; then
     exit 1
 fi
-grep -q 'name="posy" value="150"' "$scratch/new-origin.tsclvl"
+grep -q 'name="posy" value="-600"' "$scratch/new-origin.tsclvl"
 grep -q 'name="posy" value="-410' "$scratch/new-origin.tsclvl"
 grep -q 'name="segment_0_y1" value="20"' "$scratch/new-origin.tsclvl"
 grep -q 'name="posy" value="-390' "$scratch/new-origin.tsclvl"
@@ -176,7 +187,7 @@ XML
 "$tsc" --check-level "$scratch/new-offset.tsclvl" | grep -q 'engine version 48'
 grep -q 'pipes/grey/ver_1.png".*name="posx" value="20".*name="posy" value="-206"' "$scratch/new-offset.tsclvl"
 grep -q 'hills/green_1/head.settings".*name="posy" value="-200' "$scratch/new-offset.tsclvl"
-grep -q 'name="emitter_iteration_interval" value="0.064' "$scratch/new-offset.tsclvl"
+grep -q 'name="emitter_interval" value="0.064' "$scratch/new-offset.tsclvl"
 
 cat > "$scratch/old-spawn.smclvl" <<'XML'
 <level>

@@ -388,28 +388,22 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
     for (auto* node : root->find("particle_emitter")) {
         Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
             ParticleEmitter::Upgrade_Emitter_Geometry(attributes, source.engine_version);
+            if (source.engine_version < 37)
+                Check_Relative_Artwork_Path(attributes.fetch<std::string>("file", ""));
+            ParticleEmitter::Upgrade_Artwork_Paths(attributes, source.engine_version, false);
         });
     }
 
-    if (source.engine_version < 38) {
-        for (auto* node : root->find("particle_emitter|global_effect")) {
-            auto* emitter = static_cast<xmlpp::Element*>(node);
-            const bool global_effect = emitter->get_name() == "global_effect";
-            Upgrade_Object_Properties(emitter, [&](XmlAttributes& attributes) {
-                if (source.engine_version < 37) {
-                    if (global_effect) {
-                        Check_Relative_Artwork_Path(attributes.fetch<std::string>("particle_image",
-                            attributes.fetch<std::string>("image", "")));
-                    }
-                    else {
-                        Check_Relative_Artwork_Path(attributes.fetch<std::string>("file", ""));
-                    }
-                }
-                if (global_effect)
-                    ParticleEmitter::Upgrade_Global_Effect_Timing(attributes, source.engine_version);
-                ParticleEmitter::Upgrade_Artwork_Paths(attributes, source.engine_version, global_effect);
-            });
-        }
+    for (auto* node : root->find("global_effect")) {
+        auto* effect = static_cast<xmlpp::Element*>(node);
+        Upgrade_Object_Properties(effect, [&](XmlAttributes& attributes) {
+            if (source.engine_version < 37) {
+                Check_Relative_Artwork_Path(attributes.fetch<std::string>("particle_image",
+                    attributes.fetch<std::string>("image", "")));
+            }
+            ParticleEmitter::Upgrade_Global_Effect(attributes, source.engine_version);
+        });
+        effect->set_name("particle_emitter");
     }
 
     if (source.engine_version < 36) {

@@ -2214,7 +2214,7 @@ void ParticleEmitter::Upgrade_Emitter_Geometry(XmlAttributes& attributes, int en
     attributes.Upgrade_Level_Y_Property(engine_version);
 }
 
-void ParticleEmitter::Upgrade_Global_Effect_Timing(XmlAttributes& attributes, int engine_version)
+void ParticleEmitter::Upgrade_Global_Effect(XmlAttributes& attributes, int engine_version)
 {
     // if V.0.99.4 and lower : change lifetime mod to time to live
     if (engine_version < 21 && !attributes.exists("time_to_live")) {
@@ -2226,6 +2226,48 @@ void ParticleEmitter::Upgrade_Global_Effect_Timing(XmlAttributes& attributes, in
     if (engine_version < 22 && !attributes.exists("emitter_iteration_interval")) {
         attributes["emitter_iteration_interval"] = float_to_string((1.0f / attributes.fetch<float>("creation_speed", 0.3f)) * 0.032f);
         attributes.erase("creation_speed");
+    }
+
+    Upgrade_Artwork_Paths(attributes, engine_version, true);
+
+    // change disabled type to quota 0
+    if (attributes.exists("type") && attributes["type"] == "0") {
+        attributes["quota"] = "0";
+        attributes.erase("type");
+    }
+
+    // rename attributes
+    attributes["posx"]         = int_to_string(attributes.fetch<int>("rect_x", 0));
+    attributes["posy"]         = int_to_string(attributes.fetch<int>("rect_y", 0) - 600);
+    attributes["sizex"]        = int_to_string(attributes.fetch<int>("rect_w", game_res_w));
+    attributes["sizey"]        = int_to_string(attributes.fetch<int>("rect_h", 0));
+    attributes["pos_z"]         = float_to_string(attributes.fetch<float>("z", 0.12f));
+    attributes["pos_z_rand"]    = float_to_string(attributes.fetch<float>("z_rand", 0.0f));
+    attributes["emitter_time_to_live"] = "-1.0";
+    if (!attributes.exists("time_to_live"))
+        attributes["time_to_live"] = "0.7";
+    attributes["emitter_interval"]  = float_to_string(attributes.fetch<float>("emitter_iteration_interval", 0.3f));
+    attributes["size_scale"]        = float_to_string(attributes.fetch<float>("scale", 0.2f));
+    attributes["size_scale_rand"]   = float_to_string(attributes.fetch<float>("scale_rand", 0.2f));
+    attributes["vel"]               = float_to_string(attributes.fetch<float>("speed", 0.2f));
+    attributes["vel_rand"]          = float_to_string(attributes.fetch<float>("speed_rand", 8.0f));
+    attributes["angle_start"]       = float_to_string(attributes.fetch<float>("dir_range_start", 0.0f));
+    attributes["angle_range"]       = float_to_string(attributes.fetch<float>("dir_range_size", 90.0f));
+    attributes["const_rot_z"]       = float_to_string(attributes.fetch<float>("const_rotz", -5.0f));
+    attributes["const_rot_z_rand"]  = float_to_string(attributes.fetch<float>("const_rotz_rand", 10.0f));
+
+    // Global effects follow the camera and clip above the authored rectangle.
+    attributes["emitter_based_on_camera_pos"] = "1";
+    attributes["clip_x"] = "0";
+    attributes["clip_y"] = "0";
+    attributes["clip_w"] = int_to_string(game_res_w);
+    attributes["clip_h"] = int_to_string(game_res_h - attributes.fetch<int>("rect_y", 0));
+
+    for (const auto* key : {"rect_x", "rect_y", "rect_w", "rect_h", "pos_x", "pos_y", "size_x", "size_y",
+                            "z", "z_rand", "emitter_iteration_interval", "creation_speed", "lifetime_mod",
+                            "scale", "scale_rand", "speed", "speed_rand", "dir_range_start", "dir_range_size",
+                            "const_rotz", "const_rotz_rand", "file", "image"}) {
+        attributes.erase(key);
     }
 }
 
@@ -2286,41 +2328,10 @@ std::vector<Sprite*> Create_Global_Effects_From_XML(XmlAttributes& attributes, i
 {
     std::vector<Sprite*> result;
 
-    ParticleEmitter::Upgrade_Global_Effect_Timing(attributes, engine_version);
-    ParticleEmitter::Upgrade_Artwork_Paths(attributes, engine_version, true);
-
-    // change disabled type to quota 0
-    if (attributes.exists("type") && attributes["type"] == "0") {
-        attributes["quota"] = "0";
-        attributes.erase("type");
-    }
-
-    // rename attributes
-    attributes["posx"]         = int_to_string(attributes.fetch<int>("rect_x", 0));
-    attributes["posy"]         = int_to_string(attributes.fetch<int>("rect_y", 0) - 600);
-    attributes["sizex"]        = int_to_string(attributes.fetch<int>("rect_w", game_res_w));
-    attributes["sizey"]        = int_to_string(attributes.fetch<int>("rect_h", 0));
-    attributes["pos_z"]         = float_to_string(attributes.fetch<float>("z", 0.12f));
-    attributes["pos_z_rand"]    = float_to_string(attributes.fetch<float>("z_rand", 0.0f));
-    attributes["emitter_time_to_live"] = "-1.0";
-    if (!attributes.exists("time_to_live"))
-        attributes["time_to_live"] = "0.7";
-    attributes["emitter_interval"]  = float_to_string(attributes.fetch<float>("emitter_iteration_interval", 0.3f));
-    attributes["size_scale"]        = float_to_string(attributes.fetch<float>("scale", 0.2f));
-    attributes["size_scale_rand"]   = float_to_string(attributes.fetch<float>("scale_rand", 0.2f));
-    attributes["vel"]               = float_to_string(attributes.fetch<float>("speed", 0.2f));
-    attributes["vel_rand"]          = float_to_string(attributes.fetch<float>("speed_rand", 8.0f));
-    attributes["angle_start"]       = float_to_string(attributes.fetch<float>("dir_range_start", 0.0f));
-    attributes["angle_range"]       = float_to_string(attributes.fetch<float>("dir_range_size", 90.0f));
-    attributes["const_rot_z"]       = float_to_string(attributes.fetch<float>("const_rotz", -5.0f));
-    attributes["const_rot_z_rand"]  = float_to_string(attributes.fetch<float>("const_rotz_rand", 10.0f));
+    ParticleEmitter::Upgrade_Global_Effect(attributes, engine_version);
 
     ParticleEmitter* p_emitter = new ParticleEmitter(attributes, p_sprite_manager);
     p_emitter->Set_Spawned(false);
-
-    // clip to the camera
-    p_emitter->Set_Clip_Rect(GLRect(0.0f, 0.0f, static_cast<float>(game_res_w), static_cast<float>(game_res_h) + (attributes.fetch<int>("rect_y", 0) * -1)));
-    p_emitter->Set_Based_On_Camera_Pos(true);
 
     result.push_back(p_emitter);
     return result;
