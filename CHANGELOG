@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Include runtime DLLs in Windows packages and fail packaging when required DLLs are missing.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Build native 64-bit Windows releases with the libxml++ package provided by MSYS2 UCRT64.
 		(by Lauri Ojansivu)
 

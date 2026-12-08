@@ -403,44 +403,32 @@ install(TARGETS tsc
   COMPONENT base)
 
 if(WIN32)
-  # CEGUI's CoreWindowRendererSet is loaded at RUNTIME, so GetPrerequisites does
-  # not see it in tsc.exe and it used to be appended to the list by name. That
-  # name came from CEGUI_CoreWindowRendererSet_LIBRARY, which only FindCEGUI.cmake
-  # sets - i.e. only when CEGUI is FOUND on the system. Windows builds CEGUI here
-  # instead (ProvideCEGUI.cmake, USE_SYSTEM_CEGUI defaults to OFF), so the
-  # variable was empty and, expanded at configure time into the install script,
-  # generated
-  #
-  #     get_filename_component(CEGUI_CoreWindowRendererSet  NAME)
-  #
-  # - two arguments where three are required. Every win64 package died there:
-  # "CMake Error at .../cmake_install.cmake:57 (get_filename_component): called
-  # with incorrect number of arguments", then "CPack Error: Error when generating
-  # package: TSC", after a build that had otherwise succeeded.
-  #
-  # So the name is resolved HERE, where it can be tested, and the append is
-  # skipped when there is nothing to append. That is also the truth of the
-  # Windows build: CEGUI is linked STATICALLY into tsc.exe (CEGUI_STATIC), so the
-  # window-renderer set is already inside the executable and there is no separate
-  # module to install beside it.
-  set(TSC_EXTRA_RUNTIME_LIB "")
-  if(CEGUI_CoreWindowRendererSet_LIBRARY)
-    get_filename_component(TSC_EXTRA_RUNTIME_LIB
-      "${CEGUI_CoreWindowRendererSet_LIBRARY}" NAME)
-    string(REPLACE ".a" "" TSC_EXTRA_RUNTIME_LIB "${TSC_EXTRA_RUNTIME_LIB}")
+  # A system CEGUI renderer module can be loaded dynamically and will not
+  # necessarily appear in the executable's PE import table.
+  set(TSC_CEGUI_RUNTIME_MODULE "")
+  set(TSC_CEGUI_RUNTIME_DIRS "")
+  if (USE_SYSTEM_CEGUI AND NOT _CEGUI_static)
+    get_filename_component(_cegui_dir "${CEGUI_CoreWindowRendererSet_LIBRARY}" DIRECTORY)
+    get_filename_component(TSC_CEGUI_RUNTIME_MODULE "${CEGUI_CoreWindowRendererSet_LIBRARY}" NAME)
+    string(REGEX REPLACE "\\.(dll\\.a|lib|a)$" ".dll" TSC_CEGUI_RUNTIME_MODULE "${TSC_CEGUI_RUNTIME_MODULE}")
+    set(TSC_CEGUI_RUNTIME_DIRS "${_cegui_dir}/../bin;${_cegui_dir}")
   endif()
+
+  cmake_policy(PUSH)
+  cmake_policy(SET CMP0087 NEW)
   install(CODE
-    "include(GetPrerequisites)
-    get_prerequisites(\"${CMAKE_CURRENT_BINARY_DIR}/tsc.exe\" LIBLIST 1 1 \"\" \"\" )
-    if(NOT \"${TSC_EXTRA_RUNTIME_LIB}\" STREQUAL \"\")
-      list(APPEND LIBLIST \"${TSC_EXTRA_RUNTIME_LIB}\") # not detected, but still required
-    endif()
-    foreach(LIB \${LIBLIST})
-      gp_resolve_item(\"${CMAKE_CURRENT_BINARY_DIR}/tsc.exe\" \"\${LIB}\" \"\" \"\" resolved_item)
-      list(APPEND LIBS \${resolved_item})
-    endforeach()
-	file(INSTALL DESTINATION \"\${CMAKE_INSTALL_PREFIX}/bin\" TYPE FILE FILES \${LIBS})"
+    "set(TSC_RUNTIME_EXECUTABLE \"$<TARGET_FILE:tsc>\")
+     set(TSC_RUNTIME_BINDIR \"${CMAKE_INSTALL_BINDIR}\")
+     set(TSC_RUNTIME_MODULE \"${TSC_CEGUI_RUNTIME_MODULE}\")
+     set(TSC_RUNTIME_SEARCH_PATHS \"${TSC_CEGUI_RUNTIME_DIRS}\")
+     set(CMAKE_GET_RUNTIME_DEPENDENCIES_PLATFORM windows+pe)
+     if (${MINGW})
+       set(CMAKE_GET_RUNTIME_DEPENDENCIES_TOOL objdump)
+       set(CMAKE_GET_RUNTIME_DEPENDENCIES_COMMAND \"${CMAKE_OBJDUMP}\")
+     endif()
+     include(\"${CMAKE_CURRENT_SOURCE_DIR}/cmake/InstallWindowsRuntime.cmake\")"
     COMPONENT base)
+  cmake_policy(POP)
 endif()
 
 install(DIRECTORY "${TSC_SOURCE_DIR}/data/campaigns/" # Note trailing slash for content copy
