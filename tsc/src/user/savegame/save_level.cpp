@@ -159,7 +159,7 @@ AuthoredObjectIndex TSC::Index_Authored_Objects(const SpriteManager& sprites)
     return index;
 }
 
-Sprite* SaveLevelObject::Find_Sprite(const SpriteManager& sprites, int posx, int posy, const AuthoredObjectIndex* authored) const
+Sprite* SaveLevelObject::Find_Sprite(const SpriteManager& sprites, const AuthoredObjectIndex* authored) const
 {
     if (authored && (exists("authored_tag") || exists("authored_part"))) {
         const auto tag = Read_Int("authored_tag");
@@ -178,6 +178,11 @@ Sprite* SaveLevelObject::Find_Sprite(const SpriteManager& sprites, int posx, int
     if (has_uid && uid <= 0)
         return nullptr;
 
+    const auto posx = Read_Int("posx");
+    const auto posy = Read_Int("posy");
+    if (!has_uid && (!posx || !posy))
+        return nullptr;
+
     Sprite* match = nullptr;
     Sprite* position_match = nullptr;
     bool duplicate_uid = false;
@@ -188,8 +193,8 @@ Sprite* SaveLevelObject::Find_Sprite(const SpriteManager& sprites, int posx, int
         duplicate_uid |= match != nullptr;
         match = sprite;
 
-        if (static_cast<int>(sprite->m_start_pos_x) == posx &&
-            static_cast<int>(sprite->m_start_pos_y) == posy) {
+        if (posx && posy && std::trunc(static_cast<double>(sprite->m_start_pos_x)) == *posx &&
+            std::trunc(static_cast<double>(sprite->m_start_pos_y)) == *posy) {
             if (position_match)
                 return nullptr;
             position_match = sprite;

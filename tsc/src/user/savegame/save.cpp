@@ -588,10 +588,6 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
             for (const auto& object : save_level->m_level_objects) {
                 SaveLevelObject* save_object = object.get();
 
-                // get position
-                int posx = string_to_int(save_object->Get_Value("posx"));
-                int posy = string_to_int(save_object->Get_Value("posy"));
-
                 Sprite* level_object = nullptr;
                 if (save_object->exists("spawned_uid")) {
                     const auto found = spawned_by_saved_uid.find(save_object->Read_Int("spawned_uid").value_or(0));
@@ -599,12 +595,13 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
                         level_object = found->second;
                 }
                 else {
-                    level_object = save_object->Find_Sprite(sprites, posx, posy, authored ? &*authored : nullptr);
+                    level_object = save_object->Find_Sprite(sprites, authored ? &*authored : nullptr);
                 }
 
                 // if not anymore available
                 if (!level_object) {
-                    cerr << "Warning : Savegame object type " << save_object->m_type << " on x " << posx << ", y " << posy << " not available" << endl;
+                    cerr << "Warning : Savegame object type " << save_object->m_type << " on x '" << save_object->Get_Value("posx") << "', y '"
+                         << save_object->Get_Value("posy") << "' not available" << endl;
                     continue;
                 }
 

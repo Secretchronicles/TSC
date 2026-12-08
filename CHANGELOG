@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Require valid position coordinates when matching legacy saved objects by position.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Ignore saved object state whose type or identity is malformed.
 		(by Lauri Ojansivu)
 
