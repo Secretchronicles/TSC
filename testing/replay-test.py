@@ -72,15 +72,25 @@ def test_replays(tsc, directory):
     environment = dict(os.environ)
     environment.setdefault("TSC_DATA_DIR", str(Path(__file__).resolve().parents[1] / "tsc/data"))
 
-    def run(zone, *args, error=None):
-        result = subprocess.run(
+    def invoke(zone, *args):
+        return subprocess.run(
             [tsc, *args], cwd=directory, env={**environment, "TZ": zone},
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=30,
         )
+
+    def run(zone, *args, error=None):
+        result = invoke(zone, *args)
         if error is None:
             assert result.returncode == 0, result.stdout
         else:
             assert result.returncode != 0 and error in result.stdout, result.stdout
+
+    def run_concurrently(*args, expected_error):
+        with ThreadPoolExecutor(max_workers=2) as exports:
+            first, second = [exports.submit(invoke, "UTC", *args) for _ in range(2)]
+            results = sorted((first.result(), second.result()), key=lambda result: result.returncode)
+        assert [result.returncode for result in results] == [0, 1], [result.stdout for result in results]
+        assert expected_error in results[1].stdout, results[1].stdout
 
     bad_level = directory / "bad.tsclvl"
     bad_level.write_text("<level><settings></level>\n", encoding="utf-8")
@@ -97,6 +107,11 @@ def test_replays(tsc, directory):
     original = retry.read_bytes()
     run("UTC", "--record-replay", retry, level, error="The replay output file already exists")
     assert retry.read_bytes() == original
+    shared_replay = directory / "concurrent.replay"
+    run_concurrently("--record-replay", shared_replay, level,
+                     expected_error="The replay output file already exists")
+    run("UTC", "--play-replay", shared_replay)
+
     header, attachment, payload = replay.read_bytes().split(b"\n", 2)
     marker, _, length = attachment.split()
     assert marker == b"S"
@@ -340,18 +355,8 @@ def test_replays(tsc, directory):
 
     shared_video = directory / "concurrent.y4m"
 
-    def export_shared():
-        return subprocess.run(
-            [tsc, "--play-replay", replay, "--video", shared_video],
-            cwd=directory, env={**environment, "TZ": "UTC"},
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=30,
-        )
-
-    with ThreadPoolExecutor(max_workers=2) as exports:
-        first, second = [exports.submit(export_shared) for _ in range(2)]
-        results = sorted((first.result(), second.result()), key=lambda result: result.returncode)
-    assert [result.returncode for result in results] == [0, 1], [result.stdout for result in results]
-    assert "The video output file already exists" in results[1].stdout, results[1].stdout
+    run_concurrently("--play-replay", replay, "--video", shared_video,
+                     expected_error="The video output file already exists")
     check_video(shared_video)
 
     sized_video = directory / "clock-801x601.y4m"

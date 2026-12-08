@@ -9,6 +9,7 @@
 #include <array>
 #include <cerrno>
 #include <charconv>
+#include <cinttypes>
 #include <ctime>
 #include <locale>
 #include <sstream>
@@ -128,12 +129,22 @@ std::uint64_t Read_Level_Checksum(boost::filesystem::ifstream& input, const std:
     return expected;
 }
 
-void Write_Embedded_Source(boost::filesystem::ofstream& output, const boost::filesystem::path& filename, const std::string& source)
+std::FILE* Open_Exclusive(const boost::filesystem::path& path)
 {
-    output << "S " << Glib::Base64::encode(path_to_utf8(filename.filename())) << ' '
-           << source.size() << '\n';
-    output.write(source.data(), source.size());
-    output.put('\n');
+#ifdef _WIN32
+    return _wfopen(path.c_str(), L"wbx");
+#else
+    return std::fopen(path.c_str(), "wbx");
+#endif
+}
+
+void Write_Embedded_Source(std::FILE* output, const boost::filesystem::path& filename, const std::string& source)
+{
+    const auto name = Glib::Base64::encode(path_to_utf8(filename.filename()));
+    if (std::fprintf(output, "S %s %zu\n", name.c_str(), source.size()) < 0 ||
+        std::fwrite(source.data(), 1, source.size(), output) != source.size() ||
+        std::fputc('\n', output) == EOF)
+        throw ReplayLevelError("Cannot write the replay's embedded source");
 }
 
 std::vector<boost::filesystem::path> Script_Files(const boost::filesystem::path& directory)
@@ -304,18 +315,16 @@ const std::vector<ReplaySource>* LevelReplay::Embedded_Script_Library()
 
 void LevelReplay::Start_Recording()
 {
-    boost::system::error_code error;
-    if (boost::filesystem::exists(boost::filesystem::symlink_status(m_replay_path, error)))
-        throw ReplayLevelError("The replay output file already exists");
-    if (error && error != boost::system::errc::no_such_file_or_directory)
-        throw ReplayLevelError("Cannot check the replay output file");
-    m_output.open(m_replay_path, std::ios::binary);
-    if (!m_output)
+    m_output.reset(Open_Exclusive(m_replay_path));
+    if (!m_output) {
+        if (errno == EEXIST)
+            throw ReplayLevelError("The replay output file already exists");
         throw ReplayLevelError("Cannot open the replay output file");
-    m_output.imbue(std::locale::classic());
-    m_output << replay_header << ' ' << m_level_hash << ' ' << m_seed << ' ' << m_always_run << ' '
-             << Replay_Path_Hash(Normalize_Replay_Path(path_to_utf8(m_initial_level_file))) << '\n';
-    if (!m_output.flush())
+    }
+    const auto path_hash = Replay_Path_Hash(Normalize_Replay_Path(path_to_utf8(m_initial_level_file)));
+    if (std::fprintf(m_output.get(), "%s %" PRIu64 " %" PRIu32 " %d %" PRIu64 "\n",
+                     replay_header, m_level_hash, m_seed, m_always_run, path_hash) < 0 ||
+        std::fflush(m_output.get()) != 0)
         throw ReplayLevelError("Cannot write the replay header");
 }
 
@@ -364,34 +373,39 @@ void LevelReplay::End_Playback_Frame()
 void LevelReplay::End_Record_Frame()
 {
     m_recording_frame = false;
-    m_output << m_recorded.held << ' ' << m_recorded.edges.size();
+    std::ostringstream frame;
+    frame.imbue(std::locale::classic());
+    frame << m_recorded.held << ' ' << m_recorded.edges.size();
     for (const auto& edge : m_recorded.edges)
-        m_output << ' ' << 4 * edge.input + 2 * edge.pressed + edge.notify_script;
-    m_output << ' ' << m_actor_controls.size();
+        frame << ' ' << 4 * edge.input + 2 * edge.pressed + edge.notify_script;
+    frame << ' ' << m_actor_controls.size();
     for (const auto held : m_actor_controls)
-        m_output << ' ' << held;
-    m_output << '\n';
+        frame << ' ' << held;
+    frame << '\n';
+    if (std::fputs(frame.str().c_str(), m_output.get()) == EOF)
+        throw ReplayLevelError("Cannot write the replay frame");
+
     // Playback reads the input first, then loads any levels triggered by that step.
     for (const auto& level : m_frame_level_loads) {
-        m_output << "L " << Level_Source_Hash(level.source) << '\n';
-        Write_Embedded_Source(m_output, level.filename, level.source);
+        if (std::fprintf(m_output.get(), "L %" PRIu64 "\n", Level_Source_Hash(level.source)) < 0)
+            throw ReplayLevelError("Cannot write the replay's level checksum");
+        Write_Embedded_Source(m_output.get(), level.filename, level.source);
     }
     m_frame_level_loads.clear();
-    m_output.flush();
-    if (!m_output)
-        throw std::runtime_error("Cannot write the replay frame");
+    if (std::fflush(m_output.get()) != 0)
+        throw ReplayLevelError("Cannot write the replay frame");
     ++m_frame_count;
 }
 
 void LevelReplay::Finish_Recording()
 {
-    if (!m_output.is_open())
+    if (!m_output)
         return;
     if (m_recording_frame)
         throw ReplayLevelError("Cannot finish an incomplete replay frame");
-    m_output << "E " << m_frame_count << '\n';
-    m_output.close();
-    if (!m_output)
+    const int written = std::fprintf(m_output.get(), "E %" PRIu64 "\n", m_frame_count);
+    const int closed = std::fclose(m_output.release());
+    if (written < 0 || closed != 0)
         throw ReplayLevelError("Cannot finish writing the replay");
 }
 
@@ -417,17 +431,19 @@ void LevelReplay::Check_Level_Load(const std::string& filename, const std::strin
             throw ReplayLevelError("The replay level is too large to embed: " + filename);
 
         // A failed initial level load must not leave a partial output file.
-        const bool initial = !m_output.is_open();
+        const bool initial = !m_output;
         if (initial) {
             if (hash != m_level_hash)
                 throw ReplayLevelError("The level changed before replay recording started: " + filename);
             const auto& scripts = *Embedded_Script_Library();
             Start_Recording();
-            Write_Embedded_Source(m_output, m_initial_level_file, source);
-            m_output << "R " << scripts.size() << '\n';
+            Write_Embedded_Source(m_output.get(), m_initial_level_file, source);
+            if (std::fprintf(m_output.get(), "R %zu\n", scripts.size()) < 0)
+                throw ReplayLevelError("Cannot write the replay's script count");
             for (const auto& script : scripts) {
-                m_output << "H " << Level_Source_Hash(script.source) << '\n';
-                Write_Embedded_Source(m_output, script.filename, script.source);
+                if (std::fprintf(m_output.get(), "H %" PRIu64 "\n", Level_Source_Hash(script.source)) < 0)
+                    throw ReplayLevelError("Cannot write the replay's script checksum");
+                Write_Embedded_Source(m_output.get(), script.filename, script.source);
             }
         }
 
@@ -435,10 +451,11 @@ void LevelReplay::Check_Level_Load(const std::string& filename, const std::strin
             m_frame_level_loads.push_back({utf8_to_path(filename), source});
         }
         else {
-            m_output << "L " << hash << '\n';
+            if (std::fprintf(m_output.get(), "L %" PRIu64 "\n", hash) < 0)
+                throw ReplayLevelError("Cannot write the replay's level checksum");
             if (!initial)
-                Write_Embedded_Source(m_output, utf8_to_path(filename), source);
-            if (!m_output.flush())
+                Write_Embedded_Source(m_output.get(), utf8_to_path(filename), source);
+            if (std::fflush(m_output.get()) != 0)
                 throw ReplayLevelError("Cannot write the replay's level source");
         }
         return;
@@ -605,11 +622,7 @@ void LevelReplay::Write_Video_Frame(unsigned int width, unsigned int height, con
             throw ReplayVideoError("The window could not provide the requested replay video size");
         // A failed level load or an invalid first frame leaves no video file.
         // Create the file exclusively so a concurrent export cannot truncate it.
-#ifdef _WIN32
-        m_video.reset(_wfopen(m_video_path.c_str(), L"wbx"));
-#else
-        m_video.reset(std::fopen(m_video_path.c_str(), "wbx"));
-#endif
+        m_video.reset(Open_Exclusive(m_video_path));
         if (!m_video) {
             if (errno == EEXIST)
                 throw ReplayVideoError("The video output file already exists");

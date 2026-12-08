@@ -97,7 +97,7 @@ private:
     boost::filesystem::path m_initial_level_file;
     std::string m_embedded_initial_level;
     boost::filesystem::ifstream m_input;
-    boost::filesystem::ofstream m_output;
+    std::unique_ptr<std::FILE, decltype(&std::fclose)> m_output{nullptr, &std::fclose};
     std::unique_ptr<std::FILE, decltype(&std::fclose)> m_video{nullptr, &std::fclose};
     boost::filesystem::path m_video_path;
     std::optional<sf::Vector2u> m_requested_video_size;
