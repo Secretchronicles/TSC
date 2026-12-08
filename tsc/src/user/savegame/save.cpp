@@ -628,6 +628,13 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
                     pLevel_Player->Get_Item(army->m_type, false, army);
             }
 
+            // Find supports only after all restored objects have their saved positions.
+            for (const auto& [level_object, save_object] : object_states) {
+                if (auto* moving = dynamic_cast<MovingSprite*>(level_object);
+                    moving && save_object->exists("actor_on_ground"))
+                    moving->Restore_Ground_Contact(save_object->m_properties.retrieve<bool>("actor_on_ground"));
+            }
+
             // Suspended sublevels apply their saved scripts on entry.
             if (!save_level->m_player_position)
                 level->Restore_Script_State(std::move(save_level->m_script_datas), true);
@@ -679,11 +686,8 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
         savegame->m_player_cinematic_pose->Restore(*pLevel_Player);
 
     // Platforms and other surfaces have their saved positions by this point.
-    if (save_type == 1 && savegame->m_player_on_ground) {
-        pLevel_Player->Reset_On_Ground();
-        if (*savegame->m_player_on_ground)
-            pLevel_Player->Check_on_Ground();
-    }
+    if (save_type == 1 && savegame->m_player_on_ground)
+        pLevel_Player->Restore_Ground_Contact(*savegame->m_player_on_ground);
 
     //Set invincibility time and lemon time for player
     pLevel_Player -> m_invincible = savegame->m_invincible;

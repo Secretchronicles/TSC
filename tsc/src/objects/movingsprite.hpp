@@ -231,6 +231,7 @@ namespace TSC {
         }
         // Drop the object's current support.
         void Reset_On_Ground();
+        void Restore_Ground_Contact(bool grounded);
         // Corrects the position if the object got stuck
         void Update_Anti_Stuck(void);
 

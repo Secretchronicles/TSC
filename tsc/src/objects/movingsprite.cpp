@@ -209,6 +209,8 @@ bool MovingSprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 
     if (m_freeze_counter > 0.0f)
         Add_Property(p_element, "freeze_remaining", m_freeze_counter);
+    if (m_can_be_on_ground)
+        Add_Property(p_element, "actor_on_ground", m_ground_object != nullptr);
 
     return true;
 }
@@ -1096,6 +1098,13 @@ void MovingSprite::Reset_On_Ground()
     if (rider != riders.end())
         riders.erase(rider);
     m_ground_object = nullptr;
+}
+
+void MovingSprite::Restore_Ground_Contact(bool grounded)
+{
+    Reset_On_Ground();
+    if (grounded && m_active && !m_auto_destroy)
+        Check_on_Ground();
 }
 
 void MovingSprite::Track_Ground(Sprite& support)
