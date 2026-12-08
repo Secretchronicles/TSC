@@ -1096,8 +1096,9 @@ void MovingSprite::Track_Ground(Sprite& support)
 
 bool MovingSprite::Set_On_Ground(Sprite* obj, bool set_on_top /* = true */)
 {
-    // invalid or can't be on ground
-    if (!obj || !obj->m_active || obj->m_auto_destroy || !m_can_be_on_ground || Ignores_Terrain(obj)) {
+    // A ground contact may only bind live sprites in the same scene.
+    if (!obj || !m_sprite_manager || obj->m_sprite_manager != m_sprite_manager ||
+        !obj->m_active || obj->m_auto_destroy || !m_can_be_on_ground || Ignores_Terrain(obj)) {
         return false;
     }
 
