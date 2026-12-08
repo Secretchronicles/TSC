@@ -17,9 +17,14 @@
 #include "../objects/explosive.hpp"
 #include "../level/object_factory.hpp"
 #include "../enemies/army.hpp"
+#include "flyon.hpp"
+#include "furball.hpp"
+#include "gee.hpp"
+#include "rokko.hpp"
 #include "../core/game_core.hpp"
 #include "../objects/box.hpp"
 #include "../objects/bonusbox.hpp"
+#include "../objects/enemystopper.hpp"
 #include "../objects/spinbox.hpp"
 #include "../video/animation.hpp"
 #include "../level/level_player.hpp"
@@ -648,36 +653,23 @@ namespace TSC {
                 return COL_VTYPE_BLOCKING;
             }
 
-            switch (obj->m_type) {
-            case TYPE_FLYON: {
-                // if walking
+            const bool in_shell = m_army_state == ARMY_SHELL_STAND || m_army_state == ARMY_SHELL_RUN;
+            if (dynamic_cast<Flyon*>(obj)) {
                 if (m_army_state == ARMY_WALK) {
                     return COL_VTYPE_NOT_VALID;
                 }
-                // shell
-                else if (m_army_state == ARMY_SHELL_STAND || m_army_state == ARMY_SHELL_RUN) {
+                if (in_shell) {
                     return COL_VTYPE_INTERNAL;
                 }
-
-                break;
             }
-            case TYPE_ROKKO: {
+            if (dynamic_cast<Rokko*>(obj)) {
                 return COL_VTYPE_NOT_VALID;
             }
-            case TYPE_GEE: {
-                if (m_army_state == ARMY_SHELL_STAND || m_army_state == ARMY_SHELL_RUN) {
-                    return COL_VTYPE_INTERNAL;
-                }
-
-                return COL_VTYPE_NOT_VALID;
+            if (dynamic_cast<Gee*>(obj)) {
+                return in_shell ? COL_VTYPE_INTERNAL : COL_VTYPE_NOT_VALID;
             }
-            case TYPE_BALL:
-            case TYPE_FURBALL_BOSS: {
+            if (dynamic_cast<Ball*>(obj) || dynamic_cast<FurballBoss*>(obj)) {
                 return COL_VTYPE_BLOCKING;
-            }
-            default: {
-                break;
-            }
             }
 
             if (obj->m_sprite_array == ARRAY_ENEMY) {
@@ -696,7 +688,7 @@ namespace TSC {
             }
         }
         else if (obj->m_massive_type == MASS_PASSIVE) {
-            if (obj->m_type == TYPE_ENEMY_STOPPER) {
+            if (dynamic_cast<EnemyStopper*>(obj)) {
                 return m_army_state == ARMY_WALK ? COL_VTYPE_BLOCKING : COL_VTYPE_NOT_VALID;
             }
 
