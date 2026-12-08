@@ -636,7 +636,7 @@ void SavegameLoader::handle_overworld_waypoint()
         p_waypoint->m_destination = m_current_properties["destination"];
 
     p_waypoint->m_access = m_current_properties.retrieve<bool>("access");
-    p_waypoint->m_waypoint_uid = m_current_properties.fetch<int>("waypoint_uid", -1);
+    p_waypoint->m_waypoint_uid = SaveLevelObject::Read_Int(m_current_properties, "waypoint_uid").value_or(-1);
 
     // Since 2.1.0: alternate path lock state
     for (std::size_t i = 0; i < MAX_WAYPOINT_EXITS; ++i) {

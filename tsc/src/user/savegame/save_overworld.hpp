@@ -23,12 +23,15 @@
 
 namespace TSC {
 
+    class Overworld;
+
     /* *** *** *** *** *** *** *** SaveOverworldWaypoint *** *** *** *** *** *** *** *** *** *** */
     // Overworld Waypoint save data
     class SaveOverworldWaypoint {
     public:
         SaveOverworldWaypoint(void);
         ~SaveOverworldWaypoint(void);
+        Waypoint* Find_Waypoint(const Overworld& world) const;
 
         std::string m_destination;
         int m_waypoint_uid = -1;

@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Avoid restoring overworld waypoint state to the wrong exit when destinations are shared.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Restore overworld exit locks by their saved indices when some entries are missing.
 		(by Lauri Ojansivu)
 

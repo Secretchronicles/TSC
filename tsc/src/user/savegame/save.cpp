@@ -445,19 +445,7 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
                 // get savegame waypoint pointer
                 SaveOverworldWaypoint* save_waypoint = (*wp_itr);
 
-                // get overworld waypoint
-                Waypoint* waypoint = nullptr;
-                if (save_waypoint->m_waypoint_uid >= 0) {
-                    const auto match = std::find_if(overworld->m_waypoints.begin(), overworld->m_waypoints.end(),
-                        [save_waypoint](Waypoint* candidate) {
-                            return candidate->m_uid == save_waypoint->m_waypoint_uid &&
-                                candidate->Get_Destination() == save_waypoint->m_destination;
-                        });
-                    if (match != overworld->m_waypoints.end())
-                        waypoint = *match;
-                }
-                if (!waypoint)
-                    waypoint = overworld->Get_Waypoint(overworld->Get_Waypoint_Num(save_waypoint->m_destination));
+                auto* waypoint = save_waypoint->Find_Waypoint(*overworld);
 
                 // not found
                 if (!waypoint) {
