@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Reuse native macOS build tools for the Intel release and pass the target architecture to mruby.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Package macOS releases from a clean install so removed game files cannot ship again.
 		(by Lauri Ojansivu)
 

@@ -106,9 +106,30 @@ mkdir "$log_dir"
 
     # CEGUI and mruby are built from the submodules. libxml++@2 supplies
     # the libxml++-2.6 API used by TSC, while unversioned libxml++ is 5.x.
-    formulas=(cmake pkgconf bison gperf ruby sfml libxml++@2 boost
-              glew glm freetype expat libpng gettext)
+    formulas=(sfml libxml++@2 boost glew glm freetype expat libpng gettext)
+    tools=(cmake pkgconf bison gperf ruby)
+    tool_brew_bin="$brew_bin"
+    # These tools run on the build host and are never linked into the game.
+    # Reuse an existing native toolchain for translated Intel builds.
+    if [[ "$arch_target" == x86_64 && "$apple_silicon" == 1 ]]; then
+        native_brew=/opt/homebrew/bin/brew
+        native_tools=true
+        for tool in "${tools[@]}"; do
+            if [[ ! -x "/opt/homebrew/opt/$tool/bin/$tool" ]]; then
+                native_tools=false
+                break
+            fi
+        done
+        if [[ "$native_tools" == true && -x "$native_brew" ]]; then
+            tool_brew_bin="$native_brew"
+            echo "Using native arm64 build tools; game libraries will still be x86_64."
+        fi
+    fi
+
     missing=()
+    if [[ "$tool_brew_bin" == "$brew_bin" ]]; then
+        formulas+=("${tools[@]}")
+    fi
     for formula in "${formulas[@]}"; do
         if ! "$brew_bin" list --formula "$formula" >/dev/null 2>&1; then
             missing+=("$formula")
@@ -131,26 +152,35 @@ mkdir "$log_dir"
     # pkgconf must not search a caller-supplied path for the other CPU.
     export PKG_CONFIG_PATH="$pkg_config_path"
     export PKG_CONFIG_LIBDIR="$pkg_config_path:$brew_prefix/lib/pkgconfig:$brew_prefix/share/pkgconfig"
-    export PATH="$("$brew_bin" --prefix bison)/bin:$("$brew_bin" --prefix ruby)/bin:$PATH"
+    cmake_bin="$("$tool_brew_bin" --prefix cmake)/bin/cmake"
+    export PKG_CONFIG="$("$tool_brew_bin" --prefix pkgconf)/bin/pkgconf"
+    bison_bin="$("$tool_brew_bin" --prefix bison)/bin"
+    gperf_bin="$("$tool_brew_bin" --prefix gperf)/bin"
+    ruby_bin="$("$tool_brew_bin" --prefix ruby)/bin"
+    export PATH="$bison_bin:$gperf_bin:$ruby_bin:$PATH"
 
     echo "Building TSC for macOS $(sw_vers -productVersion) ($(uname -m))"
     git -C "$repo_dir" submodule update --init --recursive -- cegui mruby/mruby pod-parser
 
     # Match build-tsc.sh's generator for this shared build directory.
-    cmake --fresh -S "$source_dir" -B "$build_dir" -G 'Unix Makefiles' \
+    "$cmake_bin" --fresh -S "$source_dir" -B "$build_dir" -G 'Unix Makefiles' \
         -DCMAKE_BUILD_TYPE="${TSC_MAC_BUILD_TYPE:-Release}" \
         -DCMAKE_OSX_ARCHITECTURES="$arch_target" \
+        -DBISON_EXECUTABLE="$bison_bin/bison" \
+        -DGPERF="$gperf_bin/gperf" \
+        -DRuby_EXECUTABLE="$ruby_bin/ruby" \
+        -DPKG_CONFIG_EXECUTABLE="$PKG_CONFIG" \
         -DCMAKE_PREFIX_PATH="$prefixes" \
         -DCMAKE_IGNORE_PREFIX_PATH="$ignored_prefixes" \
         -DCMAKE_INSTALL_PREFIX="$install_dir"
-    cmake --build "$build_dir" --parallel "$(sysctl -n hw.logicalcpu)"
+    "$cmake_bin" --build "$build_dir" --parallel "$(sysctl -n hw.logicalcpu)"
     # Stage a clean install so files left by earlier builds cannot ship.
     package_install_dir="$(mktemp -d "$TMPDIR/tsc-mac-install.XXXXXX")"
     trap 'rm -rf -- "$package_install_dir"' EXIT
-    cmake --install "$build_dir" --prefix "$package_install_dir"
+    "$cmake_bin" --install "$build_dir" --prefix "$package_install_dir"
 
     # Keep the normal local install and its CMake install manifest.
-    cmake --install "$build_dir"
+    "$cmake_bin" --install "$build_dir"
     "$install_dir/bin/tsc" --print-paths
     lipo -verify_arch "$arch_target" "$package_install_dir/bin/tsc"
     bash "$repo_dir/.github/scripts/package-macos.sh" "$package_install_dir" "$build_dir" "$release_dir"

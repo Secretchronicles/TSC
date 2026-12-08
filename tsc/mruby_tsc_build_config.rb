@@ -60,5 +60,9 @@ MRuby::Build.new do |conf|
     cc.flags += ["-DMRB_UTF8_STRING"]
   end
 
+  # Build mruby and its runnable bytecode compiler for the game's macOS CPU.
+  arch_flags = ENV.fetch("TSC_MAC_ARCHITECTURES", "").split(",").flat_map { |arch| ["-arch", arch] }
+  [conf.cc, conf.cxx, conf.linker].each { |tool| tool.flags += arch_flags } unless arch_flags.empty?
+
   config.call(conf, root)
 end

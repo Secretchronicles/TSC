@@ -41,6 +41,8 @@ else()
   endif()
   message(STATUS "Building mruby with ${TSC_RUBY_EXECUTABLE} ./minirake")
 
+  # The Ruby interpreter can run on a different architecture than the game.
+  string(REPLACE ";" "," TSC_MRUBY_ARCHITECTURES "${CMAKE_OSX_ARCHITECTURES}")
   ExternalProject_Add(
     mruby
     DOWNLOAD_COMMAND ${CMAKE_COMMAND} -E copy_directory "${TSC_SOURCE_DIR}/../mruby/mruby" "${TSC_BINARY_DIR}/mruby"
@@ -48,7 +50,7 @@ else()
     SOURCE_DIR "${TSC_BINARY_DIR}/mruby"
     CONFIGURE_COMMAND ""
     BUILD_IN_SOURCE 1
-    BUILD_COMMAND ${TSC_RUBY_EXECUTABLE} ./minirake MRUBY_CONFIG=${TSC_SOURCE_DIR}/mruby_tsc_build_config.rb TSC_BUILD_TYPE="${CMAKE_BUILD_TYPE}"
+    BUILD_COMMAND ${TSC_RUBY_EXECUTABLE} ./minirake MRUBY_CONFIG=${TSC_SOURCE_DIR}/mruby_tsc_build_config.rb TSC_BUILD_TYPE="${CMAKE_BUILD_TYPE}" TSC_MAC_ARCHITECTURES=${TSC_MRUBY_ARCHITECTURES}
     BUILD_BYPRODUCTS ${MRuby_LIBRARIES}
     INSTALL_COMMAND "")
 
