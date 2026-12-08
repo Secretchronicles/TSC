@@ -76,7 +76,7 @@ namespace TSC {
         void Reset_Elapsed_Time(void);
         uint32_t Get_Elapsed_Time();
 
-        void Set_Item(SpriteType item_type, bool sound = true);
+        void Set_Item(int item_type, bool sound = true);
         void Reset_Item(void);
         SpriteType Get_Item();
 

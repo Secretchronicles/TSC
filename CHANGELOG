@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Handle unknown and malformed saved item box types safely.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Ignore unknown saved object type numbers without invalid enum conversions.
 		(by Lauri Ojansivu)
 

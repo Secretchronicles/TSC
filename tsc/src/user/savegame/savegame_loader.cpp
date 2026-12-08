@@ -474,7 +474,9 @@ void SavegameLoader::handle_player()
     const int direction = m_current_properties.fetch<int>("player_direction", DIR_UNDEFINED);
     if (direction == DIR_LEFT || direction == DIR_RIGHT)
         mp_save->m_player_direction = static_cast<ObjectDirection>(direction);
-    mp_save->m_itembox_item             = m_current_properties.retrieve<int>("itembox_item");
+    if (!m_current_properties.exists("itembox_item"))
+        throw xmlpp::parse_error("Missing item box type in savegame");
+    mp_save->m_itembox_item = SaveLevelObject::Read_Int(m_current_properties, "itembox_item").value_or(-1);
     mp_save->m_player_cinematic_pose = SavedCinematicPose::Read(m_current_properties);
 
     // New in V.11

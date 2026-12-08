@@ -127,7 +127,7 @@ namespace TSC {
         std::optional<ObjectDirection> m_player_direction;
         std::optional<SavedCinematicPose> m_player_cinematic_pose;
         // item in the itembox
-        unsigned int m_itembox_item;
+        int m_itembox_item;
         //Amount of time left for invincibility (from damage, star, or file load).  0 means not invincible.
         float m_invincible;
         //Amount of time left for star (used for graphic flash effect)

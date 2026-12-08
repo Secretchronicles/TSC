@@ -322,35 +322,36 @@ uint32_t Hud::Get_Elapsed_Time()
     return m_elapsed_time;
 }
 
-void Hud::Set_Item(SpriteType item_type, bool sound /* = true */)
+void Hud::Set_Item(int item_type, bool sound /* = true */)
 {
     // play sound (savegame load is not in MODE_LEVEL)
     if (Game_Mode == MODE_LEVEL && sound) {
         pAudio->Play_Sound("itembox_set.ogg");
     }
 
-    m_rescue_item_type = item_type;
-
-    switch(m_rescue_item_type) {
+    const char* image;
+    switch (item_type) {
     case TYPE_BERRY_GROWTH:
-        mp_item_image->setProperty("Image", "hud_berry_growth");
+        image = "hud_berry_growth";
         break;
     case TYPE_BERRY_ICE:
-        mp_item_image->setProperty("Image", "hud_berry_ice");
+        image = "hud_berry_ice";
         break;
     case TYPE_FIREPLANT:
-        mp_item_image->setProperty("Image", "hud_berry_fire");
+        image = "hud_berry_fire";
         break;
     case TYPE_UNDEFINED: // Request to empty the item box
-        mp_item_image->setProperty("Image", "");
+        image = "";
         break;
     default:
         std::cerr << "Warning: Unsupported item type stored in HUD item box, changing to normal berry" << std::endl;
-        m_rescue_item_type = TYPE_BERRY_GROWTH;
-        mp_item_image->setProperty("Image", "hud_berry_growth");
+        item_type = TYPE_BERRY_GROWTH;
+        image = "hud_berry_growth";
         break;
     }
 
+    m_rescue_item_type = static_cast<SpriteType>(item_type);
+    mp_item_image->setProperty("Image", image);
     mp_item_image->show();
 }
 

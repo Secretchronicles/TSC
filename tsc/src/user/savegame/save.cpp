@@ -745,7 +745,7 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
     pLevel_Manager->m_course_clear = save_type == 1 ? savegame->m_course_clear : CourseClearRun{};
     gp_hud->Set_Jewels(savegame->m_jewels);
     gp_hud->Set_Lives(savegame->m_lives);
-    gp_hud->Set_Item(static_cast<SpriteType>(savegame->m_itembox_item), false);
+    gp_hud->Set_Item(savegame->m_itembox_item, false);
     gp_hud->Set_Text(_("Savegame ") + int_to_string(save_slot) + _(" loaded"));
 
     // #### Return stack ####
