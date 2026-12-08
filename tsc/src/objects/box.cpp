@@ -18,6 +18,8 @@
 #include "../audio/audio.hpp"
 #include "jewel.hpp"
 #include "powerups/berry.hpp"
+#include "spinbox.hpp"
+#include "text_box.hpp"
 #include "../core/camera.hpp"
 #include "../core/framerate.hpp"
 #include "../level/level.hpp"
@@ -546,7 +548,7 @@ void BaseBox::Draw(SurfaceRequest* request /* = NULL */)
 void BaseBox::Generate_Activation_Particles(void)
 {
     // no default/unimportant boxes
-    if (m_type == TYPE_SPIN_BOX || m_type == TYPE_TEXT_BOX || box_type == TYPE_JEWEL) {
+    if (dynamic_cast<SpinBox*>(this) || dynamic_cast<TextBox*>(this) || box_type == TYPE_JEWEL) {
         return;
     }
 
@@ -738,7 +740,7 @@ void BaseBox::Handle_Collision_Enemy(ObjectCollision* collision)
     }
 
     if (collision->m_direction == DIR_RIGHT || collision->m_direction == DIR_LEFT || collision->m_direction == DIR_BOTTOM) {
-        if (m_useable_count != 0 && m_type != TYPE_TEXT_BOX) {
+        if (m_useable_count != 0 && !dynamic_cast<TextBox*>(this)) {
             Activate_Collision(Get_Opposite_Direction(collision->m_direction));
         }
         else {
