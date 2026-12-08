@@ -270,6 +270,10 @@ void LevelExit::Play_Finish_Animation() const
 
 void LevelExit::Activate(void)
 {
+    // A queued exit may be processed after another scene becomes active.
+    if (Game_Mode != MODE_LEVEL || !pActive_Level || pActive_Level->m_sprite_manager != m_sprite_manager)
+        return;
+
     // Drop item (e.g., shell), as it can't be transported
     pLevel_Player->Release_Item();
 
