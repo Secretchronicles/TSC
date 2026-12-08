@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Open empty routes safely in the level editor by creating
+	  an editable first segment.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve camera preview and path follower progress when
 	  moving the endpoints of the current segment.
 		(by Lauri Ojansivu)

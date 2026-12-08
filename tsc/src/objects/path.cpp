@@ -932,6 +932,15 @@ void Path::Select_Editor_Actor(CEGUI::Combobox& chooser, int uid)
 
 void Path::Editor_Activate(void)
 {
+    // A legacy or unfinished level can contain a path without any segments.
+    if (m_segments.empty()) {
+        m_segments.emplace_back().Set_Pos(0.0f, 0.0f, 0.0f, 200.0f);
+        for (auto* state : m_linked_path_states)
+            state->Move_Reset();
+    }
+    if (m_editor_selected_segment >= m_segments.size())
+        m_editor_selected_segment = 0;
+
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
 
     // identifier
