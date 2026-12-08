@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Restore world-map music when loading a save from the map.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Reject world-map saves with no resolvable active map before changing progress.
 		(by Lauri Ojansivu)
 

@@ -770,16 +770,16 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
         pLevel_Player->Refill_Air();
     }
 
-    //Play the appropriate music
-    if (!Is_Float_Equal(pLevel_Player -> m_invincible_lemon, 0.0f)) { //Player Invincible - Invincibility music
+    if (save_type == 2) {
+        pAudio->Play_Music(pActive_Overworld->m_musicfile, true, true, 1000);
+    }
+    else if (!Is_Float_Equal(pLevel_Player->m_invincible_lemon, 0.0f)) {
+        // Queue the level music to resume after the invincibility track.
         pAudio->Play_Music("game/star.ogg", false, true, 500);
         pActive_Level->Play_Music(false);
     }
-    else if (save_type == 1) { //Level loaded - level music
+    else {
         pActive_Level->Play_Music(true, 1000);
-    }
-    else { //World map loaded -- world map music
-        pAudio->Play_Music(pActive_Overworld->m_musicfile, true, true, 1000);
     }
 
     gp_hud->Set_Points(savegame->m_points);
