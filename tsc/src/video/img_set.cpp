@@ -206,7 +206,8 @@ bool ImageSet::Add_Image_Set(const std::string& name, boost::filesystem::path pa
         // Parse the animation file
         filename = path.is_absolute() ? path : pResource_Manager->Get_Game_Pixmap(path_to_utf8(path));
 
-        if(!fs::exists(filename)) {
+        boost::system::error_code error;
+        if (!fs::is_regular_file(filename, error)) {
             cerr << "Warning: Unable to load image set: " << name << " " << Get_Identity() << endl;
             return false;
         }

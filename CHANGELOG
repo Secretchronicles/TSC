@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Reject invalid animation paths without closing the editor
+	  or discarding the sprite’s current artwork.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Toggle main-player replay input inspection with I.
 		(by Lauri Ojansivu)
 
