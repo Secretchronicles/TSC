@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Require separate decimal fields in replay headers and source records.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Require separate numeric fields in replay input records.
 		(by Lauri Ojansivu)
 

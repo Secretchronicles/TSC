@@ -306,6 +306,27 @@ def test_replays(tsc, directory):
 
 
 
+    invalid_metadata = directory / "invalid-metadata.replay"
+    fields = header.split()
+    fused_header = b" ".join([fields[0], fields[1] + b"+" + fields[2], *fields[3:]])
+    negative_seed = b" ".join([*fields[:2], b"-1", *fields[3:]])
+    signed_path = b" ".join([*fields[:4], b"+" + fields[4]])
+    for altered, error in (
+        (fused_header, "Invalid or unsupported replay header"),
+        (negative_seed, "Invalid or unsupported replay header"),
+        (signed_path, "Invalid replay level path identifier"),
+    ):
+        invalid_metadata.write_bytes(altered + b"\n" + attachment + b"\n" + payload)
+        run("UTC", "--play-replay", invalid_metadata, error=error)
+
+    signed_size = b" ".join([*attachment.split()[:2], b"+" + attachment.split()[2]])
+    invalid_metadata.write_bytes(header + b"\n" + signed_size + b"\n" + payload)
+    run("UTC", "--play-replay", invalid_metadata, error="Missing or invalid embedded replay level")
+
+    invalid_metadata.write_bytes(header + b"\n" + snapshot +
+                                 after_level.replace(b"R ", b"R +", 1))
+    run("UTC", "--play-replay", invalid_metadata, error="Missing or invalid replay script library")
+
     corrupted_level = directory / "corrupted-level.replay"
     changed = bytes([payload[0] ^ 1]) + payload[1:]
     corrupted_level.write_bytes(header + b"\n" + attachment + b"\n" + changed)
@@ -397,7 +418,7 @@ def test_replays(tsc, directory):
     run("UTC", "--play-replay", corrupt, level, error="Invalid replay end record")
 
     for index, error in (
-        (0, "Invalid or unsupported replay header"),
+        (0, "Invalid replay level path identifier"),
         (1, "Unexpected level load during replay"),
         (2, "Invalid additional player count"),
         (-1, "Invalid replay end record"),

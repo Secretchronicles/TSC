@@ -52,7 +52,7 @@ std::istringstream Replay_Record(const char* line, std::streamsize count)
 
 // Each decimal value must occupy a complete whitespace-delimited field.
 template <typename Integer>
-bool Read_Frame_Integer(std::istream& input, Integer& value)
+bool Read_Replay_Integer(std::istream& input, Integer& value)
 {
     std::string token;
     if (!(input >> token))
@@ -107,7 +107,8 @@ ReplaySource Read_Embedded_Source(boost::filesystem::ifstream& input, std::uint6
     auto metadata = Replay_Record(attachment.data(), input.gcount());
     std::string marker, encoded_name;
     std::size_t size;
-    if (!(metadata >> marker >> encoded_name >> size) || marker != "S" || (!script && size == 0) ||
+    if (!(metadata >> marker >> encoded_name) || marker != "S" || !Read_Replay_Integer(metadata, size) ||
+        (!script && size == 0) ||
         size > limit || !(metadata >> std::ws).eof())
         throw ReplayLevelError("Missing or invalid embedded replay level");
 
@@ -138,7 +139,7 @@ std::uint64_t Read_Level_Checksum(boost::filesystem::ifstream& input, const std:
     auto parser = Replay_Record(line.data(), input.gcount());
     std::string record;
     std::uint64_t expected;
-    if (!(parser >> record >> expected) || record != kind || !(parser >> std::ws).eof())
+    if (!(parser >> record) || record != kind || !Read_Replay_Integer(parser, expected) || !(parser >> std::ws).eof())
         throw ReplayLevelError("Unexpected level load during replay: " + filename);
     return expected;
 }
@@ -171,7 +172,8 @@ std::vector<ReplaySource> Read_Script_Library(boost::filesystem::ifstream& input
     auto parser = Replay_Record(line.data(), input.gcount());
     std::string tag;
     std::size_t count;
-    if (!(parser >> tag >> count) || tag != "R" || count > script_count_limit || !(parser >> std::ws).eof())
+    if (!(parser >> tag) || tag != "R" || !Read_Replay_Integer(parser, count) ||
+        count > script_count_limit || !(parser >> std::ws).eof())
         throw ReplayLevelError("Missing or invalid replay script library");
 
     std::vector<ReplaySource> scripts;
@@ -244,7 +246,8 @@ void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::
         std::string header;
         std::uint64_t source_hash;
         unsigned int always_run;
-        if (!(parser >> header >> source_hash >> m_seed >> always_run) ||
+        if (!(parser >> header) || !Read_Replay_Integer(parser, source_hash) ||
+            !Read_Replay_Integer(parser, m_seed) || !Read_Replay_Integer(parser, always_run) ||
             (header != replay_header && header != actor_replay_header && header != path_replay_header && header != script_replay_header && header != transition_replay_header && header != initial_level_replay_header && header != dialog_replay_header && header != clock_replay_header && header != seeded_replay_header &&
              header != checksummed_replay_header && header != legacy_replay_header) ||
             always_run > 1)
@@ -253,7 +256,7 @@ void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::
         m_has_actor_controls = m_has_actor_uids || header == actor_replay_header;
         if (m_has_actor_controls || header == path_replay_header) {
             std::uint64_t path_hash;
-            if (!(parser >> path_hash))
+            if (!Read_Replay_Integer(parser, path_hash))
                 throw std::runtime_error("Invalid replay level path identifier");
             m_initial_path_hash = path_hash;
         }
@@ -558,7 +561,7 @@ bool LevelReplay::Read_Frame(ReplayFrame& frame)
     if (m_require_end && line[0] == 'E') {
         std::string record;
         std::uint64_t frames;
-        if (!(parser >> record) || record != "E" || !Read_Frame_Integer(parser, frames) ||
+        if (!(parser >> record) || record != "E" || !Read_Replay_Integer(parser, frames) ||
             frames != m_frame_count || !(parser >> std::ws).eof() ||
             m_input.peek() != std::char_traits<char>::eof() || m_input.bad())
             throw ReplayLevelError("Invalid replay end record or unexpected data after it");
@@ -570,25 +573,25 @@ bool LevelReplay::Read_Frame(ReplayFrame& frame)
 
     ReplayFrame parsed;
     std::size_t count;
-    if (!Read_Frame_Integer(parser, parsed.held) || !Read_Frame_Integer(parser, count) ||
+    if (!Read_Replay_Integer(parser, parsed.held) || !Read_Replay_Integer(parser, count) ||
         (parsed.held & ~valid_mask) != 0 || count > edge_limit)
         throw ReplayLevelError("Invalid replay frame");
     for (std::size_t i = 0; i < count; ++i) {
         unsigned int code;
-        if (!Read_Frame_Integer(parser, code) || code / 4 < first_input || code / 4 > last_input)
+        if (!Read_Replay_Integer(parser, code) || code / 4 < first_input || code / 4 > last_input)
             throw ReplayLevelError("Invalid replay input");
         parsed.edges.push_back({static_cast<InputIdentifier>(code / 4), (code & 2) != 0, (code & 1) != 0});
     }
     if (m_has_actor_controls) {
         std::size_t actors;
-        if (!Read_Frame_Integer(parser, actors) || actors > actor_limit)
+        if (!Read_Replay_Integer(parser, actors) || actors > actor_limit)
             throw ReplayLevelError("Invalid additional player count in the replay frame");
         m_actor_controls.clear();
         for (std::size_t i = 0; i < actors; ++i) {
             ReplayActorInput input;
-            if (m_has_actor_uids && (!Read_Frame_Integer(parser, input.uid) || input.uid <= 0))
+            if (m_has_actor_uids && (!Read_Replay_Integer(parser, input.uid) || input.uid <= 0))
                 throw ReplayLevelError("Invalid additional player identity in the replay frame");
-            if (!Read_Frame_Integer(parser, input.held) || (input.held & ~actor_mask) != 0)
+            if (!Read_Replay_Integer(parser, input.held) || (input.held & ~actor_mask) != 0)
                 throw ReplayLevelError("Invalid additional player controls in the replay frame");
             m_actor_controls.push_back(input);
         }
