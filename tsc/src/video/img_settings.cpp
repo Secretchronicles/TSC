@@ -30,6 +30,13 @@ using namespace std;
 
 namespace TSC {
 
+namespace {
+
+// Bound recursion and the accumulated path copies for user-authored sidecars.
+constexpr std::size_t max_settings_inheritance_files = 64;
+
+}
+
 /* *** *** *** *** *** *** ImageSettingsData *** *** *** *** *** *** *** *** *** *** *** */
 
 ImageSettingsData::ImageSettingsData(void)
@@ -342,6 +349,13 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
                     }
                     if (parser.m_base_chain.count(base_key)) {
                         cerr << "Ignoring circular image settings inheritance: "
+                             << path_to_utf8(data_file) << " -> " << path_to_utf8(settings_file) << endl;
+                        return false;
+                    }
+
+                    if (parser.m_base_chain.size() >= max_settings_inheritance_files) {
+                        cerr << "Ignoring image settings inheritance beyond "
+                             << max_settings_inheritance_files << " files: "
                              << path_to_utf8(data_file) << " -> " << path_to_utf8(settings_file) << endl;
                         return false;
                     }

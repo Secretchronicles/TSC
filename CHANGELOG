@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Limit nested sprite settings inheritance to prevent stack exhaustion.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep a system CEGUI installation's modules and base library on the same linkage.
 		(by Lauri Ojansivu)
 
