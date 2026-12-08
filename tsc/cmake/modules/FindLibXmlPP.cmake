@@ -50,7 +50,12 @@ find_path(LibXmlPP_SigC_INCLUDE_DIR sigc++/sigc++.h PATH_SUFFIXES sigc++-2.0)
 # that directory also handles multiarch lib directories.
 function(_xmlpp_find_config result library header suffix)
   get_filename_component(_libdir "${library}" DIRECTORY)
-  find_path(${result} "${header}" HINTS "${_libdir}/${suffix}/include")
+  # Prefer the generated header from the selected library's installation.
+  find_path(${result} "${header}" PATHS "${_libdir}/${suffix}/include" NO_DEFAULT_PATH)
+  if (NOT ${result})
+    # Some packages install the generated header in a separate include prefix.
+    find_path(${result} "${header}")
+  endif()
 endfunction()
 
 _xmlpp_find_config(LibXmlPP_${_xmlpp_abi_key}_Config_INCLUDE_DIR "${LibXmlPP_LIBRARY}" libxml++config.h "${_xmlpp_abi}")
