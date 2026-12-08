@@ -43,8 +43,19 @@ std::string SaveLevelObject::Get_Value(const std::string& val_name) const
 
 bool SaveLevelObject::Matches_Type(const Sprite& sprite) const
 {
-    return sprite.m_type == m_type ||
-        (m_type == TYPE_SPRITE && sprite.m_type == TYPE_UNDEFINED && sprite.Is_Basic_Sprite());
+    if (sprite.m_type == m_type ||
+        (m_type == TYPE_SPRITE && sprite.m_type == TYPE_UNDEFINED && sprite.Is_Basic_Sprite()))
+        return true;
+
+    // Ruby recoloring can change a Furball's runtime type while its
+    // authored identity still refers to the original variant.
+    if (m_type == TYPE_FURBALL_BOSS && sprite.m_type == TYPE_FURBALL)
+        return Get_Value("furball_runtime_color") == "black";
+    if (m_type == TYPE_FURBALL && sprite.m_type == TYPE_FURBALL_BOSS) {
+        const auto color = Get_Value("furball_runtime_color");
+        return color == "brown" || color == "blue";
+    }
+    return false;
 }
 
 void SaveLevel::Remove_Authored_Objects(SpriteManager& sprites) const

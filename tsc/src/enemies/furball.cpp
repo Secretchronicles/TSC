@@ -187,13 +187,27 @@ xmlpp::Element* Furball::Save_To_XML_Node(xmlpp::Element* p_element)
 
 void Furball::Load_From_Savegame(SaveLevelObject* save_object)
 {
+    auto& properties = save_object->m_properties;
+    const auto color_name = save_object->Get_Value("furball_runtime_color");
+    if (!color_name.empty()) {
+        const auto color = Get_Color_Id(color_name);
+        if (color == COL_BROWN || color == COL_BLUE || color == COL_BLACK) {
+            const GLPoint saved_position(m_pos_x, m_pos_y);
+            Set_Color(color);
+            Set_Pos(saved_position.m_x, saved_position.m_y);
+        }
+    }
+
     Enemy::Load_From_Savegame(save_object);
+    if (Is_Boss()) {
+        Set_Max_Downgrade_Count(properties.fetch<int>("furball_boss_max_hits", m_max_downgrade_count));
+        Set_Level_Ends_If_Killed(properties.fetch<bool>("furball_boss_ends_level", m_level_ends_if_killed));
+    }
 
     if (save_object->exists("stomp_hits_left"))
         Set_Stomp_Hits(string_to_int(save_object->Get_Value("stomp_hits_left")));
 
     if (Is_Boss() && !m_dead && save_object->exists("furball_boss_hits")) {
-        auto& properties = save_object->m_properties;
         m_downgrade_count = std::clamp(properties.fetch<int>("furball_boss_hits", 0),
                                        0, std::max(0, m_max_downgrade_count - 1));
         const auto timer = [&properties](const char* key, float limit) {
@@ -225,6 +239,11 @@ void Furball::Load_From_Savegame(SaveLevelObject* save_object)
 bool Furball::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
 {
     Enemy::Save_To_Savegame_XML_Node(element);
+    Add_Property(element, "furball_runtime_color", Get_Color_Name(m_color_type));
+    if (Is_Boss()) {
+        Add_Property(element, "furball_boss_max_hits", m_max_downgrade_count);
+        Add_Property(element, "furball_boss_ends_level", m_level_ends_if_killed);
+    }
     if (m_stomp_hits_left > 1)
         Add_Property(element, "stomp_hits_left", m_stomp_hits_left);
     if (Is_Boss() && !m_dead) {
