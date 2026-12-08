@@ -12,6 +12,8 @@ public:
     void DownGrade(bool force = false) override;
     void Handle_Ball_Hit(const Ball& ball, const ObjectCollision* collision) override;
     xmlpp::Element* Save_To_XML_Node(xmlpp::Element* parent) override;
+    void Load_From_Savegame(SaveLevelObject* save_object) override;
+    bool Save_To_Savegame_XML_Node(xmlpp::Element* element) const override;
 
 protected:
     Pango* Create_Copy() const override;

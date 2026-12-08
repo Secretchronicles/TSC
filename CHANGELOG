@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Restore Pango's rolling attack and armor from saved games.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep recovery invulnerability from killing Shooterplants and books on contact.
 		(by Lauri Ojansivu)
 

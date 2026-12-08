@@ -9,6 +9,9 @@
 #include "../level/level_player.hpp"
 #include "../level/object_factory.hpp"
 #include "../objects/ball.hpp"
+#include "../user/savegame/save_level.hpp"
+
+#include <cmath>
 
 namespace TSC {
 
@@ -43,6 +46,44 @@ xmlpp::Element* Pango::Save_To_XML_Node(xmlpp::Element* parent)
     auto* node = Enemy::Save_To_XML_Node(parent);
     Add_Property(node, "direction", Get_Direction_Name(m_start_direction));
     return node;
+}
+
+void Pango::Load_From_Savegame(SaveLevelObject* save_object)
+{
+    Enemy::Load_From_Savegame(save_object);
+    if (m_dead)
+        return;
+
+    auto& properties = save_object->m_properties;
+    const int phase = properties.fetch<int>("pango_phase", -1);
+    if (phase < static_cast<int>(Phase::Patrol) || phase > static_cast<int>(Phase::Recover))
+        return;
+
+    // Changing artwork can shift the sprite origin. Keep the saved position.
+    const GLPoint saved_position(m_pos_x, m_pos_y);
+    Enter_Phase(static_cast<Phase>(phase));
+    Set_Pos(saved_position.m_x, saved_position.m_y);
+    Update_Rotation_Hor();
+
+    const float ticks = properties.fetch<float>("pango_phase_ticks", 0.0f);
+    m_phase_ticks = std::isfinite(ticks) && ticks > 0.0f ? ticks : 0.0f;
+    if (m_phase == Phase::Roll) {
+        const float rotation = properties.fetch<float>("pango_roll_rotation", 0.0f);
+        if (std::isfinite(rotation))
+            Set_Rotation_Z(rotation);
+    }
+}
+
+bool Pango::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
+{
+    Enemy::Save_To_Savegame_XML_Node(element);
+    if (!m_dead) {
+        Add_Property(element, "pango_phase", static_cast<int>(m_phase));
+        Add_Property(element, "pango_phase_ticks", m_phase_ticks);
+        if (m_phase == Phase::Roll)
+            Add_Property(element, "pango_roll_rotation", m_rotation);
+    }
+    return true;
 }
 
 bool Pango::Sees_Player() const
