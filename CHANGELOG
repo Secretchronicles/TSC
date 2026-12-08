@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Check the Flying Book’s bottom edge when aiming past one-way platforms.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Check the Flying Book’s full width and height when aiming past solid terrain.
 		(by Lauri Ojansivu)
 
