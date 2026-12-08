@@ -168,7 +168,7 @@ namespace TSC {
         float m_editor_preview_delay = 0.0f;
         bool m_preview_sound = false;
         struct PreviewActorPose {
-            const Sprite* actor;
+            std::uint64_t actor_id;
             int uid;
             GLPoint position;
             float rotation, scale_x, scale_y;

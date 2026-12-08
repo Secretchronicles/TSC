@@ -487,7 +487,7 @@ void Camera::Restore_Editor_Path_Preview()
 
     for (const auto& pose : m_preview_actor_poses) {
         auto* actor = pose.uid == 0 ? m_sprite_manager->Get_Scene_Player() : m_sprite_manager->Get_by_UID(pose.uid);
-        if (actor != pose.actor || actor->m_auto_destroy)
+        if (!actor || actor->Get_Collision_Id() != pose.actor_id || actor->m_auto_destroy)
             continue;
         actor->Set_Rotation_Z(pose.rotation);
         actor->Set_Scale_X(pose.scale_x);
@@ -608,11 +608,12 @@ void Camera::Update(void)
 
                         const auto move_actor = [this, preview](Sprite* sprite, float x, float y) {
                             if (preview) {
+                                const auto actor_id = sprite->Get_Collision_Id();
                                 const auto existing = std::find_if(m_preview_actor_poses.begin(), m_preview_actor_poses.end(),
-                                    [sprite](const PreviewActorPose& pose) { return pose.actor == sprite; });
+                                    [actor_id](const PreviewActorPose& pose) { return pose.actor_id == actor_id; });
                                 if (existing == m_preview_actor_poses.end()) {
                                     const int uid = sprite == m_sprite_manager->Get_Scene_Player() ? 0 : sprite->m_uid;
-                                    m_preview_actor_poses.push_back({sprite, uid, GLPoint(sprite->m_pos_x, sprite->m_pos_y),
+                                    m_preview_actor_poses.push_back({actor_id, uid, GLPoint(sprite->m_pos_x, sprite->m_pos_y),
                                         sprite->m_rotation, sprite->m_scale_x, sprite->m_scale_y, sprite->m_color.alpha});
                                 }
                             }

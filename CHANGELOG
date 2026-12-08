@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep a deleted cinematic preview actor's pose from affecting its replacement.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Stop gradual camera movement when the camera has no scene.
 		(by Lauri Ojansivu)
 
