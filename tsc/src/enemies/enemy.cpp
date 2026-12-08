@@ -177,9 +177,12 @@ std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertic
             const auto to = rect.Get_pos_middle();
             const bool check_dive_path = visibility == TargetVisibility::Require_Clear_Dive;
             const float half_dive_width = check_dive_path ? m_col_rect.m_w * 0.5f : 0.0f;
+            const float half_dive_height = check_dive_path ? m_col_rect.m_h * 0.5f : 0.0f;
             const float dive_start_bottom = m_col_rect.m_y + m_col_rect.m_h;
-            const GLRect bounds(std::min(from.m_x, to.m_x) - half_dive_width, std::min(from.m_y, to.m_y),
-                                std::abs(to.m_x - from.m_x) + 2.0f * half_dive_width, std::abs(to.m_y - from.m_y));
+            const GLRect bounds(std::min(from.m_x, to.m_x) - half_dive_width,
+                                std::min(from.m_y, to.m_y) - half_dive_height,
+                                std::abs(to.m_x - from.m_x) + 2.0f * half_dive_width,
+                                std::abs(to.m_y - from.m_y) + 2.0f * half_dive_height);
             objects.clear();
             m_sprite_manager->Get_Colliding_Objects(objects, bounds, false, this);
             for (const auto* object : objects) {
@@ -188,8 +191,13 @@ std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertic
                     continue;
 
                 const auto& obstacle = object->m_col_rect;
-                if (object->m_massive_type == MASS_MASSIVE && Intersects_Sight_Line(obstacle, from, to))
-                    return;
+                if (object->m_massive_type == MASS_MASSIVE) {
+                    // Expand the obstacle by the diver's body to test its swept rectangle.
+                    const GLRect solid(obstacle.m_x - half_dive_width, obstacle.m_y - half_dive_height,
+                                       obstacle.m_w + 2.0f * half_dive_width, obstacle.m_h + 2.0f * half_dive_height);
+                    if (Intersects_Sight_Line(solid, from, to))
+                        return;
+                }
 
                 // Test where the bottom of the book first crosses the platform's top.
                 if (check_dive_path && object->m_massive_type == MASS_HALFMASSIVE &&
