@@ -253,6 +253,7 @@ static mrb_value Set_Massive_Type(mrb_state* p_state,  mrb_value self)
     std::string type;
     mrb_get_args(p_state, "n", &typesym);
     type = mrb_sym2name(p_state, typesym);
+    const auto previous_type = p_sprite->m_massive_type;
 
     if (type == "passive")
         p_sprite->Set_Massive_Type(MASS_PASSIVE);
@@ -266,6 +267,9 @@ static mrb_value Set_Massive_Type(mrb_state* p_state,  mrb_value self)
         p_sprite->Set_Massive_Type(MASS_CLIMBABLE);
     else // Non-standard types are not allowed here
         mrb_raisef(p_state, MRB_ARGUMENT_ERROR(p_state), "Invalid massive type '%s'.", type.c_str());
+
+    if (p_sprite->m_massive_type != previous_type)
+        p_sprite->Invalidate_Collisions();
 
     return mrb_symbol_value(typesym);
 }
