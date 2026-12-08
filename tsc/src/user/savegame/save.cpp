@@ -27,6 +27,7 @@
 #include <locale>
 #include <map>
 #include <memory>
+#include <set>
 #include <sstream>
 #include <unordered_set>
 #include "../../core/obj_manager.hpp"
@@ -572,12 +573,22 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
                     sprite->m_uid = 0;
                 }
             }
+            // Keep ambiguous saved UIDs out of the allocator while assigning
+            // replacement IDs so old references do not pick an arbitrary sprite.
+            std::set<int> ambiguous_uids;
+            for (const auto& [uid, sprite] : spawned_by_saved_uid) {
+                if (!sprite && !sprites.Get_by_UID(uid))
+                    ambiguous_uids.insert(uid);
+            }
+            sprites.Reserve_Loaded_UIDs(std::move(ambiguous_uids));
             for (auto& [owned, state] : spawned) {
                 if (owned) {
                     sprites.Add(owned.get());
                     owned.release();
                 }
             }
+
+            sprites.Clear_Loaded_UID_Reservations();
 
             // Resolve links in the restored scene before applying saved progress.
             for (auto* sprite : restored)
