@@ -123,7 +123,11 @@ bool PathState::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 
 void PathState::Set_Sprite_Manager(SpriteManager* sprite_manager)
 {
+    if (m_sprite_manager == sprite_manager)
+        return;
+
     m_sprite_manager = sprite_manager;
+    Init_Link();
 }
 
 GLPoint PathState::Get_World_Position() const
@@ -144,9 +148,8 @@ void PathState::Draw(void)
 
 Path* PathState::Get_Path_Object(const std::string& identifier) const
 {
-    if (identifier.empty()) {
-        return NULL;
-    }
+    if (!m_sprite_manager || identifier.empty())
+        return nullptr;
 
     // Search for path
     for (SpriteList::iterator itr = m_sprite_manager->objects.begin(); itr != m_sprite_manager->objects.end(); ++itr) {
