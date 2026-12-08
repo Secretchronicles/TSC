@@ -114,7 +114,7 @@ else
 fi
 
 # In the PATCH_COMMAND specifically, not merely mentioned in a comment.
-if grep -E '^\s*PATCH_COMMAND' "$provide" | grep -q 'cegui-stb-greyscale.patch'; then
+if sed -n '/^[[:space:]]*PATCH_COMMAND/,/^[[:space:]]*LIST_SEPARATOR/p' "$provide" | grep -q 'cegui-stb-greyscale.patch'; then
     ok "and it is in PATCH_COMMAND, not just described in a comment"
 else
     fail "cegui-stb-greyscale.patch is named but not in PATCH_COMMAND"
@@ -122,7 +122,7 @@ fi
 
 # The other two patches must still be applied; a && chain is easy to break.
 for p in cegui-cpp11.patch cegui-cmake-policy.patch; do
-    if grep -E '^\s*PATCH_COMMAND' "$provide" | grep -q "$p"; then
+    if sed -n '/^[[:space:]]*PATCH_COMMAND/,/^[[:space:]]*LIST_SEPARATOR/p' "$provide" | grep -q "$p"; then
         ok "$p is still applied"
     else
         fail "$p was dropped from PATCH_COMMAND"

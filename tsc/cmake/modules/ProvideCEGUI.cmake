@@ -192,10 +192,7 @@ endif()
 
 ExternalProject_Add(
   cegui
-  # Start from the submodule on every download step. An overlay keeps files
-  # created by previous patches, which can make patch reverse their additions.
-  DOWNLOAD_COMMAND ${CMAKE_COMMAND} -E remove_directory <SOURCE_DIR>
-    COMMAND ${CMAKE_COMMAND} -E copy_directory "${TSC_SOURCE_DIR}/../cegui" <SOURCE_DIR>
+  DOWNLOAD_COMMAND ${CMAKE_COMMAND} -E make_directory <SOURCE_DIR>
   SOURCE_DIR "${TSC_BINARY_DIR}/cegui-source"
   BINARY_DIR "${TSC_BINARY_DIR}/cegui-build"
   INSTALL_DIR "${TSC_BINARY_DIR}/cegui-install"
@@ -216,7 +213,15 @@ ExternalProject_Add(
   # 2.2.0-beta2 AppImage aborted the moment the Options menu was opened, on
   # game_spinner_camera_hor_speed. The patch adds a std::regex matcher and
   # returns it on that path, so validation works with no external library.
-  PATCH_COMMAND patch -f -p1 < "${TSC_SOURCE_DIR}/../cegui-cpp11.patch" && patch -f -p1 < "${TSC_SOURCE_DIR}/../cegui-cmake-policy.patch" && patch -f -p1 < "${TSC_SOURCE_DIR}/../cegui-stb-greyscale.patch" && patch -f -p1 < "${TSC_SOURCE_DIR}/../cegui-std-regex.patch"
+  # A changed patch command can rerun without another download. Reset the staged
+  # source instead of trying to apply the patches to an already patched tree.
+  PATCH_COMMAND ${CMAKE_COMMAND} "-Dsource=${TSC_SOURCE_DIR}/../cegui"
+    "-Ddestination=<SOURCE_DIR>" -P "${TSC_SOURCE_DIR}/cmake/ResetExternalSource.cmake"
+
+    COMMAND "${TSC_PATCH_EXECUTABLE}" -f -p1 -i "${TSC_SOURCE_DIR}/../cegui-cpp11.patch"
+    COMMAND "${TSC_PATCH_EXECUTABLE}" -f -p1 -i "${TSC_SOURCE_DIR}/../cegui-cmake-policy.patch"
+    COMMAND "${TSC_PATCH_EXECUTABLE}" -f -p1 -i "${TSC_SOURCE_DIR}/../cegui-stb-greyscale.patch"
+    COMMAND "${TSC_PATCH_EXECUTABLE}" -f -p1 -i "${TSC_SOURCE_DIR}/../cegui-std-regex.patch"
   LIST_SEPARATOR |
   CMAKE_ARGS ${TSC_CEGUI_PLATFORM_ARGS} -Wno-dev -DCMAKE_POLICY_VERSION_MINIMUM=3.5 "-DCMAKE_BUILD_TYPE=${_cegui_build_type}" "-DCMAKE_INSTALL_PREFIX=${TSC_BINARY_DIR}/cegui-install" -DCEGUI_BUILD_STATIC_CONFIGURATION=ON -DCEGUI_BUILD_STATIC_FACTORY_MODULE=ON -DCEGUI_BUILD_IMAGECODEC_DEVIL=OFF -DCEGUI_BUILD_IMAGECODEC_SDL2=OFF -DCEGUI_BUILD_IMAGECODEC_FREEIMAGE=OFF -DCEGUI_BUILD_IMAGECODEC_CORONA=OFF -DCEGUI_BUILD_IMAGECODEC_PVR=OFF -DCEGUI_BUILD_IMAGECODEC_SILLY=OFF -DCEGUI_BUILD_IMAGECODEC_STB=ON -DCEGUI_BUILD_IMAGECODEC_TGA=OFF -DCEGUI_BUILD_PYTHON_MODULES=OFF -DCEGUI_BUILD_LUA_GENERATOR=OFF -DCEGUI_BUILD_LUA_MODULE=OFF -DCEGUI_BUILD_XMLPARSER_EXPAT=ON -DCEGUI_BUILD_XMLPARSER_LIBXML2=OFF -DCEGUI_BUILD_XMLPARSER_RAPIDXML=OFF -DCEGUI_BUILD_XMLPARSER_XERCES=OFF -DCEGUI_BUILD_XMLPARSER_TINYXML=OFF -DCEGUI_BUILD_RENDERER_OPENGL=ON -DCEGUI_BUILD_RENDERER_OPENGL3=OFF -DCEGUI_BUILD_RENDERER_OPENGLES=OFF -DCEGUI_BUILD_RENDERER_DIRECT3D10=OFF -DCEGUI_BUILD_RENDERER_DIRECT3D11=OFF -DCEGUI_BUILD_RENDERER_DIRECT3D9=OFF -DCEGUI_BUILD_RENDERER_DIRECTFB=OFF -DCEGUI_BUILD_RENDERER_IRRLICHT=OFF -DCEGUI_BUILD_RENDERER_NULL=ON -DCEGUI_BUILD_RENDERER_OGRE=OFF -DCEGUI_SAMPLES_ENABLED=OFF -DCEGUI_BUILD_APPLICATION_TEMPLATES=OFF -DCEGUI_BUILD_TESTS=OFF -DCEGUI_WARNINGS_AS_ERRORS=OFF -DCEGUI_HAS_PCRE_REGEX=OFF
   BUILD_BYPRODUCTS ${CEGUI_LIBRARIES})
