@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Pick overlapping editor sprites in the same order they are drawn.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Reject corrupted embedded level data when opening saved games.
 		(by Lauri Ojansivu)
 

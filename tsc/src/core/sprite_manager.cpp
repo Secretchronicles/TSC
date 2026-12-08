@@ -477,8 +477,8 @@ void SpriteManager::Get_Objects_sorted(SpriteList& new_objects, bool editor_sort
         std::sort(new_objects.begin(), new_objects.end(), ZposSort());
     }
     else {
-        // editor
-        std::sort(new_objects.begin(), new_objects.end(), EditorZposSort());
+        // Match the renderer's submission order for equal-depth sprites.
+        std::stable_sort(new_objects.begin(), new_objects.end(), EditorZposSort());
     }
 }
 
