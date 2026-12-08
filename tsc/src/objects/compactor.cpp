@@ -100,8 +100,8 @@ void Compactor::Update()
     // Solid scenery stops the head. Crates and living targets do not.
     for (const auto* target : targets) {
         if (target->m_active && target->m_massive_type == MASS_MASSIVE &&
-            target->m_type != TYPE_CRATE && target->m_type != TYPE_PLAYER &&
-            target->m_sprite_array != ARRAY_ENEMY && target->m_col_rect.m_y > m_col_rect.m_y)
+            !dynamic_cast<const Crate*>(target) && !dynamic_cast<const LevelPlayer*>(target) &&
+            !dynamic_cast<const Enemy*>(target) && target->m_col_rect.m_y > m_col_rect.m_y)
             travel = std::min(travel, std::max(0.0f, target->m_col_rect.m_y - bottom));
     }
 
@@ -111,8 +111,8 @@ void Compactor::Update()
             continue;
         if (auto* crate = dynamic_cast<Crate*>(target))
             crate->Smash();
-        else if (target->m_type == TYPE_PLAYER)
-            static_cast<LevelPlayer*>(target)->DownGrade_Player(true, true, true);
+        else if (auto* player = dynamic_cast<LevelPlayer*>(target))
+            player->DownGrade_Player(true, true, true);
         else if (auto* enemy = dynamic_cast<Enemy*>(target))
             enemy->DownGrade(true);
     }
