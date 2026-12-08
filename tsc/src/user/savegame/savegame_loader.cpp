@@ -104,7 +104,12 @@ void SavegameLoader::parse_file(fs::path filename)
     //Note: If changes are made to the .tscsav format but not the .smcsav format, the below logic will need to change
     m_is_old_format = m_savefile.extension() == utf8_to_path(".tscsav") || m_savefile.extension() == utf8_to_path(".smcsav") ? false : true;
 
-    xmlpp::SaxParser::parse_file(path_to_utf8(filename));
+    try {
+        xmlpp::SaxParser::parse_file(path_to_utf8(filename));
+    }
+    catch (const XmlKeyDoesNotExist& error) {
+        throw xmlpp::parse_error(error.what());
+    }
 }
 
 void SavegameLoader::on_start_document()
@@ -117,6 +122,9 @@ void SavegameLoader::on_start_document()
 
 void SavegameLoader::on_end_document()
 {
+    if (!m_seen_information || !m_seen_player)
+        throw xmlpp::parse_error("Savegame must contain information and player sections");
+
     // if no description is set
     if (mp_save->m_description.empty())
         mp_save->m_description = _("No description");
@@ -124,6 +132,9 @@ void SavegameLoader::on_end_document()
 
 void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxParser::AttributeList& properties)
 {
+    if (m_element_depth++ == 0 && name != "savegame" && name != "Savegame")
+        throw xmlpp::parse_error("Expected a savegame XML document");
+
     if (name == "scoped_value") {
         std::string scope, key, level, value;
         for (const auto& attr : properties) {
@@ -207,6 +218,8 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
 
 void SavegameLoader::on_end_element(const Glib::ustring& name)
 {
+    --m_element_depth;
+
     // Already handled
     if (name == "property" || name == "Property" || name == "scoped_value")
         return;
@@ -215,8 +228,12 @@ void SavegameLoader::on_end_element(const Glib::ustring& name)
     if (name == "savegame" || name == "Savegame")
         return;
 
-    if (name == "information" || name == "Information")
+    if (name == "information" || name == "Information") {
+        if (m_element_depth != 1 || m_seen_information)
+            throw xmlpp::parse_error("Unexpected information section in savegame");
         handle_information();
+        m_seen_information = true;
+    }
     else if (name == "level" || name == "Level")
         handle_level();
     else if (name == "objects_data")
@@ -247,8 +264,12 @@ void SavegameLoader::on_end_element(const Glib::ustring& name)
         m_object_scopes.pop_back();
         return;
     }
-    else if (name == "player" || name == "Player")
+    else if (name == "player" || name == "Player") {
+        if (m_element_depth != 1 || m_seen_player)
+            throw xmlpp::parse_error("Unexpected player section in savegame");
         handle_player();
+        m_seen_player = true;
+    }
     else if (name == "return")
         handle_return();
     else if (m_is_old_format && name == "Overworld_Data")

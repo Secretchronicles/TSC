@@ -282,6 +282,10 @@ std::string MenuSavegames::Set_Save_Description(unsigned int save_slot)
             // get only the description
             save_description = pSavegame->Get_Description(save_slot, true);
         }
+        catch (const xmlpp::parse_error& err) {
+            std::cerr << "Error: Failed to get description for save game '" << save_slot << "' (parsing error). xmlpp parsing exception: " << err.what() << std::endl;
+            save_description = _("No Description");
+        }
         catch (InvalidSavegameError& err) {
             std::cerr << "Error: Failed to get description for save game '" << save_slot << "' (Invalid Savegame Error). TSC Exception: " << err.what() << std::endl;
             save_description = _("No Description");
