@@ -8,7 +8,6 @@
 #include "../level/level_settings.hpp"
 #include "../core/i18n.hpp"
 #include "../core/xml_attributes.hpp"
-#include "../level/level.hpp"
 #include "../level/level_editor.hpp"
 #include "../level/level_manager.hpp"
 #include "../level/level_player.hpp"
@@ -141,12 +140,16 @@ void CameraPathTrigger::Update_Path_Reference(const std::string& previous, const
         m_path = identifier;
 }
 
-bool CameraPathTrigger::Can_Play() const
+const LevelPlayer* CameraPathTrigger::Playback_Player() const
 {
-    return Game_Mode == MODE_LEVEL && !editor_enabled && !m_played && !m_path.empty() &&
-           m_active && !m_auto_destroy && pActive_Camera && pActive_Level &&
-           pActive_Level->m_sprite_manager == m_sprite_manager && pLevel_Player &&
-           pLevel_Player->m_active && pLevel_Player->m_alex_type != ALEX_DEAD;
+    if (Game_Mode != MODE_LEVEL || editor_enabled || m_played || m_path.empty() ||
+        !m_active || m_auto_destroy || !m_sprite_manager || !pActive_Level ||
+        m_sprite_manager->Get_Owning_Level() != pActive_Level ||
+        !pActive_Camera || pActive_Camera->m_sprite_manager != m_sprite_manager)
+        return nullptr;
+
+    const auto* player = dynamic_cast<const LevelPlayer*>(m_sprite_manager->Get_Scene_Player());
+    return player && player->m_active && player->m_alex_type != ALEX_DEAD ? player : nullptr;
 }
 
 void CameraPathTrigger::Update()
@@ -157,13 +160,14 @@ void CameraPathTrigger::Update()
     }
     if (m_script_only || editor_enabled || m_played || m_path.empty())
         return;
-    if (!Can_Play()) {
+    const auto* player = Playback_Player();
+    if (!player) {
         m_delay_remaining.reset();
         return;
     }
 
     if (!m_delay_remaining) {
-        if (!m_col_rect.Intersects(pLevel_Player->m_col_rect))
+        if (!m_col_rect.Intersects(player->m_col_rect))
             return;
         // Entering arms the shot even if Alex leaves before the delay ends.
         m_delay_remaining = m_delay_seconds * speedfactor_fps;
@@ -174,17 +178,18 @@ void CameraPathTrigger::Update()
     if (*m_delay_remaining > 0.0f)
         return;
 
-    if (!Play() && (m_delay_seconds == 0.0f || !m_col_rect.Intersects(pLevel_Player->m_col_rect)))
+    if (!Play() && (m_delay_seconds == 0.0f || !m_col_rect.Intersects(player->m_col_rect)))
         m_delay_remaining.reset();
 }
 
 bool CameraPathTrigger::Play()
 {
-    if (!Can_Play())
+    if (!Playback_Player())
         return false;
 
-    const auto find_trigger = [source = this, manager = m_sprite_manager, uid = m_uid]() -> CameraPathTrigger* {
-        if (!pActive_Level || pActive_Level->m_sprite_manager != manager)
+    const auto find_trigger = [source = this, manager = m_sprite_manager, level = pActive_Level,
+                               camera = pActive_Camera, uid = m_uid]() -> CameraPathTrigger* {
+        if (pActive_Level != level || pActive_Camera != camera || camera->m_sprite_manager != manager)
             return nullptr;
         auto* trigger = dynamic_cast<CameraPathTrigger*>(manager->Get_by_UID(uid));
         return trigger == source && trigger->m_active && !trigger->m_auto_destroy ? trigger : nullptr;

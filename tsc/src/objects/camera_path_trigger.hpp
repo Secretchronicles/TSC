@@ -8,6 +8,8 @@
 
 namespace TSC {
 
+class LevelPlayer;
+
 namespace Scripting {
 void Init_Camera_Path_Trigger(mrb_state* state);
 }
@@ -33,7 +35,7 @@ protected:
 
 private:
     std::string m_path;
-    bool Can_Play() const;
+    const LevelPlayer* Playback_Player() const;
     void Started();
     void Reached_Waypoint(unsigned int waypoint);
     void Reached_Cue(const std::string& cue);
