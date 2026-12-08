@@ -302,9 +302,16 @@ ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y,
     if (!slopes.empty())
         step_size_x = std::clamp(step_size_x, -1.0f, 1.0f);
 
-    /* Checks in both directions simultaneously
-     * if a collision occurs it saves the direction
-    */
+    const auto set_step_direction = [this](ObjectCollisionType& contacts, ObjectDirection direction, auto touches_face) {
+        for (auto* contact : contacts.objects) {
+            if (contact->m_valid_type == COL_VTYPE_BLOCKING && touches_face(m_col_rect, contact->m_obj->m_col_rect))
+                contact->m_direction = direction;
+        }
+    };
+
+    /* Check both movement axes. A step into a blocking face determines the
+     * contact direction even when a platform is pushing against local velocity.
+     */
     while (move_x_valid || move_y_valid) {
         if (move_x_valid) {
             // nothing to do
@@ -378,6 +385,12 @@ ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y,
                         m_pos_x = final_pos_x;
                     }
                 }
+            }
+
+            if (slope_shift == 0.0f && x_step != 0.0f) {
+                const bool left = x_step < 0.0f;
+                set_step_direction(*col_list_temp, left ? DIR_LEFT : DIR_RIGHT,
+                                   left ? Is_Collision_Left : Is_Collision_Right);
             }
 
             if (col_list_temp->size()) {
@@ -468,6 +481,12 @@ ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y,
                         }
                     }
                 }
+            }
+
+            if (y_step != 0.0f) {
+                const bool up = y_step < 0.0f;
+                set_step_direction(*col_list_temp, up ? DIR_UP : DIR_DOWN,
+                                   up ? Is_Collision_Top : Is_Collision_Bottom);
             }
 
             if (col_list_temp->size()) {

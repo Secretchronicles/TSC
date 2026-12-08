@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Use the attempted movement axis for blocking face
+	  contacts, including when a platform pushes an actor.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Release riders when their supporting object is hidden,
 	  removed, or stops being solid.
 		(by Lauri Ojansivu)
