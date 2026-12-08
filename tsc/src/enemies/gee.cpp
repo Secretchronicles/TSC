@@ -134,14 +134,24 @@ xmlpp::Element* Gee::Save_To_XML_Node(xmlpp::Element* p_element)
 
 void Gee::Load_From_Savegame(SaveLevelObject* save_object)
 {
+    const auto color = Get_Color_Id(save_object->Get_Value("gee_color"));
+    if (color == COL_YELLOW || color == COL_RED || color == COL_GREEN)
+        Set_Color(color);
     Enemy::Load_From_Savegame(save_object);
 
-    const float wait = string_to_float(save_object->Get_Value("gee_wait_elapsed"));
-    const float distance = string_to_float(save_object->Get_Value("gee_distance_flown"));
-    const float clouds = string_to_float(save_object->Get_Value("gee_cloud_phase"));
-    m_wait_time_counter = std::isfinite(wait) ? std::max(0.0f, wait) : 0.0f;
-    m_fly_distance_counter = std::isfinite(distance) ? std::max(0.0f, distance) : 0.0f;
-    m_clouds_counter = std::isfinite(clouds) ? std::clamp(clouds, -1.0f, 0.0f) : 0.0f;
+    if (const auto speed = save_object->Read_Float("gee_flight_speed"); speed && *speed >= 0.0f)
+        m_speed_fly = *speed;
+    m_wait_time = save_object->Read_Float("gee_wait_time").value_or(m_wait_time);
+    m_fly_distance = save_object->Read_Int("gee_flight_distance").value_or(m_fly_distance);
+    if (const auto maximum = save_object->Read_Int("gee_max_distance"))
+        Set_Max_Distance(*maximum);
+    const auto always_fly = save_object->Get_Value("gee_always_fly");
+    if (always_fly == "0" || always_fly == "1")
+        m_always_fly = always_fly == "1";
+
+    m_wait_time_counter = std::max(0.0f, save_object->Read_Float("gee_wait_elapsed").value_or(0.0f));
+    m_fly_distance_counter = std::max(0.0f, save_object->Read_Float("gee_distance_flown").value_or(0.0f));
+    m_clouds_counter = std::clamp(save_object->Read_Float("gee_cloud_phase").value_or(0.0f), -1.0f, 0.0f);
 
     Update_Rotation_Hor();
 }
@@ -150,15 +160,22 @@ bool Gee::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
 {
     if (!Enemy::Save_To_Savegame_XML_Node(element))
         return false;
+    Add_Property(element, "gee_color", Get_Color_Name(m_color_type));
     if (m_dead)
         return true;
 
+    SaveLevelObject::Write_Float(element, "gee_flight_speed", m_speed_fly);
+    SaveLevelObject::Write_Float(element, "gee_wait_time", m_wait_time);
+    Add_Property(element, "gee_flight_distance", m_fly_distance);
+    Add_Property(element, "gee_max_distance", m_max_distance);
+    Add_Property(element, "gee_always_fly", m_always_fly);
+
     if (m_state == STA_STAY && m_wait_time_counter != 0.0f)
-        Add_Property(element, "gee_wait_elapsed", m_wait_time_counter);
+        SaveLevelObject::Write_Float(element, "gee_wait_elapsed", m_wait_time_counter);
     if (m_state == STA_FLY && m_fly_distance_counter != 0.0f)
-        Add_Property(element, "gee_distance_flown", m_fly_distance_counter);
+        SaveLevelObject::Write_Float(element, "gee_distance_flown", m_fly_distance_counter);
     if (m_clouds_counter != 0.0f)
-        Add_Property(element, "gee_cloud_phase", m_clouds_counter);
+        SaveLevelObject::Write_Float(element, "gee_cloud_phase", m_clouds_counter);
     return true;
 }
 
