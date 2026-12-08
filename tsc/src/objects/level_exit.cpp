@@ -287,8 +287,20 @@ bool LevelExit::Can_Activate() const
 
 void LevelExit::Activate(void)
 {
-    if (!Can_Activate())
+    if (m_activation_in_progress || !Can_Activate())
         return;
+
+    const auto activation = Get_Activation_Handle().lock();
+    m_activation_in_progress = true;
+    struct Reset_Activation_Flag {
+        const std::shared_ptr<LevelExit*>& handle;
+        ~Reset_Activation_Flag() {
+            if (auto* exit = *handle)
+                exit->m_activation_in_progress = false;
+        }
+    } reset{activation};
+    const auto* source_level = pActive_Level;
+    const auto* source_player = pLevel_Player;
 
     // Drop item (e.g., shell), as it can't be transported
     pLevel_Player->Release_Item();
@@ -423,6 +435,8 @@ void LevelExit::Activate(void)
     // Fire exit event
     Scripting::ExitEvent evt;
     evt.Fire(*this);
+    if (!*activation || pActive_Level != source_level || pLevel_Player != source_player || !Can_Activate())
+        return;
 
     // exit level
     if (m_dest_level.empty() && m_dest_entry.empty()) {

@@ -158,6 +158,7 @@ namespace TSC {
 
     private:
         std::shared_ptr<LevelExit*> m_activation_handle;
+        bool m_activation_in_progress = false;
         void Play_Finish_Animation() const;
 
         void Refresh_Color(void);
