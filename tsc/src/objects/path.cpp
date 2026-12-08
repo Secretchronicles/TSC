@@ -1445,6 +1445,11 @@ bool Path::Editor_Selected_Segment_Select(const CEGUI::EventArgs& event)
 
 bool Path::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
 {
+    const auto old_count = m_segments.size();
+    if (m_editor_selected_segment >= old_count)
+        return true;
+
+    const auto inserted = m_editor_selected_segment + 1;
     PathSegment new_segment = m_segments[m_editor_selected_segment];
     new_segment.m_camera_pause_seconds = 0.0f;
     new_segment.m_camera_ease_in = false;
@@ -1463,9 +1468,15 @@ bool Path::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
     new_segment.m_camera_actor_scale.reset();
     new_segment.m_camera_actor_opacity.reset();
     new_segment.Set_Pos(new_segment.m_x2, new_segment.m_y2, new_segment.m_x2 + 20, new_segment.m_y2 - 20);
-    m_segments.insert(m_segments.begin() + m_editor_selected_segment + 1, new_segment);
+    m_segments.insert(m_segments.begin() + inserted, new_segment);
 
-    m_editor_selected_segment++;
+    // Followers on existing segments retain their distance and direction.
+    for (auto* state : m_linked_path_states) {
+        if (state->m_current_segment >= inserted && state->m_current_segment < old_count)
+            ++state->m_current_segment;
+    }
+
+    m_editor_selected_segment = inserted;
     Editor_State_Update();
 
     return true;

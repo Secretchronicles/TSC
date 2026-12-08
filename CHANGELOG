@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep camera previews and other path followers on the same
+	  segment when a new waypoint is inserted ahead of it.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep binding prompts visible while waiting and center
 	  static messages when the window changes size.
 		(by Lauri Ojansivu)
