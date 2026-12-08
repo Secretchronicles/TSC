@@ -64,6 +64,8 @@ public:
     void Verify_End();
     void Check_Level_Load(const std::string& filename, const std::string& source);
     bool Plays_Embedded_Transitions() const { return m_playing && m_embeds_transitions; }
+    bool Uses_Recorded_Level_Path() const { return Plays_Embedded_Transitions() && m_initial_level_checked; }
+    boost::filesystem::path Recorded_Level_Path(const std::string& levelname) const;
     std::optional<ReplaySource> Read_Embedded_Transition(const std::string& levelname);
     const std::vector<ReplaySource>* Embedded_Script_Library();
 

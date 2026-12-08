@@ -395,19 +395,26 @@ void LevelReplay::Check_Level_Load(const std::string& filename, const std::strin
     m_embedded_initial_level.clear();
 }
 
+boost::filesystem::path LevelReplay::Recorded_Level_Path(const std::string& levelname) const
+{
+    auto normalized = levelname;
+    std::replace(normalized.begin(), normalized.end(), '\\', '/');
+    const auto requested = utf8_to_path(normalized);
+    return (requested.is_absolute() ? requested : m_initial_level_file.parent_path() / requested).lexically_normal();
+}
+
 std::optional<ReplaySource> LevelReplay::Read_Embedded_Transition(const std::string& levelname)
 {
-    if (!Plays_Embedded_Transitions() || !m_initial_level_checked)
+    if (!Uses_Recorded_Level_Path())
         return std::nullopt;
 
     const auto hash = Read_Level_Checksum(m_input, levelname);
     auto level = Read_Embedded_Source(m_input, hash);
-    const auto requested = utf8_to_path(levelname);
+    const auto requested = Recorded_Level_Path(levelname);
     if (Trim_Filename(level.filename, false, false) != Trim_Filename(requested, false, false))
         throw ReplayLevelError("Unexpected level name in replay: " + levelname);
 
-    const auto directory = requested.is_absolute() ? requested.parent_path() : m_initial_level_file.parent_path();
-    level.filename = directory / level.filename;
+    level.filename = requested.parent_path() / level.filename;
     return level;
 }
 

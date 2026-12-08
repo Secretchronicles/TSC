@@ -40,11 +40,15 @@ CLOCK_SCRIPT = """  <script>
 """
 
 
-def level_hash(path):
+def source_hash(source):
     checksum = 14695981039346656037
-    for byte in path.read_bytes():
+    for byte in source:
         checksum = ((checksum ^ byte) * 1099511628211) & ((1 << 64) - 1)
     return checksum
+
+
+def level_hash(path):
+    return source_hash(path.read_bytes())
 
 
 def check_video(path, expected_size=None):
@@ -198,7 +202,8 @@ def test_replays(tsc, directory):
     run("UTC", "--record-replay", transitions, parent)
     # Enter the child once, then return to the cached parent.
     data = transitions.read_bytes()
-    assert data.count(parent.read_bytes()) == 1 and data.count(child.read_bytes()) == 1
+    original_parent = parent.read_bytes()
+    assert data.count(original_parent) == 1 and data.count(child.read_bytes()) == 1
     run("UTC", "--play-replay", transitions, parent)
     parent.unlink()
     child.unlink()
@@ -207,6 +212,24 @@ def test_replays(tsc, directory):
     portable_transitions = portable_directory / transitions.name
     transitions.rename(portable_transitions)
     run("Europe/Helsinki", "--play-replay", portable_transitions)
+
+    # Simulate the absolute Windows destination path carried in a recording.
+    foreign_parent = original_parent.replace(child.as_posix().encode(), b"C:\\recordings\\replay-child.tsclvl")
+    assert foreign_parent != original_parent
+    transition_header, source_metadata, transition_payload = data.split(b"\n", 2)
+    checksum = str(source_hash(original_parent)).encode()
+    foreign_checksum = str(source_hash(foreign_parent)).encode()
+    tail = transition_payload[len(original_parent) + 1:]
+    assert tail.count(b"L " + checksum + b"\n") == 1
+    foreign_replay = portable_directory / "windows-path.replay"
+    foreign_replay.write_bytes(
+        transition_header.replace(b" " + checksum + b" ", b" " + foreign_checksum + b" ", 1)
+        + b"\n" + source_metadata.rsplit(b" ", 1)[0] + b" " + str(len(foreign_parent)).encode()
+        + b"\n" + foreign_parent + b"\n"
+        + tail.replace(b"L " + checksum + b"\n", b"L " + foreign_checksum + b"\n", 1)
+    )
+    run("Europe/Helsinki", "--play-replay", foreign_replay)
+
 
 
     corrupted_level = directory / "corrupted-level.replay"

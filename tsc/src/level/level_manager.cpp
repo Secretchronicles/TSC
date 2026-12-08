@@ -139,16 +139,17 @@ Level* LevelManager::Load(std::string levelname, bool loading_sublevel)
     auto& replay = Get_Level_Replay();
     const auto& initial = replay.Embedded_Initial_Level();
     const bool load_initial = !loading_sublevel && !initial.empty();
-    auto filename = load_initial ? replay.Initial_Level_File() : Resolve_Level_Path(levelname);
+    const bool recorded_path = replay.Uses_Recorded_Level_Path();
+    auto filename = load_initial ? replay.Initial_Level_File()
+        : recorded_path ? replay.Recorded_Level_Path(levelname) : Resolve_Level_Path(levelname);
     if (loading_sublevel) {
-        const auto requested = utf8_to_path(levelname);
-        const bool use_embedded_name = replay.Plays_Embedded_Transitions() && !requested.is_absolute();
-        const auto requested_name = use_embedded_name
-            ? path_to_utf8(Trim_Filename(requested, false, false)) : levelname;
+        const auto requested_name = recorded_path ? path_to_utf8(Trim_Filename(filename, false, false)) : levelname;
+        const bool name_only = recorded_path && levelname.find_first_of("/\\") == std::string::npos;
         for (auto* level : objects) {
             if ((!filename.empty() && level->Get_Filename() == filename) ||
-                (replay.Plays_Embedded_Transitions() && requested.is_absolute() && level->Get_Filename() == requested) ||
-                ((filename.empty() || use_embedded_name) && level->Get_Level_Name() == requested_name))
+                ((filename.empty() || name_only ||
+                  (recorded_path && level->Get_Filename().parent_path() == filename.parent_path())) &&
+                 level->Get_Level_Name() == requested_name))
                 return level;
         }
     }
