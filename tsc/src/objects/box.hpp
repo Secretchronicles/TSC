@@ -128,11 +128,13 @@ namespace TSC {
         // leveleditor item image
         GLSurface* m_item_image;
 
+        void Set_Bump_Direction(ObjectDirection direction);
+
         // moving direction when activated
         ObjectDirection m_move_col_dir;
         // current moving counter ( if activated )
         float m_move_counter;
-        // if object is moving back to the original position
+        // if the bump is returning to resting size
         bool m_move_back;
         /* number of times this box object can be activated
          * the box is visible if useable_count != start_useable_count

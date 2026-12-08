@@ -38,6 +38,8 @@
 #include "../core/editor/editor.hpp"
 #include "../level/level_editor.hpp"
 
+#include <algorithm>
+
 using namespace std;
 
 namespace TSC {
@@ -129,6 +131,28 @@ void BaseBox::Load_From_Savegame(SaveLevelObject* save_object)
     if (save_object->exists("useable_count"))
         Set_Useable_Count(string_to_int(save_object->Get_Value("useable_count")));
     MovingSprite::Load_From_Savegame(save_object);
+
+    if (m_box_invisible == BOX_INVISIBLE_SEMI_MASSIVE && save_object->exists("box_revealed"))
+        m_massive_type = save_object->Get_Value("box_revealed") == "1" ? MASS_MASSIVE : MASS_PASSIVE;
+
+    const auto direction = save_object->Read_Int("box_bump_dir");
+    if (direction && *direction >= DIR_LEFT && *direction <= DIR_DOWN) {
+        Set_Bump_Direction(static_cast<ObjectDirection>(*direction));
+        m_move_counter = std::clamp(save_object->Read_Float("box_bump_elapsed").value_or(0.0f), 0.0f, 1.0f);
+        m_move_back = save_object->Get_Value("box_bump_returning") == "1";
+        const float scale_x = save_object->Read_Float("box_bump_scale_x").value_or(1.0f);
+        const float scale_y = save_object->Read_Float("box_bump_scale_y").value_or(1.0f);
+        Set_Scale_X(scale_x > 0.0f ? scale_x : 1.0f);
+        Set_Scale_Y(scale_y > 0.0f ? scale_y : 1.0f);
+        Update_Valid_Update();
+    }
+    else if (m_move_col_dir != DIR_UNDEFINED) {
+        Set_Bump_Direction(DIR_UNDEFINED);
+        m_move_counter = 0.0f;
+        m_move_back = false;
+        Set_Scale(1.0f);
+        Update_Valid_Update();
+    }
 }
 
 bool BaseBox::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
@@ -136,6 +160,15 @@ bool BaseBox::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     MovingSprite::Save_To_Savegame_XML_Node(p_element);
 
     Add_Property(p_element, "useable_count", int_to_string(m_useable_count));
+    if (m_box_invisible == BOX_INVISIBLE_SEMI_MASSIVE)
+        Add_Property(p_element, "box_revealed", m_massive_type == MASS_MASSIVE);
+    if (m_move_col_dir != DIR_UNDEFINED) {
+        Add_Property(p_element, "box_bump_dir", static_cast<int>(m_move_col_dir));
+        SaveLevelObject::Write_Float(p_element, "box_bump_elapsed", m_move_counter);
+        Add_Property(p_element, "box_bump_returning", m_move_back);
+        SaveLevelObject::Write_Float(p_element, "box_bump_scale_x", m_scale_x);
+        SaveLevelObject::Write_Float(p_element, "box_bump_scale_y", m_scale_y);
+    }
 
     return true;
 }
@@ -267,6 +300,22 @@ void BaseBox::Activate_Collision(ObjectDirection col_direction, LevelPlayer* pla
         }
     }
 
+    Set_Bump_Direction(col_direction);
+    Update_Valid_Update();
+
+    const auto source_id = Get_Collision_Id();
+    player = Check_Collision(Get_Opposite_Direction(m_move_col_dir), player);
+    if (Get_Collision_Id() != source_id || !m_active || m_auto_destroy)
+        return;
+
+    if (player)
+        Activate_For_Player(*player);
+    else
+        Activate();
+}
+
+void BaseBox::Set_Bump_Direction(ObjectDirection col_direction)
+{
     // set scaling based on direction
     if (col_direction == DIR_UP) {
         Set_Scale_Directions(true, false, true, true);
@@ -280,20 +329,10 @@ void BaseBox::Activate_Collision(ObjectDirection col_direction, LevelPlayer* pla
     else if (col_direction == DIR_RIGHT) {
         Set_Scale_Directions(true, false, false, true);
     }
-
-    // set collision direction
+    else {
+        Set_Scale_Directions(true, true, true, true);
+    }
     m_move_col_dir = col_direction;
-    Update_Valid_Update();
-
-    const auto source_id = Get_Collision_Id();
-    player = Check_Collision(Get_Opposite_Direction(m_move_col_dir), player);
-    if (Get_Collision_Id() != source_id || !m_active || m_auto_destroy)
-        return;
-
-    if (player)
-        Activate_For_Player(*player);
-    else
-        Activate();
 }
 
 void BaseBox::Update_Collision(void)
@@ -337,7 +376,7 @@ void BaseBox::Update_Collision(void)
 
         // Check if the return animation has finished.
         if (m_move_counter > 1.0f) {
-            m_move_col_dir = DIR_UNDEFINED;
+            Set_Bump_Direction(DIR_UNDEFINED);
             Update_Valid_Update();
             m_move_back = false;
             m_move_counter = 0.0f;
@@ -346,7 +385,6 @@ void BaseBox::Update_Collision(void)
             m_col_pos = m_image->m_col_pos;
             // reset scale
             Set_Scale(1);
-            Set_Scale_Directions(true, true, true, true);
             // Refresh bounds around the current position, which may have changed during the bump.
             Update_Position_Rect();
         }
