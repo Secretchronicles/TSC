@@ -57,11 +57,11 @@ OverworldPlayer::OverworldPlayer(SpriteManager* sprite_manager, Overworld* overw
     m_debug_lines_last = -100;
     m_debug_current_waypoint_last = -100;
 
-    m_debug_lines = new HudSprite(m_sprite_manager);
+    m_debug_lines = new HudSprite(nullptr);
     m_debug_lines->Set_Pos(150, game_res_h * 0.97f, true);
-    m_debug_current_line = new HudSprite(m_sprite_manager);
+    m_debug_current_line = new HudSprite(nullptr);
     m_debug_current_line->Set_Pos(300, game_res_h * 0.97f, true);
-    m_debug_current_waypoint = new HudSprite(m_sprite_manager);
+    m_debug_current_waypoint = new HudSprite(nullptr);
     m_debug_current_waypoint->Set_Pos(500, game_res_h * 0.97f, true);
 
     Set_Type(ALEX_SMALL);

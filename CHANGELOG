@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Initialize the cursor and world map without borrowing a
+	  level sprite manager, and keep map debug labels independent.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep Mega Larry’s health meter with the level that owns him.
 		(by Lauri Ojansivu)
 

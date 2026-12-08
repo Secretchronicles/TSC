@@ -1073,8 +1073,8 @@ bool MovingSprite::Set_On_Ground(Sprite* obj, bool set_on_top /* = true */)
 
 void MovingSprite::Check_on_Ground(void)
 {
-    // can't be on ground
-    if (!m_can_be_on_ground) {
+    // Ground contacts require a bound scene.
+    if (!m_sprite_manager || !m_can_be_on_ground) {
         return;
     }
 

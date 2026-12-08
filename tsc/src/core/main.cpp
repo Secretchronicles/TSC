@@ -501,16 +501,15 @@ void Init_Game(void)
     pWorld_Editor = new EditorWorld();
     pWorld_Editor->Init();
 
-    pMouseCursor = new MouseCursor(pActive_Level->m_sprite_manager);
+    pMouseCursor = new MouseCursor(nullptr);
     pKeyboard = new Keyboard();
     pJoystick = new Joystick();
     pLevel_Manager->Init();
-    // note : set any sprite manager as OverworldManager::Load sets it again
-    pOverworld_Player = new OverworldPlayer(pActive_Level->m_sprite_manager, NULL);
-    pOverworld_Manager = new OverworldManager(pActive_Level->m_sprite_manager);
+    // The map player and camera attach to the world when it becomes active.
+    pOverworld_Player = new OverworldPlayer(nullptr, nullptr);
+    pOverworld_Manager = new OverworldManager(nullptr);
     gp_debug_window = new DebugWindow();
     // set default overworld active
-    pOverworld_Player->Set_Overworld(pOverworld_Manager->Get("World 1"));
     pOverworld_Manager->Set_Active("World 1");
     pMenuCore = new MenuCore();
     pSavegame = new Save();

@@ -367,7 +367,7 @@ bool MouseCursor::Handle_Mouse_Move(const sf::Event& evt)
 
 Sprite* MouseCursor::Get_Editor_Sprite_Under_Cursor(float px /* = 0.0f */, float py /* = 0.0f */)
 {
-    if (m_mover_mode) {
+    if (!m_editor_sprites || m_mover_mode) {
         return NULL;
     }
 
@@ -476,7 +476,7 @@ void MouseCursor::Update_Position(sf::Vector2i window_position)
         m_y = position.y;
     }
 
-    if (editor_enabled) {
+    if (editor_enabled && m_editor_sprites) {
         if (!m_mover_mode) {
             const auto world = pActive_Camera->Screen_To_World(m_x, m_y);
             Set_Pos(world.m_x, world.m_y, true);
