@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Spawn prizes at a bonus box’s current position and restore their exact emergence.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Resume box bump animations and restore revealed boxes in saved games.
 		(by Lauri Ojansivu)
 

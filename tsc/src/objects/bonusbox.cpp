@@ -139,15 +139,15 @@ void BonusBox::Load_From_Savegame(SaveLevelObject* save)
         if (!save->exists(key + "_type"))
             break;
 
-        const auto type = static_cast<SpriteType>(string_to_int(save->Get_Value(key + "_type")));
-        const float x = string_to_float(save->Get_Value(key + "_x"));
-        const float start_y = string_to_float(save->Get_Value(key + "_start_y"));
-        const float y = string_to_float(save->Get_Value(key + "_y"));
-        if (!std::isfinite(x) || !std::isfinite(start_y) || !std::isfinite(y))
+        const auto type = save->Read_Int(key + "_type");
+        const auto x = save->Read_Float(key + "_x");
+        const auto start_y = save->Read_Float(key + "_start_y");
+        const auto y = save->Read_Float(key + "_y");
+        if (!type || !x || !start_y || !y)
             continue;
 
         std::unique_ptr<PowerUp> item;
-        switch (type) {
+        switch (*type) {
         case TYPE_FIREPLANT:
             item = std::make_unique<FirePlant>(m_sprite_manager);
             break;
@@ -157,7 +157,7 @@ void BonusBox::Load_From_Savegame(SaveLevelObject* save)
         case TYPE_BERRY_ICE:
         case TYPE_BERRY_GHOST: {
             auto berry = std::make_unique<Berry>(m_sprite_manager);
-            berry->Set_Type(type);
+            berry->Set_Type(static_cast<SpriteType>(*type));
             item = std::move(berry);
             break;
         }
@@ -165,10 +165,9 @@ void BonusBox::Load_From_Savegame(SaveLevelObject* save)
             continue;
         }
 
-        item->Set_Pos(x, start_y, true);
-        item->Set_Pos_Y(y);
-        const float elapsed = string_to_float(save->Get_Value(key + "_elapsed"));
-        item->m_counter = std::isfinite(elapsed) ? std::max(0.0f, elapsed) : 0.0f;
+        item->Set_Pos(save->Read_Float(key + "_start_x").value_or(*x), *start_y, true);
+        item->Set_Runtime_Pos(*x, *y);
+        item->m_counter = std::max(0.0f, save->Read_Float(key + "_elapsed").value_or(0.0f));
         item->m_pos_z = m_pos_z - m_pos_z_delta;
         item->Set_Spawned(true);
         m_active_items.push_back(item.get());
@@ -190,10 +189,12 @@ bool BonusBox::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
             continue;
         const auto key = "prize_" + std::to_string(index++);
         Add_Property(element, key + "_type", item->m_type);
-        Add_Property(element, key + "_x", item->m_pos_x);
-        Add_Property(element, key + "_start_y", item->m_start_pos_y);
-        Add_Property(element, key + "_y", item->m_pos_y);
-        Add_Property(element, key + "_elapsed", item->m_counter);
+        SaveLevelObject::Write_Float(element, (key + "_x").c_str(), item->m_pos_x);
+        if (item->m_start_pos_x != item->m_pos_x)
+            SaveLevelObject::Write_Float(element, (key + "_start_x").c_str(), item->m_start_pos_x);
+        SaveLevelObject::Write_Float(element, (key + "_start_y").c_str(), item->m_start_pos_y);
+        SaveLevelObject::Write_Float(element, (key + "_y").c_str(), item->m_pos_y);
+        SaveLevelObject::Write_Float(element, (key + "_elapsed").c_str(), item->m_counter);
     }
     return true;
 }
@@ -297,7 +298,7 @@ void BonusBox::JewelContents::Spawn(const BonusBox& box) const
 {
     pAudio->Play_Sound("item/jewel_1.ogg");
     auto* jewel = new JumpingJewel(box.m_sprite_manager, color);
-    const float x = box.m_start_pos_x - ((box.m_item_image->m_w - box.m_rect.m_w) / 2);
+    const float x = box.m_pos_x - ((box.m_item_image->m_w - box.m_rect.m_w) / 2);
     jewel->Set_Pos(x, box.m_pos_y, true);
     box.m_sprite_manager->Add(jewel);
 }
@@ -380,26 +381,26 @@ void BonusBox::Activate_For_Player(LevelPlayer& player)
         pAudio->Play_Sound("sprout_1.ogg");
 
         Berry* mushroom = new Berry(m_sprite_manager);
-        mushroom->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_start_pos_y - ((m_item_image->m_h - m_rect.m_h) / 2), true);
+        mushroom->Set_Pos(m_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_pos_y - ((m_item_image->m_h - m_rect.m_h) / 2), true);
         box_item = static_cast<MovingSprite*>(mushroom);
     }
     else if (box_type == TYPE_FIREPLANT) {
         pAudio->Play_Sound("sprout_1.ogg");
         box_item = static_cast<MovingSprite*>(new FirePlant(m_sprite_manager));
-        box_item->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_start_pos_y, true);
+        box_item->Set_Pos(m_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_pos_y, true);
     }
     else if (box_type == TYPE_BERRY_GROWTH || box_type == TYPE_BERRY_LIFE || box_type == TYPE_BERRY_POISON || box_type == TYPE_BERRY_ICE || box_type == TYPE_BERRY_GHOST) {
         pAudio->Play_Sound("sprout_1.ogg");
 
         Berry* mushroom = new Berry(m_sprite_manager);
-        mushroom->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_start_pos_y - ((m_item_image->m_h - m_rect.m_h) / 2), true);
+        mushroom->Set_Pos(m_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_pos_y - ((m_item_image->m_h - m_rect.m_h) / 2), true);
         mushroom->Set_Type(box_type);
         box_item = static_cast<MovingSprite*>(mushroom);
     }
     else if (box_type == TYPE_LEMON) {
         pAudio->Play_Sound("sprout_1.ogg");
         Lemon* lemon = new Lemon(m_sprite_manager);
-        lemon->Set_Pos(m_start_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_start_pos_y, true);
+        lemon->Set_Pos(m_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_pos_y, true);
         lemon->Set_On_Top(this);
         lemon->Set_Spawned(true);
         // add to global objects
