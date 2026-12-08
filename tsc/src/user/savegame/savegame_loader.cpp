@@ -38,6 +38,14 @@ using namespace TSC;
 
 namespace {
 
+std::optional<std::string> Decode_Save_Base64(const std::string& encoded)
+{
+    auto decoded = Glib::Base64::decode(encoded);
+    if (Glib::Base64::encode(decoded) != encoded)
+        return std::nullopt;
+    return decoded;
+}
+
 std::optional<Level::RuntimeSettings> Read_Runtime_Settings(const std::string& value)
 {
     std::istringstream input(value);
@@ -147,14 +155,14 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
         throw xmlpp::parse_error("Expected a savegame XML document");
 
     if (name == "scoped_value") {
-        std::string scope, key, level, value;
+        std::string scope, encoded_key, encoded_level, value;
         for (const auto& attr : properties) {
             if (attr.name == "scope")
                 scope = attr.value;
             else if (attr.name == "level")
-                level = Glib::Base64::decode(attr.value.raw());
+                encoded_level = attr.value.raw();
             else if (attr.name == "key")
-                key = Glib::Base64::decode(attr.value.raw());
+                encoded_key = attr.value.raw();
             else if (attr.name == "value")
                 value = attr.value;
         }
@@ -162,17 +170,20 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
         std::int64_t parsed;
         const auto end = value.data() + value.size();
         const auto result = std::from_chars(value.data(), end, parsed);
-        if (key.empty() || result.ec != std::errc{} || result.ptr != end)
+        const auto key = Decode_Save_Base64(encoded_key);
+        if (!key || key->empty() || result.ec != std::errc{} || result.ptr != end)
             return;
 
         if (scope == "scene")
-            mp_save->m_scene_values[key] = parsed;
+            mp_save->m_scene_values[*key] = parsed;
         else if (scope == "level")
-            mp_save->m_game_values.level[key] = parsed;
+            mp_save->m_game_values.level[*key] = parsed;
         else if (scope == "global")
-            mp_save->m_game_values.global[key] = parsed;
-        else if (scope == "persistent" && !level.empty())
-            mp_save->m_game_values.persistent[level][key] = parsed;
+            mp_save->m_game_values.global[*key] = parsed;
+        else if (scope == "persistent") {
+            if (const auto level = Decode_Save_Base64(encoded_level); level && !level->empty())
+                mp_save->m_game_values.persistent[*level][*key] = parsed;
+        }
     }
     else if (name == "property" || name == "Property") {
         std::string key;
@@ -215,10 +226,18 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
                 encoded_value = attr.value.raw();
         }
 
-        if (encoded_key)
-            key = Glib::Base64::decode(*encoded_key);
-        if (encoded_value)
-            value = Glib::Base64::decode(*encoded_value);
+        if (encoded_key) {
+            auto decoded = Decode_Save_Base64(*encoded_key);
+            if (!decoded)
+                return;
+            key = std::move(*decoded);
+        }
+        if (encoded_value) {
+            auto decoded = Decode_Save_Base64(*encoded_value);
+            if (!decoded)
+                return;
+            value = std::move(*decoded);
+        }
         m_current_script_data[key] = std::make_pair(type, value);
     }
     else if (Is_Object_State_Element(name) || LevelLoader::Is_Object_Tag(name.raw())) {
@@ -318,9 +337,10 @@ void SavegameLoader::handle_level()
     p_savelevel->m_source_user_level = m_current_properties.fetch<bool>("source_user_level", false);
     const auto& encoded_source = m_current_properties["level_source"];
     if (!encoded_source.empty()) {
-        p_savelevel->m_authored_source = Glib::Base64::decode(encoded_source);
-        if (Glib::Base64::encode(p_savelevel->m_authored_source) != encoded_source)
+        auto source = Decode_Save_Base64(encoded_source);
+        if (!source)
             throw xmlpp::parse_error("Invalid embedded source for saved level '" + p_savelevel->m_name + "'");
+        p_savelevel->m_authored_source = std::move(*source);
     }
     if (m_current_properties.exists("removed_authored_objects")) {
         std::istringstream removed(m_current_properties["removed_authored_objects"]);
