@@ -168,12 +168,8 @@ void Crate::Handle_out_of_Level(ObjectDirection dir)
         Set_Active(false);
     }
 
-    // Don’t move it outside right/left level edge
-    if (dir == DIR_LEFT)
-        Set_Pos_X(pActive_Camera->m_limit_rect.m_x - m_col_pos.m_x);
-    else if (dir == DIR_RIGHT)
-        Set_Pos_X(pActive_Camera->m_limit_rect.m_x + pActive_Camera->m_limit_rect.m_w - m_col_pos.m_x - m_col_rect.m_w - 0.01f);
-
+    // Keep the crate inside the horizontal edges of its scene.
+    Constrain_To_Level_Side(dir);
 }
 
 void Crate::Smash()

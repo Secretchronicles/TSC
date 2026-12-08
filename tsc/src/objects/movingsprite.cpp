@@ -1005,6 +1005,21 @@ const GLRect* MovingSprite::Get_Movement_Bounds() const
     return nullptr;
 }
 
+bool MovingSprite::Constrain_To_Level_Side(ObjectDirection direction)
+{
+    const auto* bounds = Get_Movement_Bounds();
+    if (!bounds)
+        return false;
+
+    if (direction == DIR_LEFT)
+        Set_Pos_X(bounds->m_x - m_col_pos.m_x);
+    else if (direction == DIR_RIGHT)
+        Set_Pos_X(bounds->m_x + bounds->m_w - m_col_pos.m_x - m_col_rect.m_w - 0.01f);
+    else
+        return false;
+    return true;
+}
+
 bool MovingSprite::Is_Out_Of_Level_Left(const float move_x) const
 {
     const auto* bounds = Get_Movement_Bounds();

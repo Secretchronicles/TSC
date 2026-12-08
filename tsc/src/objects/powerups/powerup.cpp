@@ -185,13 +185,7 @@ CollisionValidType PowerUp::Validate_Collision(Sprite* obj)
 
 void PowerUp::Handle_out_of_Level(ObjectDirection dir)
 {
-    if (dir == DIR_LEFT) {
-        m_pos_x = pActive_Camera->m_limit_rect.m_x;
-    }
-    else if (dir == DIR_RIGHT) {
-        m_pos_x = pActive_Camera->m_limit_rect.m_x + pActive_Camera->m_limit_rect.m_w - m_col_pos.m_x - m_col_rect.m_w - 0.01f;
-    }
-
+    Constrain_To_Level_Side(dir);
     Turn_Around(dir);
 }
 

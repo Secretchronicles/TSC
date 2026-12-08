@@ -313,6 +313,7 @@ namespace TSC {
     protected:
         // Accelerate in the gravity direction up to the configured terminal velocity.
         void Apply_Gravity(float acceleration);
+        bool Constrain_To_Level_Side(ObjectDirection direction);
         int Gravity_Rotation() const;
         ObjectDirection To_Gravity_Local_Direction(ObjectDirection world_direction) const;
         bool m_ignore_gravity = false;

@@ -4396,13 +4396,7 @@ void LevelPlayer::Handle_Collision_Lava(ObjectCollision* p_collision)
 
 void LevelPlayer::Handle_out_of_Level(ObjectDirection dir)
 {
-    if (dir == DIR_LEFT) {
-        Set_Pos_X(pLevel_Manager->m_camera->m_limit_rect.m_x - m_col_pos.m_x);
-        m_velx = 0.0f;
-        Stop_Flying();
-    }
-    else if (dir == DIR_RIGHT) {
-        Set_Pos_X(pLevel_Manager->m_camera->m_limit_rect.m_x + pLevel_Manager->m_camera->m_limit_rect.m_w - m_col_pos.m_x - m_col_rect.m_w - 0.01f);
+    if (Constrain_To_Level_Side(dir)) {
         m_velx = 0.0f;
         Stop_Flying();
     }

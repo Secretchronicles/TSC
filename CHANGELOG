@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep players, enemies, crates and powerups inside the
+	  horizontal boundaries of their own scene.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Use a flying book’s original perch when an older save
 	  omits its return position.
 		(by Lauri Ojansivu)
