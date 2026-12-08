@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Ignore unknown saved object type numbers without invalid enum conversions.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Validate saved player forms and movement states before restoring a game.
 		(by Lauri Ojansivu)
 

@@ -401,7 +401,7 @@ std::unique_ptr<SaveLevelObject> SavegameLoader::read_level_object()
         return nullptr;
     }
 
-    p_object->m_type = static_cast<SpriteType>(*type);
+    p_object->m_type = *type;
     p_object->m_properties.erase("type");
 
     return p_object;

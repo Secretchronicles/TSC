@@ -44,7 +44,8 @@ namespace TSC {
         static void Write_Float(xmlpp::Element* element, const char* name, float value);
         bool Matches_Type(const Sprite& sprite) const;
         Sprite* Find_Sprite(const SpriteManager& sprites, const AuthoredObjectIndex* authored) const;
-        SpriteType m_type = TYPE_UNDEFINED;
+        // Keep unknown persisted IDs representable until matching a live sprite.
+        int m_type = TYPE_UNDEFINED;
         XmlAttributes m_properties;
     };
     using SaveLevelObjectList = std::vector<std::unique_ptr<SaveLevelObject>>;
