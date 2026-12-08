@@ -92,7 +92,7 @@ void Background::Load_From_Attributes(XmlAttributes& attributes)
         Set_Start_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]));
         Set_Pos_Z(string_to_float(attributes["posz"]));
 
-        attributes.Normalize_Relative_Artwork_Path("image");
+        attributes.Normalize_Relative_Asset_Path("image");
         Set_Image(utf8_to_path(attributes["image"]));
         Set_Scroll_Speed(string_to_float(attributes["speedx"]), string_to_float(attributes["speedy"]));
         Set_Const_Velocity_X(string_to_float(attributes["const_velx"]));

@@ -35,7 +35,7 @@ void XmlAttributes::relocate_image(const std::string& filename_old, const std::s
     }
 }
 
-void XmlAttributes::Normalize_Relative_Artwork_Path(const std::string& key)
+void XmlAttributes::Normalize_Relative_Asset_Path(const std::string& key, [[maybe_unused]] const char* data_subdirectory)
 {
     const auto entry = find(key);
     if (entry == end())
@@ -46,10 +46,10 @@ void XmlAttributes::Normalize_Relative_Artwork_Path(const std::string& key)
         return;
 #ifndef _WIN32
     // A backslash can also be a literal filename character on Unix.
-    const auto directory = pResource_Manager ? pResource_Manager->Get_Game_Pixmaps_Directory()
-                                             : ResourceManager().Get_Game_Pixmaps_Directory();
+    const auto directory = pResource_Manager ? pResource_Manager->Get_Game_Data_Directory()
+                                             : ResourceManager().Get_Game_Data_Directory();
     boost::system::error_code error;
-    if (boost::filesystem::is_regular_file(directory / utf8_to_path(name), error))
+    if (boost::filesystem::is_regular_file(directory / data_subdirectory / utf8_to_path(name), error))
         return;
 #endif
     std::replace(name.begin(), name.end(), '\\', '/');

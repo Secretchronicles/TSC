@@ -2019,7 +2019,7 @@ std::vector<Sprite*> Create_Sprites_From_XML(XmlAttributes& attributes, int engi
 
     // V1.9 and lower: move y coordinate bottom to 0
     attributes.Upgrade_Level_Y_Property(engine_version);
-    attributes.Normalize_Relative_Artwork_Path("image");
+    attributes.Normalize_Relative_Asset_Path("image");
     const auto pipe_offset = Sprite::Legacy_Pipe_Offset(utf8_to_path(attributes["image"]), engine_version);
     Sprite::Upgrade_Artwork_Paths(attributes, engine_version);
 

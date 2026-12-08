@@ -27,8 +27,8 @@ namespace TSC {
         //(either with or without the pixmaps dir), replace it with `filename_new'.
         void relocate_image(const std::string& filename_old, const std::string& filename_new, const std::string& attribute_name = "image");
 
-        // Make relative artwork paths written on Windows portable.
-        void Normalize_Relative_Artwork_Path(const std::string& key);
+        // Make relative asset paths written on Windows portable.
+        void Normalize_Relative_Asset_Path(const std::string& key, const char* data_subdirectory = GAME_PIXMAPS_DIR);
 
         // Format 31 used grey slider artwork for both terrain and platforms.
         void Upgrade_Grey_Slider_Artwork(bool platform);

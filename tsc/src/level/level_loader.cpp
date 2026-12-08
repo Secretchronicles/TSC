@@ -320,9 +320,20 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
     for (auto* node : root->find("box"))
         Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), Upgrade_Box_Properties);
 
+    for (auto* node : root->find("settings")) {
+        Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [](XmlAttributes& attributes) {
+            attributes.Normalize_Relative_Asset_Path("lvl_music", GAME_MUSIC_DIR);
+        });
+    }
+    for (auto* node : root->find("sound")) {
+        Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [](XmlAttributes& attributes) {
+            attributes.Normalize_Relative_Asset_Path("file", GAME_SOUNDS_DIR);
+        });
+    }
+
     for (auto* node : root->find("background|sprite")) {
         Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [](XmlAttributes& attributes) {
-            attributes.Normalize_Relative_Artwork_Path("image");
+            attributes.Normalize_Relative_Asset_Path("image");
         });
     }
 
@@ -685,6 +696,7 @@ void LevelLoader::Parse_Tag_Settings()
     mp_level->Set_Version(m_current_properties["lvl_version"]);
     mp_level->Set_Difficulty(string_to_int(m_current_properties["lvl_difficulty"]));
     mp_level->Set_Description(xml_string_to_string(m_current_properties["lvl_description"]));
+    m_current_properties.Normalize_Relative_Asset_Path("lvl_music", GAME_MUSIC_DIR);
     mp_level->Set_Music(utf8_to_path(m_current_properties["lvl_music"]));
     mp_level->Set_Authored_Ambient_Light(m_current_properties.fetch<float>("lvl_ambient_light", 1.0f));
     mp_level->Set_Authored_Sun_Light(m_current_properties.fetch<float>("lvl_sun_angle", 45.0f),

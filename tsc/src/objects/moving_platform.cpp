@@ -1285,7 +1285,7 @@ namespace TSC {
 void MovingPlatform::Upgrade_Artwork_Paths(XmlAttributes& attributes, int engine_version)
 {
     for (const auto* key : {"image_top_left", "image_top_middle", "image_top_right"})
-        attributes.Normalize_Relative_Artwork_Path(key);
+        attributes.Normalize_Relative_Asset_Path(key);
 
     // V1.7 and lower used grey slider artwork with wider end pieces.
     if (engine_version >= 32)

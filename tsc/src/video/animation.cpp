@@ -2275,7 +2275,7 @@ void ParticleEmitter::Upgrade_Global_Effect(XmlAttributes& attributes, int engin
 void ParticleEmitter::Upgrade_Artwork_Paths(XmlAttributes& attributes, int engine_version, bool global_effect)
 {
     for (const auto* key : {"file", "image", "particle_image"})
-        attributes.Normalize_Relative_Artwork_Path(key);
+        attributes.Normalize_Relative_Asset_Path(key);
 
     const auto rename_image = [&attributes] {
         if (attributes.exists("image") && !attributes.exists("particle_image")) {

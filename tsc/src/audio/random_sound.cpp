@@ -48,6 +48,7 @@ RandomSound::RandomSound(XmlAttributes& attributes, SpriteManager* sprite_manage
     RandomSound::Init();
 
     // filename
+    attributes.Normalize_Relative_Asset_Path("file", GAME_SOUNDS_DIR);
     Set_Filename(attributes["file"]);
 
     // position
