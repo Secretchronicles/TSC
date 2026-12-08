@@ -639,13 +639,10 @@ void SavegameLoader::handle_overworld_waypoint()
     p_waypoint->m_waypoint_uid = m_current_properties.fetch<int>("waypoint_uid", -1);
 
     // Since 2.1.0: alternate path lock state
-    for(int i=0; i < MAX_WAYPOINT_EXITS; i++) {
-        std::string locked_attr = "waypoint_exit_" + int_to_string(i) + "_locked";
-        if (m_current_properties.exists(locked_attr)) {
-            WaypointExit ex;
-            ex.locked = m_current_properties.fetch<bool>(locked_attr, true);
-            p_waypoint->m_exits.push_back(ex);
-        }
+    for (std::size_t i = 0; i < MAX_WAYPOINT_EXITS; ++i) {
+        const auto key = "waypoint_exit_" + std::to_string(i) + "_locked";
+        if (m_current_properties.exists(key))
+            p_waypoint->m_exit_locks.emplace(i, m_current_properties.fetch<bool>(key, true));
     }
 
     m_waypoints.push_back(p_waypoint.get());

@@ -269,12 +269,8 @@ void Save::Write_To_File(fs::path filepath)
                 Add_Property(p_waypoint_node, "waypoint_uid", p_wp->m_waypoint_uid);
             Add_Property(p_waypoint_node, "access", p_wp->m_access);
 
-            for(size_t i=0; i < p_wp->m_exits.size(); i++) {
-                std::string str_pos     = int_to_string(i);
-                const WaypointExit& ex = p_wp->m_exits[i];
-
-                Add_Property(p_waypoint_node, "waypoint_exit_" + str_pos + "_locked", ex.locked);
-            }
+            for (const auto& [index, locked] : p_wp->m_exit_locks)
+                Add_Property(p_waypoint_node, "waypoint_exit_" + std::to_string(index) + "_locked", locked);
             // </waypoint>
         }
 
@@ -472,9 +468,10 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
                 // set access
                 waypoint->Set_Access(save_waypoint->m_access);
 
-                // set (un)lock state of alternate pathes
-                for (std::size_t i = 0; i < std::min(save_waypoint->m_exits.size(), waypoint->m_exits.size()); ++i) {
-                    waypoint->m_exits[i].locked = save_waypoint->m_exits[i].locked;
+                // Apply locks by exit index, even if a saved entry is missing.
+                for (const auto& [index, locked] : save_waypoint->m_exit_locks) {
+                    if (index < waypoint->m_exits.size())
+                        waypoint->m_exits[index].locked = locked;
                 }
             }
         }
@@ -903,7 +900,8 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
             // set access
             save_waypoint->m_access = waypoint->m_access;
             // waypoint exits and their (un)lock state
-            save_waypoint->m_exits = waypoint->m_exits;
+            for (std::size_t i = 0; i < waypoint->m_exits.size(); ++i)
+                save_waypoint->m_exit_locks.emplace(i, waypoint->m_exits[i].locked);
             // save
             save_overworld->m_waypoints.push_back(save_waypoint);
         }

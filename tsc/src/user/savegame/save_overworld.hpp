@@ -19,6 +19,8 @@
 #include "../../core/global_basic.hpp"
 #include "../../overworld/world_waypoint.hpp"
 
+#include <map>
+
 namespace TSC {
 
     /* *** *** *** *** *** *** *** SaveOverworldWaypoint *** *** *** *** *** *** *** *** *** *** */
@@ -31,7 +33,7 @@ namespace TSC {
         std::string m_destination;
         int m_waypoint_uid = -1;
         bool m_access;
-        std::vector<WaypointExit> m_exits;
+        std::map<std::size_t, bool> m_exit_locks;
     };
 
     typedef vector<SaveOverworldWaypoint*> SaveOverworldWaypointList;
