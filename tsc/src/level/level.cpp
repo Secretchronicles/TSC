@@ -535,7 +535,7 @@ void Level::Build_Save_Document(xmlpp::Document& doc, time_t saved_at)
 #endif
     Add_Property(p_node, "lvl_author", m_author);
     Add_Property(p_node, "lvl_version", m_version);
-    Add_Property(p_node, "lvl_music", Get_Music_Filename().generic_string());
+    Add_Property(p_node, "lvl_music", path_to_utf8(Get_Music_Filename().generic_path()));
     if (m_music_volume_percent != 100)
         Add_Property(p_node, "lvl_music_volume", m_music_volume_percent);
     if (m_authored_ambient_light != 1.0f)
@@ -1504,7 +1504,9 @@ fs::path Level::Get_Music_Filename() const
 {
     if (m_musicfile.empty())
         return {};
-    return fs::relative(m_musicfile, pResource_Manager->Get_Game_Music_Directory());
+    // Keep the authored filename even when it points at a shared track through a symlink.
+    const auto relative = m_musicfile.lexically_relative(pResource_Manager->Get_Game_Music_Directory());
+    return relative.empty() ? m_musicfile : relative;
 }
 
 void Level::Set_Music(fs::path filename)

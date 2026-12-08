@@ -608,7 +608,7 @@ bool Audio::Start_Music_Preview(const fs::path& filename, int volume_percent)
     if (!m_music_enabled || !m_initialised || filename.empty())
         return false;
 
-    const auto path = pResource_Manager->Get_Game_Music_Directory() / filename;
+    const auto path = filename.is_absolute() ? filename : pResource_Manager->Get_Game_Music_Directory() / filename;
     auto preview = std::make_unique<sf::Music>();
     if (!preview->openFromFile(path_to_utf8(path).c_str())) {
         Report_Audio_File_Error(path, _("Music file could not be loaded."));

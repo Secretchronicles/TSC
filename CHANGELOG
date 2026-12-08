@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve authored music aliases and write music filenames as UTF-8 in levels.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Resolve relative Windows-style sound source paths when edited in a level.
 		(by Lauri Ojansivu)
 
