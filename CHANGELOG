@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Allow replays to start paused. Press V during playback
+	  to export the remaining frames beside the replay file.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep absolute returns to the starting level working when
 	  a replay is moved. Version 9 records a path fingerprint.
 		(by Lauri Ojansivu)

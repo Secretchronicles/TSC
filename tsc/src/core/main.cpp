@@ -110,14 +110,15 @@ int main(int argc, char** argv)
     const bool playback = argc >= 2 && arguments[1] == "--play-replay";
     const bool recording = argc >= 2 && arguments[1] == "--record-replay";
     if (playback || recording) {
-        const bool has_level = argc > 3 && (recording || arguments[3] != "--video");
+        const bool has_level = argc > 3 && (recording || (arguments[3] != "--video" && arguments[3] != "--paused"));
         const int option = has_level ? 4 : 3;
         const bool has_video_size = argc == option + 4 && arguments[option + 2] == "--video-size";
         const bool export_video = playback && (argc == option + 2 || has_video_size) && arguments[option] == "--video";
+        const bool start_paused = playback && argc == option + 1 && arguments[option] == "--paused";
         const bool has_seed = recording && argc == option + 2 && arguments[option] == "--seed";
-        if (argc < 3 || (recording && !has_level) || (argc != option && !export_video && !has_seed)) {
+        if (argc < 3 || (recording && !has_level) || (argc != option && !export_video && !start_paused && !has_seed)) {
             if (playback)
-                cerr << "--play-replay FILE [LEVEL] [--video FILE.y4m [--video-size WIDTHxHEIGHT]]";
+                cerr << "--play-replay FILE [LEVEL] [--paused | --video FILE.y4m [--video-size WIDTHxHEIGHT]]";
             else
                 cerr << "--record-replay FILE LEVEL [--seed UINT32]";
             cerr << endl;
@@ -139,6 +140,8 @@ int main(int argc, char** argv)
             const auto filename = has_level ? boost::filesystem::absolute(utf8_to_path(arguments[3]))
                                             : boost::filesystem::path();
             replay.Open(utf8_to_path(arguments[2]), filename, playback, seed);
+            if (start_paused)
+                replay.Toggle_Playback_Pause();
             if (export_video)
                 replay.Open_Video(utf8_to_path(arguments[option + 1]),
                     has_video_size ? std::optional(arguments[option + 3]) : std::nullopt);
@@ -163,7 +166,8 @@ int main(int argc, char** argv)
                 cout << "    --upgrade-level LEVEL\tWrite upgraded level XML to standard output" << endl;
                 cout << "-w, --world\tLoad the given world" << endl;
                 cout << "    --record-replay FILE LEVEL [--seed UINT32]\tRecord inputs for a custom level" << endl;
-                cout << "    --play-replay FILE [LEVEL] [--video FILE.y4m [--video-size WIDTHxHEIGHT]]\tPlay a replay, optionally overriding the embedded level or exporting video" << endl;
+                cout << "    --play-replay FILE [LEVEL] [--paused | --video FILE.y4m [--video-size WIDTHxHEIGHT]]\tPlay a replay, optionally overriding the embedded level or exporting video" << endl;
+                cout << "      Space pauses or resumes, Right advances one frame, V exports the remaining frames to FILE.y4m" << endl;
                 cout << "    --print-paths\tShow where the game looks for its files, and exit" << endl;
                 return EXIT_SUCCESS;
             }
@@ -703,6 +707,16 @@ void Update_Game(void)
                         replay.Toggle_Playback_Pause();
                     else if (key->code == sf::Keyboard::Key::Right)
                         replay.Step_Playback();
+                    else if (key->code == sf::Keyboard::Key::V) {
+                        try {
+                            const auto output = replay.Export_Remaining_Video();
+                            std::cout << "Exporting replay video to " << path_to_utf8(output) << std::endl;
+                        }
+                        catch (const std::exception& error) {
+                            std::cerr << error.what() << std::endl;
+                            gp_hud->Set_Text(_("Cannot export the replay video"));
+                        }
+                    }
                 }
             }
         }
@@ -731,7 +745,13 @@ void Update_Game(void)
         game_exit = true;
         return;
     }
+    const bool first_replay_frame = replay_frame && !replay_level_seen;
     replay_level_seen |= replay_frame;
+    // Load the scene even if playback starts paused, then wait before frame zero.
+    if (first_replay_frame && replay.Playing() && !replay.Take_Playback_Step()) {
+        pAudio->Pause_Music();
+        return;
+    }
     if (replay_frame) {
         pFramerate->Set_Fixed_Speedfacor(1.0f);
         pFramerate->Update();

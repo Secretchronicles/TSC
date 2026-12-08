@@ -70,6 +70,7 @@ public:
     std::optional<ReplaySource> Read_Embedded_Transition(const std::string& levelname);
     const std::vector<ReplaySource>* Embedded_Script_Library();
 
+    boost::filesystem::path Export_Remaining_Video();
     void Open_Video(const boost::filesystem::path& filename, std::optional<std::string> size = std::nullopt);
     std::optional<sf::Vector2u> Requested_Video_Size() const { return m_requested_video_size; }
     bool Exporting_Video() const { return !m_video_path.empty(); }
@@ -80,7 +81,7 @@ public:
 private:
     void Start_Recording();
 
-    boost::filesystem::path m_recording_path;
+    boost::filesystem::path m_replay_path;
     boost::filesystem::path m_initial_level_file;
     std::string m_embedded_initial_level;
     boost::filesystem::ifstream m_input;

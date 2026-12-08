@@ -200,6 +200,7 @@ void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::
                        std::optional<std::uint32_t> seed)
 {
     m_initial_level_file = level_file;
+    m_replay_path = replay_file;
     if (playback) {
         m_input.open(replay_file, std::ios::binary);
         m_input.imbue(std::locale::classic());
@@ -251,7 +252,6 @@ void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::
         if (boost::filesystem::exists(replay_file))
             throw std::runtime_error("The replay output file already exists");
         m_level_hash = Level_File_Hash(level_file);
-        m_recording_path = replay_file;
         m_embeds_scripts = true;
         m_seed = seed ? *seed : static_cast<std::uint32_t>(std::time(nullptr));
     }
@@ -300,11 +300,11 @@ const std::vector<ReplaySource>* LevelReplay::Embedded_Script_Library()
 void LevelReplay::Start_Recording()
 {
     boost::system::error_code error;
-    if (boost::filesystem::exists(boost::filesystem::symlink_status(m_recording_path, error)))
+    if (boost::filesystem::exists(boost::filesystem::symlink_status(m_replay_path, error)))
         throw ReplayLevelError("The replay output file already exists");
     if (error && error != boost::system::errc::no_such_file_or_directory)
         throw ReplayLevelError("Cannot check the replay output file");
-    m_output.open(m_recording_path, std::ios::binary);
+    m_output.open(m_replay_path, std::ios::binary);
     if (!m_output)
         throw ReplayLevelError("Cannot open the replay output file");
     m_output.imbue(std::locale::classic());
@@ -492,6 +492,15 @@ bool LevelReplay::Read_Frame(ReplayFrame& frame)
     frame = std::move(parsed);
     ++m_frame_count;
     return true;
+}
+
+boost::filesystem::path LevelReplay::Export_Remaining_Video()
+{
+    auto output = boost::filesystem::path(m_replay_path).concat(".y4m");
+    Open_Video(output);
+    m_playback_paused = false;
+    m_pending_steps = 0;
+    return m_video_path;
 }
 
 void LevelReplay::Open_Video(const boost::filesystem::path& filename, std::optional<std::string> size)
