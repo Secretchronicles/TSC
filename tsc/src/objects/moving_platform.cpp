@@ -347,7 +347,7 @@ void MovingPlatform::Set_Massive_Type(MassiveType new_type)
     if (m_massive_type == MASS_MASSIVE) {
         m_can_be_ground = true;
     }
-    else if (m_massive_type == MASS_PASSIVE) {
+    else if (m_massive_type == MASS_PASSIVE || m_massive_type == MASS_FRONT_PASSIVE) {
         m_can_be_ground = false;
     }
     else if (m_massive_type == MASS_HALFMASSIVE) {
@@ -356,6 +356,9 @@ void MovingPlatform::Set_Massive_Type(MassiveType new_type)
     else if (m_massive_type == MASS_CLIMBABLE) {
         m_can_be_ground = false;
     }
+
+    if (!m_can_be_ground)
+        Release_Riders();
 }
 
 void MovingPlatform::Set_Direction(const ObjectDirection dir, bool new_start_direction /* = false */)

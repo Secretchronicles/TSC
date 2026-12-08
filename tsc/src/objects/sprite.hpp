@@ -623,6 +623,7 @@ namespace TSC {
         virtual Sprite* Create_Copy() const;
 
         bool Can_Update_In_Range() const;
+        void Release_Riders();
         virtual bool Saves_Position_And_Active_State() const { return false; }
         void Restore_Saved_Position(SaveLevelObject& save);
         bool Save_Changed_Position(xmlpp::Element* node) const;
@@ -644,7 +645,6 @@ namespace TSC {
         friend class SpriteManager;
         friend class MovingSprite;
 
-        void Release_Riders();
         std::vector<MovingSprite*> m_ground_riders;
 
         SpriteManager* m_player_scene = nullptr;
