@@ -248,11 +248,18 @@ void Handle_Game_Events(void)
             }
 
             Handle_Generic_Game_Events(current_game_action_data_start);
-            // Keep the menu alive until the selected save has been validated.
-            if (current_game_action_data_middle.exists("load_savegame") &&
-                !pSavegame->Load_Game(current_game_action_data_middle.getValueAsInteger("load_savegame"), true)) {
-                Handle_Generic_Game_Events(current_game_action_data_end);
-                return;
+            // Keep the menu alive until the selected save has been restored.
+            if (current_game_action_data_middle.exists("load_savegame")) {
+                const auto save_slot = current_game_action_data_middle.getValueAsInteger("load_savegame");
+                const auto save_type = pSavegame->Load_Game(save_slot, true);
+                if (!save_type) {
+                    pAudio->Play_Sound("error.ogg");
+                    Handle_Generic_Game_Events(current_game_action_data_end);
+                    return;
+                }
+                // The slot contents can change between the menu preview and the load.
+                new_mode = save_type == 1 ? MODE_LEVEL : MODE_OVERWORLD;
+                pAudio->Play_Sound("savegame_load.ogg");
             }
             Leave_Game_Mode(new_mode);
             Handle_Generic_Game_Events(current_game_action_data_middle);

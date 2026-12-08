@@ -148,7 +148,6 @@ bool MenuSavegames::Button_Load_Clicked(const CEGUI::EventArgs& event)
         return true;
     }
 
-    pAudio->Play_Sound("savegame_load.ogg");
     const auto level_name = p_savegame->Get_Active_Level();
     delete p_savegame;
 
