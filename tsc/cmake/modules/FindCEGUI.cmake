@@ -96,6 +96,31 @@ macro(find_cegui_library LIBNAME)
       set(CEGUI_${LIBNAME}_LIBRARY "CEGUI_${LIBNAME}_LIBRARY-NOTFOUND")
     endif()
   endif()
+  set(_CEGUI_${LIBNAME}_link "${CEGUI_${LIBNAME}_LIBRARY}")
+  if (_CEGUI_multi_debug AND CEGUI_${LIBNAME}_LIBRARY)
+    if (CEGUI_${LIBNAME}_LIBRARY MATCHES "${_CEGUI_static_suffix}")
+      set(_CEGUI_names ${_CEGUI_static_names})
+    else()
+      set(_CEGUI_names ${_CEGUI_shared_names})
+    endif()
+    list(TRANSFORM _CEGUI_names APPEND "_d")
+    find_library(CEGUI_${LIBNAME}_DEBUG_LIBRARY NAMES ${_CEGUI_names}
+      HINTS ${PKG_CEGUI_LIBRARY_DIRS} PATH_SUFFIXES cegui-0.8)
+    mark_as_advanced(CEGUI_${LIBNAME}_DEBUG_LIBRARY)
+    if ("${LIBNAME}" STREQUAL "Base" AND NOT CEGUI_Base_DEBUG_LIBRARY)
+      # Some installed packages use the same library for every configuration.
+      set(_CEGUI_multi_debug FALSE)
+    elseif (NOT CEGUI_${LIBNAME}_DEBUG_LIBRARY OR
+            (CEGUI_${LIBNAME}_DEBUG_LIBRARY MATCHES "${_CEGUI_static_suffix}" AND
+             NOT CEGUI_${LIBNAME}_LIBRARY MATCHES "${_CEGUI_static_suffix}") OR
+            (CEGUI_${LIBNAME}_LIBRARY MATCHES "${_CEGUI_static_suffix}" AND
+             NOT CEGUI_${LIBNAME}_DEBUG_LIBRARY MATCHES "${_CEGUI_static_suffix}"))
+      set(CEGUI_${LIBNAME}_LIBRARY "CEGUI_${LIBNAME}_LIBRARY-NOTFOUND")
+    else()
+      set(_CEGUI_${LIBNAME}_link
+        "$<IF:$<CONFIG:Debug>,${CEGUI_${LIBNAME}_DEBUG_LIBRARY},${CEGUI_${LIBNAME}_LIBRARY}>")
+    endif()
+  endif()
   mark_as_advanced(CEGUI_${LIBNAME}_LIBRARY)
 endmacro()
 
@@ -105,6 +130,10 @@ set(_CEGUI_static_suffix "_Static(_d)?[.](a|lib)$")
 set(_CEGUI_debug FALSE)
 if ((WIN32 OR APPLE) AND CMAKE_BUILD_TYPE MATCHES "^[Dd][Ee][Bb][Uu][Gg]$")
   set(_CEGUI_debug TRUE)
+endif()
+set(_CEGUI_multi_debug FALSE)
+if ((WIN32 OR APPLE) AND CMAKE_CONFIGURATION_TYPES)
+  set(_CEGUI_multi_debug TRUE)
 endif()
 set(_CEGUI_static FALSE)
 find_cegui_library(Base)
@@ -133,7 +162,7 @@ foreach(COMPONENT IN LISTS CEGUI_FIND_COMPONENTS)
   if(CEGUI_${COMPONENT}Renderer_LIBRARY)
     set(_CEGUI_has_renderer TRUE)
     set(CEGUI_${COMPONENT}_FOUND TRUE)
-    list(APPEND CEGUI_RENDERER_LIBRARIES ${CEGUI_${COMPONENT}Renderer_LIBRARY})
+    list(APPEND CEGUI_RENDERER_LIBRARIES "${_CEGUI_${COMPONENT}Renderer_link}")
   else()
     set(CEGUI_${COMPONENT}_FOUND FALSE)
   endif()
@@ -142,10 +171,10 @@ endforeach()
 # Keep the renderer libraries ahead of the common libraries for static linking.
 set(CEGUI_LIBRARIES
   ${CEGUI_RENDERER_LIBRARIES}
-  ${CEGUI_Base_LIBRARY}
-  ${CEGUI_CoreWindowRendererSet_LIBRARY}
-  ${CEGUI_STBImageCodec_LIBRARY}
-  ${CEGUI_${_CEGUI_parser}_LIBRARY})
+  ${_CEGUI_Base_link}
+  ${_CEGUI_CoreWindowRendererSet_link}
+  ${_CEGUI_STBImageCodec_link}
+  ${_CEGUI_${_CEGUI_parser}_link})
 
 ########################################
 # Flags
@@ -159,8 +188,8 @@ set(_CEGUI_static_requirements)
 if (_CEGUI_static)
   list(APPEND CEGUI_DEFINITIONS -DCEGUI_STATIC)
   # Put the base archive after the modules that reference it.
-  list(REMOVE_ITEM CEGUI_LIBRARIES "${CEGUI_Base_LIBRARY}")
-  list(APPEND CEGUI_LIBRARIES "${CEGUI_Base_LIBRARY}")
+  list(REMOVE_ITEM CEGUI_LIBRARIES "${_CEGUI_Base_link}")
+  list(APPEND CEGUI_LIBRARIES "${_CEGUI_Base_link}")
 
   # The archives do not carry the link interface of CEGUI's build targets.
   # Use its installed config header to find the enabled optional libraries.

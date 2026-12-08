@@ -413,6 +413,15 @@ if(WIN32)
     get_filename_component(TSC_CEGUI_RUNTIME_MODULE "${CEGUI_CoreWindowRendererSet_LIBRARY}" NAME)
     string(REGEX REPLACE "\\.(dll\\.a|lib|a)$" ".dll" TSC_CEGUI_RUNTIME_MODULE "${TSC_CEGUI_RUNTIME_MODULE}")
     set(TSC_CEGUI_RUNTIME_DIRS "${_cegui_dir}/../bin;${_cegui_dir}")
+    if (_CEGUI_multi_debug)
+      get_filename_component(_cegui_debug_dir "${CEGUI_CoreWindowRendererSet_DEBUG_LIBRARY}" DIRECTORY)
+      get_filename_component(_cegui_debug_module "${CEGUI_CoreWindowRendererSet_DEBUG_LIBRARY}" NAME)
+      string(REGEX REPLACE "\\.(dll\\.a|lib|a)$" ".dll" _cegui_debug_module "${_cegui_debug_module}")
+      set(TSC_CEGUI_RUNTIME_MODULE
+        "$<IF:$<CONFIG:Debug>,${_cegui_debug_module},${TSC_CEGUI_RUNTIME_MODULE}>")
+      set(TSC_CEGUI_RUNTIME_DIRS
+        "$<IF:$<CONFIG:Debug>,${_cegui_debug_dir}/../bin;${_cegui_debug_dir},${TSC_CEGUI_RUNTIME_DIRS}>")
+    endif()
   endif()
 
   cmake_policy(PUSH)
