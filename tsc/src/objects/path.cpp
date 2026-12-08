@@ -94,6 +94,10 @@ void PathState::Load_From_Savegame(SaveLevelObject* save_object)
     if (save_object->exists("forward")) {
         m_forward = string_to_int(save_object->Get_Value("forward")) > 0;
     }
+
+    // A script may supply a missing route after the save has been loaded.
+    if (!m_path && !m_path_identifier.empty() && save_object->exists("current_segment"))
+        m_restore_cursor_on_link = true;
 }
 
 bool PathState::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
@@ -164,25 +168,24 @@ Path* PathState::Get_Path_Object(const std::string& identifier) const
 
 void PathState::Set_Path_Identifier(const std::string& path)
 {
-    // remove old link
-    if (m_path) {
-        m_path->Remove_Link(this);
-    }
-
-    // set path
     m_path_identifier = path;
+    m_restore_cursor_on_link = false;
+    Init_Link();
+}
+
+void PathState::Init_Link()
+{
+    // Remove the old link and look up the route in the current scene.
+    if (m_path)
+        m_path->Remove_Link(this);
     m_path = Get_Path_Object(m_path_identifier);
-
-    // not found
-    if (!m_path) {
+    if (!m_path)
         return;
-    }
 
-    // create link
     m_path->Create_Link(this);
-
-    // set position to start
-    Move_Reset();
+    if (!m_restore_cursor_on_link)
+        Move_Reset();
+    m_restore_cursor_on_link = false;
 }
 
 void PathState::Path_Destroyed_Event(void)

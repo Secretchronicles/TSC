@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep saved platform and enemy route progress when the
+	  route becomes available after loading.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep moving platforms and enemies on their routes when
 	  a path is moved during play.
 		(by Lauri Ojansivu)

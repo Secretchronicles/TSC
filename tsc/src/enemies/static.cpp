@@ -102,7 +102,7 @@ void StaticEnemy::Init(void)
 void StaticEnemy::Init_Links(void)
 {
     // link to parent path
-    m_path_state.Set_Path_Identifier(m_path_state.m_path_identifier);
+    m_path_state.Init_Link();
 }
 
 StaticEnemy* StaticEnemy::Create_Copy() const

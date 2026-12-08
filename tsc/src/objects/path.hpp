@@ -60,6 +60,8 @@ namespace TSC {
          * sets the position back to the start
         */
         void Set_Path_Identifier(const std::string& path);
+        // Link to the current identifier during scene initialization.
+        void Init_Link();
         // event if parent path got destroyed
         void Path_Destroyed_Event(void);
 
@@ -103,6 +105,9 @@ namespace TSC {
         float m_current_segment_pos;
         // current segment
         unsigned int m_current_segment;
+
+    private:
+        bool m_restore_cursor_on_link = false;
     };
 
     /* *** *** *** *** *** *** *** PathSegment *** *** *** *** *** *** *** *** *** *** */
