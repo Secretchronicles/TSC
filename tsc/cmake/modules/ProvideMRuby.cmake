@@ -1,8 +1,6 @@
 if (USE_SYSTEM_MRUBY)
-  find_path(MRuby_INCLUDE_DIR mruby.h)
-  find_library(MRuby_LIBRARIES mruby mruby_core)
-
-  message("-- Scripting engine enabled; found mruby at ${MRuby_LIBRARIES}")
+  find_package(MRuby REQUIRED)
+  set(MRuby_LIBRARIES MRuby::MRuby)
 else()
   message("-- Scripting engine enabled: building mruby statically")
 
