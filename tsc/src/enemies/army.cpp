@@ -633,11 +633,9 @@ namespace TSC {
         }
 
         if (obj->m_massive_type == MASS_MASSIVE) {
-            switch (obj->m_type) {
-            case TYPE_PLAYER: {
-                const auto* player = dynamic_cast<const LevelPlayer*>(obj);
+            if (const auto* player = dynamic_cast<const LevelPlayer*>(obj)) {
                 // Ignore contact while the kicked shell clears the player.
-                if (!player || Is_In_Kick_Cooldown()) {
+                if (Is_In_Kick_Cooldown()) {
                     return COL_VTYPE_NOT_VALID;
                 }
                 // Lemon contact is lethal to the Army, while damage cooldown only protects Alex.
@@ -647,9 +645,10 @@ namespace TSC {
                 if (player->m_invincible > 0.0f) {
                     return COL_VTYPE_NOT_VALID;
                 }
-
-                break;
+                return COL_VTYPE_BLOCKING;
             }
+
+            switch (obj->m_type) {
             case TYPE_FLYON: {
                 // if walking
                 if (m_army_state == ARMY_WALK) {
