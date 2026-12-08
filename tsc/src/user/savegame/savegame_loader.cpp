@@ -284,9 +284,18 @@ void SavegameLoader::handle_level()
     p_savelevel->m_authored_source = Glib::Base64::decode(m_current_properties["level_source"]);
     if (m_current_properties.exists("removed_authored_objects")) {
         std::istringstream removed(m_current_properties["removed_authored_objects"]);
+        removed.imbue(std::locale::classic());
+        const auto read_index = [&removed](int& value) {
+            std::string token;
+            if (!(removed >> token))
+                return false;
+            const auto* end = token.data() + token.size();
+            const auto parsed = std::from_chars(token.data(), end, value);
+            return parsed.ec == std::errc{} && parsed.ptr == end && value > 0;
+        };
         while (!(removed >> std::ws).eof()) {
             int tag, part;
-            if (!(removed >> tag >> part) || tag <= 0 || part <= 0) {
+            if (!read_index(tag) || !read_index(part)) {
                 p_savelevel->m_removed_authored_objects.clear();
                 break;
             }

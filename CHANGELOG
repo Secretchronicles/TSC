@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Validate saved removal markers before removing authored objects.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Reject malformed UIDs in saved spawned object definitions.
 		(by Lauri Ojansivu)
 
