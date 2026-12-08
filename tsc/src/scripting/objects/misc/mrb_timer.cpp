@@ -188,6 +188,7 @@ void Timer::Start()
     m_callback_enabled = std::make_shared<bool>(true);
     m_halt = false;
     m_stopped = false;
+    m_paused = mp_mruby->Timers_Paused();
     m_simulation_clock = Get_Level_Replay().Uses_Deterministic_Scripts();
     if (m_simulation_clock)
         m_replay_elapsed = 0;

@@ -73,7 +73,6 @@
 #include "../core/filesystem/relative.hpp"
 #include "../overworld/world_editor.hpp"
 #include "../scripting/events/key_down_event.hpp"
-#include "../scripting/objects/misc/mrb_timer.hpp"
 #include "../core/global_basic.hpp"
 
 using namespace std;
@@ -1803,26 +1802,8 @@ void Level::Restore_Script_State(std::vector<ScriptData> data, bool defer_until_
 
 void Level::Pause_All_Timers(bool pause)
 {
-    using namespace Scripting;
-
-    // Get Ruby Timer class
-    mrb_state* p_state = m_mruby->Get_MRuby_State();
-    mrb_value klass    = mrb_obj_value(mrb_class_get(p_state, "Timer"));
-    mrb_value timers   = mrb_iv_get(p_state, klass, mrb_intern_cstr(p_state, "instances"));
-
-    // The timer class stores all its instances in the "instances"
-    // class-instance variable (cf. Timer.new source code). Iterate it.
-    mrb_int len = RARRAY_LEN(timers);
-    for(mrb_int i=0; i < len; i++) {
-        // Wire out the underlying C++ timer and pause it.
-        mrb_value rb_timer = mrb_ary_ref(p_state, timers, i);
-        Timer* p_timer = Get_Data_Ptr<Timer>(p_state, rb_timer);
-
-        if (pause)
-            p_timer->Pause();
-        else
-            p_timer->Continue();
-    }
+    if (m_mruby)
+        m_mruby->Set_Timers_Paused(pause);
 }
 
 void Level::Continue_All_Timers()

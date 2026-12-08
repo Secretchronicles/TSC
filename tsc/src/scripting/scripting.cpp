@@ -88,6 +88,8 @@
 // Extern
 mrb_data_type TSC::Scripting::rtTSC_Scriptable = {"TscScriptable", NULL};
 
+#include <iterator>
+
 using namespace std;
 
 namespace TSC {
@@ -392,8 +394,26 @@ void MRubyInterpreter::Register_Callback(mrb_value callback, std::shared_ptr<con
     m_callbacks.push_back({callback, std::move(enabled)});
 }
 
+void MRubyInterpreter::Set_Timers_Paused(bool paused)
+{
+    m_timers_paused = paused;
+    const auto klass = mrb_obj_value(mrb_class_get(mp_mruby, "Timer"));
+    const auto timers = mrb_iv_get(mp_mruby, klass, mrb_intern_cstr(mp_mruby, "instances"));
+    const auto count = RARRAY_LEN(timers);
+    for (mrb_int index = 0; index < count; ++index) {
+        auto* timer = Get_Data_Ptr<Timer>(mp_mruby, mrb_ary_ref(mp_mruby, timers, index));
+        if (paused)
+            timer->Pause();
+        else
+            timer->Continue();
+    }
+}
+
 void MRubyInterpreter::Evaluate_Timer_Callbacks()
 {
+    if (m_timers_paused)
+        return;
+
     if (Get_Level_Replay().Uses_Deterministic_Scripts())
         Advance_Replay_Timers(mp_mruby);
 
@@ -404,7 +424,16 @@ void MRubyInterpreter::Evaluate_Timer_Callbacks()
     }
 
     // Ruby can stop a timer and join a worker that is trying to queue another callback.
-    for (const auto& pending : callbacks) {
+    for (auto next = callbacks.begin(); next != callbacks.end(); ++next) {
+        if (m_timers_paused) {
+            // Keep the older queued callbacks ahead of any that arrived during dispatch.
+            boost::lock_guard<boost::mutex> lock(m_callback_mutex);
+            m_callbacks.insert(m_callbacks.begin(), std::make_move_iterator(next),
+                               std::make_move_iterator(callbacks.end()));
+            break;
+        }
+
+        const auto& pending = *next;
         if (pending.enabled && !*pending.enabled)
             continue;
         mrb_funcall(mp_mruby, pending.callback, "call", 0);

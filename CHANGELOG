@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Pause new timers and pending Ruby callbacks while a level is suspended.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Let a completed one-shot Ruby timer start again in normal play.
 		(by Lauri Ojansivu)
 

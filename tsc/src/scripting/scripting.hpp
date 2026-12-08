@@ -93,6 +93,8 @@ namespace TSC {
             void Register_Callback(mrb_value callback, std::shared_ptr<const bool> enabled = {});
             // Runs queued timer callbacks on the main thread.
             void Evaluate_Timer_Callbacks();
+            void Set_Timers_Paused(bool paused);
+            bool Timers_Paused() const { return m_timers_paused; }
             // Returns the underlying mrb_state*.
             mrb_state* Get_MRuby_State();
             // Returns the game console execution context.
@@ -112,6 +114,7 @@ namespace TSC {
                 std::shared_ptr<const bool> enabled;
             };
             std::vector<PendingCallback> m_callbacks;
+            bool m_timers_paused = false;
             boost::mutex m_callback_mutex;
 
             // Load all MRuby wrapper classes for the C++ classes
