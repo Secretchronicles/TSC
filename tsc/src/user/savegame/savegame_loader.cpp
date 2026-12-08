@@ -316,7 +316,12 @@ void SavegameLoader::handle_level()
     p_savelevel->m_name         = m_current_properties["level_name"];
     p_savelevel->m_source_filename = m_current_properties["source_filename"];
     p_savelevel->m_source_user_level = m_current_properties.fetch<bool>("source_user_level", false);
-    p_savelevel->m_authored_source = Glib::Base64::decode(m_current_properties["level_source"]);
+    const auto& encoded_source = m_current_properties["level_source"];
+    if (!encoded_source.empty()) {
+        p_savelevel->m_authored_source = Glib::Base64::decode(encoded_source);
+        if (Glib::Base64::encode(p_savelevel->m_authored_source) != encoded_source)
+            throw xmlpp::parse_error("Invalid embedded source for saved level '" + p_savelevel->m_name + "'");
+    }
     if (m_current_properties.exists("removed_authored_objects")) {
         std::istringstream removed(m_current_properties["removed_authored_objects"]);
         removed.imbue(std::locale::classic());
