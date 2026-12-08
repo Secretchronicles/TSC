@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Ignore malformed path follower segment and direction in saved games.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve the exact origins of moved paths in saved games.
 		(by Lauri Ojansivu)
 

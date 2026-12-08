@@ -77,20 +77,21 @@ void PathState::Load_From_Savegame(SaveLevelObject* save_object)
     m_pos_x = save_object->Read_Float("new_pos_x").value_or(m_pos_x);
     m_pos_y = save_object->Read_Float("new_pos_y").value_or(m_pos_y);
 
-    // current segment
-    if (save_object->exists("current_segment")) {
-        m_current_segment = string_to_int(save_object->Get_Value("current_segment"));
+    const auto segment = save_object->Read_Int("current_segment");
+    const bool valid_segment = segment && *segment >= 0;
+    if (valid_segment) {
+        m_current_segment = *segment;
+        // Check the restored cursor when the current route geometry is available.
+        if (!m_path_identifier.empty())
+            m_saved_cursor_pending = true;
     }
-    // Older saves used current_segmant_pos for the same offset.
-    const auto* offset = save_object->exists("current_segment_pos") ? "current_segment_pos" : "current_segmant_pos";
-    m_current_segment_pos = save_object->Read_Float(offset).value_or(m_current_segment_pos);
-    if (save_object->exists("forward")) {
-        m_forward = string_to_int(save_object->Get_Value("forward")) > 0;
+    if (valid_segment || !save_object->exists("current_segment")) {
+        // Older saves used current_segmant_pos for the same offset.
+        const auto* offset = save_object->exists("current_segment_pos") ? "current_segment_pos" : "current_segmant_pos";
+        m_current_segment_pos = save_object->Read_Float(offset).value_or(m_current_segment_pos);
     }
-
-    // Check the restored cursor when the current route geometry is available.
-    if (!m_path_identifier.empty() && save_object->exists("current_segment"))
-        m_saved_cursor_pending = true;
+    if (const auto forward = save_object->Read_Int("forward"); forward && (*forward == 0 || *forward == 1))
+        m_forward = *forward == 1;
 }
 
 bool PathState::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
