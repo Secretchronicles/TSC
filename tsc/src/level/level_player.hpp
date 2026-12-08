@@ -134,6 +134,7 @@ namespace TSC {
          * doesn't reload images
         */
         void Parachute(bool enable);
+        void Reset_Gravity_Tuning();
         // Start falling
         void Start_Falling(void);
         // Update falling

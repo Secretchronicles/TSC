@@ -657,16 +657,20 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
         if (save_type == 1 && savegame->m_player_direction)
             pLevel_Player->Set_Direction(*savegame->m_player_direction);
         pLevel_Player -> Set_Moving_State(static_cast<MovingSpriteState>(savegame->m_player_state));
-        if (save_type == 1 && savegame->m_player_gravity_tuning) {
-            const auto& tuning = *savegame->m_player_gravity_tuning;
-            pLevel_Player->Parachute(tuning.parachute);
-            pLevel_Player->Set_Gravity_Scale(tuning.scale);
-            pLevel_Player->m_gravity_max = tuning.terminal_velocity;
-        }
         if (save_type == 1 && savegame->m_player_velocity) {
             pLevel_Player->m_velx = savegame->m_player_velocity->m_x;
             pLevel_Player->m_vely = savegame->m_player_velocity->m_y;
         }
+    }
+
+    if (save_type == 1 && savegame->m_player_gravity_tuning) {
+        const auto& tuning = *savegame->m_player_gravity_tuning;
+        pLevel_Player->Parachute(tuning.parachute);
+        pLevel_Player->Set_Gravity_Scale(tuning.scale);
+        pLevel_Player->m_gravity_max = tuning.terminal_velocity;
+    }
+    else {
+        pLevel_Player->Reset_Gravity_Tuning();
     }
 
     if (save_type == 1 && savegame->m_player_cinematic_pose)

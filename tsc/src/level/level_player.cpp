@@ -66,6 +66,7 @@ namespace TSC {
 // Milliseconds to enable power jump when ducking
 const int power_jump_delta = 1000;
 static constexpr float scuba_air_multiplier = 3.0f;
+static constexpr float player_terminal_velocity = 25.0f;
 
 const float LevelPlayer::m_default_pos_x = 200.0f;
 const float LevelPlayer::m_default_pos_y = -300.0f;
@@ -86,7 +87,7 @@ LevelPlayer::LevelPlayer(SpriteManager* sprite_manager)
     m_name = "Alex";
 
     m_pos_z = Sprite::m_pos_z_player;
-    m_gravity_max = 25.0f;
+    m_gravity_max = player_terminal_velocity;
     m_images.reserve(20);
     m_ducked_counter = 0;
     m_ducked_animation_counter = 0.0f;
@@ -964,8 +965,15 @@ void LevelPlayer::Parachute(bool enable)
         m_gravity_max = 10.0f;
     }
     else {
-        m_gravity_max = 25.0f;
+        m_gravity_max = player_terminal_velocity;
     }
+}
+
+void LevelPlayer::Reset_Gravity_Tuning()
+{
+    m_parachute = false;
+    m_gravity_max = player_terminal_velocity;
+    Set_Gravity_Scale(1.0f);
 }
 
 void LevelPlayer::Start_Falling(void)
@@ -2008,7 +2016,7 @@ bool LevelPlayer::Change_Size(float x, float y, bool only_check /* = false */)
 void LevelPlayer::Reset_Save(void)
 {
     pLevel_Manager->m_game_values = {};
-    Set_Gravity_Scale(1.0f);
+    Reset_Gravity_Tuning();
     m_scuba_gear = false;
     // reset worlds
     pOverworld_Manager->Reset();
