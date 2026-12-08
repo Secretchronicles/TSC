@@ -95,9 +95,9 @@ void PathState::Load_From_Savegame(SaveLevelObject* save_object)
         m_forward = string_to_int(save_object->Get_Value("forward")) > 0;
     }
 
-    // A script may supply a missing route after the save has been loaded.
-    if (!m_path && !m_path_identifier.empty() && save_object->exists("current_segment"))
-        m_restore_cursor_on_link = true;
+    // Check the restored cursor when the current route geometry is available.
+    if (!m_path_identifier.empty() && save_object->exists("current_segment"))
+        m_saved_cursor_pending = true;
 }
 
 bool PathState::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
@@ -169,7 +169,7 @@ Path* PathState::Get_Path_Object(const std::string& identifier) const
 void PathState::Set_Path_Identifier(const std::string& path)
 {
     m_path_identifier = path;
-    m_restore_cursor_on_link = false;
+    m_saved_cursor_pending = false;
     Init_Link();
 }
 
@@ -183,9 +183,8 @@ void PathState::Init_Link()
         return;
 
     m_path->Create_Link(this);
-    if (!m_restore_cursor_on_link)
+    if (!m_saved_cursor_pending)
         Move_Reset();
-    m_restore_cursor_on_link = false;
 }
 
 void PathState::Path_Destroyed_Event(void)
@@ -272,6 +271,21 @@ bool PathState::Path_Move(float distance, float* camera_pause_seconds,
 
     if (!m_path) {
         return false;
+    }
+
+    if (m_saved_cursor_pending && !m_path->m_segments.empty()) {
+        m_saved_cursor_pending = false;
+        // A saved segment may have been removed or shortened since saving.
+        if (m_current_segment >= m_path->m_segments.size()) {
+            Move_Reset();
+        }
+        else if (!std::isfinite(m_current_segment_pos)) {
+            Move_From_Segment(m_current_segment);
+        }
+        else {
+            const auto& segment = m_path->m_segments[m_current_segment];
+            m_current_segment_pos = std::clamp(m_current_segment_pos, 0.0f, segment.m_distance);
+        }
     }
 
     // invalid slot

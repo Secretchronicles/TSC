@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep saved route followers moving when their saved
+	  segment has been removed or shortened.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep saved platform and enemy route progress when the
 	  route becomes available after loading.
 		(by Lauri Ojansivu)

@@ -107,7 +107,7 @@ namespace TSC {
         unsigned int m_current_segment;
 
     private:
-        bool m_restore_cursor_on_link = false;
+        bool m_saved_cursor_pending = false;
     };
 
     /* *** *** *** *** *** *** *** PathSegment *** *** *** *** *** *** *** *** *** *** */
