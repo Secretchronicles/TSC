@@ -485,7 +485,7 @@ void Spikeball::Handle_Collision_Massive(ObjectCollision* collision)
     }
 }
 
-void Spikeball::Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2)
+void Spikeball::Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2, LevelPlayer*)
 {
     if (cdirection == DIR_DOWN) {
         m_vely = -10.0f;

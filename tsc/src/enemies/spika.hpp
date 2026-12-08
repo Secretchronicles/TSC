@@ -73,7 +73,7 @@ namespace TSC {
         // collision with massive
         virtual void Handle_Collision_Massive(ObjectCollision* collision);
         // collision from a box
-        virtual void Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2);
+        virtual void Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2, LevelPlayer* player);
 
     public:
         // Color

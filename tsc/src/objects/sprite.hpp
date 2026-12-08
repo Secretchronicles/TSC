@@ -29,6 +29,7 @@
 namespace TSC {
 
     class MovingSprite;
+    class LevelPlayer;
 
     /* *** *** *** *** *** *** *** CollidingSprite *** *** *** *** *** *** *** *** *** *** */
 
@@ -105,14 +106,15 @@ namespace TSC {
          * is on top of a box that is being activated currently; in 90%
          * of the cases `cdirection' will be DIR_BOTTOM as the box is below
          * you. Still, it moves around a little bit so you may also get
-         * another direction.
+         * another direction. The player argument names the actor receiving
+         * credit for the hit and can be null.
          */
-        virtual void Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2) {};
+        virtual void Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2, LevelPlayer* player) {};
 
         // A box dispatches this collision to the sprite it moves against.
-        static void Dispatch_Box_Collision(CollidingSprite& target, ObjectDirection direction, GLRect* bounds)
+        static void Dispatch_Box_Collision(CollidingSprite& target, ObjectDirection direction, GLRect* bounds, LevelPlayer* player)
         {
-            target.Handle_Collision_Box(direction, bounds);
+            target.Handle_Collision_Box(direction, bounds, player);
         }
 
     public:

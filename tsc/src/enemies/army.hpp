@@ -119,7 +119,7 @@ namespace TSC {
         virtual void Handle_Collision_Enemy(ObjectCollision* collision);
         // collision with massive
         virtual void Handle_Collision_Massive(ObjectCollision* collision);
-        virtual void Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2);
+        virtual void Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2, LevelPlayer* player);
 
     public:
         // editor activation

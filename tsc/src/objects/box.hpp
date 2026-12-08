@@ -76,7 +76,7 @@ namespace TSC {
         void Update_Collision(void);
 
         // check for collision with objects
-        void Check_Collision(ObjectDirection col_direction);
+        void Check_Collision(ObjectDirection col_direction, LevelPlayer* player);
         // collision with the given enemy
         void Col_Enemy(Sprite* obj);
 

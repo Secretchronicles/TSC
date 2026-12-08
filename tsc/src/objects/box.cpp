@@ -285,7 +285,7 @@ void BaseBox::Activate_Collision(ObjectDirection col_direction, LevelPlayer* pla
     m_move_col_dir = col_direction;
     Update_Valid_Update();
 
-    Check_Collision(Get_Opposite_Direction(m_move_col_dir));
+    Check_Collision(Get_Opposite_Direction(m_move_col_dir), player);
     if (player)
         Activate_For_Player(*player);
     else
@@ -349,8 +349,12 @@ void BaseBox::Update_Collision(void)
     }
 }
 
-void BaseBox::Check_Collision(ObjectDirection col_direction)
+void BaseBox::Check_Collision(ObjectDirection col_direction, LevelPlayer* player)
 {
+    // Actorless hits historically belong to the primary player, if present in this scene.
+    if (!player && m_sprite_manager && pLevel_Player && pLevel_Player->m_sprite_manager == m_sprite_manager)
+        player = pLevel_Player;
+
     // additional direction based check position
     float check_x = 0.0f;
     float check_y = 0.0f;
@@ -377,7 +381,7 @@ void BaseBox::Check_Collision(ObjectDirection col_direction)
         ObjectCollision* col_obj = (*itr);
 
         // send box collision
-        Dispatch_Box_Collision(*col_obj->m_obj, Get_Opposite_Direction(col_obj->m_direction), &m_col_rect);
+        Dispatch_Box_Collision(*col_obj->m_obj, Get_Opposite_Direction(col_obj->m_direction), &m_col_rect, player);
 
     }
 

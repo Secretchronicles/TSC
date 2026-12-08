@@ -382,11 +382,12 @@ void Krush::Handle_Collision_Massive(ObjectCollision* collision)
     }
 }
 
-void Krush::Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2)
+void Krush::Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2, LevelPlayer* player)
 {
     pAudio->Play_Sound(m_kill_sound);
     gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true );
-    pLevel_Player->Add_Kill_Multiplier();
+    if (player)
+        player->Add_Kill_Multiplier();
     DownGrade(true);
 }
 

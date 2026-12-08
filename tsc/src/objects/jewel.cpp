@@ -399,7 +399,7 @@ void FallingJewel::Handle_Collision_Massive(ObjectCollision* collision)
     }
 }
 
-void FallingJewel::Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2)
+void FallingJewel::Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2, LevelPlayer*)
 {
     // if unsupported collision direction
     if (cdirection != DIR_DOWN && cdirection != DIR_LEFT && cdirection != DIR_RIGHT) {

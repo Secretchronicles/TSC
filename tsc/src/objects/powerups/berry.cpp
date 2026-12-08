@@ -294,7 +294,7 @@ void Berry::Handle_Collision_Massive(ObjectCollision* collision)
     Turn_Around(collision->m_direction);
 }
 
-void Berry::Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2)
+void Berry::Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2, LevelPlayer*)
 {
     if (cdirection == DIR_DOWN) {
         m_vely = -30.0f;
