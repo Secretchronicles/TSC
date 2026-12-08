@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep cinematic travel and pause timing consistent when a
+	  single update crosses one or more waypoints.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Open empty routes safely in the level editor by creating
 	  an editable first segment.
 		(by Lauri Ojansivu)

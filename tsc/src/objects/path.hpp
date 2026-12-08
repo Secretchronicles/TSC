@@ -83,9 +83,11 @@ namespace TSC {
          * If distance is negative, walk backwards.
          * A cinematic camera can stop at an authored forward waypoint pause.
         */
-        // A camera may collect the one-based indices of waypoints reached on this step.
+        // A camera may collect the one-based indices of waypoints reached on this step
+        // and the movement budget left when the path pauses or ends.
         bool Path_Move(float distance, float* camera_pause_seconds = nullptr,
-                       std::vector<unsigned int>* camera_waypoints = nullptr);
+                       std::vector<unsigned int>* camera_waypoints = nullptr,
+                       float* unused_distance = nullptr);
 
         // the parent sprite manager
         SpriteManager* m_sprite_manager;

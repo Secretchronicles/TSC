@@ -497,17 +497,26 @@ void Camera::Update(void)
                     Set_Pos(origin.m_x + m_path->m_pos_x - game_res_w * 0.5f,
                             origin.m_y + m_path->m_pos_y - game_res_h * 0.5f);
                 }
-                if (m_path_segment_hold_ticks > 0.0f) {
-                    const float held = std::min(ticks, m_path_segment_hold_ticks);
-                    m_path_segment_hold_ticks -= held;
-                    ticks -= held;
-                }
-                if (ticks > 0.0f && !m_path_at_end) {
+                while (ticks > 0.0f) {
+                    if (m_path_segment_hold_ticks > 0.0f) {
+                        const float held = std::min(ticks, m_path_segment_hold_ticks);
+                        m_path_segment_hold_ticks -= held;
+                        ticks -= held;
+                        if (ticks <= 0.0f)
+                            break;
+                    }
+                    if (m_path_at_end) {
+                        m_path_hold_ticks = std::max(0.0f, m_path_hold_ticks - ticks);
+                        break;
+                    }
+
                     const auto& origin = m_path->m_path->m_col_rect;
                     float waypoint_pause;
+                    float unused_distance;
                     std::vector<unsigned int> waypoints;
                     m_path_at_end = !m_path->Path_Move(m_path_speed * ticks,
-                        &waypoint_pause, &waypoints);
+                        &waypoint_pause, &waypoints, &unused_distance);
+                    ticks = std::min(ticks, unused_distance / m_path_speed);
                     m_path_segment_hold_ticks = waypoint_pause * speedfactor_fps;
                     const auto* path = m_path.get();
                     const auto* route = path->m_path;
@@ -680,9 +689,6 @@ void Camera::Update(void)
                         }
                         place_additional_actors(segment, progress, x, y);
                     }
-                }
-                else if (m_path_at_end) {
-                    m_path_hold_ticks -= ticks;
                 }
 
                 if (m_path_at_end && m_path_segment_hold_ticks <= 0.0f && m_path_hold_ticks <= 0.0f) {

@@ -264,10 +264,12 @@ void PathState::Move_From_Segment(unsigned int segment)
 }
 
 bool PathState::Path_Move(float distance, float* camera_pause_seconds,
-                          std::vector<unsigned int>* camera_waypoints)
+                          std::vector<unsigned int>* camera_waypoints, float* unused_distance)
 {
     if (camera_pause_seconds)
         *camera_pause_seconds = 0.0f;
+    if (unused_distance)
+        *unused_distance = 0.0f;
 
     if (!m_path) {
         return false;
@@ -319,6 +321,8 @@ bool PathState::Path_Move(float distance, float* camera_pause_seconds,
             if (distance > remaining || pause || camera_at_end) {
                 if (pause)
                     *camera_pause_seconds = obj.m_camera_pause_seconds;
+                if (unused_distance && (pause || last_segment))
+                    *unused_distance = std::max(0.0f, distance - remaining);
                 m_pos_x = obj.m_x2;
                 m_pos_y = obj.m_y2;
 
@@ -366,6 +370,8 @@ bool PathState::Path_Move(float distance, float* camera_pause_seconds,
 
                 // finished
                 if (m_current_segment == 0) {
+                    if (unused_distance)
+                        *unused_distance = distance - remaining;
                     // rewind
                     if (m_path->m_rewind) {
                         m_current_segment = m_path->m_segments.size() - 1;
