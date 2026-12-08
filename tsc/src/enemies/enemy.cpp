@@ -175,8 +175,11 @@ std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertic
         if (visibility != TargetVisibility::Ignore) {
             // Range may be measured at the feet, but visibility is checked between the bodies.
             const auto to = rect.Get_pos_middle();
-            const GLRect bounds(std::min(from.m_x, to.m_x), std::min(from.m_y, to.m_y),
-                                std::abs(to.m_x - from.m_x), std::abs(to.m_y - from.m_y));
+            const bool check_dive_path = visibility == TargetVisibility::Require_Clear_Dive;
+            const float half_dive_width = check_dive_path ? m_col_rect.m_w * 0.5f : 0.0f;
+            const float dive_start_bottom = m_col_rect.m_y + m_col_rect.m_h;
+            const GLRect bounds(std::min(from.m_x, to.m_x) - half_dive_width, std::min(from.m_y, to.m_y),
+                                std::abs(to.m_x - from.m_x) + 2.0f * half_dive_width, std::abs(to.m_y - from.m_y));
             objects.clear();
             m_sprite_manager->Get_Colliding_Objects(objects, bounds, false, this);
             for (const auto* object : objects) {
@@ -188,12 +191,13 @@ std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertic
                 if (object->m_massive_type == MASS_MASSIVE && Intersects_Sight_Line(obstacle, from, to))
                     return;
 
-                // One-way platforms only block a dive crossing their top from above.
-                if (visibility == TargetVisibility::Require_Clear_Dive && object->m_massive_type == MASS_HALFMASSIVE &&
-                    from.m_y < obstacle.m_y && to.m_y >= obstacle.m_y) {
-                    const float fraction = (obstacle.m_y - from.m_y) / (to.m_y - from.m_y);
+                // Test where the bottom of the book first crosses the platform's top.
+                if (check_dive_path && object->m_massive_type == MASS_HALFMASSIVE &&
+                    dive_start_bottom < obstacle.m_y && to.m_y >= obstacle.m_y) {
+                    const float fraction = (obstacle.m_y - dive_start_bottom) / (to.m_y - from.m_y);
                     const float x_at_top = from.m_x + fraction * (to.m_x - from.m_x);
-                    if (x_at_top >= obstacle.m_x && x_at_top <= obstacle.m_x + obstacle.m_w)
+                    if (x_at_top + half_dive_width > obstacle.m_x &&
+                        x_at_top - half_dive_width < obstacle.m_x + obstacle.m_w)
                         return;
                 }
             }
