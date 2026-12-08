@@ -606,6 +606,7 @@ void SavegameLoader::handle_player()
     // See handle_old_format_overworld_data() for the old format handler
     if (!m_is_old_format) {
         mp_save->m_overworld_active = m_current_properties["overworld_active"];
+        mp_save->m_overworld_active_id = m_current_properties.fetch<std::string>("overworld_active_id", "");
         mp_save->m_overworld_current_waypoint = m_current_properties.retrieve<int>("overworld_current_waypoint");
         if (m_current_properties.exists("overworld_waypoint_destination")) {
             mp_save->m_overworld_waypoint = SavedWaypointReference{
@@ -633,15 +634,9 @@ void SavegameLoader::handle_old_format_overworld_data()
 
 void SavegameLoader::handle_overworld()
 {
-    std::string name = m_current_properties["name"];
-
-    // is overworld available? We can probably ignore this for in-level saves
-    if (!pOverworld_Manager->Get_from_Name(name))
-        cerr << "Warning: Overworld '" << name << "' in savegame '" << mp_save->m_description << "' could not be found. Trying to continue anyway..." << endl;
-
-    // Create savegame overworld
-    SaveOverworld* p_saveoverworld = new SaveOverworld();
-    p_saveoverworld->m_name = name;
+    auto* p_saveoverworld = new SaveOverworld();
+    p_saveoverworld->m_name = m_current_properties["name"];
+    p_saveoverworld->m_world_id = m_current_properties.fetch<std::string>("world_id", "");
     p_saveoverworld->m_waypoints.swap(m_waypoints); // Clears m_waypoints for the next overworld
     // save
     mp_save->m_overworlds.push_back(p_saveoverworld);

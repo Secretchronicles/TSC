@@ -209,6 +209,8 @@ void Save::Write_To_File(fs::path filepath)
             SaveLevelObject::Write_Float(p_node, "quicksand_submerged", m_quicksand_submerged);
     }
     Add_Property(p_node, "overworld_active", m_overworld_active);
+    if (!m_overworld_active_id.empty())
+        Add_Property(p_node, "overworld_active_id", m_overworld_active_id);
     Add_Property(p_node, "overworld_current_waypoint", m_overworld_current_waypoint);
     if (m_overworld_waypoint) {
         Add_Property(p_node, "overworld_waypoint_destination", m_overworld_waypoint->destination);
@@ -253,6 +255,8 @@ void Save::Write_To_File(fs::path filepath)
         p_node = p_root->add_child("overworld");
         Add_Property(p_node, "name", p_overworld->m_name);
 #endif
+        if (!p_overworld->m_world_id.empty())
+            Add_Property(p_node, "world_id", p_overworld->m_world_id);
 
         SaveOverworldWaypointList::const_iterator wpiter;
         for (wpiter=p_overworld->m_waypoints.begin(); wpiter != p_overworld->m_waypoints.end(); wpiter++) {
@@ -328,6 +332,27 @@ mrb_value Save::Create_MRuby_Object(mrb_state* p_state)
     // See mrb_level.cpp for why the save callback receiver uses LevelClass.
     return mrb_obj_value(Data_Wrap_Struct(p_state, mrb_class_get(p_state, "LevelClass"), &Scripting::rtTSC_Scriptable, this));
 }
+
+namespace {
+
+Overworld* Find_Saved_Overworld(const std::string& name, const std::string& id)
+{
+    Overworld* match = nullptr;
+    for (auto* world : pOverworld_Manager->objects) {
+        const auto key = id.empty() ? world->Get_Name() : path_to_utf8(world->Get_Path().filename());
+        if (key != (id.empty() ? name : id))
+            continue;
+        if (match)
+            return nullptr;
+        match = world;
+    }
+    // Older versions could also identify the active map by its path.
+    if (!match && id.empty() && !name.empty())
+        return pOverworld_Manager->Get_from_Path(utf8_to_path(name));
+    return match;
+}
+
+} // namespace
 
 int Save::Load_Game(unsigned int save_slot, bool reset_session)
 {
@@ -440,9 +465,9 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
     // with conflicting states for the same live waypoint are ambiguous across world records.
     std::map<Waypoint*, const SaveOverworldWaypoint*> waypoint_updates;
     for (const auto* saved_world : savegame->m_overworlds) {
-        auto* overworld = pOverworld_Manager->Get_from_Name(saved_world->m_name);
+        auto* overworld = Find_Saved_Overworld(saved_world->m_name, saved_world->m_world_id);
         if (!overworld) {
-            cerr << "Warning : Savegame " << save_slot << " : Overworld " << saved_world->m_name << " not found" << endl;
+            cerr << "Warning : Savegame " << save_slot << " : Overworld " << saved_world->m_name << " is missing or ambiguous" << endl;
             continue;
         }
 
@@ -478,8 +503,9 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
     }
 
     // if an overworld is active
-    if (!savegame->m_overworld_active.empty()) {
-        if (pOverworld_Manager->Set_Active(savegame->m_overworld_active)) {
+    if (!savegame->m_overworld_active.empty() || !savegame->m_overworld_active_id.empty()) {
+        if (pOverworld_Manager->Set_Active(Find_Saved_Overworld(savegame->m_overworld_active,
+                                                              savegame->m_overworld_active_id))) {
             int index = savegame->m_overworld_current_waypoint;
             if (const auto& reference = savegame->m_overworld_waypoint) {
                 const auto* waypoint = reference->Find_Waypoint(*pActive_Overworld);
@@ -889,6 +915,7 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
         // create Overworld
         SaveOverworld* save_overworld = new SaveOverworld();
         save_overworld->m_name = overworld->Get_Name();
+        save_overworld->m_world_id = path_to_utf8(overworld->Get_Path().filename());
 
         // Waypoints
         for (SpriteList::iterator wp_itr = overworld->m_sprite_manager->objects.begin(); wp_itr != overworld->m_sprite_manager->objects.end(); ++wp_itr) {
@@ -920,6 +947,7 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
     if (pActive_Overworld && Game_Mode_Type != MODE_TYPE_LEVEL_CUSTOM) {
         // set overworld name
         savegame->m_overworld_active = pActive_Overworld->Get_Name();
+        savegame->m_overworld_active_id = path_to_utf8(pActive_Overworld->Get_Path().filename());
 
         const int position = pOverworld_Player->Get_Waypoint_For_Save();
         const auto index = position >= 0 ? static_cast<unsigned int>(position) : pActive_Overworld->m_player_start_waypoint;

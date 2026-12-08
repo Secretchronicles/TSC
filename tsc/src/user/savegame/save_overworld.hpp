@@ -54,6 +54,7 @@ namespace TSC {
         ~SaveOverworld(void);
 
         std::string m_name;
+        std::string m_world_id;
 
         // waypoint data
         SaveOverworldWaypointList m_waypoints;

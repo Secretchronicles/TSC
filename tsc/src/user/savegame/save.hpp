@@ -154,6 +154,7 @@ namespace TSC {
          * if not set game mode is custom level
         */
         std::string m_overworld_active;
+        std::string m_overworld_active_id;
         // current waypoint
         int m_overworld_current_waypoint;
         std::optional<SavedWaypointReference> m_overworld_waypoint;

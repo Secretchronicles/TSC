@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Restore saved world progress using the map file ID instead of the display name.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Ignore conflicting duplicate waypoint records when restoring saved world progress.
 		(by Lauri Ojansivu)
 
