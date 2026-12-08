@@ -143,7 +143,10 @@ def test_replays(tsc, directory):
     run("Europe/Helsinki", "--play-replay", replay, level, "--video", video,
         summary="Played 4 frames (0:00.125)")
     check_video(video)
-    run("UTC", "--play-replay", replay, "--pause-at", "99", summary="Played 4 frames (0:00.125)")
+    past_end = invoke("UTC", "--play-replay", replay, "--pause-at", "99")
+    assert past_end.returncode == 0, past_end.stdout
+    assert "Replay ended before requested pause at frame 99" in past_end.stdout.splitlines(), past_end.stdout
+    assert "Played 4 frames (0:00.125)" in past_end.stdout.splitlines(), past_end.stdout
     run("UTC", "--play-replay", replay, level, "--pause-at", "-1",
         error="Replay pause frame must be an unsigned 64-bit decimal integer")
     original_level = level.read_bytes()

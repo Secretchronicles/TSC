@@ -198,13 +198,16 @@ void Return_From_Menu_Replay(const std::string& result = {})
 
 void Finish_Replay_Playback()
 {
-    const auto frames = Get_Level_Replay().Frame_Count();
+    const auto& replay = Get_Level_Replay();
+    const auto frames = replay.Frame_Count();
     const auto time = Replay_Duration(frames);
     if (menu_replay_active) {
         Return_From_Menu_Replay(string_format(_("Replay duration %s (%llu frames)"),
             time.c_str(), static_cast<unsigned long long>(frames)));
     }
     else {
+        if (const auto pending_pause = replay.Pending_Pause_Frame())
+            std::cout << "Replay ended before requested pause at frame " << *pending_pause << std::endl;
         std::cout << "Played " << frames << " frames (" << time << ")" << std::endl;
         game_exit = true;
     }
