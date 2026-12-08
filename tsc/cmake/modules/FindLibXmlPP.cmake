@@ -24,7 +24,10 @@ if (PkgConfig_FOUND)
   pkg_check_modules(${_xmlpp_pkg} QUIET IMPORTED_TARGET "${_xmlpp_abi}")
 endif()
 
-if (PkgConfig_FOUND AND TARGET PkgConfig::${_xmlpp_pkg})
+# pkgconf can report a module version even when a missing dependency
+# leaves its compile and link metadata empty.
+if (PkgConfig_FOUND AND TARGET PkgConfig::${_xmlpp_pkg} AND
+    ${_xmlpp_pkg}_INCLUDE_DIRS AND ${_xmlpp_pkg}_LIBRARIES)
   set(LibXmlPP_LIBRARIES PkgConfig::${_xmlpp_pkg})
   set(LibXmlPP_INCLUDE_DIRS ${${_xmlpp_pkg}_INCLUDE_DIRS})
   find_package_handle_standard_args(LibXmlPP REQUIRED_VARS LibXmlPP_LIBRARIES
