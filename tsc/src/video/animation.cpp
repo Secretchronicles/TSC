@@ -257,7 +257,7 @@ std::array<GLSurface*, 4> AnimationFireball::Load_Frames()
 }
 
 AnimationFireball::AnimationFireball(SpriteManager* sprite_manager, float posx, float posy, unsigned int power /* = 5 */)
-    : Animation(sprite_manager)
+    : Animation(sprite_manager), m_particle_count(power)
 {
     Set_Pos(posx, posy, true);
 
@@ -267,9 +267,12 @@ AnimationFireball::AnimationFireball(SpriteManager* sprite_manager, float posx, 
 
     // Every particle uses the same frames, so resolve each image once per burst.
     m_frames = Load_Frames();
-    m_particles.resize(power);
+    if (power > m_particles.size())
+        m_large_burst.resize(power);
 
-    for (auto& particle : m_particles) {
+    auto* particles = Particles();
+    for (unsigned int i = 0; i < m_particle_count; ++i) {
+        auto& particle = particles[i];
         particle.velocity_x = Presentation_Random_Float(-2.5f, 5);
         particle.velocity_y = Presentation_Random_Float(-2.5f, 5);
 
@@ -290,7 +293,9 @@ void AnimationFireball::Update(void)
 
     m_time_to_live += pFramerate->m_speed_factor * m_fading_speed;
 
-    for (auto& particle : m_particles) {
+    auto* particles = Particles();
+    for (unsigned int i = 0; i < m_particle_count; ++i) {
+        auto& particle = particles[i];
         if (particle.remaining > 8) {
             particle.frame = 0;
         }
@@ -327,7 +332,9 @@ void AnimationFireball::Draw(SurfaceRequest* request /* = NULL */)
         return;
     }
 
-    for (const auto& particle : m_particles) {
+    const auto* particles = Particles();
+    for (unsigned int i = 0; i < m_particle_count; ++i) {
+        const auto& particle = particles[i];
         auto* particle_request = new SurfaceRequest();
         m_frames[particle.frame]->Blit(particle.x - (pActive_Camera->m_x - m_pos_x),
                                        particle.y - (pActive_Camera->m_y - m_pos_y),

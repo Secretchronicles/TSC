@@ -113,8 +113,16 @@ namespace TSC {
             unsigned int frame = 0;
         };
 
+        Particle* Particles()
+        {
+            return m_large_burst.empty() ? m_particles.data() : m_large_burst.data();
+        }
+
         std::array<GLSurface*, 4> m_frames{};
-        vector<Particle> m_particles;
+        // Projectile impacts use five particles and explosions use ten.
+        std::array<Particle, 10> m_particles{};
+        vector<Particle> m_large_burst;
+        unsigned int m_particle_count;
     };
 
     /* *** *** *** *** *** *** *** Particle Emitter item *** *** *** *** *** *** *** *** *** *** */
