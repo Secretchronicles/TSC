@@ -130,7 +130,19 @@ xmlpp::Element* Rokko::Save_To_XML_Node(xmlpp::Element* p_element)
 
 void Rokko::Load_From_Savegame(SaveLevelObject* save_object)
 {
+    const auto start_direction = Get_Direction_Id(save_object->Get_Value("rokko_start_direction"));
+    if (start_direction >= DIR_LEFT && start_direction <= DIR_DOWN)
+        Set_Direction(start_direction);
+    if (const auto direction = save_object->Read_Int("direction"); direction && *direction >= DIR_LEFT && *direction <= DIR_DOWN)
+        Set_Direction(static_cast<ObjectDirection>(*direction), false);
+
     Enemy::Load_From_Savegame(save_object);
+    if (const auto speed = save_object->Read_Float("rokko_speed"))
+        Set_Speed(*speed);
+    if (const auto distance = save_object->Read_Float("rokko_distance_front"))
+        Set_Max_Distance_Front(*distance);
+    if (const auto distance = save_object->Read_Float("rokko_distance_sides"))
+        Set_Max_Distance_Sides(*distance);
 
     m_manual = save_object->Get_Value("rokko_manual") == "1";
 
@@ -179,6 +191,10 @@ bool Rokko::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
     if (!Enemy::Save_To_Savegame_XML_Node(element))
         return false;
 
+    Add_Property(element, "rokko_start_direction", Get_Direction_Name(m_start_direction));
+    SaveLevelObject::Write_Float(element, "rokko_speed", m_speed);
+    SaveLevelObject::Write_Float(element, "rokko_distance_front", m_max_distance_front);
+    SaveLevelObject::Write_Float(element, "rokko_distance_sides", m_max_distance_sides);
     if (m_manual)
         Add_Property(element, "rokko_manual", 1);
     if (m_dead ? m_active : m_state == STA_FLY)
