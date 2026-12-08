@@ -158,10 +158,13 @@ bool SpriteManager::Delete(size_t array_num, bool delete_data)
     if (array_num >= objects.size())
         return false;
     auto* sprite = objects[array_num];
+    sprite->Release_Riders();
     objects.erase(objects.begin() + array_num);
     Release_UID(sprite);
     if (delete_data)
         delete sprite;
+    else if (auto* moving = dynamic_cast<MovingSprite*>(sprite))
+        moving->Reset_On_Ground();
     return true;
 }
 
@@ -306,6 +309,7 @@ void SpriteManager::Delete_All(bool delayed /* = false */)
                 Scripting::Invalidate_Cached_Sprite(m_script_interpreter->Get_MRuby_State(), obj);
 
             if (obj->m_disallow_managed_delete) {
+                obj->Release_Riders();
                 itr = objects.erase(itr);
             }
             // increment

@@ -89,7 +89,14 @@ MovingSprite::MovingSprite(XmlAttributes& attributes, SpriteManager* sprite_mana
 
 MovingSprite::~MovingSprite(void)
 {
-    //
+    Reset_On_Ground();
+}
+
+void MovingSprite::Set_Sprite_Manager(SpriteManager* sprite_manager)
+{
+    if (m_sprite_manager != sprite_manager)
+        Reset_On_Ground();
+    Sprite::Set_Sprite_Manager(sprite_manager);
 }
 
 void MovingSprite::Load_From_Savegame(SaveLevelObject* save_object)
@@ -1010,10 +1017,32 @@ bool MovingSprite::Is_Out_Of_Level_Bottom(const float move_y) const
     return false;
 }
 
+void MovingSprite::Reset_On_Ground()
+{
+    if (!m_ground_object)
+        return;
+
+    auto& riders = m_ground_object->m_ground_riders;
+    const auto rider = std::find(riders.begin(), riders.end(), this);
+    if (rider != riders.end())
+        riders.erase(rider);
+    m_ground_object = nullptr;
+}
+
+void MovingSprite::Track_Ground(Sprite& support)
+{
+    if (m_ground_object == &support)
+        return;
+
+    Reset_On_Ground();
+    support.m_ground_riders.push_back(this);
+    m_ground_object = &support;
+}
+
 bool MovingSprite::Set_On_Ground(Sprite* obj, bool set_on_top /* = true */)
 {
     // invalid or can't be on ground
-    if (!obj || !m_can_be_on_ground || Ignores_Terrain(obj)) {
+    if (!obj || !obj->m_active || obj->m_auto_destroy || !m_can_be_on_ground || Ignores_Terrain(obj)) {
         return false;
     }
 
@@ -1023,7 +1052,7 @@ bool MovingSprite::Set_On_Ground(Sprite* obj, bool set_on_top /* = true */)
     }
 
     // set groundobject
-    m_ground_object = obj;
+    Track_Ground(*obj);
     // set on top
     if (set_on_top) {
         Set_On_Top(m_ground_object, false);
@@ -1418,7 +1447,7 @@ CollisionValidType MovingSprite::Validate_Rider_Collision(Sprite* sprite, Collis
         else if (m_massive_type == MASS_MASSIVE) {
             // always pick up
             if (rider->m_ground_object != this) {
-                rider->m_ground_object = this;
+                rider->Track_Ground(*this);
                 return COL_VTYPE_NOT_VALID;
             }
         }

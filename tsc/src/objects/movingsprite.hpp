@@ -64,6 +64,7 @@ namespace TSC {
         MovingSprite(XmlAttributes& attributes, SpriteManager* sprite_manager, std::string type_name = "sprite");
         // destructor
         virtual ~MovingSprite(void);
+        void Set_Sprite_Manager(SpriteManager* sprite_manager) override;
 
         // load from save game
         virtual void Load_From_Savegame(SaveLevelObject* save_object);
@@ -227,11 +228,8 @@ namespace TSC {
         {
             return m_ground_object == &support;
         }
-        // object looses onground state
-        inline void Reset_On_Ground(void)
-        {
-            m_ground_object = NULL;
-        };
+        // Drop the object's current support.
+        void Reset_On_Ground();
         // Corrects the position if the object got stuck
         void Update_Anti_Stuck(void);
 
@@ -321,6 +319,7 @@ namespace TSC {
         bool m_passthrough_terrain = false;
 
     private:
+        void Track_Ground(Sprite& support);
         float m_gravity_scale = 1.0f;
         ObjectDirection m_gravity_direction = DIR_DOWN;
         /* moves in steps and checks in both directions simultaneous

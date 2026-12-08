@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Release riders when their supporting object is hidden,
+	  removed, or stops being solid.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Check clearance with Alex's smaller collision box during
 	  a downgrade and keep the gravity-side edge in place.
 		(by Lauri Ojansivu)

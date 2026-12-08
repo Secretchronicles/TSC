@@ -348,6 +348,8 @@ Sprite::Sprite(XmlAttributes& attributes, SpriteManager* sprite_manager, const s
 
 Sprite::~Sprite(void)
 {
+    Release_Riders();
+
     if (m_player_scene)
         m_player_scene->Set_Scene_Player(nullptr);
 
@@ -355,6 +357,19 @@ Sprite::~Sprite(void)
         delete m_image;
         m_image = NULL;
     }
+}
+
+void Sprite::Release_Riders()
+{
+    while (!m_ground_riders.empty())
+        m_ground_riders.back()->Reset_On_Ground();
+}
+
+void Sprite::Set_Sprite_Manager(SpriteManager* sprite_manager)
+{
+    if (m_sprite_manager != sprite_manager)
+        Release_Riders();
+    CollidingSprite::Set_Sprite_Manager(sprite_manager);
 }
 
 void Sprite::Init(void)
@@ -802,6 +817,8 @@ void Sprite::Set_Active(bool enabled)
         return;
     }
 
+    if (!enabled)
+        Release_Riders();
     m_active = enabled;
 
     Update_Valid_Draw();
@@ -1461,6 +1478,9 @@ void Sprite::Set_Massive_Type(MassiveType type)
         m_can_be_ground = false;
     }
 
+    if (!m_can_be_ground)
+        Release_Riders();
+
     // make it the latest sprite
     m_sprite_manager->Move_To_Back(this);
 }
@@ -1569,6 +1589,7 @@ void Sprite::Destroy(void)
         return;
     }
 
+    Release_Riders();
     m_auto_destroy = true;
     m_active = false;
     m_valid_draw = false;

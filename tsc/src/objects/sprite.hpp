@@ -28,6 +28,8 @@
 
 namespace TSC {
 
+    class MovingSprite;
+
     /* *** *** *** *** *** *** *** CollidingSprite *** *** *** *** *** *** *** *** *** *** */
 
     class CollidingSprite: public Scripting::ScriptableObject {
@@ -135,6 +137,7 @@ namespace TSC {
         static std::vector<std::pair<std::string, float>> Legacy_Jungle_Slope_Tiles(const fs::path& image, float x);
         // destructor
         virtual ~Sprite(void);
+        void Set_Sprite_Manager(SpriteManager* sprite_manager) override;
 
         // initialize defaults
         virtual void Init(void);
@@ -623,6 +626,10 @@ namespace TSC {
     private:
         friend class MouseCursor;
         friend class SpriteManager;
+        friend class MovingSprite;
+
+        void Release_Riders();
+        std::vector<MovingSprite*> m_ground_riders;
 
         SpriteManager* m_player_scene = nullptr;
 

@@ -232,7 +232,7 @@ xmlpp::Element* MovingPlatform::Save_To_XML_Node(xmlpp::Element* p_element)
 
 void MovingPlatform::Set_Sprite_Manager(SpriteManager* sprite_manager)
 {
-    Sprite::Set_Sprite_Manager(sprite_manager);
+    MovingSprite::Set_Sprite_Manager(sprite_manager);
     m_path_state.Set_Sprite_Manager(sprite_manager);
 }
 

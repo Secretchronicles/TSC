@@ -183,16 +183,6 @@ void Crate::Smash()
     Set_Active(false);
     pAudio->Play_Sound("stomp_1.ogg");
     Smash_Animation();
-
-    // Release actors supported by this crate, including those with sideways gravity.
-    auto release_rider = [this](Sprite* sprite) {
-        if (auto* rider = dynamic_cast<MovingSprite*>(sprite); rider && rider->Is_Supported_By(*this))
-            rider->Reset_On_Ground();
-    };
-
-    for (auto* sprite : m_sprite_manager->objects)
-        release_rider(sprite);
-    release_rider(m_sprite_manager->Get_Scene_Player());
 }
 
 void Crate::Smash_Animation()
