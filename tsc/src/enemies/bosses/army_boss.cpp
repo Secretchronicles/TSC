@@ -21,6 +21,7 @@
 #include "../../objects/bonusbox.hpp"
 #include "../../objects/ball.hpp"
 #include "../../objects/enemystopper.hpp"
+#include "../army.hpp"
 #include "../flyon.hpp"
 #include "../gee.hpp"
 #include "../rokko.hpp"
@@ -998,7 +999,7 @@ void ArmyBoss::Handle_Collision_Enemy(ObjectCollision* collision)
     }
     else if (m_boss_state == ARMYBOSS_WALK) {
         // armadillo shell
-        if (enemy->m_type == TYPE_ARMY && enemy->m_state == STA_RUN) {
+        if (dynamic_cast<Army*>(enemy) && enemy->m_state == STA_RUN) {
             Hit_Enemy(enemy);
         }
         else {

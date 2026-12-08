@@ -17,6 +17,7 @@
 #include "../objects/explosive.hpp"
 #include "../level/object_factory.hpp"
 #include "../enemies/army.hpp"
+#include "bosses/army_boss.hpp"
 #include "flyon.hpp"
 #include "furball.hpp"
 #include "gee.hpp"
@@ -536,7 +537,7 @@ namespace TSC {
         if (enemy->m_dead) {
             return false;
         }
-        if (enemy->m_type == TYPE_FURBALL_BOSS && m_army_state == ARMY_SHELL_RUN) {
+        if (dynamic_cast<FurballBoss*>(enemy) && m_army_state == ARMY_SHELL_RUN) {
             if (enemy->m_state == STA_STAY || enemy->m_state == STA_RUN) {
                 pAudio->Play_Sound("enemy/boss/furball/hit_failed.wav");
                 return false;
@@ -857,13 +858,13 @@ void Army::Handle_Collision_Enemy(ObjectCollision* collision)
     else if (m_army_state == ARMY_SHELL_RUN) {
         // The boss resists ordinary shells and decides what happens to the
         // shell on contact, including when the shell detected the collision.
-        if (enemy->m_type == TYPE_ARMY_BOSS) {
+        if (dynamic_cast<ArmyBoss*>(enemy)) {
             Send_Collision(collision);
             return;
         }
 
         const bool hit = Hit_Enemy(enemy);
-        if (enemy->m_type == TYPE_FURBALL_BOSS && !enemy->m_dead) {
+        if (dynamic_cast<FurballBoss*>(enemy) && !enemy->m_dead) {
             if (collision->m_direction == DIR_RIGHT) {
                 Set_Direction(DIR_LEFT);
                 m_velx = -m_velx_max;
