@@ -118,7 +118,7 @@ ObjectCollision* CollidingSprite::Create_Collision_Object(const Sprite* base, Sp
         collision->m_target_uid = col->m_uid;
         // identifier
         if (col->m_sprite_array != ARRAY_PLAYER) {
-            collision->m_number = m_sprite_manager->Get_Array_Num(col);
+            collision->m_number = m_sprite_manager ? m_sprite_manager->Get_Array_Num(col) : -1;
         }
         // type
         collision->m_array = col->m_sprite_array;

@@ -562,8 +562,8 @@ void MovingSprite::Col_Move(float move_x, float move_y, bool real /* = false */,
         move_y *= pFramerate->m_speed_factor;
     }
 
-    // check for collisions
-    if (!force) {
+    // Check for collisions only when the sprite belongs to a scene.
+    if (!force && m_sprite_manager) {
         // get all possible colliding items
         GLRect complete_rect = m_col_rect;
 
@@ -885,8 +885,10 @@ ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const
     }
 
     Sprite* scene_player = nullptr;
-    // if no object list is given get all objects available
+    // Use the scene's objects unless the caller supplied a list.
     if (!objects) {
+        if (!m_sprite_manager)
+            return col_list;
         objects = &m_sprite_manager->objects;
 
         // Include the active player when managed separately from the scene's sprites.
@@ -976,6 +978,9 @@ ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const
 
 void MovingSprite::Check_And_Handle_Out_Of_Level(const float move_x, const float move_y)
 {
+    if (!m_sprite_manager || !pActive_Camera)
+        return;
+
     if (Is_Out_Of_Level_Left(move_x)) {
         Handle_out_of_Level(DIR_LEFT);
     }
