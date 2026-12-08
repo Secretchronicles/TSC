@@ -253,9 +253,13 @@ void CameraPathTrigger::Set_Active(bool enabled)
 
 bool CameraPathTrigger::Stop()
 {
-    if (!pActive_Camera || !pActive_Camera->Stop_Path(*this))
+    const bool stopped = pActive_Camera && pActive_Camera->Stop_Path(*this);
+    if (!stopped && !m_delay_remaining && !m_saved_playback)
         return false;
-    // The trigger is consumed without firing its completion or level-finish events.
+    // Consume this trigger without firing completion or level-finish events.
+    m_delay_remaining.reset();
+    m_saved_playback.reset();
+    m_played = true;
     m_completed = true;
     return true;
 }
@@ -355,8 +359,9 @@ static mrb_value Camera_Path_Trigger_Play(mrb_state* state, mrb_value self)
 /**
  * Method: CameraPathTrigger#stop
  *
- * Stop this trigger's active shot. Return false if it does not own the
- * camera. A stopped trigger stays used and does not fire on_complete.
+ * Stop this trigger's active shot or cancel its pending playback.
+ * Return false if this trigger has neither. A stopped trigger stays used
+ * and does not fire on_complete.
  */
 static mrb_value Camera_Path_Trigger_Stop(mrb_state* state, mrb_value self)
 {
