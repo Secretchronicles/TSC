@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep moved NPCs and slopes at their saved positions.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Save the current position and active state of fans, water
 	  and quicksand.
 		(by Lauri Ojansivu)

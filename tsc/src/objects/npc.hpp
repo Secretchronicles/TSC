@@ -14,6 +14,7 @@ public:
     xmlpp::Element* Save_To_XML_Node(xmlpp::Element* parent) override;
 
 protected:
+    bool Saves_Position_And_Active_State() const override { return true; }
     NPC* Create_Copy() const override;
     std::string Get_XML_Type_Name() override { return {}; }
 
