@@ -95,6 +95,8 @@ namespace TSC {
          * only used if motion type is path
         */
         void Set_Path_Identifier(const std::string& identifier);
+        void Update_Local_Path_Reference(const std::string& level, const std::string& previous,
+                                         const std::string& identifier);
 
         // if draw is valid for the current state and position
         virtual bool Is_Draw_Valid(void);

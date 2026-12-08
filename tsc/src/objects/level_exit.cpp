@@ -514,6 +514,14 @@ void LevelExit::Set_Path_Identifier(const std::string& identifier)
     m_path_identifier = identifier;
 }
 
+void LevelExit::Update_Local_Path_Reference(const std::string& level, const std::string& previous,
+                                           const std::string& identifier)
+{
+    // Camera paths are only used when the transition stays in this level.
+    if ((m_dest_level.empty() || m_dest_level == level) && m_path_identifier == previous)
+        Set_Path_Identifier(identifier);
+}
+
 bool LevelExit::Is_Draw_Valid(void)
 {
     // if editor not enabled
