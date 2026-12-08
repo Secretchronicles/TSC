@@ -180,6 +180,15 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
     m_elements.push_back(name);
     if (m_elements.size() == 1 && name != "savegame" && name != "Savegame")
         throw xmlpp::parse_error("Expected a savegame XML document");
+    if (m_ignored_subtree_depth)
+        return;
+
+    // The return stack is stored alongside the levels and player. Ignore
+    // misplaced entries and their properties without clearing the enclosing record.
+    if (name == "return" && m_elements.size() != 2) {
+        m_ignored_subtree_depth = m_elements.size();
+        return;
+    }
 
     if (name == "scoped_value") {
         if (m_elements.size() != 2)
@@ -280,9 +289,15 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
 
 void SavegameLoader::on_end_element(const Glib::ustring& name)
 {
-    const bool level_script_data = name == "script_data" && m_elements.size() == 4 &&
+    const auto depth = m_elements.size();
+    const bool level_script_data = name == "script_data" && depth == 4 &&
         In_Level_Script_Data(m_elements);
     m_elements.pop_back();
+    if (m_ignored_subtree_depth) {
+        if (*m_ignored_subtree_depth == depth)
+            m_ignored_subtree_depth.reset();
+        return;
+    }
 
     // Already handled
     if (name == "property" || name == "Property" || name == "scoped_value")

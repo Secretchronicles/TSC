@@ -57,6 +57,7 @@ namespace TSC {
         // The save we’re building.
         std::unique_ptr<Save> mp_save;
         std::vector<Glib::ustring> m_elements;
+        std::optional<std::size_t> m_ignored_subtree_depth;
         bool m_seen_information = false;
         bool m_seen_player = false;
         // level objects for parsing
