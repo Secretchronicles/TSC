@@ -21,6 +21,8 @@
 #include "../objects/movingsprite.hpp"
 #include "../core/math/rect.hpp"
 #include "../core/math/vector.hpp"
+#include <functional>
+#include <optional>
 
 namespace TSC {
 
@@ -233,6 +235,8 @@ namespace TSC {
         void Cycle_Selected_Massive_Type();
         void Replace_Artwork(const SpriteList& sprites, const fs::path& filename);
         void Record_Added_Objects(const SpriteList& objects, Sprite* placing = nullptr);
+        void Record_Added_Object_With_Link(Sprite& added, Sprite& owner,
+                                           std::function<void(Sprite&, const Sprite&)> restore_link);
 
         // Draws a rect around the m_hovering_object and selected objects
         void Draw_Object_Rects(void);
@@ -342,6 +346,12 @@ namespace TSC {
             bool animated;
         };
 
+        struct AddedObjectLink {
+            Sprite* owner;
+            int uid;
+            std::function<void(Sprite&, const Sprite&)> restore;
+        };
+
         struct ObjectEdit {
             Sprite* sprite;
             int uid;
@@ -355,9 +365,10 @@ namespace TSC {
             CollisionState new_collision{};
             std::unique_ptr<ArtworkState> old_artwork{};
             std::string new_artwork{};
+            std::optional<AddedObjectLink> added_link{};
         };
 
-        bool Is_Edit_Object_Present(const ObjectEdit& position) const;
+        bool Is_Edit_Object_Present(const Sprite* sprite, int uid) const;
         void Finalize_Deleted_Objects(const std::vector<ObjectEdit>& edit);
         void Record_Object_Edit(std::vector<ObjectEdit>& edit);
         void Finish_Object_Drag();

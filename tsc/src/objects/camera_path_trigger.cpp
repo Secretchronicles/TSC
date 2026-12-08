@@ -553,7 +553,6 @@ void CameraPathTrigger::Editor_Activate()
         m_sprite_manager->Add(added);
         route.release();
         added->Set_Identifier(identifier);
-        pMouseCursor->Record_Added_Objects({added});
         return added;
     };
     edit_path->subscribeEvent(CEGUI::PushButton::EventClicked, [this, open_path, create_path](const CEGUI::EventArgs& event) {
@@ -562,6 +561,11 @@ void CameraPathTrigger::Editor_Activate()
 
         const std::string base = m_path.empty() ? "camera-" + std::to_string(m_uid) : m_path;
         auto* added = create_path(base, m_start_pos_x, m_start_pos_y);
+        pMouseCursor->Record_Added_Object_With_Link(*added, *this,
+            [previous = m_path](Sprite& owner, const Sprite& object) {
+                auto& trigger = static_cast<CameraPathTrigger&>(owner);
+                trigger.Update_Path_Reference(static_cast<const Path&>(object).m_identifier, previous);
+            });
         m_path = added->m_identifier;
         pMouseCursor->Set_Active_Object(added);
         return true;
@@ -586,13 +590,23 @@ void CameraPathTrigger::Editor_Activate()
                 const int uid = segment->m_camera_actor_uid;
                 auto* actor = uid == 0 ? m_sprite_manager->Get_Scene_Player()
                                       : m_sprite_manager->Get_by_UID(uid);
-                const auto* camera_route = find_path();
+                auto* camera_route = find_path();
                 const bool has_actor = actor && !actor->m_auto_destroy;
                 const float x = has_actor ? actor->m_start_pos_x : camera_route->m_start_pos_x + segment->m_x1;
                 const float y = has_actor ? actor->m_start_pos_y : camera_route->m_start_pos_y + segment->m_y1;
                 const std::string base = segment->m_camera_actor_path.empty()
                     ? m_path + "-actor" : segment->m_camera_actor_path;
                 route = create_path(base, x, y);
+                const auto waypoint = static_cast<std::size_t>(segment - camera_route->m_segments.data());
+                pMouseCursor->Record_Added_Object_With_Link(*route, *camera_route,
+                    [waypoint, previous = segment->m_camera_actor_path](Sprite& owner, const Sprite& object) {
+                        auto& segments = static_cast<Path&>(owner).m_segments;
+                        if (waypoint < segments.size()) {
+                            auto& reference = segments[waypoint].m_camera_actor_path;
+                            if (reference == static_cast<const Path&>(object).m_identifier)
+                                reference = previous;
+                        }
+                    });
                 segment->m_camera_actor_path = route->m_identifier;
             }
             pMouseCursor->Set_Active_Object(route);

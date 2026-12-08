@@ -1436,6 +1436,16 @@ void MouseCursor::Record_Added_Objects(const SpriteList& objects, Sprite* placin
     m_placing_object = placing;
 }
 
+void MouseCursor::Record_Added_Object_With_Link(Sprite& added, Sprite& owner,
+                                                std::function<void(Sprite&, const Sprite&)> restore_link)
+{
+    std::vector<ObjectEdit> edit;
+    ObjectEdit change{&added, added.m_uid, {}, {}, EditKind::Add};
+    change.added_link = AddedObjectLink{&owner, owner.m_uid, std::move(restore_link)};
+    edit.push_back(std::move(change));
+    Record_Object_Edit(edit);
+}
+
 void MouseCursor::Move_Selected_Objects(int dx, int dy)
 {
     if (dx == 0 && dy == 0)
@@ -1574,20 +1584,19 @@ void MouseCursor::Replace_Artwork(const SpriteList& sprites, const fs::path& fil
     Record_Object_Edit(edit);
 }
 
-bool MouseCursor::Is_Edit_Object_Present(const ObjectEdit& position) const
+bool MouseCursor::Is_Edit_Object_Present(const Sprite* sprite, int uid) const
 {
     const auto& objects = m_editor_sprites->objects;
-    if (position.sprite != pActive_Player &&
-        std::find(objects.begin(), objects.end(), position.sprite) == objects.end())
+    if (sprite != pActive_Player && std::find(objects.begin(), objects.end(), sprite) == objects.end())
         return false;
 
-    return position.sprite->m_uid == position.uid;
+    return sprite->m_uid == uid;
 }
 
 void MouseCursor::Finalize_Deleted_Objects(const std::vector<ObjectEdit>& edit)
 {
     for (const auto& change : edit) {
-        if (change.kind != EditKind::Delete || !Is_Edit_Object_Present(change) || !change.sprite->m_editor_undo_deleted)
+        if (change.kind != EditKind::Delete || !Is_Edit_Object_Present(change.sprite, change.uid) || !change.sprite->m_editor_undo_deleted)
             continue;
         change.sprite->m_editor_undo_deleted = false;
         change.sprite->m_auto_destroy = false;
@@ -1612,7 +1621,7 @@ void MouseCursor::Finish_Object_Drag()
 {
     auto& drag = m_current_drag;
     drag.erase(std::remove_if(drag.begin(), drag.end(), [this](const ObjectEdit& position) {
-        return !Is_Edit_Object_Present(position) || position.sprite->m_auto_destroy ||
+        return !Is_Edit_Object_Present(position.sprite, position.uid) || position.sprite->m_auto_destroy ||
                (position.before.m_x == position.after.m_x && position.before.m_y == position.after.m_y);
     }), drag.end());
     Record_Object_Edit(drag);
@@ -1627,7 +1636,7 @@ bool MouseCursor::Undo_Object_Edit()
     m_drag_history.pop_back();
     // Validate the entire edit before restoring any member of a group.
     for (const auto& change : edit) {
-        bool valid = Is_Edit_Object_Present(change);
+        bool valid = Is_Edit_Object_Present(change.sprite, change.uid);
         if (valid) {
             switch (change.kind) {
             case EditKind::Delete:
@@ -1671,6 +1680,9 @@ bool MouseCursor::Undo_Object_Edit()
         }
         else if (change.kind == EditKind::Add) {
             Detach_Editor_Object(change.sprite);
+            const auto& link = change.added_link;
+            if (link && Is_Edit_Object_Present(link->owner, link->uid) && !link->owner->m_auto_destroy)
+                link->restore(*link->owner, *change.sprite);
             change.sprite->Destroy();
         }
         else if (change.kind == EditKind::Rotate) {
