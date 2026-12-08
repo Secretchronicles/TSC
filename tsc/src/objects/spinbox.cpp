@@ -19,6 +19,9 @@
 
 #include "../level/object_factory.hpp"
 #include "../objects/spinbox.hpp"
+#include "../objects/powerups/powerup.hpp"
+#include "../enemies/enemy.hpp"
+#include "../level/level_player.hpp"
 #include "../core/framerate.hpp"
 #include "../core/game_core.hpp"
 #include "../core/i18n.hpp"
@@ -232,34 +235,19 @@ void SpinBox::Update(void)
                 m_spin_counter = 0.0f;
                 // set to massive for collision check
                 m_massive_type = MASS_MASSIVE;
-                // collision data
-                ObjectCollisionType* col_list = Collision_Check(&m_col_rect, COLLIDE_ONLY_BLOCKING);
-
-                // Check every contact for actors or items that would be trapped by the box.
-                const bool spin_again = std::any_of(col_list->objects.begin(), col_list->objects.end(),
-                    [](const ObjectCollision* contact) {
-                        const auto* sprite = contact->m_obj;
-                        if (sprite->m_type == TYPE_PLAYER || sprite->m_sprite_array == ARRAY_ENEMY)
-                            return true;
-                        if (sprite->m_sprite_array != ARRAY_ACTIVE)
-                            return false;
-
-                        switch (sprite->m_type) {
-                        case TYPE_BERRY_LIFE:
-                        case TYPE_BERRY_GROWTH:
-                        case TYPE_BERRY_POISON:
-                        case TYPE_BERRY_ICE:
-                        case TYPE_BERRY_GHOST:
-                        case TYPE_FIREPLANT:
-                        case TYPE_LEMON:
-                        case TYPE_FALLING_JEWEL:
-                            return true;
-                        default:
-                            return false;
-                        }
-                    });
-
-                delete col_list;
+                // Passive powerups can still get trapped when the box becomes solid.
+                SpriteList overlaps;
+                if (m_sprite_manager)
+                    m_sprite_manager->Get_Colliding_Objects(overlaps, m_col_rect, true, this);
+                const bool spin_again = std::any_of(overlaps.begin(), overlaps.end(), [this](Sprite* sprite) {
+                    if (!sprite->m_active || sprite->m_auto_destroy)
+                        return false;
+                    if (dynamic_cast<PowerUp*>(sprite) || sprite->m_type == TYPE_FALLING_JEWEL)
+                        return true;
+                    const auto* enemy = dynamic_cast<const Enemy*>(sprite);
+                    return ((enemy && !enemy->m_dead) || dynamic_cast<LevelPlayer*>(sprite)) &&
+                        Validate_Collision(sprite) == COL_VTYPE_BLOCKING;
+                });
 
                 // continue spinning
                 if (spin_again) {
