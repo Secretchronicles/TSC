@@ -159,7 +159,7 @@ void Clear_Replay_Game_Actions()
     Game_Action_Data_Start = {};
     Game_Action_Data_Middle = {};
     Game_Action_Data_End = {};
-    Game_Action_ptr = nullptr;
+    Game_Action_Level_Exit.reset();
 }
 
 void Queue_Paused_Replay(LevelReplay replay, std::uint64_t frame = 0)

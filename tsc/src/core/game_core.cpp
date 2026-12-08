@@ -108,7 +108,7 @@ GameAction Game_Action = GA_NONE;
 GameActionData Game_Action_Data_Start;
 GameActionData Game_Action_Data_Middle;
 GameActionData Game_Action_Data_End;
-void* Game_Action_ptr = NULL;
+std::weak_ptr<LevelExit*> Game_Action_Level_Exit;
 
 const int game_res_w = 800;
 const int game_res_h = 600;
@@ -173,10 +173,9 @@ void Handle_Game_Events(void)
         const GameActionData current_game_action_data_start = std::exchange(Game_Action_Data_Start, GameActionData{});
         const GameActionData current_game_action_data_middle = std::exchange(Game_Action_Data_Middle, GameActionData{});
         const GameActionData current_game_action_data_end = std::exchange(Game_Action_Data_End, GameActionData{});
-        void* current_game_action_ptr = Game_Action_ptr;
+        const auto queued_exit = std::exchange(Game_Action_Level_Exit, {}).lock();
         // clear
         Game_Action = GA_NONE;
-        Game_Action_ptr = NULL;
 
         // handle player downgrade
         if (current_game_action == GA_DOWNGRADE_PLAYER) {
@@ -188,9 +187,18 @@ void Handle_Game_Events(void)
         }
         // activate level exit
         else if (current_game_action == GA_ACTIVATE_LEVEL_EXIT) {
+            const auto still_in_scene = [&queued_exit] {
+                if (!queued_exit || !*queued_exit || !(*queued_exit)->Can_Activate())
+                    return false;
+                const auto& sprites = (*queued_exit)->m_sprite_manager->objects;
+                return std::find(sprites.begin(), sprites.end(), *queued_exit) != sprites.end();
+            };
+            if (!still_in_scene())
+                continue;
             Handle_Generic_Game_Events(current_game_action_data_start);
-            LevelExit* level_exit = static_cast<LevelExit*>(current_game_action_ptr);
-            level_exit->Activate();
+            if (!still_in_scene())
+                continue;
+            (*queued_exit)->Activate();
             Handle_Generic_Game_Events(current_game_action_data_middle);
             Handle_Generic_Game_Events(current_game_action_data_end);
         }

@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Ignore queued level exits that have disappeared from the active scene.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Make level entries place the player supplied by the transition.
 		(by Lauri Ojansivu)
 

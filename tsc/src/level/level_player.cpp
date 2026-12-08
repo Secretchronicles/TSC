@@ -3447,7 +3447,7 @@ bool LevelPlayer::Try_Activate_Level_Exit(ObjectDirection direction)
 
         if (can_activate) {
             Game_Action = GA_ACTIVATE_LEVEL_EXIT;
-            Game_Action_ptr = level_exit;
+            Game_Action_Level_Exit = level_exit->Get_Activation_Handle();
             if (level_exit->m_dest_level.empty() && level_exit->m_dest_entry.empty()) {
                 Game_Action_Data_Start.add("music_fadeout", "1000");
             }

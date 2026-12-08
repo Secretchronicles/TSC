@@ -20,9 +20,12 @@
 #include "../core/property_helper.hpp"
 #include "../objects/sprite.hpp"
 #include "../core/camera.hpp"
+#include <memory>
 #include <unordered_map>
 
 namespace TSC {
+
+    class LevelExit;
 
     /* *** *** *** *** *** *** *** *** Variables *** *** *** *** *** *** *** *** *** */
 
@@ -53,8 +56,7 @@ namespace TSC {
     extern GameActionData Game_Action_Data_Start;
     extern GameActionData Game_Action_Data_Middle;
     extern GameActionData Game_Action_Data_End;
-// Game Action pointer
-    extern void* Game_Action_ptr;
+    extern std::weak_ptr<LevelExit*> Game_Action_Level_Exit;
 
 // internal game resolution and is used for global scaling
     extern const int game_res_w;

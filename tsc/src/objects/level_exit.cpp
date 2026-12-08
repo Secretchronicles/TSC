@@ -92,6 +92,15 @@ LevelExit::LevelExit(XmlAttributes& attributes, SpriteManager* sprite_manager)
 
 LevelExit::~LevelExit(void)
 {
+    if (m_activation_handle)
+        *m_activation_handle = nullptr;
+}
+
+std::weak_ptr<LevelExit*> LevelExit::Get_Activation_Handle()
+{
+    if (!m_activation_handle)
+        m_activation_handle = std::make_shared<LevelExit*>(this);
+    return m_activation_handle;
 }
 
 void LevelExit::Init(void)
@@ -268,10 +277,17 @@ void LevelExit::Play_Finish_Animation() const
     }
 }
 
-void LevelExit::Activate(void)
+bool LevelExit::Can_Activate() const
 {
     // A queued exit may be processed after another scene becomes active.
-    if (Game_Mode != MODE_LEVEL || !pActive_Level || pActive_Level->m_sprite_manager != m_sprite_manager)
+    return m_active && !m_auto_destroy && m_sprite_manager && Game_Mode == MODE_LEVEL &&
+        pActive_Level && pActive_Level->m_sprite_manager == m_sprite_manager &&
+        pLevel_Player && pLevel_Player->m_sprite_manager == m_sprite_manager;
+}
+
+void LevelExit::Activate(void)
+{
+    if (!Can_Activate())
         return;
 
     // Drop item (e.g., shell), as it can't be transported

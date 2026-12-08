@@ -17,6 +17,8 @@
 #ifndef TSC_LEVEL_EXIT_HPP
 #define TSC_LEVEL_EXIT_HPP
 
+#include <memory>
+
 #include "../core/global_basic.hpp"
 #include "../objects/movingsprite.hpp"
 #include "../core/camera.hpp"
@@ -68,6 +70,8 @@ namespace TSC {
 
         // Activate
         void Activate(void);
+        bool Can_Activate() const;
+        std::weak_ptr<LevelExit*> Get_Activation_Handle();
 
         // Set the type
         void Set_Type(LevelExitType exit_type);
@@ -153,6 +157,7 @@ namespace TSC {
         virtual std::string Create_Name(void) const;
 
     private:
+        std::shared_ptr<LevelExit*> m_activation_handle;
         void Play_Finish_Animation() const;
 
         void Refresh_Color(void);
