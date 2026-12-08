@@ -85,7 +85,7 @@ namespace TSC {
                        const Sprite* owner = nullptr, const CameraPathPlayback* restore = nullptr);
         std::optional<CameraPathPlayback> Get_Path_Playback(const Sprite& owner) const;
         bool Toggle_Editor_Path_Preview(const std::string& path, float speed, float hold_ticks,
-                                        unsigned int start_segment, bool preview_actors = false);
+                                        unsigned int start_segment, bool preview_actors = false, float delay_ticks = 0.0f);
         void Stop_Editor_Path_Preview();
 
         // center on the player with the given direction ( DIR_HORIZONTAL, DIR_VERTICAL and DIR_ALL )
@@ -156,6 +156,7 @@ namespace TSC {
         float m_editor_zoom = 1.0f;
         std::optional<GLPoint> m_editor_preview_origin;
         float m_editor_preview_offset = 0.0f;
+        float m_editor_preview_delay = 0.0f;
         struct PreviewActorPose {
             const Sprite* actor;
             int uid;

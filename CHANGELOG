@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Include the automatic start delay when previewing a full
+	  cinematic scene in the level editor.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Choose the moving actor and enable its movement directly
 	  from the cinematic timeline.
 		(by Lauri Ojansivu)

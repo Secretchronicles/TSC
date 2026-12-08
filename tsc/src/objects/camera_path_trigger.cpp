@@ -574,8 +574,9 @@ void CameraPathTrigger::Editor_Activate()
     preview->subscribeEvent(CEGUI::PushButton::EventClicked, [this, timeline, preview_actors](const CEGUI::EventArgs&) {
         const auto* row = timeline->getFirstSelectedItem();
         const auto start = row ? timeline->getItemRowIndex(row) : 0;
+        const float delay = row || m_script_only ? 0.0f : m_delay_seconds * speedfactor_fps;
         return pActive_Camera && pActive_Camera->Toggle_Editor_Path_Preview(
-            m_path, m_speed, m_hold_seconds * speedfactor_fps, start, preview_actors->isSelected());
+            m_path, m_speed, m_hold_seconds * speedfactor_fps, start, preview_actors->isSelected(), delay);
     });
 
     auto* editbox = path->getEditbox();
@@ -591,7 +592,7 @@ void CameraPathTrigger::Editor_Activate()
     pLevel_Editor->Add_Config_Widget("-", UTF8_("Create a path or open the selected path in the level editor."), edit_path);
 
     pLevel_Editor->Add_Config_Widget(UTF8_("Preview actors"), UTF8_("Move actors temporarily during the preview."), preview_actors);
-    pLevel_Editor->Add_Config_Widget("-", UTF8_("Preview camera movement from the selected segment, or from the beginning with no selection. Scene events are skipped."), preview);
+    pLevel_Editor->Add_Config_Widget("-", UTF8_("Preview from the selected segment, or from the beginning with the automatic start delay. Scene events are skipped."), preview);
 
     auto* speed = static_cast<CEGUI::Spinner*>(windows.createWindow("TSCLook256/Spinner", "camera_trigger_speed"));
     speed->setTextInputMode(CEGUI::Spinner::FloatingPoint);

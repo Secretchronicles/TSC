@@ -407,7 +407,7 @@ std::optional<CameraPathPlayback> Camera::Get_Path_Playback(const Sprite& owner)
 }
 
 bool Camera::Toggle_Editor_Path_Preview(const std::string& path, float speed, float hold_ticks,
-                                        unsigned int start_segment, bool preview_actors)
+                                        unsigned int start_segment, bool preview_actors, float delay_ticks)
 {
     if (m_editor_preview_origin) {
         Stop_Editor_Path_Preview();
@@ -424,6 +424,9 @@ bool Camera::Toggle_Editor_Path_Preview(const std::string& path, float speed, fl
     m_editor_preview_origin = origin;
     m_editor_preview_offset = offset;
     m_preview_actors = preview_actors;
+    m_editor_preview_delay = delay_ticks;
+    if (m_editor_preview_delay > 0.0f)
+        Set_Pos(origin.m_x, origin.m_y);
     return true;
 }
 
@@ -444,6 +447,7 @@ void Camera::Stop_Editor_Path_Preview()
     }
     m_preview_actor_poses.clear();
     m_preview_actors = false;
+    m_editor_preview_delay = 0.0f;
     m_path.reset();
     m_x = m_editor_preview_origin->m_x;
     m_y = m_editor_preview_origin->m_y;
@@ -467,6 +471,16 @@ void Camera::Update(void)
                 (preview || pLevel_Player->m_alex_type != ALEX_DEAD)) {
                 // Spend only the remaining hold time before continuing this update.
                 float ticks = pFramerate->m_speed_factor;
+                if (preview && m_editor_preview_delay > 0.0f) {
+                    const float elapsed = std::min(ticks, m_editor_preview_delay);
+                    m_editor_preview_delay -= elapsed;
+                    ticks -= elapsed;
+                    if (m_editor_preview_delay > 0.0f)
+                        return;
+                    const auto& origin = m_path->m_path->m_col_rect;
+                    Set_Pos(origin.m_x + m_path->m_pos_x - game_res_w * 0.5f,
+                            origin.m_y + m_path->m_pos_y - game_res_h * 0.5f);
+                }
                 if (m_path_segment_hold_ticks > 0.0f) {
                     const float held = std::min(ticks, m_path_segment_hold_ticks);
                     m_path_segment_hold_ticks -= held;
