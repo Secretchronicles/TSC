@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve gravity trigger contacts when reloading a save.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Save the current position and active state of camera path triggers.
 		(by Lauri Ojansivu)
 

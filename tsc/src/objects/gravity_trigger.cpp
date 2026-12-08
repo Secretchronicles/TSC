@@ -9,10 +9,12 @@
 #include "../level/level_editor.hpp"
 #include "../level/level_player.hpp"
 #include "../level/object_factory.hpp"
+#include "../user/savegame/save_level.hpp"
 
 #include <algorithm>
 #include <iterator>
 #include <limits>
+#include <sstream>
 
 namespace TSC {
 namespace {
@@ -63,6 +65,55 @@ xmlpp::Element* GravityTrigger::Save_To_XML_Node(xmlpp::Element* parent)
     return node;
 }
 
+void GravityTrigger::Load_From_Savegame(SaveLevelObject* saved)
+{
+    Restore_Saved_Position(*saved);
+    if (saved->Get_Value("active") == "0")
+        Set_Active(false);
+    m_player_inside = saved->Get_Value("gravity_trigger_player_inside") == "1";
+    m_touching_players.clear();
+    m_saved_touching_players.clear();
+    if (m_each_player) {
+        std::istringstream uids(saved->Get_Value("gravity_trigger_touching_players"));
+        for (int uid; uids >> uid;) {
+            if (uid >= player_uid)
+                m_saved_touching_players.push_back(uid);
+        }
+    }
+}
+
+bool GravityTrigger::Save_To_Savegame_XML_Node(xmlpp::Element* node) const
+{
+    const bool moved = Save_Changed_Position(node);
+    std::string touching;
+    const auto append_uid = [&touching](int uid) {
+        if (!touching.empty())
+            touching += ' ';
+        touching += std::to_string(uid);
+    };
+    for (const int uid : m_saved_touching_players)
+        append_uid(uid);
+    if (m_sprite_manager) {
+        for (const auto& [uid, player] : m_touching_players) {
+            const auto* current = uid == player_uid ? m_sprite_manager->Get_Scene_Player()
+                                                    : m_sprite_manager->Get_by_UID(uid);
+            if (current == player)
+                append_uid(uid);
+        }
+    }
+    if (!moved && m_active && !m_player_inside && touching.empty())
+        return false;
+
+    Sprite::Save_To_Savegame_XML_Node(node);
+    if (!m_active)
+        Add_Property(node, "active", 0);
+    if (m_player_inside)
+        Add_Property(node, "gravity_trigger_player_inside", true);
+    if (!touching.empty())
+        Add_Property(node, "gravity_trigger_touching_players", touching);
+    return true;
+}
+
 void GravityTrigger::Update()
 {
     if (Game_Mode != MODE_LEVEL || editor_enabled)
@@ -109,11 +160,15 @@ void GravityTrigger::Update_Touching_Players()
             player->m_alex_type == ALEX_DEAD)
             continue;
         const std::pair<int, const LevelPlayer*> identity(player->m_uid, player);
-        if (std::find(m_touching_players.begin(), m_touching_players.end(), identity) == m_touching_players.end())
+        // Saved players are rebound by UID on the first update after loading.
+        const bool restored = std::find(m_saved_touching_players.begin(), m_saved_touching_players.end(), player->m_uid) !=
+                              m_saved_touching_players.end();
+        if (!restored && std::find(m_touching_players.begin(), m_touching_players.end(), identity) == m_touching_players.end())
             player->Set_Gravity_Direction(m_direction);
         touching.push_back(identity);
     }
     m_touching_players.swap(touching);
+    m_saved_touching_players.clear();
 }
 
 void GravityTrigger::Draw(SurfaceRequest* request)

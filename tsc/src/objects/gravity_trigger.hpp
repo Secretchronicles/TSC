@@ -17,6 +17,8 @@ public:
     void Draw(SurfaceRequest* request = nullptr) override;
     void Editor_Activate() override;
     xmlpp::Element* Save_To_XML_Node(xmlpp::Element* parent) override;
+    void Load_From_Savegame(SaveLevelObject* saved) override;
+    bool Save_To_Savegame_XML_Node(xmlpp::Element* node) const override;
 
 protected:
     GravityTrigger* Create_Copy() const override;
@@ -28,6 +30,7 @@ private:
     bool m_each_player;
     bool m_player_inside = false;
     std::vector<std::pair<int, const LevelPlayer*>> m_touching_players;
+    std::vector<int> m_saved_touching_players;
     void Update_Touching_Players();
 };
 
