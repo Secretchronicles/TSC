@@ -18,6 +18,7 @@
 #include "../level/object_factory.hpp"
 #include "../level/collection_records.hpp"
 #include "../level/level_manager.hpp"
+#include "../objects/ball.hpp"
 #include "../objects/jewel.hpp"
 #include "../core/game_core.hpp"
 #include "../level/level_player.hpp"
@@ -31,6 +32,8 @@
 #include "../core/i18n.hpp"
 #include "../level/level.hpp"
 #include "../scripting/events/activate_event.hpp"
+
+#include <algorithm>
 
 namespace TSC {
 
@@ -346,17 +349,10 @@ CollisionValidType FallingJewel::Validate_Collision(Sprite* obj)
         return basic_valid;
     }
 
-    switch (obj->m_type) {
-    case TYPE_PLAYER: {
+    if (dynamic_cast<LevelPlayer*>(obj))
         return COL_VTYPE_INTERNAL;
-    }
-    case TYPE_BALL: {
+    if (dynamic_cast<Ball*>(obj))
         return COL_VTYPE_NOT_VALID;
-    }
-    default: {
-        break;
-    }
-    }
 
     if (obj->m_massive_type == MASS_MASSIVE) {
         if (obj->m_sprite_array == ARRAY_ENEMY) {
@@ -386,12 +382,8 @@ void FallingJewel::Handle_Collision_Massive(ObjectCollision* collision)
     else if (collision->m_direction == DIR_DOWN) {
         // minimal value for a jump
         if (m_vely > 0.5f) {
-            m_vely = -(m_vely * 0.5f);
-
-            // maximum value for a jump
-            if (m_vely > 10.0f) {
-                m_vely = 10.0f;
-            }
+            // Upward velocity is negative. Cap the rebound speed at ten.
+            m_vely = std::max(-10.0f, -m_vely * 0.5f);
         }
         else {
             m_vely = 0.0f;
