@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Give the bundled CEGUI build the GLEW selected by TSC.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Find the GLM include root and pass it to the bundled CEGUI build.
 		(by Lauri Ojansivu)
 

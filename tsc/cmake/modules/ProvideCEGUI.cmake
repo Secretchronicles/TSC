@@ -132,28 +132,32 @@ endif()
 # hint that names the library the outer build is already using cannot make a
 # working finder worse, and it is the only thing that makes the failing ones pass.
 
-# GLEW. The static archive too, for CEGUI's static configuration
-# (CEGUI_BUILD_STATIC_CONFIGURATION=ON); where there is no separate static lib
-# (typical on Linux/macOS) the shared one stands in - CEGUI only needs GLEW_LIB
-# set to pass its configure check and compile the OpenGL renderer, the final TSC
-# link provides the actual GLEW (TSC_GLEW_LIBRARIES).
-find_path(TSC_CEGUI_GLEW_INC NAMES GL/glew.h HINTS ${GLEW_INCLUDE_DIRS})
-find_library(TSC_CEGUI_GLEW_LIB NAMES glew32 GLEW glew HINTS "${GLEW_INCLUDE_DIRS}/../lib")
-set(_saved_suffixes "${CMAKE_FIND_LIBRARY_SUFFIXES}")
-set(CMAKE_FIND_LIBRARY_SUFFIXES "${CMAKE_STATIC_LIBRARY_SUFFIX}")
-find_library(TSC_CEGUI_GLEW_LIB_STATIC NAMES glew32s glew_s glew32 GLEW glew HINTS "${GLEW_INCLUDE_DIRS}/../lib")
-set(CMAKE_FIND_LIBRARY_SUFFIXES "${_saved_suffixes}")
-if (NOT TSC_CEGUI_GLEW_LIB_STATIC)
-  set(TSC_CEGUI_GLEW_LIB_STATIC "${TSC_CEGUI_GLEW_LIB}")
+# Use the same GLEW installation to compile CEGUI and link TSC.
+if (TARGET "${TSC_GLEW_LIBRARIES}")
+  get_target_property(_glew_includes "${TSC_GLEW_LIBRARIES}" INTERFACE_INCLUDE_DIRECTORIES)
+  foreach (_include IN LISTS _glew_includes)
+    if (EXISTS "${_include}/GL/glew.h")
+      set(TSC_CEGUI_GLEW_INC "${_include}")
+      break()
+    endif()
+  endforeach()
+  # On Windows CEGUI needs the import library rather than the runtime DLL.
+  set(TSC_CEGUI_GLEW_LIB "$<TARGET_LINKER_FILE:${TSC_GLEW_LIBRARIES}>")
+else()
+  find_library(TSC_CEGUI_GLEW_LIB NAMES glew32 GLEW glew
+    HINTS "${GLEW_INCLUDE_DIRS}/../lib")
 endif()
+if (NOT TSC_CEGUI_GLEW_INC)
+  find_path(TSC_CEGUI_GLEW_INC NAMES GL/glew.h HINTS ${GLEW_INCLUDE_DIRS})
+endif()
+
 if (TSC_CEGUI_GLEW_INC AND TSC_CEGUI_GLEW_LIB)
-  message(STATUS "CEGUI GLEW hint: lib=${TSC_CEGUI_GLEW_LIB} static=${TSC_CEGUI_GLEW_LIB_STATIC} inc=${TSC_CEGUI_GLEW_INC}")
   list(APPEND TSC_CEGUI_PLATFORM_ARGS
     "-DGLEW_H_PATH=${TSC_CEGUI_GLEW_INC}"
     "-DGLEW_LIB=${TSC_CEGUI_GLEW_LIB}"
     "-DGLEW_LIB_DBG=${TSC_CEGUI_GLEW_LIB}"
-    "-DGLEW_LIB_STATIC=${TSC_CEGUI_GLEW_LIB_STATIC}"
-    "-DGLEW_LIB_STATIC_DBG=${TSC_CEGUI_GLEW_LIB_STATIC}")
+    "-DGLEW_LIB_STATIC=${TSC_CEGUI_GLEW_LIB}"
+    "-DGLEW_LIB_STATIC_DBG=${TSC_CEGUI_GLEW_LIB}")
 else()
   message(WARNING "GLEW not resolved for the CEGUI sub-build; its finder may still fail")
 endif()
