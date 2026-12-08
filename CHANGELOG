@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Lift balls during actual upward platform movement so they
+	  stay above the surface and collision probes leave them in place.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Attach riders only when an upward platform step reaches
 	  them. Collision probes leave their support unchanged.
 		(by Lauri Ojansivu)

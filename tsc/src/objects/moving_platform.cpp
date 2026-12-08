@@ -933,15 +933,8 @@ CollisionValidType MovingPlatform::Validate_Collision(Sprite* obj)
     if (validation != COL_VTYPE_NOT_POSSIBLE)
         return validation;
 
-    if (obj->m_type == TYPE_BALL) {
-        if (obj->Is_On_Top(this)) {
-            obj->Set_On_Top(this, false);
-
-            return COL_VTYPE_INTERNAL;
-        }
-
-        return COL_VTYPE_NOT_VALID;
-    }
+    if (obj->m_type == TYPE_BALL && Is_Collision_Top(m_col_rect, obj->m_col_rect))
+        return COL_VTYPE_LIFT;
 
     return COL_VTYPE_NOT_VALID;
 }

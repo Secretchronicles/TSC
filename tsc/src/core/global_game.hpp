@@ -349,8 +349,8 @@ namespace TSC {
         COL_VTYPE_BLOCKING = 2,
         // no validation possible for a sub-function
         COL_VTYPE_NOT_POSSIBLE = 3,
-        // A rider can board on a committed upward movement step.
-        COL_VTYPE_RIDER = 4
+        // The moving surface can lift the contact on a committed upward step.
+        COL_VTYPE_LIFT = 4
     };
 
     /* *** Input identifier *** */

@@ -212,7 +212,7 @@ namespace TSC {
          * The collision data should be deleted if not used anymore
         */
         ObjectCollisionType* Collision_Check(const GLRect& new_rect, const ColCheckType check_type = COLLIDE_COMPLETE,
-                                             SpriteList* objects = nullptr, bool include_riders = false);
+                                             SpriteList* objects = nullptr, bool include_lift_contacts = false);
 
         // Check if the given movement goes out of the level rect and handle possible out of level events
         void Check_And_Handle_Out_Of_Level(const float move_x, const float move_y);

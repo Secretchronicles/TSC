@@ -485,34 +485,11 @@ ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y,
                 }
             }
 
-            if (!stop_on_internal) {
-                auto& contacts = col_list_temp->objects;
-                contacts.erase(std::remove_if(contacts.begin(), contacts.end(), [&](ObjectCollision* contact) {
-                    if (contact->m_valid_type != COL_VTYPE_RIDER)
-                        return false;
-                    // Boarding is a movement effect, never a speculative query result.
-                    if (!collision_found) {
-                        auto* rider = static_cast<MovingSprite*>(contact->m_obj);
-                        rider->Track_Ground(*this);
-                        sprite_list.erase(std::remove(sprite_list.begin(), sprite_list.end(), rider), sprite_list.end());
-                    }
-                    delete contact;
-                    return true;
-                }), contacts.end());
-            }
-
             if (y_step != 0.0f) {
                 const bool up = y_step < 0.0f;
                 set_step_direction(*col_list_temp, up ? DIR_UP : DIR_DOWN,
                                    up ? Is_Collision_Top : Is_Collision_Bottom);
             }
-
-            if (col_list_temp->size()) {
-                col_list->objects.insert(col_list->objects.end(), col_list_temp->objects.begin(), col_list_temp->objects.end());
-                col_list_temp->objects.clear();
-            }
-
-            delete col_list_temp;
 
             if (!collision_found) {
                 m_pos_y += y_step;
@@ -535,6 +512,34 @@ ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y,
                 step_size_y = 0.0f;
                 move_y_valid = false;
             }
+
+            if (!stop_on_internal) {
+                auto& contacts = col_list_temp->objects;
+                contacts.erase(std::remove_if(contacts.begin(), contacts.end(), [&](ObjectCollision* contact) {
+                    if (contact->m_valid_type != COL_VTYPE_LIFT)
+                        return false;
+                    // Lifting is a movement effect, never a speculative query result.
+                    if (!collision_found) {
+                        auto* lifted = contact->m_obj;
+                        if (lifted->m_type == TYPE_BALL) {
+                            lifted->Set_On_Top(this, false);
+                        }
+                        else {
+                            static_cast<MovingSprite*>(lifted)->Track_Ground(*this);
+                            sprite_list.erase(std::remove(sprite_list.begin(), sprite_list.end(), lifted), sprite_list.end());
+                        }
+                    }
+                    delete contact;
+                    return true;
+                }), contacts.end());
+            }
+
+            if (col_list_temp->size()) {
+                col_list->objects.insert(col_list->objects.end(), col_list_temp->objects.begin(), col_list_temp->objects.end());
+                col_list_temp->objects.clear();
+            }
+
+            delete col_list_temp;
         }
     }
 
@@ -904,7 +909,7 @@ bool MovingSprite::Ignores_Terrain(const Sprite* sprite) const
 }
 
 ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const ColCheckType check_type,
-                                                   SpriteList* objects, bool include_riders)
+                                                   SpriteList* objects, bool include_lift_contacts)
 {
     // blocking collisions list
     ObjectCollisionType* col_list = new ObjectCollisionType();
@@ -925,7 +930,7 @@ ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const
         if (scene_player && scene_player->m_active && new_rect.Intersects(scene_player->m_col_rect)) {
             // validate
             CollisionValidType col_valid = Validate_Collision(scene_player);
-            if (col_valid == COL_VTYPE_RIDER && !include_riders)
+            if (col_valid == COL_VTYPE_LIFT && !include_lift_contacts)
                 col_valid = COL_VTYPE_NOT_VALID;
 
             // ignore internal collisions
@@ -980,7 +985,7 @@ ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const
         CollisionValidType col_valid = Validate_Collision(level_object);
 
         // not a valid collision
-        if (col_valid == COL_VTYPE_NOT_VALID || (col_valid == COL_VTYPE_RIDER && !include_riders)) {
+        if (col_valid == COL_VTYPE_NOT_VALID || (col_valid == COL_VTYPE_LIFT && !include_lift_contacts)) {
             continue;
         }
 
@@ -1507,7 +1512,7 @@ CollisionValidType MovingSprite::Validate_Rider_Collision(Sprite* sprite, Collis
         else if (m_massive_type == MASS_MASSIVE) {
             // always pick up
             if (rider->m_ground_object != this)
-                return COL_VTYPE_RIDER;
+                return COL_VTYPE_LIFT;
         }
     }
 
