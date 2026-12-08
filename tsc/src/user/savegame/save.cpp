@@ -367,6 +367,7 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
                 prepared.level.reset(Level::Load_From_File(filename, saved_level->m_authored_source));
                 if (!prepared.level)
                     throw InvalidLevelError("Unsupported saved level file");
+                saved_level->Remove_Authored_Objects(*prepared.level->m_sprite_manager);
             }
 
             if (!saved_level->m_spawned_definitions.empty()) {
@@ -787,6 +788,8 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
             // Custom data for every loaded level, including suspended sublevels.
             save_level->m_script_datas = level->Save_Script_State();
 
+            save_level->m_removed_authored_objects = level->Get_Authored_Object_Keys();
+
             // All the sprites in the level.
             for (SpriteList::iterator itr = level->m_sprite_manager->objects.begin(); itr != level->m_sprite_manager->objects.end(); ++itr) {
                 Sprite* p_obj = (*itr);
@@ -800,6 +803,10 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
                     save_level->m_spawned_objects.push_back(p_obj);
                 }
                 else {
+                    const auto key = std::make_pair(p_obj->m_authored_tag, p_obj->m_authored_part);
+                    if (p_obj->m_auto_destroy && save_level->m_removed_authored_objects.count(key))
+                        continue;
+                    save_level->m_removed_authored_objects.erase(key);
                     save_level->m_authored_objects.push_back(p_obj);
                 }
             }

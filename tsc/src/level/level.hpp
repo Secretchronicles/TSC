@@ -30,6 +30,7 @@
 #include "../video/color.hpp"
 #include <map>
 #include <optional>
+#include <set>
 #include "course_clear.hpp"
 #include "game_values.hpp"
 #include <variant>
@@ -88,6 +89,7 @@ namespace TSC {
         std::string Get_Level_Name() const;
         const boost::filesystem::path& Get_Filename() const { return m_level_filename; }
         const std::string& Get_Authored_Source() const { return m_authored_source; }
+        const std::set<std::pair<int, int>>& Get_Authored_Object_Keys() const { return m_authored_object_keys; }
         const boost::filesystem::path& Get_Next_Level_Filename() const { return m_next_level_filename; }
         // Associate an existing path without renaming or normalizing it.
         void Set_Resolved_Filename(const boost::filesystem::path& filename) { m_level_filename = filename; }
@@ -248,6 +250,7 @@ namespace TSC {
         boost::filesystem::path m_level_filename;
         // The XML actually used to build the level, before gameplay can modify it.
         std::string m_authored_source;
+        std::set<std::pair<int, int>> m_authored_object_keys;
         friend class LevelLoader;
         // if a new level should be loaded this is the next level filename
         boost::filesystem::path  m_next_level_filename;

@@ -426,6 +426,8 @@ Level* Level::Load_From_File(fs::path filename, const std::string& embedded_sour
     for (SpriteList::iterator itr = p_level->m_sprite_manager->objects.begin(); itr != p_level->m_sprite_manager->objects.end(); ++itr) {
         Sprite* obj = (*itr);
 
+        if (obj->m_authored_tag > 0 && obj->m_authored_part > 0)
+            p_level->m_authored_object_keys.emplace(obj->m_authored_tag, obj->m_authored_part);
         obj->Init_Links();
         display.Update();
     }
@@ -486,6 +488,7 @@ void Level::Unload(bool delayed /* = false */)
     TSC_DEBUG_LOG("Unloaded level: " << path_to_utf8(m_level_filename) << "\n");
     m_level_filename.clear();
     m_authored_source.clear();
+    m_authored_object_keys.clear();
 
     Reset_Settings();
 
@@ -611,6 +614,8 @@ fs::path Level::Save_To_File(fs::path filename /* = fs::path() */)
     // Write to file (raises xmlpp::exception on write error)
     doc.write_to_file_formatted(Glib::filename_from_utf8(path_to_utf8(filename)));
     m_authored_source = doc.write_to_string_formatted();
+    // The new document may have different tag positions. Track them after reload.
+    m_authored_object_keys.clear();
     TSC_DEBUG_LOG("Wrote level file '" << path_to_utf8(filename) << "'.\n");
 
     return filename;

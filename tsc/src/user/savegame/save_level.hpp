@@ -22,6 +22,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 
 namespace TSC {
     /* *** *** *** *** *** *** *** SaveLevelObject *** *** *** *** *** *** *** *** *** *** */
@@ -77,11 +78,13 @@ namespace TSC {
         ~SaveLevel(void);
 
         void Save_To_Node(xmlpp::Element* p_parent_node);
+        void Remove_Authored_Objects(SpriteManager& sprites) const;
         std::vector<PreparedSpawnedObject> Create_Spawned_Objects(SpriteManager& manager, int engine_version) const;
 
         std::string m_name;
         std::string m_source_filename;
         std::string m_authored_source;
+        std::set<std::pair<int, int>> m_removed_authored_objects;
         bool m_source_user_level = false;
         // Only the active level stores the player position.
         std::optional<GLPoint> m_player_position;

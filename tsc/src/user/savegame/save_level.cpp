@@ -43,6 +43,18 @@ bool SaveLevelObject::Matches_Type(const Sprite& sprite) const
         (m_type == TYPE_SPRITE && sprite.m_type == TYPE_UNDEFINED && sprite.Is_Basic_Sprite());
 }
 
+void SaveLevel::Remove_Authored_Objects(SpriteManager& sprites) const
+{
+    if (m_authored_source.empty() || m_removed_authored_objects.empty())
+        return;
+
+    for (size_t index = sprites.objects.size(); index > 0; --index) {
+        const auto* sprite = sprites.objects[index - 1];
+        if (!sprite->m_spawned && m_removed_authored_objects.count({sprite->m_authored_tag, sprite->m_authored_part}))
+            sprites.Delete(index - 1);
+    }
+}
+
 AuthoredObjectIndex TSC::Index_Authored_Objects(const SpriteManager& sprites)
 {
     AuthoredObjectIndex index;
@@ -204,6 +216,12 @@ void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
         Add_Property(p_node, "source_filename", m_source_filename);
         Add_Property(p_node, "source_user_level", m_source_user_level);
         Add_Property(p_node, "level_source", Glib::Base64::encode(m_authored_source));
+        if (!m_removed_authored_objects.empty()) {
+            std::string removed;
+            for (const auto& [tag, part] : m_removed_authored_objects)
+                removed += std::to_string(tag) + " " + std::to_string(part) + " ";
+            Add_Property(p_node, "removed_authored_objects", removed);
+        }
     }
 
     // Player position. Only save that for the active level.
