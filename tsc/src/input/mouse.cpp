@@ -184,7 +184,8 @@ bool MouseCursor::Handle_Event(const sf::Event& ev)
         // CEGUI skips same-position move events, including reentry at the old point.
         gui_context.updateWindowContainingMouse();
         update_event_position(sf::Mouse::getPosition(*pVideo->mp_window));
-        return true;
+        // The title menu also needs to refresh its hit target on reentry.
+        return Game_Mode != MODE_MENU;
     }
     else if (const auto* mouseMoved = ev.getIf<sf::Event::MouseMoved>()) {
         update_event_position(mouseMoved->position);
