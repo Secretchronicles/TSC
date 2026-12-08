@@ -1557,7 +1557,7 @@ void MovingSprite::Send_Collision(const ObjectCollision* collision, bool handle_
     Sprite* target_obj = target.m_obj;
 
     // check if this is already in list
-    if (target_obj->Is_Collision_Included(this)) {
+    if (target_obj->Is_Collision_Included(this, m_uid)) {
         return;
     }
 

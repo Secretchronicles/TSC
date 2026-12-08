@@ -81,8 +81,8 @@ namespace TSC {
          * if only_blocking is set only movement blocking collisions are returned
         */
         ObjectCollision* Get_Last_Collision(bool only_blocking = false) const;
-        // returns true if the given collision obj was found in the list
-        bool Is_Collision_Included(const Sprite* obj) const;
+        // Match a queued target by both its address and its detected UID.
+        bool Is_Collision_Included(const Sprite* obj, int uid) const;
         // Clear the Collision list
         void Clear_Collisions(void);
 

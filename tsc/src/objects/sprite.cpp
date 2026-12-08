@@ -150,7 +150,7 @@ bool CollidingSprite::Add_Collision(ObjectCollision* collision, bool add_if_new 
     // check if collision data is new
     if (add_if_new) {
         // already in list
-        if (Is_Collision_Included(collision->m_obj)) {
+        if (Is_Collision_Included(collision->m_obj, collision->m_target_uid)) {
             delete collision;
             return false;
         }
@@ -261,21 +261,11 @@ ObjectCollision* CollidingSprite::Get_Last_Collision(bool only_blocking /* = fal
     return *(m_collisions.end() - 1);
 }
 
-bool CollidingSprite::Is_Collision_Included(const Sprite* obj) const
+bool CollidingSprite::Is_Collision_Included(const Sprite* obj, int uid) const
 {
-    // check if in collisions list
-    for (ObjectCollisionList::const_iterator itr = m_collisions.begin(); itr != m_collisions.end(); ++itr) {
-        // get object pointer
-        ObjectCollision* col = (*itr);
-
-        // is in list
-        if (col->m_obj == obj) {
-            return true;
-        }
-    }
-
-    // not found
-    return false;
+    return std::any_of(m_collisions.begin(), m_collisions.end(), [obj, uid](const ObjectCollision* collision) {
+        return collision->m_obj == obj && collision->m_target_uid == uid;
+    });
 }
 
 void CollidingSprite::Clear_Collisions(void)
