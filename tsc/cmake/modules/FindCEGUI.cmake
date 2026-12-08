@@ -104,11 +104,10 @@ set(CEGUI_LIBRARIES
 ########################################
 # Flags
 
-# This sets -DCEGUI_STATIC! If you forget including
-# that into your compilation commands, you will get
-# wealths of "undefined references to _imp__*" errors
-# on crosscompilation!
-set(CEGUI_DEFINITIONS ${PKG_CEGUI_CFLAGS})
+# Keep compile flags such as -DCEGUI_STATIC from the package metadata.
+# The include directory is published separately. Without -DCEGUI_STATIC,
+# Windows headers would declare DLL imports for the static CEGUI library.
+set(CEGUI_DEFINITIONS ${PKG_CEGUI_CFLAGS_OTHER})
 
 ########################################
 # Package boilerplate

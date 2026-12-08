@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Apply system CEGUI's package compile flags to the game target.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Honor optional and required CEGUI components when finding system CEGUI.
 		(by Lauri Ojansivu)
 

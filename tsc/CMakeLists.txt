@@ -222,6 +222,10 @@ endif()
 
 add_executable(tsc ${tsc_sources} ${TSC_BINARY_DIR}/credits.cpp)
 
+if (USE_SYSTEM_CEGUI AND CEGUI_DEFINITIONS)
+  target_compile_options(tsc PRIVATE ${CEGUI_DEFINITIONS})
+endif()
+
 target_link_libraries(tsc
   ${CEGUI_LIBRARIES}
   SFML::Audio
