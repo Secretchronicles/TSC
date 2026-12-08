@@ -182,8 +182,8 @@ void Save::Write_To_File(fs::path filepath)
     if (!m_levels.empty()) {
         Add_Property(p_node, "level_time", m_level_time);
         if (m_player_velocity) {
-            Add_Property(p_node, "player_velx", m_player_velocity->m_x);
-            Add_Property(p_node, "player_vely", m_player_velocity->m_y);
+            SaveLevelObject::Write_Float(p_node, "player_velx", m_player_velocity->m_x);
+            SaveLevelObject::Write_Float(p_node, "player_vely", m_player_velocity->m_y);
         }
         if (m_player_on_ground)
             Add_Property(p_node, "player_on_ground", *m_player_on_ground);
@@ -528,7 +528,8 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
                 gp_hud->Set_Elapsed_Time(savegame->m_level_time);
 
                 // position
-                pLevel_Player->Set_Pos(save_level->m_player_position->m_x, save_level->m_player_position->m_y);
+                pLevel_Player->Set_Pos_X(save_level->m_player_position->m_x);
+                pLevel_Player->Set_Pos_Y(save_level->m_player_position->m_y);
 
                 // level savegame
                 save_type = 1;

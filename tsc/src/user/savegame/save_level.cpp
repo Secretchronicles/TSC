@@ -43,8 +43,13 @@ std::string SaveLevelObject::Get_Value(const std::string& val_name) const
 
 std::optional<float> SaveLevelObject::Read_Float(const std::string& name) const
 {
-    const auto property = m_properties.find(name);
-    if (property == m_properties.end())
+    return Read_Float(m_properties, name);
+}
+
+std::optional<float> SaveLevelObject::Read_Float(const XmlAttributes& properties, const std::string& name)
+{
+    const auto property = properties.find(name);
+    if (property == properties.end())
         return std::nullopt;
 
     std::istringstream input(property->second);
@@ -265,8 +270,8 @@ void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
 
     // Player position. Only save that for the active level.
     if (m_player_position) {
-        Add_Property(p_node, "player_posx", m_player_position->m_x);
-        Add_Property(p_node, "player_posy", m_player_position->m_y);
+        SaveLevelObject::Write_Float(p_node, "player_posx", m_player_position->m_x);
+        SaveLevelObject::Write_Float(p_node, "player_posy", m_player_position->m_y);
     }
 
     if (m_flashlight_config) {

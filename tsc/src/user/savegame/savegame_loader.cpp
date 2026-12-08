@@ -281,12 +281,10 @@ void SavegameLoader::handle_level()
             p_savelevel->m_removed_authored_objects.emplace(tag, part);
         }
     }
-    std::istringstream x_value(m_current_properties["player_posx"]);
-    std::istringstream y_value(m_current_properties["player_posy"]);
-    float x, y;
-    if (x_value >> x && y_value >> y && std::isfinite(x) && std::isfinite(y) &&
-        (x_value >> std::ws).eof() && (y_value >> std::ws).eof())
-        p_savelevel->m_player_position.emplace(x, y);
+    const auto x = SaveLevelObject::Read_Float(m_current_properties, "player_posx");
+    const auto y = SaveLevelObject::Read_Float(m_current_properties, "player_posy");
+    if (x && y)
+        p_savelevel->m_player_position.emplace(*x, *y);
 
     if (m_current_properties.exists("flashlight_config")) {
         std::istringstream settings(m_current_properties["flashlight_config"]);
@@ -380,12 +378,10 @@ void SavegameLoader::handle_player()
     if (std::isfinite(quicksand_submerged) && quicksand_submerged > 0.0f)
         mp_save->m_quicksand_submerged = quicksand_submerged;
     mp_save->m_player_state             = m_current_properties.retrieve<int>("state");
-    if (m_current_properties.exists("player_velx") && m_current_properties.exists("player_vely")) {
-        const float velx = m_current_properties.retrieve<float>("player_velx");
-        const float vely = m_current_properties.retrieve<float>("player_vely");
-        if (std::isfinite(velx) && std::isfinite(vely))
-            mp_save->m_player_velocity.emplace(velx, vely);
-    }
+    const auto velx = SaveLevelObject::Read_Float(m_current_properties, "player_velx");
+    const auto vely = SaveLevelObject::Read_Float(m_current_properties, "player_vely");
+    if (velx && vely)
+        mp_save->m_player_velocity.emplace(*velx, *vely);
     if (m_current_properties.exists("player_on_ground"))
         mp_save->m_player_on_ground = m_current_properties.retrieve<bool>("player_on_ground");
     const int gravity = m_current_properties.fetch<int>("player_gravity", DIR_UNDEFINED);
