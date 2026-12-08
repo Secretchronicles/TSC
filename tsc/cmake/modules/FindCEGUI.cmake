@@ -175,6 +175,10 @@ if (_CEGUI_static)
     list(APPEND _CEGUI_static_requirements Minizip_FOUND)
     if (Minizip_FOUND)
       list(APPEND CEGUI_LIBRARIES Minizip::Minizip)
+      if (MINGW)
+        # CEGUI's Minizip resource provider uses PathMatchSpec on MinGW.
+        list(APPEND CEGUI_LIBRARIES shlwapi)
+      endif()
     endif()
   endif()
 
