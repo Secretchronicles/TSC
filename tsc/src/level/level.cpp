@@ -823,8 +823,8 @@ void Level::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     if (m_valid_music) {
         Play_Music(false, 1000);
     }
-    else if (pAudio->m_music_enabled) {
-        cerr << "Warning : Music file not found: " << path_to_utf8(pActive_Level->m_musicfile) << endl;
+    else if (pAudio->m_music_enabled && !m_musicfile.empty()) {
+        cerr << "Warning : Music file not found: " << path_to_utf8(m_musicfile) << endl;
     }
 
     // reset speed factor
@@ -1502,23 +1502,19 @@ bool Level::Joy_Button_Up(unsigned int button)
 
 fs::path Level::Get_Music_Filename() const
 {
+    if (m_musicfile.empty())
+        return {};
     return fs::relative(m_musicfile, pResource_Manager->Get_Game_Music_Directory());
 }
 
 void Level::Set_Music(fs::path filename)
 {
-    // add music dir
-    if (!filename.is_absolute())
+    // An empty track selection represents a level without music.
+    if (!filename.empty() && !filename.is_absolute())
         filename = pResource_Manager->Get_Game_Music(path_to_utf8(filename));
 
-    // already set
-    if (m_musicfile.compare(filename) == 0) {
-        return;
-    }
-
-    m_musicfile = filename;
-    // check if music is available
-    m_valid_music = File_Exists(filename);
+    m_musicfile = std::move(filename);
+    m_valid_music = !m_musicfile.empty() && File_Exists(m_musicfile);
 }
 
 void Level::Set_Music_Volume(int percent)
@@ -1528,6 +1524,8 @@ void Level::Set_Music_Volume(int percent)
 
 bool Level::Play_Music(bool force, unsigned int fadein_ms) const
 {
+    if (m_musicfile.empty())
+        return false;
     return pAudio->Play_Music(m_musicfile, true, force, fadein_ms, m_music_volume_percent);
 }
 

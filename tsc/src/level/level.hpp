@@ -288,7 +288,7 @@ namespace TSC {
         // music filename
         boost::filesystem::path m_musicfile;
         // valid music to play
-        bool m_valid_music;
+        bool m_valid_music = false;
         int m_music_volume_percent = 100;
         std::optional<float> m_boss_health;
         float m_authored_ambient_light = 1.0f;
