@@ -537,18 +537,14 @@ void CameraPathTrigger::Editor_Activate()
         pMouseCursor->Set_Active_Object(route);
         return true;
     };
-    edit_path->subscribeEvent(CEGUI::PushButton::EventClicked, [this, open_path](const CEGUI::EventArgs& event) {
-        if (open_path(event))
-            return true;
-
-        const std::string base = m_path.empty() ? "camera-" + std::to_string(m_uid) : m_path;
+    const auto create_path = [this](const std::string& base, float x, float y) {
         std::string identifier = base;
         const PathState paths(m_sprite_manager);
         for (unsigned int suffix = 2; paths.Get_Path_Object(identifier); ++suffix)
             identifier = base + "-" + std::to_string(suffix);
 
         auto route = std::make_unique<Path>(m_sprite_manager);
-        route->Set_Pos(m_start_pos_x, m_start_pos_y, true);
+        route->Set_Pos(x, y, true);
         PathSegment segment;
         segment.Set_Pos(0.0f, 0.0f, 160.0f, 0.0f);
         route->Add_Segment(segment);
@@ -557,11 +553,51 @@ void CameraPathTrigger::Editor_Activate()
         m_sprite_manager->Add(added);
         route.release();
         added->Set_Identifier(identifier);
-        m_path = identifier;
         pMouseCursor->Record_Added_Objects({added});
+        return added;
+    };
+    edit_path->subscribeEvent(CEGUI::PushButton::EventClicked, [this, open_path, create_path](const CEGUI::EventArgs& event) {
+        if (open_path(event))
+            return true;
+
+        const std::string base = m_path.empty() ? "camera-" + std::to_string(m_uid) : m_path;
+        auto* added = create_path(base, m_start_pos_x, m_start_pos_y);
+        m_path = added->m_identifier;
         pMouseCursor->Set_Active_Object(added);
         return true;
     });
+
+    auto* edit_actor_path = windows.createWindow("TSCLook256/Button", "camera_trigger_edit_actor_path");
+    edit_actor_path->setText(UTF8_("Create / edit actor path"));
+    edit_actor_path->setEnabled(false);
+    timeline->subscribeEvent(CEGUI::MultiColumnList::EventSelectionChanged,
+        [selected_segment, edit_actor_path](const CEGUI::EventArgs&) {
+            edit_actor_path->setEnabled(selected_segment() != nullptr);
+            return true;
+        });
+    edit_actor_path->subscribeEvent(CEGUI::PushButton::EventClicked,
+        [this, find_path, selected_segment, create_path](const CEGUI::EventArgs&) {
+            auto* segment = selected_segment();
+            if (!segment)
+                return false;
+
+            auto* route = PathState(m_sprite_manager).Get_Path_Object(segment->m_camera_actor_path);
+            if (!route || route->m_spawned) {
+                const int uid = segment->m_camera_actor_uid;
+                auto* actor = uid == 0 ? m_sprite_manager->Get_Scene_Player()
+                                      : m_sprite_manager->Get_by_UID(uid);
+                const auto* camera_route = find_path();
+                const bool has_actor = actor && !actor->m_auto_destroy;
+                const float x = has_actor ? actor->m_start_pos_x : camera_route->m_start_pos_x + segment->m_x1;
+                const float y = has_actor ? actor->m_start_pos_y : camera_route->m_start_pos_y + segment->m_y1;
+                const std::string base = segment->m_camera_actor_path.empty()
+                    ? m_path + "-actor" : segment->m_camera_actor_path;
+                route = create_path(base, x, y);
+                segment->m_camera_actor_path = route->m_identifier;
+            }
+            pMouseCursor->Set_Active_Object(route);
+            return true;
+        });
     timeline->subscribeEvent(CEGUI::MultiColumnList::EventMouseDoubleClick,
         [timeline, open_path](const CEGUI::EventArgs& event) {
             return timeline->getFirstSelectedItem() && open_path(event);
@@ -668,6 +704,7 @@ void CameraPathTrigger::Editor_Activate()
         UTF8_("Move the selected object while the camera crosses this segment."), waypoint_actor_follows);
     pLevel_Editor->Add_Config_Widget(UTF8_("Actor path"),
         UTF8_("Path followed by the selected waypoint's moving actor. Leave empty to use the camera segment."), waypoint_actor_path);
+    pLevel_Editor->Add_Config_Widget("-", UTF8_("Create or open the selected waypoint's actor path."), edit_actor_path);
     pLevel_Editor->Add_Config_Widget(UTF8_("Caption"),
         UTF8_("Message shown at the selected waypoint."), waypoint_caption);
     pLevel_Editor->Add_Config_Widget(UTF8_("Script cue"),

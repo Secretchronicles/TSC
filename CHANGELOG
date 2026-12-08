@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Create or open a waypoint's actor path from the cinematic
+	  timeline, with new paths starting at the actor.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Add optional waypoint sound playback to the cinematic
 	  preview in the level editor.
 		(by Lauri Ojansivu)
