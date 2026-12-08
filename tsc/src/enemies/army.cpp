@@ -297,8 +297,8 @@ namespace TSC {
 
     void Army::Update_Normal_Dying()
     {
-        // if not below the ground : fall
-        if (m_col_rect.m_y < pActive_Camera->m_limit_rect.m_y) {
+        // Let the dying shell fall until it reaches its scene's lower boundary.
+        if (const auto* bounds = Get_Movement_Bounds(); bounds && m_col_rect.m_y < bounds->m_y) {
             float speed_y = m_dying_counter;
 
             // first a little bit upwards

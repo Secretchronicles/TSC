@@ -744,8 +744,8 @@ void Enemy::Update_Instant_Dying()
     // a little bit upwards first
     if (m_dying_counter < 5.0f)
         Move(0.0f, -5.0f);
-    // if not below the ground : fall
-    else if (m_col_rect.m_y < pActive_Camera->m_limit_rect.m_y)
+    // Let the dying enemy fall until it reaches its scene's lower boundary.
+    else if (const auto* bounds = Get_Movement_Bounds(); bounds && m_col_rect.m_y < bounds->m_y)
         Move(0.0f, 20.0f);
     // if below disable
     else {

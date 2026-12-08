@@ -333,8 +333,9 @@ void Rokko::Update_Normal_Dying(void)
         m_smoke_counter -= static_cast<int>(m_smoke_counter);
     }
 
-    // below ground
-    if (m_col_rect.m_y - 200.0f > pActive_Camera->m_limit_rect.m_y + game_res_h) {
+    // Stop the breaking animation below its own scene.
+    if (const auto* bounds = Get_Movement_Bounds();
+        !bounds || m_col_rect.m_y - 200.0f > bounds->m_y + game_res_h) {
         m_rotation = 0.0f;
         m_massive_type = MASS_PASSIVE;
         Set_Active(false);
