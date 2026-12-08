@@ -16,6 +16,8 @@
 
 #include "../objects/box.hpp"
 #include "../audio/audio.hpp"
+#include "jewel.hpp"
+#include "powerups/berry.hpp"
 #include "../core/camera.hpp"
 #include "../core/framerate.hpp"
 #include "../level/level.hpp"
@@ -675,18 +677,8 @@ bool BaseBox::Is_Draw_Valid(void)
 
 CollisionValidType BaseBox::Validate_Collision(Sprite* obj)
 {
-    switch (obj->m_type) {
-    case TYPE_BERRY_LIFE:
-    case TYPE_BERRY_GROWTH:
-    case TYPE_BERRY_POISON:
-    case TYPE_BERRY_ICE:
-    case TYPE_BERRY_GHOST:
-    case TYPE_FALLING_JEWEL: {
+    if (dynamic_cast<Berry*>(obj) || dynamic_cast<FallingJewel*>(obj)) {
         return COL_VTYPE_BLOCKING;
-    }
-    default: {
-        break;
-    }
     }
 
     if (obj->m_massive_type == MASS_MASSIVE) {

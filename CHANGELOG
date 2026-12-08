@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Recognize actual berries and falling jewels in box collision checks.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Correct falling jewel collision filtering and cap its upward rebound.
 		(by Lauri Ojansivu)
 

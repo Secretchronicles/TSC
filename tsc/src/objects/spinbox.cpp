@@ -18,6 +18,7 @@
 
 #include "../level/object_factory.hpp"
 #include "../objects/spinbox.hpp"
+#include "jewel.hpp"
 #include "../objects/powerups/powerup.hpp"
 #include "../enemies/enemy.hpp"
 #include "../level/level_player.hpp"
@@ -248,7 +249,7 @@ void SpinBox::Update(void)
                 const bool spin_again = std::any_of(overlaps.begin(), overlaps.end(), [this](Sprite* sprite) {
                     if (!sprite->m_active || sprite->m_auto_destroy)
                         return false;
-                    if (dynamic_cast<PowerUp*>(sprite) || sprite->m_type == TYPE_FALLING_JEWEL)
+                    if (dynamic_cast<PowerUp*>(sprite) || dynamic_cast<FallingJewel*>(sprite))
                         return true;
                     const auto* enemy = dynamic_cast<const Enemy*>(sprite);
                     return ((enemy && !enemy->m_dead) || dynamic_cast<LevelPlayer*>(sprite)) &&
