@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve compactor position, active state and travel when
+	  restoring a savegame.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve gravity trigger contacts when reloading a save.
 		(by Lauri Ojansivu)
 
