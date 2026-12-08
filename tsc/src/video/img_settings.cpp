@@ -316,69 +316,72 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
             return false;
         }
 
-        m_settings_temp->m_base = utf8_to_path(parts[1]);
-        m_settings_temp->m_base_dir = fs::absolute(data_file).parent_path();
-        if (inherit) {
-            m_settings_temp->m_base_settings = true;
-
-            if (m_load_base) {
-                const auto local_base = fs::absolute(m_settings_temp->m_base, m_settings_temp->m_base_dir);
-                auto settings_file = Find_File_With_Extension(local_base, ".settings");
-                const auto settings_key = [](const fs::path& filename) {
-                    boost::system::error_code error;
-                    if (!fs::is_regular_file(filename, error))
-                        return fs::path();
-                    return fs::canonical(filename, error);
-                };
-                auto base_key = settings_key(settings_file);
-                if (base_key.empty() && !m_settings_temp->m_base.is_absolute() && pResource_Manager) {
-                    const auto local_png = Find_File_With_Extension(local_base, ".png");
-                    boost::system::error_code local_error;
-                    if (!fs::is_regular_file(local_png, local_error)) {
-                        const auto game_base = pResource_Manager->Get_Game_Pixmaps_Directory() / m_settings_temp->m_base;
-                        const auto game_settings = Find_File_With_Extension(game_base, ".settings");
-                        if (game_settings != settings_file) {
-                            // A later local sidecar must be able to override this fallback.
-                            m_settings_temp->m_dependencies.push_back(settings_file);
-                            settings_file = game_settings;
-                            base_key = settings_key(settings_file);
-                        }
+        auto base = utf8_to_path(parts[1]);
+        auto base_dir = fs::absolute(data_file).parent_path();
+        std::unique_ptr<ImageSettingsData> base_settings;
+        if (inherit && m_load_base) {
+            const auto local_base = fs::absolute(base, base_dir);
+            auto settings_file = Find_File_With_Extension(local_base, ".settings");
+            const auto settings_key = [](const fs::path& filename) {
+                boost::system::error_code error;
+                if (!fs::is_regular_file(filename, error))
+                    return fs::path();
+                return fs::canonical(filename, error);
+            };
+            auto base_key = settings_key(settings_file);
+            if (base_key.empty() && !base.is_absolute() && pResource_Manager) {
+                const auto local_png = Find_File_With_Extension(local_base, ".png");
+                boost::system::error_code local_error;
+                if (!fs::is_regular_file(local_png, local_error)) {
+                    const auto game_base = pResource_Manager->Get_Game_Pixmaps_Directory() / base;
+                    const auto game_settings = Find_File_With_Extension(game_base, ".settings");
+                    if (game_settings != settings_file) {
+                        // A later local sidecar must be able to override this fallback.
+                        m_settings_temp->m_dependencies.push_back(settings_file);
+                        settings_file = game_settings;
+                        base_key = settings_key(settings_file);
                     }
                 }
-                if (!base_key.empty()) {
-                    boost::system::error_code error;
-                    ImageSettingsParser parser;
-                    parser.m_base_chain = m_base_chain;
-                    const fs::path current_key = fs::canonical(data_file, error);
-                    if (!error) {
-                        parser.m_base_chain.insert(current_key);
-                    }
-                    if (parser.m_base_chain.count(base_key)) {
-                        cerr << "Ignoring circular image settings inheritance: "
-                             << path_to_utf8(data_file) << " -> " << path_to_utf8(settings_file) << endl;
-                        return false;
-                    }
+            }
+            if (!base_key.empty()) {
+                boost::system::error_code error;
+                ImageSettingsParser parser;
+                parser.m_base_chain = m_base_chain;
+                const fs::path current_key = fs::canonical(data_file, error);
+                if (!error) {
+                    parser.m_base_chain.insert(current_key);
+                }
+                if (parser.m_base_chain.count(base_key)) {
+                    cerr << "Ignoring circular image settings inheritance: "
+                         << path_to_utf8(data_file) << " -> " << path_to_utf8(settings_file) << endl;
+                    return false;
+                }
 
-                    if (m_settings_files_read >= max_settings_inheritance_files) {
-                        cerr << "Ignoring image settings inheritance beyond "
-                             << max_settings_inheritance_files << " files: "
-                             << path_to_utf8(data_file) << " -> " << path_to_utf8(settings_file) << endl;
-                        return false;
-                    }
-
+                if (m_settings_files_read >= max_settings_inheritance_files) {
+                    cerr << "Ignoring image settings inheritance beyond "
+                         << max_settings_inheritance_files << " files: "
+                         << path_to_utf8(data_file) << " -> " << path_to_utf8(settings_file) << endl;
+                }
+                else {
                     parser.m_settings_files_read = m_settings_files_read + 1;
-                    std::unique_ptr<ImageSettingsData> base_settings(parser.Read(settings_file, true));
+                    base_settings.reset(parser.Read(settings_file, true));
                     m_settings_files_read = parser.m_settings_files_read;
-                    m_settings_temp->Apply_Base(base_settings.get());
                     auto& dependencies = m_settings_temp->m_dependencies;
                     dependencies.insert(dependencies.end(), base_settings->m_dependencies.begin(),
                                         base_settings->m_dependencies.end());
                 }
-                else {
-                    m_settings_temp->m_dependencies.push_back(settings_file);
-                }
+            }
+            else {
+                m_settings_temp->m_dependencies.push_back(settings_file);
             }
         }
+
+        // A circular directive must leave the preceding base image intact.
+        m_settings_temp->m_base = std::move(base);
+        m_settings_temp->m_base_dir = std::move(base_dir);
+        m_settings_temp->m_base_settings = (inherit != 0);
+        if (base_settings)
+            m_settings_temp->Apply_Base(base_settings.get());
     }
     else if (parts[0].compare("int_x") == 0) {
         if (count != 2) {

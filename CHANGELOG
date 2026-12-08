@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve the selected sprite artwork when rejecting cyclic image settings inheritance.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Refresh beta download links even when package repository builds are skipped.
 		(by Lauri Ojansivu)
 
