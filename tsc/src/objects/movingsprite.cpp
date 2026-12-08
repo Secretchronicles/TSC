@@ -1512,8 +1512,8 @@ CollisionValidType MovingSprite::Validate_Rider_Collision(Sprite* sprite, Collis
 
 void MovingSprite::Send_Collision(const ObjectCollision* collision, bool handle_now /* = false */)
 {
-    // empty collision
-    if (!collision) {
+    // Only a live sprite bound to a scene can forward a contact.
+    if (!collision || !m_sprite_manager || !m_active || m_auto_destroy) {
         return;
     }
 
@@ -1525,21 +1525,11 @@ void MovingSprite::Send_Collision(const ObjectCollision* collision, bool handle_
         return;
     }
 
-    int my_number;
-
-    // player is always 0
-    if (m_type == TYPE_PLAYER) {
-        my_number = 0;
-    }
-    // get sprite array number
-    else {
-        my_number = m_sprite_manager->Get_Array_Num(this);
-
-        // object not available (yet) in manager
-        if (my_number < 0) {
-            return;
-        }
-    }
+    // The scene player has no object-array slot. Other player actors do.
+    const bool scene_player = m_sprite_array == ARRAY_PLAYER && m_sprite_manager->Get_Scene_Player() == this;
+    const int my_number = scene_player ? -1 : m_sprite_manager->Get_Array_Num(this);
+    if (!scene_player && my_number < 0)
+        return;
 
     ObjectCollision target = *collision;
     if (!target.Resolve_Target(m_sprite_manager))

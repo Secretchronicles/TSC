@@ -132,7 +132,8 @@ bool ObjectCollision::Resolve_Target(SpriteManager* manager)
         target = manager->Get_Pointer(m_number);
     }
 
-    return target->m_uid == m_target_uid && target->m_active && !target->m_auto_destroy &&
+    return target->m_sprite_manager == manager && target->m_uid == m_target_uid &&
+        target->m_active && !target->m_auto_destroy &&
         (m_array != ARRAY_PLAYER || target->m_sprite_array == ARRAY_PLAYER);
 }
 
