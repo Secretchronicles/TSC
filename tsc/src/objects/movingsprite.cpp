@@ -1476,22 +1476,18 @@ CollisionValidType MovingSprite::Validate_Collision(Sprite* obj)
 
 CollisionValidType MovingSprite::Validate_Collision_Ghost(Sprite* obj)
 {
-    if (obj->m_type == TYPE_BONUS_BOX || obj->m_type == TYPE_SPIN_BOX) {
-        BaseBox* box = static_cast<BaseBox*>(obj);
+    auto* box = dynamic_cast<BaseBox*>(obj);
+    if (box && box->m_box_invisible == BOX_GHOST) {
+        // Enemies ignore ghost objects.
+        // TODO: Allow ghost enemies to interact with ghost boxes.
+        if (m_sprite_array == ARRAY_ENEMY) {
+            return COL_VTYPE_NOT_VALID;
+        }
 
-        // ghost
-        if (box->m_box_invisible == BOX_GHOST) {
-            // enemies ignore ghost objects
-            // todo : unless ghost itself
-            if (m_sprite_array == ARRAY_ENEMY) {
-                return COL_VTYPE_NOT_VALID;
-            }
-
-            // Non-player objects follow ghost visibility in their own scene.
-            if (!m_sprite_manager || m_sprite_manager != box->m_sprite_manager ||
-                !m_sprite_manager->Has_Ghost_Player()) {
-                return COL_VTYPE_NOT_VALID;
-            }
+        // Non-player objects follow ghost visibility in their own scene.
+        if (!m_sprite_manager || m_sprite_manager != box->m_sprite_manager ||
+            !m_sprite_manager->Has_Ghost_Player()) {
+            return COL_VTYPE_NOT_VALID;
         }
     }
 

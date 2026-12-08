@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Apply ghost collision rules to all box classes, including text boxes.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Validate projectile collisions using the actual player and projectile classes.
 		(by Lauri Ojansivu)
 
