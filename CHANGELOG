@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Run MRuby’s Rake build with the Ruby interpreter selected by CMake.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Use the Bison and gperf executables selected by CMake when building MRuby.
 		(by Lauri Ojansivu)
 

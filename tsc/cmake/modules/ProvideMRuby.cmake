@@ -28,20 +28,18 @@ else()
     "${_mruby_build_dir}/host/lib/libmruby${_mruby_suffix}"
     "${_mruby_build_dir}/host/lib/libmruby_core${_mruby_suffix}")
 
-  # Run minirake through the interpreter, not as a program.
-  #
-  # `minirake` is a Ruby script with no extension. On Linux and macOS its shebang
-  # makes `./minirake` work, so this was never noticed there. On Windows the
-  # generator turns it into `.\minirake` and hands it to cmd, which has no
-  # shebangs and no idea what to do with an extensionless file:
-  #
-  #   '.\minirake' is not recognized as an internal or external command,
-  #   operable program or batch file.
-  #
-  # That is what stopped every win64 build - and it stopped the whole ninja run,
-  # so the release got no Windows installer at all. find_package(Ruby) above
-  # already located an interpreter (it is REQUIRED), so name it.
-  message(STATUS "Building mruby with ${Ruby_EXECUTABLE} ./minirake")
+  # MRuby's minirake delegates to rake on PATH, which may use another Ruby.
+  # Resolve the selected interpreter's Rake gem and run it with that Ruby.
+  execute_process(
+    COMMAND "${Ruby_EXECUTABLE}" -rrubygems -e "puts Gem.bin_path('rake', 'rake')"
+    RESULT_VARIABLE _mruby_rake_result
+    OUTPUT_VARIABLE _mruby_rake
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    ERROR_QUIET)
+  if (NOT _mruby_rake_result STREQUAL "0" OR NOT EXISTS "${_mruby_rake}")
+    message(FATAL_ERROR "The Ruby interpreter '${Ruby_EXECUTABLE}' needs the Rake gem to build MRuby.")
+  endif()
+  message(STATUS "Building mruby with ${Ruby_EXECUTABLE} ${_mruby_rake}")
 
   # The Ruby interpreter can run on a different architecture than the game.
   string(REPLACE ";" "," TSC_MRUBY_ARCHITECTURES "${CMAKE_OSX_ARCHITECTURES}")
@@ -54,7 +52,7 @@ else()
     SOURCE_DIR "${TSC_BINARY_DIR}/mruby"
     CONFIGURE_COMMAND ""
     BUILD_IN_SOURCE 1
-    BUILD_COMMAND "${Ruby_EXECUTABLE}" ./minirake
+    BUILD_COMMAND "${Ruby_EXECUTABLE}" "${_mruby_rake}"
       "MRUBY_CONFIG=${TSC_SOURCE_DIR}/mruby_tsc_build_config.rb"
       "MRUBY_BUILD_DIR=${_mruby_build_dir}"
       "TSC_MRUBY_YACC=${BISON_EXECUTABLE}"
