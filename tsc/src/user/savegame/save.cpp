@@ -28,6 +28,7 @@
 #include <map>
 #include <memory>
 #include <sstream>
+#include <unordered_set>
 #include "../../core/obj_manager.hpp"
 #include "../../core/errors.hpp"
 #include "../../level/level.hpp"
@@ -552,11 +553,14 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
             restored.reserve(spawned.size());
             auto& sprites = *level->m_sprite_manager;
             std::vector<std::pair<Sprite*, SaveLevelObject*>> object_states;
+            std::unordered_set<Sprite*> sprites_with_state;
             for (auto& [owned, state] : spawned) {
                 auto* sprite = owned.get();
                 restored.push_back(sprite);
-                if (state)
+                if (state) {
                     object_states.emplace_back(sprite, state);
+                    sprites_with_state.insert(sprite);
+                }
                 sprite->Set_Sprite_Manager(&sprites);
                 sprite->Set_Spawned(true);
                 if (sprite->m_uid > 0 && spawned_by_saved_uid.at(sprite->m_uid) == sprite &&
@@ -605,7 +609,10 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
                     continue;
                 }
 
-                object_states.emplace_back(level_object, save_object);
+                // A nested spawned record was already matched directly to
+                // its definition. A legacy record must not replace it.
+                if (sprites_with_state.insert(level_object).second)
+                    object_states.emplace_back(level_object, save_object);
             }
 
             // Restore paths before applying follower state.
