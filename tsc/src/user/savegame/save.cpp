@@ -33,6 +33,7 @@
 #include "../../core/obj_manager.hpp"
 #include "../../core/errors.hpp"
 #include "../../level/level.hpp"
+#include "../../objects/path.hpp"
 #include "../../overworld/world_manager.hpp"
 #include "../../level/level_player.hpp"
 #include "../../overworld/overworld.hpp"
@@ -664,11 +665,11 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
 
             // Restore paths before applying follower state.
             for (const auto& [level_object, save_object] : object_states) {
-                if (level_object->m_type == TYPE_PATH)
+                if (dynamic_cast<Path*>(level_object))
                     level_object->Load_From_Savegame(save_object);
             }
             for (const auto& [level_object, save_object] : object_states) {
-                if (level_object->m_type == TYPE_PATH)
+                if (dynamic_cast<Path*>(level_object))
                     continue;
                 level_object->Load_From_Savegame(save_object);
                 if (const auto pose = SavedCinematicPose::Read(save_object->m_properties))
