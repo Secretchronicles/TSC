@@ -624,10 +624,10 @@ void Sprite::Load_From_Savegame(SaveLevelObject* save)
 
 void Sprite::Restore_Saved_Position(SaveLevelObject& save)
 {
-    if (const auto x = save.Read_Float("new_posx"))
-        Set_Pos_X(*x);
-    if (const auto y = save.Read_Float("new_posy"))
-        Set_Pos_Y(*y);
+    const auto x = save.Read_Float("new_posx");
+    const auto y = save.Read_Float("new_posy");
+    if (x || y)
+        Set_Runtime_Pos(x.value_or(m_pos_x), y.value_or(m_pos_y));
 }
 
 bool Sprite::Save_Changed_Position(xmlpp::Element* node) const
@@ -815,14 +815,18 @@ void Sprite::Set_Ignore_Camera(bool enable /* = false */)
 
 void Sprite::Set_Pos(float x, float y, bool new_startpos /* = false */)
 {
-    m_pos_x = x;
-    m_pos_y = y;
-
     if (new_startpos || (Is_Float_Equal(m_start_pos_x, 0.0f) && Is_Float_Equal(m_start_pos_y, 0.0f))) {
         m_start_pos_x = x;
         m_start_pos_y = y;
     }
 
+    Set_Runtime_Pos(x, y);
+}
+
+void Sprite::Set_Runtime_Pos(float x, float y)
+{
+    m_pos_x = x;
+    m_pos_y = y;
     Update_Position_Rect();
 }
 

@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep authored actor origins unchanged during cinematic previews and playback.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve precise moving platform speeds, timers, and rotation in saved games.
 		(by Lauri Ojansivu)
 

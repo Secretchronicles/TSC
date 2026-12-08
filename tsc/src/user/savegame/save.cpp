@@ -528,8 +528,7 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
                 gp_hud->Set_Elapsed_Time(savegame->m_level_time);
 
                 // position
-                pLevel_Player->Set_Pos_X(save_level->m_player_position->m_x);
-                pLevel_Player->Set_Pos_Y(save_level->m_player_position->m_y);
+                pLevel_Player->Set_Runtime_Pos(save_level->m_player_position->m_x, save_level->m_player_position->m_y);
 
                 // level savegame
                 save_type = 1;
