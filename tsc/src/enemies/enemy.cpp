@@ -618,36 +618,8 @@ void Enemy::Load_From_Savegame(SaveLevelObject* save_object)
     MovingSprite::Load_From_Savegame(save_object);
     if (save_object->exists("custom_scale"))
         Set_Custom_Scale(string_to_float(save_object->Get_Value("custom_scale")));
-    if (save_object->exists("ghost_style")) {
-        const auto style = save_object->Get_Value("ghost_style");
-        const auto tint = style == "white" ? GhostTint::White
-            : style == "blue" ? GhostTint::Blue : GhostTint::Original;
-        Set_Ghost_Style(tint, string_to_float(save_object->Get_Value("ghost_opacity")),
-            save_object->Get_Value("ghost_flicker") == "1");
-    }
 
-
-    if (save_object->exists("ghost_no_gravity") || save_object->exists("ghost_pause_animation") ||
-        save_object->exists("ghost_through_terrain"))
-        Set_Ghost_Motion(save_object->Get_Value("ghost_no_gravity") == "1",
-            save_object->Get_Value("ghost_pause_animation") == "1",
-            save_object->Get_Value("ghost_through_terrain") == "1");
-
-    if (save_object->exists("ghost_path")) {
-        Set_Ghost_Path(save_object->Get_Value("ghost_path"), string_to_float(save_object->Get_Value("ghost_path_speed")));
-        if (save_object->exists("ghost_path_segment"))
-            Restore_Ghost_Path_Position(string_to_uint(save_object->Get_Value("ghost_path_segment")),
-                string_to_float(save_object->Get_Value("ghost_path_offset")), save_object->Get_Value("ghost_path_forward") == "1");
-    }
-
-    if (save_object->exists("ghost_flight_speed")) {
-        Set_Ghost_Flight(string_to_float(save_object->Get_Value("ghost_flight_speed")),
-            save_object->Get_Value("ghost_pursue") == "1", string_to_float(save_object->Get_Value("ghost_wave_height")),
-            string_to_float(save_object->Get_Value("ghost_wave_period")));
-        const auto phase = string_to_float(save_object->Get_Value("ghost_wave_phase"));
-        if (std::isfinite(phase))
-            m_ghost_wave_phase = phase;
-    }
+    Load_Ghost_Settings(save_object->m_properties);
 
     if (string_to_int(save_object->Get_Value("dead")) <= 0)
         return;
