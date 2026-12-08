@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep the level player detached before entering a level and
+	  when a run is unloaded from the menu or world map.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Initialize the cursor and world map without borrowing a
 	  level sprite manager, and keep map debug labels independent.
 		(by Lauri Ojansivu)

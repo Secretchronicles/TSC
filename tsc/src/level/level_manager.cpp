@@ -91,9 +91,9 @@ void LevelManager::Unload(void)
         pActive_Level->Set_Sprite_Manager();
     }
     else {
-        // The menu and world retain their own active camera and mouse managers.
+        // The menu and world retain their own camera and mouse managers.
+        // Destroying the old scene detaches the level player.
         m_camera->Set_Sprite_Manager(pActive_Level->m_sprite_manager);
-        pActive_Level->m_sprite_manager->Set_Scene_Player(pLevel_Player);
         if (pLevel_Editor)
             pLevel_Editor->Set_Level(pActive_Level);
     }
