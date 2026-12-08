@@ -284,9 +284,10 @@ void CollidingSprite::Handle_Collision(ObjectCollision* collision)
     // Only scenes with an interpreter can dispatch touch events. Suppress
     // events while the level editor is active.
     auto* interpreter = m_sprite_manager ? m_sprite_manager->Get_Script_Interpreter() : nullptr;
-    if (interpreter && pLevel_Editor && !pLevel_Editor->m_enabled) {
+    if (!collision->m_touch_notified && interpreter && pLevel_Editor && !pLevel_Editor->m_enabled) {
         // Only concrete sprites can be passed as Ruby touch arguments.
         if (auto* sprite = dynamic_cast<Sprite*>(this)) {
+            collision->m_touch_notified = true;
             // Fire the event for both objects, eases registering
             Scripting::TouchEvent evt1(collision->m_obj);
             evt1.Fire(interpreter, sprite);

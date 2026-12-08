@@ -52,6 +52,9 @@ namespace TSC {
         */
         bool m_received;
 
+        // Both objects have already been notified through the Ruby touch event.
+        bool m_touch_notified = false;
+
         // the object colliding with (only use it in the same frame for now !)
         Sprite* m_obj;
         // colliding object number

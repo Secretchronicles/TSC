@@ -1545,6 +1545,7 @@ void MovingSprite::Send_Collision(const ObjectCollision* collision, bool handle_
     ObjectCollision* new_collision = new ObjectCollision();
     // this is a received collision
     new_collision->m_received = true;
+    new_collision->m_touch_notified = collision->m_touch_notified;
 
     // set object
     new_collision->m_obj = this;

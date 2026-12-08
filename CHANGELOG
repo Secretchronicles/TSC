@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Avoid duplicate Ruby touch events when a contact is forwarded.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep forwarded collisions bound to live objects in the same scene.
 		(by Lauri Ojansivu)
 
