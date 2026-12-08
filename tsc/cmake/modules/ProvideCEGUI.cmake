@@ -78,17 +78,18 @@ endforeach()
 # arch in that link line is not the one the job asked for. So the release got no
 # .dmg at all - and no universal one either, since that job needs both halves.
 #
-# Only on Apple, and only when set: passing an empty CMAKE_OSX_ARCHITECTURES
-# would pin the sub-build to "no architecture" rather than leave it at its
-# default. The deployment target and sysroot travel with it for the same reason -
-# a sub-build that targets a different macOS version than its parent produces
-# libraries the parent cannot link either.
+# On Apple, use the parent CMake architecture by default because CEGUI's
+# own fallback is x86_64. An explicit architecture, sysroot or deployment
+# target must also reach the sub-build so its libraries match the game.
 set(TSC_CEGUI_PLATFORM_ARGS "-DGLM_H_PATH=${GLM_HEADER}")
 if (DEFINED CMAKE_DISABLE_FIND_PACKAGE_PkgConfig)
   list(APPEND TSC_CEGUI_PLATFORM_ARGS
     "-DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig:BOOL=${CMAKE_DISABLE_FIND_PACKAGE_PkgConfig}")
 endif()
 if (APPLE)
+  if (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR)
+    list(APPEND TSC_CEGUI_PLATFORM_ARGS "-DCMAKE_OSX_ARCHITECTURES=${CMAKE_SYSTEM_PROCESSOR}")
+  endif()
   # Use the caller's dependency exclusions so CEGUI cannot pick a library
   # for the other CPU from a system-default prefix.
   foreach (osx_var CMAKE_OSX_ARCHITECTURES CMAKE_OSX_DEPLOYMENT_TARGET CMAKE_OSX_SYSROOT
