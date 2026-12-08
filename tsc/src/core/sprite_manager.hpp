@@ -89,6 +89,9 @@ namespace TSC {
          */
         Sprite* Get_by_UID(int uid) const;
 
+        float Get_Gravity_Scale() const { return m_gravity_scale; }
+        void Set_Gravity_Scale(float scale) { m_gravity_scale = scale; }
+
         // Bind the externally owned player to this scene.
         void Set_Scene_Player(Sprite* player);
         Sprite* Get_Scene_Player() const;
@@ -211,6 +214,7 @@ namespace TSC {
         void Release_UID(Sprite* sprite);
         std::set<int> m_loaded_uid_reservations;
         Scripting::MRubyInterpreter* m_script_interpreter = nullptr;
+        float m_gravity_scale = 1.0f;
         Sprite* m_scene_player = nullptr;
         AnimationManager* m_animation_manager = nullptr;
 

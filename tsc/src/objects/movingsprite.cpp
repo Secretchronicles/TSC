@@ -18,7 +18,6 @@
 #include "../objects/movingsprite.hpp"
 #include "../core/framerate.hpp"
 #include "../core/game_core.hpp"
-#include "../level/level.hpp"
 #include "../user/preferences.hpp"
 #include "../user/savegame/save.hpp"
 #include "../audio/audio.hpp"
@@ -766,8 +765,7 @@ void MovingSprite::Apply_Gravity(float acceleration)
     if (m_ignore_gravity || Is_Float_Equal(m_gravity_max, 0.0f) || m_gravity_scale == 0.0f)
         return;
 
-    const float scene_scale = pActive_Level && pActive_Level->m_sprite_manager == m_sprite_manager
-        ? pActive_Level->Get_Gravity_Scale() : 1.0f;
+    const float scene_scale = m_sprite_manager ? m_sprite_manager->Get_Gravity_Scale() : 1.0f;
     if (scene_scale == 0.0f)
         return;
 

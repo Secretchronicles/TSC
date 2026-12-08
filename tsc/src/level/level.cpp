@@ -454,7 +454,7 @@ void Level::Unload(bool delayed /* = false */)
     m_flashlight_key_held = false;
     m_pending_flashlight_config.reset();
     m_pending_runtime_settings.reset();
-    m_gravity_scale = 1.0f;
+    Set_Gravity_Scale(1.0f);
     m_camera_zoom = 1.0f;
 
     // Drop effects while the sprite manager and script interpreter are still alive.
@@ -742,7 +742,7 @@ void Level::Init(bool apply_pending_script_state)
     }
     if (m_pending_runtime_settings) {
         const auto& settings = *m_pending_runtime_settings;
-        m_gravity_scale = settings.gravity_scale;
+        Set_Gravity_Scale(settings.gravity_scale);
         m_ambient_light = settings.ambient_light;
         m_camera_zoom = settings.camera_zoom;
         m_sun = settings.sun;
@@ -877,12 +877,22 @@ void Level::Enable_Flashlight(float seconds, float range)
     m_scene_values.try_emplace(flashlight_battery_key, m_flashlight_capacity);
 }
 
+float Level::Get_Gravity_Scale() const
+{
+    return m_sprite_manager->Get_Gravity_Scale();
+}
+
+void Level::Set_Gravity_Scale(float scale)
+{
+    m_sprite_manager->Set_Gravity_Scale(scale);
+}
+
 std::optional<Level::RuntimeSettings> Level::Get_Runtime_Settings() const
 {
     if (m_pending_runtime_settings)
         return m_pending_runtime_settings;
     if (m_mruby_has_been_initialized)
-        return RuntimeSettings{m_gravity_scale, m_ambient_light, m_camera_zoom, m_sun, m_lights};
+        return RuntimeSettings{Get_Gravity_Scale(), m_ambient_light, m_camera_zoom, m_sun, m_lights};
     return std::nullopt;
 }
 
