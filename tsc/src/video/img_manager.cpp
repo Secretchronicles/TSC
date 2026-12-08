@@ -73,7 +73,11 @@ void ImageManager::Add(GLSurface* obj)
 
     // Add and remember index where it was stored
     ObjectManager<GLSurface>::Add(obj);
-    m_index_table[path_to_utf8(obj->m_path)] = objects.size() - 1;
+    auto [entry, inserted] = m_index_table.try_emplace(path_to_utf8(obj->m_path), objects.size() - 1);
+    if (!inserted) {
+        entry->second = objects.size() - 1;
+        m_fireball_frames = {};
+    }
 }
 
 GLSurface* ImageManager::Get_Pointer(const fs::path& path)
@@ -88,6 +92,21 @@ GLSurface* ImageManager::Get_Pointer(const fs::path& path)
     else {
         return objects[iter->second];
     }
+}
+
+const std::array<GLSurface*, 4>& ImageManager::Fireball_Frames()
+{
+    static constexpr std::array<const char*, 4> filenames = {
+        "animation/particles/fire_4.png",
+        "animation/particles/fire_3.png",
+        "animation/particles/fire_2.png",
+        "animation/particles/fire_1.png"
+    };
+    for (std::size_t i = 0; i < filenames.size(); ++i) {
+        if (!m_fireball_frames[i])
+            m_fireball_frames[i] = pVideo->Get_Surface(filenames[i]);
+    }
+    return m_fireball_frames;
 }
 
 GLSurface* ImageManager::Copy(const fs::path& path)
@@ -211,6 +230,7 @@ bool ImageManager::Delete(size_t array_num, bool delete_data)
         std::string filepath = path_to_utf8(objects[array_num]->m_path);
         objects.erase(objects.begin() + array_num);
         m_index_table.erase(filepath);
+        m_fireball_frames = {};
     }
 
     if (delete_data) {
@@ -225,6 +245,7 @@ bool ImageManager::Delete(GLSurface* obj, bool delete_data)
     std::string filepath = path_to_utf8(obj->m_path);
     if (ObjectManager::Delete(obj, delete_data)) {
         m_index_table.erase(filepath);
+        m_fireball_frames = {};
         return true;
     }
     else {
@@ -251,6 +272,7 @@ void ImageManager::Delete_All(void)
     Delete_Image_Textures();
     ObjectManager<GLSurface>::Delete_All();
     m_index_table.clear();
+    m_fireball_frames = {};
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

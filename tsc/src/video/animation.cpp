@@ -20,6 +20,7 @@
 #include "../core/framerate.hpp"
 #include "../core/game_core.hpp"
 #include "../video/gl_surface.hpp"
+#include "../video/img_manager.hpp"
 #include "../video/renderer.hpp"
 #include "../core/math/utilities.hpp"
 #include "../core/i18n.hpp"
@@ -246,16 +247,6 @@ void AnimationJewel::Draw(SurfaceRequest* request /* = NULL */)
 
 /* *** *** *** *** *** *** *** AnimationFireball *** *** *** *** *** *** *** *** *** *** */
 
-std::array<GLSurface*, 4> AnimationFireball::Load_Frames()
-{
-    return {
-        pVideo->Get_Surface("animation/particles/fire_4.png"),
-        pVideo->Get_Surface("animation/particles/fire_3.png"),
-        pVideo->Get_Surface("animation/particles/fire_2.png"),
-        pVideo->Get_Surface("animation/particles/fire_1.png")
-    };
-}
-
 AnimationFireball::AnimationFireball(SpriteManager* sprite_manager, float posx, float posy, unsigned int power /* = 5 */)
     : Animation(sprite_manager), m_particle_count(power)
 {
@@ -265,8 +256,7 @@ AnimationFireball::AnimationFireball(SpriteManager* sprite_manager, float posx, 
         return;
     }
 
-    // Every particle uses the same frames, so resolve each image once per burst.
-    m_frames = Load_Frames();
+    m_frames = pImage_Manager->Fireball_Frames();
     if (power > m_particles.size())
         m_large_burst.resize(power);
 

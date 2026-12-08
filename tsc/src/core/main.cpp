@@ -675,7 +675,7 @@ void Init_Game(void)
     // Level assets and alternate player forms load through the image cache
     // when the level loader or the active form first requests them.
     // Upload fire particles while loading so the first impact can reuse them.
-    AnimationFireball::Load_Frames();
+    pImage_Manager->Fireball_Frames();
 
     TSC_DEBUG_LOG("Preloading sounds...\n");
     Preload_Sounds(true);

@@ -17,6 +17,8 @@
 #ifndef TSC_IMG_MANAGER_HPP
 #define TSC_IMG_MANAGER_HPP
 
+#include <array>
+
 #include "../core/global_basic.hpp"
 #include "../video/video.hpp"
 #include "../core/obj_manager.hpp"
@@ -72,6 +74,8 @@ namespace TSC {
         // Return the surface by path
         GLSurface* Get_Pointer(const boost::filesystem::path& path);
 
+        const std::array<GLSurface*, 4>& Fireball_Frames();
+
         // Return the copied image
         GLSurface* Copy(const boost::filesystem::path& path);
 
@@ -117,6 +121,7 @@ namespace TSC {
         SavedTextureList m_saved_textures;
 
         std::unordered_map<std::string, size_t> m_index_table;
+        std::array<GLSurface*, 4> m_fireball_frames{};
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

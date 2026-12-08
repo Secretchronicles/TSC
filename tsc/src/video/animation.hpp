@@ -95,8 +95,6 @@ namespace TSC {
     public:
         AnimationFireball(SpriteManager* sprite_manager, float posx, float posy, unsigned int power = 5);
 
-        static std::array<GLSurface*, 4> Load_Frames();
-
         void Update(void) override;
         void Draw(SurfaceRequest* request = NULL) override;
 

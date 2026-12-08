@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Reuse resolved particle textures between fireball impacts.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Avoid a separate particle allocation for common fireball bursts.
 		(by Lauri Ojansivu)
 
