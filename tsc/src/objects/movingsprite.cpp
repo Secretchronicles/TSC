@@ -56,7 +56,9 @@ SlopeSurface Find_Slope_Surface(const SpriteList& objects, float left, float wid
 {
     SlopeSurface nearest;
     for (auto* object : objects) {
-        if (object->m_type != TYPE_SLOPE || object->m_auto_destroy || !object->m_active)
+        if (object->m_auto_destroy || !object->m_active ||
+            left > object->m_col_rect.m_x + object->m_col_rect.m_w ||
+            left + width < object->m_col_rect.m_x)
             continue;
         auto* slope = dynamic_cast<Slope*>(object);
         if (!slope)
@@ -308,7 +310,7 @@ ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y,
     SpriteList slopes;
     if (m_gravity_direction == DIR_DOWN && m_can_be_on_ground && !m_passthrough_terrain && move_y >= 0.0f) {
         for (auto* sprite : sprite_list) {
-            if (sprite->m_type == TYPE_SLOPE)
+            if (dynamic_cast<Slope*>(sprite))
                 slopes.push_back(sprite);
         }
     }
@@ -942,12 +944,12 @@ ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const
 
         // Slopes are tested separately. Inactive objects do not participate in movement.
         if (this == level_object || scene_player == level_object || !level_object->m_active ||
-            level_object->m_auto_destroy || level_object->m_type == TYPE_SLOPE || Ignores_Terrain(level_object)) {
+            level_object->m_auto_destroy || Ignores_Terrain(level_object)) {
             continue;
         }
 
         // if rects don't touch
-        if (!new_rect.Intersects(level_object->m_col_rect)) {
+        if (!new_rect.Intersects(level_object->m_col_rect) || dynamic_cast<Slope*>(level_object)) {
             continue;
         }
 
@@ -1158,7 +1160,7 @@ void MovingSprite::Check_on_Ground(void)
         m_sprite_manager->Get_Colliding_Objects(candidates, contact, false, this);
         for (auto* candidate : candidates) {
             if (candidate->m_active && candidate->m_massive_type == MASS_MASSIVE &&
-                candidate->m_type != TYPE_SLOPE && Validate_Collision(candidate) == COL_VTYPE_BLOCKING &&
+                !dynamic_cast<Slope*>(candidate) && Validate_Collision(candidate) == COL_VTYPE_BLOCKING &&
                 Set_On_Ground(candidate, false))
                 break;
         }
@@ -1166,7 +1168,7 @@ void MovingSprite::Check_on_Ground(void)
     }
 
     // if ground object
-    if (m_ground_object && m_ground_object->m_type != TYPE_SLOPE) {
+    if (m_ground_object && !dynamic_cast<Slope*>(m_ground_object)) {
         GLRect rect2(m_col_rect.m_x, m_col_rect.m_y + m_col_rect.m_h, m_col_rect.m_w, 1.0f);
 
         // if on ground object
@@ -1185,7 +1187,7 @@ void MovingSprite::Check_on_Ground(void)
             return;
         }
     }
-    if (m_ground_object && m_ground_object->m_type == TYPE_SLOPE)
+    if (dynamic_cast<Slope*>(m_ground_object))
         Reset_On_Ground();
 
     // don't check if flying or linked
