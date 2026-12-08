@@ -319,7 +319,13 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
         for (auto* node : root->find("sprite")) {
             std::vector<XmlAttributes> copies;
             Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
-                check_artwork_path(attributes.fetch<std::string>("image", ""));
+                const auto image_name = attributes.fetch<std::string>("image", "");
+                check_artwork_path(image_name);
+                const auto pipe_offset = Sprite::Legacy_Pipe_Offset(utf8_to_path(image_name), source.engine_version);
+                if (pipe_offset.m_x != 0.0f)
+                    attributes["posx"] = Serialize_Level_Position(attributes.fetch<float>("posx", 0.0f) + pipe_offset.m_x);
+                if (pipe_offset.m_y != 0.0f)
+                    attributes["posy"] = Serialize_Level_Position(attributes.fetch<float>("posy", 0.0f) + pipe_offset.m_y);
                 Sprite::Upgrade_Artwork_Paths(attributes, source.engine_version);
                 if (source.engine_version >= 32)
                     return;

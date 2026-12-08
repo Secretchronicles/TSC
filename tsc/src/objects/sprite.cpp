@@ -1958,6 +1958,29 @@ void Sprite::Upgrade_Artwork_Paths(XmlAttributes& attributes, int engine_version
     }
 }
 
+GLPoint Sprite::Legacy_Pipe_Offset(fs::path image, int engine_version)
+{
+    if (engine_version >= 22)
+        return GLPoint(0.0f, 0.0f);
+
+    if (image.is_absolute() && pResource_Manager)
+        image = image.lexically_relative(pResource_Manager->Get_Game_Pixmaps_Directory());
+    if (image.parent_path().parent_path() != "pipes")
+        return GLPoint(0.0f, 0.0f);
+
+    const auto color = image.parent_path().filename();
+    if (color != "green" && color != "blue" && color != "yellow" && color != "grey")
+        return GLPoint(0.0f, 0.0f);
+
+    // V1.2 and lower used a different alignment for full-size straight pipes.
+    const auto tile = image.filename();
+    if (tile == "up.png" || tile == "ver.png" || tile == "down.png")
+        return GLPoint(-6.0f, 0.0f);
+    if (tile == "left.png" || tile == "hor.png" || tile == "right.png")
+        return GLPoint(0.0f, -6.0f);
+    return GLPoint(0.0f, 0.0f);
+}
+
 float Sprite::Legacy_Terrain_Y_Offset(const fs::path& image)
 {
     // The historical comparison shifted every loaded image except this hill.
@@ -1996,6 +2019,7 @@ std::vector<Sprite*> Create_Sprites_From_XML(XmlAttributes& attributes, int engi
 
     // V1.9 and lower: move y coordinate bottom to 0
     attributes.Upgrade_Level_Y_Property(engine_version);
+    const auto pipe_offset = Sprite::Legacy_Pipe_Offset(utf8_to_path(attributes["image"]), engine_version);
     Sprite::Upgrade_Artwork_Paths(attributes, engine_version);
 
     // always: fix sprite with undefined massive-type
@@ -2019,39 +2043,9 @@ std::vector<Sprite*> Create_Sprites_From_XML(XmlAttributes& attributes, int engi
 
     // needs image
     if (p_sprite->m_image) {
-        // If V1.2 and lower: change pipe position
-        if (engine_version < 22) {
-            if (p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/green/up.png")) == 0 ||
-                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/green/ver.png")) == 0 ||
-                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/green/down.png")) == 0 ||
-                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/blue/up.png")) == 0 ||
-                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/blue/ver.png")) == 0 ||
-                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/blue/down.png")) == 0 ||
-                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/yellow/up.png")) == 0 ||
-                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/yellow/ver.png")) == 0 ||
-                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/yellow/down.png")) == 0 ||
-                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/grey/up.png")) == 0 ||
-                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/grey/ver.png")) == 0 ||
-                    p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/grey/down.png")) == 0) {
-                p_sprite->Move(-6, 0, true);
-                p_sprite->m_start_pos_x = p_sprite->m_pos_x;
-            }
-            else if (p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/green/right.png")) == 0 ||
-                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/green/hor.png")) == 0 ||
-                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/green/left.png")) == 0 ||
-                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/blue/right.png")) == 0 ||
-                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/blue/hor.png")) == 0 ||
-                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/blue/left.png")) == 0 ||
-                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/yellow/right.png")) == 0 ||
-                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/yellow/hor.png")) == 0 ||
-                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/yellow/left.png")) == 0 ||
-                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/grey/right.png")) == 0 ||
-                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/grey/hor.png")) == 0 ||
-                     p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("pipes/grey/left.png")) == 0) {
-                p_sprite->Move(0, -6, true);
-                p_sprite->m_start_pos_y = p_sprite->m_pos_y;
-            }
-        } // engine_version < 22
+        if (pipe_offset.m_x != 0.0f || pipe_offset.m_y != 0.0f)
+            p_sprite->Set_Pos(p_sprite->m_start_pos_x + pipe_offset.m_x,
+                              p_sprite->m_start_pos_y + pipe_offset.m_y, true);
 
         // Preserve the terrain offset used by the V1.2.x and older loader.
         if (engine_version < 23) {

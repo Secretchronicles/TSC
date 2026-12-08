@@ -141,6 +141,8 @@ namespace TSC {
         // create from stream
         Sprite(XmlAttributes& attributes, SpriteManager* sprite_manager, const std::string type_name = "sprite");
         static void Upgrade_Artwork_Paths(XmlAttributes& attributes, int engine_version);
+        // Position correction for straight pipes in levels older than version 22.
+        static GLPoint Legacy_Pipe_Offset(fs::path image, int engine_version);
         // Position offset applied by the pre-23 terrain loader.
         static float Legacy_Terrain_Y_Offset(const fs::path& image);
         // The extra pieces of a pre-31 jungle slope, in loader insertion order.

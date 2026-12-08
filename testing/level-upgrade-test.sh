@@ -238,13 +238,15 @@ cat > "$scratch/old-offset.smclvl" <<'XML'
 <level>
   <information><property name="engine_version" value="21"/></information>
   <sprite><property name="image" value="pipes/green/ver.png"/><property name="posx" value="20"/><property name="posy" value="400"/></sprite>
+  <sprite><property name="image" value="pipes/blue/hor.png"/><property name="posx" value="30"/><property name="posy" value="400"/></sprite>
   <sprite><property name="image" value="hills/green_1/head.settings"/><property name="posy" value="400"/></sprite>
   <global_effect><property name="creation_speed" value="0.5"/></global_effect>
 </level>
 XML
 "$tsc" --upgrade-level "$scratch/old-offset.smclvl" > "$scratch/new-offset.tsclvl"
 "$tsc" --check-level "$scratch/new-offset.tsclvl" | grep -q 'engine version 48'
-grep -q 'pipes/grey/ver_1.png".*name="posx" value="20".*name="posy" value="-206"' "$scratch/new-offset.tsclvl"
+grep -q 'pipes/grey/ver_1.png".*name="posx" value="14".*name="posy" value="-206"' "$scratch/new-offset.tsclvl"
+grep -q 'pipes/blue/hor_1.png".*name="posx" value="30".*name="posy" value="-212"' "$scratch/new-offset.tsclvl"
 grep -q 'hills/green_1/head.settings".*name="posy" value="-200' "$scratch/new-offset.tsclvl"
 grep -q 'name="emitter_interval" value="0.064' "$scratch/new-offset.tsclvl"
 
