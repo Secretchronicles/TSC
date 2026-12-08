@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Let a second actor follow its own path during the same
+	  cinematic segment.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Restore the previous route reference when undoing the
 	  creation of a camera or actor path from the timeline.
 		(by Lauri Ojansivu)

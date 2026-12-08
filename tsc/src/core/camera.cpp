@@ -537,10 +537,10 @@ void Camera::Update(void)
                         Set_Pos(origin.m_x + x - game_res_w * 0.5f,
                                 origin.m_y + y - game_res_h * 0.5f);
                     };
-                    const auto place_actor = [&](const PathSegment& segment, float progress, float x, float y,
+                    const auto place_actor = [&](int uid, const std::string& actor_path, bool move_group,
+                                                 float progress, float x, float y,
                                                  std::optional<float> rotation, std::optional<float> scale,
                                                  std::optional<float> opacity) {
-                        const int uid = segment.m_camera_actor_uid;
                         if (uid < 0)
                             return;
                         auto* actor = uid == 0 ? m_sprite_manager->Get_Scene_Player()
@@ -549,8 +549,8 @@ void Camera::Update(void)
                             return;
 
                         GLPoint position(origin.m_x + x, origin.m_y + y);
-                        if (!segment.m_camera_actor_path.empty()) {
-                            const auto* actor_route = path->Get_Path_Object(segment.m_camera_actor_path);
+                        if (!actor_path.empty()) {
+                            const auto* actor_route = path->Get_Path_Object(actor_path);
                             if (!actor_route || actor_route == actor || actor_route->m_segments.empty())
                                 return;
                             position = actor_route->Position_At_Progress(progress);
@@ -575,7 +575,7 @@ void Camera::Update(void)
                             }
                             sprite->Set_Pos(x, y);
                         };
-                        if (segment.m_camera_actor_group && actor->m_editor_group > 0) {
+                        if (move_group && actor->m_editor_group > 0) {
                             const GLPoint displacement(position.m_x - actor->m_pos_x,
                                                        position.m_y - actor->m_pos_y);
                             for (auto* member : m_sprite_manager->objects) {
@@ -596,6 +596,12 @@ void Camera::Update(void)
                             actor->m_color.alpha = static_cast<std::uint8_t>(std::lround(*opacity * 255.0f / 100.0f));
                     };
 
+                    const auto place_second_actor = [&](const PathSegment& segment, float progress, float x, float y) {
+                        if (segment.m_camera_second_actor_uid != segment.m_camera_actor_uid) {
+                            place_actor(segment.m_camera_second_actor_uid, segment.m_camera_second_actor_path,
+                                        false, progress, x, y, {}, {}, {});
+                        }
+                    };
                     const bool move_actors = !preview || m_preview_actors;
                     if (!waypoints.empty()) {
                         const auto notify = preview ? decltype(m_path_waypoint){} : m_path_waypoint;
@@ -609,9 +615,11 @@ void Camera::Update(void)
                                 if (notify)
                                     place_camera(segment.m_x2, segment.m_y2);
                                 if (move_actors) {
-                                    place_actor(segment, 1.0f, segment.m_x2, segment.m_y2,
+                                    place_actor(segment.m_camera_actor_uid, segment.m_camera_actor_path,
+                                                segment.m_camera_actor_group, 1.0f, segment.m_x2, segment.m_y2,
                                                 segment.m_camera_actor_rotation, segment.m_camera_actor_scale,
                                                 segment.m_camera_actor_opacity);
+                                    place_second_actor(segment, 1.0f, segment.m_x2, segment.m_y2);
                                 }
                                 if (gp_hud && !segment.m_camera_caption.empty()) {
                                     if (preview)
@@ -662,8 +670,10 @@ void Camera::Update(void)
                                     }
                                 }
                             }
-                            place_actor(segment, progress, x, y, rotation, scale, opacity);
+                            place_actor(segment.m_camera_actor_uid, segment.m_camera_actor_path,
+                                        segment.m_camera_actor_group, progress, x, y, rotation, scale, opacity);
                         }
+                        place_second_actor(segment, progress, x, y);
                     }
                 }
                 else if (m_path_at_end) {

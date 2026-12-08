@@ -154,6 +154,8 @@ namespace TSC {
         bool m_camera_actor_follows = false;
         bool m_camera_actor_group = false;
         std::string m_camera_actor_path;
+        int m_camera_second_actor_uid = -1;
+        std::string m_camera_second_actor_path;
         std::optional<float> m_camera_actor_rotation;
         std::optional<float> m_camera_actor_scale;
         std::optional<float> m_camera_actor_opacity;

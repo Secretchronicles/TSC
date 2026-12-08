@@ -525,6 +525,8 @@ void Path::Load_Segments(XmlAttributes& attributes)
         obj.m_camera_actor_follows = attributes.fetch<bool>("segment_" + str_pos + "_camera_actor_follows", false);
         obj.m_camera_actor_group = attributes.fetch<bool>("segment_" + str_pos + "_camera_actor_group", false);
         obj.m_camera_actor_path = attributes.fetch<std::string>("segment_" + str_pos + "_camera_actor_path", "");
+        obj.m_camera_second_actor_uid = std::max(-1, attributes.fetch<int>("segment_" + str_pos + "_camera_second_actor_uid", -1));
+        obj.m_camera_second_actor_path = attributes.fetch<std::string>("segment_" + str_pos + "_camera_second_actor_path", "");
 
         const float rotation = attributes.fetch<float>("segment_" + str_pos + "_camera_actor_rotation",
             std::numeric_limits<float>::quiet_NaN());
@@ -643,6 +645,10 @@ void Path::Save_Path_Properties(xmlpp::Element* p_node) const
             Add_Property(p_node, "segment_" + str_pos + "_camera_actor_group", true);
         if (!m_segments[i].m_camera_actor_path.empty())
             Add_Property(p_node, "segment_" + str_pos + "_camera_actor_path", m_segments[i].m_camera_actor_path);
+        if (m_segments[i].m_camera_second_actor_uid >= 0)
+            Add_Property(p_node, "segment_" + str_pos + "_camera_second_actor_uid", m_segments[i].m_camera_second_actor_uid);
+        if (!m_segments[i].m_camera_second_actor_path.empty())
+            Add_Property(p_node, "segment_" + str_pos + "_camera_second_actor_path", m_segments[i].m_camera_second_actor_path);
         if (m_segments[i].m_camera_actor_rotation)
             Add_Property(p_node, "segment_" + str_pos + "_camera_actor_rotation", *m_segments[i].m_camera_actor_rotation);
         if (m_segments[i].m_camera_actor_scale)
@@ -1317,6 +1323,8 @@ bool Path::Editor_Commit_Identifier(const CEGUI::EventArgs& event)
                 for (auto& segment : path->m_segments) {
                     if (segment.m_camera_actor_path == m_identifier)
                         segment.m_camera_actor_path = identifier;
+                    if (segment.m_camera_second_actor_path == m_identifier)
+                        segment.m_camera_second_actor_path = identifier;
                 }
             }
         }
@@ -1388,6 +1396,8 @@ bool Path::Editor_Button_Add_Segment_Clicked(const CEGUI::EventArgs& event)
     new_segment.m_camera_actor_follows = false;
     new_segment.m_camera_actor_group = false;
     new_segment.m_camera_actor_path.clear();
+    new_segment.m_camera_second_actor_uid = -1;
+    new_segment.m_camera_second_actor_path.clear();
     new_segment.m_camera_actor_rotation.reset();
     new_segment.m_camera_actor_scale.reset();
     new_segment.m_camera_actor_opacity.reset();
