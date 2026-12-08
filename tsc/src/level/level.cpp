@@ -1771,13 +1771,7 @@ std::vector<ScriptData> Level::Save_Script_State()
     if (m_pending_script_state)
         return *m_pending_script_state;
 
-    // Ruby's level-scoped APIs refer to the current level while serializing.
-    struct RestoreActiveLevel {
-        Level* level;
-        ~RestoreActiveLevel() { pActive_Level = level; }
-    } restore{pActive_Level};
-    pActive_Level = this;
-
+    // The interpreter already supplies the owning level to Ruby's level-scoped APIs.
     Scripting::LevelSaveLoadEvent event(true);
     event.Fire(m_mruby, pSavegame);
     return event.Get_Storage();
