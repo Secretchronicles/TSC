@@ -286,6 +286,7 @@ namespace TSC {
         std::function<void(std::uint16_t, std::uint16_t, unsigned int)> m_actor_rumble;
         void Rumble_Controller(std::uint16_t low, std::uint16_t high, unsigned int milliseconds) const;
         friend class Army;
+        friend class ArmyBoss;
         friend class Ball;
         static LevelPlayer* Find_Projectile_Player(const SpriteManager* scene, const Ball::PlayerOwnerRef& owner);
         std::shared_ptr<const Ball::PlayerOwner> m_projectile_owner = std::make_shared<Ball::PlayerOwner>();

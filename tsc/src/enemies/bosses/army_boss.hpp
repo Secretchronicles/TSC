@@ -18,6 +18,7 @@
 #define TSC_ARMYBOSS_HPP
 
 #include "../../enemies/enemy.hpp"
+#include "../../objects/ball.hpp"
 #include "../../scripting/objects/enemies/mrb_army_boss.hpp"
 
 namespace TSC {
@@ -160,6 +161,7 @@ namespace TSC {
         enum class ShellAttack { Rolling, Rising, Diving };
 
         ShellAttack m_shell_attack = ShellAttack::Rolling;
+        Ball::PlayerOwnerRef m_shell_player;
 
     protected:
 

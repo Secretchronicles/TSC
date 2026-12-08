@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Credit Army Boss shell hits to the player who sent the shell moving.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Credit enemy kills from a bumped box to the player who hit it.
 		(by Lauri Ojansivu)
 

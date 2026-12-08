@@ -363,6 +363,7 @@ void ArmyBoss::Set_Boss_Moving_State(ArmyBossState new_state)
     }
 
     m_shell_attack = ShellAttack::Rolling;
+    m_shell_player.reset();
     Set_Rotation_Z(0.0f);
 
     if (new_state == ARMYBOSS_WALK) {
@@ -622,7 +623,8 @@ bool ArmyBoss::Hit_Enemy(Enemy* enemy) const
     pAudio->Play_Sound(enemy->m_kill_sound);
     gp_hud->Add_Points(enemy->m_kill_points, m_pos_x + m_image->m_w / 3, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
     enemy->DownGrade(true);
-    pLevel_Player->Add_Kill_Multiplier();
+    if (auto* player = LevelPlayer::Find_Projectile_Player(m_sprite_manager, m_shell_player))
+        player->Add_Kill_Multiplier();
 
     return true;
 }
@@ -843,6 +845,7 @@ void ArmyBoss::Handle_Collision_Player(ObjectCollision* collision)
 
         // if now running
         if (m_boss_state == ARMYBOSS_SHELL_RUN) {
+            m_shell_player = player->m_projectile_owner;
             // if player is on the left side
             if ((player->m_col_rect.m_w / 2) + player->m_pos_x < (m_col_rect.m_w / 2) + m_pos_x) {
                 Set_Direction(DIR_RIGHT);
@@ -865,6 +868,7 @@ void ArmyBoss::Handle_Collision_Player(ObjectCollision* collision)
         else if (m_boss_state == ARMYBOSS_SHELL_STAND) {
             pAudio->Play_Sound("enemy/army/shell/hit.ogg");
             DownGrade();
+            m_shell_player = player->m_projectile_owner;
 
             auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
             anim->Set_Image(pVideo->Get_Surface("animation/particles/light.png"));
@@ -915,6 +919,7 @@ void ArmyBoss::Handle_Collision_Player(ObjectCollision* collision)
         else if (m_boss_state == ARMYBOSS_SHELL_RUN) {
             // bottom kicks upwards
             if (collision->m_direction == DIR_BOTTOM) {
+                m_shell_player = player->m_projectile_owner;
                 // small upwards kick
                 m_vely = -5.0f + (player->m_vely * 0.3f);
             }
