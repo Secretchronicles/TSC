@@ -303,6 +303,13 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
         m_object_scopes.push_back({std::move(m_current_properties), nullptr, !Is_Object_State_Element(name)});
         m_current_properties.clear();
     }
+    else if (depth != 1 && !root_record && name != "information" && name != "Information" &&
+             name != "player" && name != "Player" && name != "objects_data" &&
+             name != "spawned_objects" && name != "mruby_data" && name != "script_data") {
+        // An unknown extension cannot supply or clear an enclosing record's properties.
+        cerr << "Warning: Unknown savegame element '" << name << "'" << endl;
+        m_ignored_subtree_depth = depth;
+    }
 }
 
 void SavegameLoader::on_end_element(const Glib::ustring& name)
