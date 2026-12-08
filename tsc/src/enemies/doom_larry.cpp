@@ -21,7 +21,6 @@
 #include "../core/framerate.hpp"
 #include "../core/property_helper.hpp"
 #include "../audio/audio.hpp"
-#include "../gui/hud.hpp"
 #include "../scripting/events/downgrade_event.hpp"
 #include "../user/savegame/save_level.hpp"
 #include "../core/sprite_manager.hpp"
@@ -136,13 +135,10 @@ std::string MegaLarry::Get_XML_Type_Name()
 
 void MegaLarry::Update_Health_Meter() const
 {
-    if (pActive_Level && pActive_Level->m_sprite_manager == m_sprite_manager && Game_Mode == MODE_LEVEL) {
+    if (auto* level = m_sprite_manager ? m_sprite_manager->Get_Owning_Level() : nullptr) {
         const auto health = m_hits > 0
             ? std::optional<float>(static_cast<float>(m_hits) / max_hits) : std::nullopt;
-        if (pActive_Level->m_boss_health != health) {
-            pActive_Level->m_boss_health = health;
-            gp_hud->Set_Boss_Health(health);
-        }
+        level->Set_Boss_Health(health);
     }
 }
 

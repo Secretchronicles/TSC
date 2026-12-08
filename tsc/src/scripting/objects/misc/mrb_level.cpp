@@ -989,10 +989,8 @@ static mrb_value Set_Boss_Health(mrb_state* p_state, mrb_value self)
         mrb_raise(p_state, MRB_ARGUMENT_ERROR(p_state), "boss health must be finite and total must be positive");
     }
 
-    auto& level = Script_Level(p_state);
-    level.m_boss_health = static_cast<float>(std::clamp(current, static_cast<mrb_float>(0), total) / total);
-    if (Game_Mode == MODE_LEVEL && pActive_Level == &level)
-        gp_hud->Set_Boss_Health(level.m_boss_health);
+    Script_Level(p_state).Set_Boss_Health(
+        static_cast<float>(std::clamp(current, static_cast<mrb_float>(0), total) / total));
     return mrb_nil_value();
 }
 
@@ -1005,10 +1003,7 @@ static mrb_value Set_Boss_Health(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Hide_Boss_Health(mrb_state* p_state, mrb_value self)
 {
-    auto& level = Script_Level(p_state);
-    level.m_boss_health.reset();
-    if (Game_Mode == MODE_LEVEL && pActive_Level == &level)
-        gp_hud->Set_Boss_Health(std::nullopt);
+    Script_Level(p_state).Set_Boss_Health(std::nullopt);
     return mrb_nil_value();
 }
 

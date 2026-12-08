@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep Mega Larry’s health meter with the level that owns him.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep camera path triggers, cameras and players in the same scene.
 		(by Lauri Ojansivu)
 

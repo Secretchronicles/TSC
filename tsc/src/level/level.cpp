@@ -878,6 +878,16 @@ void Level::Enable_Flashlight(float seconds, float range)
     m_scene_values.try_emplace(flashlight_battery_key, m_flashlight_capacity);
 }
 
+void Level::Set_Boss_Health(std::optional<float> health)
+{
+    if (m_boss_health == health)
+        return;
+
+    m_boss_health = health;
+    if (Game_Mode == MODE_LEVEL && pActive_Level == this && gp_hud)
+        gp_hud->Set_Boss_Health(health);
+}
+
 float Level::Get_Gravity_Scale() const
 {
     return m_sprite_manager->Get_Gravity_Scale();

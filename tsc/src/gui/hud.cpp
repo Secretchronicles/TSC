@@ -120,7 +120,7 @@ void Hud::Show()
 {
     mp_hud_root->show();
     Set_Boss_Health(Game_Mode == MODE_LEVEL && pActive_Level
-                    ? pActive_Level->m_boss_health : std::nullopt);
+                    ? pActive_Level->Get_Boss_Health() : std::nullopt);
 
     // Show/Hide the mode-specific widgets.
     if (Game_Mode == MODE_LEVEL) {

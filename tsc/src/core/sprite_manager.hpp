@@ -35,7 +35,7 @@ namespace TSC {
     class SpriteManager : public ObjectManager<Sprite> {
     public:
         SpriteManager(unsigned int reserve_items = 2000, unsigned int zpos_items = 100);
-        explicit SpriteManager(const Level& level) : SpriteManager() { m_owning_level = &level; }
+        explicit SpriteManager(Level& level) : SpriteManager() { m_owning_level = &level; }
         virtual ~SpriteManager(void);
 
         /* Add a sprite
@@ -91,6 +91,7 @@ namespace TSC {
          */
         Sprite* Get_by_UID(int uid) const;
 
+        Level* Get_Owning_Level() { return m_owning_level; }
         const Level* Get_Owning_Level() const { return m_owning_level; }
 
         float Get_Gravity_Scale() const { return m_gravity_scale; }
@@ -221,7 +222,7 @@ namespace TSC {
         void Release_UID(Sprite* sprite);
         std::set<int> m_loaded_uid_reservations;
         Scripting::MRubyInterpreter* m_script_interpreter = nullptr;
-        const Level* m_owning_level = nullptr;
+        Level* m_owning_level = nullptr;
         float m_gravity_scale = 1.0f;
         SunLight m_sun{};
         Sprite* m_scene_player = nullptr;

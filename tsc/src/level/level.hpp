@@ -135,6 +135,8 @@ namespace TSC {
         float Get_Authored_Ambient_Light() const { return m_authored_ambient_light; }
         void Set_Ambient_Light(float brightness) { m_ambient_light = brightness; }
         void Set_Light(unsigned int slot, const LevelLight& light) { m_lights.at(slot) = light; }
+        std::optional<float> Get_Boss_Health() const { return m_boss_health; }
+        void Set_Boss_Health(std::optional<float> health);
         float Get_Gravity_Scale() const;
         void Set_Gravity_Scale(float scale);
         float Get_Camera_Zoom() const { return m_camera_zoom; }
@@ -250,7 +252,6 @@ namespace TSC {
 
         /* *** *** *** Settings *** *** *** *** */
 
-        std::optional<float> m_boss_health;
         LevelValues m_scene_values;
 
         struct ScriptDrawing {
@@ -287,6 +288,7 @@ namespace TSC {
         // valid music to play
         bool m_valid_music;
         int m_music_volume_percent = 100;
+        std::optional<float> m_boss_health;
         float m_authored_ambient_light = 1.0f;
         SunLight m_authored_sun{};
         float m_ambient_light = 1.0f;
