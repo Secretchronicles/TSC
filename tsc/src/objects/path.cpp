@@ -295,25 +295,23 @@ bool PathState::Path_Move(float distance, float* camera_pause_seconds,
 
     // walk forward
     if (m_forward) {
+        const bool camera_step = camera_waypoints && distance > 0.0f;
         while (true) {
             // Keep the movement budget in base-speed units when crossing segments.
             const float speed_scale = camera_waypoints ? obj.m_camera_speed_percent / 100.0f : 1.0f;
             const float remaining = (obj.m_distance - m_current_segment_pos) / speed_scale;
 
-            // Report exact arrivals on this step. The next step can still begin
-            // on the same segment boundary, so only report it once.
-            if (camera_waypoints && distance > 0.0f && distance >= remaining &&
+            // A zero-length cue at this endpoint belongs to the same camera step.
+            const bool camera_arrival = camera_step && distance >= remaining;
+            if (camera_arrival &&
                 (remaining > 0.0f || obj.m_distance == 0.0f))
                 camera_waypoints->push_back(m_current_segment + 1);
 
             const bool pause = camera_pause_seconds && obj.m_camera_pause_seconds > 0.0f &&
                 distance >= remaining;
             const bool last_segment = m_current_segment + 1 >= m_path->m_segments.size();
-            // The camera finishes on the exact final arrival, so its end hold
-            // begins at the waypoint rather than on the following update.
-            const bool camera_at_end = camera_waypoints && last_segment && distance > 0.0f &&
-                distance >= remaining;
-            if (distance > remaining || pause || camera_at_end) {
+            // Camera arrivals advance the cursor even when this step ends at the waypoint.
+            if (distance > remaining || pause || camera_arrival) {
                 if (pause)
                     *camera_pause_seconds = obj.m_camera_pause_seconds;
                 if (unused_distance && (pause || last_segment))
@@ -340,9 +338,9 @@ bool PathState::Path_Move(float distance, float* camera_pause_seconds,
                 obj = m_path->m_segments[m_current_segment];
 
                 m_current_segment_pos = 0;
-                if (pause)
-                    return true;
                 distance -= remaining;
+                if (pause || (camera_step && distance == 0.0f && obj.m_distance > 0.0f))
+                    return true;
             }
             else {
                 m_current_segment_pos += distance * speed_scale;

@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Fire zero-length camera cues on exact arrival at their waypoint.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep movement within the current route segment when it is shortened.
 		(by Lauri Ojansivu)
 
