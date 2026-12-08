@@ -119,15 +119,25 @@ void LightSource::Editor_Activate()
 
 void LightSource::Load_From_Savegame(SaveLevelObject* saved)
 {
+    if (saved->exists("new_posx") || saved->exists("new_posy")) {
+        const float x = saved->m_properties.fetch<float>("new_posx", m_pos_x);
+        const float y = saved->m_properties.fetch<float>("new_posy", m_pos_y);
+        Set_Pos(std::isfinite(x) ? x : m_pos_x, std::isfinite(y) ? y : m_pos_y);
+    }
     if (saved->exists("light_on"))
         Set_Active(saved->Get_Value("light_on") == "1");
 }
 
 bool LightSource::Save_To_Savegame_XML_Node(xmlpp::Element* node) const
 {
-    if (m_active == m_starts_on)
+    const bool moved = m_pos_x != m_start_pos_x || m_pos_y != m_start_pos_y;
+    if (!moved && m_active == m_starts_on)
         return false;
     Sprite::Save_To_Savegame_XML_Node(node);
+    if (moved) {
+        Add_Property(node, "new_posx", m_pos_x);
+        Add_Property(node, "new_posy", m_pos_y);
+    }
     Add_Property(node, "light_on", m_active);
     return true;
 }
