@@ -204,8 +204,8 @@ std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertic
                     dive_start_bottom < obstacle.m_y && to.m_y + half_dive_height >= obstacle.m_y) {
                     const float fraction = (obstacle.m_y - dive_start_bottom) / (to.m_y - from.m_y);
                     const float x_at_top = from.m_x + fraction * (to.m_x - from.m_x);
-                    if (x_at_top + half_dive_width > obstacle.m_x &&
-                        x_at_top - half_dive_width < obstacle.m_x + obstacle.m_w)
+                    if (x_at_top + half_dive_width >= obstacle.m_x &&
+                        x_at_top - half_dive_width <= obstacle.m_x + obstacle.m_w)
                         return;
                 }
             }
