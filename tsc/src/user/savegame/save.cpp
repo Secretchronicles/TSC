@@ -718,6 +718,9 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
         return false;
     }
 
+    if (pActive_Camera)
+        pActive_Camera->Stop_Editor_Path_Preview();
+
     auto savegame = std::make_unique<Save>();
 
     // General stuff

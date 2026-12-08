@@ -445,6 +445,9 @@ void Level::Unload(bool delayed /* = false */)
         m_delayed_unload = false;
     }
 
+    if (pActive_Camera && pActive_Camera->m_sprite_manager == m_sprite_manager)
+        pActive_Camera->Stop_Editor_Path_Preview();
+
     m_scene_values.clear();
     m_ambient_light = 1.0f;
     m_lights = {};
@@ -504,6 +507,9 @@ void Level::Unload(bool delayed /* = false */)
 
 void Level::Build_Save_Document(xmlpp::Document& doc, time_t saved_at)
 {
+    if (pActive_Camera && pActive_Camera->m_sprite_manager == m_sprite_manager)
+        pActive_Camera->Stop_Editor_Path_Preview();
+
     xmlpp::Element* p_root = doc.create_root_node("level");
     xmlpp::Element* p_node = NULL;
 

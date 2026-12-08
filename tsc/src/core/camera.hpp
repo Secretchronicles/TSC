@@ -24,6 +24,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace TSC {
 
@@ -83,7 +84,8 @@ namespace TSC {
                        std::function<void(unsigned int, const std::string&)> waypoint = {}, unsigned int start_segment = 0,
                        const Sprite* owner = nullptr, const CameraPathPlayback* restore = nullptr);
         std::optional<CameraPathPlayback> Get_Path_Playback(const Sprite& owner) const;
-        bool Toggle_Editor_Path_Preview(const std::string& path, float speed, float hold_ticks, unsigned int start_segment);
+        bool Toggle_Editor_Path_Preview(const std::string& path, float speed, float hold_ticks,
+                                        unsigned int start_segment, bool preview_actors = false);
         void Stop_Editor_Path_Preview();
 
         // center on the player with the given direction ( DIR_HORIZONTAL, DIR_VERTICAL and DIR_ALL )
@@ -154,6 +156,15 @@ namespace TSC {
         float m_editor_zoom = 1.0f;
         std::optional<GLPoint> m_editor_preview_origin;
         float m_editor_preview_offset = 0.0f;
+        struct PreviewActorPose {
+            const Sprite* actor;
+            int uid;
+            GLPoint position;
+            float rotation, scale_x, scale_y;
+            uint8_t alpha;
+        };
+        bool m_preview_actors = false;
+        std::vector<PreviewActorPose> m_preview_actor_poses;
         std::unique_ptr<PathState> m_path;
         const Sprite* m_path_owner = nullptr;
         float m_path_speed = 0.0f;

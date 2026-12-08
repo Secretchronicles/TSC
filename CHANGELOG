@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Preview cinematic actors in the level editor and restore
+	  their original poses when the preview ends.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Create and link a camera path directly from the cinematic
 	  trigger's editor panel.
 		(by Lauri Ojansivu)

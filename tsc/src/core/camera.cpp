@@ -63,7 +63,7 @@ Camera::~Camera(void)
 void Camera::Set_Sprite_Manager(SpriteManager* sprite_manager)
 {
     if (m_sprite_manager != sprite_manager) {
-        m_editor_preview_origin.reset();
+        Stop_Editor_Path_Preview();
         m_path.reset();
         m_path_completed = {};
         m_path_waypoint = {};
@@ -406,7 +406,8 @@ std::optional<CameraPathPlayback> Camera::Get_Path_Playback(const Sprite& owner)
         m_path_segment_hold_ticks, m_path_hold_ticks, m_x, m_y, m_path_at_end};
 }
 
-bool Camera::Toggle_Editor_Path_Preview(const std::string& path, float speed, float hold_ticks, unsigned int start_segment)
+bool Camera::Toggle_Editor_Path_Preview(const std::string& path, float speed, float hold_ticks,
+                                        unsigned int start_segment, bool preview_actors)
 {
     if (m_editor_preview_origin) {
         Stop_Editor_Path_Preview();
@@ -422,6 +423,7 @@ bool Camera::Toggle_Editor_Path_Preview(const std::string& path, float speed, fl
 
     m_editor_preview_origin = origin;
     m_editor_preview_offset = offset;
+    m_preview_actors = preview_actors;
     return true;
 }
 
@@ -430,12 +432,25 @@ void Camera::Stop_Editor_Path_Preview()
     if (!m_editor_preview_origin)
         return;
 
+    for (const auto& pose : m_preview_actor_poses) {
+        auto* actor = pose.uid == 0 ? m_sprite_manager->Get_Scene_Player() : m_sprite_manager->Get_by_UID(pose.uid);
+        if (actor != pose.actor || actor->m_auto_destroy)
+            continue;
+        actor->Set_Rotation_Z(pose.rotation);
+        actor->Set_Scale_X(pose.scale_x);
+        actor->Set_Scale_Y(pose.scale_y);
+        actor->Set_Pos(pose.position.m_x, pose.position.m_y);
+        actor->m_color.alpha = pose.alpha;
+    }
+    m_preview_actor_poses.clear();
+    m_preview_actors = false;
     m_path.reset();
     m_x = m_editor_preview_origin->m_x;
     m_y = m_editor_preview_origin->m_y;
     m_x_offset = m_editor_preview_offset;
     m_editor_preview_origin.reset();
-    Update_Position();
+    if (pMouseCursor && pActive_Player)
+        Update_Position();
 }
 
 void Camera::Update(void)
@@ -514,11 +529,22 @@ void Camera::Update(void)
                             position.m_y += actor_route->m_col_rect.m_y;
                         }
 
-                        const auto move_actor = [](Sprite* sprite, float x, float y) {
-                            if (auto* moving = dynamic_cast<MovingSprite*>(sprite))
-                                moving->Reset_On_Ground();
+                        const auto move_actor = [this, preview](Sprite* sprite, float x, float y) {
+                            if (preview) {
+                                const auto existing = std::find_if(m_preview_actor_poses.begin(), m_preview_actor_poses.end(),
+                                    [sprite](const PreviewActorPose& pose) { return pose.actor == sprite; });
+                                if (existing == m_preview_actor_poses.end()) {
+                                    const int uid = sprite == m_sprite_manager->Get_Scene_Player() ? 0 : sprite->m_uid;
+                                    m_preview_actor_poses.push_back({sprite, uid, GLPoint(sprite->m_pos_x, sprite->m_pos_y),
+                                        sprite->m_rotation, sprite->m_scale_x, sprite->m_scale_y, sprite->m_color.alpha});
+                                }
+                            }
+                            else {
+                                if (auto* moving = dynamic_cast<MovingSprite*>(sprite))
+                                    moving->Reset_On_Ground();
+                                sprite->m_has_cinematic_pose = true;
+                            }
                             sprite->Set_Pos(x, y);
-                            sprite->m_has_cinematic_pose = true;
                         };
                         if (segment.m_camera_actor_group && actor->m_editor_group > 0) {
                             const GLPoint displacement(position.m_x - actor->m_pos_x,
@@ -541,8 +567,9 @@ void Camera::Update(void)
                             actor->m_color.alpha = static_cast<std::uint8_t>(std::lround(*opacity * 255.0f / 100.0f));
                     };
 
-                    if (!preview && !waypoints.empty()) {
-                        const auto notify = m_path_waypoint;
+                    const bool move_actors = !preview || m_preview_actors;
+                    if (move_actors && !waypoints.empty()) {
+                        const auto notify = preview ? decltype(m_path_waypoint){} : m_path_waypoint;
                         for (const auto waypoint : waypoints) {
                             std::string cue;
                             if (waypoint <= route->m_segments.size()) {
@@ -555,9 +582,9 @@ void Camera::Update(void)
                                 place_actor(segment, 1.0f, segment.m_x2, segment.m_y2,
                                             segment.m_camera_actor_rotation, segment.m_camera_actor_scale,
                                             segment.m_camera_actor_opacity);
-                                if (gp_hud && !segment.m_camera_caption.empty())
+                                if (!preview && gp_hud && !segment.m_camera_caption.empty())
                                     gp_hud->Set_Text(segment.m_camera_caption);
-                                if (pAudio && !segment.m_camera_sound.empty() && segment.m_camera_sound_percent > 0) {
+                                if (!preview && pAudio && !segment.m_camera_sound.empty() && segment.m_camera_sound_percent > 0) {
                                     const auto sound = utf8_to_path(segment.m_camera_sound);
                                     if (!sound.has_root_path() &&
                                         std::find(sound.begin(), sound.end(), fs::path("..")) == sound.end()) {
@@ -574,7 +601,7 @@ void Camera::Update(void)
                     }
 
                     place_camera(x, y);
-                    if (!preview && in_segment && path->m_current_segment < route->m_segments.size()) {
+                    if (move_actors && in_segment && path->m_current_segment < route->m_segments.size()) {
                         const auto& segment = route->m_segments[path->m_current_segment];
                         if (segment.m_camera_actor_follows) {
                             std::optional<float> rotation;
