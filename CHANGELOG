@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Verify spawned object identities before applying nested save state.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Require valid position coordinates when matching legacy saved objects by position.
 		(by Lauri Ojansivu)
 

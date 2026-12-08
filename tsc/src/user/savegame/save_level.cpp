@@ -288,14 +288,19 @@ std::vector<PreparedSpawnedObject> SaveLevel::Create_Spawned_Objects(SpriteManag
             definition.tag, attributes, engine_version, &manager);
 
         // A saved UID identifies the one object described by this element.
-        if (sprites.size() == 1)
-            sprites.front()->m_uid = saved_uid;
-
-        for (auto* sprite : sprites) {
+        if (sprites.size() == 1) {
+            auto* sprite = sprites.front();
+            sprite->m_uid = saved_uid;
             auto* state = definition.state.get();
-            if (sprites.size() != 1 || (state && !state->Matches_Type(*sprite)))
+            if (state && (!state->Matches_Type(*sprite) ||
+                          (state->exists("spawned_uid") &&
+                           (saved_uid <= 0 || state->Read_Int("spawned_uid") != saved_uid))))
                 state = nullptr;
             spawned.push_back({std::unique_ptr<Sprite>(sprite), state});
+        }
+        else {
+            for (auto* sprite : sprites)
+                spawned.push_back({std::unique_ptr<Sprite>(sprite), nullptr});
         }
     }
     return spawned;
