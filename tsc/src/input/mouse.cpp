@@ -292,6 +292,37 @@ bool MouseCursor::Handle_Mouse_Wheel(float delta)
     return true;
 }
 
+bool MouseCursor::Finish_Left_Button_Action()
+{
+    m_left = false;
+    Finish_Object_Drag();
+    m_snap_pos_available = false;
+    m_placing_object = nullptr;
+    const bool finished_painting = m_painting;
+    m_painting = false;
+    Record_Object_Edit(m_paint_edit);
+    return finished_painting;
+}
+
+void MouseCursor::Lose_Focus()
+{
+    auto& context = CEGUI::System::getSingleton().getDefaultGUIContext();
+    // Cancel widget capture first so a synthetic release cannot click the button.
+    while (auto* capture = context.getInputCaptureWindow())
+        capture->releaseInput();
+
+    for (const auto button : {CEGUI::LeftButton, CEGUI::MiddleButton, CEGUI::RightButton}) {
+        if (context.getSystemKeys().isPressed(CEGUI::SystemKeys::mouseButtonToSystemKey(button)))
+            context.injectMouseButtonUp(button);
+    }
+    context.injectMouseLeaves();
+
+    Finish_Left_Button_Action();
+    m_middle = false;
+    m_right = false;
+    Clear_Hovered_Object();
+}
+
 bool MouseCursor::Handle_Mouse_Up(sf::Mouse::Button button)
 {
     CEGUI::GUIContext& gui_context = CEGUI::System::getSingleton().getDefaultGUIContext();
@@ -299,13 +330,7 @@ bool MouseCursor::Handle_Mouse_Up(sf::Mouse::Button button)
     // First submit the button release to CEGUI
     switch (button) {
     case sf::Mouse::Button::Left: {
-        m_left = false;
-        Finish_Object_Drag();
-        m_snap_pos_available = false;
-        m_placing_object = nullptr;
-        const bool finished_painting = m_painting;
-        m_painting = false;
-        Record_Object_Edit(m_paint_edit);
+        const bool finished_painting = Finish_Left_Button_Action();
         if (gui_context.injectMouseButtonUp(CEGUI::LeftButton) || gui_context.getModalWindow() || finished_painting) {
             return true;
         }

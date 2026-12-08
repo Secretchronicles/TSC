@@ -101,6 +101,7 @@ namespace TSC {
          * Returns true if GUI handled the event
         */
         bool Handle_Mouse_Up(sf::Mouse::Button button);
+        void Lose_Focus();
         /* GUI handle mouse wheel function
          * Returns true if GUI handled the event
          */
@@ -372,6 +373,7 @@ namespace TSC {
         bool Is_Edit_Object_Present(const Sprite* sprite, int uid) const;
         void Finalize_Deleted_Objects(const std::vector<ObjectEdit>& edit);
         void Record_Object_Edit(std::vector<ObjectEdit>& edit);
+        bool Finish_Left_Button_Action();
         void Finish_Object_Drag();
         void Paint_To_Cursor();
         void Paint_Cell(sf::Vector2i cell);

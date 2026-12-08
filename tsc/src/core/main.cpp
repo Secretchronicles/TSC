@@ -853,6 +853,8 @@ bool Handle_Input_Global(const sf::Event& ev)
         pJoystick->Handle_Motion(ev);
     }
     else if (ev.is<sf::Event::FocusLost>()) {
+        pMouseCursor->Lose_Focus();
+
         // lost visibility
         bool music_paused = false;
         // pause music
