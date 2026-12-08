@@ -41,17 +41,24 @@ xmlpp::Element* TemperatureBlock::Save_To_XML_Node(xmlpp::Element* parent)
 
 bool TemperatureBlock::Save_To_Savegame_XML_Node(xmlpp::Element* node) const
 {
-    if (!m_changed)
+    const bool moved = Save_Changed_Position(node);
+    if (!m_changed && !moved && m_active)
         return false;
     Sprite::Save_To_Savegame_XML_Node(node);
-    Add_Property(node, "temperature_changed", true);
+    if (m_changed)
+        Add_Property(node, "temperature_changed", true);
+    if (!m_active)
+        Add_Property(node, "active", 0);
     return true;
 }
 
 void TemperatureBlock::Load_From_Savegame(SaveLevelObject* saved)
 {
+    Restore_Saved_Position(*saved);
     if (saved->Get_Value("temperature_changed") == "1")
         Change_State();
+    if (saved->Get_Value("active") == "0")
+        Set_Active(false);
 }
 
 bool TemperatureBlock::React_To_Projectile(bool fire)

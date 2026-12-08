@@ -610,6 +610,8 @@ namespace TSC {
         virtual Sprite* Create_Copy() const;
 
         bool Can_Update_In_Range() const;
+        void Restore_Saved_Position(SaveLevelObject& save);
+        bool Save_Changed_Position(xmlpp::Element* node) const;
 
         /// visible main name component for the user.
         /// Additions such as direction are added behind this.

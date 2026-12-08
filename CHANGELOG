@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Save the current position and active state of meltable
+	  and freezable blocks.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep a light source’s current position in savegames.
 		(by Lauri Ojansivu)
 

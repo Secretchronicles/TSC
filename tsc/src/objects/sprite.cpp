@@ -599,11 +599,26 @@ void Sprite::Load_From_Savegame(SaveLevelObject* save)
         if (auto* image = pVideo->Get_Surface(utf8_to_path(image_path), false))
             Set_Image(image);
     }
-    const float x = save->m_properties.fetch<float>("new_posx", m_pos_x);
-    const float y = save->m_properties.fetch<float>("new_posy", m_pos_y);
-    Set_Pos(std::isfinite(x) ? x : m_pos_x, std::isfinite(y) ? y : m_pos_y);
+    Restore_Saved_Position(*save);
     if (save->exists("active"))
         Set_Active(save->Get_Value("active") != "0");
+}
+
+void Sprite::Restore_Saved_Position(SaveLevelObject& save)
+{
+    const float x = save.m_properties.fetch<float>("new_posx", m_pos_x);
+    const float y = save.m_properties.fetch<float>("new_posy", m_pos_y);
+    Set_Pos(std::isfinite(x) ? x : m_pos_x, std::isfinite(y) ? y : m_pos_y);
+}
+
+bool Sprite::Save_Changed_Position(xmlpp::Element* node) const
+{
+    if (m_pos_x == m_start_pos_x && m_pos_y == m_start_pos_y)
+        return false;
+
+    Add_Property(node, "new_posx", m_pos_x);
+    Add_Property(node, "new_posy", m_pos_y);
+    return true;
 }
 
 /**
@@ -624,11 +639,7 @@ bool Sprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     if (!basic)
         return false;
 
-    const bool moved = m_pos_x != m_start_pos_x || m_pos_y != m_start_pos_y;
-    if (moved) {
-        Add_Property(p_element, "new_posx", m_pos_x);
-        Add_Property(p_element, "new_posy", m_pos_y);
-    }
+    const bool moved = Save_Changed_Position(p_element);
     if (!m_active)
         Add_Property(p_element, "active", 0);
 
