@@ -466,10 +466,8 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
 
     pLevel_Manager->m_game_values = savegame->m_game_values;
 
-    // reset custom level mode type
-    if (Game_Mode_Type == MODE_TYPE_LEVEL_CUSTOM) {
-        Game_Mode_Type = MODE_TYPE_DEFAULT;
-    }
+    // A recoverable level without its original map must not use the previous game's map.
+    Game_Mode_Type = saved_active_world ? MODE_TYPE_DEFAULT : MODE_TYPE_LEVEL_CUSTOM;
 
     // #### Overworld ####
 
@@ -514,29 +512,22 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
         }
     }
 
-    // if an overworld is active
-    if (has_saved_world) {
-        if (pOverworld_Manager->Set_Active(saved_active_world)) {
-            int index = savegame->m_overworld_current_waypoint;
-            if (const auto& reference = savegame->m_overworld_waypoint) {
-                const auto* waypoint = reference->Find_Waypoint(*pActive_Overworld);
-                const auto& waypoints = pActive_Overworld->m_waypoints;
-                const auto found = std::find(waypoints.begin(), waypoints.end(), waypoint);
-                index = found == waypoints.end() ? -1 : static_cast<int>(found - waypoints.begin());
-            }
-            if (!pOverworld_Player->Set_Waypoint(index)) {
-                cerr << "Warning : Savegame " << save_slot << " : Overworld Current Waypoint is invalid" << endl;
-                pOverworld_Player->Set_Waypoint(pActive_Overworld->m_player_start_waypoint);
-            }
+    if (saved_active_world) {
+        pOverworld_Manager->Set_Active(saved_active_world);
+        int index = savegame->m_overworld_current_waypoint;
+        if (const auto& reference = savegame->m_overworld_waypoint) {
+            const auto* waypoint = reference->Find_Waypoint(*pActive_Overworld);
+            const auto& waypoints = pActive_Overworld->m_waypoints;
+            const auto found = std::find(waypoints.begin(), waypoints.end(), waypoint);
+            index = found == waypoints.end() ? -1 : static_cast<int>(found - waypoints.begin());
         }
-        else {
-            cerr << "Warning : Savegame " << save_slot << " : Couldn't set Overworld active " << savegame->m_overworld_active << endl;
+        if (!pOverworld_Player->Set_Waypoint(index)) {
+            cerr << "Warning : Savegame " << save_slot << " : Overworld Current Waypoint is invalid" << endl;
+            pOverworld_Player->Set_Waypoint(pActive_Overworld->m_player_start_waypoint);
         }
     }
-    // overworld is not active
-    else {
-        // Set custom level mode
-        Game_Mode_Type = MODE_TYPE_LEVEL_CUSTOM;
+    else if (has_saved_world) {
+        cerr << "Warning : Savegame " << save_slot << " : Active overworld is missing or ambiguous; loading a standalone level" << endl;
     }
 
     // #### Level ####

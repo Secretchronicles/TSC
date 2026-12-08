@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Restore playable saved levels without their original map as standalone levels.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Clear the previous scene’s music and queue when loading a saved game.
 		(by Lauri Ojansivu)
 
