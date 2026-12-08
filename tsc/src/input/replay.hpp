@@ -102,6 +102,7 @@ public:
 
 private:
     void Start_Recording();
+    void Finish_Video();
 
     boost::filesystem::path m_replay_path;
     boost::filesystem::path m_initial_level_file;

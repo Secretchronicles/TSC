@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Report when a replay video export has no frames to write.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Reject named pipes and other nonregular files as replay or replay level inputs.
 		(by Lauri Ojansivu)
 

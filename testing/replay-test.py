@@ -432,6 +432,13 @@ def test_replays(tsc, directory):
         run("UTC", "--play-replay", truncated, "--video", partial_video, error="missing its end record")
         assert not partial_video.exists()
 
+    empty_replay = directory / "empty.replay"
+    empty_video = directory / "empty.y4m"
+    write_records(empty_replay, [*records[:2], "E 0"])
+    run("UTC", "--play-replay", empty_replay, summary="Played 0 frames (0:00.000)")
+    run("UTC", "--play-replay", empty_replay, "--video", empty_video, error="The replay has no frames to export")
+    assert not empty_video.exists()
+
     corrupt = directory / "corrupt.replay"
     write_records(corrupt, [*records[:-1], "E 5"])
     run("UTC", "--play-replay", corrupt, level, error="Invalid replay end record")

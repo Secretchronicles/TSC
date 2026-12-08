@@ -507,8 +507,10 @@ bool LevelReplay::Finish_Recording()
 
 void LevelReplay::Verify_End()
 {
-    if (!m_require_end)
+    if (!m_require_end) {
+        Finish_Video();
         return;
+    }
 
     ReplayFrame extra;
     if (Read_Frame(extra))
@@ -602,8 +604,7 @@ bool LevelReplay::Read_Frame(ReplayFrame& frame)
             if (m_require_end)
                 throw ReplayLevelError("The replay is missing its end record");
             m_playback_finished = true;
-            if (m_video && std::fclose(m_video.release()) != 0)
-                throw ReplayVideoError("Cannot finish writing the replay video");
+            Finish_Video();
             return false;
         }
         throw ReplayLevelError("Truncated or oversized replay frame");
@@ -618,8 +619,7 @@ bool LevelReplay::Read_Frame(ReplayFrame& frame)
             m_input.peek() != std::char_traits<char>::eof() || m_input.bad())
             throw ReplayLevelError("Invalid replay end record or unexpected data after it");
         m_playback_finished = true;
-        if (m_video && std::fclose(m_video.release()) != 0)
-            throw ReplayVideoError("Cannot finish writing the replay video");
+        Finish_Video();
         return false;
     }
 
@@ -697,6 +697,14 @@ void LevelReplay::Open_Video(const boost::filesystem::path& filename, std::optio
         throw std::runtime_error("The video output file already exists");
     m_video_path = output;
     m_pause_frame.reset();
+}
+
+void LevelReplay::Finish_Video()
+{
+    if (Exporting_Video() && m_video_width == 0)
+        throw ReplayVideoError("The replay has no frames to export");
+    if (m_video && std::fclose(m_video.release()) != 0)
+        throw ReplayVideoError("Cannot finish writing the replay video");
 }
 
 void LevelReplay::Cancel_Video()
