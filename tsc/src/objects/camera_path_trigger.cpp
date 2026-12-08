@@ -182,12 +182,13 @@ void CameraPathTrigger::Update()
         m_delay_remaining = m_delay_seconds * speedfactor_fps;
     }
     else {
-        *m_delay_remaining -= pFramerate->m_speed_factor;
+        *m_delay_remaining = std::max(0.0f, *m_delay_remaining - pFramerate->m_speed_factor);
     }
     if (*m_delay_remaining > 0.0f)
         return;
 
-    if (!Play() && (m_delay_seconds == 0.0f || !m_col_rect.Intersects(player->m_col_rect)))
+    // A delayed shot stays armed if another shot is still using the camera.
+    if (!Play() && m_delay_seconds == 0.0f)
         m_delay_remaining.reset();
 }
 
