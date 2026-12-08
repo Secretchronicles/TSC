@@ -177,10 +177,13 @@ Timer::~Timer()
 
 void Timer::Start()
 {
-    if (mp_thread || !m_stopped)
+    if (!m_stopped)
         return;
 
-    if (m_callback_enabled)
+    // Join a completed one-shot worker before starting a new run.
+    if (mp_thread)
+        Stop();
+    else if (m_callback_enabled)
         *m_callback_enabled = false;
     m_callback_enabled = std::make_shared<bool>(true);
     m_halt = false;
@@ -294,11 +297,18 @@ void Timer::Threading_Function(Timer* timer)
             }
         }
 
-        // Only execute callback if the timer hasn't been prematurely stopped.
-        if (!timer->Shall_Halt()) {
-            timer->Queue_Callback();
+        // A one-shot callback can restart its timer as soon as the callback is queued.
+        if (!timer->Is_Periodic()) {
+            timer->Set_Stopped();
+            if (!timer->Shall_Halt())
+                timer->Queue_Callback();
+            return;
         }
-    } while (timer->Is_Periodic() && !timer->Shall_Halt());
+
+        // Only execute callback if the timer hasn't been prematurely stopped.
+        if (!timer->Shall_Halt())
+            timer->Queue_Callback();
+    } while (!timer->Shall_Halt());
 
     // Mark the timer as stopped.
     timer->Set_Stopped();
@@ -446,7 +456,7 @@ static mrb_value After(mrb_state* p_state,  mrb_value self)
  *
  *   start()
  *
- * Set the timer active.
+ * Set the timer active. A completed one-shot timer can start again.
  */
 static mrb_value Start(mrb_state* p_state,  mrb_value self)
 {
