@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve camera preview and path follower progress when
+	  moving the endpoints of the current segment.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep camera previews and other path followers on the same
 	  segment when a new waypoint is inserted ahead of it.
 		(by Lauri Ojansivu)

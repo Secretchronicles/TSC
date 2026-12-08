@@ -1509,61 +1509,49 @@ bool Path::Editor_Button_Delete_Segment_Clicked(const CEGUI::EventArgs& event)
 
 bool Path::Editor_Pos_X1_Text_Changed(const CEGUI::EventArgs& event)
 {
-    const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
-    std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
-
-    m_segments[m_editor_selected_segment].Set_Pos_Start_X(string_to_float(str_text));
-
-    Editor_Segment_Pos_Changed();
-
-    return true;
+    return Editor_Set_Segment_Coordinate(event, &PathSegment::Set_Pos_Start_X);
 }
 
 bool Path::Editor_Pos_Y1_Text_Changed(const CEGUI::EventArgs& event)
 {
-    const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
-    std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
-
-    m_segments[m_editor_selected_segment].Set_Pos_Start_Y(string_to_float(str_text));
-
-    Editor_Segment_Pos_Changed();
-
-    return true;
+    return Editor_Set_Segment_Coordinate(event, &PathSegment::Set_Pos_Start_Y);
 }
 
 bool Path::Editor_Pos_X2_Text_Changed(const CEGUI::EventArgs& event)
 {
-    const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
-    std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
-
-    m_segments[m_editor_selected_segment].Set_Pos_End_X(string_to_float(str_text));
-
-    Editor_Segment_Pos_Changed();
-
-    return true;
+    return Editor_Set_Segment_Coordinate(event, &PathSegment::Set_Pos_End_X);
 }
 
 bool Path::Editor_Pos_Y2_Text_Changed(const CEGUI::EventArgs& event)
 {
-    const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
-    std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
-
-    m_segments[m_editor_selected_segment].Set_Pos_End_Y(string_to_float(str_text));
-
-    Editor_Segment_Pos_Changed();
-
-    return true;
+    return Editor_Set_Segment_Coordinate(event, &PathSegment::Set_Pos_End_Y);
 }
 
-void Path::Editor_Segment_Pos_Changed(void)
+bool Path::Editor_Set_Segment_Coordinate(const CEGUI::EventArgs& event, void (PathSegment::*setter)(float))
 {
-    for (PathStateList::iterator itr = m_linked_path_states.begin(); itr != m_linked_path_states.end(); ++itr) {
-        PathState* obj = (*itr);
+    if (m_editor_selected_segment >= m_segments.size())
+        return false;
 
-        if (m_editor_selected_segment == obj->m_current_segment) {
-            obj->Move_From_Segment(m_editor_selected_segment);
-        }
+    const auto& window_event = static_cast<const CEGUI::WindowEventArgs&>(event);
+    const auto* field = static_cast<CEGUI::Editbox*>(window_event.window);
+    auto& segment = m_segments[m_editor_selected_segment];
+    const float previous_distance = segment.m_distance;
+    (segment.*setter)(string_to_float(field->getText().c_str()));
+
+    for (auto* state : m_linked_path_states) {
+        if (state->m_current_segment != m_editor_selected_segment)
+            continue;
+
+        // Preserve the fraction travelled along the edited segment.
+        const float progress = previous_distance > 0.0f && std::isfinite(state->m_current_segment_pos)
+            ? std::clamp(state->m_current_segment_pos / previous_distance, 0.0f, 1.0f)
+            : (state->m_forward ? 0.0f : 1.0f);
+        state->m_current_segment_pos = progress * segment.m_distance;
+        state->m_pos_x = segment.m_x1 + segment.m_ux * state->m_current_segment_pos;
+        state->m_pos_y = segment.m_y1 + segment.m_uy * state->m_current_segment_pos;
     }
+
+    return true;
 }
 
 GLPoint Path::Position_At_Progress(float progress) const

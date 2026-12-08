@@ -260,7 +260,7 @@ namespace TSC {
         // position y2 text changed event
         bool Editor_Pos_Y2_Text_Changed(const CEGUI::EventArgs& event);
         // set linked path states to move again from start of the current segment
-        void Editor_Segment_Pos_Changed(void);
+        bool Editor_Set_Segment_Coordinate(const CEGUI::EventArgs& event, void (PathSegment::*setter)(float));
 
         CEGUI::Combobox* mp_segment_box;
         CEGUI::PushButton* mp_previous_waypoint = nullptr;
