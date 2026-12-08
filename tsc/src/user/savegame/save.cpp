@@ -371,6 +371,7 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
     }
     std::vector<PreparedLevel> prepared_levels;
     prepared_levels.reserve(savegame->m_levels.size());
+    std::set<fs::path> saved_level_paths;
     for (const auto* saved_level : savegame->m_levels) {
         try {
             PreparedLevel prepared;
@@ -384,6 +385,10 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
                     : pResource_Manager->Get_Game_Level_Directory();
                 filename = directory / utf8_to_path(saved_level->m_source_filename).filename();
             }
+
+            // A run has only one instance of each level file.
+            if (!saved_level_paths.insert(filename.lexically_normal()).second)
+                throw InvalidLevelError("Duplicate level file in savegame");
 
             const auto existing = legacy_levels.find(filename);
             if (existing != legacy_levels.end()) {
