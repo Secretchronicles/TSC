@@ -38,6 +38,15 @@ using namespace TSC;
 
 namespace {
 
+std::string Read_Text_Attribute(const Glib::ustring& attribute)
+{
+    std::string text = attribute.raw();
+    // SAX leaves ampersands escaped in attributes when entity substitution
+    // is disabled. Decode one layer and preserve literal entity-like text.
+    string_replace_all(text, "&#38;", "&");
+    return text;
+}
+
 std::optional<Level::RuntimeSettings> Read_Runtime_Settings(const std::string& value)
 {
     std::istringstream input(value);
@@ -164,15 +173,11 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
             xmlpp::SaxParser::Attribute attr = *iter;
 
             if (attr.name == "name" || attr.name == "Name")
-                key = attr.value;
+                key = Read_Text_Attribute(attr.value);
             else if (attr.name == "value" || attr.name == "Value")
-                value = attr.value;
+                value = Read_Text_Attribute(attr.value);
         }
 
-        // SAX leaves ampersands escaped in attributes when entity substitution
-        // is disabled. Decode one layer and preserve literal entity-like text.
-        string_replace_all(key, "&#38;", "&");
-        string_replace_all(value, "&#38;", "&");
         m_current_properties[key] = value;
     }
     else if (name == "script_data_entry") {
@@ -186,13 +191,13 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
             xmlpp::SaxParser::Attribute attr = *iter;
 
             if (attr.name == "name")
-                key = attr.value;
+                key = Read_Text_Attribute(attr.value);
             else if (attr.name == "name_base64")
                 encoded_key = attr.value.raw();
             else if (attr.name == "type")
                 type = attr.value;
             else if (attr.name == "value")
-                value = attr.value;
+                value = Read_Text_Attribute(attr.value);
             else if (attr.name == "value_base64")
                 encoded_value = attr.value.raw();
         }
