@@ -281,10 +281,6 @@ bool PathState::Path_Move(float distance, float* camera_pause_seconds,
         else if (!std::isfinite(m_current_segment_pos)) {
             Move_From_Segment(m_current_segment);
         }
-        else {
-            const auto& segment = m_path->m_segments[m_current_segment];
-            m_current_segment_pos = std::clamp(m_current_segment_pos, 0.0f, segment.m_distance);
-        }
     }
 
     // invalid slot
@@ -294,6 +290,8 @@ bool PathState::Path_Move(float distance, float* camera_pause_seconds,
 
     // get current segment object
     PathSegment obj = m_path->m_segments[m_current_segment];
+    // Edits can shorten a segment while a follower is still on it.
+    m_current_segment_pos = std::clamp(m_current_segment_pos, 0.0f, obj.m_distance);
 
     // walk forward
     if (m_forward) {

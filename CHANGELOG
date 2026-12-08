@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep movement within the current route segment when it is shortened.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Cancel camera shots whose current route segment has been removed.
 		(by Lauri Ojansivu)
 
