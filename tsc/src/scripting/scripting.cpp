@@ -397,30 +397,21 @@ void MRubyInterpreter::Evaluate_Timer_Callbacks()
     if (Get_Level_Replay().Uses_Deterministic_Scripts())
         Advance_Replay_Timers(mp_mruby);
 
-    // Note we need to lock the access to the list of callbacks
-    // to prevent race conditions.
-    boost::lock_guard<boost::mutex> _lock(m_callback_mutex);
+    std::vector<mrb_value> callbacks;
+    {
+        boost::lock_guard<boost::mutex> lock(m_callback_mutex);
+        callbacks.swap(m_callbacks);
+    }
 
-    // Don’t put unnecessary strain in the mainloop (this method
-    // is called once a frame!) if no timers are there.
-    if (m_callbacks.empty())
-        return;
-
-    // Iterate through the list of registered callbacks
-    // and evaluate each one
-    std::vector<mrb_value>::iterator iter;
-    for (iter = m_callbacks.begin(); iter != m_callbacks.end(); iter++) {
-        mrb_funcall(mp_mruby, *iter, "call", 0);
+    // Ruby can stop a timer and join a worker that is trying to queue another callback.
+    for (const auto callback : callbacks) {
+        mrb_funcall(mp_mruby, callback, "call", 0);
         if (mp_mruby->exc) {
             // Exception occured
             gp_game_console->Display_Exception(mp_mruby);
             mp_mruby->exc = NULL;
         }
     }
-
-    // Empty the list of registered callbacks. The timers
-    // will add  to it again when necessary.
-    m_callbacks.clear();
 }
 
 /**

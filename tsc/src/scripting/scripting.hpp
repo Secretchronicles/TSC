@@ -89,8 +89,7 @@ namespace TSC {
             // is an MRuby proc.
             // This method is threadsafe.
             void Register_Callback(mrb_value callback);
-            // Runs all callbacks whose timers have fired.
-            // This method is threadsafe.
+            // Runs queued timer callbacks on the main thread.
             void Evaluate_Timer_Callbacks();
             // Returns the underlying mrb_state*.
             mrb_state* Get_MRuby_State();

@@ -116,21 +116,11 @@
  * by the timer initialisation. Rather than immediately exe-
  * cuting the callback in the thread’s context (which is a
  * very complex task due to MRuby not having native multi-
- * threading facilities) it calls
- * MRuby_Interpreter::Register_Callback_Index(), which adds
- * (protected by a mutex) the callback to a list of pending
- * callbacks (m_callbacks).
- * This list is iterated once a frame in Level::Update()
- * and executes the callbacks, of course protected by the same mutex
- * around the m_callbacks variable access. After all pending
- * callbacks have been executed, the list is cleared and normal
- * gameplay resumes. This way the callbacks are executed synchronous
- * to the rest of the TSC and MRuby stuff, while still allowing
- * the callback "injection" to remain asynchronous and
- * therefore high-precision. The payoff is that although the
- * actual "injection" is (nearly) asynchronous (there is this
- * mutex preventing race conditions around the list of
- * pending callbacks), the actual *execution* is
+ * threading facilities) it calls MRubyInterpreter::Register_Callback(),
+ * which appends the callback to the pending queue under a mutex.
+ * Level::Update() takes the current queue once per frame and releases
+ * the mutex before invoking Ruby. Callbacks queued during that dispatch
+ * wait until the next update. Actual execution on the main thread is
  * a bit delayed, as it will only happen when the normal
  * mainloop comes over Level::Update(), which is usually
  * once a frame for normal gameplay (i.e. not for
