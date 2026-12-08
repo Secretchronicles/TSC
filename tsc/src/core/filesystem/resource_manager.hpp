@@ -22,6 +22,8 @@
 
 namespace TSC {
 
+    void Normalize_Relative_Game_Asset_Path(std::string& name, const char* data_subdirectory);
+
     struct PathInfo {
         boost::filesystem::path game_data_dir;
         boost::filesystem::path user_data_dir;

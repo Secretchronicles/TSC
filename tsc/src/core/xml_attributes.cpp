@@ -35,24 +35,12 @@ void XmlAttributes::relocate_image(const std::string& filename_old, const std::s
     }
 }
 
-void XmlAttributes::Normalize_Relative_Asset_Path(const std::string& key, [[maybe_unused]] const char* data_subdirectory)
+void XmlAttributes::Normalize_Relative_Asset_Path(const std::string& key, const char* data_subdirectory)
 {
     const auto entry = find(key);
     if (entry == end())
         return;
-    auto& name = entry->second;
-    if (name.find('\\') == std::string::npos || name.front() == '/' || name.front() == '\\' ||
-        (name.size() > 1 && name[1] == ':'))
-        return;
-#ifndef _WIN32
-    // A backslash can also be a literal filename character on Unix.
-    const auto directory = pResource_Manager ? pResource_Manager->Get_Game_Data_Directory()
-                                             : ResourceManager().Get_Game_Data_Directory();
-    boost::system::error_code error;
-    if (boost::filesystem::is_regular_file(directory / data_subdirectory / utf8_to_path(name), error))
-        return;
-#endif
-    std::replace(name.begin(), name.end(), '\\', '/');
+    Normalize_Relative_Game_Asset_Path(entry->second, data_subdirectory);
 }
 
 void XmlAttributes::Upgrade_Grey_Slider_Artwork(bool platform)

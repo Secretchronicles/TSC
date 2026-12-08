@@ -20,6 +20,8 @@
 #include <limits.h>
 #endif
 
+#include <algorithm>
+
 #include "resource_manager.hpp"
 #include "data_dir.hpp"
 #include "filesystem.hpp"
@@ -33,6 +35,22 @@ using namespace std;
 namespace errc = boost::system::errc;
 
 namespace TSC {
+
+void Normalize_Relative_Game_Asset_Path(std::string& name, [[maybe_unused]] const char* data_subdirectory)
+{
+    if (name.find('\\') == std::string::npos || name.front() == '/' || name.front() == '\\' ||
+        (name.size() > 1 && name[1] == ':'))
+        return;
+#ifndef _WIN32
+    // A backslash can also be a literal filename character on Unix.
+    const auto directory = pResource_Manager ? pResource_Manager->Get_Game_Data_Directory()
+                                             : ResourceManager().Get_Game_Data_Directory();
+    boost::system::error_code error;
+    if (boost::filesystem::is_regular_file(directory / data_subdirectory / utf8_to_path(name), error))
+        return;
+#endif
+    std::replace(name.begin(), name.end(), '\\', '/');
+}
 
 /* *** *** *** *** *** *** ResourceManager *** *** *** *** *** *** *** *** *** *** *** */
 

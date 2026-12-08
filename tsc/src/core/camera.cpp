@@ -677,7 +677,9 @@ void Camera::Update(void)
                                 }
                                 if ((!preview || m_preview_sound) && pAudio && !segment.m_camera_sound.empty() &&
                                     segment.m_camera_sound_percent > 0) {
-                                    const auto sound = utf8_to_path(segment.m_camera_sound);
+                                    auto filename = segment.m_camera_sound;
+                                    Normalize_Relative_Game_Asset_Path(filename, GAME_SOUNDS_DIR);
+                                    const auto sound = utf8_to_path(filename);
                                     if (!sound.has_root_path() &&
                                         std::find(sound.begin(), sound.end(), fs::path("..")) == sound.end()) {
                                         const int volume = (pAudio->m_sound_volume * segment.m_camera_sound_percent + 50) / 100;
