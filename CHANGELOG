@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Allow sprite settings to turn off inherited mipmaps.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Link the image and compression libraries required by static FreeType builds.
 		(by Lauri Ojansivu)
 

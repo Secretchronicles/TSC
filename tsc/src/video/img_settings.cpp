@@ -465,10 +465,8 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
             return false;
         }
 
-        // Enable mipmaps.
-        if (enabled) {
-            m_settings_temp->m_mipmap = true;
-        }
+        // Allow this setting to override an inherited or earlier value.
+        m_settings_temp->m_mipmap = enabled != 0;
     }
     else if (parts[0].compare("editor_tags") == 0) {
         if (count != 2) {

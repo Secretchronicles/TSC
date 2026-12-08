@@ -34,6 +34,7 @@ name brown
   default or inherited values.
 - `mipmap 1` enables lower-resolution copies of the texture to reduce
   aliasing when the image is drawn smaller. Mipmaps are off by default.
+  Use `mipmap 0` after a `base` line to disable inherited mipmaps.
 
 For example, a horizontal variant of a small blue pipe inherits the image
 and settings from `ver.png` with these lines:
