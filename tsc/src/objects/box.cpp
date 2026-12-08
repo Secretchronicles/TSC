@@ -330,12 +330,12 @@ void BaseBox::Update_Collision(void)
             m_move_counter = 0.0f;
         }
     }
-    // move back to the original position
+    // Return to the resting size.
     else {
         // scale
         Add_Scale(-mod);
 
-        // check if reached original position
+        // Check if the return animation has finished.
         if (m_move_counter > 1.0f) {
             m_move_col_dir = DIR_UNDEFINED;
             Update_Valid_Update();
@@ -347,8 +347,8 @@ void BaseBox::Update_Collision(void)
             // reset scale
             Set_Scale(1);
             Set_Scale_Directions(true, true, true, true);
-            // reset position
-            Set_Pos(m_start_pos_x, m_start_pos_y);
+            // Refresh bounds around the current position, which may have changed during the bump.
+            Update_Position_Rect();
         }
     }
 }
