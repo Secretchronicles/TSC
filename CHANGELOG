@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Restore saved cinematic state on camera triggers reused by a legacy load.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Stop a cinematic shot when its camera trigger is destroyed.
 		(by Lauri Ojansivu)
 

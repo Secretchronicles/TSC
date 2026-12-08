@@ -109,17 +109,19 @@ bool CameraPathTrigger::Save_To_Savegame_XML_Node(xmlpp::Element* node) const
 
 void CameraPathTrigger::Load_From_Savegame(SaveLevelObject* saved)
 {
+    // A legacy load can reuse the trigger from the current level.
+    Stop();
     Restore_Saved_Position(*saved);
-    if (saved->Get_Value("active") == "0")
-        Set_Active(false);
+    Set_Active(saved->Get_Value("active") != "0");
 
     m_delay_remaining.reset();
     m_saved_playback.reset();
-    if (saved->Get_Value("camera_trigger_completed") == "1") {
-        m_completed = true;
-        m_played = true;
-    }
-    else if (saved->exists("camera_trigger_segment")) {
+    m_completed = saved->Get_Value("camera_trigger_completed") == "1";
+    m_played = m_completed;
+    if (m_completed)
+        return;
+
+    if (saved->exists("camera_trigger_segment")) {
         const auto text = saved->Get_Value("camera_trigger_segment");
         const auto* end = text.data() + text.size();
         unsigned int segment;
