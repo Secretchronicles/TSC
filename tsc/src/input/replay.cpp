@@ -17,7 +17,8 @@
 namespace TSC {
 namespace {
 
-constexpr char replay_header[] = "TSC-LEVEL-REPLAY-9";
+constexpr char replay_header[] = "TSC-LEVEL-REPLAY-10";
+constexpr char path_replay_header[] = "TSC-LEVEL-REPLAY-9";
 constexpr char script_replay_header[] = "TSC-LEVEL-REPLAY-8";
 constexpr char transition_replay_header[] = "TSC-LEVEL-REPLAY-7";
 constexpr char initial_level_replay_header[] = "TSC-LEVEL-REPLAY-6";
@@ -30,6 +31,8 @@ constexpr unsigned int first_input = INP_UP;
 constexpr unsigned int last_input = INP_FLASHLIGHT;
 constexpr unsigned int valid_mask = (1u << (last_input + 1)) - (1u << first_input);
 constexpr std::size_t edge_limit = 1024;
+constexpr std::size_t actor_limit = 1024;
+constexpr unsigned int actor_mask = (1u << (INP_ACTION + 1)) - (1u << INP_UP);
 constexpr std::size_t embedded_level_limit = 32 * 1024 * 1024;
 constexpr std::size_t embedded_script_limit = 64 * 1024 * 1024;
 constexpr std::size_t script_count_limit = 4096;
@@ -212,11 +215,12 @@ void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::
         std::uint64_t source_hash;
         unsigned int always_run;
         if (!(parser >> header >> source_hash >> m_seed >> always_run) ||
-            (header != replay_header && header != script_replay_header && header != transition_replay_header && header != initial_level_replay_header && header != dialog_replay_header && header != clock_replay_header && header != seeded_replay_header &&
+            (header != replay_header && header != path_replay_header && header != script_replay_header && header != transition_replay_header && header != initial_level_replay_header && header != dialog_replay_header && header != clock_replay_header && header != seeded_replay_header &&
              header != checksummed_replay_header && header != legacy_replay_header) ||
             always_run > 1)
             throw std::runtime_error("Invalid or unsupported replay header");
-        if (header == replay_header) {
+        m_has_actor_controls = header == replay_header;
+        if (m_has_actor_controls || header == path_replay_header) {
             std::uint64_t path_hash;
             if (!(parser >> path_hash))
                 throw std::runtime_error("Invalid replay level path identifier");
@@ -225,7 +229,7 @@ void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::
         if (!(parser >> std::ws).eof())
             throw std::runtime_error("Invalid or unsupported replay header");
         m_level_hash = source_hash;
-        m_embeds_scripts = header == replay_header || header == script_replay_header;
+        m_embeds_scripts = m_initial_path_hash.has_value() || header == script_replay_header;
         m_embeds_transitions = m_embeds_scripts || header == transition_replay_header;
         const bool embeds_initial = m_embeds_transitions || header == initial_level_replay_header;
         if (embeds_initial) {
@@ -319,6 +323,7 @@ void LevelReplay::Begin_Record_Frame(unsigned int held)
     m_recording_frame = true;
     m_recorded.held = held;
     m_recorded.edges.clear();
+    m_actor_controls.clear();
 }
 
 void LevelReplay::Record_Input(InputIdentifier input, bool pressed, bool notify_script)
@@ -330,12 +335,40 @@ void LevelReplay::Record_Input(InputIdentifier input, bool pressed, bool notify_
     m_recorded.edges.push_back({input, pressed, notify_script});
 }
 
+unsigned int LevelReplay::Actor_Controls(unsigned int live)
+{
+    // Sample additional players in the order the scene updates them.
+    if (m_playing) {
+        if (!m_playing_actor_frame)
+            return 0;
+        if (m_actor_control_index == m_actor_controls.size())
+            throw ReplayLevelError("Missing additional player controls in the replay frame");
+        return m_actor_controls[m_actor_control_index++];
+    }
+    if (m_recording_frame) {
+        if (m_actor_controls.size() == actor_limit)
+            throw ReplayLevelError("Too many additional player inputs in the replay frame");
+        m_actor_controls.push_back(live & actor_mask);
+    }
+    return live;
+}
+
+void LevelReplay::End_Playback_Frame()
+{
+    if (m_playing_actor_frame && m_actor_control_index != m_actor_controls.size())
+        throw ReplayLevelError("Unused additional player controls in the replay frame");
+    m_playing_actor_frame = false;
+}
+
 void LevelReplay::End_Record_Frame()
 {
     m_recording_frame = false;
     m_output << m_recorded.held << ' ' << m_recorded.edges.size();
     for (const auto& edge : m_recorded.edges)
         m_output << ' ' << 4 * edge.input + 2 * edge.pressed + edge.notify_script;
+    m_output << ' ' << m_actor_controls.size();
+    for (const auto held : m_actor_controls)
+        m_output << ' ' << held;
     m_output << '\n';
     // Playback reads the input first, then loads any levels triggered by that step.
     for (const auto& level : m_frame_level_loads) {
@@ -449,7 +482,7 @@ bool LevelReplay::Read_Frame(ReplayFrame& frame)
         return false;
 
     // Bound the input buffer before reading from a replay supplied by the user.
-    std::array<char, 5 * edge_limit + 32> line{};
+    std::array<char, 5 * edge_limit + 4 * actor_limit + 40> line{};
     if (!m_input.getline(line.data(), line.size()) || m_input.eof()) {
         if (m_input.eof() && !m_input.bad() && m_input.gcount() == 0) {
             if (m_require_end)
@@ -486,6 +519,20 @@ bool LevelReplay::Read_Frame(ReplayFrame& frame)
         if (!(parser >> code) || code / 4 < first_input || code / 4 > last_input)
             throw ReplayLevelError("Invalid replay input");
         parsed.edges.push_back({static_cast<InputIdentifier>(code / 4), (code & 2) != 0, (code & 1) != 0});
+    }
+    if (m_has_actor_controls) {
+        std::size_t actors;
+        if (!(parser >> actors) || actors > actor_limit)
+            throw ReplayLevelError("Invalid additional player count in the replay frame");
+        m_actor_controls.clear();
+        for (std::size_t i = 0; i < actors; ++i) {
+            unsigned int held;
+            if (!(parser >> held) || (held & ~actor_mask) != 0)
+                throw ReplayLevelError("Invalid additional player controls in the replay frame");
+            m_actor_controls.push_back(held);
+        }
+        m_actor_control_index = 0;
+        m_playing_actor_frame = true;
     }
     if (!(parser >> std::ws).eof())
         throw ReplayLevelError("Unexpected replay input data");

@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Record and replay additional players' controls. Version 10
+	  includes each additional player's input in every frame.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Allow replays to start paused. Press V during playback
 	  to export the remaining frames beside the replay file.
 		(by Lauri Ojansivu)

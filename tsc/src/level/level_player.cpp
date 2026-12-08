@@ -2272,9 +2272,10 @@ void LevelPlayer::Update(void)
     }
 
     if (m_actor_controls && this != pLevel_Player) {
-        const bool allow_input = m_active && !m_auto_destroy && m_alex_type != ALEX_DEAD &&
-            !Get_Level_Replay().Enabled() && (!gp_game_console || !gp_game_console->IsVisible());
-        Set_Actor_Controls(allow_input ? m_actor_controls() : 0);
+        auto& replay = Get_Level_Replay();
+        const bool allow_input = !replay.Playing() && m_active && !m_auto_destroy && m_alex_type != ALEX_DEAD &&
+            (!gp_game_console || !gp_game_console->IsVisible());
+        Set_Actor_Controls(replay.Actor_Controls(allow_input ? m_actor_controls() : 0u));
     }
 
     Update_Blocked_Warp_Exits();

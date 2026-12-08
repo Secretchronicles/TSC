@@ -818,10 +818,13 @@ void Update_Game(void)
     }
 
     if (replay_frame) {
-        if (replay.Playing())
+        if (replay.Playing()) {
+            replay.End_Playback_Frame();
             replay.Mark_Video_Frame();
-        else
+        }
+        else {
             replay.End_Record_Frame();
+        }
         replay.Advance_Script_Clock();
         pLevel_Player->Set_Replay_Control_Mask(std::nullopt);
     }

@@ -59,6 +59,8 @@ public:
     void Begin_Record_Frame(unsigned int held);
     void Record_Input(InputIdentifier input, bool pressed, bool notify_script);
     void End_Record_Frame();
+    unsigned int Actor_Controls(unsigned int live);
+    void End_Playback_Frame();
     void Finish_Recording();
     bool Read_Frame(ReplayFrame& frame);
     void Verify_End();
@@ -114,6 +116,10 @@ private:
     std::uint64_t m_frame_count = 0;
     std::vector<ReplaySource> m_frame_level_loads;
     ReplayFrame m_recorded;
+    bool m_has_actor_controls = false;
+    bool m_playing_actor_frame = false;
+    std::vector<unsigned int> m_actor_controls;
+    std::size_t m_actor_control_index = 0;
 };
 
 LevelReplay& Get_Level_Replay();

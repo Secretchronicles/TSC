@@ -115,7 +115,7 @@ def test_replays(tsc, directory):
         remaining = script_payload[script_size + 1:]
     library = after_level[:len(after_level) - len(remaining)]
     records = [header.decode(), *remaining.decode().splitlines()]
-    assert records[0].startswith("TSC-LEVEL-REPLAY-9 "), records[0]
+    assert records[0].startswith("TSC-LEVEL-REPLAY-10 "), records[0]
     assert records[-1] == "E 4", records
 
     def write_records(path, lines, include_library=True):
@@ -133,11 +133,37 @@ def test_replays(tsc, directory):
     assert portable_video.read_bytes() == video.read_bytes()
     level.write_bytes(original_level)
 
-    for version in (6, 7, 8):
+    for version in (6, 7, 8, 9):
         older = directory / f"version-{version}.replay"
-        legacy_header = records[0].rsplit(" ", 1)[0].replace("REPLAY-9", f"REPLAY-{version}")
-        write_records(older, [legacy_header, *records[1:]], include_library=version == 8)
+        legacy_header = records[0].replace("REPLAY-10", f"REPLAY-{version}")
+        if version < 9:
+            legacy_header = legacy_header.rsplit(" ", 1)[0]
+        legacy_frames = [frame.rsplit(" ", 1)[0] for frame in records[2:-1]]
+        write_records(older, [legacy_header, records[1], *legacy_frames, records[-1]], include_library=version >= 8)
         run("UTC", "--play-replay", older)
+
+    actor_level = directory / "actor-controls.tsclvl"
+    actor_level.write_text(LEVEL_START + """
+      <script>
+        Level.spawn_player(325, -81, {left: 'j', right: 'k'})
+        $steps = 0
+        Timer.every(31) do
+          $steps += 1
+          Level.finish(false) if $steps == 4
+        end
+      </script></level>
+    """, encoding="utf-8")
+    actor_replay = directory / "actor-controls.replay"
+    run("UTC", "--record-replay", actor_replay, actor_level)
+    run("UTC", "--play-replay", actor_replay)
+    intro, first, *rest = actor_replay.read_bytes().rsplit(b"\n", 6)
+    fields = first.split()
+    controls = 2 + int(fields[1])
+    assert len(fields) == controls + 2 and fields[controls] == b"1", fields
+    missing_actor_replay = directory / "missing-actor-controls.replay"
+    missing = b" ".join([*fields[:controls], b"0"])
+    missing_actor_replay.write_bytes(b"\n".join([intro, missing, *rest]))
+    run("UTC", "--play-replay", missing_actor_replay, error="Missing additional player controls")
 
     if os.name != "nt":
         # Give the recorder a library the playback installation does not have.
@@ -352,4 +378,4 @@ if __name__ == "__main__":
         sys.exit(f"Usage: {sys.argv[0]} /path/to/tsc")
     with tempfile.TemporaryDirectory(prefix="tsc-replay-") as scratch:
         test_replays(Path(sys.argv[1]).resolve(), Path(scratch))
-    print("Replay recording, embedded levels and scripts, video export, and v1–v8 compatibility passed.")
+    print("Replay recording, embedded levels and scripts, video export, and v1–v9 compatibility passed.")
