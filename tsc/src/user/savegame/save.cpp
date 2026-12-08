@@ -355,41 +355,53 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
         cerr << "Warning : Savegame " << save_slot << " : Versions " << SAVEGAME_VERSION_UNSUPPORTED << " and below are unsupported" << endl;
     }
 
-    // Prepare a complete fresh baseline before replacing the current session.
+    // Resolve every scene before applying any saved state.
     const bool has_snapshots = std::any_of(savegame->m_levels.begin(), savegame->m_levels.end(),
         [](const SaveLevel* level) { return !level->m_authored_source.empty(); });
-    const bool prepare_fresh_levels = has_snapshots || reset_session;
+    const bool reuse_legacy_levels = !has_snapshots && !reset_session;
     struct PreparedLevel {
-        std::unique_ptr<Level> level;
+        std::unique_ptr<Level> owned_level;
+        Level* scene = nullptr;
         std::vector<PreparedSpawnedObject> spawned;
     };
+    std::map<fs::path, Level*> legacy_levels;
+    if (reuse_legacy_levels) {
+        for (auto* level : pLevel_Manager->objects)
+            legacy_levels.emplace(level->Get_Filename(), level);
+    }
     std::vector<PreparedLevel> prepared_levels;
     prepared_levels.reserve(savegame->m_levels.size());
     for (const auto* saved_level : savegame->m_levels) {
         try {
             PreparedLevel prepared;
-            if (prepare_fresh_levels) {
-                fs::path filename;
-                if (saved_level->m_authored_source.empty()) {
-                    filename = pLevel_Manager->Get_Path(saved_level->m_name);
-                }
-                else {
-                    const auto directory = saved_level->m_source_user_level
-                        ? pResource_Manager->Get_User_Level_Directory()
-                        : pResource_Manager->Get_Game_Level_Directory();
-                    filename = directory / utf8_to_path(saved_level->m_source_filename).filename();
-                }
+            fs::path filename;
+            if (saved_level->m_authored_source.empty()) {
+                filename = pLevel_Manager->Get_Path(saved_level->m_name);
+            }
+            else {
+                const auto directory = saved_level->m_source_user_level
+                    ? pResource_Manager->Get_User_Level_Directory()
+                    : pResource_Manager->Get_Game_Level_Directory();
+                filename = directory / utf8_to_path(saved_level->m_source_filename).filename();
+            }
 
-                prepared.level.reset(Level::Load_From_File(filename, saved_level->m_authored_source));
-                if (!prepared.level)
+            const auto existing = legacy_levels.find(filename);
+            if (existing != legacy_levels.end()) {
+                prepared.scene = existing->second;
+            }
+            else {
+                prepared.owned_level.reset(Level::Load_From_File(filename, saved_level->m_authored_source));
+                if (!prepared.owned_level)
                     throw InvalidLevelError("Unsupported saved level file");
-                saved_level->Remove_Authored_Objects(*prepared.level->m_sprite_manager);
+                prepared.scene = prepared.owned_level.get();
+                saved_level->Remove_Authored_Objects(*prepared.scene->m_sprite_manager);
+                if (reuse_legacy_levels)
+                    legacy_levels.emplace(filename, prepared.scene);
             }
 
             if (!saved_level->m_spawned_definitions.empty()) {
-                auto* scene = prepared.level ? prepared.level.get() : pActive_Level;
                 prepared.spawned = saved_level->Create_Spawned_Objects(
-                    *scene->m_sprite_manager, savegame->m_level_engine_version);
+                    *prepared.scene->m_sprite_manager, savegame->m_level_engine_version);
             }
             prepared_levels.push_back(std::move(prepared));
         }
@@ -496,22 +508,13 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
     if (!savegame->m_levels.empty()) {
         auto prepared = prepared_levels.begin();
         for (auto* save_level : savegame->m_levels) {
-            Level* level;
+            auto* level = prepared->scene;
             auto spawned = std::move(prepared->spawned);
-            if (prepared->level) {
-                level = prepared->level.get();
+            if (prepared->owned_level) {
                 pLevel_Manager->Add(level);
-                prepared->level.release();
-            }
-            else {
-                level = pLevel_Manager->Load(save_level->m_name, true);
+                prepared->owned_level.release();
             }
             ++prepared;
-
-            if (!level) {
-                cerr << "Warning : Couldn't load Savegame Level " << save_level->m_name << endl;
-                continue;
-            }
 
             level->Restore_Flashlight_Config(save_level->m_flashlight_config);
             level->Restore_Runtime_Settings(std::move(save_level->m_runtime_settings));
