@@ -182,7 +182,7 @@ cat > "$scratch/old-slider.smclvl" <<'XML'
   <information><property name="engine_version" value="31"/></information>
   <sprite><property name="image" value="slider/grey_1/slider_left.png"/><property name="posx" value="100.03125"/><property name="uid" value="41"/></sprite>
   <sprite><property name="image" value="ground/green_1/slider/1/brown/right.png"/><property name="posx" value="180"/><property name="uid" value="52"/></sprite>
-  <moving_platform><property name="image_top_left" value="slider/grey_1/slider_left.png"/></moving_platform>
+  <moving_platform><property name="image_top_left" value="slider\grey_1\slider_left.png"/></moving_platform>
   <falling_platform><property name="image_top_right" value="slider/grey_1/slider_right.png"/><property name="time_fall" value="0.75"/><property name="speed" value="3"/><property name="uid" value="53"/></falling_platform>
   <falling_platform><property name="touch_time" value="10"/><property name="shake_time" value="4"/><property name="uid" value="54"/></falling_platform>
 </level>

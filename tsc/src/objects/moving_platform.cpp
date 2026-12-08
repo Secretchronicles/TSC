@@ -14,6 +14,8 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <algorithm>
+
 #include "../level/object_factory.hpp"
 #include "../objects/moving_platform.hpp"
 #include "../core/camera.hpp"
@@ -1282,8 +1284,32 @@ std::string MovingPlatform::Create_Name(void) const
 } // namespace TSC
 
 namespace TSC {
-void MovingPlatform::Upgrade_Grey_Slider(XmlAttributes& attributes)
+void MovingPlatform::Upgrade_Artwork_Paths(XmlAttributes& attributes, int engine_version)
 {
+    // Older Windows saves wrote these relative paths with native separators.
+    for (const auto* key : {"image_top_left", "image_top_middle", "image_top_right"}) {
+        const auto entry = attributes.find(key);
+        if (entry == attributes.end())
+            continue;
+        auto& name = entry->second;
+        if (name.find('\\') == std::string::npos || name.front() == '/' || name.front() == '\\' ||
+            (name.size() > 1 && name[1] == ':'))
+            continue;
+#ifndef _WIN32
+        // A backslash can also be a literal filename character on Unix.
+        const auto directory = pResource_Manager ? pResource_Manager->Get_Game_Pixmaps_Directory()
+                                                 : ResourceManager().Get_Game_Pixmaps_Directory();
+        boost::system::error_code error;
+        if (fs::is_regular_file(directory / utf8_to_path(name), error))
+            continue;
+#endif
+        std::replace(name.begin(), name.end(), '\\', '/');
+    }
+
+    // V1.7 and lower used grey slider artwork with wider end pieces.
+    if (engine_version >= 32)
+        return;
+
     attributes.Upgrade_Grey_Slider_Artwork(true);
 
     const auto left = attributes.fetch<std::string>("image_top_left", "");
@@ -1323,9 +1349,7 @@ std::vector<Sprite*> Create_Moving_Platforms_From_XML(XmlAttributes& attributes,
 {
     std::vector<Sprite*> result;
 
-    // if V.1.7 and lower : replace grey slider artwork and preserve the platform width
-    if (engine_version < 32)
-        MovingPlatform::Upgrade_Grey_Slider(attributes);
+    MovingPlatform::Upgrade_Artwork_Paths(attributes, engine_version);
     // if V.1.9 and lower : move y coordinate bottom to 0
     attributes.Upgrade_Level_Y_Property(engine_version);
 
@@ -1343,9 +1367,7 @@ std::vector<Sprite*> Create_Falling_Platforms_From_XML(XmlAttributes& attributes
 
     MovingPlatform::Upgrade_Falling_Platform(attributes);
 
-    // if V.1.7 and lower : replace grey slider artwork and preserve the platform width
-    if (engine_version < 32)
-        MovingPlatform::Upgrade_Grey_Slider(attributes);
+    MovingPlatform::Upgrade_Artwork_Paths(attributes, engine_version);
 
     // if V.1.9 and lower : move y coordinate bottom to 0
     attributes.Upgrade_Level_Y_Property(engine_version);

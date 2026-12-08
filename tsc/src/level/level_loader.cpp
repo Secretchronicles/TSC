@@ -410,14 +410,14 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
     for (auto* node : root->find("powerup"))
         node->set_name("item");
 
-    if (source.engine_version < 32) {
-        for (auto* node : root->find("moving_platform|falling_platform")) {
-            Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
+    for (auto* node : root->find("moving_platform|falling_platform")) {
+        Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
+            if (source.engine_version < 32) {
                 for (const auto* key : {"image_top_left", "image_top_middle", "image_top_right"})
                     normalize_artwork_path(attributes, key);
-                MovingPlatform::Upgrade_Grey_Slider(attributes);
-            });
-        }
+            }
+            MovingPlatform::Upgrade_Artwork_Paths(attributes, source.engine_version);
+        });
     }
 
     for (auto* node : root->find("falling_platform")) {
