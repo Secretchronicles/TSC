@@ -38,6 +38,7 @@ namespace TSC {
         // Returns the value
         std::string Get_Value(const std::string& val_name) const;
         std::optional<int> Read_Int(const std::string& name) const;
+        static std::optional<int> Read_Int(const XmlAttributes& properties, const std::string& name);
         std::optional<float> Read_Float(const std::string& name) const;
         static std::optional<float> Read_Float(const XmlAttributes& properties, const std::string& name);
         static void Write_Float(xmlpp::Element* element, const char* name, float value);

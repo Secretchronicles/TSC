@@ -74,8 +74,13 @@ std::string SaveLevelObject::Get_Value(const std::string& val_name) const
 
 std::optional<int> SaveLevelObject::Read_Int(const std::string& name) const
 {
-    const auto property = m_properties.find(name);
-    if (property == m_properties.end())
+    return Read_Int(m_properties, name);
+}
+
+std::optional<int> SaveLevelObject::Read_Int(const XmlAttributes& properties, const std::string& name)
+{
+    const auto property = properties.find(name);
+    if (property == properties.end())
         return std::nullopt;
 
     const auto& text = property->second;
@@ -283,7 +288,7 @@ std::vector<PreparedSpawnedObject> SaveLevel::Create_Spawned_Objects(SpriteManag
     std::vector<PreparedSpawnedObject> spawned;
     for (const auto& definition : m_spawned_definitions) {
         auto attributes = definition.attributes;
-        const int saved_uid = attributes.fetch<int>("uid", 0);
+        const int saved_uid = SaveLevelObject::Read_Int(attributes, "uid").value_or(0);
         const auto sprites = LevelLoader::Create_Level_Objects_From_XML_Tag(
             definition.tag, attributes, engine_version, &manager);
 
