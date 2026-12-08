@@ -261,6 +261,19 @@ jobs:
           cpack -G NSIS
           cpack -G 7Z
 
+      - name: Smoke-test the packaged Windows executable
+        if: ${{ env.BUILD_THIS == 'true' }}
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          archives=(tsc/build/*.7z)
+          if [[ "${#archives[@]}" -ne 1 ]]; then
+            echo "::error::Expected one Windows archive to verify."
+            exit 1
+          fi
+          bash .github/scripts/check-windows-package.sh "${archives[0]}"
+
       # The names the release uses, matching the .deb and AppImage assets:
       # what it is, which version, what it runs on.
       - name: Name the files and checksum them
