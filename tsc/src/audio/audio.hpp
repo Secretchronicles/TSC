@@ -169,6 +169,7 @@ namespace TSC {
 
         // Halt the Music
         void Halt_Music(void);
+        void Reset_Music();
 
         // Stop all sounds, or only those with the requested resource ID.
         void Stop_Sounds(int resource_id = -1) const;

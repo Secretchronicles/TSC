@@ -549,6 +549,14 @@ void Audio::Halt_Music(void)
     m_fade_direction = FadeDirection::NONE;
 }
 
+void Audio::Reset_Music()
+{
+    Stop_Music_Preview();
+    Halt_Music();
+    m_next_music = {};
+    m_music_filename.clear();
+}
+
 void Audio::Stop_Sounds(int resource_id) const
 {
     if (!m_initialised) {

@@ -770,8 +770,10 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
         pLevel_Player->Refill_Air();
     }
 
+    pAudio->Reset_Music();
     if (save_type == 2) {
-        pAudio->Play_Music(pActive_Overworld->m_musicfile, true, true, 1000);
+        if (!pActive_Overworld->m_musicfile.empty())
+            pAudio->Play_Music(pActive_Overworld->m_musicfile, true, true, 1000);
     }
     else if (!Is_Float_Equal(pLevel_Player->m_invincible_lemon, 0.0f)) {
         // Queue the level music to resume after the invincibility track.
