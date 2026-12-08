@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Write current Army and item names when converting older levels.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Skip non-regular files when opening sprite metadata.
 		(by Lauri Ojansivu)
 

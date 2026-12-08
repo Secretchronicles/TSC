@@ -98,6 +98,12 @@ void Upgrade_Enemy_Properties(XmlAttributes& attributes, int engine_version)
 {
     const auto type = attributes.fetch<std::string>("type", "");
 
+    // The Army name replaced Turtle without a level format change.
+    if (type == "turtle")
+        attributes["type"] = "army";
+    else if (type == "turtleboss")
+        attributes["type"] = "armyboss";
+
     // if V.1.5 and lower
     if (engine_version < 26) {
         // change gumba to furball
@@ -355,19 +361,21 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
         }
     }
 
-    if (source.engine_version < 29) {
-        for (auto* node : root->find("enemy")) {
-            Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
-                Upgrade_Enemy_Properties(attributes, source.engine_version);
-                if (source.engine_version < 25 && attributes.fetch<std::string>("type", "") == "thromp") {
-                    const auto distance = Thromp::Upgrade_Legacy_Max_Distance(attributes);
-                    if (static_cast<double>(distance) > std::numeric_limits<int>::max())
-                        throw InvalidLevelError("Legacy Thromp distance exceeds the current integer range");
-                    attributes["max_distance"] = int_to_string(static_cast<int>(distance));
-                }
-            });
-        }
+    for (auto* node : root->find("enemy")) {
+        Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
+            Upgrade_Enemy_Properties(attributes, source.engine_version);
+            if (source.engine_version < 25 && attributes.fetch<std::string>("type", "") == "thromp") {
+                const auto distance = Thromp::Upgrade_Legacy_Max_Distance(attributes);
+                if (static_cast<double>(distance) > std::numeric_limits<int>::max())
+                    throw InvalidLevelError("Legacy Thromp distance exceeds the current integer range");
+                attributes["max_distance"] = int_to_string(static_cast<int>(distance));
+            }
+        });
     }
+
+    // The runtime treats both names as the same object factory.
+    for (auto* node : root->find("powerup"))
+        node->set_name("item");
 
     if (source.engine_version < 32) {
         for (auto* node : root->find("moving_platform|falling_platform")) {

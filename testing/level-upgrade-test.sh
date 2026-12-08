@@ -260,3 +260,17 @@ grep -q 'name="item" value="8"' "$scratch/new-boxes.tsclvl"
 grep -q 'name="posy" value="220.000000"' "$scratch/new-boxes.tsclvl"
 "$tsc" --upgrade-level "$scratch/new-boxes.tsclvl" > "$scratch/boxes-again.tsclvl"
 cmp "$scratch/new-boxes.tsclvl" "$scratch/boxes-again.tsclvl"
+
+cat > "$scratch/old-object-names.smclvl" <<'XML'
+<level>
+  <information><property name="engine_version" value="43"/></information>
+  <enemy><property name="type" value="turtle"/><property name="color" value="green"/><property name="uid" value="1276"/></enemy>
+  <enemy><property name="type" value="turtleboss"/><property name="shell_time" value="90"/></enemy>
+  <powerup><property name="type" value="berry"/><property name="uid" value="1278"/></powerup>
+</level>
+XML
+"$tsc" --upgrade-level "$scratch/old-object-names.smclvl" > "$scratch/new-object-names.tsclvl"
+"$tsc" --check-level "$scratch/new-object-names.tsclvl" | grep -q 'engine version 48'
+grep -q '<enemy><property name="type" value="army"/><property name="color" value="green"/><property name="uid" value="1276"/></enemy>' "$scratch/new-object-names.tsclvl"
+grep -q '<enemy><property name="type" value="armyboss"/><property name="shell_time" value="90"/></enemy>' "$scratch/new-object-names.tsclvl"
+grep -q '<item><property name="type" value="berry"/><property name="uid" value="1278"/></item>' "$scratch/new-object-names.tsclvl"
