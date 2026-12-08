@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Bound inherited sprite settings reads across all base directives.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve book enemy attack timing and the Flying Book perch in saves.
 		(by Lauri Ojansivu)
 

@@ -98,7 +98,9 @@ namespace TSC {
         bool m_load_base;
 
     private:
+        ImageSettingsData* Read(const fs::path& filename, bool load_base_settings);
         std::set<fs::path> m_base_chain;
+        std::size_t m_settings_files_read = 0;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

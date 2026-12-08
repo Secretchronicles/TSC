@@ -32,7 +32,7 @@ namespace TSC {
 
 namespace {
 
-// Bound recursion and the accumulated path copies for user-authored sidecars.
+// Bound inherited file reads across the entire user-authored settings tree.
 constexpr std::size_t max_settings_inheritance_files = 64;
 
 }
@@ -272,6 +272,12 @@ ImageSettingsParser::~ImageSettingsParser(void)
 
 ImageSettingsData* ImageSettingsParser::Get(const boost::filesystem::path& filename, bool load_base_settings /* = true */)
 {
+    m_settings_files_read = 1;
+    return Read(filename, load_base_settings);
+}
+
+ImageSettingsData* ImageSettingsParser::Read(const fs::path& filename, bool load_base_settings)
+{
     m_load_base = load_base_settings;
     m_settings_temp = new ImageSettingsData();
     m_settings_temp->m_dependencies.push_back(fs::absolute(filename));
@@ -353,14 +359,16 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
                         return false;
                     }
 
-                    if (parser.m_base_chain.size() >= max_settings_inheritance_files) {
+                    if (m_settings_files_read >= max_settings_inheritance_files) {
                         cerr << "Ignoring image settings inheritance beyond "
                              << max_settings_inheritance_files << " files: "
                              << path_to_utf8(data_file) << " -> " << path_to_utf8(settings_file) << endl;
                         return false;
                     }
 
-                    std::unique_ptr<ImageSettingsData> base_settings(parser.Get(settings_file));
+                    parser.m_settings_files_read = m_settings_files_read + 1;
+                    std::unique_ptr<ImageSettingsData> base_settings(parser.Read(settings_file, true));
+                    m_settings_files_read = parser.m_settings_files_read;
                     m_settings_temp->Apply_Base(base_settings.get());
                     auto& dependencies = m_settings_temp->m_dependencies;
                     dependencies.insert(dependencies.end(), base_settings->m_dependencies.begin(),
