@@ -436,41 +436,44 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
 
     // #### Overworld ####
 
-    // set overworld progress
-    if (!savegame->m_overworlds.empty()) {
-        for (SaveOverworldList::iterator itr = savegame->m_overworlds.begin(); itr != savegame->m_overworlds.end(); ++itr) {
-            // get savegame overworld pointer
-            SaveOverworld* save_overworld = (*itr);
+    // Resolve every saved waypoint before applying progress. Multiple records
+    // with conflicting states for the same live waypoint are ambiguous across world records.
+    std::map<Waypoint*, const SaveOverworldWaypoint*> waypoint_updates;
+    for (const auto* saved_world : savegame->m_overworlds) {
+        auto* overworld = pOverworld_Manager->Get_from_Name(saved_world->m_name);
+        if (!overworld) {
+            cerr << "Warning : Savegame " << save_slot << " : Overworld " << saved_world->m_name << " not found" << endl;
+            continue;
+        }
 
-            // get overworld
-            Overworld* overworld = pOverworld_Manager->Get_from_Name(save_overworld->m_name);
-
-            if (!overworld) {
-                cerr << "Warning : Savegame " << save_slot << " : Overworld " << save_overworld->m_name << " not found" << endl;
+        for (const auto* saved_waypoint : saved_world->m_waypoints) {
+            auto* waypoint = saved_waypoint->m_reference.Find_Waypoint(*overworld);
+            if (!waypoint) {
+                cerr << "Warning : Savegame " << save_slot << " : Overworld " << saved_world->m_name
+                     << " Waypoint " << saved_waypoint->m_reference.destination << " not found" << endl;
                 continue;
             }
 
-            for (SaveOverworldWaypointList::iterator wp_itr = save_overworld->m_waypoints.begin(); wp_itr != save_overworld->m_waypoints.end(); ++wp_itr) {
-                // get savegame waypoint pointer
-                SaveOverworldWaypoint* save_waypoint = (*wp_itr);
-
-                auto* waypoint = save_waypoint->m_reference.Find_Waypoint(*overworld);
-
-                // not found
-                if (!waypoint) {
-                    cerr << "Warning : Savegame " << save_slot << " : Overworld " << save_overworld->m_name << " Waypoint " << save_waypoint->m_reference.destination << " not found" << endl;
-                    continue;
-                }
-
-                // set access
-                waypoint->Set_Access(save_waypoint->m_access);
-
-                // Apply locks by exit index, even if a saved entry is missing.
-                for (const auto& [index, locked] : save_waypoint->m_exit_locks) {
-                    if (index < waypoint->m_exits.size())
-                        waypoint->m_exits[index].locked = locked;
-                }
+            const auto [update, inserted] = waypoint_updates.emplace(waypoint, saved_waypoint);
+            if (!inserted && update->second &&
+                (update->second->m_access != saved_waypoint->m_access ||
+                 update->second->m_exit_locks != saved_waypoint->m_exit_locks)) {
+                update->second = nullptr;
+                cerr << "Warning : Savegame " << save_slot << " : Overworld " << saved_world->m_name
+                     << " has conflicting records for waypoint " << saved_waypoint->m_reference.destination << endl;
             }
+        }
+    }
+
+    for (const auto& [waypoint, saved_waypoint] : waypoint_updates) {
+        if (!saved_waypoint)
+            continue;
+        waypoint->Set_Access(saved_waypoint->m_access);
+
+        // Apply locks by exit index, even if a saved entry is missing.
+        for (const auto& [index, locked] : saved_waypoint->m_exit_locks) {
+            if (index < waypoint->m_exits.size())
+                waypoint->m_exits[index].locked = locked;
         }
     }
 
