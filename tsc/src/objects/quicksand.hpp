@@ -16,6 +16,7 @@ public:
     bool Is_Deadly() const { return m_deadly; }
 
 protected:
+    bool Saves_Position_And_Active_State() const override { return true; }
     Quicksand* Create_Copy() const override;
     std::string Get_XML_Type_Name() override { return {}; }
 

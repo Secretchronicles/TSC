@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Save the current position and active state of fans, water
+	  and quicksand.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve compactor position, active state and travel when
 	  restoring a savegame.
 		(by Lauri Ojansivu)

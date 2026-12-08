@@ -584,20 +584,23 @@ xmlpp::Element* Sprite::Save_To_XML_Node(xmlpp::Element* p_element)
 
 void Sprite::Load_From_Savegame(SaveLevelObject* save)
 {
-    if (!Is_Basic_Sprite())
+    const bool basic = Is_Basic_Sprite();
+    if (!basic && !Saves_Position_And_Active_State())
         return;
 
-    const auto collision_mode = save->Get_Value("sprite_massivity");
-    if (!collision_mode.empty()) {
-        const auto massivity = Get_Massive_Type_Id(collision_mode);
-        if (Get_Massive_Type_Name(massivity) == collision_mode && massivity != m_massive_type)
-            Set_Massive_Type(massivity);
-    }
+    if (basic) {
+        const auto collision_mode = save->Get_Value("sprite_massivity");
+        if (!collision_mode.empty()) {
+            const auto massivity = Get_Massive_Type_Id(collision_mode);
+            if (Get_Massive_Type_Name(massivity) == collision_mode && massivity != m_massive_type)
+                Set_Massive_Type(massivity);
+        }
 
-    const auto image_path = save->Get_Value("sprite_image");
-    if (!image_path.empty()) {
-        if (auto* image = pVideo->Get_Surface(utf8_to_path(image_path), false))
-            Set_Image(image);
+        const auto image_path = save->Get_Value("sprite_image");
+        if (!image_path.empty()) {
+            if (auto* image = pVideo->Get_Surface(utf8_to_path(image_path), false))
+                Set_Image(image);
+        }
     }
     Restore_Saved_Position(*save);
     if (save->exists("active"))
@@ -636,12 +639,14 @@ bool Sprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     Add_Property(p_element, "type", basic && m_type == TYPE_UNDEFINED ? TYPE_SPRITE : m_type);
     Add_Property(p_element, "posx", int_to_string(static_cast<int>(m_start_pos_x)));
     Add_Property(p_element, "posy", int_to_string(static_cast<int>(m_start_pos_y)));
-    if (!basic)
+    if (!basic && !Saves_Position_And_Active_State())
         return false;
 
     const bool moved = Save_Changed_Position(p_element);
     if (!m_active)
         Add_Property(p_element, "active", 0);
+    if (!basic)
+        return moved || !m_active;
 
     const bool replaced_image = !m_anim_enabled && m_image && m_image != m_start_image && !m_image->m_path.empty();
     if (replaced_image)

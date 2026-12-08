@@ -610,6 +610,7 @@ namespace TSC {
         virtual Sprite* Create_Copy() const;
 
         bool Can_Update_In_Range() const;
+        virtual bool Saves_Position_And_Active_State() const { return false; }
         void Restore_Saved_Position(SaveLevelObject& save);
         bool Save_Changed_Position(xmlpp::Element* node) const;
 

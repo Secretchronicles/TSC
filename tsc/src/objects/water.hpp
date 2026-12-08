@@ -16,6 +16,7 @@ public:
     float Current_Y() const { return m_current_y; }
 
 protected:
+    bool Saves_Position_And_Active_State() const override { return true; }
     Water* Create_Copy() const override;
     std::string Get_XML_Type_Name() override { return {}; }
 
