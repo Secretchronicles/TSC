@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Restore Flyon’s attack direction, custom flight settings and precise wait time.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve Gee’s flight settings, color and exact timing in saved games.
 		(by Lauri Ojansivu)
 

@@ -127,27 +127,32 @@ xmlpp::Element* Flyon::Save_To_XML_Node(xmlpp::Element* p_element)
 
 void Flyon::Load_From_Savegame(SaveLevelObject* save_object)
 {
+    const auto direction = Get_Direction_Id(save_object->Get_Value("flyon_start_direction"));
+    if (direction == DIR_UP || direction == DIR_DOWN || direction == DIR_LEFT || direction == DIR_RIGHT)
+        Set_Direction(direction);
+
+    const auto image_dir = save_object->Get_Value("flyon_image_dir");
+    if (!image_dir.empty() && image_dir != path_to_utf8(m_img_dir))
+        Set_Image_Dir(utf8_to_path(image_dir));
+
     Enemy::Load_From_Savegame(save_object);
+    Set_Speed(save_object->Read_Float("flyon_speed").value_or(m_speed));
+    if (const auto distance = save_object->Read_Float("flyon_max_distance"))
+        Set_Max_Distance(*distance);
 
     // Select the restored state's images without resetting the saved velocity.
     if (!m_dead) {
         if (m_state == STA_STAY) {
             Set_Image_Set("still");
-            if (save_object->exists("flyon_wait")) {
-                const float wait = string_to_float(save_object->Get_Value("flyon_wait"));
-                if (std::isfinite(wait))
-                    m_wait_time = std::max(0.0f, wait);
-            }
+            if (const auto wait = save_object->Read_Float("flyon_wait"))
+                m_wait_time = std::max(0.0f, *wait);
         }
         else if (m_state == STA_FLY) {
             Set_Image_Set("fly");
         }
     }
 
-    // move_back
-    if (save_object->exists("move_back")) {
-        m_move_back = string_to_int(save_object->Get_Value("move_back")) > 0;
-    }
+    m_move_back = save_object->Read_Int("move_back").value_or(0) > 0;
 }
 
 bool Flyon::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
@@ -155,8 +160,12 @@ bool Flyon::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     if (!Enemy::Save_To_Savegame_XML_Node(p_element))
         return false;
 
+    Add_Property(p_element, "flyon_start_direction", Get_Direction_Name(m_start_direction));
+    Add_Property(p_element, "flyon_image_dir", path_to_utf8(m_img_dir));
+    SaveLevelObject::Write_Float(p_element, "flyon_speed", m_speed);
+    SaveLevelObject::Write_Float(p_element, "flyon_max_distance", m_max_distance);
     if (!m_dead && m_state == STA_STAY)
-        Add_Property(p_element, "flyon_wait", m_wait_time);
+        SaveLevelObject::Write_Float(p_element, "flyon_wait", m_wait_time);
 
     // move_back ( only save if needed )
     if (m_move_back) {
