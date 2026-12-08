@@ -399,12 +399,23 @@ def test_replays(tsc, directory):
     for index, error in (
         (0, "Invalid or unsupported replay header"),
         (1, "Unexpected level load during replay"),
-        (2, "Unexpected replay input data"),
+        (2, "Invalid additional player count"),
         (-1, "Invalid replay end record"),
     ):
         malformed = directory / "embedded-null.replay"
         lines = records.copy()
         lines[index] += "\0x"
+        write_records(malformed, lines)
+        run("UTC", "--play-replay", malformed, level, error=error)
+
+    for frame, error in (
+        ("0+0 0", "Invalid replay frame"),
+        ("-0 0 0", "Invalid replay frame"),
+        ("0 0 1 7+0", "Invalid additional player identity"),
+    ):
+        malformed = directory / "invalid-numeric-fields.replay"
+        lines = records.copy()
+        lines[2] = frame
         write_records(malformed, lines)
         run("UTC", "--play-replay", malformed, level, error=error)
 

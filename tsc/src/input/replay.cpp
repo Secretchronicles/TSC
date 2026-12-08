@@ -50,6 +50,18 @@ std::istringstream Replay_Record(const char* line, std::streamsize count)
     return parser;
 }
 
+// Each decimal value must occupy a complete whitespace-delimited field.
+template <typename Integer>
+bool Read_Frame_Integer(std::istream& input, Integer& value)
+{
+    std::string token;
+    if (!(input >> token))
+        return false;
+    const auto* end = token.data() + token.size();
+    const auto result = std::from_chars(token.data(), end, value);
+    return result.ec == std::errc{} && result.ptr == end;
+}
+
 std::uint64_t Level_Source_Hash(const std::string& source)
 {
     std::uint64_t hash = 14695981039346656037ull;
@@ -546,8 +558,9 @@ bool LevelReplay::Read_Frame(ReplayFrame& frame)
     if (m_require_end && line[0] == 'E') {
         std::string record;
         std::uint64_t frames;
-        if (!(parser >> record >> frames) || record != "E" || frames != m_frame_count ||
-            !(parser >> std::ws).eof() || m_input.peek() != std::char_traits<char>::eof() || m_input.bad())
+        if (!(parser >> record) || record != "E" || !Read_Frame_Integer(parser, frames) ||
+            frames != m_frame_count || !(parser >> std::ws).eof() ||
+            m_input.peek() != std::char_traits<char>::eof() || m_input.bad())
             throw ReplayLevelError("Invalid replay end record or unexpected data after it");
         m_playback_finished = true;
         if (m_video && std::fclose(m_video.release()) != 0)
@@ -557,24 +570,25 @@ bool LevelReplay::Read_Frame(ReplayFrame& frame)
 
     ReplayFrame parsed;
     std::size_t count;
-    if (!(parser >> parsed.held >> count) || (parsed.held & ~valid_mask) != 0 || count > edge_limit)
+    if (!Read_Frame_Integer(parser, parsed.held) || !Read_Frame_Integer(parser, count) ||
+        (parsed.held & ~valid_mask) != 0 || count > edge_limit)
         throw ReplayLevelError("Invalid replay frame");
     for (std::size_t i = 0; i < count; ++i) {
         unsigned int code;
-        if (!(parser >> code) || code / 4 < first_input || code / 4 > last_input)
+        if (!Read_Frame_Integer(parser, code) || code / 4 < first_input || code / 4 > last_input)
             throw ReplayLevelError("Invalid replay input");
         parsed.edges.push_back({static_cast<InputIdentifier>(code / 4), (code & 2) != 0, (code & 1) != 0});
     }
     if (m_has_actor_controls) {
         std::size_t actors;
-        if (!(parser >> actors) || actors > actor_limit)
+        if (!Read_Frame_Integer(parser, actors) || actors > actor_limit)
             throw ReplayLevelError("Invalid additional player count in the replay frame");
         m_actor_controls.clear();
         for (std::size_t i = 0; i < actors; ++i) {
             ReplayActorInput input;
-            if (m_has_actor_uids && (!(parser >> input.uid) || input.uid <= 0))
+            if (m_has_actor_uids && (!Read_Frame_Integer(parser, input.uid) || input.uid <= 0))
                 throw ReplayLevelError("Invalid additional player identity in the replay frame");
-            if (!(parser >> input.held) || (input.held & ~actor_mask) != 0)
+            if (!Read_Frame_Integer(parser, input.held) || (input.held & ~actor_mask) != 0)
                 throw ReplayLevelError("Invalid additional player controls in the replay frame");
             m_actor_controls.push_back(input);
         }
