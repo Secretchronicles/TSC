@@ -33,6 +33,7 @@
 #include <algorithm>
 #include <cmath>
 #include <unordered_set>
+#include <utility>
 
 namespace TSC {
 
@@ -367,7 +368,8 @@ void Camera::Update_Limit_Y(float& y) const
 
 bool Camera::Play_Path(const std::string& identifier, float speed, float hold_ticks,
                        std::function<void()> completed, std::function<void(unsigned int, const std::string&)> waypoint,
-                       unsigned int start_segment, const Sprite* owner, const CameraPathPlayback* restore)
+                       unsigned int start_segment, const Sprite* owner, const CameraPathPlayback* restore,
+                       float elapsed_ticks)
 {
     if (m_path || !m_sprite_manager || !std::isfinite(speed) || speed <= 0.0f ||
         !std::isfinite(hold_ticks) || hold_ticks < 0.0f)
@@ -385,6 +387,7 @@ bool Camera::Play_Path(const std::string& identifier, float speed, float hold_ti
     ++m_path_generation;
     m_path_owner = owner;
     m_path_speed = speed;
+    m_path_elapsed_ticks = elapsed_ticks;
     m_path_hold_ticks = hold_ticks;
     m_path_segment_hold_ticks = 0.0f;
     m_path_at_end = false;
@@ -413,6 +416,7 @@ void Camera::Clear_Path_Playback()
 {
     m_path.reset();
     m_path_owner = nullptr;
+    m_path_elapsed_ticks = 0.0f;
     m_path_completed = {};
     m_path_waypoint = {};
 }
@@ -501,6 +505,8 @@ void Camera::Restore_Editor_Path_Preview()
 
 void Camera::Update(void)
 {
+    // A trigger can spend part of this update waiting for its start delay.
+    const float elapsed_ticks = std::exchange(m_path_elapsed_ticks, 0.0f);
     if (m_editor_preview_origin && (!editor_enabled || Game_Mode != MODE_LEVEL))
         Stop_Editor_Path_Preview();
 
@@ -513,7 +519,7 @@ void Camera::Update(void)
             if (m_path && m_path->m_path && !m_path->m_path->m_auto_destroy &&
                 (preview || (player && player->m_alex_type != ALEX_DEAD))) {
                 // Spend only the remaining hold time before continuing this update.
-                float ticks = pFramerate->m_speed_factor;
+                float ticks = std::max(0.0f, pFramerate->m_speed_factor - elapsed_ticks);
                 if (preview && m_editor_preview_delay > 0.0f) {
                     const float elapsed = std::min(ticks, m_editor_preview_delay);
                     m_editor_preview_delay -= elapsed;

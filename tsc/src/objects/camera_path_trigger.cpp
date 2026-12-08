@@ -175,6 +175,7 @@ void CameraPathTrigger::Update()
         return;
     }
 
+    float elapsed_ticks = 0.0f;
     if (!m_delay_remaining) {
         if (!m_col_rect.Intersects(player->m_col_rect))
             return;
@@ -182,17 +183,18 @@ void CameraPathTrigger::Update()
         m_delay_remaining = m_delay_seconds * speedfactor_fps;
     }
     else {
-        *m_delay_remaining = std::max(0.0f, *m_delay_remaining - pFramerate->m_speed_factor);
+        elapsed_ticks = std::min(*m_delay_remaining, pFramerate->m_speed_factor);
+        *m_delay_remaining -= elapsed_ticks;
     }
     if (*m_delay_remaining > 0.0f)
         return;
 
     // A delayed shot stays armed if another shot is still using the camera.
-    if (!Play() && m_delay_seconds == 0.0f)
+    if (!Play(elapsed_ticks) && m_delay_seconds == 0.0f)
         m_delay_remaining.reset();
 }
 
-bool CameraPathTrigger::Play()
+bool CameraPathTrigger::Play(float elapsed_ticks)
 {
     if (!Playback_Player())
         return false;
@@ -219,7 +221,7 @@ bool CameraPathTrigger::Play()
                     pActive_Camera->Get_Path_Playback(*trigger))
                     trigger->Reached_Cue(cue);
             }
-        }, 0, this, restore);
+        }, 0, this, restore, elapsed_ticks);
     if (!m_played)
         return false;
 

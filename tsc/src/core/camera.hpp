@@ -83,7 +83,8 @@ namespace TSC {
         bool Play_Path(const std::string& identifier, float speed, float hold_ticks = 0.0f,
                        std::function<void()> completed = {},
                        std::function<void(unsigned int, const std::string&)> waypoint = {}, unsigned int start_segment = 0,
-                       const Sprite* owner = nullptr, const CameraPathPlayback* restore = nullptr);
+                       const Sprite* owner = nullptr, const CameraPathPlayback* restore = nullptr,
+                       float elapsed_ticks = 0.0f);
         bool Stop_Path(const Sprite& owner);
         std::optional<CameraPathPlayback> Get_Path_Playback(const Sprite& owner) const;
         bool Toggle_Editor_Path_Preview(const std::string& path, float speed, float hold_ticks,
@@ -179,6 +180,7 @@ namespace TSC {
         std::uint64_t m_path_generation = 0;
         const Sprite* m_path_owner = nullptr;
         float m_path_speed = 0.0f;
+        float m_path_elapsed_ticks = 0.0f;
         float m_path_hold_ticks = 0.0f;
         float m_path_segment_hold_ticks = 0.0f;
         bool m_path_at_end = false;

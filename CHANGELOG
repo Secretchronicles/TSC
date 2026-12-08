@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Use only the remaining update time when a cinematic camera starts after a delay.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep delayed cinematic shots armed while another shot uses the camera.
 		(by Lauri Ojansivu)
 
