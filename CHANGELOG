@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Detect a missing Ogg dependency while finding FLAC.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Give the bundled CEGUI build the GLEW selected by TSC.
 		(by Lauri Ojansivu)
 

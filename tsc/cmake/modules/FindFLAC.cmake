@@ -23,8 +23,37 @@ find_library(FLAC_LIBRARY
   NAMES flac FLAC
   HINTS ${PKG_FLAC_LIBRARY_DIRS})
 
+# FLAC builds with Ogg support need libogg when linked statically.
+# Some distributions build FLAC without Ogg, so test the library if Ogg
+# cannot be found instead of requiring it for every installation.
+set(_FLAC_linkable TRUE)
+if (FLAC_INCLUDE_DIR AND FLAC_LIBRARY)
+  find_package(OGG QUIET)
+  if (NOT TARGET Ogg::ogg)
+    include(CheckCXXSourceCompiles)
+    function(_flac_check_without_ogg)
+      set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
+      set(CMAKE_REQUIRED_INCLUDES "${FLAC_INCLUDE_DIR}")
+      set(CMAKE_REQUIRED_LIBRARIES "${FLAC_LIBRARY}")
+      unset(FLAC_LINKS_WITHOUT_OGG CACHE)
+      check_cxx_source_compiles([=[
+        #include <FLAC/stream_decoder.h>
+        int main() {
+          FLAC__StreamDecoder* decoder = FLAC__stream_decoder_new();
+          FLAC__stream_decoder_delete(decoder);
+          return 0;
+        }
+      ]=] FLAC_LINKS_WITHOUT_OGG)
+    endfunction()
+    _flac_check_without_ogg()
+    set(_FLAC_linkable "${FLAC_LINKS_WITHOUT_OGG}")
+  endif()
+endif()
+
 include(FindPackageHandleStandardArgs)
-find_package_handle_standard_args(FLAC DEFAULT_MSG FLAC_INCLUDE_DIR FLAC_LIBRARY)
+find_package_handle_standard_args(FLAC
+  REQUIRED_VARS FLAC_INCLUDE_DIR FLAC_LIBRARY _FLAC_linkable
+  REASON_FAILURE_MESSAGE "If FLAC was built with Ogg support, install libogg and its headers.")
 
 set(FLAC_LIBRARIES ${FLAC_LIBRARY})
 set(FLAC_INCLUDE_DIRS ${FLAC_INCLUDE_DIR})
@@ -40,7 +69,6 @@ if (FLAC_FOUND AND NOT TARGET FLAC::FLAC)
   set_target_properties(FLAC::FLAC PROPERTIES
     IMPORTED_LOCATION "${FLAC_LIBRARY}"
     INTERFACE_INCLUDE_DIRECTORIES "${FLAC_INCLUDE_DIR}")
-  find_package(OGG QUIET)
   if (TARGET Ogg::ogg)
     set_property(TARGET FLAC::FLAC APPEND PROPERTY INTERFACE_LINK_LIBRARIES Ogg::ogg)
   endif()
