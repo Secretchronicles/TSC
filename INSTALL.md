@@ -409,24 +409,20 @@ UCRT64 builds 64-bit Windows executables with the MinGW-w64 compiler.
 
 ```sh
 pacman -S --needed git patch bison gperf \
-  mingw-w64-ucrt-x86_64-{toolchain,cmake,ninja,pkgconf,ruby,sfml,libxml2,glibmm,boost,glew,glm,freetype,expat,libpng,gettext-runtime,gettext-tools,nsis}
+  mingw-w64-ucrt-x86_64-{toolchain,cmake,ninja,pkgconf,ruby,sfml,libxml++,libxml2,glibmm,boost,glew,glm,freetype,expat,libpng,gettext-runtime,gettext-tools,nsis}
 
-pacman -U --needed \
-  'https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libxml++2.6-2.42.3-5-any.pkg.tar.zst'
-pkg-config --modversion sfml-graphics libxml++-2.6
+pkg-config --modversion sfml-graphics libxml++-3.0
 ```
 
-TSC builds the included CEGUI, mruby and pod-parser sources. The
-`libxml++ 2.6` package is installed from the MSYS2 archive because it
-has been removed from the current UCRT64 package index. TSC uses the
-2.6 API and requires SFML 3.
+TSC builds the included CEGUI, mruby and pod-parser sources. Use the
+libxml++ 3.0 ABI from UCRT64 with `-DUSE_LIBXMLPP3=ON`. TSC requires SFML 3.
 
 ### 3. Build and run TSC
 
 ```sh
 git clone --recurse-submodules --branch devel https://github.com/Secretchronicles/TSC.git
 cd TSC
-cmake -S tsc -B tsc/build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake -S tsc -B tsc/build -G Ninja -DUSE_LIBXMLPP3=ON -DCMAKE_BUILD_TYPE=Debug
 cmake --build tsc/build --parallel
 cmake --install tsc/build --prefix "$PWD/tsc/stage"
 ./tsc/stage/bin/tsc.exe
@@ -437,7 +433,7 @@ and runtime libraries. For a release installer, configure a separate
 build directory and use CPack:
 
 ```sh
-cmake -S tsc -B tsc/build-release -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake -S tsc -B tsc/build-release -G Ninja -DUSE_LIBXMLPP3=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build tsc/build-release --parallel
 (cd tsc/build-release && cpack -G NSIS)
 ```

@@ -244,7 +244,7 @@ cmp "$scratch/old.smclvl" "$scratch/original"
 cat > "$scratch/old-boxes.smclvl" <<'XML'
 <level>
   <information><property name="engine_version" value="34"/></information>
-  <box><property name="type" value="gold"/><property name="color" value="red"/><property name="posy" value="820"/></box>
+  <box><property name="type" value="gold"/><Property name="color" value="blue"/><property name="color" value="red"/><property name="posy" value="820"/></box>
   <box><property name="type" value="empty"/></box>
   <box><property name="type" value="invisible"/></box>
 </level>
@@ -254,6 +254,10 @@ XML
 test "$(grep -o 'name="type" value="bonus"' "$scratch/new-boxes.tsclvl" | wc -l)" -eq 3
 test "$(grep -o 'name="item" value="0"' "$scratch/new-boxes.tsclvl" | wc -l)" -eq 2
 grep -q 'name="gold_color" value="red"' "$scratch/new-boxes.tsclvl"
+if grep -q 'name="color"' "$scratch/new-boxes.tsclvl"; then
+    echo "Legacy box color properties were not removed." >&2
+    exit 1
+fi
 grep -q 'name="animation" value="Default"' "$scratch/new-boxes.tsclvl"
 grep -q 'name="invisible" value="1"' "$scratch/new-boxes.tsclvl"
 grep -q 'name="item" value="8"' "$scratch/new-boxes.tsclvl"

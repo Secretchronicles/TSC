@@ -194,8 +194,13 @@ void Upgrade_Object_Properties(xmlpp::Element* object, Upgrade upgrade)
     for (const auto& [name, entries] : nodes) {
         const auto value = upgraded.find(name);
         if (value == upgraded.end()) {
-            for (auto* entry : entries)
+            for (auto* entry : entries) {
+#ifdef USE_LIBXMLPP3
+                xmlpp::Node::remove_node(entry);
+#else
                 object->remove_child(entry);
+#endif
+            }
         }
         else if (value->second != properties.at(name)) {
             entries.back()->set_attribute("value", value->second);
