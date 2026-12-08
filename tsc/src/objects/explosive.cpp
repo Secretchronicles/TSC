@@ -118,19 +118,25 @@ void Explosive::Apply_Blast(Sprite& source, float radius, bool fatal_to_player)
 
 void Explosive::Load_From_Savegame(SaveLevelObject* saved)
 {
+    Restore_Saved_Position(*saved);
     if (saved->Get_Value("explosive_spent") == "1")
         Consume();
     else if (saved->Get_Value("explosive_ignited") == "1")
         Ignite();
+    if (saved->Get_Value("active") == "0")
+        Set_Active(false);
 }
 
 bool Explosive::Save_To_Savegame_XML_Node(xmlpp::Element* node) const
 {
-    if (!m_spent && !m_ignited)
+    const bool moved = Save_Changed_Position(node);
+    if (!m_spent && !m_ignited && !moved && m_active)
         return false;
     Sprite::Save_To_Savegame_XML_Node(node);
     Add_Property(node, "explosive_spent", m_spent);
     Add_Property(node, "explosive_ignited", m_ignited);
+    if (!m_active)
+        Add_Property(node, "active", 0);
     return true;
 }
 
