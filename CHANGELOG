@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Allow detached sprites to change collision type before reinsertion.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Release riders when a moving platform stops providing ground support.
 		(by Lauri Ojansivu)
 

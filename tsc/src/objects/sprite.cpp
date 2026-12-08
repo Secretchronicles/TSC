@@ -1537,8 +1537,9 @@ void Sprite::Set_Massive_Type(MassiveType type)
     if (!m_can_be_ground)
         Release_Riders();
 
-    // make it the latest sprite
-    m_sprite_manager->Move_To_Back(this);
+    // Make it the latest sprite once it belongs to a scene.
+    if (m_sprite_manager)
+        m_sprite_manager->Move_To_Back(this);
 }
 
 bool Sprite::Is_On_Top(const Sprite* obj) const
