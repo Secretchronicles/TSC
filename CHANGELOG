@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Number repeated in-game replay video exports to keep earlier takes.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Prevent concurrent replay exports from writing the same video file.
 		(by Lauri Ojansivu)
 

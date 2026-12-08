@@ -545,6 +545,9 @@ bool LevelReplay::Read_Frame(ReplayFrame& frame)
 boost::filesystem::path LevelReplay::Export_Remaining_Video()
 {
     auto output = boost::filesystem::path(m_replay_path).concat(".y4m");
+    for (unsigned int take = 2; boost::filesystem::exists(boost::filesystem::symlink_status(output)); ++take) {
+        output = boost::filesystem::path(m_replay_path).concat("-" + std::to_string(take) + ".y4m");
+    }
     Open_Video(output);
     m_playback_paused = false;
     m_pending_steps = 0;
