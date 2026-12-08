@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep the final preview caption visible for its normal
+	  display time when a cinematic preview finishes.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Show waypoint captions in cinematic previews without
 	  replacing the current gameplay message.
 		(by Lauri Ojansivu)

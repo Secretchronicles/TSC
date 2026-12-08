@@ -153,6 +153,8 @@ namespace TSC {
         static const GLRect m_default_limits;
 
     private:
+        void Restore_Editor_Path_Preview();
+
         float m_editor_zoom = 1.0f;
         std::optional<GLPoint> m_editor_preview_origin;
         float m_editor_preview_offset = 0.0f;

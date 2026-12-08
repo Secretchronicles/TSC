@@ -421,6 +421,8 @@ bool Camera::Toggle_Editor_Path_Preview(const std::string& path, float speed, fl
     if (!Play_Path(path, speed, hold_ticks, {}, {}, start_segment))
         return false;
 
+    if (gp_hud)
+        gp_hud->Clear_Editor_Cinematic_Caption();
     m_editor_preview_origin = origin;
     m_editor_preview_offset = offset;
     m_preview_actors = preview_actors;
@@ -431,6 +433,13 @@ bool Camera::Toggle_Editor_Path_Preview(const std::string& path, float speed, fl
 }
 
 void Camera::Stop_Editor_Path_Preview()
+{
+    if (gp_hud)
+        gp_hud->Clear_Editor_Cinematic_Caption();
+    Restore_Editor_Path_Preview();
+}
+
+void Camera::Restore_Editor_Path_Preview()
 {
     if (!m_editor_preview_origin)
         return;
@@ -446,8 +455,6 @@ void Camera::Stop_Editor_Path_Preview()
         actor->m_color.alpha = pose.alpha;
     }
     m_preview_actor_poses.clear();
-    if (gp_hud)
-        gp_hud->Clear_Editor_Cinematic_Caption();
     m_preview_actors = false;
     m_editor_preview_delay = 0.0f;
     m_path.reset();
@@ -657,7 +664,8 @@ void Camera::Update(void)
 
                 if (m_path_at_end && m_path_segment_hold_ticks <= 0.0f && m_path_hold_ticks <= 0.0f) {
                     if (preview) {
-                        Stop_Editor_Path_Preview();
+                        // Allow the last caption to finish after the camera returns.
+                        Restore_Editor_Path_Preview();
                         return;
                     }
                     auto completed = std::move(m_path_completed);

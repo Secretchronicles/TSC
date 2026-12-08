@@ -192,7 +192,7 @@ void Hud::Update()
 
     if (m_editor_caption_ticks > 0.0f) {
         m_editor_caption_ticks -= pFramerate->m_speed_factor;
-        if (m_editor_caption_ticks <= 0.0f)
+        if (m_editor_caption_ticks <= 0.0f || !editor_enabled || Game_Mode != MODE_LEVEL)
             Clear_Editor_Cinematic_Caption();
     }
 
