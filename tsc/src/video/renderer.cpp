@@ -43,6 +43,21 @@ struct RendererShaders {
 };
 RendererShaders renderer_shaders;
 
+GLRect Get_Render_View(float zoom, bool global_scale)
+{
+    auto view = pActive_Camera->Get_View_Rect();
+    if (Game_Mode == MODE_LEVEL && !editor_enabled) {
+        // Keep static world textures on the same sampling phase while scrolling.
+        const float scale_x = zoom * (global_scale ? global_upscalex : 1.0f);
+        const float scale_y = zoom * (global_scale ? global_upscaley : 1.0f);
+        if (scale_x > 0.0f)
+            view.m_x = std::round(view.m_x * scale_x) / scale_x;
+        if (scale_y > 0.0f)
+            view.m_y = std::round(view.m_y * scale_y) / scale_y;
+    }
+    return view;
+}
+
 template <typename Factory>
 sf::Shader* Get_Cached_Shader(CachedShader& shader, Factory create)
 {
@@ -140,12 +155,15 @@ void RenderRequestAdvanced::Render_Basic(void)
 
     if (!m_no_camera) {
         const float zoom = pActive_Camera->Get_View_Zoom();
-        if (zoom != 1.0f) {
-            const auto view = pActive_Camera->Get_View_Rect();
+        const auto view = Get_Render_View(zoom, m_global_scale);
+        if (zoom != 1.0f)
             glScalef(zoom, zoom, 1.0f);
-            // Requests already subtract the camera's unzoomed position.
-            glTranslatef(pActive_Camera->m_x - view.m_x, pActive_Camera->m_y - view.m_y, 0.0f);
-        }
+
+        // Requests already subtract the camera's unzoomed position.
+        const float offset_x = pActive_Camera->m_x - view.m_x;
+        const float offset_y = pActive_Camera->m_y - view.m_y;
+        if (offset_x != 0.0f || offset_y != 0.0f)
+            glTranslatef(offset_x, offset_y, 0.0f);
     }
 
     // blend factor
@@ -916,8 +934,8 @@ void ParticleBatchRequest::Draw()
     if (m_global_scale)
         states.transform.scale({global_upscalex, global_upscaley});
     if (!m_no_camera) {
-        const auto view = pActive_Camera->Get_View_Rect();
         const float zoom = pActive_Camera->Get_View_Zoom();
+        const auto view = Get_Render_View(zoom, m_global_scale);
         states.transform.scale({zoom, zoom});
         states.transform.translate({-view.m_x, -view.m_y});
     }
