@@ -17,6 +17,7 @@
 #include "../level/object_factory.hpp"
 #include "../objects/sprite.hpp"
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <typeinfo>
 #include "../objects/movingsprite.hpp"
@@ -49,6 +50,12 @@ namespace TSC {
 
 namespace {
 
+std::uint64_t Next_Collision_Id()
+{
+    static std::atomic<std::uint64_t> next_id{1};
+    return next_id.fetch_add(1, std::memory_order_relaxed);
+}
+
 std::string Artwork_Path_Text(const fs::path& path)
 {
     if (path.is_absolute()) {
@@ -66,8 +73,8 @@ std::string Artwork_Path_Text(const fs::path& path)
 /* *** *** *** *** *** *** *** *** CollidingSprite *** *** *** *** *** *** *** *** *** */
 
 CollidingSprite::CollidingSprite(SpriteManager* sprite_manager)
+    : m_sprite_manager(sprite_manager), m_collision_id(Next_Collision_Id())
 {
-    m_sprite_manager = sprite_manager;
 }
 
 CollidingSprite::~CollidingSprite(void)
@@ -121,15 +128,10 @@ ObjectCollision* CollidingSprite::Create_Collision_Object(const Sprite* base, Sp
 
     // if col object is available
     if (col) {
-        // object
-        collision->m_obj = col;
-        collision->m_target_uid = col->m_uid;
         // The scene player has no object-array slot, but additional players do.
         const bool scene_player = col->m_sprite_array == ARRAY_PLAYER && m_sprite_manager &&
             m_sprite_manager->Get_Scene_Player() == col;
-        collision->m_number = m_sprite_manager && !scene_player ? m_sprite_manager->Get_Array_Num(col) : -1;
-        // type
-        collision->m_array = col->m_sprite_array;
+        collision->Set_Target(*col, m_sprite_manager && !scene_player ? m_sprite_manager->Get_Array_Num(col) : -1);
         // direction
         collision->Set_Direction(base, col);
     }
@@ -150,7 +152,7 @@ bool CollidingSprite::Add_Collision(ObjectCollision* collision, bool add_if_new 
     // check if collision data is new
     if (add_if_new) {
         // already in list
-        if (Is_Collision_Included(collision->m_obj, collision->m_target_uid)) {
+        if (Is_Collision_Included(collision->m_target_id)) {
             delete collision;
             return false;
         }
@@ -261,10 +263,10 @@ ObjectCollision* CollidingSprite::Get_Last_Collision(bool only_blocking /* = fal
     return *(m_collisions.end() - 1);
 }
 
-bool CollidingSprite::Is_Collision_Included(const Sprite* obj, int uid) const
+bool CollidingSprite::Is_Collision_Included(std::uint64_t id) const
 {
-    return std::any_of(m_collisions.begin(), m_collisions.end(), [obj, uid](const ObjectCollision* collision) {
-        return collision->m_obj == obj && collision->m_target_uid == uid;
+    return std::any_of(m_collisions.begin(), m_collisions.end(), [id](const ObjectCollision* collision) {
+        return collision->m_target_id == id;
     });
 }
 

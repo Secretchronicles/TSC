@@ -19,6 +19,8 @@
 #ifndef TSC_COLLISION_HPP
 #define TSC_COLLISION_HPP
 
+#include <cstdint>
+
 #include "../core/global_basic.hpp"
 #include "../core/global_game.hpp"
 #include "../core/obj_manager.hpp"
@@ -41,6 +43,8 @@ namespace TSC {
         */
         void Set_Direction(const Sprite* base, const Sprite* col);
 
+        void Set_Target(Sprite& target, int index);
+
         // Refresh the cached array index and reject a contact whose target is gone.
         bool Resolve_Target(SpriteManager* manager);
 
@@ -59,8 +63,8 @@ namespace TSC {
         Sprite* m_obj;
         // colliding object number
         int m_number;
-        // The UID at detection time distinguishes a replacement sprite from the original.
-        int m_target_uid = -1;
+        // Runtime identity remains distinct when a level UID or address is reused.
+        std::uint64_t m_target_id = 0;
 
         // direction
         ObjectDirection m_direction;

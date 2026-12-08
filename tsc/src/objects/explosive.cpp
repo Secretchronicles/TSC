@@ -108,13 +108,8 @@ void Explosive::Apply_Blast(Sprite& source, float radius, bool fatal_to_player)
     // An earlier hit can run a script that removes or disables a later target.
     std::vector<ObjectCollision> targets;
     targets.reserve(objects.size());
-    for (auto* object : objects) {
-        auto& target = targets.emplace_back();
-        target.m_obj = object;
-        target.m_array = object->m_sprite_array;
-        target.m_target_uid = object->m_uid;
-        target.m_number = scene->Get_Array_Num(object);
-    }
+    for (auto* object : objects)
+        targets.emplace_back().Set_Target(*object, scene->Get_Array_Num(object));
 
     for (auto& target : targets) {
         if (!target.Resolve_Target(scene))

@@ -1557,7 +1557,7 @@ void MovingSprite::Send_Collision(const ObjectCollision* collision, bool handle_
     Sprite* target_obj = target.m_obj;
 
     // check if this is already in list
-    if (target_obj->Is_Collision_Included(this, m_uid)) {
+    if (target_obj->Is_Collision_Included(Get_Collision_Id())) {
         return;
     }
 
@@ -1567,19 +1567,12 @@ void MovingSprite::Send_Collision(const ObjectCollision* collision, bool handle_
     new_collision->m_received = true;
     new_collision->m_touch_notified = collision->m_touch_notified;
 
-    // set object
-    new_collision->m_obj = this;
-    new_collision->m_target_uid = m_uid;
-    // set object manager id
-    new_collision->m_number = my_number;
+    new_collision->Set_Target(*this, my_number);
 
     // set direction
     if (collision->m_direction != DIR_UNDEFINED) {
         new_collision->m_direction = Get_Opposite_Direction(collision->m_direction);
     }
-
-    // set type
-    new_collision->m_array = m_sprite_array;
 
     // handle now
     if (handle_now) {

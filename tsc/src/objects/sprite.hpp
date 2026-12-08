@@ -36,6 +36,8 @@ namespace TSC {
     class CollidingSprite: public Scripting::ScriptableObject {
     public:
         CollidingSprite(SpriteManager* sprite_manager);
+        CollidingSprite(const CollidingSprite&) = delete;
+        CollidingSprite& operator=(const CollidingSprite&) = delete;
         virtual ~CollidingSprite(void);
 
         /// Set the parent sprite manager.
@@ -81,8 +83,8 @@ namespace TSC {
          * if only_blocking is set only movement blocking collisions are returned
         */
         ObjectCollision* Get_Last_Collision(bool only_blocking = false) const;
-        // Match a queued target by both its address and its detected UID.
-        bool Is_Collision_Included(const Sprite* obj, int uid) const;
+        std::uint64_t Get_Collision_Id() const { return m_collision_id; }
+        bool Is_Collision_Included(std::uint64_t id) const;
         // Clear the Collision list
         void Clear_Collisions(void);
 
@@ -122,6 +124,9 @@ namespace TSC {
         SpriteManager* m_sprite_manager;
         // object collision list
         ObjectCollisionList m_collisions;
+
+    private:
+        const std::uint64_t m_collision_id;
     };
 
     /* *** *** *** *** *** *** *** Sprite *** *** *** *** *** *** *** *** *** *** */

@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Distinguish queued collision targets even when an address and level UID are reused.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep queued contacts with replacement sprites at reused addresses.
 		(by Lauri Ojansivu)
 

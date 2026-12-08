@@ -115,6 +115,14 @@ void ObjectCollision::Set_Direction(const Sprite* base, const Sprite* col)
     m_direction = Get_Collision_Direction(base, col);
 }
 
+void ObjectCollision::Set_Target(Sprite& target, int index)
+{
+    m_obj = &target;
+    m_target_id = target.Get_Collision_Id();
+    m_number = index;
+    m_array = target.m_sprite_array;
+}
+
 bool ObjectCollision::Resolve_Target(SpriteManager* manager)
 {
     if (!m_obj || !manager)
@@ -122,7 +130,7 @@ bool ObjectCollision::Resolve_Target(SpriteManager* manager)
 
     // The primary player is managed separately. Other player actors can be scene objects.
     if (m_array == ARRAY_PLAYER && manager->Get_Scene_Player() == m_obj)
-        return m_obj->m_active;
+        return m_obj->Get_Collision_Id() == m_target_id && m_obj->m_active;
 
     Sprite* target = m_number >= 0 ? manager->Get_Pointer(m_number) : nullptr;
     if (target != m_obj) {
@@ -132,7 +140,7 @@ bool ObjectCollision::Resolve_Target(SpriteManager* manager)
         target = manager->Get_Pointer(m_number);
     }
 
-    return target->m_sprite_manager == manager && target->m_uid == m_target_uid &&
+    return target->m_sprite_manager == manager && target->Get_Collision_Id() == m_target_id &&
         target->m_active && !target->m_auto_destroy &&
         (m_array != ARRAY_PLAYER || target->m_sprite_array == ARRAY_PLAYER);
 }
