@@ -27,6 +27,9 @@
 #include "../core/editor/editor.hpp"
 #include "../level/level_editor.hpp"
 #include "../scripting/events/spit_event.hpp"
+#include "../user/savegame/save_level.hpp"
+
+#include <algorithm>
 
 using namespace TSC;
 
@@ -64,6 +67,7 @@ void BeetleBarrage::Init()
     m_name = "Beetle Barrage";
     m_beetle_interval = 100.0f;
     m_beetle_interval_counter = 0.0f;
+    m_spitting_beetles_counter = 0.0f;
     m_is_spitting_out_beetles = false;
     m_beetle_fly_distance = 35.0f;
     m_beetle_spit_count = 5;
@@ -105,6 +109,30 @@ xmlpp::Element* BeetleBarrage::Save_To_XML_Node(xmlpp::Element* p_element)
     Add_Property(p_node, "fly_distance", m_beetle_fly_distance);
 
     return p_node;
+}
+
+void BeetleBarrage::Load_From_Savegame(SaveLevelObject* save)
+{
+    Enemy::Load_From_Savegame(save);
+
+    m_beetle_interval_counter = std::max(0.0f, save->Read_Float("barrage_interval_elapsed").value_or(0.0f));
+    const auto remaining = save->Read_Float("barrage_spit_remaining");
+    m_is_spitting_out_beetles = !m_dead && remaining && *remaining >= 0.0f;
+    m_spitting_beetles_counter = m_is_spitting_out_beetles ? *remaining : 0.0f;
+    Set_Image_Set(m_is_spitting_out_beetles ? "active" : "still");
+}
+
+bool BeetleBarrage::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
+{
+    Enemy::Save_To_Savegame_XML_Node(element);
+
+    if (!m_dead) {
+        if (m_beetle_interval_counter > 0.0f)
+            SaveLevelObject::Write_Float(element, "barrage_interval_elapsed", m_beetle_interval_counter);
+        if (m_is_spitting_out_beetles)
+            SaveLevelObject::Write_Float(element, "barrage_spit_remaining", std::max(0.0f, m_spitting_beetles_counter));
+    }
+    return true;
 }
 
 void BeetleBarrage::DownGrade(bool force /* = false */)
