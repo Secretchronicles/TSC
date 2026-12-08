@@ -71,27 +71,19 @@ void ImageManager::Add(GLSurface* obj)
     // it is now managed
     obj->m_managed = true;
 
-    // Add and remember index where it was stored
+    // A newer surface takes precedence when artwork is replaced.
     ObjectManager<GLSurface>::Add(obj);
-    auto [entry, inserted] = m_index_table.try_emplace(path_to_utf8(obj->m_path), objects.size() - 1);
+    auto [entry, inserted] = m_images_by_path.try_emplace(path_to_utf8(obj->m_path), obj);
     if (!inserted) {
-        entry->second = objects.size() - 1;
+        entry->second = obj;
         m_fireball_frames = {};
     }
 }
 
 GLSurface* ImageManager::Get_Pointer(const fs::path& path)
 {
-    std::unordered_map<std::string, size_t>::iterator iter =
-        m_index_table.find(path_to_utf8(path));
-
-    if (iter == m_index_table.end()) {
-        // not found
-        return NULL;
-    }
-    else {
-        return objects[iter->second];
-    }
+    const auto image = m_images_by_path.find(path_to_utf8(path));
+    return image == m_images_by_path.end() ? nullptr : image->second;
 }
 
 GLSurface* ImageManager::Fireball_Frame(std::size_t index)
@@ -117,16 +109,8 @@ const std::array<GLSurface*, 4>& ImageManager::Fireball_Frames()
 
 GLSurface* ImageManager::Copy(const fs::path& path)
 {
-    std::unordered_map<std::string, size_t>::iterator iter =
-        m_index_table.find(path_to_utf8(path));
-
-    if (iter == m_index_table.end()) {
-        // not found
-        return NULL;
-    }
-    else {
-        return objects[iter->second]->Copy();
-    }
+    const auto* image = Get_Pointer(path);
+    return image ? image->Copy() : nullptr;
 }
 
 // Must be called on the loading screen, i.e. after Loading_Screen_Init() and
@@ -232,31 +216,32 @@ void ImageManager::Delete_Image_Textures(void)
 
 bool ImageManager::Delete(size_t array_num, bool delete_data)
 {
-    if (array_num < objects.size()) {
-        std::string filepath = path_to_utf8(objects[array_num]->m_path);
-        objects.erase(objects.begin() + array_num);
-        m_index_table.erase(filepath);
-        m_fireball_frames = {};
-    }
+    if (array_num >= objects.size())
+        return false;
 
-    if (delete_data) {
-        delete objects[array_num];
+    auto* surface = objects[array_num];
+    auto image = m_images_by_path.find(path_to_utf8(surface->m_path));
+    objects.erase(objects.begin() + array_num);
+    if (image != m_images_by_path.end() && image->second == surface) {
+        const auto previous = std::find_if(objects.rbegin(), objects.rend(), [surface](const GLSurface* candidate) {
+            return candidate->m_path == surface->m_path;
+        });
+        if (previous != objects.rend())
+            image->second = *previous;
+        else
+            m_images_by_path.erase(image);
     }
+    m_fireball_frames = {};
 
+    if (delete_data)
+        delete surface;
     return true;
 }
 
 bool ImageManager::Delete(GLSurface* obj, bool delete_data)
 {
-    std::string filepath = path_to_utf8(obj->m_path);
-    if (ObjectManager::Delete(obj, delete_data)) {
-        m_index_table.erase(filepath);
-        m_fireball_frames = {};
-        return true;
-    }
-    else {
-        return false;
-    }
+    const auto image = std::find(objects.begin(), objects.end(), obj);
+    return image != objects.end() && Delete(static_cast<std::size_t>(image - objects.begin()), delete_data);
 }
 
 void ImageManager::Delete_Hardware_Textures(void)
@@ -277,7 +262,7 @@ void ImageManager::Delete_All(void)
     // stops GLSurface destructor from checking if GL texture id still in use
     Delete_Image_Textures();
     ObjectManager<GLSurface>::Delete_All();
-    m_index_table.clear();
+    m_images_by_path.clear();
     m_fireball_frames = {};
 }
 

@@ -121,7 +121,7 @@ namespace TSC {
         // saved textures for reloading
         SavedTextureList m_saved_textures;
 
-        std::unordered_map<std::string, size_t> m_index_table;
+        std::unordered_map<std::string, GLSurface*> m_images_by_path;
         std::array<GLSurface*, 4> m_fireball_frames{};
     };
 
