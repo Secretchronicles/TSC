@@ -380,6 +380,18 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
         cerr << "Warning : Savegame " << save_slot << " : Versions " << SAVEGAME_VERSION_UNSUPPORTED << " and below are unsupported" << endl;
     }
 
+    const bool has_saved_world = !savegame->m_overworld_active.empty() || !savegame->m_overworld_active_id.empty();
+    auto* saved_active_world = has_saved_world
+        ? Find_Saved_Overworld(savegame->m_overworld_active, savegame->m_overworld_active_id)
+        : nullptr;
+    const bool has_active_level = std::any_of(savegame->m_levels.begin(), savegame->m_levels.end(),
+        [](const SaveLevel* level) { return level->m_player_position.has_value(); });
+    if (!has_active_level && !saved_active_world) {
+        cerr << "Couldn't restore Savegame " << save_slot << ": active overworld is missing or ambiguous" << endl;
+        gp_hud->Set_Text(_("Savegame loading failed"));
+        return 0;
+    }
+
     // Resolve every scene before applying any saved state.
     const bool has_snapshots = std::any_of(savegame->m_levels.begin(), savegame->m_levels.end(),
         [](const SaveLevel* level) { return !level->m_authored_source.empty(); });
@@ -503,9 +515,8 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
     }
 
     // if an overworld is active
-    if (!savegame->m_overworld_active.empty() || !savegame->m_overworld_active_id.empty()) {
-        if (pOverworld_Manager->Set_Active(Find_Saved_Overworld(savegame->m_overworld_active,
-                                                              savegame->m_overworld_active_id))) {
+    if (has_saved_world) {
+        if (pOverworld_Manager->Set_Active(saved_active_world)) {
             int index = savegame->m_overworld_current_waypoint;
             if (const auto& reference = savegame->m_overworld_waypoint) {
                 const auto* waypoint = reference->Find_Waypoint(*pActive_Overworld);
