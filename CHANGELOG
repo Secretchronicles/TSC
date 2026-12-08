@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Use each camera's owning level to determine its view zoom.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Check sprite visibility and update range against the camera in its own scene.
 		(by Lauri Ojansivu)
 

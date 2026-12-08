@@ -279,13 +279,14 @@ float Camera::Get_View_Zoom() const
         return 1.0f;
     if (editor_enabled)
         return m_editor_zoom;
-    if (!pActive_Level)
+    const auto* level = m_sprite_manager ? m_sprite_manager->Get_Owning_Level() : nullptr;
+    if (!level)
         return 1.0f;
 
     const float minimum = std::min(1.0f, std::max(
         game_res_w / std::max(1.0f, m_limit_rect.m_w),
         game_res_h / std::max(1.0f, -m_limit_rect.m_h)));
-    return std::max(pActive_Level->Get_Camera_Zoom(), minimum);
+    return std::max(level->Get_Camera_Zoom(), minimum);
 }
 
 GLRect Camera::Get_View_Rect() const
