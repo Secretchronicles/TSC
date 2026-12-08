@@ -413,6 +413,16 @@ def test_replays(tsc, directory):
         error="Video size must be WIDTHxHEIGHT")
     assert not rejected_video.exists()
 
+    for label, payload in (
+        ("missing", replay.read_bytes().rsplit(b"\n", 2)[0] + b"\n"),
+        ("incomplete", replay.read_bytes()[:-1]),
+    ):
+        truncated = directory / f"{label}-footer.replay"
+        truncated.write_bytes(payload)
+        partial_video = directory / f"{label}-footer.y4m"
+        run("UTC", "--play-replay", truncated, "--video", partial_video, error="missing its end record")
+        assert not partial_video.exists()
+
     corrupt = directory / "corrupt.replay"
     write_records(corrupt, [*records[:-1], "E 5"])
     run("UTC", "--play-replay", corrupt, level, error="Invalid replay end record")

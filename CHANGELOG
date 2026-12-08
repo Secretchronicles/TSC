@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Reject replay files with missing or malformed end records before starting playback or video export.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Prefer FreeType headers from the selected library installation.
 		(by Lauri Ojansivu)
 

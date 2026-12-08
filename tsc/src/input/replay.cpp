@@ -36,6 +36,7 @@ constexpr unsigned int last_input = INP_FLASHLIGHT;
 constexpr unsigned int valid_mask = (1u << (last_input + 1)) - (1u << first_input);
 constexpr std::size_t edge_limit = 1024;
 constexpr std::size_t actor_limit = 1024;
+constexpr std::size_t frame_record_buffer_size = 5 * edge_limit + 15 * actor_limit + 40;
 constexpr unsigned int actor_mask = (1u << (INP_ACTION + 1)) - (1u << INP_UP);
 constexpr std::size_t embedded_level_limit = 32 * 1024 * 1024;
 constexpr std::size_t embedded_script_limit = 64 * 1024 * 1024;
@@ -60,6 +61,48 @@ bool Read_Replay_Integer(std::istream& input, Integer& value)
     const auto* end = token.data() + token.size();
     const auto result = std::from_chars(token.data(), end, value);
     return result.ec == std::errc{} && result.ptr == end;
+}
+
+bool Read_End_Record(std::istream& parser, std::uint64_t& frames)
+{
+    std::string record;
+    return (parser >> record) && record == "E" && Read_Replay_Integer(parser, frames) &&
+        (parser >> std::ws).eof();
+}
+
+void Check_Replay_Footer(std::istream& input)
+{
+    const auto records_start = input.tellg();
+    input.seekg(0, std::ios::end);
+    const auto end = input.tellg();
+    if (records_start < std::streampos(0) || end < records_start)
+        throw ReplayLevelError("Cannot read the replay end record");
+
+    // A footer occupies at most one record. Read one extra byte to identify
+    // its preceding newline without scanning an entire replay before playback.
+    const auto length = std::min<std::streamoff>(end - records_start, frame_record_buffer_size + 1);
+    std::string tail(static_cast<std::size_t>(length), '\0');
+    input.seekg(end - length);
+    if (!input.read(tail.data(), length))
+        throw ReplayLevelError("Cannot read the replay end record");
+    if (tail.empty() || tail.back() != '\n')
+        throw ReplayLevelError("The replay is missing its end record");
+
+    tail.pop_back();
+    const auto separator = tail.find_last_of('\n');
+    if (separator == std::string::npos && end - length != records_start)
+        throw ReplayLevelError("Invalid replay end record or unexpected data after it");
+    const auto footer = tail.substr(separator == std::string::npos ? 0 : separator + 1);
+    if (footer.empty() || footer.front() != 'E')
+        throw ReplayLevelError("The replay is missing its end record");
+
+    auto parser = Replay_Record(footer.data(), footer.size() + 1);
+    std::uint64_t frames;
+    if (footer.size() >= frame_record_buffer_size || !Read_End_Record(parser, frames))
+        throw ReplayLevelError("Invalid replay end record or unexpected data after it");
+
+    if (!input.seekg(records_start))
+        throw ReplayLevelError("Cannot return to the start of the replay");
 }
 
 std::uint64_t Level_Source_Hash(const std::string& source)
@@ -285,6 +328,8 @@ void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::
         m_presentation_dialogs = embeds_initial || header == dialog_replay_header;
         m_script_clock = m_presentation_dialogs || header == clock_replay_header;
         m_require_end = m_script_clock || header == seeded_replay_header;
+        if (m_require_end)
+            Check_Replay_Footer(m_input);
     }
     else {
         if (boost::filesystem::exists(replay_file))
@@ -542,7 +587,7 @@ bool LevelReplay::Read_Frame(ReplayFrame& frame)
         return false;
 
     // Bound the input buffer before reading from a replay supplied by the user.
-    std::array<char, 5 * edge_limit + 15 * actor_limit + 40> line{};
+    std::array<char, frame_record_buffer_size> line{};
     if (!m_input.getline(line.data(), line.size()) || m_input.eof()) {
         if (m_input.eof() && !m_input.bad() && m_input.gcount() == 0) {
             if (m_require_end)
@@ -559,10 +604,8 @@ bool LevelReplay::Read_Frame(ReplayFrame& frame)
         throw ReplayLevelError("A level recorded in the replay did not load");
     auto parser = Replay_Record(line.data(), m_input.gcount());
     if (m_require_end && line[0] == 'E') {
-        std::string record;
         std::uint64_t frames;
-        if (!(parser >> record) || record != "E" || !Read_Replay_Integer(parser, frames) ||
-            frames != m_frame_count || !(parser >> std::ws).eof() ||
+        if (!Read_End_Record(parser, frames) || frames != m_frame_count ||
             m_input.peek() != std::char_traits<char>::eof() || m_input.bad())
             throw ReplayLevelError("Invalid replay end record or unexpected data after it");
         m_playback_finished = true;
