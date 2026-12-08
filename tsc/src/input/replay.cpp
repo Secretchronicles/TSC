@@ -438,7 +438,7 @@ void LevelReplay::Record_Input(InputIdentifier input, bool pressed, bool notify_
     if (!m_recording_frame)
         return;
     if (input < first_input || input > last_input || m_recorded.edges.size() >= edge_limit)
-        throw std::runtime_error("Too many inputs or an invalid input in the replay frame");
+        throw ReplayLevelError("Too many inputs or an invalid input in the replay frame");
     m_recorded.edges.push_back({input, pressed, notify_script});
 }
 
