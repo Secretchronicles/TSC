@@ -65,9 +65,7 @@ void Camera::Set_Sprite_Manager(SpriteManager* sprite_manager)
 {
     if (m_sprite_manager != sprite_manager) {
         Stop_Editor_Path_Preview();
-        m_path.reset();
-        m_path_completed = {};
-        m_path_waypoint = {};
+        Clear_Path_Playback();
     }
     m_sprite_manager = sprite_manager;
 }
@@ -372,6 +370,7 @@ bool Camera::Play_Path(const std::string& identifier, float speed, float hold_ti
 
     path->Move_From_Segment(start_segment);
     m_path = std::move(path);
+    ++m_path_generation;
     m_path_owner = owner;
     m_path_speed = speed;
     m_path_hold_ticks = hold_ticks;
@@ -398,9 +397,25 @@ bool Camera::Play_Path(const std::string& identifier, float speed, float hold_ti
     return true;
 }
 
+void Camera::Clear_Path_Playback()
+{
+    m_path.reset();
+    m_path_owner = nullptr;
+    m_path_completed = {};
+    m_path_waypoint = {};
+}
+
+bool Camera::Stop_Path(const Sprite& owner)
+{
+    if (!m_path || m_path_owner != &owner)
+        return false;
+    Clear_Path_Playback();
+    return true;
+}
+
 std::optional<CameraPathPlayback> Camera::Get_Path_Playback(const Sprite& owner) const
 {
-    if (!m_path || !m_path->m_path || m_path_owner != &owner)
+    if (!m_path || !m_path->m_path || m_path->m_path->m_auto_destroy || m_path_owner != &owner)
         return std::nullopt;
 
     return CameraPathPlayback{m_path->m_current_segment, m_path->m_current_segment_pos,
@@ -464,7 +479,7 @@ void Camera::Restore_Editor_Path_Preview()
     m_preview_actors = false;
     m_preview_sound = false;
     m_editor_preview_delay = 0.0f;
-    m_path.reset();
+    Clear_Path_Playback();
     m_x = m_editor_preview_origin->m_x;
     m_y = m_editor_preview_origin->m_y;
     m_x_offset = m_editor_preview_offset;
@@ -518,6 +533,7 @@ void Camera::Update(void)
                         &waypoint_pause, &waypoints, &unused_distance);
                     ticks = std::min(ticks, unused_distance / m_path_speed);
                     m_path_segment_hold_ticks = waypoint_pause * speedfactor_fps;
+                    const auto generation = m_path_generation;
                     const auto* path = m_path.get();
                     const auto* route = path->m_path;
                     bool in_segment = false;
@@ -654,8 +670,13 @@ void Camera::Update(void)
                             }
                             if (notify)
                                 notify(waypoint, cue);
-                            if (m_path.get() != path || path->m_path != route)
+                            // A callback can start a different shot using the same route.
+                            if (m_path_generation != generation || !m_path || m_path->m_path != route)
                                 return;
+                            if (route->m_auto_destroy) {
+                                Clear_Path_Playback();
+                                return;
+                            }
                         }
                     }
 
@@ -698,8 +719,7 @@ void Camera::Update(void)
                         return;
                     }
                     auto completed = std::move(m_path_completed);
-                    m_path_waypoint = {};
-                    m_path.reset();
+                    Clear_Path_Playback();
                     if (completed)
                         completed();
                 }
@@ -709,9 +729,7 @@ void Camera::Update(void)
                 Stop_Editor_Path_Preview();
                 return;
             }
-            m_path.reset();
-            m_path_completed = {};
-            m_path_waypoint = {};
+            Clear_Path_Playback();
 
             const auto& player = pLevel_Player->m_col_rect;
             const float feet = player.m_y + player.m_h;

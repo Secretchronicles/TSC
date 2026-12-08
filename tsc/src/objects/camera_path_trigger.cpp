@@ -199,8 +199,9 @@ bool CameraPathTrigger::Play()
             if (auto* trigger = find_trigger())
                 trigger->Reached_Waypoint(waypoint);
             if (!cue.empty()) {
-                // A waypoint callback may remove the trigger.
-                if (auto* trigger = find_trigger())
+                // A waypoint callback can remove the trigger or cancel its shot.
+                if (auto* trigger = find_trigger(); trigger && pActive_Camera &&
+                    pActive_Camera->Get_Path_Playback(*trigger))
                     trigger->Reached_Cue(cue);
             }
         }, 0, this, restore);
@@ -212,6 +213,15 @@ bool CameraPathTrigger::Play()
         m_saved_playback.reset();
     else
         Started();
+    return true;
+}
+
+bool CameraPathTrigger::Stop()
+{
+    if (!pActive_Camera || !pActive_Camera->Stop_Path(*this))
+        return false;
+    // The trigger is consumed without firing its completion or level-finish events.
+    m_completed = true;
     return true;
 }
 
@@ -307,12 +317,24 @@ static mrb_value Camera_Path_Trigger_Play(mrb_state* state, mrb_value self)
     return mrb_bool_value(Scripting::Get_Data_Ptr<CameraPathTrigger>(state, self)->Play());
 }
 
+/**
+ * Method: CameraPathTrigger#stop
+ *
+ * Stop this trigger's active shot. Return false if it does not own the
+ * camera. A stopped trigger stays used and does not fire on_complete.
+ */
+static mrb_value Camera_Path_Trigger_Stop(mrb_state* state, mrb_value self)
+{
+    return mrb_bool_value(Scripting::Get_Data_Ptr<CameraPathTrigger>(state, self)->Stop());
+}
+
 void Scripting::Init_Camera_Path_Trigger(mrb_state* state)
 {
     auto* klass = mrb_define_class(state, "CameraPathTrigger", mrb_class_get(state, "Sprite"));
     MRB_SET_INSTANCE_TT(klass, MRB_TT_DATA);
     mrb_undef_class_method(state, klass, "new");
     mrb_define_method(state, klass, "play", Camera_Path_Trigger_Play, MRB_ARGS_NONE());
+    mrb_define_method(state, klass, "stop", Camera_Path_Trigger_Stop, MRB_ARGS_NONE());
     mrb_define_method(state, klass, "on_start", MRUBY_EVENT_HANDLER(start), MRB_ARGS_BLOCK());
     mrb_define_method(state, klass, "on_waypoint", MRUBY_EVENT_HANDLER(waypoint), MRB_ARGS_BLOCK());
     mrb_define_method(state, klass, "on_cue", MRUBY_EVENT_HANDLER(cue), MRB_ARGS_BLOCK());

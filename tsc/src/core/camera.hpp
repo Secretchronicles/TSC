@@ -20,6 +20,7 @@
 #include "../core/global_game.hpp"
 #include "../core/math/rect.hpp"
 
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -83,6 +84,7 @@ namespace TSC {
                        std::function<void()> completed = {},
                        std::function<void(unsigned int, const std::string&)> waypoint = {}, unsigned int start_segment = 0,
                        const Sprite* owner = nullptr, const CameraPathPlayback* restore = nullptr);
+        bool Stop_Path(const Sprite& owner);
         std::optional<CameraPathPlayback> Get_Path_Playback(const Sprite& owner) const;
         bool Toggle_Editor_Path_Preview(const std::string& path, float speed, float hold_ticks,
                                         unsigned int start_segment, bool preview_actors = false, float delay_ticks = 0.0f,
@@ -155,6 +157,7 @@ namespace TSC {
 
     private:
         void Restore_Editor_Path_Preview();
+        void Clear_Path_Playback();
 
         float m_editor_zoom = 1.0f;
         std::optional<GLPoint> m_editor_preview_origin;
@@ -171,6 +174,7 @@ namespace TSC {
         bool m_preview_actors = false;
         std::vector<PreviewActorPose> m_preview_actor_poses;
         std::unique_ptr<PathState> m_path;
+        std::uint64_t m_path_generation = 0;
         const Sprite* m_path_owner = nullptr;
         float m_path_speed = 0.0f;
         float m_path_hold_ticks = 0.0f;
