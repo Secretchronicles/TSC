@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Read Windows-style relative particle artwork paths in legacy levels.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Read Windows-style relative artwork paths on moving and falling platforms.
 		(by Lauri Ojansivu)
 

@@ -115,9 +115,9 @@ cat > "$scratch/old-effects.smclvl" <<'XML'
 <level>
   <information><Property name="engine_version" value="35"/></information>
   <levelexit><property name="motion" value="1"/><property name="posy" value="-230"/></levelexit>
-  <particle_emitter><property name="file" value="animation/fire_1/1.png"/></particle_emitter>
+  <particle_emitter><property name="file" value="animation\fire_1\1.png"/></particle_emitter>
   <particle_emitter><property name="image" value="animation/particles/light.png"/></particle_emitter>
-  <global_effect><property name="image" value="animation/fire_1/4.png"/><property name="type" value="0"/><property name="rect_y" value="100"/><property name="pos_y" value="5"/><property name="clip_h" value="3"/></global_effect>
+  <global_effect><property name="image" value="animation\fire_1\4.png"/><property name="type" value="0"/><property name="rect_y" value="100"/><property name="pos_y" value="5"/><property name="clip_h" value="3"/></global_effect>
 </level>
 XML
 "$tsc" --upgrade-level "$scratch/old-effects.smclvl" > "$scratch/new-effects.tsclvl"

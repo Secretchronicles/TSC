@@ -13,6 +13,8 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <algorithm>
+
 #include "xml_attributes.hpp"
 #include "filesystem/resource_manager.hpp"
 #include "property_helper.hpp"
@@ -31,6 +33,26 @@ void XmlAttributes::relocate_image(const std::string& filename_old, const std::s
          current->second == path_to_utf8(pResource_Manager->Get_Game_Pixmaps_Directory() / filename_old))) {
         current->second = filename_new;
     }
+}
+
+void XmlAttributes::Normalize_Relative_Artwork_Path(const std::string& key)
+{
+    const auto entry = find(key);
+    if (entry == end())
+        return;
+    auto& name = entry->second;
+    if (name.find('\\') == std::string::npos || name.front() == '/' || name.front() == '\\' ||
+        (name.size() > 1 && name[1] == ':'))
+        return;
+#ifndef _WIN32
+    // A backslash can also be a literal filename character on Unix.
+    const auto directory = pResource_Manager ? pResource_Manager->Get_Game_Pixmaps_Directory()
+                                             : ResourceManager().Get_Game_Pixmaps_Directory();
+    boost::system::error_code error;
+    if (boost::filesystem::is_regular_file(directory / utf8_to_path(name), error))
+        return;
+#endif
+    std::replace(name.begin(), name.end(), '\\', '/');
 }
 
 void XmlAttributes::Upgrade_Grey_Slider_Artwork(bool platform)
