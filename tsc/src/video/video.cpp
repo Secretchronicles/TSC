@@ -276,6 +276,16 @@ void Video::Init_Video(bool reload_textures_from_file /* = false */, bool use_pr
     const uint32_t style = replay.Exporting_Video() ? sf::Style::Titlebar | sf::Style::Close : sf::Style::Default;
     sf::State state = fullscreen ? sf::State::Fullscreen : sf::State::Windowed;
 
+    if (m_initialised) {
+        // Read textures and release framebuffer objects in the context that owns them.
+        Loading_Screen_Init();
+        pImage_Manager->Grab_Textures(reload_textures_from_file, true);
+        Loading_Screen_Exit();
+
+        mp_cegui_renderer->grabTextures();
+        pImage_Manager->Delete_Hardware_Textures();
+    }
+
     mp_window->create(videomode, CAPTION, style, state);
     mp_window->setMouseCursorVisible(false);
 
@@ -284,19 +294,6 @@ void Video::Init_Video(bool reload_textures_from_file /* = false */, bool use_pr
     }
 
     // TODO: Icon? Icon is available as pResource_Manager->Get_Game_Icon("window_icon.png");
-
-    // if reinitialization
-    if (m_initialised) {
-        Loading_Screen_Init();
-
-        // save textures
-        pImage_Manager->Grab_Textures(reload_textures_from_file, true);
-        mp_cegui_renderer->grabTextures();
-        pImage_Manager->Delete_Hardware_Textures();
-
-        // exit loading screen
-        Loading_Screen_Exit();
-    }
 
     // For backward compatibility with old SDL. SFML is always
     // double-buffered.
