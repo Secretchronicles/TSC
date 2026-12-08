@@ -787,6 +787,8 @@ void Level::Enter(const GameMode old_mode /* = MODE_NOTHING */)
         return;
     }
 
+    const bool resuming = old_mode == MODE_MENU && pActive_Camera == pLevel_Manager->m_camera &&
+                          pActive_Camera->m_sprite_manager == m_sprite_manager;
     Set_Sprite_Manager();
     // set active camera
     pActive_Camera = pLevel_Manager->m_camera;
@@ -807,11 +809,11 @@ void Level::Enter(const GameMode old_mode /* = MODE_NOTHING */)
         pMouseCursor->Set_Active(true);
     }
 
-    // camera
+    // Keep the camera where it was when the level was paused.
     if (pLevel_Editor->m_enabled) {
         pActive_Camera->Update_Position();
     }
-    else {
+    else if (!resuming) {
         pLevel_Manager->m_camera->Center();
     }
 
