@@ -549,18 +549,15 @@ void Audio::Halt_Music(void)
     m_fade_direction = FadeDirection::NONE;
 }
 
-void Audio::Stop_Sounds(void) const
+void Audio::Stop_Sounds(int resource_id) const
 {
     if (!m_initialised) {
         return;
     }
 
-    for (AudioSoundList::iterator itr = pAudio->m_active_sounds.begin(); itr != pAudio->m_active_sounds.end(); ++itr) {
-        // get object pointer
-        AudioSound* obj = (*itr);
-
-        // stop sound
-        obj->Stop();
+    for (auto* sound : m_active_sounds) {
+        if (resource_id == -1 || sound->m_resource_id == resource_id)
+            sound->Stop();
     }
 }
 

@@ -569,14 +569,17 @@ void CameraPathTrigger::Editor_Activate()
 
     auto* preview_actors = static_cast<CEGUI::ToggleButton*>(
         windows.createWindow("TSCLook256/Checkbox", "camera_trigger_preview_actors"));
+    auto* preview_sound = static_cast<CEGUI::ToggleButton*>(
+        windows.createWindow("TSCLook256/Checkbox", "camera_trigger_preview_sound"));
     auto* preview = windows.createWindow("TSCLook256/Button", "camera_trigger_preview");
     preview->setText(UTF8_("Preview / stop"));
-    preview->subscribeEvent(CEGUI::PushButton::EventClicked, [this, timeline, preview_actors](const CEGUI::EventArgs&) {
+    preview->subscribeEvent(CEGUI::PushButton::EventClicked, [this, timeline, preview_actors, preview_sound](const CEGUI::EventArgs&) {
         const auto* row = timeline->getFirstSelectedItem();
         const auto start = row ? timeline->getItemRowIndex(row) : 0;
         const float delay = row || m_script_only ? 0.0f : m_delay_seconds * speedfactor_fps;
         return pActive_Camera && pActive_Camera->Toggle_Editor_Path_Preview(
-            m_path, m_speed, m_hold_seconds * speedfactor_fps, start, preview_actors->isSelected(), delay);
+            m_path, m_speed, m_hold_seconds * speedfactor_fps, start, preview_actors->isSelected(), delay,
+            preview_sound->isSelected());
     });
 
     auto* editbox = path->getEditbox();
@@ -592,7 +595,8 @@ void CameraPathTrigger::Editor_Activate()
     pLevel_Editor->Add_Config_Widget("-", UTF8_("Create a path or open the selected path in the level editor."), edit_path);
 
     pLevel_Editor->Add_Config_Widget(UTF8_("Preview actors"), UTF8_("Move actors temporarily during the preview."), preview_actors);
-    pLevel_Editor->Add_Config_Widget("-", UTF8_("Preview from the selected segment, or from the beginning with the automatic start delay. Captions are shown without sound or script cues."), preview);
+    pLevel_Editor->Add_Config_Widget(UTF8_("Preview sound"), UTF8_("Play waypoint sounds during the preview."), preview_sound);
+    pLevel_Editor->Add_Config_Widget("-", UTF8_("Preview from the selected segment, or from the beginning with the automatic start delay. Script cues are skipped."), preview);
 
     auto* speed = static_cast<CEGUI::Spinner*>(windows.createWindow("TSCLook256/Spinner", "camera_trigger_speed"));
     speed->setTextInputMode(CEGUI::Spinner::FloatingPoint);

@@ -407,7 +407,7 @@ std::optional<CameraPathPlayback> Camera::Get_Path_Playback(const Sprite& owner)
 }
 
 bool Camera::Toggle_Editor_Path_Preview(const std::string& path, float speed, float hold_ticks,
-                                        unsigned int start_segment, bool preview_actors, float delay_ticks)
+                                        unsigned int start_segment, bool preview_actors, float delay_ticks, bool preview_sound)
 {
     if (m_editor_preview_origin) {
         Stop_Editor_Path_Preview();
@@ -423,9 +423,12 @@ bool Camera::Toggle_Editor_Path_Preview(const std::string& path, float speed, fl
 
     if (gp_hud)
         gp_hud->Clear_Editor_Cinematic_Caption();
+    if (pAudio)
+        pAudio->Stop_Sounds(RID_CINEMATIC_PREVIEW);
     m_editor_preview_origin = origin;
     m_editor_preview_offset = offset;
     m_preview_actors = preview_actors;
+    m_preview_sound = preview_sound;
     m_editor_preview_delay = delay_ticks;
     if (m_editor_preview_delay > 0.0f)
         Set_Pos(origin.m_x, origin.m_y);
@@ -436,6 +439,8 @@ void Camera::Stop_Editor_Path_Preview()
 {
     if (gp_hud)
         gp_hud->Clear_Editor_Cinematic_Caption();
+    if (pAudio)
+        pAudio->Stop_Sounds(RID_CINEMATIC_PREVIEW);
     Restore_Editor_Path_Preview();
 }
 
@@ -456,6 +461,7 @@ void Camera::Restore_Editor_Path_Preview()
     }
     m_preview_actor_poses.clear();
     m_preview_actors = false;
+    m_preview_sound = false;
     m_editor_preview_delay = 0.0f;
     m_path.reset();
     m_x = m_editor_preview_origin->m_x;
@@ -613,12 +619,14 @@ void Camera::Update(void)
                                     else
                                         gp_hud->Set_Text(segment.m_camera_caption);
                                 }
-                                if (!preview && pAudio && !segment.m_camera_sound.empty() && segment.m_camera_sound_percent > 0) {
+                                if ((!preview || m_preview_sound) && pAudio && !segment.m_camera_sound.empty() &&
+                                    segment.m_camera_sound_percent > 0) {
                                     const auto sound = utf8_to_path(segment.m_camera_sound);
                                     if (!sound.has_root_path() &&
                                         std::find(sound.begin(), sound.end(), fs::path("..")) == sound.end()) {
                                         const int volume = (pAudio->m_sound_volume * segment.m_camera_sound_percent + 50) / 100;
-                                        pAudio->Play_Sound(pResource_Manager->Get_Game_Sounds_Directory() / sound, -1, volume);
+                                        const int channel = preview ? RID_CINEMATIC_PREVIEW : -1;
+                                        pAudio->Play_Sound(pResource_Manager->Get_Game_Sounds_Directory() / sound, channel, volume);
                                     }
                                 }
                             }

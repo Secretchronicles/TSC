@@ -34,8 +34,9 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** Sound Resource ID's  *** *** *** *** *** *** *** *** *** *** */
 
-// sounds which shouldn't be played multiple times at the same time
+// Negative IDs allow overlapping playback. Positive IDs replace earlier sounds.
     enum AudioChannel {
+        RID_CINEMATIC_PREVIEW = -2,
         RID_ALEX_JUMP      = 1,
         RID_ALEX_WALL_HIT  = 2,
         RID_ALEX_POWERDOWN = 3,
@@ -71,7 +72,7 @@ namespace TSC {
         void Finished(void);
 
         /* Play the Sound
-         * use_res_id: if set stops all sounds using the same resource id.
+         * use_res_id: a non-negative ID stops other sounds using that resource ID.
          * loops : if set to true, loops indefinitely.
         */
         bool Play(int use_res_id = -1, bool loops = false);
@@ -169,8 +170,8 @@ namespace TSC {
         // Halt the Music
         void Halt_Music(void);
 
-        // Stop all sounds
-        void Stop_Sounds(void) const;
+        // Stop all sounds, or only those with the requested resource ID.
+        void Stop_Sounds(int resource_id = -1) const;
 
         // Set the Sound Volume
         void Set_Sound_Volume(uint8_t volume);
