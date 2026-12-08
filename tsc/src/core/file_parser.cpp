@@ -40,7 +40,7 @@ Fileparser::~Fileparser(void)
     //
 }
 
-bool Fileparser::Parse(const fs::path& filename)
+bool Fileparser::Parse(const fs::path& filename, bool strict)
 {
     fs::ifstream ifs(filename, ios::in);
 
@@ -56,10 +56,13 @@ bool Fileparser::Parse(const fs::path& filename)
 
     while (std::getline(ifs, line)) {
         line_num++;
-        Parse_Line(line, line_num);
+        if (!Parse_Line(line, line_num) && strict) {
+            cerr << path_to_utf8(filename) << " : line " << line_num << " : Invalid data" << endl;
+            return false;
+        }
     }
 
-    return true;
+    return !strict || (ifs.eof() && !ifs.bad());
 }
 
 bool Fileparser::Parse_Line(std::string str_line, int line_num)

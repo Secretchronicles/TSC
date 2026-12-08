@@ -30,15 +30,15 @@ time 180 360
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 It is also possible to specify the time of the image directly.  This only
-affects the specified image, and no others.  When this format is used, both
-the minimum and maximum time value must be specified:
+affects the specified image, and no others. One value sets a fixed duration.
+Two values set the inclusive minimum and maximum, in that order:
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 time 180 360
 1.png
 2.png time 360 480
 3.png
-4.png time 360 480
+4.png time 360
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 It is possible for a branch to occur after a frame has be displayed.  To

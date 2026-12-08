@@ -29,7 +29,7 @@ namespace TSC {
         virtual ~Fileparser(void);
 
         // Parses the given file
-        bool Parse(const boost::filesystem::path& filename);
+        bool Parse(const boost::filesystem::path& filename, bool strict = false);
 
         // Tokenize a line
         bool Parse_Line(std::string str_line, int line_num);

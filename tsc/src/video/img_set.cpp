@@ -13,6 +13,8 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <charconv>
+
 #include "../core/math/random.hpp"
 #include "../core/game_core.hpp"
 #include "../core/framerate.hpp"
@@ -42,51 +44,70 @@ ImageSet::Parser::Parser(uint32_t time)
 {
 }
 
-bool ImageSet::Parser::HandleMessage(const std::string* parts, unsigned int count, unsigned int line)
+namespace {
+
+bool Read_Integer(const std::string& text, int& value)
 {
-    if(count == 2 && parts[0] == "time") {
-        // set min and max times to same thing
-        m_time_min = m_time_max = string_to_int(parts[1]);
-    }
-    else if(count == 3 && parts[0] == "time") {
-        // set min and max times
-        m_time_min = string_to_int(parts[1]);
-        m_time_max = string_to_int(parts[2]);
-    }
-    else if(count > 0) {
-        FrameInfo info;
+    const auto* end = text.data() + text.size();
+    const auto parsed = std::from_chars(text.data(), end, value);
+    return parsed.ec == std::errc{} && parsed.ptr == end;
+}
 
-        // initial values, combine filename with imageset path
-        const auto frame = utf8_to_path(parts[0]);
-        info.m_filename = frame.is_absolute() ? frame : data_file.parent_path() / frame;
-        info.m_time_min = m_time_min;
-        info.m_time_max = m_time_max;
+bool Read_Frame_Time(const std::string* parts, unsigned int count, uint32_t& minimum, uint32_t& maximum)
+{
+    int first, last;
+    if (count == 0 || count > 2 || !Read_Integer(parts[0], first) || first < 0)
+        return false;
+    last = first;
+    if (count == 2 && (!Read_Integer(parts[1], last) || last < first))
+        return false;
+    minimum = first;
+    maximum = last;
+    return true;
+}
 
-        // parse the rest
-        for(unsigned int idx = 1; idx < count; idx++)
-        {
-            if(parts[idx] == "time") {
-                if(idx + 2 < count) {
-                    // first is min time, second is max time
-                    info.m_time_min = string_to_int(parts[idx + 1]);
-                    info.m_time_max = string_to_int(parts[idx + 2]);
-                }
-                idx += 2;
-            }
-            else if(parts[idx] == "branch") {
-                if(idx + 2 < count) {
-                    // first is frame number (starting at 0), second is percentage likely to branch
-                    FrameInfo::EntryType branch(string_to_int(parts[idx + 1]), string_to_int(parts[idx + 2]));
-                    info.m_branches.push_back(branch);
-                }
-                idx += 2;
-            }
+} // namespace
+
+bool ImageSet::Parser::HandleMessage(const std::string* parts, unsigned int count, unsigned int /*line*/)
+{
+    for (unsigned int index = 0; index < count; ++index) {
+        if (parts[index].front() == '#') {
+            count = index;
+            break;
         }
-
-        // add to list
-        m_images.push_back(info);
     }
+    if (count == 0)
+        return true;
+    if (parts[0] == "time")
+        return Read_Frame_Time(parts + 1, count - 1, m_time_min, m_time_max);
 
+    // Combine a relative frame filename with the image set's directory.
+    FrameInfo info;
+    const auto frame = utf8_to_path(parts[0]);
+    info.m_filename = frame.is_absolute() ? frame : data_file.parent_path() / frame;
+    info.m_time_min = m_time_min;
+    info.m_time_max = m_time_max;
+
+    for (unsigned int index = 1; index < count; ++index) {
+        if (parts[index] == "time") {
+            unsigned int arguments = 1;
+            if (index + 2 < count && parts[index + 2] != "branch" && parts[index + 2] != "time")
+                arguments = 2;
+            if (arguments >= count - index ||
+                !Read_Frame_Time(parts + index + 1, arguments, info.m_time_min, info.m_time_max))
+                return false;
+            index += arguments;
+        }
+        else if (parts[index] == "branch") {
+            int target, chance;
+            if (index + 2 >= count || !Read_Integer(parts[index + 1], target) ||
+                !Read_Integer(parts[index + 2], chance) || chance < 0 || chance > 100)
+                return false;
+            info.m_branches.emplace_back(target, chance);
+            index += 2;
+        }
+    }
+    m_images.push_back(std::move(info));
     return true;
 }
 
@@ -199,7 +220,7 @@ bool ImageSet::Add_Image_Set(const std::string& name, boost::filesystem::path pa
         }
 
         Parser parser(time);
-        if(!parser.Parse(path_to_utf8(filename))) {
+        if(!parser.Parse(filename, true)) {
             cerr << "Warning: Unable to parse image set: " << filename << endl;
             return false;
         }
