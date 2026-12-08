@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Reject saves with an invalid player position or more than one active level.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve Ruby save keys containing ampersands or bytes unsupported by XML.
 		(by Lauri Ojansivu)
 

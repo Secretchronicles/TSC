@@ -13,6 +13,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <algorithm>
 #include <charconv>
 #include <glibmm/base64.h>
 #include "../../core/errors.hpp"
@@ -291,10 +292,19 @@ void SavegameLoader::handle_level()
             p_savelevel->m_removed_authored_objects.emplace(tag, part);
         }
     }
-    const auto x = SaveLevelObject::Read_Float(m_current_properties, "player_posx");
-    const auto y = SaveLevelObject::Read_Float(m_current_properties, "player_posy");
-    if (x && y)
+    if (m_current_properties.exists("player_posx") || m_current_properties.exists("player_posy")) {
+        const auto x = SaveLevelObject::Read_Float(m_current_properties, "player_posx");
+        const auto y = SaveLevelObject::Read_Float(m_current_properties, "player_posy");
+        if (!x || !y)
+            throw TSCError("Invalid active player position in saved level '" + p_savelevel->m_name + "'");
+
+        const bool has_active_level = std::any_of(mp_save->m_levels.begin(), mp_save->m_levels.end(),
+            [](const SaveLevel* level) { return level->m_player_position.has_value(); });
+        if (has_active_level)
+            throw TSCError("Savegame contains more than one active level");
+
         p_savelevel->m_player_position.emplace(*x, *y);
+    }
 
     if (m_current_properties.exists("flashlight_config")) {
         std::istringstream settings(m_current_properties["flashlight_config"]);
