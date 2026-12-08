@@ -93,9 +93,19 @@ std::optional<Level::RuntimeSettings> Read_Runtime_Settings(const std::string& v
     return settings;
 }
 
+bool Is_Saved_Level(const Glib::ustring& name)
+{
+    return name == "level" || name == "Level";
+}
+
+bool Is_Saved_Overworld(const Glib::ustring& name)
+{
+    return name == "overworld" || name == "Overworld";
+}
+
 bool In_Saved_Level(const std::vector<Glib::ustring>& elements)
 {
-    return elements.size() >= 2 && (elements[1] == "level" || elements[1] == "Level");
+    return elements.size() >= 2 && Is_Saved_Level(elements[1]);
 }
 
 bool In_Level_Script_Data(const std::vector<Glib::ustring>& elements)
@@ -183,14 +193,22 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
     if (m_ignored_subtree_depth)
         return;
 
-    // The return stack is stored alongside the levels and player. Ignore
-    // misplaced entries and their properties without clearing the enclosing record.
-    if (name == "return" && m_elements.size() != 2) {
-        m_ignored_subtree_depth = m_elements.size();
+    // Ignore misplaced records and their properties without clearing the enclosing record.
+    const bool root_record = name == "return" || Is_Saved_Level(name) ||
+        Is_Saved_Overworld(name) || name == "Overworld_Data";
+    const bool waypoint = name == "waypoint" || name == "Overworld_Level";
+    const auto depth = m_elements.size();
+    if ((root_record && depth != 2) ||
+        (waypoint && (depth != 3 || !Is_Saved_Overworld(m_elements[1])))) {
+        m_ignored_subtree_depth = depth;
         return;
     }
 
-    if (name == "scoped_value") {
+    if (waypoint) {
+        m_waypoint_parent_properties = std::move(m_current_properties);
+        m_current_properties.clear();
+    }
+    else if (name == "scoped_value") {
         if (m_elements.size() != 2)
             return;
         std::string scope, encoded_key, encoded_level, value;
@@ -313,7 +331,7 @@ void SavegameLoader::on_end_element(const Glib::ustring& name)
         handle_information();
         m_seen_information = true;
     }
-    else if (name == "level" || name == "Level")
+    else if (Is_Saved_Level(name))
         handle_level();
     else if (name == "objects_data")
         return; // don’t clear attributes
@@ -362,11 +380,12 @@ void SavegameLoader::on_end_element(const Glib::ustring& name)
         handle_return();
     else if (m_is_old_format && name == "Overworld_Data")
         handle_old_format_overworld_data();
-    else if (name == "overworld" || name == "Overworld")
+    else if (Is_Saved_Overworld(name))
         handle_overworld();
     else if (name == "waypoint" || name == "Overworld_Level") {
         handle_overworld_waypoint();
-        return; // don’t clear attributes to keep the world "name"
+        m_current_properties = std::move(m_waypoint_parent_properties);
+        return;
     }
     else
         cerr << "Warning: Unknown savegame element '" << name << "'" << endl;
@@ -626,19 +645,9 @@ void SavegameLoader::handle_overworld_waypoint()
             WaypointExit ex;
             ex.locked = m_current_properties.fetch<bool>(locked_attr, true);
             p_waypoint->m_exits.push_back(ex);
-
-            // Clear attribute for the next waypoint (nested XML we need to take care of)
-            m_current_properties.erase(locked_attr);
         }
     }
 
     m_waypoints.push_back(p_waypoint.get());
     p_waypoint.release();
-
-    // Clear attributes for the next waypoint (nested XML we need to take care of)
-    m_current_properties.erase("destination");
-    m_current_properties.erase("waypoint_uid");
-    m_current_properties.erase("level_name");
-    m_current_properties.erase("world_name");
-    m_current_properties.erase("access");
 }

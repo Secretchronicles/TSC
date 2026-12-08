@@ -72,6 +72,7 @@ namespace TSC {
         boost::filesystem::path m_savefile;
         // The <property> results we found before the current tag.
         XmlAttributes m_current_properties;
+        XmlAttributes m_waypoint_parent_properties;
         // Save object scopes keep nested runtime state with its definition.
         struct ObjectScope {
             XmlAttributes parent_properties;

@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep savegame level and overworld waypoint records within their XML sections.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Ignore savegame return entries nested inside another record.
 		(by Lauri Ojansivu)
 
