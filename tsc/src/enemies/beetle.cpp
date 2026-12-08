@@ -30,7 +30,16 @@
 #include "../level/level_editor.hpp"
 #include "../gui/hud.hpp"
 
+#include "../user/savegame/save_level.hpp"
+
 using namespace TSC;
+
+namespace {
+
+constexpr float beetle_behind_barrage = 0.092f;
+constexpr float beetle_in_front_of_barrage = 0.094f;
+
+}
 
 Beetle::Beetle(SpriteManager* p_sprite_manager)
     : Enemy(p_sprite_manager)
@@ -61,7 +70,7 @@ Beetle::~Beetle()
 void Beetle::Init()
 {
     m_type = TYPE_BEETLE;
-    m_pos_z = 0.092f; // Ensure this is behind BeetleBarrage
+    m_pos_z = beetle_behind_barrage; // Ensure this is behind BeetleBarrage
     m_gravity_max = 0.0f;
     m_editor_pos_z = 0.089f;
     m_name = "Beetle";
@@ -107,6 +116,39 @@ xmlpp::Element* Beetle::Save_To_XML_Node(xmlpp::Element* p_element)
     return p_node;
 }
 
+void Beetle::Load_From_Savegame(SaveLevelObject* save)
+{
+    Enemy::Load_From_Savegame(save);
+
+    m_pos_z = save->Get_Value("beetle_emerged") == "1"
+        ? beetle_in_front_of_barrage : beetle_behind_barrage;
+    if (m_dead)
+        return;
+
+    m_rest_living_time = save->Read_Float("beetle_life_remaining").value_or(m_rest_living_time);
+    const auto emerge_y = save->Read_Float("beetle_emerge_y");
+    m_generation_in_progress = emerge_y.has_value();
+    m_generation_max_y = emerge_y.value_or(0.0f);
+    Update_Rotation_Hor();
+}
+
+bool Beetle::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
+{
+    Enemy::Save_To_Savegame_XML_Node(element);
+
+    if (m_pos_z == beetle_in_front_of_barrage)
+        Add_Property(element, "beetle_emerged", 1);
+    if (!m_dead) {
+        SaveLevelObject::Write_Float(element, "beetle_life_remaining", m_rest_living_time);
+        if (m_generation_in_progress)
+            SaveLevelObject::Write_Float(element, "beetle_emerge_y", m_generation_max_y);
+        // The constructor supplies a nonzero horizontal velocity.
+        if (m_velx == 0.0f && m_vely == 0.0f)
+            SaveLevelObject::Write_Float(element, "velx", 0.0f);
+    }
+    return true;
+}
+
 void Beetle::DownGrade(bool force /* = false */)
 {
     if (force) // Falling/lava death
@@ -132,7 +174,7 @@ void Beetle::Update()
             m_generation_in_progress = false;
             m_generation_max_y = 0.0f;
             m_vely = 0.0f;
-            m_pos_z = 0.094f; // Ensure this is now in front of BeetleBarrage -- looks weird if they fly behind the plant
+            m_pos_z = beetle_in_front_of_barrage; // Ensure this is now in front of BeetleBarrage -- looks weird if they fly behind the plant
         }
     }
     else {
