@@ -23,30 +23,40 @@ find_library(FLAC_LIBRARY
   NAMES flac FLAC
   HINTS ${PKG_FLAC_LIBRARY_DIRS})
 
-# FLAC builds with Ogg support need libogg when linked statically.
-# Some distributions build FLAC without Ogg, so test the library if Ogg
-# cannot be found instead of requiring it for every installation.
+# Static FLAC can require Ogg at link time. On Windows, distinguish an
+# import library from a static archive by linking with the installed headers.
+function(_flac_check_link result)
+  set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
+  set(CMAKE_REQUIRED_INCLUDES "${FLAC_INCLUDE_DIR}")
+  set(CMAKE_REQUIRED_LIBRARIES "${FLAC_LIBRARY}")
+  set(CMAKE_REQUIRED_DEFINITIONS ${ARGN})
+  if (TARGET Ogg::ogg)
+    list(APPEND CMAKE_REQUIRED_LIBRARIES Ogg::ogg)
+  endif()
+  unset(${result} CACHE)
+  check_cxx_source_compiles([=[
+    #include <FLAC/stream_decoder.h>
+    int main() {
+      FLAC__StreamDecoder* decoder = FLAC__stream_decoder_new();
+      FLAC__stream_decoder_delete(decoder);
+      return 0;
+    }
+  ]=] ${result})
+endfunction()
+
 set(_FLAC_linkable TRUE)
+set(_FLAC_no_dll FALSE)
 if (FLAC_INCLUDE_DIR AND FLAC_LIBRARY)
   find_package(OGG QUIET)
-  if (NOT TARGET Ogg::ogg)
+  if (WIN32 OR NOT TARGET Ogg::ogg)
     include(CheckCXXSourceCompiles)
-    function(_flac_check_without_ogg)
-      set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
-      set(CMAKE_REQUIRED_INCLUDES "${FLAC_INCLUDE_DIR}")
-      set(CMAKE_REQUIRED_LIBRARIES "${FLAC_LIBRARY}")
-      unset(FLAC_LINKS_WITHOUT_OGG CACHE)
-      check_cxx_source_compiles([=[
-        #include <FLAC/stream_decoder.h>
-        int main() {
-          FLAC__StreamDecoder* decoder = FLAC__stream_decoder_new();
-          FLAC__stream_decoder_delete(decoder);
-          return 0;
-        }
-      ]=] FLAC_LINKS_WITHOUT_OGG)
-    endfunction()
-    _flac_check_without_ogg()
-    set(_FLAC_linkable "${FLAC_LINKS_WITHOUT_OGG}")
+    _flac_check_link(FLAC_LINKS_NORMALLY)
+    set(_FLAC_linkable "${FLAC_LINKS_NORMALLY}")
+    if (WIN32 AND NOT _FLAC_linkable)
+      _flac_check_link(FLAC_LINKS_WITHOUT_DLL -DFLAC__NO_DLL)
+      set(_FLAC_linkable "${FLAC_LINKS_WITHOUT_DLL}")
+      set(_FLAC_no_dll "${FLAC_LINKS_WITHOUT_DLL}")
+    endif()
   endif()
 endif()
 
@@ -58,8 +68,9 @@ find_package_handle_standard_args(FLAC
 set(FLAC_LIBRARIES ${FLAC_LIBRARY})
 set(FLAC_INCLUDE_DIRS ${FLAC_INCLUDE_DIR})
 
-if (PKG_FLAC_CFLAGS)
-  set(FLAC_DEFINITIONS ${PKG_FLAC_CFLAGS})
+set(FLAC_DEFINITIONS ${PKG_FLAC_CFLAGS})
+if (_FLAC_no_dll)
+  list(APPEND FLAC_DEFINITIONS -DFLAC__NO_DLL)
 endif()
 
 mark_as_advanced(FLAC_LIBRARIES FLAC_INCLUDE_DIRS FLAC_DEFINITIONS)
@@ -71,5 +82,8 @@ if (FLAC_FOUND AND NOT TARGET FLAC::FLAC)
     INTERFACE_INCLUDE_DIRECTORIES "${FLAC_INCLUDE_DIR}")
   if (TARGET Ogg::ogg)
     set_property(TARGET FLAC::FLAC APPEND PROPERTY INTERFACE_LINK_LIBRARIES Ogg::ogg)
+  endif()
+  if (_FLAC_no_dll)
+    set_property(TARGET FLAC::FLAC APPEND PROPERTY INTERFACE_COMPILE_DEFINITIONS FLAC__NO_DLL)
   endif()
 endif()
