@@ -223,16 +223,25 @@ jobs:
           intel_app=intel/TSC.app
 
           shopt -s nullglob
-          # Each slice must resolve all of its own dylib load commands.
+          combine_slices() {
+            local arm_file="$1" intel_file="$2"
+            lipo -create "$arm_file" "$intel_file" -output "$arm_file.fat"
+            chmod +x "$arm_file.fat"
+            mv "$arm_file.fat" "$arm_file"
+            lipo -verify_arch arm64 "$arm_file"
+            lipo -verify_arch x86_64 "$arm_file"
+          }
+
+          combine_slices "$app/Contents/MacOS/tsc" "$intel_app/Contents/MacOS/tsc"
+          # Both executables already use bundle-relative paths. Only libraries
+          # with the same filename need to be merged into a universal binary.
           for library in "$intel_app"/Contents/Frameworks/*.dylib; do
-            test -f "$app/Contents/Frameworks/${library##*/}"
-          done
-          for file in "$app/Contents/MacOS/tsc" "$app"/Contents/Frameworks/*.dylib; do
-            lipo -create "$file" "$intel_app/${file#"$app/"}" -output "$file.fat"
-            chmod +x "$file.fat"
-            mv "$file.fat" "$file"
-            lipo -verify_arch arm64 "$file"
-            lipo -verify_arch x86_64 "$file"
+            arm_library="$app/Contents/Frameworks/${library##*/}"
+            if [[ -f "$arm_library" ]]; then
+              combine_slices "$arm_library" "$library"
+            else
+              cp "$library" "$arm_library"
+            fi
           done
 
           plist="$app/Contents/Info.plist"
