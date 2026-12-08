@@ -332,6 +332,11 @@ def test_replays(tsc, directory):
         error="The video output file already exists")
     check_video(retry_video)
 
+    missing_directory_video = directory / "missing-output-dir" / "clock.y4m"
+    run("UTC", "--play-replay", replay, "--video", missing_directory_video,
+        error="The replay video output directory does not exist")
+    assert not missing_directory_video.parent.exists()
+
     sized_video = directory / "clock-801x601.y4m"
     run("UTC", "--play-replay", replay, level, "--video", sized_video, "--video-size", "801x601")
     check_video(sized_video, (801, 601))

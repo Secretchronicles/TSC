@@ -362,6 +362,14 @@ int main(int argc, char** argv)
                     // update speedfactor
                     pFramerate->Update();
                 }
+                catch (const ReplayVideoError& error) {
+                    if (!menu_replay_active)
+                        throw;
+                    replay.Cancel_Video();
+                    Update_Replay_Window_Title();
+                    std::cerr << error.what() << std::endl;
+                    Draw_Static_Text(error.what(), &orange);
+                }
                 catch (const ReplayLevelError& error) {
                     if (!menu_replay_active)
                         throw;

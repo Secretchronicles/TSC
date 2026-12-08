@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep a title-menu replay open and paused if video export fails.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep the world camera and current walk when resuming from pause.
 		(by Lauri Ojansivu)
 

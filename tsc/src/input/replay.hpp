@@ -34,6 +34,11 @@ public:
     using std::runtime_error::runtime_error;
 };
 
+class ReplayVideoError : public ReplayLevelError {
+public:
+    using ReplayLevelError::ReplayLevelError;
+};
+
 // A replay stores the initial native seed and normalized input for each fixed simulation step.
 class LevelReplay {
 public:
@@ -75,6 +80,7 @@ public:
     const std::vector<ReplaySource>* Embedded_Script_Library();
 
     boost::filesystem::path Export_Remaining_Video();
+    void Cancel_Video();
     void Open_Video(const boost::filesystem::path& filename, std::optional<std::string> size = std::nullopt);
     std::optional<sf::Vector2u> Requested_Video_Size() const { return m_requested_video_size; }
     bool Exporting_Video() const { return !m_video_path.empty(); }
