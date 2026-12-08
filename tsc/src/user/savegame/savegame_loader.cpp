@@ -213,6 +213,7 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
         m_current_properties.clear();
     }
     else if (name == "scoped_value") {
+        m_ignored_subtree_depth = depth;
         if (m_elements.size() != 2)
             return;
         std::string scope, encoded_key, encoded_level, value;
@@ -277,6 +278,7 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
         m_current_properties[key] = value;
     }
     else if (name == "script_data_entry") {
+        m_ignored_subtree_depth = depth;
         if (m_elements.size() != 5 || !In_Level_Script_Data(m_elements))
             return;
 
@@ -339,10 +341,6 @@ void SavegameLoader::on_end_element(const Glib::ustring& name)
         return;
     }
 
-    // Already handled
-    if (name == "property" || name == "Property" || name == "scoped_value")
-        return;
-
     // Ignore the root element
     if (name == "savegame" || name == "Savegame")
         return;
@@ -366,8 +364,6 @@ void SavegameLoader::on_end_element(const Glib::ustring& name)
             handle_script_data();
         return; // don't clear attributes for <level>
     }
-    else if (name == "script_data_entry")
-        return; // don't clear attributes for <level>
     else if (Is_Object_State_Element(name) || LevelLoader::Is_Object_Tag(name.raw())) {
         const bool in_level = In_Saved_Level(m_elements);
         const bool in_spawned_objects = in_level && m_elements.size() >= 3 && m_elements[2] == "spawned_objects";
