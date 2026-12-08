@@ -64,6 +64,7 @@ bool menu_replay_active = false;
 bool replay_level_seen = false;
 bool replay_reset_pending = false;
 bool replay_show_inputs = false;
+std::size_t replay_input_slot = 0;
 ReplayFrame replay_inspected_frame;
 
 const char* Replay_Input_Label(InputIdentifier input)
@@ -94,20 +95,28 @@ std::string Replay_Duration(std::uint64_t frame)
 
 void Update_Replay_Window_Title()
 {
-    const auto frame = Get_Level_Replay().Frame_Count();
+    const auto& replay = Get_Level_Replay();
+    const auto frame = replay.Frame_Count();
     auto title = string_format(_("Replay - Frame %llu (%s)"),
         static_cast<unsigned long long>(frame), Replay_Duration(frame).c_str());
     if (replay_show_inputs) {
+        const auto& additional = replay.Additional_Player_Inputs();
+        if (replay_input_slot > additional.size())
+            replay_input_slot = 0;
+        const auto held_mask = replay_input_slot == 0 ? replay_inspected_frame.held : additional[replay_input_slot - 1];
+        if (replay_input_slot != 0)
+            title += string_format(_(" | Additional input %zu"), replay_input_slot);
+
         std::string held;
         for (int input = INP_UP; input <= INP_FLASHLIGHT; ++input) {
-            if (replay_inspected_frame.held & (1u << input)) {
+            if (held_mask & (1u << input)) {
                 if (!held.empty())
                     held += " ";
                 held += Replay_Input_Label(static_cast<InputIdentifier>(input));
             }
         }
         title += string_format(_(" | Held: %s"), held.empty() ? _("None") : held.c_str());
-        if (!replay_inspected_frame.edges.empty()) {
+        if (replay_input_slot == 0 && !replay_inspected_frame.edges.empty()) {
             std::string changes;
             for (const auto& edge : replay_inspected_frame.edges) {
                 if (!changes.empty())
@@ -135,6 +144,7 @@ void Queue_Paused_Replay(LevelReplay replay)
     Get_Level_Replay() = std::move(replay);
     replay_level_seen = false;
     replay_reset_pending = true;
+    replay_input_slot = 0;
     replay_inspected_frame = {};
     Clear_Replay_Game_Actions();
     Game_Action = GA_ENTER_LEVEL;
@@ -304,6 +314,7 @@ int main(int argc, char** argv)
                 cout << "    --play-replay FILE [LEVEL] [--paused | --pause-at FRAME | --video FILE.y4m [--video-size WIDTHxHEIGHT]]\tPlay a replay, optionally overriding the embedded level or exporting video" << endl;
                 cout << "      Space pauses or resumes, Right advances one frame, Page Down advances one second while paused" << endl;
                 cout << "      Home restarts paused at frame zero, V exports the remaining frames to FILE.y4m" << endl;
+                cout << "      I shows windowed input details, Tab cycles the recorded player inputs" << endl;
                 cout << "    --print-paths\tShow where the game looks for its files, and exit" << endl;
                 return EXIT_SUCCESS;
             }
@@ -869,6 +880,10 @@ void Update_Game(void)
                         replay.Step_Playback(speedfactor_fps);
                     else if (key->code == sf::Keyboard::Key::I) {
                         replay_show_inputs = !replay_show_inputs;
+                        Update_Replay_Window_Title();
+                    }
+                    else if (key->code == sf::Keyboard::Key::Tab && replay_show_inputs) {
+                        replay_input_slot = (replay_input_slot + 1) % (replay.Additional_Player_Inputs().size() + 1);
                         Update_Replay_Window_Title();
                     }
                     else if (key->code == sf::Keyboard::Key::Home) {

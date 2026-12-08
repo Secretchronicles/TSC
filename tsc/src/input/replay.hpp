@@ -71,6 +71,7 @@ public:
     void Record_Input(InputIdentifier input, bool pressed, bool notify_script);
     void End_Record_Frame();
     unsigned int Actor_Controls(unsigned int live);
+    const std::vector<unsigned int>& Additional_Player_Inputs() const { return m_actor_controls; }
     bool End_Playback_Frame();
     bool Finish_Recording();
     bool Read_Frame(ReplayFrame& frame);

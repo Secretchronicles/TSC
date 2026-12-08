@@ -31,7 +31,9 @@ exports the remaining frames as a silent `.y4m` video beside the replay, adding
 a number if the video already exists.
 In windowed mode, the title displays the current frame and elapsed replay
 time. Press **I** to show the main player’s held controls and the presses (+)
-and releases (-) recorded for the current frame. Run `tsc --help` for recording
+and releases (-) recorded for the current frame. With input details visible,
+**Tab** cycles through the main player and any additional held inputs recorded
+for that frame. Run `tsc --help` for recording
 and playback from the command line using the same playback keys. **Esc**
 returns to the title menu when the replay was opened there. The title menu
 shows the total frames and game time after a replay finishes. The command line
