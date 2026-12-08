@@ -80,6 +80,9 @@ Hud::Hud()
     mp_warning_text = CEGUI::WindowManager::getSingleton().loadLayoutFromFile("warning.layout");
     CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->addChild(mp_warning_text);
 
+    mp_editor_caption = CEGUI::WindowManager::getSingleton().loadLayoutFromFile("editor_cinematic_caption.layout");
+    CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->addChild(mp_editor_caption);
+
     // Hide by default
     mp_message_text->hide();
     mp_item_image->hide();
@@ -110,6 +113,7 @@ Hud::~Hud()
 
     CEGUI::WindowManager::getSingleton().destroyWindow(mp_hud_root);
     CEGUI::WindowManager::getSingleton().destroyWindow(mp_warning_text);
+    CEGUI::WindowManager::getSingleton().destroyWindow(mp_editor_caption);
 }
 
 void Hud::Show()
@@ -184,6 +188,12 @@ void Hud::Update()
 
     if (mp_warning_text->isVisible() && std::chrono::steady_clock::now() >= m_warning_until) {
         mp_warning_text->hide();
+    }
+
+    if (m_editor_caption_ticks > 0.0f) {
+        m_editor_caption_ticks -= pFramerate->m_speed_factor;
+        if (m_editor_caption_ticks <= 0.0f)
+            Clear_Editor_Cinematic_Caption();
     }
 
     // Update text counter if a message is displayed
@@ -380,6 +390,19 @@ void Hud::Set_Text(std::string message)
     mp_message_text->setText(reinterpret_cast<const CEGUI::utf8*>(message.c_str())); // Caller has to translate it
     mp_message_text->show();
     m_text_counter = TEXT_DISPLAY_TIME;
+}
+
+void Hud::Set_Editor_Cinematic_Caption(const std::string& message)
+{
+    mp_editor_caption->setText(reinterpret_cast<const CEGUI::utf8*>(message.c_str()));
+    mp_editor_caption->show();
+    m_editor_caption_ticks = TEXT_DISPLAY_TIME;
+}
+
+void Hud::Clear_Editor_Cinematic_Caption()
+{
+    mp_editor_caption->hide();
+    m_editor_caption_ticks = 0.0f;
 }
 
 void Hud::Show_Warning(const std::string& message)

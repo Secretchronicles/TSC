@@ -446,6 +446,8 @@ void Camera::Stop_Editor_Path_Preview()
         actor->m_color.alpha = pose.alpha;
     }
     m_preview_actor_poses.clear();
+    if (gp_hud)
+        gp_hud->Clear_Editor_Cinematic_Caption();
     m_preview_actors = false;
     m_editor_preview_delay = 0.0f;
     m_path.reset();
@@ -582,7 +584,7 @@ void Camera::Update(void)
                     };
 
                     const bool move_actors = !preview || m_preview_actors;
-                    if (move_actors && !waypoints.empty()) {
+                    if (!waypoints.empty()) {
                         const auto notify = preview ? decltype(m_path_waypoint){} : m_path_waypoint;
                         for (const auto waypoint : waypoints) {
                             std::string cue;
@@ -593,11 +595,17 @@ void Camera::Update(void)
                                 // Let each waypoint callback observe its own camera position.
                                 if (notify)
                                     place_camera(segment.m_x2, segment.m_y2);
-                                place_actor(segment, 1.0f, segment.m_x2, segment.m_y2,
-                                            segment.m_camera_actor_rotation, segment.m_camera_actor_scale,
-                                            segment.m_camera_actor_opacity);
-                                if (!preview && gp_hud && !segment.m_camera_caption.empty())
-                                    gp_hud->Set_Text(segment.m_camera_caption);
+                                if (move_actors) {
+                                    place_actor(segment, 1.0f, segment.m_x2, segment.m_y2,
+                                                segment.m_camera_actor_rotation, segment.m_camera_actor_scale,
+                                                segment.m_camera_actor_opacity);
+                                }
+                                if (gp_hud && !segment.m_camera_caption.empty()) {
+                                    if (preview)
+                                        gp_hud->Set_Editor_Cinematic_Caption(segment.m_camera_caption);
+                                    else
+                                        gp_hud->Set_Text(segment.m_camera_caption);
+                                }
                                 if (!preview && pAudio && !segment.m_camera_sound.empty() && segment.m_camera_sound_percent > 0) {
                                     const auto sound = utf8_to_path(segment.m_camera_sound);
                                     if (!sound.has_root_path() &&

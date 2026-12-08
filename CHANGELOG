@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Show waypoint captions in cinematic previews without
+	  replacing the current gameplay message.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Include the automatic start delay when previewing a full
 	  cinematic scene in the level editor.
 		(by Lauri Ojansivu)

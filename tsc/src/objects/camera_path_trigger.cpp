@@ -592,7 +592,7 @@ void CameraPathTrigger::Editor_Activate()
     pLevel_Editor->Add_Config_Widget("-", UTF8_("Create a path or open the selected path in the level editor."), edit_path);
 
     pLevel_Editor->Add_Config_Widget(UTF8_("Preview actors"), UTF8_("Move actors temporarily during the preview."), preview_actors);
-    pLevel_Editor->Add_Config_Widget("-", UTF8_("Preview from the selected segment, or from the beginning with the automatic start delay. Scene events are skipped."), preview);
+    pLevel_Editor->Add_Config_Widget("-", UTF8_("Preview from the selected segment, or from the beginning with the automatic start delay. Captions are shown without sound or script cues."), preview);
 
     auto* speed = static_cast<CEGUI::Spinner*>(windows.createWindow("TSCLook256/Spinner", "camera_trigger_speed"));
     speed->setTextInputMode(CEGUI::Spinner::FloatingPoint);

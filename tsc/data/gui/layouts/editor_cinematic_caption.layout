@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<GUILayout version="4">
+  <Window type="TSCLook256/StaticText" name="editor_cinematic_caption">
+    <Property name="Area" value="{{0.13,0},{0.12,0},{0.73,0},{0.22,0}}"/>
+    <Property name="Font" value="Ubuntu"/>
+    <Property name="HorzFormatting" value="WordWrapCentreAligned"/>
+    <Property name="AlwaysOnTop" value="True"/>
+    <Property name="MousePassThroughEnabled" value="True"/>
+    <Property name="TextParsingEnabled" value="False"/>
+    <Property name="Visible" value="False"/>
+  </Window>
+</GUILayout>
