@@ -275,6 +275,21 @@ fi
 test ! -s "$scratch/refused"
 grep -q 'Invalid level engine version' "$scratch/error"
 
+cat > "$scratch/duplicate-version.smclvl" <<'XML'
+<level><information>
+  <Property name="engine_version" value="21"/>
+  <property name="engine_version" value="48"/>
+</information></level>
+XML
+for operation in --check-level --upgrade-level; do
+    if "$tsc" "$operation" "$scratch/duplicate-version.smclvl" > "$scratch/refused" 2> "$scratch/error"; then
+        echo "Unexpected acceptance of duplicate engine versions" >&2
+        exit 1
+    fi
+    test ! -s "$scratch/refused"
+    grep -q 'Duplicate engine version' "$scratch/error"
+done
+
 
 printf '%s\n' '<level><sprite>' > "$scratch/malformed.smclvl"
 if "$tsc" --upgrade-level "$scratch/malformed.smclvl" > "$scratch/refused" 2>"$scratch/error"; then

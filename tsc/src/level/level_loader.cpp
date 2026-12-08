@@ -566,6 +566,9 @@ void LevelLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxPa
             throw InvalidLevelError("Expected a level XML document: " + path_to_utf8(m_levelfile));
         return;
     }
+    if (m_xml_depth == 2)
+        m_reading_information = name == "information";
+
     // A property's owner is a direct child of the level, as in the converter.
     if (m_xml_depth == 3 && (name == "property" || name == "Property")) {
         std::string key;
@@ -583,6 +586,9 @@ void LevelLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxPa
             else if (attr.name == "value")
                 value = decode_sax_attribute(attr.value.raw());
         }
+
+        if (m_reading_information && key == "engine_version" && m_current_properties.exists(key))
+            throw InvalidLevelError("Duplicate engine version in " + path_to_utf8(m_levelfile));
 
         m_current_properties[key] = value;
     }

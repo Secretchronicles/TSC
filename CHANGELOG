@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Reject duplicate engine version declarations when reading a level.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve the original alignment of straight pipes in legacy levels.
 		(by Lauri Ojansivu)
 
