@@ -16,6 +16,7 @@
 
 #include "../core/global_basic.hpp"
 #include "../objects/movingsprite.hpp"
+#include "../objects/ball.hpp"
 #include "../core/framerate.hpp"
 #include "../core/game_core.hpp"
 #include "../user/preferences.hpp"
@@ -532,11 +533,11 @@ ObjectCollisionType* MovingSprite::Col_Move_in_Steps(float move_x, float move_y,
                     // Lifting is a movement effect, never a speculative query result.
                     if (!collision_found) {
                         auto* lifted = contact->m_obj;
-                        if (lifted->m_type == TYPE_BALL) {
-                            lifted->Set_On_Top(this, false);
+                        if (auto* ball = dynamic_cast<Ball*>(lifted)) {
+                            ball->Set_On_Top(this, false);
                         }
-                        else {
-                            static_cast<MovingSprite*>(lifted)->Track_Ground(*this);
+                        else if (auto* rider = dynamic_cast<MovingSprite*>(lifted)) {
+                            rider->Track_Ground(*this);
                             sprite_list.erase(std::remove(sprite_list.begin(), sprite_list.end(), lifted), sprite_list.end());
                         }
                     }

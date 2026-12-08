@@ -16,6 +16,7 @@
 
 #include "../level/object_factory.hpp"
 #include "../objects/moving_platform.hpp"
+#include "../objects/ball.hpp"
 #include "../core/camera.hpp"
 #include "../core/game_core.hpp"
 #include "../video/gl_surface.hpp"
@@ -926,7 +927,7 @@ CollisionValidType MovingPlatform::Validate_Collision(Sprite* obj)
     if (validation != COL_VTYPE_NOT_POSSIBLE)
         return validation;
 
-    if (obj->m_type == TYPE_BALL && Is_Collision_Top(m_col_rect, obj->m_col_rect))
+    if (dynamic_cast<Ball*>(obj) && Is_Collision_Top(m_col_rect, obj->m_col_rect))
         return COL_VTYPE_LIFT;
 
     return COL_VTYPE_NOT_VALID;

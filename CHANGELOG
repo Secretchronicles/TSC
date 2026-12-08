@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Use projectile and rider classes when a moving platform lifts an object.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Use actual paths when ordering the restoration of level objects and followers.
 		(by Lauri Ojansivu)
 
