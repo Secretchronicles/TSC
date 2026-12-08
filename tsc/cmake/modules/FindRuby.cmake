@@ -1,5 +1,5 @@
 #############################################################################
-# FindLibIntl.cmake - CMake module for finding Ruby
+# FindRuby.cmake - CMake module for finding Ruby
 #
 # Copyright © 2012-2020 The TSC Contributors
 #############################################################################
@@ -17,8 +17,16 @@
 # at all. We only want the Ruby interpreter for our build scripts.
 # Note: This has nothing to do with mruby!!
 
-find_program(RUBY_EXECUTABLE ruby)
+# Accept the legacy spelling while honoring the current CMake input first.
+if (NOT Ruby_EXECUTABLE AND RUBY_EXECUTABLE)
+  set(Ruby_EXECUTABLE "${RUBY_EXECUTABLE}")
+endif()
+find_program(Ruby_EXECUTABLE NAMES ruby)
+if (NOT EXISTS "${Ruby_EXECUTABLE}" OR IS_DIRECTORY "${Ruby_EXECUTABLE}")
+  set(Ruby_EXECUTABLE Ruby_EXECUTABLE-NOTFOUND)
+endif()
+set(RUBY_EXECUTABLE "${Ruby_EXECUTABLE}")
+
 include(FindPackageHandleStandardArgs)
-find_package_handle_standard_args(Ruby
-  DEFAULT_MSG
-  RUBY_EXECUTABLE)
+find_package_handle_standard_args(Ruby REQUIRED_VARS Ruby_EXECUTABLE)
+mark_as_advanced(Ruby_EXECUTABLE RUBY_EXECUTABLE)
