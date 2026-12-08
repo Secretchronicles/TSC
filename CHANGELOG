@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Find system CEGUI libraries with their Debug filename suffix.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Link DbgHelp for static CEGUI Debug builds under MSVC.
 		(by Lauri Ojansivu)
 

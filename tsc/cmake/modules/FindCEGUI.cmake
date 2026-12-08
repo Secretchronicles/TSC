@@ -64,10 +64,26 @@ macro(find_cegui_library LIBNAME)
   else()
     set(_CEGUI_names ${_CEGUI_shared_names})
   endif()
-  find_library( CEGUI_${LIBNAME}_LIBRARY
-                NAMES ${_CEGUI_names}
-                HINTS ${PKG_CEGUI_LIBRARY_DIRS}
-                PATH_SUFFIXES cegui-0.8 )
+  # Match CEGUI's Debug postfix on Windows and macOS. Once the base
+  # selects suffixed libraries, require the same build for each module.
+  if (_CEGUI_debug)
+    list(TRANSFORM _CEGUI_names APPEND "_d")
+    find_library(CEGUI_${LIBNAME}_DEBUG_LIBRARY NAMES ${_CEGUI_names}
+      HINTS ${PKG_CEGUI_LIBRARY_DIRS} PATH_SUFFIXES cegui-0.8)
+    mark_as_advanced(CEGUI_${LIBNAME}_DEBUG_LIBRARY)
+    if (CEGUI_${LIBNAME}_DEBUG_LIBRARY OR NOT "${LIBNAME}" STREQUAL "Base")
+      set(CEGUI_${LIBNAME}_LIBRARY "${CEGUI_${LIBNAME}_DEBUG_LIBRARY}")
+    else()
+      set(_CEGUI_debug FALSE)
+      list(TRANSFORM _CEGUI_names REPLACE "_d$" "")
+    endif()
+  endif()
+  if (NOT _CEGUI_debug)
+    find_library( CEGUI_${LIBNAME}_LIBRARY
+                  NAMES ${_CEGUI_names}
+                  HINTS ${PKG_CEGUI_LIBRARY_DIRS}
+                  PATH_SUFFIXES cegui-0.8 )
+  endif()
 
   # find_library reuses cached paths, including user-supplied overrides.
   # Reject a module of the wrong linkage even when it came from the cache.
@@ -85,7 +101,11 @@ endmacro()
 
 # The base library determines the linkage used to look for the other modules.
 # Windows uses .lib for both static archives and DLL import libraries.
-set(_CEGUI_static_suffix "_Static[.](a|lib)$")
+set(_CEGUI_static_suffix "_Static(_d)?[.](a|lib)$")
+set(_CEGUI_debug FALSE)
+if ((WIN32 OR APPLE) AND CMAKE_BUILD_TYPE MATCHES "^[Dd][Ee][Bb][Uu][Gg]$")
+  set(_CEGUI_debug TRUE)
+endif()
 set(_CEGUI_static FALSE)
 find_cegui_library(Base)
 if (CEGUI_Base_LIBRARY MATCHES "${_CEGUI_static_suffix}")
