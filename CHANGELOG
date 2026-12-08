@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve the bat’s remaining swoop and flashlight stun in saved games.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve the exact timing of a Shooterplant attack across saves.
 		(by Lauri Ojansivu)
 

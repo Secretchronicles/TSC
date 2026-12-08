@@ -58,9 +58,9 @@ bool Bat::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
     if (!m_dead) {
         Add_Property(element, "bat_flight", static_cast<int>(m_flight));
         if (m_flight == Flight::Swooping)
-            Add_Property(element, "bat_swoop_left", m_swoop_left);
+            SaveLevelObject::Write_Float(element, "bat_swoop_left", m_swoop_left);
         if (m_light_stun > 0.0f)
-            Add_Property(element, "bat_light_stun", m_light_stun);
+            SaveLevelObject::Write_Float(element, "bat_light_stun", m_light_stun);
         if (m_in_flashlight)
             Add_Property(element, "bat_in_flashlight", true);
     }
@@ -78,11 +78,9 @@ void Bat::Load_From_Savegame(SaveLevelObject* save_object)
     const auto phase = string_to_int(save_object->Get_Value("bat_flight"));
     m_flight = phase >= static_cast<int>(Flight::Hanging) && phase <= static_cast<int>(Flight::Patrolling)
         ? static_cast<Flight>(phase) : Flight::Hanging;
-    const auto distance = string_to_float(save_object->Get_Value("bat_swoop_left"));
-    m_swoop_left = m_flight == Flight::Swooping && std::isfinite(distance) && distance > 0.0f
-        ? distance : 0.0f;
-    const auto stun = string_to_float(save_object->Get_Value("bat_light_stun"));
-    m_light_stun = std::isfinite(stun) && stun > 0.0f ? stun : 0.0f;
+    m_swoop_left = m_flight == Flight::Swooping
+        ? std::max(0.0f, save_object->Read_Float("bat_swoop_left").value_or(0.0f)) : 0.0f;
+    m_light_stun = std::max(0.0f, save_object->Read_Float("bat_light_stun").value_or(0.0f));
     m_in_flashlight = save_object->Get_Value("bat_in_flashlight") == "1";
     Set_Image_Set(m_flight == Flight::Hanging ? "hang" : "flight");
 }
