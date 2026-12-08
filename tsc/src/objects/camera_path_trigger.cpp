@@ -201,6 +201,17 @@ bool CameraPathTrigger::Play(float elapsed_ticks)
     if (!Playback_Player())
         return false;
 
+    if (m_saved_playback) {
+        const auto* path = PathState(m_sprite_manager).Get_Path_Object(m_path);
+        if (!path || path->m_segments.empty())
+            return false;
+        // A route that was shortened can still start a fresh shot.
+        if (m_saved_playback->segment >= path->m_segments.size()) {
+            m_saved_playback.reset();
+            return false;
+        }
+    }
+
     const auto find_trigger = [source = this, manager = m_sprite_manager, level = pActive_Level,
                                camera = pActive_Camera, uid = m_uid]() -> CameraPathTrigger* {
         if (pActive_Level != level || pActive_Camera != camera || camera->m_sprite_manager != manager)

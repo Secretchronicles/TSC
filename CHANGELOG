@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Allow camera triggers to run again after a saved route segment is removed.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Ignore stale pending playback for disabled camera triggers in saved games.
 		(by Lauri Ojansivu)
 
