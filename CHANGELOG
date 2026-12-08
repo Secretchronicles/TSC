@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep distinct artwork paths from sharing an editor thumbnail.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Read sprite settings and animations saved with a UTF-16
 	  byte order mark.
 		(by Lauri Ojansivu)

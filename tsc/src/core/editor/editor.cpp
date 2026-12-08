@@ -1249,7 +1249,10 @@ EditorMenuEntry::~EditorMenuEntry()
 std::string Editor::load_cegui_image(boost::filesystem::path path)
 {
     std::string escaped_path(path_to_utf8(path));
-    string_replace_all(escaped_path, "/", "+"); // CEGUI doesn't like / in ImageManager image names
+    // Escape the separator without colliding with characters in real filenames.
+    string_replace_all(escaped_path, "%", "%25");
+    string_replace_all(escaped_path, "/", "%2F");
+    string_replace_all(escaped_path, "\\", "%5C");
 
     auto& images = CEGUI::ImageManager::getSingleton();
     if (images.isDefined(escaped_path))
