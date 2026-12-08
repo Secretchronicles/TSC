@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Use the Bison and gperf executables selected by CMake when building MRuby.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Use the parent CMake architecture for the default macOS CEGUI build.
 		(by Lauri Ojansivu)
 

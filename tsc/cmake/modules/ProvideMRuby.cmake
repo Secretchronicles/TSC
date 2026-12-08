@@ -57,6 +57,8 @@ else()
     BUILD_COMMAND "${Ruby_EXECUTABLE}" ./minirake
       "MRUBY_CONFIG=${TSC_SOURCE_DIR}/mruby_tsc_build_config.rb"
       "MRUBY_BUILD_DIR=${_mruby_build_dir}"
+      "TSC_MRUBY_YACC=${BISON_EXECUTABLE}"
+      "TSC_MRUBY_GPERF=${GPERF}"
       "TSC_BUILD_TYPE=$<CONFIG>"
       "TSC_MAC_ARCHITECTURES=${TSC_MRUBY_ARCHITECTURES}" "TSC_MRUBY_TOOLCHAIN=${_mruby_toolchain}"
     BUILD_BYPRODUCTS ${MRuby_LIBRARIES}

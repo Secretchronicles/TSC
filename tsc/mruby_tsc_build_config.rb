@@ -13,6 +13,8 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+require "shellwords"
+
 # Absolute path to the directory this file resides in,
 # independent of any PWD or invocation stuff.
 THIS_DIR = File.expand_path(File.dirname(__FILE__))
@@ -50,6 +52,13 @@ MRuby::Build.new do |conf|
     toolchain :gcc
   else
     toolchain :clang
+  end
+
+  # MRuby runs the configured tool as a shell command.
+  [[conf.yacc, "TSC_MRUBY_YACC"], [conf.gperf, "TSC_MRUBY_GPERF"]].each do |tool, variable|
+    path = ENV[variable]
+    next if path.nil? || path.empty?
+    tool.command = File::ALT_SEPARATOR ? %Q["#{path}"] : Shellwords.escape(path)
   end
 
   ## TSC_BUILD_TYPE comes from ProvideMRuby.cmake
