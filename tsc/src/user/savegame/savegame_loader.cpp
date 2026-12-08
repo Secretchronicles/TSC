@@ -21,6 +21,7 @@
 #include "../../overworld/world_manager.hpp"
 #include "savegame_loader.hpp"
 #include <cmath>
+#include <locale>
 #include <sstream>
 #include "save.hpp"
 #include "../../core/global_basic.hpp"
@@ -253,6 +254,16 @@ void SavegameLoader::handle_level()
     if (x_value >> x && y_value >> y && std::isfinite(x) && std::isfinite(y) &&
         (x_value >> std::ws).eof() && (y_value >> std::ws).eof())
         p_savelevel->m_player_position.emplace(x, y);
+
+    if (m_current_properties.exists("flashlight_config")) {
+        std::istringstream settings(m_current_properties["flashlight_config"]);
+        settings.imbue(std::locale::classic());
+        Level::FlashlightConfig config;
+        if (settings >> config.capacity >> config.range && (settings >> std::ws).eof() &&
+            config.capacity > 0 && config.capacity <= 3600000000LL &&
+            std::isfinite(config.range) && config.range >= 1.0f && config.range <= 4096.0f)
+            p_savelevel->m_flashlight_config = config;
+    }
 
     /* Restore object lists. Note the lists in `p_savelevel' are
      * currently empty (it’s a new object) and hence swapping

@@ -455,6 +455,7 @@ void Level::Unload(bool delayed /* = false */)
     m_lights = {};
     m_flashlight_capacity = 0;
     m_flashlight_key_held = false;
+    m_pending_flashlight_config.reset();
     m_gravity_scale = 1.0f;
     m_camera_zoom = 1.0f;
 
@@ -741,6 +742,11 @@ void Level::Init(bool apply_pending_script_state)
         Reinitialize_MRuby_Interpreter();
         m_mruby_has_been_initialized = true;
     }
+    if (m_pending_flashlight_config) {
+        m_flashlight_capacity = m_pending_flashlight_config->capacity;
+        m_flashlight_range = m_pending_flashlight_config->range;
+        m_pending_flashlight_config.reset();
+    }
     if (apply_pending_script_state && m_pending_script_state) {
         auto script_state = std::move(*m_pending_script_state);
         m_pending_script_state.reset();
@@ -862,6 +868,21 @@ void Level::Enable_Flashlight(float seconds, float range)
     m_flashlight_capacity = static_cast<std::int64_t>(seconds * 1000000.0);
     m_flashlight_range = range;
     m_scene_values.try_emplace(flashlight_battery_key, m_flashlight_capacity);
+}
+
+std::optional<Level::FlashlightConfig> Level::Get_Flashlight_Config() const
+{
+    if (m_pending_flashlight_config)
+        return m_pending_flashlight_config;
+    if (m_flashlight_capacity > 0)
+        return FlashlightConfig{m_flashlight_capacity, m_flashlight_range};
+    return std::nullopt;
+}
+
+void Level::Restore_Flashlight_Config(std::optional<FlashlightConfig> config)
+{
+    // Apply after the level script has had a chance to set its defaults.
+    m_pending_flashlight_config = config;
 }
 
 std::int64_t Level::Get_Flashlight_Battery() const

@@ -22,6 +22,10 @@
 #include "../../level/level_loader.hpp"
 
 #include <cmath>
+#include <iomanip>
+#include <limits>
+#include <locale>
+#include <sstream>
 
 using namespace TSC;
 
@@ -228,6 +232,14 @@ void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
     if (m_player_position) {
         Add_Property(p_node, "player_posx", m_player_position->m_x);
         Add_Property(p_node, "player_posy", m_player_position->m_y);
+    }
+
+    if (m_flashlight_config) {
+        std::ostringstream settings;
+        settings.imbue(std::locale::classic());
+        settings << m_flashlight_config->capacity << ' '
+                 << std::setprecision(std::numeric_limits<float>::max_digits10) << m_flashlight_config->range;
+        Add_Property(p_node, "flashlight_config", settings.str());
     }
 
     /* Custom data a script writer wants to store; empty if the

@@ -19,6 +19,7 @@
 #include "../../objects/sprite.hpp"
 #include "../../core/xml_attributes.hpp"
 #include "../../scripting/scripting.hpp"
+#include "../../level/level.hpp"
 #include <map>
 #include <memory>
 #include <optional>
@@ -88,6 +89,7 @@ namespace TSC {
         bool m_source_user_level = false;
         // Only the active level stores the player position.
         std::optional<GLPoint> m_player_position;
+        std::optional<Level::FlashlightConfig> m_flashlight_config;
 
         // Live objects borrowed while writing a save.
         std::vector<const Sprite*> m_authored_objects;

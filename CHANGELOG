@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Save flashlight capacity and range for the active level
+	  and any suspended levels in the current run.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Honor fixed durations on individual animation frames and
 	  retain the current sprite when replacement timing is invalid.
 		(by Lauri Ojansivu)
