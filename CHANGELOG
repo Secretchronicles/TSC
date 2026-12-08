@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Refresh menu hover when the mouse leaves or enters the window.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep cached image lookups correct after artwork is removed or replaced.
 		(by Lauri Ojansivu)
 

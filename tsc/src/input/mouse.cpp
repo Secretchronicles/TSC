@@ -169,13 +169,24 @@ void MouseCursor::Reset(bool clear_copy_buffer /* = true */)
 bool MouseCursor::Handle_Event(const sf::Event& ev)
 {
     // CEGUI and the game must use the same window-relative point for each event.
-    const auto update_event_position = [this](sf::Vector2i position) {
-        CEGUI::System::getSingleton().getDefaultGUIContext().injectMousePosition(
-            static_cast<float>(position.x), static_cast<float>(position.y));
+    auto& gui_context = CEGUI::System::getSingleton().getDefaultGUIContext();
+    const auto update_event_position = [this, &gui_context](sf::Vector2i position) {
+        gui_context.injectMousePosition(static_cast<float>(position.x), static_cast<float>(position.y));
         Update_Position(position);
     };
 
-    if (const auto* mouseMoved = ev.getIf<sf::Event::MouseMoved>()) {
+    if (ev.is<sf::Event::MouseLeft>()) {
+        gui_context.injectMouseLeaves();
+        Clear_Hovered_Object();
+        return true;
+    }
+    else if (ev.is<sf::Event::MouseEntered>()) {
+        // CEGUI skips same-position move events, including reentry at the old point.
+        gui_context.updateWindowContainingMouse();
+        update_event_position(sf::Mouse::getPosition(*pVideo->mp_window));
+        return true;
+    }
+    else if (const auto* mouseMoved = ev.getIf<sf::Event::MouseMoved>()) {
         update_event_position(mouseMoved->position);
         return Handle_Mouse_Move(ev);
     }
