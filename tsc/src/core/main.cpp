@@ -542,7 +542,9 @@ int main(int argc, char** argv)
                 if (!menu_replay_active)
                     throw ReplayVideoError("Replay video export interrupted");
             }
-            if (recording && replay.Finish_Recording()) {
+            if (recording) {
+                if (replay.Frame_Count() == 0 || !replay.Finish_Recording())
+                    throw ReplayLevelError("Replay recording stopped before the first frame");
                 const auto frames = replay.Frame_Count();
                 std::cout << "Recorded " << frames << " frames (" << Replay_Duration(frames) << ")" << std::endl;
             }
@@ -1052,8 +1054,15 @@ void Update_Game(void)
     }
 
     if (!replay.Playing()) {
-        while (std::optional<sf::Event> event = pVideo->PollEvent())
+        while (std::optional<sf::Event> event = pVideo->PollEvent()) {
             Handle_Input_Global(*event);
+            if (replay_frame && game_exit) {
+                // A close event stops recording before this frame is simulated.
+                replay.Discard_Record_Frame();
+                pLevel_Player->Set_Replay_Control_Mask(std::nullopt);
+                return;
+            }
+        }
         pJoystick->Poll_Directions();
     }
     pMouseCursor->Update();

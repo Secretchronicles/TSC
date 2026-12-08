@@ -504,6 +504,12 @@ void LevelReplay::End_Record_Frame()
     ++m_frame_count;
 }
 
+void LevelReplay::Discard_Record_Frame()
+{
+    m_recording_frame = false;
+    m_frame_level_loads.clear();
+}
+
 bool LevelReplay::Finish_Recording()
 {
     if (!m_output)

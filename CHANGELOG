@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Stop recording at the last completed replay frame when closing the window.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Reject filenames that replay playback cannot read when recording.
 		(by Lauri Ojansivu)
 
