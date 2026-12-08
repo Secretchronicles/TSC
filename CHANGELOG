@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Package macOS apps with no bundled third-party dynamic libraries.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Validate legacy save levels before replacing the current game.
 		(by Lauri Ojansivu)
 

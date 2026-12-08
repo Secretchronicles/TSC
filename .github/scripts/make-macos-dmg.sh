@@ -1,6 +1,7 @@
 #!/bin/bash
 # Sign a prepared TSC.app, and create its disk image and checksums.
 set -euo pipefail
+shopt -s nullglob
 
 app="$1"
 output="$2"

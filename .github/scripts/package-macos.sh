@@ -1,6 +1,7 @@
 #!/bin/bash
 # Package the local macOS install as a relocatable app, ZIP and release disk image.
 set -euo pipefail
+shopt -s nullglob
 
 install_dir="$1"
 build_dir="$2"

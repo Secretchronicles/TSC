@@ -222,6 +222,7 @@ jobs:
           app=universal/TSC.app
           intel_app=intel/TSC.app
 
+          shopt -s nullglob
           # Each slice must resolve all of its own dylib load commands.
           for library in "$intel_app"/Contents/Frameworks/*.dylib; do
             test -f "$app/Contents/Frameworks/${library##*/}"
