@@ -164,27 +164,29 @@ std::optional<SavedCinematicPose> SavedCinematicPose::Read(XmlAttributes& attrib
     if (!attributes.fetch<bool>("cinematic_pose", false))
         return std::nullopt;
 
-    const float x = attributes.fetch<float>("cinematic_x", 0.0f);
-    const float y = attributes.fetch<float>("cinematic_y", 0.0f);
-    const float rotation = attributes.fetch<float>("cinematic_rotation", 0.0f);
-    const float scale_x = attributes.fetch<float>("cinematic_scale_x", 1.0f);
-    const float scale_y = attributes.fetch<float>("cinematic_scale_y", 1.0f);
+    const auto read = [&attributes](const char* key, float fallback) {
+        return attributes.exists(key) ? SaveLevelObject::Read_Float(attributes, key) : std::optional<float>(fallback);
+    };
+    const auto x = read("cinematic_x", 0.0f);
+    const auto y = read("cinematic_y", 0.0f);
+    const auto rotation = read("cinematic_rotation", 0.0f);
+    const auto scale_x = read("cinematic_scale_x", 1.0f);
+    const auto scale_y = read("cinematic_scale_y", 1.0f);
     const int alpha = attributes.fetch<int>("cinematic_alpha", 255);
-    if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(rotation) ||
-        !std::isfinite(scale_x) || !std::isfinite(scale_y) || alpha < 0 || alpha > 255)
+    if (!x || !y || !rotation || !scale_x || !scale_y || alpha < 0 || alpha > 255)
         return std::nullopt;
 
-    return SavedCinematicPose{x, y, rotation, scale_x, scale_y, static_cast<uint8_t>(alpha)};
+    return SavedCinematicPose{*x, *y, *rotation, *scale_x, *scale_y, static_cast<uint8_t>(alpha)};
 }
 
 void SavedCinematicPose::Write(xmlpp::Element* element) const
 {
     Add_Property(element, "cinematic_pose", true);
-    Add_Property(element, "cinematic_x", x);
-    Add_Property(element, "cinematic_y", y);
-    Add_Property(element, "cinematic_rotation", rotation);
-    Add_Property(element, "cinematic_scale_x", scale_x);
-    Add_Property(element, "cinematic_scale_y", scale_y);
+    SaveLevelObject::Write_Float(element, "cinematic_x", x);
+    SaveLevelObject::Write_Float(element, "cinematic_y", y);
+    SaveLevelObject::Write_Float(element, "cinematic_rotation", rotation);
+    SaveLevelObject::Write_Float(element, "cinematic_scale_x", scale_x);
+    SaveLevelObject::Write_Float(element, "cinematic_scale_y", scale_y);
     Add_Property(element, "cinematic_alpha", static_cast<int>(alpha));
 }
 
@@ -193,7 +195,7 @@ void SavedCinematicPose::Restore(Sprite& sprite) const
     sprite.Set_Rotation_Z(rotation);
     sprite.Set_Scale_X(scale_x);
     sprite.Set_Scale_Y(scale_y);
-    sprite.Set_Pos(x, y);
+    sprite.Set_Runtime_Pos(x, y);
     sprite.m_color.alpha = alpha;
     sprite.m_has_cinematic_pose = true;
 }
