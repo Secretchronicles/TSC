@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep the level or world camera when drawing its pause menu.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Dismiss secret-area notices when switching to another level.
 		(by Lauri Ojansivu)
 

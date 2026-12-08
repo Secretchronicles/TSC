@@ -262,7 +262,9 @@ GLRect Camera::Get_Rect(void) const
 
 float Camera::Get_View_Zoom() const
 {
-    if (Game_Mode != MODE_LEVEL)
+    const bool paused_level = Game_Mode == MODE_MENU && pLevel_Manager &&
+                              pLevel_Manager->m_camera == this;
+    if (Game_Mode != MODE_LEVEL && !paused_level)
         return 1.0f;
     if (editor_enabled)
         return m_editor_zoom;

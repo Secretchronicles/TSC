@@ -26,6 +26,7 @@
 #include "../video/gl_surface.hpp"
 #include "../level/level.hpp"
 #include "../overworld/overworld.hpp"
+#include "../overworld/world_manager.hpp"
 #include "../user/preferences.hpp"
 #include "../user/savegame/save.hpp"
 #include "../user/savegame/save.hpp"
@@ -495,14 +496,20 @@ void MenuCore::Load(const MenuID menu /* = MENU_MAIN */, const GameMode exit_gam
 
 void MenuCore::Enter(const GameMode old_mode /* = MODE_NOTHING */)
 {
-    // set active camera
-    pActive_Camera = m_handler->m_camera;
+    // Use the frozen scene’s camera while drawing a pause menu.
+    const auto resume_mode = m_menu_data ? m_menu_data->m_exit_to_gamemode : MODE_NOTHING;
+    if (resume_mode == MODE_LEVEL)
+        pActive_Camera = pLevel_Manager->m_camera;
+    else if (resume_mode == MODE_OVERWORLD)
+        pActive_Camera = pOverworld_Manager->m_camera;
+    else
+        pActive_Camera = m_handler->m_camera;
     // set active player
     pActive_Player = m_handler->m_player;
 
     editor_enabled = false;
 
-    pMouseCursor->Set_Editor_Sprite_Manager(m_handler->m_level->m_sprite_manager);
+    pMouseCursor->Set_Editor_Sprite_Manager(pActive_Camera->m_sprite_manager);
     // show mouse
     pMouseCursor->Set_Active(true);
     // camera

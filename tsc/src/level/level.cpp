@@ -842,8 +842,9 @@ void Level::Leave(const GameMode next_mode /* = MODE_NOTHING */)
 
     Pause_All_Timers();
 
-    // reset camera limits
-    pLevel_Manager->m_camera->Reset_Limits();
+    // The pause menu draws the level through this camera.
+    if (next_mode != MODE_MENU)
+        pLevel_Manager->m_camera->Reset_Limits();
     pLevel_Manager->m_camera->m_fixed_hor_vel = 0.0f;
 
     // reset mouse
