@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix release workflow validation after switching to generic AppImages.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Ignore nested elements inside individual saved Ruby and game values.
 		(by Lauri Ojansivu)
 

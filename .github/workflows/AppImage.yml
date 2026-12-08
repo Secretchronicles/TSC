@@ -234,7 +234,6 @@ jobs:
             -v "$PWD":/src -w /src \
             -e TSC_VERSION='${{ needs.version.outputs.version }}' \
             -e TSC_APPIMAGE_ARCH='${{ matrix.arch }}' \
-            -e TSC_APPIMAGE_DISTRO='${{ matrix.distro }}' \
             -e TSC_APPIMAGE_ALIASES='${{ matrix.aliases }}' \
             -e TSC_SFML=source \
             -e DEBIAN_FRONTEND=noninteractive \
