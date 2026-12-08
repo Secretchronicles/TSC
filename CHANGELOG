@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Save the current position and active state of camera path triggers.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Save the current position and active state of blast crates
 	  and contact mines.
 		(by Lauri Ojansivu)

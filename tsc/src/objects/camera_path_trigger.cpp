@@ -81,10 +81,13 @@ bool CameraPathTrigger::Save_To_Savegame_XML_Node(xmlpp::Element* node) const
     auto playback = m_saved_playback;
     if (m_played && !m_completed && pActive_Camera)
         playback = pActive_Camera->Get_Path_Playback(*this);
-    if (!m_completed && !m_delay_remaining && !playback)
+    const bool moved = Save_Changed_Position(node);
+    if (!m_completed && !m_delay_remaining && !playback && !moved && m_active)
         return false;
 
     Sprite::Save_To_Savegame_XML_Node(node);
+    if (!m_active)
+        Add_Property(node, "active", 0);
     if (m_completed) {
         Add_Property(node, "camera_trigger_completed", true);
     }
@@ -97,7 +100,7 @@ bool CameraPathTrigger::Save_To_Savegame_XML_Node(xmlpp::Element* node) const
         Add_Property(node, "camera_trigger_y", playback->y);
         Add_Property(node, "camera_trigger_at_end", playback->at_end);
     }
-    else {
+    else if (m_delay_remaining) {
         Add_Property(node, "camera_trigger_delay_ticks", std::max(0.0f, *m_delay_remaining));
     }
     return true;
@@ -105,6 +108,10 @@ bool CameraPathTrigger::Save_To_Savegame_XML_Node(xmlpp::Element* node) const
 
 void CameraPathTrigger::Load_From_Savegame(SaveLevelObject* saved)
 {
+    Restore_Saved_Position(*saved);
+    if (saved->Get_Value("active") == "0")
+        Set_Active(false);
+
     m_delay_remaining.reset();
     m_saved_playback.reset();
     if (saved->Get_Value("camera_trigger_completed") == "1") {
