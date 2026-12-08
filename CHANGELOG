@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Show the final replay frame count and game time on the title screen.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Print the final frame count and game time for command-line replays.
 		(by Lauri Ojansivu)
 

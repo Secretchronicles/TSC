@@ -144,7 +144,7 @@ void Queue_Paused_Replay(LevelReplay replay)
     Game_Action_Data_Middle.add("load_level", path_to_utf8(Get_Level_Replay().Initial_Level_File()));
 }
 
-void Return_From_Menu_Replay()
+void Return_From_Menu_Replay(const std::string& result = {})
 {
     menu_replay_active = false;
     replay_level_seen = false;
@@ -158,16 +158,20 @@ void Return_From_Menu_Replay()
     Clear_Replay_Game_Actions();
     Game_Action = GA_ENTER_MENU;
     Game_Action_Data_Middle.add("load_menu", int_to_string(MENU_MAIN));
+    if (!result.empty())
+        Game_Action_Data_Middle.add("replay_result", result);
 }
 
 void Finish_Replay_Playback()
 {
+    const auto frames = Get_Level_Replay().Frame_Count();
+    const auto time = Replay_Duration(frames);
     if (menu_replay_active) {
-        Return_From_Menu_Replay();
+        Return_From_Menu_Replay(string_format(_("Replay duration %s (%llu frames)"),
+            time.c_str(), static_cast<unsigned long long>(frames)));
     }
     else {
-        const auto frames = Get_Level_Replay().Frame_Count();
-        std::cout << "Played " << frames << " frames (" << Replay_Duration(frames) << ")" << std::endl;
+        std::cout << "Played " << frames << " frames (" << time << ")" << std::endl;
         game_exit = true;
     }
 }

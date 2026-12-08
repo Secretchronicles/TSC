@@ -91,6 +91,13 @@ void MenuMain::Init_GUI()
         CEGUI::UDim(0.048f + static_cast<float>(m_entries.size()) * 0.083f, 0));
 }
 
+void MenuMain::Show_Replay_Result(const std::string& result)
+{
+    auto* label = m_gui_window->getChild("replay_result");
+    label->setText(reinterpret_cast<const CEGUI::utf8*>(result.c_str()));
+    label->show();
+}
+
 void MenuMain::Exit()
 {
     if (m_exit_to_gamemode == MODE_LEVEL)

@@ -12,6 +12,14 @@
             <Property name="BackgroundColours" value="tl:DF23242A tr:DF23242A bl:E618191E br:E618191E"/>
             <Property name="MousePassThroughEnabled" value="True"/>
         </Window>
+        <Window type="TSCLook256/StaticText" name="replay_result">
+            <Property name="Area" value="{{0.13,0},{0.82,0},{0.87,0},{0.92,0}}"/>
+            <Property name="FrameEnabled" value="False"/>
+            <Property name="HorzFormatting" value="WordWrapCentreAligned"/>
+            <Property name="MousePassThroughEnabled" value="True"/>
+            <Property name="TextParsingEnabled" value="False"/>
+            <Property name="Visible" value="False"/>
+        </Window>
         <Window type="TSCLook256/StaticText" name="text_version">
             <Property name="Text" value="Version"/>
             <Property name="TooltipText" value="Current Game Version."/>

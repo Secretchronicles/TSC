@@ -276,6 +276,10 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
             MenuStart* menu_start = static_cast<MenuStart*>(pMenuCore->m_menu_data);
             menu_start->Highlight_Level(action_data.getValueAsString("menu_start_current_level"));
         }
+        if (menu == MENU_MAIN && action_data.exists("replay_result")) {
+            auto* menu_main = static_cast<MenuMain*>(pMenuCore->m_menu_data);
+            menu_main->Show_Replay_Result(action_data.getValueAsString("replay_result"));
+        }
     }
     // set active world
     if (action_data.exists("enter_world")) {

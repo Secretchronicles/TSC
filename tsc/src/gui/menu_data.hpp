@@ -91,6 +91,7 @@ namespace TSC {
         void Exit() override;
         void Selected_Item_Changed(int selected) override;
         void Update() override;
+        void Show_Replay_Result(const std::string& result);
 
     private:
         enum class Action { Resume, Start, Options, Load, Replay, Save, Leave, Credits, Quit };
