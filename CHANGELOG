@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Reject Ruby sprite UIDs that would truncate to a different object ID.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Restore large sprite IDs without allocating every smaller ID.
 		(by Lauri Ojansivu)
 

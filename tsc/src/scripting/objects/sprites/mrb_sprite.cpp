@@ -22,6 +22,7 @@
 #include "../../../core/property_helper.hpp"
 #include "../../../level/level_player.hpp"
 #include "../../../video/gl_surface.hpp"
+#include <limits>
 
 /**
  * Class: Sprite
@@ -114,7 +115,8 @@ MRUBY_IMPLEMENT_EVENT(touch);
  *
  * =item [uid]
  *
- * The UID for the sprite. If not given, a free one will be used.
+ * An unused positive UID in the range of a signed 32-bit integer.
+ * Omit the argument or use C<-1> to allocate a free UID.
  *
  * =back
  *
@@ -129,20 +131,22 @@ static mrb_value Initialize(mrb_state* p_state, mrb_value self)
     char* path = NULL;
     mrb_get_args(p_state, "|zi", &path, &uid);
 
-    // Insert a new sprite instance into the MRuby object
-    Sprite* p_sprite = new Sprite(Get_Script_Sprite_Manager(p_state));
+    auto* manager = Get_Script_Sprite_Manager(p_state);
+    if (uid < -1 || uid > std::numeric_limits<int>::max())
+        mrb_raise(p_state, MRB_ARGUMENT_ERROR(p_state), "Sprite UID is out of range");
+
+    const int sprite_uid = static_cast<int>(uid);
+    if (sprite_uid != -1 && manager->Is_UID_In_Use(sprite_uid))
+        mrb_raisef(p_state, MRB_ARGUMENT_ERROR(p_state), "UID %d is already used.", uid);
+
+    // Insert a new sprite instance into the MRuby object.
+    Sprite* p_sprite = new Sprite(manager);
     DATA_PTR(self) = p_sprite;
     DATA_TYPE(self) = &rtTSC_Scriptable;
+    p_sprite->m_uid = sprite_uid;
 
-    // Arguments
     if (path)
         p_sprite->Set_Image(pVideo->Get_Surface(utf8_to_path(path)), true);
-    if (uid != -1) {
-        if (Get_Script_Sprite_Manager(p_state)->Is_UID_In_Use(uid))
-            mrb_raisef(p_state, MRB_ARGUMENT_ERROR(p_state), "UID %d is already used.", uid);
-
-        p_sprite->m_uid = uid;
-    }
 
     // Default massivity type is front passive
     p_sprite->Set_Massive_Type(MASS_FRONT_PASSIVE);
