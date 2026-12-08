@@ -243,11 +243,8 @@ void MovingPlatform::Load_From_Savegame(SaveLevelObject* save_object)
         if (type >= MOVING_PLATFORM_TYPE_LINE && type <= MOVING_PLATFORM_TYPE_PATH_BACKWARDS)
             Set_Move_Type(static_cast<MovingPlatformType>(type));
     }
-    if (save_object->exists("platform_speed")) {
-        const float speed = string_to_float(save_object->Get_Value("platform_speed"));
-        if (std::isfinite(speed))
-            Set_Speed(speed);
-    }
+    if (const auto speed = save_object->Read_Float("platform_speed"))
+        Set_Speed(*speed);
     if (save_object->exists("platform_middle_count")) {
         const int count = string_to_int(save_object->Get_Value("platform_middle_count"));
         if (count >= 0)
@@ -256,36 +253,24 @@ void MovingPlatform::Load_From_Savegame(SaveLevelObject* save_object)
 
     MovingSprite::Load_From_Savegame(save_object);
 
-    // platform state
     if (save_object->exists("platform_state")) {
-        m_platform_state = static_cast<MovingPlatformState>(string_to_int(save_object->Get_Value("platform_state")));
+        const int state = string_to_int(save_object->Get_Value("platform_state"));
+        if (state >= MOVING_PLATFORM_STAY && state <= MOVING_PLATFORM_FALL)
+            m_platform_state = static_cast<MovingPlatformState>(state);
     }
 
-    if (m_move_type == MOVING_PLATFORM_TYPE_CIRCLE && save_object->exists("moving_angle")) {
-        const float angle = string_to_float(save_object->Get_Value("moving_angle"));
-        if (std::isfinite(angle))
-            m_moving_angle = angle;
-    }
+    if (m_move_type == MOVING_PLATFORM_TYPE_CIRCLE)
+        m_moving_angle = save_object->Read_Float("moving_angle").value_or(m_moving_angle);
 
-    const auto restore_counter = [save_object](const char* name, float& counter) {
-        if (save_object->exists(name)) {
-            const float value = string_to_float(save_object->Get_Value(name));
-            if (std::isfinite(value))
-                counter = value;
-        }
-    };
-    restore_counter("touch_counter", m_touch_counter);
-    restore_counter("shake_counter", m_shake_counter);
-    restore_counter("shake_dir_counter", m_shake_dir_counter);
+    m_touch_counter = save_object->Read_Float("touch_counter").value_or(m_touch_counter);
+    m_shake_counter = save_object->Read_Float("shake_counter").value_or(m_shake_counter);
+    m_shake_dir_counter = save_object->Read_Float("shake_dir_counter").value_or(m_shake_dir_counter);
     if (save_object->exists("shake_dir"))
         m_shake_dir = string_to_int(save_object->Get_Value("shake_dir")) != 0;
 
     if (m_platform_state == MOVING_PLATFORM_FALL) {
-        if (save_object->exists("fall_rotation")) {
-            const float rotation = string_to_float(save_object->Get_Value("fall_rotation"));
-            if (std::isfinite(rotation))
-                Set_Rotation_Z(rotation);
-        }
+        if (const auto rotation = save_object->Read_Float("fall_rotation"))
+            Set_Rotation_Z(*rotation);
         if (save_object->exists("fall_can_be_ground"))
             m_can_be_ground = string_to_int(save_object->Get_Value("fall_can_be_ground")) != 0;
         else if (m_vely > fall_support_limit)
@@ -301,7 +286,7 @@ bool MovingPlatform::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     MovingSprite::Save_To_Savegame_XML_Node(p_element);
 
     Add_Property(p_element, "platform_move_type", static_cast<int>(m_move_type));
-    Add_Property(p_element, "platform_speed", m_speed);
+    SaveLevelObject::Write_Float(p_element, "platform_speed", m_speed);
     Add_Property(p_element, "platform_middle_count", m_middle_count);
 
     // Applying speed on load may set velocity even when the platform was stopped.
@@ -314,18 +299,18 @@ bool MovingPlatform::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     Add_Property(p_element, "platform_state", int_to_string(m_platform_state));
 
     if (m_move_type == MOVING_PLATFORM_TYPE_CIRCLE)
-        Add_Property(p_element, "moving_angle", m_moving_angle);
+        SaveLevelObject::Write_Float(p_element, "moving_angle", m_moving_angle);
 
     if (m_touch_time > 0.0f || m_touch_move_time > 0.0f)
-        Add_Property(p_element, "touch_counter", m_touch_counter);
+        SaveLevelObject::Write_Float(p_element, "touch_counter", m_touch_counter);
     if (m_platform_state == MOVING_PLATFORM_SHAKE) {
-        Add_Property(p_element, "shake_counter", m_shake_counter);
-        Add_Property(p_element, "shake_dir_counter", m_shake_dir_counter);
+        SaveLevelObject::Write_Float(p_element, "shake_counter", m_shake_counter);
+        SaveLevelObject::Write_Float(p_element, "shake_dir_counter", m_shake_dir_counter);
         Add_Property(p_element, "shake_dir", static_cast<int>(m_shake_dir));
     }
 
     if (m_platform_state == MOVING_PLATFORM_FALL) {
-        Add_Property(p_element, "fall_rotation", m_rotation);
+        SaveLevelObject::Write_Float(p_element, "fall_rotation", m_rotation);
         Add_Property(p_element, "fall_can_be_ground", m_can_be_ground);
     }
 
