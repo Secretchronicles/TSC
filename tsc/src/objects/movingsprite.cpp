@@ -903,7 +903,7 @@ ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const
         // Include the active player when managed separately from the scene's sprites.
         if (m_type != TYPE_PLAYER)
             scene_player = m_sprite_manager->Get_Scene_Player();
-        if (scene_player && new_rect.Intersects(scene_player->m_col_rect)) {
+        if (scene_player && scene_player->m_active && new_rect.Intersects(scene_player->m_col_rect)) {
             // validate
             CollisionValidType col_valid = Validate_Collision(scene_player);
 
@@ -933,9 +933,9 @@ ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const
         // get object pointer
         Sprite* level_object = (*itr);
 
-        // Skip the separately tested player, the mover, and nonblocking terrain or destroyed objects.
-        if (this == level_object || scene_player == level_object || level_object->m_auto_destroy || level_object->m_type == TYPE_SLOPE ||
-            Ignores_Terrain(level_object)) {
+        // Slopes are tested separately. Inactive objects do not participate in movement.
+        if (this == level_object || scene_player == level_object || !level_object->m_active ||
+            level_object->m_auto_destroy || level_object->m_type == TYPE_SLOPE || Ignores_Terrain(level_object)) {
             continue;
         }
 
