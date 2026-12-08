@@ -64,12 +64,12 @@ namespace TSC {
         virtual void Draw(SurfaceRequest* request = NULL);
 
         // Get centered player position y
-        float Get_Player_Pos_X(void) const;
+        float Get_Player_Pos_X(const LevelPlayer& player) const;
         // Get centered player position y
-        float Get_Player_Pos_Y(void) const;
+        float Get_Player_Pos_Y(const LevelPlayer& player) const;
 
         // Activate
-        void Activate(void);
+        void Activate(LevelPlayer& player);
 
         // Set the type
         void Set_Type(LevelEntryType new_type);

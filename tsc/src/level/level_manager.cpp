@@ -536,7 +536,7 @@ void LevelManager::Goto_Sub_Level(std::string str_level, const std::string& str_
 
         // use entry position
         if (entry) {
-            pLevel_Player->Set_Pos(entry->Get_Player_Pos_X(), entry->Get_Player_Pos_Y());
+            pLevel_Player->Set_Pos(entry->Get_Player_Pos_X(*pLevel_Player), entry->Get_Player_Pos_Y(*pLevel_Player));
             // set invisible for warp animation
             pLevel_Player->Set_Active(false);
         }
@@ -630,7 +630,7 @@ void LevelManager::Goto_Sub_Level(std::string str_level, const std::string& str_
             // set back visible
             pLevel_Player->Set_Active(true);
             // activate entry
-            entry->Activate();
+            entry->Activate(*pLevel_Player);
         }
     }
     // another level

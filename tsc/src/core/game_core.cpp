@@ -328,7 +328,7 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
                 // set camera position to show the entry
                 if (entry) {
                     // set position
-                    pLevel_Player->Set_Pos(entry->Get_Player_Pos_X(), entry->Get_Player_Pos_Y());
+                    pLevel_Player->Set_Pos(entry->Get_Player_Pos_X(*pLevel_Player), entry->Get_Player_Pos_Y(*pLevel_Player));
                     // center camera position
                     pActive_Camera->Center();
                     // set invisible for warp animation
