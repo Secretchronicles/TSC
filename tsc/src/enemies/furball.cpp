@@ -18,6 +18,7 @@
 #include "../enemies/furball.hpp"
 #include "../user/savegame/save_level.hpp"
 #include <algorithm>
+#include <cmath>
 #include "../core/game_core.hpp"
 #include "../core/xml_attributes.hpp"
 #include "../level/level_player.hpp"
@@ -191,6 +192,33 @@ void Furball::Load_From_Savegame(SaveLevelObject* save_object)
     if (save_object->exists("stomp_hits_left"))
         Set_Stomp_Hits(string_to_int(save_object->Get_Value("stomp_hits_left")));
 
+    if (Is_Boss() && !m_dead && save_object->exists("furball_boss_hits")) {
+        auto& properties = save_object->m_properties;
+        m_downgrade_count = std::clamp(properties.fetch<int>("furball_boss_hits", 0),
+                                       0, std::max(0, m_max_downgrade_count - 1));
+        const auto timer = [&properties](const char* key, float limit) {
+            const float value = properties.fetch<float>(key, 0.0f);
+            return std::isfinite(value) ? std::clamp(value, 0.0f, limit) : 0.0f;
+        };
+        m_counter_hit = timer("furball_boss_hit_elapsed", 60.0f);
+        m_counter_running = timer("furball_boss_charge_elapsed", 120.0f);
+
+        const GLPoint saved_position(m_pos_x, m_pos_y);
+        if (m_state == STA_STAY) {
+            Set_Image_Set("hit");
+            Set_Animation(false);
+        }
+        else if (m_state == STA_RUN) {
+            Set_Image_Set("walk");
+            Set_Animation_Speed(1.142);
+        }
+        Set_Pos(saved_position.m_x, saved_position.m_y);
+        const float rotation = properties.fetch<float>("furball_boss_rotation", 0.0f);
+        if (std::isfinite(rotation))
+            Set_Rotation_Z(rotation);
+        Update_Velocity_Max();
+    }
+
     Update_Rotation_Hor();
 }
 
@@ -199,6 +227,12 @@ bool Furball::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
     Enemy::Save_To_Savegame_XML_Node(element);
     if (m_stomp_hits_left > 1)
         Add_Property(element, "stomp_hits_left", m_stomp_hits_left);
+    if (Is_Boss() && !m_dead) {
+        Add_Property(element, "furball_boss_hits", m_downgrade_count);
+        Add_Property(element, "furball_boss_hit_elapsed", m_counter_hit);
+        Add_Property(element, "furball_boss_charge_elapsed", m_counter_running);
+        Add_Property(element, "furball_boss_rotation", m_rotation);
+    }
     return true;
 }
 
