@@ -129,7 +129,7 @@ namespace TSC {
         float Get_Ambient_Light() const { return m_ambient_light; }
         void Set_Authored_Ambient_Light(float brightness);
         SunLight Get_Authored_Sun_Light() const { return m_authored_sun; }
-        SunLight Get_Sun_Light() const { return m_sun; }
+        SunLight Get_Sun_Light() const;
         void Set_Sun_Light(float angle, float strength);
         void Set_Authored_Sun_Light(float angle, float strength);
         float Get_Authored_Ambient_Light() const { return m_authored_ambient_light; }
@@ -289,7 +289,6 @@ namespace TSC {
         int m_music_volume_percent = 100;
         float m_authored_ambient_light = 1.0f;
         SunLight m_authored_sun{};
-        SunLight m_sun{};
         float m_ambient_light = 1.0f;
         LevelLights Get_Visible_Lights(const GLRect& view) const;
         LevelLights m_lights{};

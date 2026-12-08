@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Use each sprite’s own scene for directional sunlight.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Apply gravity from the moving sprite’s own scene.
 		(by Lauri Ojansivu)
 

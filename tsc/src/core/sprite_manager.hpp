@@ -20,6 +20,7 @@
 #include "../core/global_game.hpp"
 #include "../core/obj_manager.hpp"
 #include "../objects/movingsprite.hpp"
+#include "../video/renderer.hpp"
 #include <memory>
 
 namespace TSC {
@@ -91,6 +92,9 @@ namespace TSC {
 
         float Get_Gravity_Scale() const { return m_gravity_scale; }
         void Set_Gravity_Scale(float scale) { m_gravity_scale = scale; }
+
+        SunLight Get_Sun_Light() const { return m_sun; }
+        void Set_Sun_Light(SunLight sun) { m_sun = sun; }
 
         // Bind the externally owned player to this scene.
         void Set_Scene_Player(Sprite* player);
@@ -215,6 +219,7 @@ namespace TSC {
         std::set<int> m_loaded_uid_reservations;
         Scripting::MRubyInterpreter* m_script_interpreter = nullptr;
         float m_gravity_scale = 1.0f;
+        SunLight m_sun{};
         Sprite* m_scene_player = nullptr;
         AnimationManager* m_animation_manager = nullptr;
 

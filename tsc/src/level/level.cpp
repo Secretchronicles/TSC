@@ -106,9 +106,6 @@ namespace TSC {
 
 Level::Level(void)
 {
-    // settings
-    Reset_Settings();
-
     m_delayed_unload = false;
     m_cheat_counter = 0.0f;
 
@@ -116,6 +113,10 @@ Level::Level(void)
     m_mruby_has_been_initialized = false;
 
     m_sprite_manager = new SpriteManager();
+
+    // Settings include the sunlight stored in the scene’s sprite manager.
+    Reset_Settings();
+
     m_background_manager = new BackgroundManager();
     m_animation_manager = new AnimationManager();
     m_sprite_manager->Set_Animation_Manager(m_animation_manager);
@@ -745,7 +746,7 @@ void Level::Init(bool apply_pending_script_state)
         Set_Gravity_Scale(settings.gravity_scale);
         m_ambient_light = settings.ambient_light;
         m_camera_zoom = settings.camera_zoom;
-        m_sun = settings.sun;
+        m_sprite_manager->Set_Sun_Light(settings.sun);
         m_lights = settings.lights;
         m_pending_runtime_settings.reset();
     }
@@ -892,7 +893,7 @@ std::optional<Level::RuntimeSettings> Level::Get_Runtime_Settings() const
     if (m_pending_runtime_settings)
         return m_pending_runtime_settings;
     if (m_mruby_has_been_initialized)
-        return RuntimeSettings{Get_Gravity_Scale(), m_ambient_light, m_camera_zoom, m_sun, m_lights};
+        return RuntimeSettings{Get_Gravity_Scale(), m_ambient_light, m_camera_zoom, Get_Sun_Light(), m_lights};
     return std::nullopt;
 }
 
@@ -1041,18 +1042,24 @@ void Level::Set_Authored_Ambient_Light(float brightness)
     m_ambient_light = m_authored_ambient_light;
 }
 
+SunLight Level::Get_Sun_Light() const
+{
+    return m_sprite_manager->Get_Sun_Light();
+}
+
 void Level::Set_Sun_Light(float angle, float strength)
 {
-    m_sun.angle = std::isfinite(angle) ? std::fmod(angle, 360.0f) : 45.0f;
-    if (m_sun.angle < 0.0f)
-        m_sun.angle += 360.0f;
-    m_sun.strength = std::isfinite(strength) ? std::clamp(strength, 0.0f, 1.0f) : 0.0f;
+    angle = std::isfinite(angle) ? std::fmod(angle, 360.0f) : 45.0f;
+    if (angle < 0.0f)
+        angle += 360.0f;
+    strength = std::isfinite(strength) ? std::clamp(strength, 0.0f, 1.0f) : 0.0f;
+    m_sprite_manager->Set_Sun_Light({angle, strength});
 }
 
 void Level::Set_Authored_Sun_Light(float angle, float strength)
 {
     Set_Sun_Light(angle, strength);
-    m_authored_sun = m_sun;
+    m_authored_sun = Get_Sun_Light();
 }
 
 LevelLights Level::Get_Visible_Lights(const GLRect& view) const
@@ -1716,7 +1723,7 @@ void Level::Reinitialize_MRuby_Interpreter()
     m_boss_health.reset();
     m_script_drawings.clear();
     m_ambient_light = m_authored_ambient_light;
-    m_sun = m_authored_sun;
+    m_sprite_manager->Set_Sun_Light(m_authored_sun);
     m_lights = {};
     m_flashlight_capacity = 0;
     m_flashlight_key_held = false;
