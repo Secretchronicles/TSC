@@ -703,13 +703,21 @@ void LevelReplay::Finish_Video()
 {
     if (Exporting_Video() && m_video_width == 0)
         throw ReplayVideoError("The replay has no frames to export");
-    if (m_video && std::fclose(m_video.release()) != 0)
+    if (m_video && std::fclose(m_video.release()) != 0) {
+        boost::system::error_code error;
+        boost::filesystem::remove(m_video_path, error);
         throw ReplayVideoError("Cannot finish writing the replay video");
+    }
 }
 
 void LevelReplay::Cancel_Video()
 {
-    m_video.reset();
+    // Only delete an output we created. Another exporter may own this path.
+    if (m_video) {
+        m_video.reset();
+        boost::system::error_code error;
+        boost::filesystem::remove(m_video_path, error);
+    }
     m_video_path.clear();
     m_requested_video_size.reset();
     m_video_width = 0;

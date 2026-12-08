@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Remove incomplete videos when replay export fails after writing frames.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve the selected sprite artwork when rejecting cyclic image settings inheritance.
 		(by Lauri Ojansivu)
 

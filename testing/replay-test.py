@@ -432,6 +432,17 @@ def test_replays(tsc, directory):
         run("UTC", "--play-replay", truncated, "--video", partial_video, error="missing its end record")
         assert not partial_video.exists()
 
+    # A valid footer passes the preflight even when a later frame is corrupt.
+    broken_frame = directory / "broken-frame.replay"
+    partial_video = directory / "partial-frame.y4m"
+    lines = records.copy()
+    lines[3] = "bad"
+    write_records(broken_frame, lines)
+    run("UTC", "--play-replay", broken_frame, "--video", partial_video, error="Invalid replay frame")
+    assert not partial_video.exists()
+    run("UTC", "--play-replay", replay, "--video", partial_video)
+    check_video(partial_video)
+
     empty_replay = directory / "empty.replay"
     empty_video = directory / "empty.y4m"
     write_records(empty_replay, [*records[:2], "E 0"])

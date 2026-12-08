@@ -521,14 +521,15 @@ int main(int argc, char** argv)
                     pFramerate->Update();
                 }
                 catch (const ReplayVideoError& error) {
+                    replay.Cancel_Video();
                     if (!menu_replay_active)
                         throw;
-                    replay.Cancel_Video();
                     Update_Replay_Window_Title();
                     std::cerr << error.what() << std::endl;
                     Draw_Static_Text(error.what(), &orange);
                 }
                 catch (const ReplayLevelError& error) {
+                    replay.Cancel_Video();
                     if (!menu_replay_active)
                         throw;
                     Return_From_Menu_Replay();
