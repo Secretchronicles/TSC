@@ -84,7 +84,9 @@ void Shooterplant::Update()
     if (m_wait > 0.0f)
         return;
 
-    const auto target = Player_Target(210.0f, 35.0f, TargetAnchor::Feet, 35.0f);
+    // During the windup, only look for players on the side the plant aimed at.
+    const auto target = Player_Target(210.0f, 35.0f, TargetAnchor::Feet, 35.0f,
+                                      m_aiming ? m_direction : DIR_UNDEFINED);
     const auto direction = target ? (target->m_x < 0.0f ? DIR_LEFT : DIR_RIGHT) : DIR_UNDEFINED;
     if (m_aiming) {
         // Only release the shot if the player is still visible on the aimed side.

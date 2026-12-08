@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep a Shooterplant aiming at the same side during its windup.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep moved NPCs and slopes at their saved positions.
 		(by Lauri Ojansivu)
 
