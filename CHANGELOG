@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Recognize a UTF-8 byte order mark at the start of sprite
+	  settings and animation files.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Reject invalid animation paths without closing the editor
 	  or discarding the sprite’s current artwork.
 		(by Lauri Ojansivu)

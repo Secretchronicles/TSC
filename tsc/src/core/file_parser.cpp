@@ -55,6 +55,9 @@ bool Fileparser::Parse(const fs::path& filename, bool strict)
 
     while (std::getline(ifs, line)) {
         line_num++;
+        // Some editors prefix UTF-8 files with a byte order mark.
+        if (line_num == 1 && line.compare(0, 3, "\xEF\xBB\xBF") == 0)
+            line.erase(0, 3);
         if (!Parse_Line(line, line_num) && strict) {
             cerr << path_to_utf8(filename) << " : line " << line_num << " : Invalid data" << endl;
             return false;
