@@ -25,6 +25,10 @@
 #include "../level/level_player.hpp"
 #include "../level/level.hpp"
 #include "../enemies/army.hpp"
+#include "../enemies/eato.hpp"
+#include "../enemies/flyon.hpp"
+#include "../enemies/static.hpp"
+#include "../enemies/thromp.hpp"
 #include "../objects/box.hpp"
 #include "slope.hpp"
 #include "../video/renderer.hpp"
@@ -1431,8 +1435,8 @@ void MovingSprite::Handle_Move_Object_Collision(const ObjectCollision* collision
 
     // These enemy types handle their own contacts with moving terrain.
     if (collision->m_array == ARRAY_ENEMY &&
-        (obj->m_type == TYPE_THROMP || obj->m_type == TYPE_EATO ||
-         obj->m_type == TYPE_FLYON || obj->m_type == TYPE_STATIC_ENEMY)) {
+        (dynamic_cast<Thromp*>(obj) || dynamic_cast<Eato*>(obj) ||
+         dynamic_cast<Flyon*>(obj) || dynamic_cast<StaticEnemy*>(obj))) {
         return;
     }
 
