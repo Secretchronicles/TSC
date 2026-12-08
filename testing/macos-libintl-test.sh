@@ -60,7 +60,7 @@ else
     fail "macOS does not reach find_package(LibIntl); it links no gettext"
 fi
 
-if grep -q 'target_link_libraries(tsc ${Iconv_LIBRARIES} ${LIBINTL_LIBRARIES})' "$cmakelists"; then
+if grep -q 'target_link_libraries(tsc LibIntl::LibIntl Iconv::Iconv)' "$cmakelists"; then
     ok "and it links what those found"
 else
     fail "the found libraries are not linked"
@@ -118,7 +118,7 @@ if ! command -v cmake >/dev/null 2>&1; then
 elif ! command -v gcc >/dev/null 2>&1 && ! command -v cc >/dev/null 2>&1; then
     echo "  --   no C compiler; skipping the live reproduction"
 else
-    tmp="$(mktemp -d)"
+    tmp="$(mktemp -d "${TMPDIR:-/tmp}/tsc-macos-libintl.XXXXXX")"
     trap 'rm -rf "$tmp"' EXIT
     mkdir -p "$tmp/keg/lib" "$tmp/keg/include" "$tmp/proj"
 
@@ -148,29 +148,28 @@ project(t CXX)
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}")
 add_executable(tsc main.cpp)
 find_package(LibIntl REQUIRED)
-target_include_directories(tsc PRIVATE ${LIBINTL_INCLUDE_DIRS})
-target_link_libraries(tsc ${LIBINTL_LIBRARIES})
+target_link_libraries(tsc PRIVATE LibIntl::LibIntl)
 CMAKE
 
         # A: the runner's situation. The keg is not on the prefix path, so the
         # REQUIRED find must fail - if this passes, the machine has a libintl
         # elsewhere and the case cannot be reproduced here.
         if cmake -S "$tmp/proj" -B "$tmp/a" >/dev/null 2>&1; then
-            echo "  --   this machine has a libintl on its default path; skipping A/B"
+            echo "  --   this machine has a libintl on its default path; skipping the negative check"
         else
             ok "live: a keg-only libintl is NOT found without its prefix"
+        fi
 
-            if cmake -S "$tmp/proj" -B "$tmp/b" \
-                 -DCMAKE_PREFIX_PATH="$tmp/keg" >/dev/null 2>&1; then
-                ok "live: and IS found once its prefix is on CMAKE_PREFIX_PATH"
-            else
-                fail "live: adding the keg prefix did not make it findable"
-            fi
-            if cmake --build "$tmp/b" >/dev/null 2>&1; then
-                ok "live: and the executable links against it"
-            else
-                fail "live: found but did not link"
-            fi
+        if cmake -S "$tmp/proj" -B "$tmp/b" -DCMAKE_PREFIX_PATH="$tmp/keg" \
+             -DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON >/dev/null 2>&1; then
+            ok "live: and IS found once its prefix is on CMAKE_PREFIX_PATH"
+        else
+            fail "live: adding the keg prefix did not make it findable"
+        fi
+        if cmake --build "$tmp/b" >/dev/null 2>&1; then
+            ok "live: and the executable links against it"
+        else
+            fail "live: found but did not link"
         fi
     fi
 fi
