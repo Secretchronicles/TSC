@@ -73,6 +73,14 @@ void Update_Replay_Window_Title()
         static_cast<unsigned long long>(seconds % 60), static_cast<unsigned long long>(millis)));
 }
 
+void Clear_Replay_Game_Actions()
+{
+    Game_Action_Data_Start = {};
+    Game_Action_Data_Middle = {};
+    Game_Action_Data_End = {};
+    Game_Action_ptr = nullptr;
+}
+
 void Return_From_Menu_Replay()
 {
     menu_replay_active = false;
@@ -81,10 +89,7 @@ void Return_From_Menu_Replay()
     pVideo->Set_Window_Title(CAPTION);
     pFramerate->Set_Fixed_Speedfacor(0.0f);
     pLevel_Player->Set_Replay_Control_Mask(std::nullopt);
-    Game_Action_Data_Start = {};
-    Game_Action_Data_Middle = {};
-    Game_Action_Data_End = {};
-    Game_Action_ptr = nullptr;
+    Clear_Replay_Game_Actions();
     Game_Action = GA_ENTER_MENU;
     Game_Action_Data_Middle.add("load_menu", int_to_string(MENU_MAIN));
 }
@@ -408,11 +413,12 @@ void Start_Menu_Replay(const std::string& filename)
 {
     // Validate the archive before changing the current game or input mode.
     LevelReplay replay;
-    replay.Open(utf8_to_path(filename), {}, true);
+    replay.Open(boost::filesystem::absolute(utf8_to_path(filename)), {}, true);
     replay.Toggle_Playback_Pause();
     Get_Level_Replay() = std::move(replay);
     menu_replay_active = true;
     replay_level_seen = false;
+    Clear_Replay_Game_Actions();
     Game_Action = GA_ENTER_LEVEL;
     Game_Mode_Type = MODE_TYPE_LEVEL_CUSTOM;
     Game_Action_Data_Middle.add("reset_save", "1");
@@ -771,6 +777,16 @@ void Update_Game(void)
                         replay.Toggle_Playback_Pause();
                     else if (key->code == sf::Keyboard::Key::Right)
                         replay.Step_Playback();
+                    else if (menu_replay_active && key->code == sf::Keyboard::Key::Home) {
+                        try {
+                            Start_Menu_Replay(path_to_utf8(replay.Replay_File()));
+                            return;
+                        }
+                        catch (const std::exception& error) {
+                            std::cerr << error.what() << std::endl;
+                            gp_hud->Set_Text(_("Cannot restart the replay"));
+                        }
+                    }
                     else if (key->code == sf::Keyboard::Key::V) {
                         try {
                             const auto output = replay.Export_Remaining_Video();
@@ -787,7 +803,7 @@ void Update_Game(void)
         if (game_exit)
             return;
         // Game actions queued by the previous frame are part of the next step.
-        if (Game_Mode == MODE_LEVEL && !replay.Take_Playback_Step()) {
+        if (replay_level_seen && Game_Mode == MODE_LEVEL && !replay.Take_Playback_Step()) {
             pAudio->Pause_Music();
             sf::sleep(sf::milliseconds(8));
             return;

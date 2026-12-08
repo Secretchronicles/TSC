@@ -52,6 +52,7 @@ public:
 
     void Open(const boost::filesystem::path& replay_file, const boost::filesystem::path& level_file, bool playback,
               std::optional<std::uint32_t> seed = std::nullopt);
+    const boost::filesystem::path& Replay_File() const { return m_replay_path; }
     const boost::filesystem::path& Initial_Level_File() const { return m_initial_level_file; }
     const std::string& Embedded_Initial_Level() const { return m_embedded_initial_level; }
     std::uint32_t Seed() const { return m_seed; }
