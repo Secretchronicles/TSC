@@ -385,20 +385,11 @@ CollisionValidType Ball::Validate_Collision(Sprite* obj)
         return basic_valid;
     }
 
-    switch (obj->m_type) {
-    case TYPE_PLAYER: {
-        if (m_origin_type != TYPE_PLAYER) {
-            return COL_VTYPE_INTERNAL;
-        }
-
+    if (dynamic_cast<LevelPlayer*>(obj)) {
+        return m_origin_type == TYPE_PLAYER ? COL_VTYPE_NOT_VALID : COL_VTYPE_INTERNAL;
+    }
+    if (dynamic_cast<Ball*>(obj)) {
         return COL_VTYPE_NOT_VALID;
-    }
-    case TYPE_BALL: {
-        return COL_VTYPE_NOT_VALID;
-    }
-    default: {
-        break;
-    }
     }
 
     if (obj->m_massive_type == MASS_MASSIVE) {
