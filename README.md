@@ -82,6 +82,22 @@ please consider the following:
   causes GitHub to automatically close the corresponding ticket if
   we merge your changes.
 
+### Previewing website translations
+
+The website source lives in [Secretchronicles/secretchronicles.github.io](https://github.com/Secretchronicles/secretchronicles.github.io).
+With Git and Python 3 installed, run the preview server from the website
+checkout so that links to shared images and styles resolve.
+
+~~~sh
+git clone https://github.com/Secretchronicles/secretchronicles.github.io.git
+cd secretchronicles.github.io
+python3 -m http.server 8000 --bind 127.0.0.1
+~~~
+
+Open [the Spanish home page](http://127.0.0.1:8000/es/) or
+[the Spanish download page](http://127.0.0.1:8000/es/download/) in your
+browser. Some pages under the Spanish path still contain English text.
+
 Historical artwork sources are preserved in the
 [last TSC revision containing the drafts](https://github.com/Secretchronicles/TSC/tree/cf2e2d99aebd6bd788348425e2f6e478a4e4a028/drafts).
 The archive contains editable artwork and other reference files. Keep those
