@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Refresh ground contacts when a supporting sprite is warped.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Allow Ruby scripts to stop a queued cinematic before it takes control of the camera.
 		(by Lauri Ojansivu)
 
