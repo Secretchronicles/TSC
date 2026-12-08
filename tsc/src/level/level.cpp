@@ -1103,6 +1103,16 @@ LevelLights Level::Get_Visible_Lights(const GLRect& view) const
     return lights;
 }
 
+void Level::Draw_Lighting() const
+{
+    if (editor_enabled || m_ambient_light >= 1.0f)
+        return;
+
+    const auto view = pActive_Camera->Get_View_Rect();
+    pRenderer->Add(new LevelLightingRequest(view, m_ambient_light, Get_Visible_Lights(view),
+        Get_Flashlight_Beam()));
+}
+
 void Level::Draw_Layer_2(LevelDrawType type /* = LVL_DRAW */)
 {
     // only background
@@ -1139,11 +1149,7 @@ void Level::Draw_Layer_2(LevelDrawType type /* = LVL_DRAW */)
     }
 
     if (Game_Mode == MODE_LEVEL && !editor_enabled) {
-        if (m_ambient_light < 1.0f) {
-            const auto view = pActive_Camera->Get_View_Rect();
-            pRenderer->Add(new LevelLightingRequest(view, m_ambient_light, Get_Visible_Lights(view),
-                Get_Flashlight_Beam()));
-        }
+        Draw_Lighting();
         if (m_flashlight_capacity > 0) {
             const float width = 72.0f;
             const float charge = static_cast<float>(Get_Flashlight_Battery()) / m_flashlight_capacity;

@@ -124,8 +124,9 @@ void MenuBase::Draw(void)
         pActive_Level->m_sprite_manager->Update_Items_Valid_Draw();
         // draw level layer 1
         pActive_Level->Draw_Layer_1();
-        // draw alpha rect
-        pVideo->Draw_Rect(NULL, 0.125f, &blackalpha128);
+        pActive_Level->Draw_Lighting();
+        // Dim the scene after the lighting pass.
+        pVideo->Draw_Rect(NULL, 0.51f, &blackalpha128);
 
         // gui
         pMenuCore->m_handler->Draw(false);

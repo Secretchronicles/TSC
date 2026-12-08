@@ -160,6 +160,7 @@ namespace TSC {
         void Draw_Layer_1(LevelDrawType type = LVL_DRAW);
         // Draw Layer 2 ( Global Effects )
         void Draw_Layer_2(LevelDrawType type = LVL_DRAW);
+        void Draw_Lighting() const;
 
         // Function : Process_Input
         // static input handler

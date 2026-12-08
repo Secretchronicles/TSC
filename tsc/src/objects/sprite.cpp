@@ -1254,8 +1254,13 @@ void Sprite::Draw_Image(SurfaceRequest* request /* = NULL */) const
 
 void Sprite::Draw_Image_Normal(SurfaceRequest* request /* = NULL */) const
 {
-    if (Game_Mode == MODE_LEVEL && m_sprite_manager && !m_no_camera)
-        request->m_sun = m_sprite_manager->Get_Sun_Light();
+    if (m_sprite_manager && !m_no_camera) {
+        const bool paused_level = Game_Mode == MODE_MENU && pActive_Level && pActive_Camera &&
+            m_sprite_manager->Get_Owning_Level() == pActive_Level &&
+            pActive_Camera->m_sprite_manager == m_sprite_manager;
+        if (Game_Mode == MODE_LEVEL || paused_level)
+            request->m_sun = m_sprite_manager->Get_Sun_Light();
+    }
 
     // texture id
     request->m_texture_id = m_image->m_image;
