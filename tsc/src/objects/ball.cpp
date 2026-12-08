@@ -129,6 +129,20 @@ xmlpp::Element* Ball::Save_To_XML_Node(xmlpp::Element* p_element)
 void Ball::Load_From_Savegame(SaveLevelObject* save_object)
 {
     MovingSprite::Load_From_Savegame(save_object);
+    if (m_origin_type == TYPE_PLAYER)
+        m_player_owner = LevelPlayer::Load_Projectile_Owner(*save_object, "ball_shooter");
+    const float rotation = save_object->m_properties.fetch<float>("ball_rotation", 0.0f);
+    if (std::isfinite(rotation))
+        Set_Rotation_Z(rotation);
+}
+
+bool Ball::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
+{
+    MovingSprite::Save_To_Savegame_XML_Node(element);
+    if (m_origin_type == TYPE_PLAYER)
+        LevelPlayer::Save_Projectile_Owner(element, "ball_shooter", m_sprite_manager, m_player_owner);
+    Add_Property(element, "ball_rotation", m_rotation);
+    return true;
 }
 
 void Ball::Set_Ball_Type(BallEffect type)

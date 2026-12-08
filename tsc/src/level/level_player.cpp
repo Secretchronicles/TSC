@@ -3837,20 +3837,21 @@ LevelPlayer* LevelPlayer::Find_Projectile_Player(const SpriteManager* scene, con
     return nullptr;
 }
 
-void LevelPlayer::Save_Shell_Player(xmlpp::Element* element, const SpriteManager* scene, const Ball::PlayerOwnerRef& owner)
+void LevelPlayer::Save_Projectile_Owner(xmlpp::Element* element, const char* property,
+                                        const SpriteManager* scene, const Ball::PlayerOwnerRef& owner)
 {
     if (!owner)
         return;
 
     const auto* player = Find_Projectile_Player(scene, owner);
-    Add_Property(element, "shell_kicker", Glib::ustring(player && player == pLevel_Player ? "primary" : "unavailable"));
+    Add_Property(element, property, Glib::ustring(player && player == pLevel_Player ? "primary" : "unavailable"));
 }
 
-Ball::PlayerOwnerRef LevelPlayer::Load_Shell_Player(SaveLevelObject& save_object)
+Ball::PlayerOwnerRef LevelPlayer::Load_Projectile_Owner(SaveLevelObject& save_object, const char* property)
 {
-    if (!save_object.exists("shell_kicker"))
+    if (!save_object.exists(property))
         return std::nullopt;
-    if (save_object.Get_Value("shell_kicker") == "primary" && pLevel_Player)
+    if (save_object.Get_Value(property) == "primary" && pLevel_Player)
         return std::weak_ptr<const Ball::PlayerOwner>{pLevel_Player->m_projectile_owner};
 
     // Additional players are not restored by the save. An expired token

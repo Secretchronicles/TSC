@@ -141,7 +141,7 @@ namespace TSC {
         }
 
         if (m_army_state == ARMY_SHELL_RUN)
-            m_shell_player = LevelPlayer::Load_Shell_Player(*save_object);
+            m_shell_player = LevelPlayer::Load_Projectile_Owner(*save_object, "shell_kicker");
         else
             Update_Rotation_Hor();
 
@@ -179,7 +179,7 @@ namespace TSC {
             Add_Property(p_element, "army_shell_rotation", m_rotation);
             if (m_army_state == ARMY_SHELL_RUN) {
                 Add_Property(p_element, "army_kick_cooldown", m_player_counter);
-                LevelPlayer::Save_Shell_Player(p_element, m_sprite_manager, m_shell_player);
+                LevelPlayer::Save_Projectile_Owner(p_element, "shell_kicker", m_sprite_manager, m_shell_player);
             }
         }
 

@@ -48,7 +48,8 @@ namespace TSC {
         Ball* Create_Copy() const override;
 
         // load from savegame
-        virtual void Load_From_Savegame(SaveLevelObject* save_object);
+        void Load_From_Savegame(SaveLevelObject* save_object) override;
+        bool Save_To_Savegame_XML_Node(xmlpp::Element* element) const override;
 
         // Create the MRuby object for this
         virtual mrb_value Create_MRuby_Object(mrb_state* p_state)

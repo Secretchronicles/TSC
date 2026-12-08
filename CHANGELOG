@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve player projectile ownership and rotation when loading saved games.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Restore Army shell timers, kick protection and rotation from saved games.
 		(by Lauri Ojansivu)
 
