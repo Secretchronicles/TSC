@@ -14,6 +14,8 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <algorithm>
+
 #include "../level/object_factory.hpp"
 #include "../objects/spinbox.hpp"
 #include "../core/framerate.hpp"
@@ -219,25 +221,29 @@ void SpinBox::Update(void)
                 // collision data
                 ObjectCollisionType* col_list = Collision_Check(&m_col_rect, COLLIDE_ONLY_BLOCKING);
 
-                // check if spinning should continue
-                bool spin_again = false;
+                // Check every contact for actors or items that would be trapped by the box.
+                const bool spin_again = std::any_of(col_list->objects.begin(), col_list->objects.end(),
+                    [](const ObjectCollision* contact) {
+                        const auto* sprite = contact->m_obj;
+                        if (sprite->m_type == TYPE_PLAYER || sprite->m_sprite_array == ARRAY_ENEMY)
+                            return true;
+                        if (sprite->m_sprite_array != ARRAY_ACTIVE)
+                            return false;
 
-                // colliding with player or enemy
-                if (col_list->Is_Included(TYPE_PLAYER) || col_list->Is_Included(ARRAY_ENEMY)) {
-                    spin_again = true;
-                }
-                // colliding with an active object
-                else if (col_list->Is_Included(ARRAY_ACTIVE)) {
-                    Sprite* col_obj = col_list->Find_First(ARRAY_ACTIVE)->m_obj;
-
-                    // check for items
-                    if (col_obj->m_type == TYPE_BERRY_LIFE || col_obj->m_type == TYPE_BERRY_GROWTH ||
-                            col_obj->m_type == TYPE_BERRY_POISON || col_obj->m_type == TYPE_BERRY_ICE || col_obj->m_type == TYPE_BERRY_GHOST ||
-                            col_obj->m_type == TYPE_FIREPLANT || col_obj->m_type == TYPE_LEMON || col_obj->m_type == TYPE_FALLING_JEWEL) {
-                        // found blocking active object
-                        spin_again = true;
-                    }
-                }
+                        switch (sprite->m_type) {
+                        case TYPE_BERRY_LIFE:
+                        case TYPE_BERRY_GROWTH:
+                        case TYPE_BERRY_POISON:
+                        case TYPE_BERRY_ICE:
+                        case TYPE_BERRY_GHOST:
+                        case TYPE_FIREPLANT:
+                        case TYPE_LEMON:
+                        case TYPE_FALLING_JEWEL:
+                            return true;
+                        default:
+                            return false;
+                        }
+                    });
 
                 delete col_list;
 
