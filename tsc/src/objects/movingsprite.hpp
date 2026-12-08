@@ -199,7 +199,7 @@ namespace TSC {
             return Collision_Check_Absolute(m_col_rect.m_x + x, m_col_rect.m_y + y, w, h, check_type, objects);
         }
         /* Check if the given position is valid
-         * Creates a collision rect with the given values
+         * Uses the given coordinates, including zero, and defaults dimensions to the current rect.
          * check_type : set which collision types are added to the list
          * objects : if set check these object instead of all
          * The collision data should be deleted if not used anymore

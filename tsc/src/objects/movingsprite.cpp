@@ -846,40 +846,8 @@ void MovingSprite::Draw(SurfaceRequest* request /* = NULL */)
 
 ObjectCollisionType* MovingSprite::Collision_Check_Absolute(const float x, const float y, const float w /* = 0 */, const float h /* = 0 */, const ColCheckType check_type /* = COLLIDE_COMPLETE */, SpriteList* objects /* = NULL */)
 {
-    // save original rect
-    GLRect new_rect;
-
-    // if given use x position
-    if (!Is_Float_Equal(x, 0.0f)) {
-        new_rect.m_x = x;
-    }
-    else {
-        new_rect.m_x = m_col_rect.m_x;
-    }
-
-    // if given use y position
-    if (!Is_Float_Equal(y, 0.0f)) {
-        new_rect.m_y = y;
-    }
-    else {
-        new_rect.m_y = m_col_rect.m_y;
-    }
-
-    // if given use width
-    if (w > 0.0f) {
-        new_rect.m_w = w;
-    }
-    else {
-        new_rect.m_w = m_col_rect.m_w;
-    }
-
-    // if given use height
-    if (h > 0.0f) {
-        new_rect.m_h = h;
-    }
-    else {
-        new_rect.m_h = m_col_rect.m_h;
-    }
+    const GLRect new_rect(x, y, w > 0.0f ? w : m_col_rect.m_w,
+                          h > 0.0f ? h : m_col_rect.m_h);
 
     // visual debugging
     if (game_debug) {
@@ -898,7 +866,7 @@ ObjectCollisionType* MovingSprite::Collision_Check_Absolute(const float x, const
     }
 
     // return collisions list
-    return Collision_Check(&new_rect, check_type, objects);
+    return Collision_Check(new_rect, check_type, objects);
 }
 
 bool MovingSprite::Ignores_Terrain(const Sprite* sprite) const

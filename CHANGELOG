@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Honor zero coordinates in collision queries so movement
+	  correctly detects obstacles when either coordinate is zero.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Limit the last collision step to the requested movement
 	  so obstacles past the destination cannot block it.
 		(by Lauri Ojansivu)
