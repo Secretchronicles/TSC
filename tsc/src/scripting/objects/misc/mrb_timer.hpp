@@ -74,8 +74,6 @@ namespace TSC {
             bool                Is_Periodic();
             unsigned int        Get_Interval();
             boost::thread*      Get_Thread();
-            mrb_value           Get_Callback();
-            MRubyInterpreter* Get_MRuby_Interpreter();
         private:
             // This is the body of the thread used by the
             // timer. Contains an endless loop for waiting
@@ -83,6 +81,7 @@ namespace TSC {
             // members as the thread body, hence this static-with-`this'-pointer
             // construct.
             static void Threading_Function(Timer* timer);
+            void Queue_Callback();
 
             // True if this is a repeating timer.
             bool            m_is_periodic;
@@ -90,6 +89,8 @@ namespace TSC {
             unsigned int    m_interval;
             // The callback to register.
             mrb_value       m_callback;
+            // Each run has its own flag. Workers copy the reference; only the main thread reads or changes its value.
+            std::shared_ptr<bool> m_callback_enabled;
             // The thread. Only set after calling start().
             boost::thread*  mp_thread;
             // The MRuby instance we’re attaching the callbacks to.

@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Cancel queued Ruby timer callbacks when the timer stops.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Prevent timer callbacks from deadlocking when they stop another timer.
 		(by Lauri Ojansivu)
 

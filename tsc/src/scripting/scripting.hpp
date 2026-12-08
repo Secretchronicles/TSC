@@ -18,6 +18,8 @@
 #include "../core/global_game.hpp"
 #include "objects/mrb_tsc.hpp"
 
+#include <memory>
+
 // Some defines to ease use of mruby
 #define MRB_ARGUMENT_ERROR(mrb) (mrb_class_get(mrb, "ArgumentError"))
 #define MRB_RUNTIME_ERROR(mrb) (mrb_class_get(mrb, "RuntimeError"))
@@ -88,7 +90,7 @@ namespace TSC {
             // call to Evaluate_Timer_Callbacks(). `callback'
             // is an MRuby proc.
             // This method is threadsafe.
-            void Register_Callback(mrb_value callback);
+            void Register_Callback(mrb_value callback, std::shared_ptr<const bool> enabled = {});
             // Runs queued timer callbacks on the main thread.
             void Evaluate_Timer_Callbacks();
             // Returns the underlying mrb_state*.
@@ -105,7 +107,11 @@ namespace TSC {
             mrb_state* mp_mruby;
             mrbc_context* mp_console_ctx;
             Level* mp_level;
-            std::vector<mrb_value> m_callbacks;
+            struct PendingCallback {
+                mrb_value callback;
+                std::shared_ptr<const bool> enabled;
+            };
+            std::vector<PendingCallback> m_callbacks;
             boost::mutex m_callback_mutex;
 
             // Load all MRuby wrapper classes for the C++ classes

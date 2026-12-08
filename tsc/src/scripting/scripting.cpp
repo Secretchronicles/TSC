@@ -384,12 +384,12 @@ void MRubyInterpreter::Load_Scripts()
 
 }
 
-void MRubyInterpreter::Register_Callback(mrb_value callback)
+void MRubyInterpreter::Register_Callback(mrb_value callback, std::shared_ptr<const bool> enabled)
 {
     // Note we need to lock the access to the list of callbacks
     // to prevent race conditions.
     boost::lock_guard<boost::mutex> _lock(m_callback_mutex);
-    m_callbacks.push_back(callback);
+    m_callbacks.push_back({callback, std::move(enabled)});
 }
 
 void MRubyInterpreter::Evaluate_Timer_Callbacks()
@@ -397,15 +397,17 @@ void MRubyInterpreter::Evaluate_Timer_Callbacks()
     if (Get_Level_Replay().Uses_Deterministic_Scripts())
         Advance_Replay_Timers(mp_mruby);
 
-    std::vector<mrb_value> callbacks;
+    std::vector<PendingCallback> callbacks;
     {
         boost::lock_guard<boost::mutex> lock(m_callback_mutex);
         callbacks.swap(m_callbacks);
     }
 
     // Ruby can stop a timer and join a worker that is trying to queue another callback.
-    for (const auto callback : callbacks) {
-        mrb_funcall(mp_mruby, callback, "call", 0);
+    for (const auto& pending : callbacks) {
+        if (pending.enabled && !*pending.enabled)
+            continue;
+        mrb_funcall(mp_mruby, pending.callback, "call", 0);
         if (mp_mruby->exc) {
             // Exception occured
             gp_game_console->Display_Exception(mp_mruby);

@@ -171,10 +171,8 @@ Timer::Timer(MRubyInterpreter* p_mruby, unsigned int interval, mrb_value callbac
 
 Timer::~Timer()
 {
-    // If the timer is ticking currently, stop it.
-    // This automatically deletes the thread.
-    if (mp_thread)
-        Stop();
+    // Cancel pending callbacks and join the worker, if there is one.
+    Stop();
 }
 
 void Timer::Start()
@@ -182,6 +180,9 @@ void Timer::Start()
     if (mp_thread || !m_stopped)
         return;
 
+    if (m_callback_enabled)
+        *m_callback_enabled = false;
+    m_callback_enabled = std::make_shared<bool>(true);
     m_halt = false;
     m_stopped = false;
     m_simulation_clock = Get_Level_Replay().Uses_Deterministic_Scripts();
@@ -201,7 +202,7 @@ void Timer::Advance_Replay_Frame()
     m_replay_elapsed += 1000;
     const auto interval = std::uint64_t(std::max(1u, m_interval)) * speedfactor_fps;
     while (m_replay_elapsed >= interval) {
-        mp_mruby->Register_Callback(m_callback);
+        Queue_Callback();
         if (!m_is_periodic) {
             m_stopped = true;
             return;
@@ -212,6 +213,9 @@ void Timer::Advance_Replay_Frame()
 
 void Timer::Stop()
 {
+    if (m_callback_enabled)
+        *m_callback_enabled = false;
+
     if (m_simulation_clock) {
         m_stopped = true;
         return;
@@ -259,14 +263,9 @@ boost::thread* Timer::Get_Thread()
     return mp_thread;
 }
 
-mrb_value Timer::Get_Callback()
+void Timer::Queue_Callback()
 {
-    return m_callback;
-}
-
-MRubyInterpreter* Timer::Get_MRuby_Interpreter()
-{
-    return mp_mruby;
+    mp_mruby->Register_Callback(m_callback, m_callback_enabled);
 }
 
 void Timer::Pause()
@@ -297,7 +296,7 @@ void Timer::Threading_Function(Timer* timer)
 
         // Only execute callback if the timer hasn't been prematurely stopped.
         if (!timer->Shall_Halt()) {
-            timer->Get_MRuby_Interpreter()->Register_Callback(timer->Get_Callback()); // This method is threadsafe
+            timer->Queue_Callback();
         }
     } while (timer->Is_Periodic() && !timer->Shall_Halt());
 
@@ -466,9 +465,8 @@ static mrb_value Start(mrb_state* p_state,  mrb_value self)
  * which should be pretty quickly since the halting condition
  * is checked several times a second.
  *
- * Stopping the timer means that the callback associated with it will
- * not be run. If you stop a ticking oneshot timer, this means it is
- * never run at all.
+ * Stopping the timer cancels any queued callbacks that have not begun.
+ * If you stop a ticking oneshot timer, its callback will not run.
  *
  * Calling #stop on an executed oneshot timer is safe as it does
  * nothing (except some internal cleanup).
