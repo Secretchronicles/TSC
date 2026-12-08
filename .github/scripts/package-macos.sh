@@ -64,21 +64,21 @@ minimum_os() {
 }
 
 resolve_dependency() {
-    local dependency="$1" source="$2" directory candidate
+    local dependency="$1" source="$2" rpaths="$3" directory candidate
     case "$dependency" in
         /*) candidate="$dependency" ;;
         @loader_path/*) candidate="$(dirname "$source")/${dependency#@loader_path/}" ;;
         @executable_path/*) candidate="$(dirname "$binary")/${dependency#@executable_path/}" ;;
         @rpath/*)
-            # Homebrew's SFML install names are relative to its own lib directory.
-            candidate="$(dirname "$source")/${dependency#@rpath/}"
+            candidate=""
+            while IFS= read -r directory; do
+                [[ -n "$directory" ]] || continue
+                candidate="$directory/${dependency#@rpath/}"
+                [[ ! -f "$candidate" ]] || break
+            done <<< "$rpaths"
+            # Some Homebrew libraries refer to another library beside them.
             if [[ ! -f "$candidate" ]]; then
-                while IFS= read -r directory; do
-                    directory="${directory/#@loader_path/$(dirname "$source")}"
-                    directory="${directory/#@executable_path/$(dirname "$binary")}"
-                    candidate="$directory/${dependency#@rpath/}"
-                    [[ ! -f "$candidate" ]] || break
-                done < <(library_paths "$source")
+                candidate="$(dirname "$source")/${dependency#@rpath/}"
             fi ;;
         *) candidate="" ;;
     esac
@@ -92,7 +92,17 @@ resolve_dependency() {
 bundle_dependencies() {
     local source="$1" target="$2" location="$3"
     local dependency resolved name existing paths
-    local install_id
+    local install_id directory rpaths=""
+    # dyld searches the loading library's paths before the paths of its loaders.
+    while IFS= read -r directory; do
+        directory="${directory/#@loader_path/$(dirname "$source")}"
+        directory="${directory/#@executable_path/$(dirname "$binary")}"
+        rpaths="${rpaths:+$rpaths$'\n'}$directory"
+    done < <(library_paths "$source")
+    if [[ -n "${4:-}" ]]; then
+        rpaths="${rpaths:+$rpaths$'\n'}$4"
+    fi
+
     install_id="$(otool -arch "$arch" -D "$source" | sed -n '2p')"
     chmod u+w "$target"
 
@@ -102,7 +112,7 @@ bundle_dependencies() {
     while IFS= read -r dependency; do
         [[ -n "$dependency" && "$dependency" != "$install_id" ]] || continue
         case "$dependency" in /usr/lib/*|/System/Library/*) continue ;; esac
-        resolved="$(resolve_dependency "$dependency" "$source")"
+        resolved="$(resolve_dependency "$dependency" "$source" "$rpaths")"
         name="${resolved##*/}"
         if [[ -f "$stage/sources/$name" ]]; then
             existing="$(cat "$stage/sources/$name")"
@@ -120,7 +130,7 @@ bundle_dependencies() {
             else
                 lipo -thin "$arch" "$resolved" -output "$frameworks/$name"
             fi
-            bundle_dependencies "$resolved" "$frameworks/$name" '@loader_path'
+            bundle_dependencies "$resolved" "$frameworks/$name" '@loader_path' "$rpaths"
             install_name_tool -id "@rpath/$name" "$frameworks/$name"
         fi
         install_name_tool -change "$dependency" "$location/$name" "$target"
