@@ -25,6 +25,7 @@
 #include "../../../gui/hud.hpp"
 #include "../../../core/property_helper.hpp"
 #include "../../../core/game_core.hpp"
+#include "../../../core/sprite_manager.hpp"
 #include "../../events/event.hpp"
 #include "../mrb_eventable.hpp"
 #include "../mrb_uids.hpp"
@@ -198,6 +199,13 @@ static Level& Script_Level(mrb_state* state)
 static bool Is_Active_Script_Level(mrb_state* state)
 {
     return pActive_Level == &Script_Level(state);
+}
+
+static LevelPlayer* Active_Script_Player(mrb_state* state)
+{
+    if (!Is_Active_Script_Level(state))
+        return nullptr;
+    return dynamic_cast<LevelPlayer*>(Get_Script_Sprite_Manager(state)->Get_Scene_Player());
 }
 
 static LevelValues* Values_For(mrb_state* state, mrb_sym scope, bool create)
@@ -493,7 +501,8 @@ static mrb_value Push_Return(mrb_state* p_state, mrb_value self)
 {
     mrb_value stackentry;
     mrb_get_args(p_state, "o", &stackentry);
-    if (!Is_Active_Script_Level(p_state))
+    auto* player = Active_Script_Player(p_state);
+    if (!player)
         return mrb_nil_value();
 
 
@@ -501,7 +510,7 @@ static mrb_value Push_Return(mrb_state* p_state, mrb_value self)
     mrb_value entry = mrb_iv_get(p_state, stackentry, mrb_intern_cstr(p_state, "@entry"));
 
     // Note that `nil.to_s' gives an empty string.
-    pLevel_Player->Push_Return(mrb_string_value_ptr(p_state, level), mrb_string_value_ptr(p_state, entry));
+    player->Push_Return(mrb_string_value_ptr(p_state, level), mrb_string_value_ptr(p_state, entry));
 
     return mrb_nil_value();
 }
@@ -521,7 +530,7 @@ static mrb_value Pop_Return(mrb_state* p_state, mrb_value self)
 {
     std::string level, entry;
 
-    if (Is_Active_Script_Level(p_state) && pLevel_Player->Pop_Return(level, entry)) {
+    if (auto* player = Active_Script_Player(p_state); player && player->Pop_Return(level, entry)) {
         struct RClass* p_klass = mrb_class_get_under(p_state, mrb_class_get(p_state, "LevelClass"), "StackEntry");
         mrb_value args[2];
         args[0] = mrb_str_new_cstr(p_state, level.c_str());
@@ -545,8 +554,8 @@ static mrb_value Pop_Return(mrb_state* p_state, mrb_value self)
  */
 static mrb_value Clear_Return(mrb_state* p_state, mrb_value self)
 {
-    if (Is_Active_Script_Level(p_state))
-        pLevel_Player->Clear_Return();
+    if (auto* player = Active_Script_Player(p_state))
+        player->Clear_Return();
     return mrb_nil_value();
 }
 
@@ -555,8 +564,8 @@ static mrb_value Clear_Return(mrb_state* p_state, mrb_value self)
  *
  *   return_stack() → an_array
  *
- * Returns the current return stack as an array of LevelClass::StackEntry
- * instances.
+ * Returns the active scene player's return stack as an array of
+ * LevelClass::StackEntry instances. A suspended scene returns an empty array.
  *
  * See L<LevelExit> for explanations on the return stack.
  */
@@ -564,10 +573,12 @@ static mrb_value Get_Return_Stack(mrb_state* p_state, mrb_value self)
 {
     mrb_value ary = mrb_ary_new(p_state);
 
-    std::vector<LevelPlayerReturnEntry>::const_iterator iter;
+    const auto* player = Active_Script_Player(p_state);
+    if (!player)
+        return ary;
+
     struct RClass* p_klass = mrb_class_get_under(p_state, mrb_class_get(p_state, "LevelClass"), "StackEntry");
-    for (iter=pLevel_Player->m_return_stack.begin(); iter != pLevel_Player->m_return_stack.end(); iter++) {
-        LevelPlayerReturnEntry entry = *iter;
+    for (const auto& entry : player->m_return_stack) {
         mrb_value args[2];
         args[0] = mrb_str_new_cstr(p_state, entry.level.c_str());
         args[1] = mrb_str_new_cstr(p_state, entry.entry.c_str());
