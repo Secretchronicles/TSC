@@ -59,6 +59,7 @@ public:
 
     void Open(const boost::filesystem::path& replay_file, const boost::filesystem::path& level_file, bool playback,
               std::optional<std::uint32_t> seed = std::nullopt);
+    LevelReplay Restarted() const;
     const boost::filesystem::path& Replay_File() const { return m_replay_path; }
     const boost::filesystem::path& Initial_Level_File() const { return m_initial_level_file; }
     const std::string& Embedded_Initial_Level() const { return m_embedded_initial_level; }
@@ -115,6 +116,7 @@ private:
     bool m_recording_frame = false;
     bool m_check_level_loads = true;
     bool m_initial_level_checked = false;
+    bool m_external_initial_level = false;
     bool m_embeds_transitions = false;
     bool m_embeds_scripts = false;
     std::optional<std::vector<ReplaySource>> m_script_library;

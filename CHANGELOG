@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Restart command-line replays with Home and preserve external level overrides.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Report failed sprite artwork changes in the editor status bar.
 		(by Lauri Ojansivu)
 

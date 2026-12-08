@@ -28,11 +28,12 @@ that contains its level. Playback starts paused. **Space** pauses or resumes
 and **Home** restarts playback at frame zero. While paused, the **Right arrow**
 advances one frame and **Page Down** advances one second of game time. **V**
 exports the remaining frames as a silent `.y4m` video beside the replay, adding
-a number if the video already exists. **Esc** returns to the title menu.
+a number if the video already exists.
 In windowed mode, the title displays the current frame and elapsed replay
 time. Press **I** to show the main player’s held controls and the presses (+)
 and releases (-) recorded for the current frame. Run `tsc --help` for recording
-and playback from the command line.
+and playback from the command line using the same playback keys. **Esc**
+returns to the title menu when the replay was opened there.
 
 Links
 -----

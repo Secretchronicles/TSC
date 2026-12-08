@@ -62,6 +62,7 @@ namespace {
 
 bool menu_replay_active = false;
 bool replay_level_seen = false;
+bool replay_reset_pending = false;
 bool replay_show_inputs = false;
 ReplayFrame replay_inspected_frame;
 
@@ -123,10 +124,26 @@ void Clear_Replay_Game_Actions()
     Game_Action_ptr = nullptr;
 }
 
+void Queue_Paused_Replay(LevelReplay replay)
+{
+    replay.Toggle_Playback_Pause();
+    Get_Level_Replay() = std::move(replay);
+    replay_level_seen = false;
+    replay_reset_pending = true;
+    replay_inspected_frame = {};
+    Clear_Replay_Game_Actions();
+    Game_Action = GA_ENTER_LEVEL;
+    Game_Mode_Type = MODE_TYPE_LEVEL_CUSTOM;
+    Game_Action_Data_Middle.add("reset_save", "1");
+    Game_Action_Data_Middle.add("unload_menu", "1");
+    Game_Action_Data_Middle.add("load_level", path_to_utf8(Get_Level_Replay().Initial_Level_File()));
+}
+
 void Return_From_Menu_Replay()
 {
     menu_replay_active = false;
     replay_level_seen = false;
+    replay_reset_pending = false;
     replay_show_inputs = false;
     replay_inspected_frame = {};
     Get_Level_Replay() = LevelReplay{};
@@ -259,7 +276,7 @@ int main(int argc, char** argv)
                 cout << "    --record-replay FILE LEVEL [--seed UINT32]\tRecord inputs for a custom level" << endl;
                 cout << "    --play-replay FILE [LEVEL] [--paused | --video FILE.y4m [--video-size WIDTHxHEIGHT]]\tPlay a replay, optionally overriding the embedded level or exporting video" << endl;
                 cout << "      Space pauses or resumes, Right advances one frame, Page Down advances one second while paused" << endl;
-                cout << "      V exports the remaining frames to FILE.y4m" << endl;
+                cout << "      Home restarts paused at frame zero, V exports the remaining frames to FILE.y4m" << endl;
                 cout << "    --print-paths\tShow where the game looks for its files, and exit" << endl;
                 return EXIT_SUCCESS;
             }
@@ -467,17 +484,8 @@ void Start_Menu_Replay(const std::string& filename)
     // Validate the archive before changing the current game or input mode.
     LevelReplay replay;
     replay.Open(boost::filesystem::absolute(utf8_to_path(filename)), {}, true);
-    replay.Toggle_Playback_Pause();
-    Get_Level_Replay() = std::move(replay);
+    Queue_Paused_Replay(std::move(replay));
     menu_replay_active = true;
-    replay_level_seen = false;
-    replay_inspected_frame = {};
-    Clear_Replay_Game_Actions();
-    Game_Action = GA_ENTER_LEVEL;
-    Game_Mode_Type = MODE_TYPE_LEVEL_CUSTOM;
-    Game_Action_Data_Middle.add("reset_save", "1");
-    Game_Action_Data_Middle.add("unload_menu", "1");
-    Game_Action_Data_Middle.add("load_level", path_to_utf8(Get_Level_Replay().Initial_Level_File()));
 }
 
 void Init_Game(void)
@@ -834,9 +842,9 @@ void Update_Game(void)
                         replay_show_inputs = !replay_show_inputs;
                         Update_Replay_Window_Title();
                     }
-                    else if (menu_replay_active && key->code == sf::Keyboard::Key::Home) {
+                    else if (key->code == sf::Keyboard::Key::Home) {
                         try {
-                            Start_Menu_Replay(path_to_utf8(replay.Replay_File()));
+                            Queue_Paused_Replay(replay.Restarted());
                             return;
                         }
                         catch (const std::exception& error) {
@@ -872,7 +880,8 @@ void Update_Game(void)
     }
 
     // Seed at the level transition, after any title-menu rendering has finished.
-    if (menu_replay_active && !replay_level_seen && Game_Action == GA_ENTER_LEVEL) {
+    if (replay_reset_pending && Game_Action == GA_ENTER_LEVEL) {
+        replay_reset_pending = false;
         Seed_Random(replay.Seed());
         pLevel_Player->m_omega_mode = false;
         pFramerate->Set_Fixed_Speedfacor(1.0f);

@@ -216,6 +216,7 @@ void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::
                        std::optional<std::uint32_t> seed)
 {
     m_initial_level_file = level_file;
+    m_external_initial_level = !level_file.empty();
     m_replay_path = replay_file;
     if (playback) {
         m_input.open(replay_file, std::ios::binary);
@@ -274,6 +275,15 @@ void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::
     }
     m_playing = playback;
     m_enabled = true;
+}
+
+LevelReplay LevelReplay::Restarted() const
+{
+    // Embedded source bytes are released after loading, so remember how the
+    // stream was opened when deciding whether to reuse the external path.
+    LevelReplay restarted;
+    restarted.Open(m_replay_path, m_external_initial_level ? m_initial_level_file : boost::filesystem::path{}, true);
+    return restarted;
 }
 
 const std::vector<ReplaySource>* LevelReplay::Embedded_Script_Library()
