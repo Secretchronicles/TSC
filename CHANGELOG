@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Skip inactive or removed blast targets and defer detached explosives.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve Rokko’s launch direction, speed and detection range in saved games.
 		(by Lauri Ojansivu)
 

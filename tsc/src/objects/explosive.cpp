@@ -1,5 +1,6 @@
 #include "explosive.hpp"
 #include "../audio/audio.hpp"
+#include "../core/collision.hpp"
 #include "../core/game_core.hpp"
 #include "../core/i18n.hpp"
 #include "../core/property_helper.hpp"
@@ -70,7 +71,7 @@ void Explosive::Consume()
 
 void Explosive::Update()
 {
-    if (!m_active || editor_enabled)
+    if (!m_active || editor_enabled || !m_sprite_manager)
         return;
 
     if (m_contact_trigger && !m_ignited && m_sprite_manager->Has_Living_Player_In(m_col_rect))
@@ -89,24 +90,43 @@ void Explosive::Update()
     smoke->Set_Speed(7.0f, 2.0f);
     smoke->Set_Pos_Z(m_pos_z_front_passive_start + 0.01f);
     smoke->Emit();
-    if (m_sprite_manager)
-        m_sprite_manager->Add_Animation(std::move(smoke));
+    m_sprite_manager->Add_Animation(std::move(smoke));
     Apply_Blast(*this, m_contact_trigger ? 90.0f : 150.0f);
 }
 
 void Explosive::Apply_Blast(Sprite& source, float radius, bool fatal_to_player)
 {
+    auto* scene = source.m_sprite_manager;
+    if (!scene)
+        return;
+
     const GLCircle bounds(source.m_rect.m_x + source.m_rect.m_w * 0.5f,
         source.m_rect.m_y + source.m_rect.m_h * 0.5f, radius);
     SpriteList objects;
-    source.m_sprite_manager->Get_Colliding_Objects(objects, bounds, true, &source);
-    for (Sprite* object : objects) {
-        if (auto* player = Active_Player_In_Scene(object, source.m_sprite_manager))
+    scene->Get_Colliding_Objects(objects, bounds, true, &source);
+
+    // An earlier hit can run a script that removes or disables a later target.
+    std::vector<ObjectCollision> targets;
+    targets.reserve(objects.size());
+    for (auto* object : objects) {
+        auto& target = targets.emplace_back();
+        target.m_obj = object;
+        target.m_array = object->m_sprite_array;
+        target.m_target_uid = object->m_uid;
+        target.m_number = scene->Get_Array_Num(object);
+    }
+
+    for (auto& target : targets) {
+        if (!target.Resolve_Target(scene))
+            continue;
+
+        auto* object = target.m_obj;
+        if (auto* player = Active_Player_In_Scene(object, scene))
             player->DownGrade_Player(true, fatal_to_player);
         else if (auto* explosive = dynamic_cast<Explosive*>(object))
             explosive->Ignite();
         else if (auto* enemy = dynamic_cast<Enemy*>(object)) {
-            if (enemy->m_active && !enemy->m_dead)
+            if (!enemy->m_dead)
                 enemy->DownGrade(true);
         }
         else if (auto* box = dynamic_cast<BaseBox*>(object))
