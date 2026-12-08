@@ -173,6 +173,7 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
         std::string key;
         std::string type;
         std::string value;
+        std::optional<std::string> encoded_value;
 
         for (xmlpp::SaxParser::AttributeList::const_iterator iter = properties.begin(); iter != properties.end(); iter++) {
             xmlpp::SaxParser::Attribute attr = *iter;
@@ -183,8 +184,12 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
                 type = attr.value;
             else if (attr.name == "value")
                 value = attr.value;
+            else if (attr.name == "value_base64")
+                encoded_value = attr.value.raw();
         }
 
+        if (encoded_value)
+            value = Glib::Base64::decode(*encoded_value);
         m_current_script_data[key] = std::make_pair(type, value);
     }
     else if (Is_Object_State_Element(name) || LevelLoader::Is_Object_Tag(name.raw())) {

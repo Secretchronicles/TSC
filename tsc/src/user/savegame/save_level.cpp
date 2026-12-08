@@ -15,6 +15,7 @@
 */
 
 #include <glibmm/base64.h>
+#include <libxml/chvalid.h>
 
 #include "save_level.hpp"
 #include "../../core/game_core.hpp"
@@ -29,6 +30,24 @@
 #include <sstream>
 
 using namespace TSC;
+
+namespace {
+
+bool Is_XML_Text(const std::string& value)
+{
+    if (!g_utf8_validate(value.data(), value.size(), nullptr))
+        return false;
+
+    const auto* end = value.data() + value.size();
+    for (const auto* ch = value.data(); ch < end; ch = g_utf8_next_char(ch)) {
+        const auto codepoint = g_utf8_get_char(ch);
+        if (!xmlIsCharQ(codepoint))
+            return false;
+    }
+    return true;
+}
+
+} // namespace
 
 /* *** *** *** *** *** *** *** SaveLevelObject *** *** *** *** *** *** *** *** *** *** */
 bool SaveLevelObject::exists(const std::string& val_name) const
@@ -315,38 +334,37 @@ void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
         Add_Property(p_node, "runtime_settings", settings.str());
     }
 
-    /* Custom data a script writer wants to store; empty if the
-     * script writer didn’t hook into the on_load and on_save
-     * events. */
+    /* Custom data from a script’s save and load handlers. */
+    if (!m_script_datas.empty()) {
 #ifdef USE_LIBXMLPP3
-    if (!m_script_datas.empty()) {
-        xmlpp::Element* p_datas_node = p_node->add_child_element("mruby_data");
-        for(const ScriptData& data: m_script_datas) {
-            xmlpp::Element* p_data_node = p_datas_node->add_child_element("script_data");
-
-            for(auto iter=data.begin(); iter != data.end(); iter++) {
-                xmlpp::Element* p_entry_node = p_data_node->add_child_element("script_data_entry");
-                p_entry_node->set_attribute("name", iter->first);
-                p_entry_node->set_attribute("type", std::get<0>(iter->second));
-                p_entry_node->set_attribute("value", std::get<1>(iter->second));
-            }
-        }
-    }
+        auto* datas = p_node->add_child_element("mruby_data");
 #else
-    if (!m_script_datas.empty()) {
-        xmlpp::Element* p_datas_node = p_node->add_child("mruby_data");
-        for(const ScriptData& data: m_script_datas) {
-            xmlpp::Element* p_data_node = p_datas_node->add_child("script_data");
-
-            for(auto iter=data.begin(); iter != data.end(); iter++) {
-                xmlpp::Element* p_entry_node = p_data_node->add_child("script_data_entry");
-                p_entry_node->set_attribute("name", iter->first);
-                p_entry_node->set_attribute("type", std::get<0>(iter->second));
-                p_entry_node->set_attribute("value", std::get<1>(iter->second));
+        auto* datas = p_node->add_child("mruby_data");
+#endif
+        for (const auto& data : m_script_datas) {
+#ifdef USE_LIBXMLPP3
+            auto* section = datas->add_child_element("script_data");
+#else
+            auto* section = datas->add_child("script_data");
+#endif
+            for (const auto& [key, entry] : data) {
+#ifdef USE_LIBXMLPP3
+                auto* node = section->add_child_element("script_data_entry");
+#else
+                auto* node = section->add_child("script_data_entry");
+#endif
+                const auto& [type, value] = entry;
+                node->set_attribute("name", key);
+                node->set_attribute("type", type);
+                const bool xml_text = Is_XML_Text(value);
+                if (xml_text)
+                    node->set_attribute("value", value);
+                // SAX parsers can report escaped ampersands differently in attributes.
+                if (!xml_text || value.find('&') != std::string::npos)
+                    node->set_attribute("value_base64", Glib::Base64::encode(value));
             }
         }
     }
-#endif
 
     // The runtime state of objects defined in the level source.
 #ifdef USE_LIBXMLPP3

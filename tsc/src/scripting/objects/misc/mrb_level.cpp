@@ -15,7 +15,11 @@
 #include <algorithm>
 #include <cmath>
 #include <cctype>
+#include <charconv>
+#include <iomanip>
 #include <limits>
+#include <locale>
+#include <sstream>
 #include <string_view>
 
 #include "../../../level/level.hpp"
@@ -759,7 +763,8 @@ static mrb_value SL_Set(mrb_state* p_state, mrb_value self)
     mrb_get_args(p_state, "zo", &key, &obj);
 
     std::string type;
-    std::stringstream value;
+    std::ostringstream value;
+    value.imbue(std::locale::classic());
     if (mrb_nil_p(obj)) { // There is no MRB_TT_NIL for the below `switch'
         type = "nil";
         value << "nil";
@@ -776,11 +781,11 @@ static mrb_value SL_Set(mrb_state* p_state, mrb_value self)
             break;
         case MRB_TT_FLOAT:
             type = "float";
-            value << mrb_float(obj);
+            value << std::setprecision(std::numeric_limits<mrb_float>::max_digits10) << mrb_float(obj);
             break;
         case MRB_TT_STRING:
             type = "string";
-            value << mrb_string_value_ptr(p_state, obj);
+            value.write(RSTRING_PTR(obj), RSTRING_LEN(obj));
             break;
         case MRB_TT_FALSE:
             type = "boolean";
@@ -802,14 +807,33 @@ static mrb_value SL_Set(mrb_state* p_state, mrb_value self)
 
 // Helper function to convert the C++ish string representation to
 // an actual mruby object.
-static mrb_value sl_convert_cpp_to_mrb(mrb_state* p_state, std::string type, std::string value)
+static mrb_value sl_convert_cpp_to_mrb(mrb_state* p_state, const std::string& type, const std::string& value)
 {
-    if (type == "fixnum")
-        return mrb_fixnum_value(std::stoi(value));
+    if (type == "fixnum") {
+        mrb_int number = 0;
+        const auto* end = value.data() + value.size();
+        const auto parsed = std::from_chars(value.data(), end, number);
+        if (parsed.ec == std::errc{} && parsed.ptr == end)
+            return mrb_fixnum_value(number);
+        return mrb_nil_value();
+    }
     else if (type == "symbol")
         return str2sym(p_state, value);
-    else if (type == "float")
-        return mrb_float_value(p_state, std::stof(value));
+    else if (type == "float") {
+        if (value == "nan" || value == "-nan")
+            return mrb_float_value(p_state, std::numeric_limits<mrb_float>::quiet_NaN());
+        if (value == "inf" || value == "-inf") {
+            const auto infinity = std::numeric_limits<mrb_float>::infinity();
+            return mrb_float_value(p_state, value.front() == '-' ? -infinity : infinity);
+        }
+
+        std::istringstream input(value);
+        input.imbue(std::locale::classic());
+        mrb_float number = 0;
+        if ((input >> number) && (input >> std::ws).eof())
+            return mrb_float_value(p_state, number);
+        return mrb_nil_value();
+    }
     else if (type == "string")
         return mrb_str_new(p_state, value.data(), value.length());
     else if (type == "nil")
