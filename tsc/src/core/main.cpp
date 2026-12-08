@@ -185,6 +185,7 @@ void Return_From_Menu_Replay(const std::string& result = {})
     replay_reset_pending = false;
     replay_show_inputs = false;
     replay_inspected_frame = {};
+    Get_Level_Replay().Cancel_Video();
     Get_Level_Replay() = LevelReplay{};
     pVideo->Set_Window_Title(CAPTION);
     pFramerate->Set_Fixed_Speedfacor(0.0f);
@@ -535,6 +536,11 @@ int main(int argc, char** argv)
                     Return_From_Menu_Replay();
                     Draw_Static_Text(error.what(), &orange);
                 }
+            }
+            if (replay.Video_Export_Incomplete()) {
+                replay.Cancel_Video();
+                if (!menu_replay_active)
+                    throw ReplayVideoError("Replay video export interrupted");
             }
             if (recording && replay.Finish_Recording()) {
                 const auto frames = replay.Frame_Count();
