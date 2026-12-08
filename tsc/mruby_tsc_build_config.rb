@@ -43,21 +43,30 @@ config = lambda do |conf, root|
 end
 
 MRuby::Build.new do |conf|
-  if RUBY_PLATFORM !~ /freebsd/ and RUBY_PLATFORM !~ /openbsd/
+  visualcpp = ENV["TSC_MRUBY_TOOLCHAIN"] == "visualcpp"
+  if visualcpp
+    toolchain :visualcpp
+  elsif RUBY_PLATFORM !~ /freebsd/ and RUBY_PLATFORM !~ /openbsd/
     toolchain :gcc
   else
     toolchain :clang
   end
 
   ## TSC_BUILD_TYPE comes from ProvideMRuby.cmake
-  if ENV["TSC_BUILD_TYPE"] =~ /Debug/i
+  if ENV["TSC_BUILD_TYPE"] =~ /\ADebug\z/i
     enable_debug
+    if visualcpp
+      [conf.cc, conf.cxx].each do |compiler|
+        compiler.flags = compiler.flags.flatten.reject { |flag| %w(/MD /O2).include?(flag) }
+        compiler.flags += %w(/MDd /Od)
+      end
+    end
   end
 
   # Define MRB_UTF8_STRING to make mruby's String class able
   # to handle non-ascii characters properly.
   conf.cc do |cc|
-    cc.flags += ["-DMRB_UTF8_STRING"]
+    cc.defines << "MRB_UTF8_STRING"
   end
 
   # Build mruby and its runnable bytecode compiler for the game's macOS CPU.

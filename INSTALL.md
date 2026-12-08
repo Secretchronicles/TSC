@@ -443,6 +443,11 @@ workflow](.github/workflows/Windows.yml) also documents the separate
 32-bit MinGW build, which requires a mirror for MSYS2's retired i686
 library packages.
 
+When testing a Visual Studio generator, use libraries built for MSVC and
+start the build from a Visual Studio Developer Command Prompt matching the
+target architecture. The bundled mruby build needs the compiler and Windows
+SDK environment from that prompt, plus Ruby, Bison, gperf and patch on PATH.
+
 [1]: http://cmake.org
 [2]: http://mxe.cc
 [3]: https://www.msys2.org

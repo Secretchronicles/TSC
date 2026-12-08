@@ -17,7 +17,18 @@ else()
     message(SEND_ERROR "gperf not found")
   endif()
 
-  set(MRuby_LIBRARIES "${TSC_BINARY_DIR}/mruby/build/host/lib/libmruby.a" "${TSC_BINARY_DIR}/mruby/build/host/lib/libmruby_core.a")
+  set(_mruby_build_dir "${TSC_BINARY_DIR}/mruby/build")
+  set(_mruby_suffix ".a")
+  set(_mruby_toolchain "")
+  if (MSVC)
+    # The Debug and Release imports must retain their own CRT settings.
+    set(_mruby_build_dir "${_mruby_build_dir}/$<CONFIG>")
+    set(_mruby_suffix ".lib")
+    set(_mruby_toolchain visualcpp)
+  endif()
+  set(MRuby_LIBRARIES
+    "${_mruby_build_dir}/host/lib/libmruby${_mruby_suffix}"
+    "${_mruby_build_dir}/host/lib/libmruby_core${_mruby_suffix}")
 
   # Run minirake through the interpreter, not as a program.
   #
@@ -50,7 +61,11 @@ else()
     SOURCE_DIR "${TSC_BINARY_DIR}/mruby"
     CONFIGURE_COMMAND ""
     BUILD_IN_SOURCE 1
-    BUILD_COMMAND ${TSC_RUBY_EXECUTABLE} ./minirake MRUBY_CONFIG=${TSC_SOURCE_DIR}/mruby_tsc_build_config.rb TSC_BUILD_TYPE="${CMAKE_BUILD_TYPE}" TSC_MAC_ARCHITECTURES=${TSC_MRUBY_ARCHITECTURES}
+    BUILD_COMMAND "${TSC_RUBY_EXECUTABLE}" ./minirake
+      "MRUBY_CONFIG=${TSC_SOURCE_DIR}/mruby_tsc_build_config.rb"
+      "MRUBY_BUILD_DIR=${_mruby_build_dir}"
+      "TSC_BUILD_TYPE=$<CONFIG>"
+      "TSC_MAC_ARCHITECTURES=${TSC_MRUBY_ARCHITECTURES}" "TSC_MRUBY_TOOLCHAIN=${_mruby_toolchain}"
     BUILD_BYPRODUCTS ${MRuby_LIBRARIES}
     INSTALL_COMMAND "")
 
