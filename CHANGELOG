@@ -1,5 +1,11 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep generated level object IDs separate from authored
+	  IDs and recycle shared IDs only after the last removal.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Refresh authored object identities after saving a level
 	  in the editor so later game saves retain object removals.
 		(by Lauri Ojansivu)

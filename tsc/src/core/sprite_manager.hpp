@@ -42,6 +42,8 @@ namespace TSC {
          */
         virtual void Add(Sprite* sprite);
         void Add_Loaded(Sprite* sprite);
+        void Reserve_Loaded_UIDs(std::set<int> uids);
+        void Clear_Loaded_UID_Reservations();
         bool Delete(size_t array_num, bool delete_data = true) override;
         bool Delete(Sprite* sprite, bool delete_data = true) override;
 
@@ -207,6 +209,7 @@ namespace TSC {
 
     private:
         void Release_UID(Sprite* sprite);
+        std::set<int> m_loaded_uid_reservations;
         Scripting::MRubyInterpreter* m_script_interpreter = nullptr;
         Sprite* m_scene_player = nullptr;
         AnimationManager* m_animation_manager = nullptr;

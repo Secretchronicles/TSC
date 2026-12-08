@@ -68,6 +68,22 @@ void SpriteManager::Add_Loaded(Sprite* sprite)
     Add(sprite, false);
 }
 
+void SpriteManager::Reserve_Loaded_UIDs(std::set<int> uids)
+{
+    m_loaded_uid_reservations = std::move(uids);
+    for (const int uid : m_loaded_uid_reservations)
+        m_uid_pool.erase(uid);
+}
+
+void SpriteManager::Clear_Loaded_UID_Reservations()
+{
+    for (const int uid : m_loaded_uid_reservations) {
+        if (uid < m_max_uid_mark)
+            m_uid_pool.insert(uid);
+    }
+    m_loaded_uid_reservations.clear();
+}
+
 void SpriteManager::Add(Sprite* sprite, bool replace_destroyed)
 {
     // empty object
@@ -90,7 +106,7 @@ void SpriteManager::Add(Sprite* sprite, bool replace_destroyed)
         // Ensure the pool knows about new maximum UIDs
         if (sprite->m_uid >= m_max_uid_mark) {
             // Allocate till our new mark
-            Allocate_UIDs(sprite->m_uid + 1);
+            Allocate_UIDs(static_cast<long>(sprite->m_uid) + 1);
         }
 
 //#ifdef _DEBUG
@@ -101,6 +117,7 @@ void SpriteManager::Add(Sprite* sprite, bool replace_destroyed)
 
         // Mark the sprite’s UID as taken
         m_uid_pool.erase(sprite->m_uid);
+        m_loaded_uid_reservations.erase(sprite->m_uid);
     }
 
     // Runtime insertion can reuse a slot occupied by a destroyed sprite.
@@ -115,8 +132,6 @@ void SpriteManager::Add(Sprite* sprite, bool replace_destroyed)
                 *itr = sprite;
 
                 Release_UID(obj);
-                if (obj->m_uid == sprite->m_uid)
-                    m_uid_pool.erase(sprite->m_uid);
 
                 // delete old
                 delete obj;
@@ -133,10 +148,9 @@ void SpriteManager::Release_UID(Sprite* sprite)
 {
     if (m_script_interpreter)
         Scripting::Invalidate_Cached_Sprite(m_script_interpreter->Get_MRuby_State(), sprite);
-    if (sprite->m_uid > 0) {
-        // Put the freed UID back in the pool only after invalidating its Ruby binding.
+    // Legacy levels may assign the same UID to several objects.
+    if (sprite->m_uid > 0 && !Get_by_UID(sprite->m_uid))
         m_uid_pool.insert(sprite->m_uid);
-    }
 }
 
 bool SpriteManager::Delete(size_t array_num, bool delete_data)
@@ -305,6 +319,7 @@ void SpriteManager::Delete_All(bool delayed /* = false */)
 
     // Empty the UID pool, we have no sprites anymore
     m_uid_pool.clear();
+    m_loaded_uid_reservations.clear();
 
     // clear z position data
     std::fill(m_z_pos_data.begin(), m_z_pos_data.end(), 0.0f);
@@ -533,8 +548,8 @@ unsigned int SpriteManager::Get_Size_Array(const ArrayType sprite_array)
 int SpriteManager::Generate_UID()
 {
     // Allocate 10 new UIDs if the pool is empty
-    if (m_uid_pool.empty())
-        Allocate_UIDs(m_max_uid_mark + 10);
+    while (m_uid_pool.empty())
+        Allocate_UIDs(static_cast<long>(m_max_uid_mark) + 10);
 
     // Pool is not empty, return the first available UID.
     std::set<int>::const_iterator iter = m_uid_pool.begin();
@@ -557,8 +572,10 @@ void SpriteManager::Allocate_UIDs(long new_max_uid_mark)
         throw(std::range_error("Too many sprites, unable to generate further UIDs!"));
 
     // Actually allocate the numbers for the UID pool
-    for (int i = m_max_uid_mark; i < static_cast<int>(new_max_uid_mark); i++) // new_max_uid_mark is guaranteed to be < INT_MAX
-        m_uid_pool.insert(i);
+    for (int i = m_max_uid_mark; i < static_cast<int>(new_max_uid_mark); i++) { // new_max_uid_mark is guaranteed to be < INT_MAX
+        if (!m_loaded_uid_reservations.count(i))
+            m_uid_pool.insert(i);
+    }
 
     // Remember the new maximum. Note that by checking INT_MAX, we have
     // ensured the values fits into an int.

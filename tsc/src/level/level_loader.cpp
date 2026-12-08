@@ -465,12 +465,27 @@ void LevelLoader::Load_Source(boost::filesystem::path filename, const Source& so
     mp_level = std::make_unique<Level>();
     // Resolve the format before creating any objects, regardless of XML tag order.
     mp_level->Set_File_Information(source.engine_version, 0);
+    // Reserve authored IDs before assigning IDs to objects without one.
+    std::set<int> reserved_uids;
+    for (const auto& tag : source.tags) {
+        const auto uid = tag.properties.find("uid");
+        if (uid == tag.properties.end() || !Is_Object_Tag(tag.name))
+            continue;
+        const int value = string_to_int(uid->second);
+        if (value > 0)
+            reserved_uids.insert(value);
+    }
+    auto& sprites = *mp_level->m_sprite_manager;
+    sprites.Reserve_Loaded_UIDs(std::move(reserved_uids));
+
     m_authored_tag = 0;
     for (const auto& tag : source.tags) {
         ++m_authored_tag;
         m_current_properties = tag.properties;
         Apply_Tag(tag.name);
     }
+    sprites.Clear_Loaded_UID_Reservations();
+
     mp_level->Set_Resolved_Filename(m_levelfile);
     mp_level->Set_Script(source.script);
     mp_level->m_authored_source = source.xml;
@@ -650,18 +665,7 @@ void LevelLoader::Parse_Level_Object_Tag(const std::string& name)
         /* If a static UID has been set, assign it to the sprite. -1
          * (Sprite’s default) means "no UID set" and instructs
          * SpriteManager to assign a new, free one to the
-         * object. Note that in the unlikely case of intermixed static
-         * and dynamic UIDs (i.e.  some sprites have UIDs assigned,
-         * others not — this can only be achieved by editing the level
-         * XML by hand, the editor does not allow this) it could
-         * happen that SpriteManager’s UID generator generates a UID
-         * (and assignes it to the object) that is later set as a
-         * static UID for another sprite — causing this sprite to have
-         * the same UID as the one with the generated UID (this will
-         * print a warning to the console if TSC is compiled in debug
-         * mode). We cannot know this in advance, but as said you have
-         * to edit the XML by hand and therefore we can ignore this
-         * case safely. */
+         * object. Authored IDs were reserved before allocating implicit IDs. */
         if (m_current_properties.count("uid")) {
             auto* sprite = sprites.front();
             sprite->m_uid = string_to_int(m_current_properties["uid"]);
