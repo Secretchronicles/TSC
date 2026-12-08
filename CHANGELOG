@@ -1,5 +1,10 @@
 2026-12-08  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep save menus usable when a slot contains invalid active player data.
+		(by Lauri Ojansivu)
+
+2026-12-08  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep the save menu open when writing a save fails.
 		(by Lauri Ojansivu)
 

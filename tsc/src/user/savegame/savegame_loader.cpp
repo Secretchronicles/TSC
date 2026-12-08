@@ -461,12 +461,12 @@ void SavegameLoader::handle_level()
         const auto x = SaveLevelObject::Read_Float(m_current_properties, "player_posx");
         const auto y = SaveLevelObject::Read_Float(m_current_properties, "player_posy");
         if (!x || !y)
-            throw TSCError("Invalid active player position in saved level '" + p_savelevel->m_name + "'");
+            throw xmlpp::parse_error("Invalid active player position in saved level '" + p_savelevel->m_name + "'");
 
         const bool has_active_level = std::any_of(mp_save->m_levels.begin(), mp_save->m_levels.end(),
             [](const SaveLevel* level) { return level->m_player_position.has_value(); });
         if (has_active_level)
-            throw TSCError("Savegame contains more than one active level");
+            throw xmlpp::parse_error("Savegame contains more than one active level");
 
         p_savelevel->m_player_position.emplace(*x, *y);
     }
