@@ -275,6 +275,9 @@ void MovingPlatform::Load_From_Savegame(SaveLevelObject* save_object)
             m_can_be_ground = string_to_int(save_object->Get_Value("fall_can_be_ground")) != 0;
         else if (m_vely > fall_support_limit)
             m_can_be_ground = false;
+
+        if (!m_can_be_ground)
+            Release_Riders();
     }
 
     // path state
