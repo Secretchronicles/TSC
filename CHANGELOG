@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Use concrete enemy classes for Spika and Army shell collision rules.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Recognize water and quicksand by their C++ classes during movement.
 		(by Lauri Ojansivu)
 

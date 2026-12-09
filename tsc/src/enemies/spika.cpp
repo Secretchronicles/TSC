@@ -24,7 +24,13 @@
 #include "../core/sprite_manager.hpp"
 #include "../core/i18n.hpp"
 #include "../core/xml_attributes.hpp"
-#include "../enemies/bosses/army_boss.hpp"
+#include "army.hpp"
+#include "bosses/army_boss.hpp"
+#include "furball.hpp"
+#include "gee.hpp"
+#include "rokko.hpp"
+#include "spikeball.hpp"
+#include "static.hpp"
 #include "../core/global_basic.hpp"
 #include "../core/sprite_manager.hpp"
 #include "../level/level.hpp"
@@ -250,32 +256,18 @@ CollisionValidType Spika::Validate_Collision(Sprite* obj)
     }
 
     if (obj->m_massive_type == MASS_MASSIVE) {
-        switch (obj->m_type) {
-        case TYPE_ROKKO: {
+        if (dynamic_cast<const Rokko*>(obj) || dynamic_cast<const Gee*>(obj) ||
+            dynamic_cast<const ArmyBoss*>(obj) || dynamic_cast<const FurballBoss*>(obj) ||
+            dynamic_cast<const StaticEnemy*>(obj)) {
             return COL_VTYPE_NOT_VALID;
-        }
-        case TYPE_GEE: {
-            return COL_VTYPE_NOT_VALID;
-        }
-        case TYPE_ARMY_BOSS: {
-            return COL_VTYPE_NOT_VALID;
-        }
-        case TYPE_FURBALL_BOSS: {
-            return COL_VTYPE_NOT_VALID;
-        }
-        case TYPE_STATIC_ENEMY: {
-            return COL_VTYPE_NOT_VALID;
-        }
-        default: {
-            break;
-        }
         }
 
         if (obj->m_sprite_array == ARRAY_ENEMY) {
             // collide only if moving
             if (!Is_Float_Equal(m_velx, 0.0f)) {
-                // if enemy is spika and more powerful
-                if (obj->m_type == TYPE_SPIKA && m_speed < static_cast<Spika*>(obj)->m_speed) {
+                // A stronger Spika blocks movement.
+                const auto* spika = dynamic_cast<const Spika*>(obj);
+                if (spika && m_speed < spika->m_speed) {
                     return COL_VTYPE_BLOCKING;
                 }
 
@@ -323,22 +315,15 @@ void Spika::Handle_Collision_Enemy(ObjectCollision* collision)
         return;
     }
 
-    // if spika
-    if (enemy->m_type == TYPE_SPIKA) {
-        Spika* spika = static_cast<Spika*>(enemy);
-
-        // if colliding spika is more powerful
-        if (m_speed < spika->m_speed) {
-            //enemy->Send_Collision( collision );
-            return;
-        }
+    // A stronger Spika takes no damage from this contact.
+    const auto* spika = dynamic_cast<const Spika*>(enemy);
+    if (spika && m_speed < spika->m_speed) {
+        return;
     }
 
     // state change for army boss
-    if (enemy->m_type == TYPE_ARMY_BOSS) {
+    if (auto* army_boss = dynamic_cast<ArmyBoss*>(enemy)) {
         // todo : remove hackiness and implement a better generic downgrade handler
-        ArmyBoss* army_boss = static_cast<ArmyBoss*>(enemy);
-
         // downgrade until state change
         for (int i = army_boss->m_hits; i < army_boss->m_max_hits; i++) {
             army_boss->DownGrade();
@@ -348,19 +333,19 @@ void Spika::Handle_Collision_Enemy(ObjectCollision* collision)
         DownGrade(true);
     }
     // state change for furball boss
-    else if (enemy->m_type == TYPE_FURBALL_BOSS) {
+    else if (dynamic_cast<FurballBoss*>(enemy)) {
         enemy->DownGrade();
         // also hits us
         DownGrade(true);
     }
     // enemies that also hit us
-    else if ((enemy->m_type == TYPE_ARMY && enemy->m_state == STA_RUN)) {
+    else if (dynamic_cast<Army*>(enemy) && enemy->m_state == STA_RUN) {
         enemy->DownGrade(true);
         // also hits us
         DownGrade(true);
     }
     // enemies that only hit us
-    else if (enemy->m_type == TYPE_SPIKEBALL) {
+    else if (dynamic_cast<Spikeball*>(enemy)) {
         // hits us
         DownGrade(true);
     }

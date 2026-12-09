@@ -22,6 +22,8 @@
 #include "furball.hpp"
 #include "gee.hpp"
 #include "rokko.hpp"
+#include "spika.hpp"
+#include "spikeball.hpp"
 #include "../core/game_core.hpp"
 #include "../objects/box.hpp"
 #include "../objects/bonusbox.hpp"
@@ -557,7 +559,7 @@ namespace TSC {
         // shell can not hit it
         if (!enemy->m_can_be_hit_from_shell) {
             // enemies that only hit us
-            if (enemy->m_type == TYPE_SPIKEBALL) {
+            if (dynamic_cast<const Spikeball*>(enemy)) {
                 DownGrade(true);
             }
 
@@ -565,13 +567,10 @@ namespace TSC {
         }
 
         // if red shell check if colliding army is green and also running
-        if (m_color_type == COL_RED && enemy->m_type == TYPE_ARMY) {
-            Army* army = static_cast<Army*>(enemy);
-
+        const auto* army = dynamic_cast<const Army*>(enemy);
+        if (m_color_type == COL_RED && army && army->m_color_type == COL_GREEN && army->m_state == STA_RUN) {
             // red shell can't kill the green shell
-            if (army->m_color_type == COL_GREEN && army->m_state == STA_RUN) {
-                return false;
-            }
+            return false;
         }
 
         // hit enemy
@@ -582,7 +581,7 @@ namespace TSC {
             player->Add_Kill_Multiplier();
 
         // enemies that also hit us
-        if (enemy->m_type == TYPE_SPIKA) {
+        if (dynamic_cast<const Spika*>(enemy)) {
             DownGrade(true);
         }
 
