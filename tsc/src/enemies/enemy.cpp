@@ -872,7 +872,7 @@ void Enemy::Handle_Overhead_Crate(const ObjectCollision& collision)
 
 void Enemy::Handle_Collision_Massive(ObjectCollision* p_collision)
 {
-    if (p_collision->m_obj->m_type == TYPE_CRATE)
+    if (dynamic_cast<const Crate*>(p_collision->m_obj))
         Send_Collision(p_collision);
     else
         MovingSprite::Handle_Collision_Massive(p_collision);

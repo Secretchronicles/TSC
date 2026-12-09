@@ -535,17 +535,12 @@ bool Flyon::Is_Draw_Valid(void)
 
 CollisionValidType Flyon::Validate_Collision(Sprite* obj)
 {
-    if (obj->m_massive_type == MASS_MASSIVE) {
-        if (obj->m_type == TYPE_PLAYER) {
-            return COL_VTYPE_INTERNAL;
-        }
-        if (obj->m_type == TYPE_BALL) {
-            return COL_VTYPE_BLOCKING;
-        }
-
+    if (obj->m_massive_type != MASS_MASSIVE)
         return COL_VTYPE_NOT_VALID;
-    }
-
+    if (dynamic_cast<const LevelPlayer*>(obj))
+        return COL_VTYPE_INTERNAL;
+    if (dynamic_cast<const Ball*>(obj))
+        return COL_VTYPE_BLOCKING;
     return COL_VTYPE_NOT_VALID;
 }
 
