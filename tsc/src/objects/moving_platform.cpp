@@ -62,8 +62,10 @@ MovingPlatform::MovingPlatform(XmlAttributes& attributes, SpriteManager* sprite_
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
 
-    // move type
-    Set_Move_Type(static_cast<MovingPlatformType>(attributes.fetch<int>("move_type", m_move_type)));
+    // Keep the default movement when the authored ID is malformed or out of range.
+    if (const auto type = SaveLevelObject::Read_Int(attributes, "move_type");
+        type && *type >= MOVING_PLATFORM_TYPE_LINE && *type <= MOVING_PLATFORM_TYPE_PATH_BACKWARDS)
+        Set_Move_Type(static_cast<MovingPlatformType>(*type));
 
     // massive type
     Set_Massive_Type(Get_Massive_Type_Id(attributes.fetch("massive_type", Get_Massive_Type_Name(m_massive_type))));
