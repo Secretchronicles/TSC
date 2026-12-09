@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep the previous sprite base when settings inheritance exceeds its limit.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Allow sprite settings to clear an inherited obsolete flag.
 		(by Lauri Ojansivu)
 

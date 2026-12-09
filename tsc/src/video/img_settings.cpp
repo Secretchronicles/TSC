@@ -392,22 +392,22 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
                     cerr << "Ignoring image settings inheritance beyond "
                          << max_settings_inheritance_files << " files: "
                          << path_to_utf8(data_file) << " -> " << path_to_utf8(settings_file) << endl;
+                    return false;
                 }
-                else {
-                    parser.m_settings_files_read = m_settings_files_read + 1;
-                    base_settings.reset(parser.Read(settings_file, true));
-                    m_settings_files_read = parser.m_settings_files_read;
-                    auto& dependencies = m_settings_temp->m_dependencies;
-                    dependencies.insert(dependencies.end(), base_settings->m_dependencies.begin(),
-                                        base_settings->m_dependencies.end());
-                }
+
+                parser.m_settings_files_read = m_settings_files_read + 1;
+                base_settings.reset(parser.Read(settings_file, true));
+                m_settings_files_read = parser.m_settings_files_read;
+                auto& dependencies = m_settings_temp->m_dependencies;
+                dependencies.insert(dependencies.end(), base_settings->m_dependencies.begin(),
+                                    base_settings->m_dependencies.end());
             }
             else {
                 m_settings_temp->m_dependencies.push_back(settings_file);
             }
         }
 
-        // A circular directive must leave the preceding base image intact.
+        // Apply the new base only after checking inheritance.
         m_settings_temp->m_base = std::move(base);
         m_settings_temp->m_base_dir = std::move(base_dir);
         m_settings_temp->m_base_settings = (inherit != 0);
