@@ -892,11 +892,14 @@ fs::path Video::Image_Cache_Path(const fs::path& filename) const
     if (m_imgcache_dir.empty())
         return {};
 
-    const auto relative = fs_relative(pResource_Manager->Get_Game_Data_Directory(), filename);
-    if (relative.empty() || relative.is_absolute() || *relative.begin() == "..")
+    // If the optional cache key cannot be resolved, load the source artwork directly.
+    std::error_code error;
+    const auto relative = std::filesystem::relative(filename.native(),
+        pResource_Manager->Get_Game_Data_Directory().native(), error);
+    if (error || relative.empty() || relative.is_absolute() || *relative.begin() == "..")
         return {};
 
-    return m_imgcache_dir / relative;
+    return m_imgcache_dir / fs::path(relative.native());
 }
 
 Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool load_settings /* = true */, bool print_errors /* = true */) const
