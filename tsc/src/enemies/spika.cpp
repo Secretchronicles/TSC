@@ -15,6 +15,8 @@
 */
 
 #include "../level/object_factory.hpp"
+#include "../objects/ball.hpp"
+#include "../objects/crate.hpp"
 #include "../enemies/spika.hpp"
 #include "../core/game_core.hpp"
 #include "../level/level_player.hpp"
@@ -370,16 +372,14 @@ void Spika::Handle_Collision_Massive(ObjectCollision* collision)
 
     Send_Collision(collision);
 
-    // get colliding object
-    Sprite* col_object = m_sprite_manager->Get_Pointer(collision->m_number);
-
-    if (col_object->m_type == TYPE_BALL) {
+    if (dynamic_cast<const Ball*>(collision->m_obj)) {
         return;
     }
-    else if (col_object->m_type == TYPE_CRATE && collision->m_direction == DIR_TOP) {
-        // Ouch. Crate from above
+    if (auto* crate = dynamic_cast<Crate*>(collision->m_obj);
+        crate && collision->m_direction == DIR_TOP) {
+        // A crate from above damages Spika and loses its support.
         DownGrade(true);
-        static_cast<MovingSprite*>(col_object)->Reset_On_Ground();
+        crate->Reset_On_Ground();
     }
 
     if (collision->m_direction == DIR_TOP) {
