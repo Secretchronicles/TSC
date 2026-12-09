@@ -160,6 +160,14 @@ xmlpp::Element* ArmyBoss::Save_To_XML_Node(xmlpp::Element* p_element)
 
 void ArmyBoss::Load_From_Savegame(SaveLevelObject* save_object)
 {
+    // Restore script-adjustable limits before applying the saved hit counters.
+    Set_Max_Hits(save_object->Read_Int("army_boss_max_hits").value_or(m_max_hits));
+    Set_Max_Downgrade_Counts(save_object->Read_Int("army_boss_max_downgrades").value_or(m_max_downgrade_count));
+    Set_Shell_Time(save_object->Read_Float("army_boss_shell_time").value_or(m_shell_time));
+    const auto ends_level = save_object->Read_Int("army_boss_ends_level");
+    if (ends_level && (*ends_level == 0 || *ends_level == 1))
+        Set_Level_Ends_If_Killed(*ends_level == 1);
+
     const int state = save_object->Read_Int("army_boss_state").value_or(-1);
     const bool has_phase = state >= ARMYBOSS_WALK && state <= ARMYBOSS_STAND_ANGRY;
     if (has_phase) {
@@ -209,6 +217,10 @@ void ArmyBoss::Load_From_Savegame(SaveLevelObject* save_object)
 bool ArmyBoss::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
 {
     Enemy::Save_To_Savegame_XML_Node(element);
+    Add_Property(element, "army_boss_max_hits", m_max_hits);
+    Add_Property(element, "army_boss_max_downgrades", m_max_downgrade_count);
+    SaveLevelObject::Write_Float(element, "army_boss_shell_time", m_shell_time);
+    Add_Property(element, "army_boss_ends_level", static_cast<int>(m_level_ends_if_killed));
     if (!m_dead) {
         Add_Property(element, "army_boss_state", static_cast<int>(m_boss_state));
         Add_Property(element, "army_boss_hits", m_hits);
