@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve the actual type of an emerging bonus-box prize in save games.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Recognize dialogue targets by their NPC class when Alex uses the action button.
 		(by Lauri Ojansivu)
 

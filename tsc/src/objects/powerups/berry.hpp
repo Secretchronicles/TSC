@@ -38,6 +38,7 @@ namespace TSC {
 
         // Switch variants without replacing the sprite or its Ruby wrapper
         void Set_Type(SpriteType new_type);
+        SpriteType Variant_Type() const;
 
         // Apply the item to its collector.
         void Apply_To_Player(LevelPlayer& player) override;

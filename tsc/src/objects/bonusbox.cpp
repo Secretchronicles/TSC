@@ -75,8 +75,8 @@ BonusBox::BonusBox(XmlAttributes& attributes, SpriteManager* sprite_manager)
 
 BonusBox::~BonusBox(void)
 {
-    for (MovingSpriteList::iterator itr = m_active_items.begin(); itr != m_active_items.end(); ++itr) {
-        delete *itr;
+    for (auto* item : m_active_items) {
+        delete item;
     }
 
     m_active_items.clear();
@@ -183,12 +183,15 @@ bool BonusBox::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
         return false;
 
     std::size_t index = 0;
-    for (const auto* sprite : m_active_items) {
-        const auto* item = static_cast<const PowerUp*>(sprite);
+    for (const auto* item : m_active_items) {
         if (!item->m_active)
             continue;
+        const auto* berry = dynamic_cast<const Berry*>(item);
+        if (!berry && !dynamic_cast<const FirePlant*>(item))
+            continue;
+
         const auto key = "prize_" + std::to_string(index++);
-        Add_Property(element, key + "_type", item->m_type);
+        Add_Property(element, key + "_type", berry ? berry->Variant_Type() : TYPE_FIREPLANT);
         SaveLevelObject::Write_Float(element, (key + "_x").c_str(), item->m_pos_x);
         if (item->m_start_pos_x != item->m_pos_x)
             SaveLevelObject::Write_Float(element, (key + "_start_x").c_str(), item->m_start_pos_x);
@@ -379,7 +382,7 @@ void BonusBox::Activate_With_Player(LevelPlayer* player)
     const bool has_reserve = player && player == pLevel_Player && gp_hud && gp_hud->Get_Item();
 
     // the item from this box
-    MovingSprite* box_item = NULL;
+    PowerUp* box_item = nullptr;
 
     // no item
     if (box_type == TYPE_UNDEFINED) {
@@ -392,11 +395,11 @@ void BonusBox::Activate_With_Player(LevelPlayer* player)
 
         Berry* mushroom = new Berry(m_sprite_manager);
         mushroom->Set_Pos(m_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_pos_y - ((m_item_image->m_h - m_rect.m_h) / 2), true);
-        box_item = static_cast<MovingSprite*>(mushroom);
+        box_item = mushroom;
     }
     else if (box_type == TYPE_FIREPLANT) {
         pAudio->Play_Sound("sprout_1.ogg");
-        box_item = static_cast<MovingSprite*>(new FirePlant(m_sprite_manager));
+        box_item = new FirePlant(m_sprite_manager);
         box_item->Set_Pos(m_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_pos_y, true);
     }
     else if (box_type == TYPE_BERRY_GROWTH || box_type == TYPE_BERRY_LIFE || box_type == TYPE_BERRY_POISON || box_type == TYPE_BERRY_ICE || box_type == TYPE_BERRY_GHOST) {
@@ -405,7 +408,7 @@ void BonusBox::Activate_With_Player(LevelPlayer* player)
         Berry* mushroom = new Berry(m_sprite_manager);
         mushroom->Set_Pos(m_pos_x - ((m_item_image->m_w - m_rect.m_w) / 2), m_pos_y - ((m_item_image->m_h - m_rect.m_h) / 2), true);
         mushroom->Set_Type(box_type);
-        box_item = static_cast<MovingSprite*>(mushroom);
+        box_item = mushroom;
     }
     else if (box_type == TYPE_LEMON) {
         pAudio->Play_Sound("sprout_1.ogg");
@@ -448,8 +451,8 @@ void BonusBox::Update(void)
     }
 
     // update active items
-    for (MovingSpriteList::iterator itr = m_active_items.begin(); itr != m_active_items.end();) {
-        PowerUp* powerup = static_cast<PowerUp*>(*itr);
+    for (auto itr = m_active_items.begin(); itr != m_active_items.end();) {
+        PowerUp* powerup = *itr;
 
         if (!powerup->m_active) {
             ++itr;
@@ -493,14 +496,10 @@ void BonusBox::Draw(SurfaceRequest* request /* = NULL */)
         return;
     }
 
-    for (MovingSpriteList::iterator itr = m_active_items.begin(); itr != m_active_items.end(); ++itr) {
-        MovingSprite* obj = (*itr);
-
-        if (!obj->m_active) {
-            continue;
+    for (auto* item : m_active_items) {
+        if (item->m_active) {
+            item->Draw();
         }
-
-        obj->Draw();
     }
 
     BaseBox::Draw(request);

@@ -23,11 +23,12 @@ namespace TSC {
 
 class BerryVariant {
 public:
-    BerryVariant(const char* appearance, const char* name, int points)
-        : appearance(appearance), name(name), points(points) {}
+    BerryVariant(SpriteType type, const char* appearance, const char* name, int points)
+        : type(type), appearance(appearance), name(name), points(points) {}
     virtual ~BerryVariant() = default;
     virtual void Animate(Berry&) const {}
 
+    const SpriteType type;
     const char* appearance;
     const char* name;
     int points;
@@ -61,7 +62,7 @@ void Sparkles(Berry& berry, float duration, Color color, Color variation,
 
 class LifeBerryVariant final : public BerryVariant {
 public:
-    LifeBerryVariant() : BerryVariant("game/items/berry_life.imgset", N_("Life berry"), 1000) {}
+    LifeBerryVariant() : BerryVariant(TYPE_BERRY_LIFE, "game/items/berry_life.imgset", N_("Life berry"), 1000) {}
     void Animate(Berry& berry) const override
     {
         Sparkles(berry, 0.4f, Color(static_cast<uint8_t>(0), 100, 0),
@@ -71,7 +72,7 @@ public:
 
 class IceBerryVariant final : public BerryVariant {
 public:
-    IceBerryVariant() : BerryVariant("game/items/berry_ice.imgset", N_("Ice berry"), 700) {}
+    IceBerryVariant() : BerryVariant(TYPE_BERRY_ICE, "game/items/berry_ice.imgset", N_("Ice berry"), 700) {}
     void Animate(Berry& berry) const override
     {
         Sparkles(berry, 0.6f, Color(static_cast<uint8_t>(180), 180, 255, 128),
@@ -98,7 +99,7 @@ public:
 
 class PoisonBerryVariant final : public BerryVariant {
 public:
-    PoisonBerryVariant() : BerryVariant("game/items/berry_poison.imgset", N_("Poisonous berry"), 0) {}
+    PoisonBerryVariant() : BerryVariant(TYPE_BERRY_POISON, "game/items/berry_poison.imgset", N_("Poisonous berry"), 0) {}
     void Animate(Berry& berry) const override
     {
         if (!berry.m_ground_object)
@@ -129,8 +130,8 @@ public:
 
 const BerryVariant* Find_Berry_Variant(SpriteType type)
 {
-    static const BerryVariant growth("game/items/berry_big.imgset", N_("Berry"), 500);
-    static const BerryVariant ghost("game/items/berry_ghost.imgset", N_("Ghost berry"), 800);
+    static const BerryVariant growth(TYPE_BERRY_GROWTH, "game/items/berry_big.imgset", N_("Berry"), 500);
+    static const BerryVariant ghost(TYPE_BERRY_GHOST, "game/items/berry_ghost.imgset", N_("Ghost berry"), 800);
     static const LifeBerryVariant life;
     static const IceBerryVariant ice;
     static const PoisonBerryVariant poison;
@@ -174,7 +175,6 @@ void Berry::Init(void)
     m_direction = DIR_RIGHT;
     m_camera_range = 5000;
 
-    m_type = TYPE_UNDEFINED;
     Set_Type(TYPE_BERRY_GROWTH);
 
     m_glim_mod = true;
@@ -185,7 +185,7 @@ Berry* Berry::Create_Copy() const
     auto* berry = new Berry(m_sprite_manager);
     berry->Set_Pos(m_start_pos_x, m_start_pos_y, true);
     berry->Set_Wings(Has_Wings());
-    berry->Set_Type(m_type);
+    berry->Set_Type(Variant_Type());
     return berry;
 }
 
@@ -198,15 +198,21 @@ xmlpp::Element* Berry::Save_To_XML_Node(xmlpp::Element* p_element)
 {
     xmlpp::Element* p_node = PowerUp::Save_To_XML_Node(p_element);
 
-    Add_Property(p_node, "berry_type", m_type);
+    Add_Property(p_node, "berry_type", Variant_Type());
 
     return p_node;
+}
+
+SpriteType Berry::Variant_Type() const
+{
+    return m_variant->type;
 }
 
 void Berry::Set_Type(SpriteType new_type)
 {
     // already set
-    if (m_type == new_type) {
+    if (m_variant && Variant_Type() == new_type) {
+        m_type = new_type;
         return;
     }
 
@@ -227,7 +233,7 @@ void Berry::Set_Type(SpriteType new_type)
 
 void Berry::Apply_To_Player(LevelPlayer& player)
 {
-    player.Get_Item(m_type);
+    player.Get_Item(Variant_Type());
 
     if (m_variant->points)
         gp_hud->Add_Points(m_variant->points, m_pos_x + (m_rect.m_w * 0.5f), m_pos_y + 3);

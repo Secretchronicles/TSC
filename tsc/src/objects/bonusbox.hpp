@@ -112,8 +112,7 @@ namespace TSC {
          * list of active item is available
          * and gets added to the level objects if finished
         */
-        typedef vector<MovingSprite*> MovingSpriteList;
-        MovingSpriteList m_active_items;
+        vector<PowerUp*> m_active_items;
 
         // Save to node
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);
