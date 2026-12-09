@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Validate bonus-box item codes before restoring the box contents.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Validate saved and legacy berry types before changing their variant.
 		(by Lauri Ojansivu)
 

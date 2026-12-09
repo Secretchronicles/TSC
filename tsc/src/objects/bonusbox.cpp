@@ -64,8 +64,26 @@ BonusBox::BonusBox(XmlAttributes& attributes, SpriteManager* sprite_manager)
     BonusBox::Init();
     Load_Box_Properties(attributes);
 
-    // item
-    Set_Bonus_Type(static_cast<SpriteType>(string_to_int(attributes["item"])));
+    // Validate the serialized item code before converting it to the sprite enum.
+    const int item = SaveLevelObject::Read_Int(attributes, "item").value_or(TYPE_UNDEFINED);
+    switch (item) {
+    case TYPE_UNDEFINED:
+    case TYPE_POWERUP:
+    case TYPE_BERRY_GROWTH:
+    case TYPE_FIREPLANT:
+    case TYPE_BERRY_ICE:
+    case TYPE_BERRY_GHOST:
+    case TYPE_BERRY_LIFE:
+    case TYPE_LEMON:
+    case TYPE_JEWEL:
+    case TYPE_BERRY_POISON:
+        Set_Bonus_Type(static_cast<SpriteType>(item));
+        break;
+    default:
+        cerr << "Error : Unknown BonusBox Item type : " << item << endl;
+        Set_Bonus_Type(TYPE_UNDEFINED);
+        break;
+    }
     // force best possible item
     Set_Force_Best_Item(string_to_int(attributes["force_best_item"]));
     // gold color
