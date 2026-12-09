@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Return the active berry variant to Ruby scripts.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep objects in their rendering depth group when moving them behind others.
 		(by Lauri Ojansivu)
 

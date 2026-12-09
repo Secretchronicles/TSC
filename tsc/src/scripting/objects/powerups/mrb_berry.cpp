@@ -123,7 +123,7 @@ static mrb_value Set_Type(mrb_state* p_state, mrb_value self)
 static mrb_value Get_Type(mrb_state* p_state, mrb_value self)
 {
     Berry* p_berry = Get_Data_Ptr<Berry>(p_state, self);
-    switch (p_berry->m_type) {
+    switch (p_berry->Variant_Type()) {
     case TYPE_BERRY_GROWTH:
         return str2sym(p_state, "red");
     case TYPE_BERRY_LIFE:
