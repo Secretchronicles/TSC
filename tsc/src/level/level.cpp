@@ -1676,51 +1676,27 @@ bool Level::Is_Loaded(void) const
  */
 void Level::Count_Secrets(int& area_count, int& exit_count)
 {
-    SpriteList secret_areas;
-    SpriteList possible_exits;
-    area_count = 0;
-    exit_count = 0;
+    std::vector<const SecretArea*> secret_areas;
+    std::vector<const LevelExit*> possible_exits;
 
-    // Gather a list of all secret areas and all level exits
-    SpriteList::iterator iter;
-    for(iter=m_sprite_manager->objects.begin(); iter != m_sprite_manager->objects.end(); iter++) {
-        Sprite* obj = *iter;
-
-        // skip destroyed objects
-        if (obj->m_auto_destroy)
+    // Gather the live secret areas and level exits.
+    for (const auto* object : m_sprite_manager->objects) {
+        if (object->m_auto_destroy)
             continue;
 
-        switch(obj->m_type) {
-        case TYPE_SECRET_AREA:
-            secret_areas.push_back(obj);
-            break;
-        case TYPE_LEVEL_EXIT:
-            possible_exits.push_back(obj);
-            break;
-        default:
-            // ignore
-            break;
-        }
+        if (const auto* area = dynamic_cast<const SecretArea*>(object))
+            secret_areas.push_back(area);
+        else if (const auto* exit = dynamic_cast<const LevelExit*>(object))
+            possible_exits.push_back(exit);
     }
 
-    // Part of the result already found
-    area_count = secret_areas.size();
-
-    // Filter down the list of level exits to those that are
-    // actually inside a secret area.
-    for(iter=possible_exits.begin(); iter != possible_exits.begin(); iter++) {
-        Sprite* levelexit = *iter;
-
-        SpriteList::iterator iter2;
-        for(iter2=secret_areas.begin(); iter2 != secret_areas.end(); iter2++) {
-            Sprite* secret_area = *iter2;
-
-            if (levelexit->m_col_rect.Intersects(secret_area->m_col_rect)) {
-                exit_count++;
-
-                // It may happen in badly designed levels that two
-                // secret areas overlap and the exit is thus inside
-                // multiple secret areas. In that case, only count it once.
+    area_count = static_cast<int>(secret_areas.size());
+    exit_count = 0;
+    for (const auto* exit : possible_exits) {
+        // Count each exit once, even when secret areas overlap.
+        for (const auto* area : secret_areas) {
+            if (exit->m_col_rect.Intersects(area->m_col_rect)) {
+                ++exit_count;
                 break;
             }
         }
