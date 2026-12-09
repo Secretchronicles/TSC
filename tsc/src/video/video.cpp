@@ -932,6 +932,7 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
 
     filename = png_for_path(filename);
     fs::path source_png = filename;
+    fs::path installed_base_png;
     if (load_settings) {
         settings_file = Find_File_With_Extension(settings_file, ".settings");
 
@@ -939,8 +940,10 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
             settings = pSettingsParser->Get(settings_file);
             if (!settings->m_base.empty()) {
                 source_png = png_for_path(fs::absolute(settings->m_base, settings->m_base_dir));
-                if (!is_regular_candidate(source_png)) {
-                    source_png = png_for_path(fs::absolute(settings->m_base, pResource_Manager->Get_Game_Pixmaps_Directory()));
+                if (!settings->m_base.is_absolute()) {
+                    installed_base_png = png_for_path(fs::absolute(settings->m_base, pResource_Manager->Get_Game_Pixmaps_Directory()));
+                    if (!is_regular_candidate(source_png))
+                        source_png = installed_base_png;
                 }
             }
 
@@ -971,20 +974,27 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
         }
     }
 
+    const auto decode_png = [&](const fs::path& path) {
+        if (!is_regular_candidate(path) || !p_sf_image->loadFromFile(std::filesystem::path(path.native())))
+            return false;
+        final_png_path = path;
+        return true;
+    };
+
     // A missing, outdated or unreadable cache entry must not hide valid artwork.
-    if (!successfully_loaded && is_regular_candidate(source_png)) {
-        successfully_loaded = p_sf_image->loadFromFile(std::filesystem::path(source_png.native()));
-        if (successfully_loaded)
-            final_png_path = source_png;
+    if (!successfully_loaded)
+        successfully_loaded = decode_png(source_png);
+
+    // Try the installed base if the local base exists but cannot be decoded.
+    if (!successfully_loaded && !installed_base_png.empty() && installed_base_png != source_png) {
+        successfully_loaded = decode_png(installed_base_png);
+        software_image.m_used_fallback = successfully_loaded;
     }
 
     // Keep the sprite's own artwork and settings if the optional base cannot be decoded.
-    if (!successfully_loaded && source_png != filename && is_regular_candidate(filename)) {
-        successfully_loaded = p_sf_image->loadFromFile(std::filesystem::path(filename.native()));
-        if (successfully_loaded) {
-            final_png_path = filename;
-            software_image.m_used_fallback = true;
-        }
+    if (!successfully_loaded && filename != source_png && filename != installed_base_png) {
+        successfully_loaded = decode_png(filename);
+        software_image.m_used_fallback = successfully_loaded;
     }
 
     if (!successfully_loaded) {

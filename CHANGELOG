@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Try installed base artwork when a local sprite base cannot be decoded.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep the previous sprite base when settings inheritance exceeds its limit.
 		(by Lauri Ojansivu)
 
