@@ -630,11 +630,10 @@ Color Get_Sprite_Color(const Sprite* sprite)
     case ARRAY_ACTIVE: {
         return blue;
     }
+    case ARRAY_PLAYER: {
+        return lila;
+    }
     case ARRAY_MASSIVE: {
-        if (sprite->m_type == TYPE_PLAYER) {
-            return lila;
-        }
-
         return orange;
     }
     case ARRAY_PASSIVE: {
