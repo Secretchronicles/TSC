@@ -1283,8 +1283,8 @@ void Sprite::Draw_Image(SurfaceRequest* request /* = NULL */) const
         request = new SurfaceRequest();
     }
 
-    // editor
-    if (editor_enabled) {
+    // The editor draws animated preview actors at their temporary runtime poses.
+    if (editor_enabled && !Draws_Cinematic_Preview()) {
         Draw_Image_Editor(request);
     }
     // no editor
@@ -1558,6 +1558,11 @@ bool Sprite::Is_On_Top(const Sprite* obj) const
     return false;
 }
 
+bool Sprite::Draws_Cinematic_Preview() const
+{
+    return editor_enabled && m_image && pActive_Camera && pActive_Camera->Is_Previewing_Actor(*this);
+}
+
 bool Sprite::Is_Visible_On_Screen(void) const
 {
     if (!m_no_camera && (!pActive_Camera ||
@@ -1567,10 +1572,11 @@ bool Sprite::Is_Visible_On_Screen(void) const
 
     const GLRect view = m_no_camera ? GLRect(0, 0, game_res_w, game_res_h)
                                    : pActive_Camera->Get_View_Rect();
-    return m_rect.m_x + m_rect.m_w >= view.m_x &&
-           m_rect.m_x <= view.m_x + view.m_w &&
-           m_rect.m_y + m_rect.m_h >= view.m_y &&
-           m_rect.m_y <= view.m_y + view.m_h;
+    const bool preview = Draws_Cinematic_Preview();
+    const float x = preview ? m_pos_x : m_rect.m_x;
+    const float y = preview ? m_pos_y : m_rect.m_y;
+    return x + m_rect.m_w >= view.m_x && x <= view.m_x + view.m_w &&
+           y + m_rect.m_h >= view.m_y && y <= view.m_y + view.m_h;
 }
 
 bool Sprite::Is_In_Range(void) const
@@ -1625,7 +1631,7 @@ bool Sprite::Is_Draw_Valid(void)
         }
 
         // no image
-        if (!m_start_image) {
+        if (!m_start_image && !Draws_Cinematic_Preview()) {
             return false;
         }
     }

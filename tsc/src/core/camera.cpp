@@ -482,6 +482,16 @@ bool Camera::Toggle_Editor_Path_Preview(const std::string& path, float speed, fl
     return true;
 }
 
+bool Camera::Is_Previewing_Actor(const Sprite& actor) const
+{
+    if (!m_editor_preview_origin || actor.m_sprite_manager != m_sprite_manager)
+        return false;
+
+    const auto id = actor.Get_Collision_Id();
+    return std::any_of(m_preview_actor_poses.begin(), m_preview_actor_poses.end(),
+        [id](const PreviewActorPose& pose) { return pose.actor_id == id; });
+}
+
 void Camera::Stop_Editor_Path_Preview()
 {
     if (gp_hud)

@@ -92,6 +92,7 @@ namespace TSC {
                                         bool preview_sound = false);
         bool Has_Editor_Path_Preview() const { return m_editor_preview_origin.has_value(); }
         void Stop_Editor_Path_Preview();
+        bool Is_Previewing_Actor(const Sprite& actor) const;
 
         // center on the player with the given direction ( DIR_HORIZONTAL, DIR_VERTICAL and DIR_ALL )
         void Center(const ObjectDirection direction = DIR_ALL);

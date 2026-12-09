@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Draw cinematic preview actors at their preview positions in the level editor.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep actor ground contacts intact during cinematic editor previews.
 		(by Lauri Ojansivu)
 

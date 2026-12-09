@@ -646,6 +646,7 @@ namespace TSC {
         friend class SpriteManager;
         friend class MovingSprite;
 
+        bool Draws_Cinematic_Preview() const;
         std::vector<MovingSprite*> m_ground_riders;
 
         SpriteManager* m_player_scene = nullptr;
