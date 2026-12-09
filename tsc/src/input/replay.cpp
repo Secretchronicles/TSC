@@ -635,7 +635,7 @@ bool LevelReplay::Read_Frame(ReplayFrame& frame)
 
     // Bound the input buffer before reading from a replay supplied by the user.
     std::array<char, frame_record_buffer_size> line{};
-    if (!m_input.getline(line.data(), line.size()) || m_input.eof()) {
+    if (!m_input.getline(line.data(), line.size())) {
         if (m_input.eof() && !m_input.bad() && m_input.gcount() == 0) {
             if (m_require_end)
                 throw ReplayLevelError("The replay is missing its end record");
@@ -646,9 +646,14 @@ bool LevelReplay::Read_Frame(ReplayFrame& frame)
         throw ReplayLevelError("Truncated or oversized replay frame");
     }
 
+    // Versions 1 and 2 have no end record. Their last complete frame may
+    // end at EOF, where getline has not counted a newline.
+    const bool ends_at_eof = m_input.eof();
+    if (ends_at_eof && m_require_end)
+        throw ReplayLevelError("Truncated or oversized replay frame");
     if (m_check_level_loads && line[0] == 'L')
         throw ReplayLevelError("A level recorded in the replay did not load");
-    auto parser = Replay_Record(line.data(), m_input.gcount());
+    auto parser = Replay_Record(line.data(), m_input.gcount() + ends_at_eof);
     if (m_require_end && line[0] == 'E') {
         std::uint64_t frames;
         if (!Read_End_Record(parser, frames) || frames != m_frame_count ||

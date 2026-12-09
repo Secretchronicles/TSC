@@ -520,6 +520,11 @@ def test_replays(tsc, directory):
         legacy.write_text("\n".join(lines) + "\n", encoding="utf-8")
         run("UTC", "--play-replay", legacy, legacy_level)
         run("UTC", "--play-replay", legacy, error="This replay requires a level file")
+        if version <= 2:
+            legacy.write_text("\n".join(lines), encoding="utf-8")
+            run("UTC", "--play-replay", legacy, legacy_level, summary="Played 1 frames (0:00.031)")
+            legacy.write_text("\n".join([*lines[:-1], "0"]), encoding="utf-8")
+            run("UTC", "--play-replay", legacy, legacy_level, error="Invalid replay frame")
 
 
 if __name__ == "__main__":
