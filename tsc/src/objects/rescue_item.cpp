@@ -29,6 +29,7 @@
 #include "../scripting/events/activate_event.hpp"
 #include "../core/global_basic.hpp"
 #include "rescue_item.hpp"
+#include "../user/savegame/save_level.hpp"
 
 // Place it in front of most stuff
 #define RESCUE_ITEM_Z_POS 0.1299f
@@ -52,8 +53,14 @@ RescueItem::RescueItem(SpriteManager* p_sprite_manager)
 RescueItem::RescueItem(XmlAttributes& attributes, SpriteManager* manager)
     : RescueItem(manager)
 {
-    const auto item = attributes.fetch<int>("reserve_type", TYPE_BERRY_GROWTH);
-    Set_Item_Type(static_cast<SpriteType>(item));
+    const int item = attributes.exists("reserve_type")
+        ? SaveLevelObject::Read_Int(attributes, "reserve_type").value_or(TYPE_UNDEFINED)
+        : TYPE_BERRY_GROWTH;
+    // Validate the serialized value before converting it to the sprite enum.
+    if (item == TYPE_BERRY_GROWTH || item == TYPE_BERRY_ICE || item == TYPE_FIREPLANT)
+        Set_Item_Type(static_cast<SpriteType>(item));
+    else
+        Set_Item_Type(TYPE_UNDEFINED);
     Set_Pos(attributes.fetch<float>("posx", 0), attributes.fetch<float>("posy", 0), true);
 }
 

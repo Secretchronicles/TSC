@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Validate reserve item type codes before restoring the item.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep a reserve item’s actual power independent of its legacy sprite type.
 		(by Lauri Ojansivu)
 
