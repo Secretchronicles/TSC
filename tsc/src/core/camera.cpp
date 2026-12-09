@@ -503,7 +503,7 @@ void Camera::Restore_Editor_Path_Preview()
         actor->Set_Rotation_Z(pose.rotation);
         actor->Set_Scale_X(pose.scale_x);
         actor->Set_Scale_Y(pose.scale_y);
-        actor->Set_Runtime_Pos(pose.position.m_x, pose.position.m_y);
+        actor->Set_Runtime_Pos(pose.position.m_x, pose.position.m_y, false);
         actor->m_color.alpha = pose.alpha;
     }
     m_preview_actor_poses.clear();
@@ -632,7 +632,7 @@ void Camera::Update(void)
                                     moving->Reset_On_Ground();
                                 sprite->m_has_cinematic_pose = true;
                             }
-                            sprite->Set_Runtime_Pos(x, y);
+                            sprite->Set_Runtime_Pos(x, y, !preview);
                         };
                         if (move_group && actor->m_editor_group > 0) {
                             const GLPoint displacement(position.m_x - actor->m_pos_x,

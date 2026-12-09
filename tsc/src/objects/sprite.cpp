@@ -823,14 +823,14 @@ void Sprite::Set_Pos(float x, float y, bool new_startpos /* = false */)
     Set_Runtime_Pos(x, y);
 }
 
-void Sprite::Set_Runtime_Pos(float x, float y)
+void Sprite::Set_Runtime_Pos(float x, float y, bool update_ground_contacts)
 {
     const bool relocated = m_pos_x != x || m_pos_y != y;
     m_pos_x = x;
     m_pos_y = y;
     Update_Position_Rect();
 
-    if (!relocated)
+    if (!relocated || !update_ground_contacts)
         return;
 
     // A direct relocation bypasses movement collision checks.

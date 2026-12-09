@@ -214,7 +214,8 @@ namespace TSC {
 
         // Sets the Position
         void Set_Pos(float x, float y, bool new_startpos = false);
-        void Set_Runtime_Pos(float x, float y);
+        // Visual previews can relocate a sprite without altering ground contacts.
+        void Set_Runtime_Pos(float x, float y, bool update_ground_contacts = true);
         void Set_Pos_X(float x, bool new_startpos = false);
         void Set_Pos_Y(float y, bool new_startpos = false);
         // Set if active
