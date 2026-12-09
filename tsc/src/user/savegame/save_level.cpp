@@ -20,6 +20,7 @@
 #include "save_level.hpp"
 #include "../../core/game_core.hpp"
 #include "../../core/sprite_manager.hpp"
+#include "../../enemies/doom_larry.hpp"
 #include "../../enemies/furball.hpp"
 #include "../../level/level_loader.hpp"
 #include "../../objects/crate.hpp"
@@ -146,6 +147,12 @@ bool SaveLevelObject::Matches_Type(const Sprite& sprite) const
         return dynamic_cast<const MovingPlatform*>(&sprite) != nullptr;
     case TYPE_PATH:
         return dynamic_cast<const Path*>(&sprite) != nullptr;
+    case TYPE_LARRY:
+        return typeid(sprite) == typeid(Larry);
+    case TYPE_DOOM_LARRY:
+        return typeid(sprite) == typeid(DoomLarry);
+    case TYPE_MEGA_LARRY:
+        return typeid(sprite) == typeid(MegaLarry);
     default:
         return sprite.m_type == m_type;
     }
