@@ -86,9 +86,8 @@ void BaseBox::Load_Box_Properties(XmlAttributes& attributes)
     // Position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
 
-    // animation (`box_type' is set by subclasses’ constructors’ as default values)
-    // FIXME: This should be in the respective subclasses somehow
-    if (box_type != TYPE_SPIN_BOX && box_type != TYPE_TEXT_BOX)
+    // Text boxes load their own animation.
+    if (!dynamic_cast<const SpinBox*>(this) && !dynamic_cast<const TextBox*>(this))
         Set_Animation_Type(attributes.fetch("animation", m_anim_type));
 
     // Invisible
@@ -100,22 +99,18 @@ void BaseBox::Load_Box_Properties(XmlAttributes& attributes)
 
 std::string BaseBox::Get_XML_Type_Name()
 {
-    // return is just as good as break here
-    switch (box_type) {
-    case TYPE_SPIN_BOX:
+    if (dynamic_cast<const SpinBox*>(this))
         return "spin";
-    case TYPE_TEXT_BOX:
+    if (dynamic_cast<const TextBox*>(this))
         return "text";
-    default:
-        return "bonus";
-    }
+    return "bonus";
 }
 
 xmlpp::Element* BaseBox::Save_To_XML_Node(xmlpp::Element* p_element)
 {
     xmlpp::Element* p_node = MovingSprite::Save_To_XML_Node(p_element);
 
-    if (box_type != TYPE_SPIN_BOX && box_type != TYPE_TEXT_BOX) {
+    if (!dynamic_cast<const SpinBox*>(this) && !dynamic_cast<const TextBox*>(this)) {
         // animation type
         Add_Property(p_node, "animation", m_anim_type);
         // best possible item

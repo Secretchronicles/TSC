@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Serialize the box kind independently of its bonus item code.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Select box editor controls using the actual box class.
 		(by Lauri Ojansivu)
 
