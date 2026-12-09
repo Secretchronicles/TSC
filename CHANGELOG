@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Create the macOS package output directory before writing release artifacts.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Read sprite metadata with UTF-32 byte order marks.
 		(by Lauri Ojansivu)
 

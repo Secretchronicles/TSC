@@ -6,6 +6,7 @@ shopt -s nullglob
 install_dir="$1"
 build_dir="$2"
 output_dir="${3:-$build_dir}"
+mkdir -p -- "$output_dir"
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 binary="$install_dir/bin/tsc"
 config="$build_dir/config.hpp"
