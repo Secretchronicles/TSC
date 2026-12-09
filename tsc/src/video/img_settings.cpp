@@ -469,9 +469,9 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
         return read_integer(1, m_settings_temp->m_height);
     }
     else if (parts[0].compare("rotation") == 0) {
-        if (count < 2 || count > 5) {
+        if (count < 2 || count > 4) {
             cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error :" << endl;
-            cerr << "Error : " << parts[0] << " needs 2-5 parameters" << endl;
+            cerr << "Error : " << parts[0] << " needs 1-3 angles" << endl;
             return false;
         }
 
