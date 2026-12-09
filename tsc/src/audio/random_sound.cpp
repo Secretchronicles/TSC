@@ -31,6 +31,8 @@
 #include "../level/level_settings.hpp"
 #include "../level/level_editor.hpp"
 #include "../overworld/world_editor.hpp"
+#include "../user/savegame/save_level.hpp"
+#include <algorithm>
 
 namespace TSC {
 
@@ -58,12 +60,14 @@ RandomSound::RandomSound(XmlAttributes& attributes, SpriteManager* sprite_manage
     Set_Continuous(attributes.fetch<bool>("continuous", m_continuous));
 
     // delay
-    Set_Delay_Min(attributes.fetch<int>("delay_min", m_delay_min));
-    Set_Delay_Max(attributes.fetch<int>("delay_max", m_delay_max));
+    const int delay_min = SaveLevelObject::Read_Int(attributes, "delay_min").value_or(m_delay_min);
+    const int delay_max = SaveLevelObject::Read_Int(attributes, "delay_max").value_or(m_delay_max);
+    Set_Delay_Min(std::max(0, delay_min));
+    Set_Delay_Max(std::max(0, delay_max));
 
     // volume
-    Set_Volume_Min(attributes.fetch<float>("volume_min", m_volume_min));
-    Set_Volume_Max(attributes.fetch<float>("volume_max", m_volume_max));
+    Set_Volume_Min(SaveLevelObject::Read_Float(attributes, "volume_min").value_or(m_volume_min));
+    Set_Volume_Max(SaveLevelObject::Read_Float(attributes, "volume_max").value_or(m_volume_max));
 
     // volume reduction
     Set_Volume_Reduction_Begin(attributes.fetch<float>("volume_reduction_begin", m_volume_reduction_begin));
@@ -179,11 +183,8 @@ void RandomSound::Set_Continuous(bool continuous)
 
 void RandomSound::Set_Delay_Min(unsigned int delay)
 {
-    if (delay < 20) {
-        delay = 20;
-    }
-
-    m_delay_min = delay;
+    m_delay_min = std::max(20u, delay);
+    m_delay_max = std::max(m_delay_min, m_delay_max);
 }
 
 unsigned int RandomSound::Get_Delay_Min(void) const
@@ -193,14 +194,7 @@ unsigned int RandomSound::Get_Delay_Min(void) const
 
 void RandomSound::Set_Delay_Max(unsigned int delay)
 {
-    if (delay < 20) {
-        delay = 20;
-    }
-    else if (delay < m_delay_min) {
-        delay = m_delay_min;
-    }
-
-    m_delay_max = delay;
+    m_delay_max = std::max(m_delay_min, delay);
 }
 
 unsigned int RandomSound::Get_Delay_Max(void) const
@@ -210,17 +204,7 @@ unsigned int RandomSound::Get_Delay_Max(void) const
 
 void RandomSound::Set_Volume_Min(float volume)
 {
-    if (volume < 0.1f) {
-        volume = 0.1f;
-    }
-    else if (volume > m_volume_max) {
-        volume = m_volume_max;
-    }
-    else if (volume > 100.0f) {
-        volume = 100.0f;
-    }
-
-    m_volume_min = volume;
+    m_volume_min = std::clamp(volume, 0.1f, m_volume_max);
 }
 
 float RandomSound::Get_Volume_Min(void) const
@@ -230,17 +214,7 @@ float RandomSound::Get_Volume_Min(void) const
 
 void RandomSound::Set_Volume_Max(float volume)
 {
-    if (volume < 0.1f) {
-        volume = 0.1f;
-    }
-    else if (volume < m_volume_min) {
-        volume = m_volume_min;
-    }
-    else if (volume > 100.0f) {
-        volume = 100.0f;
-    }
-
-    m_volume_max = volume;
+    m_volume_max = std::clamp(volume, m_volume_min, 100.0f);
 }
 
 float RandomSound::Get_Volume_Max(void) const
@@ -540,7 +514,7 @@ bool RandomSound::Editor_Delay_Min_Text_Changed(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
 
-    Set_Delay_Min(string_to_int(str_text));
+    Set_Delay_Min(std::max(0, string_to_int(str_text)));
 
     return true;
 }
@@ -550,7 +524,7 @@ bool RandomSound::Editor_Delay_Max_Text_Changed(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
 
-    Set_Delay_Max(string_to_int(str_text));
+    Set_Delay_Max(std::max(0, string_to_int(str_text)));
 
     return true;
 }
