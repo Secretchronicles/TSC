@@ -583,7 +583,7 @@ void SavegameLoader::handle_player()
     if (const auto grounded = SaveLevelObject::Read_Int(m_current_properties, "player_on_ground");
         grounded && (*grounded == 0 || *grounded == 1))
         mp_save->m_player_on_ground = *grounded == 1;
-    const int gravity = m_current_properties.fetch<int>("player_gravity", DIR_UNDEFINED);
+    const int gravity = SaveLevelObject::Read_Int(m_current_properties, "player_gravity").value_or(DIR_UNDEFINED);
     if (gravity == DIR_DOWN || gravity == DIR_UP || gravity == DIR_LEFT || gravity == DIR_RIGHT)
         mp_save->m_player_gravity = static_cast<ObjectDirection>(gravity);
     if (m_current_properties.exists("player_gravity_tuning")) {
@@ -596,7 +596,7 @@ void SavegameLoader::handle_player()
             std::isfinite(scale) && scale >= 0.0f && std::isfinite(terminal_velocity))
             mp_save->m_player_gravity_tuning = Save::PlayerGravityTuning{scale, terminal_velocity, parachute};
     }
-    const int direction = m_current_properties.fetch<int>("player_direction", DIR_UNDEFINED);
+    const int direction = SaveLevelObject::Read_Int(m_current_properties, "player_direction").value_or(DIR_UNDEFINED);
     if (direction == DIR_LEFT || direction == DIR_RIGHT)
         mp_save->m_player_direction = static_cast<ObjectDirection>(direction);
     if (!m_current_properties.exists("itembox_item"))
