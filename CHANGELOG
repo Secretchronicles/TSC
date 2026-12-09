@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Reject levels with an explicitly empty engine version.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Reject fractional modern level engine versions instead of converting them as older levels.
 		(by Lauri Ojansivu)
 

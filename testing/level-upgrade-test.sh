@@ -321,6 +321,17 @@ for operation in --check-level --upgrade-level; do
     grep -q 'Invalid level engine version' "$scratch/error"
 done
 
+# Only an omitted version denotes the oldest format.
+sed 's/value="40"/value=""/' "$scratch/original" > "$scratch/empty-version.smclvl"
+for operation in --check-level --upgrade-level; do
+    if "$tsc" "$operation" "$scratch/empty-version.smclvl" > "$scratch/refused" 2> "$scratch/error"; then
+        echo "Unexpected acceptance of an empty engine version" >&2
+        exit 1
+    fi
+    test ! -s "$scratch/refused"
+    grep -q 'Invalid level engine version' "$scratch/error"
+done
+
 cat > "$scratch/duplicate-version.smclvl" <<'XML'
 <level><information>
   <Property name="engine_version" value="21"/>

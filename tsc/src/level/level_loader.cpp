@@ -52,7 +52,7 @@ namespace {
 int Read_Engine_Version(const XmlAttributes& properties, const fs::path& filename)
 {
     const auto value = properties.find("engine_version");
-    if (value == properties.end() || value->second.empty())
+    if (value == properties.end())
         return 0;
     const auto& text = value->second;
 
