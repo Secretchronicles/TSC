@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Recognize water and quicksand by their C++ classes during movement.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Count actual bonus boxes and moving platforms in the debug window.
 		(by Lauri Ojansivu)
 

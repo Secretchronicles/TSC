@@ -1030,13 +1030,14 @@ bool LevelPlayer::Update_Swimming(float horizontal, float vertical)
     const Water* water = nullptr;
     bool head_submerged = false;
     for (const auto* target : nearby) {
-        if (target->m_type != TYPE_WATER || !target->m_active)
+        const auto* volume = dynamic_cast<const Water*>(target);
+        if (!volume || !volume->m_active)
             continue;
         const auto& bounds = target->m_col_rect;
         if (center_x < bounds.m_x || center_x >= bounds.m_x + bounds.m_w)
             continue;
         if (!water && center_y >= bounds.m_y && center_y < bounds.m_y + bounds.m_h)
-            water = static_cast<const Water*>(target);
+            water = volume;
         if (head_y >= bounds.m_y && head_y < bounds.m_y + bounds.m_h)
             head_submerged = true;
     }
@@ -1095,9 +1096,9 @@ void LevelPlayer::Update_Quicksand(const SpriteList& nearby)
     bool head_submerged = false;
     const GLPoint head(m_col_rect.m_x + m_col_rect.m_w * 0.5f, m_col_rect.m_y);
     for (const auto* target : nearby) {
-        if (target->m_type != TYPE_QUICKSAND || !target->m_active)
+        const auto* sand = dynamic_cast<const Quicksand*>(target);
+        if (!sand || !sand->m_active)
             continue;
-        const auto* sand = static_cast<const Quicksand*>(target);
         m_quicksand_speed = m_quicksand_speed == 0.0f
             ? sand->Sink_Speed() : std::min(m_quicksand_speed, sand->Sink_Speed());
         const auto& bounds = sand->m_col_rect;

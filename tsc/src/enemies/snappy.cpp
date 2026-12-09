@@ -62,11 +62,13 @@ void Snappy::Update()
     const float center_y = m_col_rect.m_y + m_col_rect.m_h * 0.5f;
     const Water* water = nullptr;
     for (const auto* target : nearby) {
-        const auto& bounds = target->m_col_rect;
-        if (target->m_type == TYPE_WATER && target->m_active &&
-            center_x >= bounds.m_x && center_x < bounds.m_x + bounds.m_w &&
+        const auto* volume = dynamic_cast<const Water*>(target);
+        if (!volume || !volume->m_active)
+            continue;
+        const auto& bounds = volume->m_col_rect;
+        if (center_x >= bounds.m_x && center_x < bounds.m_x + bounds.m_w &&
             center_y >= bounds.m_y && center_y < bounds.m_y + bounds.m_h) {
-            water = static_cast<const Water*>(target);
+            water = volume;
             break;
         }
     }
