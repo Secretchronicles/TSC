@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Select matching object classes in the level editor without mixing unrelated objects.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Count level exits inside secret areas once, including when secret areas overlap.
 		(by Lauri Ojansivu)
 

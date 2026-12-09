@@ -22,6 +22,9 @@
 #include "../../video/img_settings.hpp"
 #include "../../objects/level_exit.hpp"
 #include "../../objects/level_entry.hpp"
+#include "../../objects/powerups/berry.hpp"
+#include "../../objects/rescue_item.hpp"
+#include "../../enemies/furball.hpp"
 #include "../errors.hpp"
 #include "editor.hpp"
 #include <CEGUI/BasicImage.h>
@@ -1373,29 +1376,33 @@ void Editor::Select_Same_Object_Types(const Sprite* obj)
         return;
     }
 
-    bool is_basic_sprite = false;
+    const bool is_basic_sprite = obj->Is_Basic_Sprite();
+    if (is_basic_sprite && !obj->m_start_image)
+        return;
 
-    if (obj->Is_Basic_Sprite()) {
-        if (!obj->m_start_image) {
-            return;
+    const auto* furball = dynamic_cast<const Furball*>(obj);
+    const auto* berry = dynamic_cast<const Berry*>(obj);
+    const bool is_reserve = dynamic_cast<const RescueItem*>(obj) != nullptr;
+
+    for (auto* candidate : mp_edited_sprite_manager->objects) {
+        if (furball) {
+            // Keep the ordinary Furball variants together and bosses separate.
+            const auto* other = dynamic_cast<const Furball*>(candidate);
+            if (!other || other->Is_Boss() != furball->Is_Boss())
+                continue;
         }
-
-        is_basic_sprite = true;
-    }
-
-    // sprite manager
-    for (SpriteList::iterator itr = mp_edited_sprite_manager->objects.begin(); itr != mp_edited_sprite_manager->objects.end(); ++itr) {
-        Sprite* game_obj = (*itr);
-
-        if (game_obj->m_type != obj->m_type) {
+        else if (typeid(*candidate) != typeid(*obj)) {
             continue;
         }
 
-        if (is_basic_sprite && game_obj->m_start_image != obj->m_start_image) {
+        if (is_basic_sprite && candidate->m_start_image != obj->m_start_image)
             continue;
-        }
+        if (berry && static_cast<const Berry*>(candidate)->Variant_Type() != berry->Variant_Type())
+            continue;
+        if (is_reserve && candidate->m_type != obj->m_type)
+            continue;
 
-        pMouseCursor->Add_Selected_Object(game_obj, true);
+        pMouseCursor->Add_Selected_Object(candidate, true);
     }
 }
 
