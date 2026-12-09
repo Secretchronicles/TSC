@@ -585,10 +585,8 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
             return false;
         }
 
-        // Mark the image obsolete.
-        if (enabled) {
-            m_settings_temp->m_obsolete = true;
-        }
+        // A later directive can clear an inherited obsolete flag.
+        m_settings_temp->m_obsolete = enabled != 0;
     }
     else {
         cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error : ";

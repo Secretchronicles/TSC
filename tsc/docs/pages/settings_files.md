@@ -78,6 +78,7 @@ name Blue_Small_Horizontal
   tags are listed in [level_menu.xml](../../data/editor/level_menu.xml)
   and [world_menu.xml](../../data/editor/world_menu.xml).
 - `obsolete 1` marks the image as obsolete. Existing sprites still load,
-  and the editor overlays their collision rectangles in red.
+  and the editor overlays their collision rectangles in red. Use
+  `obsolete 0` after a base directive to clear an inherited flag.
 - `author NAME` and `license LICENSE` record the asset's attribution.
   The parser accepts `license` as a note for readers.
