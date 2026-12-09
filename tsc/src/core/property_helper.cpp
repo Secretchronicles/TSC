@@ -19,7 +19,20 @@
 #include "../video/color.hpp"
 #include "../objects/sprite.hpp"
 
+#include <limits>
+#include <locale>
+#include <sstream>
+
 namespace TSC {
+
+std::string float_to_roundtrip_string(float value)
+{
+    std::ostringstream output;
+    output.imbue(std::locale::classic());
+    output.precision(std::numeric_limits<float>::max_digits10);
+    output << value;
+    return output.str();
+}
 
 void string_replace_all(std::string& str, const std::string& search, const std::string& format)
 {

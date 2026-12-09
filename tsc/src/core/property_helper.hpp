@@ -77,6 +77,9 @@ namespace TSC {
      * keep_zeros: keep trailing zeros in the fractional part
     */
     std::string float_to_string(double value, int prec = 6, bool keep_zeros = true);
+
+    // Locale-independent representation that preserves the float when read back.
+    std::string float_to_roundtrip_string(float value);
 // Return the string as a number
     int string_to_int(const std::string& str);
     uint64_t string_to_int64(const std::string& str);

@@ -152,7 +152,7 @@ xmlpp::Element* ArmyBoss::Save_To_XML_Node(xmlpp::Element* p_element)
     Add_Property(p_node, "direction", Get_Direction_Name(m_start_direction));
     Add_Property(p_node, "max_hit_count", m_max_hits);
     Add_Property(p_node, "max_downgrade_count", m_max_downgrade_count);
-    Add_Property(p_node, "shell_time", m_shell_time);
+    Add_Property(p_node, "shell_time", float_to_roundtrip_string(m_shell_time));
     Add_Property(p_node, "level_ends_if_killed", m_level_ends_if_killed);
 
     return p_node;
@@ -1130,7 +1130,7 @@ void ArmyBoss::Editor_Activate(void)
     pLevel_Editor->Add_Config_Widget(UTF8_("Shell Time"), UTF8_("Time running as shell to rise again"), editbox);
 
     // editbox->setValidationString("[+]?[0-9]*\\.?[0-9]*");
-    editbox->setText(float_to_string(m_shell_time, 6, false));
+    editbox->setText(float_to_roundtrip_string(m_shell_time));
     editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&ArmyBoss::Editor_Shell_Time_Text_Changed, this));
 
     // level ends if killed

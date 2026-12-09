@@ -113,11 +113,7 @@ std::optional<float> SaveLevelObject::Read_Float(const XmlAttributes& properties
 
 void SaveLevelObject::Write_Float(xmlpp::Element* element, const char* name, float value)
 {
-    std::ostringstream output;
-    output.imbue(std::locale::classic());
-    output.precision(std::numeric_limits<float>::max_digits10);
-    output << value;
-    Add_Property(element, name, output.str());
+    Add_Property(element, name, float_to_roundtrip_string(value));
 }
 
 
