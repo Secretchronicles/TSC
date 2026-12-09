@@ -399,11 +399,16 @@ bool Camera::Play_Path(const std::string& identifier, float speed, float hold_ti
     m_path_waypoint = std::move(waypoint);
     m_x_offset = 0.0f;
     if (restore) {
-        const auto& segment = m_path->m_path->m_segments[start_segment];
+        const auto& segments = m_path->m_path->m_segments;
+        const auto& segment = segments[start_segment];
         m_path->m_current_segment_pos = std::clamp(restore->distance, 0.0f, segment.m_distance);
         m_path->m_pos_x = segment.m_x1 + segment.m_ux * m_path->m_current_segment_pos;
         m_path->m_pos_y = segment.m_y1 + segment.m_uy * m_path->m_current_segment_pos;
-        m_path_segment_hold_ticks = restore->segment_hold_ticks;
+        // The cursor advances to the next segment before a waypoint hold starts.
+        const auto* waypoint = restore->at_end ? &segments.back()
+            : start_segment > 0 ? &segments[start_segment - 1] : nullptr;
+        const float waypoint_hold_ticks = waypoint ? waypoint->m_camera_pause_seconds * speedfactor_fps : 0.0f;
+        m_path_segment_hold_ticks = std::min(restore->segment_hold_ticks, waypoint_hold_ticks);
         m_path_hold_ticks = std::min(restore->end_hold_ticks, hold_ticks);
         m_path_at_end = restore->at_end;
         Set_Pos(restore->x, restore->y);
