@@ -407,14 +407,15 @@ void Enemy::Collide_Ghost_Path()
         route.m_path_identifier = identifier;
         route.Set_Sprite_Manager(m_sprite_manager);
     }
-    if (!route.m_path || m_ghost_path_position_pending) {
+    if (!route.m_path || m_ghost_path_position_pending)
         route.Set_Path_Identifier(route.m_path_identifier);
-        if (!route.m_path || route.m_path->m_segments.empty()) {
-            MovingSprite::Collide_Move();
-            return;
-        }
+    if (!route.m_path || route.m_path->m_segments.empty()) {
+        MovingSprite::Collide_Move();
+        return;
+    }
 
-        if (m_ghost_path_position_pending && saved_segment < route.m_path->m_segments.size()) {
+    if (m_ghost_path_position_pending) {
+        if (saved_segment < route.m_path->m_segments.size()) {
             const auto& line = route.m_path->m_segments[saved_segment];
             route.m_current_segment = saved_segment;
             route.m_current_segment_pos = std::clamp(saved_offset, 0.0f, line.m_distance);
@@ -424,8 +425,6 @@ void Enemy::Collide_Ghost_Path()
         }
         m_ghost_path_position_pending = false;
     }
-    if (route.m_path->m_segments.empty())
-        return;
 
     // Calculate the desired route position, then let normal collision handling move the enemy.
     const auto segment = route.m_current_segment;
