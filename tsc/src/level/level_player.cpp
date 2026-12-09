@@ -829,16 +829,9 @@ void LevelPlayer::Update_Staying(void)
             }
         }
 
-        // walk on spika
-        if (m_ground_object->m_type == TYPE_SPIKA) {
-            MovingSprite* moving_ground_object = static_cast<MovingSprite*>(m_ground_object);
-
-            if (moving_ground_object->m_velx < 0.0f) {
-                m_walk_count -= moving_ground_object->m_velx * pFramerate->m_speed_factor * 0.1f;
-            }
-            else if (moving_ground_object->m_velx > 0.0f) {
-                m_walk_count += moving_ground_object->m_velx * pFramerate->m_speed_factor * 0.1f;
-            }
+        // Animate Alex's steps on a moving Spika in either direction.
+        if (const auto* spika = dynamic_cast<const Spika*>(m_ground_object)) {
+            m_walk_count += std::abs(spika->m_velx) * pFramerate->m_speed_factor * 0.1f;
         }
         // if not moving anymore
         else if (Is_Float_Equal(m_velx, 0.0f)) {

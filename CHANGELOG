@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Recognize Spika by its class when animating Alex on moving ground.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep valid sprite dimensions when image settings contain negative sizes.
 		(by Lauri Ojansivu)
 
