@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Validate projectile direction, origin and effect IDs when loading level data.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Validate particle emitter quotas and clipping modes when loading levels.
 		(by Lauri Ojansivu)
 

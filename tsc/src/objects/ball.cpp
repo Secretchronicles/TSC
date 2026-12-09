@@ -55,20 +55,28 @@ Ball::Ball(XmlAttributes& attributes, SpriteManager* sprite_manager)
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
 
-    // direction
-    m_direction = static_cast<ObjectDirection>(string_to_int(attributes["direction"]));
+    const int direction = SaveLevelObject::Read_Int(attributes, "direction").value_or(DIR_LEFT);
+    m_direction = direction >= DIR_UNDEFINED && direction <= DIR_LAST
+        ? static_cast<ObjectDirection>(direction) : DIR_LEFT;
 
-    // origin array and type
-    Set_Origin(static_cast<ArrayType>(string_to_int(attributes["origin_array"])),
-               static_cast<SpriteType>(string_to_int(attributes["origin_type"])));
+    const int array = SaveLevelObject::Read_Int(attributes, "origin_array").value_or(ARRAY_UNDEFINED);
+    const int type = SaveLevelObject::Read_Int(attributes, "origin_type").value_or(TYPE_UNDEFINED);
+    Set_Origin(array >= ARRAY_UNDEFINED && array <= ARRAY_LAVA ? static_cast<ArrayType>(array) : ARRAY_UNDEFINED,
+               type >= TYPE_UNDEFINED && type <= TYPE_MOUSECURSOR ? static_cast<SpriteType>(type) : TYPE_UNDEFINED);
 
     // Older Shooterplant shots did not record their gravity override.
     const float default_gravity = m_origin_type == TYPE_SHOOTERPLANT ? 0.0f : m_gravity_max;
     const float gravity = attributes.fetch<float>("gravity_max", default_gravity);
     m_gravity_max = std::isfinite(gravity) ? gravity : default_gravity;
 
-    // type
-    Set_Ball_Type(static_cast<BallEffect>(string_to_int(attributes["ball_type"])));
+    const auto effect = SaveLevelObject::Read_Int(attributes, "ball_type");
+    if (effect && *effect >= FIREBALL_DEFAULT && *effect <= ICEBALL_EXPLOSION)
+        Set_Ball_Type(static_cast<BallEffect>(*effect));
+    else {
+        Clear_Images();
+        cerr << "Warning : Invalid ball type in level data" << endl;
+        MovingSprite::Destroy();
+    }
 }
 
 
