@@ -324,6 +324,48 @@ jobs:
           pattern: windows-*
           path: parts
 
+      - name: Verify combined installer exit codes
+        shell: bash
+        run: |
+          set -euo pipefail
+          makensis="/c/Program Files (x86)/NSIS/makensis.exe"
+          mkdir -p combined-smoke/combined combined-smoke/dist
+          {
+            printf '!define TSC_VERSION "smoke"\n'
+            cat .github/scripts/windows-combined.nsi
+          } > combined-smoke/combined/tsc.nsi
+
+          # The x64 runner should never pick the 32-bit child, which returns 42.
+          make_child() {
+            local arch="$1" code="$2"
+            cat > "combined-smoke/combined/child-$arch.nsi" <<NSI
+          Name "TSC installer test ($arch)"
+          OutFile "tsc-$arch.exe"
+          SilentInstall silent
+          Section
+            SetErrorLevel $code
+          SectionEnd
+          NSI
+            "$makensis" "combined-smoke/combined/child-$arch.nsi"
+          }
+
+          make_child win32 42
+          for expected in 0 37; do
+            make_child win64 "$expected"
+            "$makensis" combined-smoke/combined/tsc.nsi
+            export TSC_SMOKE_INSTALLER="$(cygpath -aw combined-smoke/dist/TSC-smoke-windows.exe)"
+            actual=0
+            powershell.exe -NoProfile -NonInteractive -Command '
+              $ErrorActionPreference = "Stop"
+              $installer = Start-Process -FilePath $env:TSC_SMOKE_INSTALLER -ArgumentList "/S" -Wait -PassThru
+              exit $installer.ExitCode
+            ' || actual=$?
+            if [[ "$actual" != "$expected" ]]; then
+              echo "::error::Combined installer returned $actual. Expected $expected."
+              exit 1
+            fi
+          done
+
       - name: Weld them into one installer, if both are there
         shell: bash
         run: |
@@ -344,38 +386,10 @@ jobs:
           mkdir -p combined dist
           cp "$win64" combined/tsc-win64.exe
           cp "$win32" combined/tsc-win32.exe
-          cat > combined/tsc.nsi <<NSI
-          !include "x64.nsh"
-          Name "The Secret Chronicles of Dr. M. ${version}"
-          OutFile "..\\dist\\TSC-${version}-windows.exe"
-          RequestExecutionLevel admin
-          SilentInstall normal
-          Page instfiles
-          Section
-            ClearErrors
-            InitPluginsDir
-            SetOutPath "\$PLUGINSDIR"
-            \${If} \${RunningX64}
-              File /oname=tsc-child.exe "tsc-win64.exe"
-            \${Else}
-              File /oname=tsc-child.exe "tsc-win32.exe"
-            \${EndIf}
-            \${If} \${Errors}
-              SetErrorLevel 1
-              Abort "Could not extract the TSC installer."
-            \${EndIf}
-
-            ExecWait '"\$PLUGINSDIR\\tsc-child.exe" /S' \$0
-            \${If} \${Errors}
-              SetErrorLevel 1
-              Abort "Could not start the TSC installer."
-            \${EndIf}
-            \${If} \$0 != 0
-              SetErrorLevel \$0
-              Abort "The TSC installer exited with code \$0."
-            \${EndIf}
-          SectionEnd
-          NSI
+          {
+            printf '!define TSC_VERSION "%s"\n' "$version"
+            cat .github/scripts/windows-combined.nsi
+          } > combined/tsc.nsi
 
           "/c/Program Files (x86)/NSIS/makensis.exe" combined/tsc.nsi
 

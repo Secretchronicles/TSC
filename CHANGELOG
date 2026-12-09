@@ -1,5 +1,11 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Exercise the combined installer on the Windows release runner with
+	  both successful and failing child installers.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Report failures from the selected installer when running the
 	  combined Windows installer.
 		(by Lauri Ojansivu)
