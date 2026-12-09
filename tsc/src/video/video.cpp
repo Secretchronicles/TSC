@@ -872,14 +872,24 @@ fs::path Video::Image_Cache_Path(const fs::path& filename, const fs::path& cache
     if (cache_dir.empty())
         return {};
 
-    // If the optional cache key cannot be resolved, load the source artwork directly.
+    const std::filesystem::path source(filename.native());
+    const std::filesystem::path game_data(pResource_Manager->Get_Game_Data_Directory().native());
+
+    // If the source cannot be resolved within the game data, load it without caching.
     std::error_code error;
-    const auto relative = std::filesystem::relative(filename.native(),
-        pResource_Manager->Get_Game_Data_Directory().native(), error);
-    if (error || relative.empty() || relative.is_absolute() || *relative.begin() == "..")
+    const auto resolved = std::filesystem::relative(source, game_data, error);
+    if (error || resolved.empty() || resolved.is_absolute() || *resolved.begin() == "..")
         return {};
 
-    return cache_dir / fs::path(relative.native());
+    // Use the requested name for the cache because linked PNGs can have different sidecars.
+    const std::filesystem::path parent("..");
+    if (std::find(source.begin(), source.end(), parent) != source.end())
+        return {};
+    const auto key = source.lexically_normal().lexically_relative(game_data.lexically_normal());
+    if (key.empty() || key.is_absolute() || *key.begin() == parent)
+        return {};
+
+    return cache_dir / fs::path(key.native());
 }
 
 Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool load_settings /* = true */, bool print_errors /* = true */) const

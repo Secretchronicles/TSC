@@ -175,9 +175,9 @@ fs::path ResourceManager::Get_User_Imgcache_Directory()
 
 fs::path ResourceManager::Get_User_Pixmaps_Directory()
 {
-    // Older cached textures were downsampled without weighting by alpha.
+    // Earlier cache entries could mix dimensions when linked PNGs shared a cache key.
     const std::string resolution = int_to_string(pPreferences->m_video_screen_w) + "x" +
-        int_to_string(pPreferences->m_video_screen_h) + "-rgba2";
+        int_to_string(pPreferences->m_video_screen_h) + "-rgba3";
     return Get_User_Imgcache_Directory() / utf8_to_path(resolution);
 }
 
