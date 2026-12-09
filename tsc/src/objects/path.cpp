@@ -523,7 +523,7 @@ void Path::Normalize_Segment_Sound_Paths(XmlAttributes& attributes)
     }
 }
 
-void Path::Load_Segments(XmlAttributes& attributes)
+bool Path::Load_Segments(XmlAttributes& attributes)
 {
     Normalize_Segment_Sound_Paths(attributes);
     std::vector<PathSegment> segments;
@@ -541,14 +541,14 @@ void Path::Load_Segments(XmlAttributes& attributes)
         const auto y2 = SaveLevelObject::Read_Float(attributes, key + "_y2");
         if (!x1 || !y1 || !x2 || !y2) {
             std::cerr << "Ignoring path geometry with invalid coordinates in segment " << count << std::endl;
-            return;
+            return false;
         }
 
         PathSegment obj;
         obj.Set_Pos(*x1, *y1, *x2, *y2);
         if (!std::isfinite(obj.m_distance)) {
             std::cerr << "Ignoring path geometry with an invalid length in segment " << count << std::endl;
-            return;
+            return false;
         }
 
         if (const auto pause = SaveLevelObject::Read_Float(attributes, "segment_" + str_pos + "_camera_pause"))
@@ -595,6 +595,7 @@ void Path::Load_Segments(XmlAttributes& attributes)
         segments.push_back(std::move(obj));
     }
     m_segments = std::move(segments);
+    return true;
 }
 
 Path::~Path(void)
@@ -729,7 +730,8 @@ void Path::Load_From_Savegame(SaveLevelObject* save_object)
 
     auto attributes = save_object->m_properties;
 
-    Load_Segments(attributes);
+    if (!Load_Segments(attributes))
+        return;
     Set_Show_Line(attributes.fetch<bool>("show_line", m_show_line));
     Set_Rewind(attributes.fetch<bool>("rewind", m_rewind));
     if (m_identifier != attributes["identifier"])

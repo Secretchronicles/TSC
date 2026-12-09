@@ -200,7 +200,7 @@ namespace TSC {
         }
 
     private:
-        void Load_Segments(XmlAttributes& attributes);
+        bool Load_Segments(XmlAttributes& attributes);
         void Save_Path_Properties(xmlpp::Element* node) const;
 
     public:
