@@ -266,9 +266,8 @@ bool ImageSet::Set_Image_Set(const std::string& name, bool new_startimage /* =fa
     NameMap::iterator it = m_named_ranges.find(name);
 
     if(it == m_named_ranges.end()) {
+        // Keep the current frame and animation when the requested set is unavailable.
         cerr << "Warning: Named image set not found: " << name << " " << Get_Identity() << endl;
-        Set_Image_Num(-1, new_startimage);
-        Set_Animation(false);
         return false;
     }
     else {

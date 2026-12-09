@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep the current sprite image and playback when a named image set is unavailable.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Allow additional cinematic actor tracks to place actors only at the waypoint.
 		(by Lauri Ojansivu)
 
