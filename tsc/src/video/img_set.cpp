@@ -296,6 +296,12 @@ void ImageSet::Set_Image_Num(const int num, bool new_startimage /* = false */)
         return;
     }
 
+    if (num >= static_cast<int>(m_images.size())) {
+        TSC_DEBUG_LOG("Warning : Object image number " << num << " outside the array size "
+                      << m_images.size() << " " << Get_Identity() << "\n");
+        return;
+    }
+
     m_curr_img = num;
 
     if (m_curr_img < 0) {
@@ -304,12 +310,8 @@ void ImageSet::Set_Image_Num(const int num, bool new_startimage /* = false */)
         // then tries to acces m_image. Perhaps this should set some type of blank image instead.
         Set_Image_Set_Image(NULL, new_startimage);
     }
-    else if (m_curr_img < static_cast<int>(m_images.size())) {
-        Set_Image_Set_Image(m_images[m_curr_img].m_image, new_startimage);
-    }
     else {
-        TSC_DEBUG_LOG("Warning : Object image number " << m_curr_img << " bigger as the array size "
-                      << m_images.size() << " " << Get_Identity() << "\n");
+        Set_Image_Set_Image(m_images[m_curr_img].m_image, new_startimage);
     }
 }
 

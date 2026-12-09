@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep the selected image and animation cursor when a requested frame is missing.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep animation playback within the available frames when images are missing.
 		(by Lauri Ojansivu)
 
