@@ -341,8 +341,13 @@ void ImageSet::Update_Animation(void)
     }
     m_anim_last_update = pFramerate->m_update_serial;
 
-    // if not valid
-    if (!m_anim_enabled || m_anim_paused || m_anim_img_end == 0) {
+    if (!m_anim_enabled || m_anim_paused || m_anim_img_end == 0 || m_images.empty()) {
+        return;
+    }
+
+    // Some frames may be missing, even if the caller uses a fixed frame range.
+    const int last_frame = std::min(m_anim_img_end, static_cast<int>(m_images.size()) - 1);
+    if (m_anim_img_start < 0 || last_frame < m_anim_img_start) {
         return;
     }
 
@@ -360,10 +365,10 @@ void ImageSet::Update_Animation(void)
     if (static_cast<uint32_t>(m_anim_counter * m_anim_mod) >= image.m_time) {
         // leave old image
         const int branch_target = image.Leave();
-        if (branch_target >= 0 && branch_target <= m_anim_img_end - m_anim_img_start) {
+        if (branch_target >= 0 && branch_target <= last_frame - m_anim_img_start) {
             Set_Image_Num(m_anim_img_start + branch_target);
         }
-        else if (m_curr_img >= m_anim_img_end) {
+        else if (m_curr_img >= last_frame) {
             Set_Image_Num(m_anim_img_start);
         }
         else {
