@@ -647,6 +647,10 @@ void Enemy::Load_From_Savegame(SaveLevelObject* save_object)
         Set_Custom_Scale(*scale);
 
     Load_Ghost_Settings(save_object->m_properties);
+    if (m_ghost_flicker) {
+        if (const auto phase = save_object->Read_Float("ghost_flicker_phase"))
+            m_ghost_phase = *phase;
+    }
 
     if (save_object->Read_Int("dead").value_or(0) <= 0)
         return;
@@ -954,8 +958,10 @@ void Enemy::Save_Ghost_Settings(xmlpp::Element* element, bool save_progress) con
     const char* style = m_ghost_tint == GhostTint::White ? "white"
         : m_ghost_tint == GhostTint::Blue ? "blue" : "original";
     Add_Property(element, "ghost_style", std::string(style));
-    Add_Property(element, "ghost_opacity", m_ghost_opacity);
+    Add_Property(element, "ghost_opacity", float_to_roundtrip_string(m_ghost_opacity));
     Add_Property(element, "ghost_flicker", static_cast<int>(m_ghost_flicker));
+    if (save_progress && m_ghost_flicker)
+        SaveLevelObject::Write_Float(element, "ghost_flicker_phase", m_ghost_phase);
 }
 
 std::string Enemy::Create_Name() const
