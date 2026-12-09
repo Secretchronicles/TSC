@@ -60,9 +60,11 @@ library_paths() {
 }
 
 minimum_os() {
-    otool -arch "$arch" -l "$1" | awk '$1 == "minos" {print $2; exit}
-       $1 == "cmd" && $2 == "LC_VERSION_MIN_MACOSX" {legacy=1}
-       legacy && $1 == "version" {print $2; exit}'
+    # Read every line so the tool does not fail on a closed pipe with many load commands.
+    otool -arch "$arch" -l "$1" | awk '
+        $1 == "cmd" {legacy = ($2 == "LC_VERSION_MIN_MACOSX")}
+        !minimum && ($1 == "minos" || (legacy && $1 == "version")) {minimum = $2}
+        END {if (!minimum) exit 1; print minimum}'
 }
 
 resolve_dependency() {
@@ -149,7 +151,12 @@ bundle_dependencies "$binary" "$contents/MacOS/tsc" '@loader_path/../Frameworks'
 
 # Advertise the newest deployment target among the executable and its libraries.
 min_os="$(
-    for object in "$contents/MacOS/tsc" "$frameworks/"*.dylib; do minimum_os "$object"; done |
+    for object in "$contents/MacOS/tsc" "$frameworks/"*.dylib; do
+        if ! minimum_os "$object"; then
+            printf 'Cannot determine minimum macOS version for %s\n' "$object" >&2
+            exit 1
+        fi
+    done |
         sort -t . -k1,1n -k2,2n -k3,3n | tail -1
 )"
 cat > "$contents/Info.plist" <<PLIST
