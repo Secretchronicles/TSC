@@ -89,15 +89,8 @@ namespace TSC {
         bool Is_Included(const Sprite* obj);
         // returns true if the given array type was found in the list
         bool Is_Included(const ArrayType type);
-        // returns true if the sprite type was found in the list
-        bool Is_Included(const SpriteType type);
         // returns true if the validation type was found in the list
         bool Is_Included(const CollisionValidType type);
-
-        // returns the first found sprite if the given array type was found
-        ObjectCollision* Find_First(const ArrayType type);
-        // returns the first found sprite if the given sprite type was found
-        ObjectCollision* Find_First(const SpriteType type);
     };
 
     /* *** *** *** *** *** *** *** functions *** *** *** *** *** *** *** *** *** *** */

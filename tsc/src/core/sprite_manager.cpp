@@ -351,52 +351,6 @@ Sprite* SpriteManager::Get_First(const SpriteType type) const
     return first;
 }
 
-Sprite* SpriteManager::Get_Last(const SpriteType type) const
-{
-    Sprite* last = NULL;
-
-    for (SpriteList::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
-        // get object pointer
-        Sprite* obj = (*itr);
-
-        if (obj->m_type == type && (!last || obj->m_pos_z > last->m_pos_z)) {
-            last = obj;
-        }
-    }
-
-    // return result
-    return last;
-}
-
-Sprite* SpriteManager::Get_from_Position(int start_pos_x, int start_pos_y, const SpriteType type /* = TYPE_UNDEFINED */, bool check_pos /* = false */) const
-{
-    for (SpriteList::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
-        // get object pointer
-        Sprite* obj = (*itr);
-
-        if (static_cast<int>(obj->m_start_pos_x) != start_pos_x || static_cast<int>(obj->m_start_pos_y) != start_pos_y) {
-            continue;
-        }
-
-        if (check_pos && (static_cast<int>(obj->m_pos_x) != start_pos_x || static_cast<int>(obj->m_pos_y) != start_pos_y)) {
-            continue;
-        }
-
-        // if type is given
-        if (type != TYPE_UNDEFINED) {
-            // skip invalid type
-            if (obj->m_type != type) {
-                continue;
-            }
-        }
-
-        // found
-        return obj;
-    }
-
-    return NULL;
-}
-
 Sprite* SpriteManager::Get_by_UID(int uid) const
 {
     for (SpriteList::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {

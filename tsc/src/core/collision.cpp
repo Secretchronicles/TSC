@@ -48,7 +48,7 @@ void ObjectCollisionType::Add(ObjectCollision* obj)
 
 // std::binary_function and std::bind2nd were deprecated in C++11 and REMOVED
 // in C++17, which TSC uses for SFML 3. libstdc++ still provided them, so Linux
-// built; macOS's libc++ does not, so every Is_Included/Find_First below failed
+// built; macOS's libc++ does not, so the Is_Included overloads below failed
 // to compile with "no template named 'binary_function'" and "no member named
 // 'bind2nd'". Each predicate is now a lambda that captures what bind2nd used to
 // bind as the functor's second argument - the same comparison, no removed API.
@@ -67,30 +67,11 @@ bool ObjectCollisionType::Is_Included(const ArrayType type)
                         [type](const ObjectCollision* col) { return col->m_obj->m_sprite_array == type; }) != objects.end();
 }
 
-// check if sprite type
-bool ObjectCollisionType::Is_Included(const SpriteType type)
-{
-    return std::find_if(objects.begin(), objects.end(),
-                        [type](const ObjectCollision* col) { return col->m_obj->m_type == type; }) != objects.end();
-}
-
 // check if validation type
 bool ObjectCollisionType::Is_Included(const CollisionValidType type)
 {
     return std::find_if(objects.begin(), objects.end(),
                         [type](const ObjectCollision* col) { return col->m_valid_type == type; }) != objects.end();
-}
-
-ObjectCollision* ObjectCollisionType::Find_First(const ArrayType type)
-{
-    return *std::find_if(objects.begin(), objects.end(),
-                         [type](const ObjectCollision* col) { return col->m_obj->m_sprite_array == type; });
-}
-
-ObjectCollision* ObjectCollisionType::Find_First(const SpriteType type)
-{
-    return *std::find_if(objects.begin(), objects.end(),
-                         [type](const ObjectCollision* col) { return col->m_obj->m_type == type; });
 }
 
 /* *** *** *** *** *** *** *** ObjectCollision *** *** *** *** *** *** *** *** *** *** */

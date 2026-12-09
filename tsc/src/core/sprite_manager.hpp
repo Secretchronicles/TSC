@@ -79,13 +79,6 @@ namespace TSC {
 
         // Return the first z position object from the given type
         Sprite* Get_First(const SpriteType type) const;
-        // Return the last z position object from the given type
-        Sprite* Get_Last(const SpriteType type) const;
-        /* Return the matching object from the given start position
-         * type : if not set to zero only returns the object with the given type
-         * check_pos : if set to true the normal position must be equal to the start position as well
-        */
-        Sprite* Get_from_Position(int start_pos_x, int start_pos_y, const SpriteType type = TYPE_UNDEFINED, bool check_pos = false) const;
         /* Return the object assigned the given UID. Returns NULL
          * if no object has this UID.
          */
