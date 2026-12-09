@@ -80,20 +80,20 @@ resolve_dependency() {
         @loader_path/*) candidate="$(dirname "$source")/${dependency#@loader_path/}" ;;
         @executable_path/*) candidate="$(dirname "$binary")/${dependency#@executable_path/}" ;;
         @rpath/*)
-            candidate=""
             while IFS= read -r directory; do
                 [[ -n "$directory" ]] || continue
                 candidate="$directory/${dependency#@rpath/}"
-                [[ ! -f "$candidate" ]] || break
+                if [[ -f "$candidate" ]] && lipo -verify_arch "$arch" "$candidate" 2>/dev/null; then
+                    realpath "$candidate"
+                    return
+                fi
             done <<< "$rpaths"
             # Some Homebrew libraries refer to another library beside them.
-            if [[ ! -f "$candidate" ]]; then
-                candidate="$(dirname "$source")/${dependency#@rpath/}"
-            fi ;;
+            candidate="$(dirname "$source")/${dependency#@rpath/}" ;;
         *) candidate="" ;;
     esac
-    if [[ ! -f "$candidate" ]]; then
-        printf 'Cannot resolve %s required by %s\n' "$dependency" "$source" >&2
+    if [[ ! -f "$candidate" ]] || ! lipo -verify_arch "$arch" "$candidate" 2>/dev/null; then
+        printf 'Cannot resolve %s for %s required by %s\n' "$dependency" "$arch" "$source" >&2
         return 1
     fi
     realpath "$candidate"
@@ -134,7 +134,6 @@ bundle_dependencies() {
             printf '%s\n' "$resolved" > "$stage/sources/$name"
             # Keep only the executable's slice so load commands and deployment
             # targets from another architecture cannot affect this package.
-            lipo -verify_arch "$arch" "$resolved"
             if [[ "$(lipo -archs "$resolved")" == "$arch" ]]; then
                 cp "$resolved" "$frameworks/$name"
             else
