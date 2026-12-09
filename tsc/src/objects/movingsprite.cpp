@@ -1176,6 +1176,12 @@ void MovingSprite::Check_on_Ground(void)
         return;
     }
 
+    // A hitbox change can trigger this check while the sprite is still rising.
+    if (m_vely < 0.0f) {
+        Reset_On_Ground();
+        return;
+    }
+
     // if ground object
     if (m_ground_object && !dynamic_cast<Slope*>(m_ground_object)) {
         GLRect rect2(m_col_rect.m_x, m_col_rect.m_y + m_col_rect.m_h, m_col_rect.m_w, 1.0f);
@@ -1187,7 +1193,7 @@ void MovingSprite::Check_on_Ground(void)
     }
 
     // A slope's bounding box is not its supporting surface.
-    if (m_vely >= 0.0f && !m_passthrough_terrain && m_state != STA_FLY && m_state != STA_OBJ_LINKED) {
+    if (!m_passthrough_terrain && m_state != STA_FLY && m_state != STA_OBJ_LINKED) {
         const float feet = m_col_rect.m_y + m_col_rect.m_h;
         const auto surface = Find_Slope_Surface(m_sprite_manager->objects, m_col_rect.m_x, m_col_rect.m_w,
                                                 feet - slope_contact, feet + slope_contact);
