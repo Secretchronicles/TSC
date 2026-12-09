@@ -894,8 +894,9 @@ ObjectCollisionType* MovingSprite::Collision_Check_Absolute(const float x, const
 
 bool MovingSprite::Ignores_Terrain(const Sprite* sprite) const
 {
-    return m_passthrough_terrain && sprite && sprite->Is_Basic_Sprite() &&
-        (sprite->m_massive_type == MASS_MASSIVE || sprite->m_massive_type == MASS_HALFMASSIVE);
+    return m_passthrough_terrain && sprite &&
+        (sprite->m_massive_type == MASS_MASSIVE || sprite->m_massive_type == MASS_HALFMASSIVE) &&
+        (sprite->Is_Basic_Sprite() || dynamic_cast<const Slope*>(sprite));
 }
 
 ObjectCollisionType* MovingSprite::Collision_Check(const GLRect& new_rect, const ColCheckType check_type,
