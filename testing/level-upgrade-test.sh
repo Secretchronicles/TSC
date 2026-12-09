@@ -311,14 +311,16 @@ test ! -s "$scratch/refused"
 grep -q 'Invalid level engine version' "$scratch/error"
 
 # Legacy decimal versions are accepted, but modern version numbers are integers.
-sed 's/value="40"/value="47.5"/' "$scratch/original" > "$scratch/fractional-version.smclvl"
-for operation in --check-level --upgrade-level; do
-    if "$tsc" "$operation" "$scratch/fractional-version.smclvl" > "$scratch/refused" 2> "$scratch/error"; then
-        echo "Unexpected acceptance of a fractional modern engine version" >&2
-        exit 1
-    fi
-    test ! -s "$scratch/refused"
-    grep -q 'Invalid level engine version' "$scratch/error"
+for version in 47.5 48.000001 48.0; do
+    sed "s/value=\"40\"/value=\"$version\"/" "$scratch/original" > "$scratch/fractional-version.smclvl"
+    for operation in --check-level --upgrade-level; do
+        if "$tsc" "$operation" "$scratch/fractional-version.smclvl" > "$scratch/refused" 2> "$scratch/error"; then
+            echo "Unexpected acceptance of a non-integer modern engine version: $version" >&2
+            exit 1
+        fi
+        test ! -s "$scratch/refused"
+        grep -q 'Invalid level engine version' "$scratch/error"
+    done
 done
 
 # Only an omitted version denotes the oldest format.

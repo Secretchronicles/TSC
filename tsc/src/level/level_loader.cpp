@@ -65,14 +65,19 @@ int Read_Engine_Version(const XmlAttributes& properties, const fs::path& filenam
         throw InvalidLevelError("Invalid level engine version in " + name);
 
     if (version < 3.0f)
-        version *= 10.0f;
-    else if (std::trunc(version) != version)
+        return static_cast<int>(version * 10.0f);
+
+    // Read modern versions as integers so rounding cannot hide a fractional value.
+    std::istringstream integer_parser(text);
+    integer_parser.imbue(std::locale::classic());
+    int integer_version;
+    if (!(integer_parser >> integer_version) || !(integer_parser >> std::ws).eof())
         throw InvalidLevelError("Invalid level engine version in " + name);
-    if (version > level_engine_version) {
+    if (integer_version > level_engine_version) {
         throw InvalidLevelError("Level " + name + " requires engine version " + text +
                                 " (supported through " + int_to_string(level_engine_version) + ")");
     }
-    return static_cast<int>(version);
+    return integer_version;
 }
 
 void Upgrade_Box_Properties(XmlAttributes& attributes)
