@@ -578,11 +578,11 @@ void Video::Init_Image_Cache(bool recreate /* = false */)
     // set loading screen text
     Loading_Screen_Draw_Text(_("Caching Images"));
 
-    // Match the loader's case-insensitive sidecar extension and cache each PNG once.
+    // Resolve the PNG spelling just as ordinary texture loading does.
     std::set<fs::path> image_files;
     for (auto filename : Get_Directory_Files(pResource_Manager->Get_Game_Pixmaps_Directory())) {
         if (Lowercase_File_Extension(filename) == ".settings")
-            image_files.insert(filename.replace_extension(".png"));
+            image_files.insert(Find_File_With_Extension(filename, ".png"));
     }
 
     unsigned int loaded_files = 0;
@@ -908,7 +908,6 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
     bool successfully_loaded = false;
     ImageSettingsData* settings = NULL;
     const bool explicit_settings = Lowercase_File_Extension(filename) == ".settings";
-    const auto requested_filename = filename;
     auto settings_file = filename;
     fs::path final_png_path;
 
@@ -945,8 +944,10 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
             }
 
             // The cache is generated only for images under the game data directory.
-            const auto cached_png = Image_Cache_Path(requested_filename, m_imgcache_dir);
-            if (!explicit_settings && !cached_png.empty() && is_regular_candidate(source_png)) {
+            if (!explicit_settings)
+                software_image.m_cache_png_path = Image_Cache_Path(filename, m_imgcache_dir);
+            const auto& cached_png = software_image.m_cache_png_path;
+            if (!cached_png.empty() && is_regular_candidate(source_png)) {
                 // Keep subsecond timestamps so a quick source or sidecar edit
                 // invalidates a cache entry written in the same second.
                 std::error_code cache_error;
@@ -1038,9 +1039,9 @@ GLSurface* Video::Load_GL_Surface(boost::filesystem::path filename, bool use_set
         fs::path cache_path;
         // Very low quality may shrink textures further. Preserve the cache
         // at the standard size so other quality settings can reuse it.
-        if (Lowercase_File_Extension(filename) != ".settings" && !software_image.m_used_fallback && settings->m_width > 0 &&
+        if (!software_image.m_used_fallback && settings->m_width > 0 &&
             settings->m_height > 0 && m_texture_quality >= 0.25f) {
-            cache_path = Image_Cache_Path(filename, m_imgcache_dir);
+            cache_path = software_image.m_cache_png_path;
             if (software_image.m_real_png_path == cache_path)
                 cache_path.clear();
         }

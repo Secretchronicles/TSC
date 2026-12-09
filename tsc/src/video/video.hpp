@@ -120,6 +120,7 @@ namespace TSC {
             ImageSettingsData* m_settings;
             bool m_used_fallback = false; /// The sprite's own PNG replaced an unreadable base.
             bool m_from_cache = false;
+            boost::filesystem::path m_cache_png_path; /// The cache path for the sprite’s resolved PNG name.
             boost::filesystem::path m_real_png_path; /// The fully resolved path to the loaded PNG image file.
         };
 

@@ -1,5 +1,11 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Use the resolved PNG spelling when reading and rebuilding the image
+	  cache, including on case-sensitive filesystems.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Use the same MD5 checksum format for macOS disk images as for
 	  other release packages.
 		(by Lauri Ojansivu)
