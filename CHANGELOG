@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Count skipped entries in image cache rebuild progress.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Release image settings for textures skipped during cache rebuilds.
 		(by Lauri Ojansivu)
 

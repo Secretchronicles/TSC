@@ -582,12 +582,15 @@ void Video::Init_Image_Cache(bool recreate /* = false */)
     vector<fs::path> image_files = Get_Directory_Files(pResource_Manager->Get_Game_Pixmaps_Directory(), ".settings", true);
 
     unsigned int loaded_files = 0;
-    unsigned int file_count = image_files.size();
+    const auto file_count = image_files.size();
 
-    // create directories, load images and save to cache
-    for (vector<fs::path>::iterator itr = image_files.begin(); itr != image_files.end(); ++itr) {
-        // get filenames
-        fs::path filename = (*itr);
+    // Update progress for every entry, including ones that cannot be cached.
+    for (auto filename : image_files) {
+        if (loaded_files != 0) {
+            Loading_Screen_Set_Progress(static_cast<float>(loaded_files) / static_cast<float>(file_count));
+            Loading_Screen_Draw();
+        }
+        ++loaded_files;
         fs::path cache_filename = imgcache_dir_active / fs_relative(pResource_Manager->Get_Game_Data_Directory(), filename);
 
         // if directory
@@ -596,7 +599,6 @@ void Video::Init_Image_Cache(bool recreate /* = false */)
                 fs::create_directory(cache_filename);
             }
 
-            loaded_files++;
             continue;
         }
 
@@ -673,25 +675,9 @@ void Video::Init_Image_Cache(bool recreate /* = false */)
             Save_Surface(cache_filename, image_downsampled.data(), new_width, new_height, image_bpp);
         }
 
-        // count files
-        loaded_files++;
-
-        // draw
-        // update progress
-        Loading_Screen_Set_Progress(static_cast<float>(loaded_files) / static_cast<float>(file_count));
-
-// OLD #ifdef _DEBUG
-// OLD             // update filename
-// OLD             GLSurface* surface_filename = pFont->Render_Text(pFont->m_font_small, path_to_utf8(filename), white);
-// OLD             // draw filename
-// OLD             surface_filename->Blit(game_res_w * 0.2f, game_res_h * 0.8f, 0.1f);
-// OLD #endif
-            Loading_Screen_Draw();
-// OLD #ifdef _DEBUG
-// OLD             // delete
-// OLD             delete surface_filename;
-// OLD #endif
     }
+    Loading_Screen_Set_Progress(1.0f);
+    Loading_Screen_Draw();
 
     // set back texture detail
     m_texture_quality = real_texture_detail;
