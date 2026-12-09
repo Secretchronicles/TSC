@@ -16,12 +16,6 @@
 #
 # Copyright © 2014, 2016 Marvin Gülker
 
-# CEGUI 0.8.7 does not build against Debian 10's libxml2,
-# so provide the possibility to use expat instead.
-# Do not apply this workaround option unless you really
-# need it.
-option(CEGUI_USE_EXPAT "Workaround option: advise CEGUI to use expat instead of libxml2 -- this option has nothing to do with TSC's own use of libxml. This option is ignored if USE_SYSTEM_CEGUI is set to OFF." OFF)
-
 ########################################
 # pkg-config
 
@@ -143,6 +137,18 @@ endif()
 find_cegui_library(CoreWindowRendererSet)
 find_cegui_library(STBImageCodec)
 
+# Honor an explicit parser override, otherwise follow the installed CEGUI
+# configuration when it defaults to a parser that TSC supports.
+if (NOT DEFINED CEGUI_USE_EXPAT)
+  set(CEGUI_USE_EXPAT OFF)
+  if (EXISTS "${CEGUI_INCLUDE_DIR}/CEGUI/Config.h")
+    file(STRINGS "${CEGUI_INCLUDE_DIR}/CEGUI/Config.h" _CEGUI_expat_default
+      REGEX "^[ 	]*#[ 	]*define[ 	]+CEGUI_DEFAULT_XMLPARSER[ 	]+ExpatParser([ 	]|$)")
+    if (_CEGUI_expat_default)
+      set(CEGUI_USE_EXPAT ON)
+    endif()
+  endif()
+endif()
 if (CEGUI_USE_EXPAT)
   set(_CEGUI_parser ExpatParser)
 else()
