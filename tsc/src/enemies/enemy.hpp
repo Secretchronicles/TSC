@@ -97,6 +97,7 @@ namespace TSC {
 
         // collision with massive
         virtual void Handle_Collision_Massive(ObjectCollision* collision);
+        void Handle_Overhead_Crate(const ObjectCollision& collision);
         // collision with lava
         virtual void Handle_Collision_Lava(ObjectCollision* collision);
     public:

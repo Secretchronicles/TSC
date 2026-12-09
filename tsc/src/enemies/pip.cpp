@@ -341,15 +341,10 @@ void Pip::Handle_Collision_Massive(ObjectCollision* p_collision)
 
     Send_Collision(p_collision);
 
-    // get colliding object
-    Sprite* p_colobj = m_sprite_manager->Get_Pointer(p_collision->m_number);
-    if (p_colobj->m_type == TYPE_BALL)
+    if (dynamic_cast<const Ball*>(p_collision->m_obj)) {
         return;
-    else if (p_colobj->m_type == TYPE_CRATE && p_collision->m_direction == DIR_TOP) {
-        // Ouch. Crate from above
-        DownGrade(true);
-        static_cast<MovingSprite*>(p_colobj)->Reset_On_Ground();
     }
+    Handle_Overhead_Crate(*p_collision);
 
     if (p_collision->m_direction == DIR_TOP && m_vely < 0.0f)
         m_vely = 0.0f;

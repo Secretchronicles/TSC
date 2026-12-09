@@ -863,17 +863,10 @@ void Furball::Handle_Collision_Massive(ObjectCollision* collision)
 
     Send_Collision(collision);
 
-    // get colliding object
-    Sprite* col_object = m_sprite_manager->Get_Pointer(collision->m_number);
-
-    if (col_object->m_type == TYPE_BALL) {
+    if (dynamic_cast<const Ball*>(collision->m_obj)) {
         return;
     }
-    else if (col_object->m_type == TYPE_CRATE && collision->m_direction == DIR_TOP) {
-        // Ouch. Crate from above
-        DownGrade(true);
-        static_cast<MovingSprite*>(col_object)->Reset_On_Ground();
-    }
+    Handle_Overhead_Crate(*collision);
 
     if (Get_Gravity_Direction() != DIR_DOWN) {
         const auto local = To_Gravity_Local_Direction(collision->m_direction);

@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Recognize actual crates and balls in more enemy collision handlers.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Recognize actual balls and crates in Spika collisions with solid objects.
 		(by Lauri Ojansivu)
 

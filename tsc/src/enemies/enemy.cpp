@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../objects/crate.hpp"
 #include "../core/math/random.hpp"
 #include "../enemies/enemy.hpp"
 #include <cmath>
@@ -855,6 +856,18 @@ void Enemy::Handle_Collision_Lava(ObjectCollision* p_collision)
 
     // Delegate to Lava::Handle_Collision_Enemy()
     Send_Collision(p_collision);
+}
+
+void Enemy::Handle_Overhead_Crate(const ObjectCollision& collision)
+{
+    if (collision.m_direction != DIR_TOP)
+        return;
+
+    if (auto* crate = dynamic_cast<Crate*>(collision.m_obj)) {
+        // A crate from above damages the enemy and loses its support.
+        DownGrade(true);
+        crate->Reset_On_Ground();
+    }
 }
 
 void Enemy::Handle_Collision_Massive(ObjectCollision* p_collision)

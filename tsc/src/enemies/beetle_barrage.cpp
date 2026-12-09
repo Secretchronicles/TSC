@@ -273,12 +273,7 @@ void BeetleBarrage::Handle_Collision_Massive(ObjectCollision* p_collision)
     if (m_state == STA_OBJ_LINKED)
         return;
 
-    Sprite* p_colobj = m_sprite_manager->Get_Pointer(p_collision->m_number);
-    if (p_colobj->m_type == TYPE_CRATE && p_collision->m_direction == DIR_TOP) {
-        // Ouch. Crate from above
-        DownGrade(true);
-        static_cast<MovingSprite*>(p_colobj)->Reset_On_Ground();
-    }
+    Handle_Overhead_Crate(*p_collision);
 }
 
 void BeetleBarrage::Set_Moving_State(MovingSpriteState new_state)
