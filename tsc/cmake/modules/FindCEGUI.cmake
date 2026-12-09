@@ -139,7 +139,9 @@ find_cegui_library(STBImageCodec)
 
 # Honor an explicit parser override, otherwise follow the installed CEGUI
 # configuration when it defaults to a parser that TSC supports.
+set(_CEGUI_auto_parser FALSE)
 if (NOT DEFINED CEGUI_USE_EXPAT)
+  set(_CEGUI_auto_parser TRUE)
   set(CEGUI_USE_EXPAT OFF)
   if (EXISTS "${CEGUI_INCLUDE_DIR}/CEGUI/Config.h")
     file(STRINGS "${CEGUI_INCLUDE_DIR}/CEGUI/Config.h" _CEGUI_expat_default
@@ -155,6 +157,24 @@ else()
   set(_CEGUI_parser LibXMLParser)
 endif()
 find_cegui_library(${_CEGUI_parser})
+# A package may default to a different XML parser or ship only one of the
+# modules that TSC supports. Try the other module in automatic mode.
+if (_CEGUI_auto_parser AND NOT CEGUI_${_CEGUI_parser}_LIBRARY)
+  if (CEGUI_USE_EXPAT)
+    set(_CEGUI_other_parser LibXMLParser)
+  else()
+    set(_CEGUI_other_parser ExpatParser)
+  endif()
+  find_cegui_library(${_CEGUI_other_parser})
+  if (CEGUI_${_CEGUI_other_parser}_LIBRARY)
+    set(_CEGUI_parser "${_CEGUI_other_parser}")
+    if (_CEGUI_parser STREQUAL "ExpatParser")
+      set(CEGUI_USE_EXPAT ON)
+    else()
+      set(CEGUI_USE_EXPAT OFF)
+    endif()
+  endif()
+endif()
 
 ########################################
 # The renderers

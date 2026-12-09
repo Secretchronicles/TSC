@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Find an available supported parser when the preferred CEGUI parser is missing.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Honor the Expat parser default from installed CEGUI packages.
 		(by Lauri Ojansivu)
 
