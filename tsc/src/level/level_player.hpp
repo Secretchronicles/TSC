@@ -34,6 +34,8 @@ namespace TSC {
 
     /* *** *** *** *** *** *** *** *** Alex states *** *** *** *** *** *** *** *** *** */
 
+    class Army;
+
     enum AlexType {
         // normal
         ALEX_DEAD = 0,
@@ -221,9 +223,9 @@ namespace TSC {
         /* Player gets the given Item
          * force : if true the player will use the item immediately
          * and it will not be placed in the itembox
-         * base : must be given on non-item objects ( like shell )
          */
-        void Get_Item(SpriteType item_type, bool force = false, MovingSprite* base = NULL);
+        void Get_Item(SpriteType item_type, bool force = false);
+        void Carry_Shell(Army& shell);
 
         // returns the current velocity modifier
         float Get_Vel_Modifier(void) const;

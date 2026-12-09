@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Pick up and restore carried shells using the Army object directly.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Return the active berry variant to Ruby scripts.
 		(by Lauri Ojansivu)
 

@@ -38,7 +38,6 @@
 #include "../enemies/spika.hpp"
 #include "../enemies/static.hpp"
 #include "../enemies/thromp.hpp"
-#include "../enemies/shell.hpp"
 #include "../objects/jewel.hpp"
 #include "../objects/powerups/cookie.hpp"
 #include "../objects/powerups/fireplant.hpp"
@@ -1562,7 +1561,7 @@ void LevelPlayer::Update_Item(void)
             // enemy item
             if (col->m_array == ARRAY_ENEMY) {
                 if (auto* army = dynamic_cast<Army*>(col->m_obj); army && army->m_state == STA_STAY) {
-                    Get_Item(dynamic_cast<Shell*>(army) ? TYPE_SHELL : TYPE_ARMY, false, army);
+                    Carry_Shell(*army);
                     break;
                 }
             }
@@ -3140,7 +3139,7 @@ void LevelPlayer::Load_Images(void)
     Set_Image_Num(Get_Image() + m_direction);
 }
 
-void LevelPlayer::Get_Item(SpriteType item_type, bool force /* = false */, MovingSprite* base /* = NULL */)
+void LevelPlayer::Get_Item(SpriteType item_type, bool force /* = false */)
 {
     AlexType current_alex_type;
     bool use_temp_power;
@@ -3294,33 +3293,28 @@ void LevelPlayer::Get_Item(SpriteType item_type, bool force /* = false */, Movin
         m_invincible = speedfactor_fps * 16.0f;
         m_invincible_lemon = speedfactor_fps * 15.0f;
     }
-    // Armadillo Shell
-    else if (item_type == TYPE_ARMY || item_type == TYPE_SHELL) {
-        auto* army = dynamic_cast<Army*>(base);
-        if (!army)
-            return;
+}
 
-        army->Set_Shell_Player(*this);
-        pAudio->Play_Sound("player/pickup_item.wav");
+void LevelPlayer::Carry_Shell(Army& shell)
+{
+    shell.Set_Shell_Player(*this);
+    pAudio->Play_Sound("player/pickup_item.wav");
 
-        m_active_object = base;
-        m_active_object->m_massive_type = MASS_PASSIVE;
-        m_active_object->m_state = STA_OBJ_LINKED;
-        m_active_object->Update_Valid_Update();
-        m_active_object->Reset_On_Ground();
-        m_active_object->m_velx = 0.0f;
-        m_active_object->m_vely = 0.0f;
+    m_active_object = &shell;
+    shell.m_massive_type = MASS_PASSIVE;
+    shell.m_state = STA_OBJ_LINKED;
+    shell.Update_Valid_Update();
+    shell.Reset_On_Ground();
+    shell.m_velx = 0.0f;
+    shell.m_vely = 0.0f;
 
+    // Clear the shell's standing and player counters.
+    shell.m_counter = 0.0f;
+    shell.m_player_counter = 0.0f;
+    shell.Set_Image_Num(5 + 5);
 
-        // clear the standing counter
-        army->m_counter = 0.0f;
-        // clear player counter
-        army->m_player_counter = 0.0f;
-        army->Set_Image_Num(5 + 5);
-
-        // load holding images
-        Load_Images();
-    }
+    // Load holding images.
+    Load_Images();
 }
 
 float LevelPlayer::Get_Vel_Modifier(void) const
