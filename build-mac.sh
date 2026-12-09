@@ -39,12 +39,17 @@ if [[ "$arch_target" == both ]]; then
         echo "Building both macOS architectures on one host requires Apple Silicon." >&2
         exit 1
     fi
+    # Attempt each independent release and report any failure after both builds.
+    failed=0
     for target in arm64 x86_64; do
-        TSC_MAC_ARCH="$target" \
+        if ! TSC_MAC_ARCH="$target" \
             TSC_MAC_RELEASE_NAME="${TSC_MAC_RELEASE_NAME:+$TSC_MAC_RELEASE_NAME-$target}" \
-            /usr/bin/arch "-$target" /bin/bash "$repo_dir/build-mac.sh" "$@"
+            /usr/bin/arch "-$target" /bin/bash "$repo_dir/build-mac.sh" "$@"; then
+            echo "TSC build failed for $target." >&2
+            failed=1
+        fi
     done
-    exit 0
+    exit "$failed"
 fi
 if [[ "$host_arch" != "$arch_target" ]]; then
     exec /usr/bin/arch "-$arch_target" /bin/bash "$repo_dir/build-mac.sh" "$@"
