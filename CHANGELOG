@@ -1,5 +1,11 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep a recently entered warp exit blocked after loading a save until
+	  Alex moves clear of it.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep a falling platform’s last shake offset when loading a saved game.
 		(by Lauri Ojansivu)
 

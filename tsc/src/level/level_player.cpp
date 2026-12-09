@@ -3411,6 +3411,26 @@ void LevelPlayer::Update_Blocked_Warp_Exits()
         m_blocked_warp_exits.end(), left_exit), m_blocked_warp_exits.end());
 }
 
+std::vector<int> LevelPlayer::Capture_Blocked_Warp_Exits()
+{
+    Update_Blocked_Warp_Exits();
+    std::vector<int> uids;
+    uids.reserve(m_blocked_warp_exits.size());
+    for (const auto& blocked : m_blocked_warp_exits)
+        uids.push_back(blocked.first);
+    return uids;
+}
+
+void LevelPlayer::Restore_Blocked_Warp_Exits(const std::vector<int>& uids)
+{
+    // Match only live warp exits that still overlap the restored player.
+    Block_Overlapping_Warp_Exits();
+    m_blocked_warp_exits.erase(std::remove_if(m_blocked_warp_exits.begin(),
+        m_blocked_warp_exits.end(), [&uids](const auto& blocked) {
+            return std::find(uids.begin(), uids.end(), blocked.first) == uids.end();
+        }), m_blocked_warp_exits.end());
+}
+
 bool LevelPlayer::Try_Activate_Level_Exit(ObjectDirection direction)
 {
     // Level transitions currently move the primary player and the shared camera together.

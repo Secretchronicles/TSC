@@ -190,6 +190,15 @@ void Save::Write_To_File(fs::path filepath)
         }
         if (m_player_on_ground)
             Add_Property(p_node, "player_on_ground", *m_player_on_ground);
+        if (!m_blocked_warp_exits.empty()) {
+            std::string uids;
+            for (const int uid : m_blocked_warp_exits) {
+                if (!uids.empty())
+                    uids += ' ';
+                uids += std::to_string(uid);
+            }
+            Add_Property(p_node, "blocked_warp_exits", uids);
+        }
         if (m_player_gravity)
             Add_Property(p_node, "player_gravity", static_cast<int>(*m_player_gravity));
         if (m_player_gravity_tuning) {
@@ -745,6 +754,8 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
     // Platforms and other surfaces have their saved positions by this point.
     if (save_type == 1 && savegame->m_player_on_ground)
         pLevel_Player->Restore_Ground_Contact(*savegame->m_player_on_ground);
+    if (save_type == 1 && !savegame->m_blocked_warp_exits.empty())
+        pLevel_Player->Restore_Blocked_Warp_Exits(savegame->m_blocked_warp_exits);
 
     //Set invincibility time and lemon time for player
     pLevel_Player -> m_invincible = savegame->m_invincible;
@@ -883,6 +894,7 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
             if (pActive_Level == level) {
                 // Preserve the live position so repeated saves do not move the player.
                 save_level->m_player_position.emplace(pLevel_Player->m_pos_x, pLevel_Player->m_pos_y);
+                savegame->m_blocked_warp_exits = pLevel_Player->Capture_Blocked_Warp_Exits();
             }
 
             // Custom data for every loaded level, including suspended sublevels.

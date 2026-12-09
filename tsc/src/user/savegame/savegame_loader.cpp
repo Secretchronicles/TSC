@@ -588,6 +588,21 @@ void SavegameLoader::handle_player()
     if (const auto grounded = SaveLevelObject::Read_Int(m_current_properties, "player_on_ground");
         grounded && (*grounded == 0 || *grounded == 1))
         mp_save->m_player_on_ground = *grounded == 1;
+    if (const auto blocked = m_current_properties.find("blocked_warp_exits"); blocked != m_current_properties.end()) {
+        std::istringstream input(blocked->second);
+        input.imbue(std::locale::classic());
+        std::string token;
+        while (input >> token) {
+            int uid;
+            const auto* end = token.data() + token.size();
+            const auto parsed = std::from_chars(token.data(), end, uid);
+            if (parsed.ec != std::errc{} || parsed.ptr != end || uid < 0) {
+                mp_save->m_blocked_warp_exits.clear();
+                break;
+            }
+            mp_save->m_blocked_warp_exits.push_back(uid);
+        }
+    }
     const int gravity = SaveLevelObject::Read_Int(m_current_properties, "player_gravity").value_or(DIR_UNDEFINED);
     if (gravity == DIR_DOWN || gravity == DIR_UP || gravity == DIR_LEFT || gravity == DIR_RIGHT)
         mp_save->m_player_gravity = static_cast<ObjectDirection>(gravity);

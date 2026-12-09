@@ -237,6 +237,8 @@ namespace TSC {
         // Remember warp exits overlapping Alex when an entry animation ends.
         void Block_Overlapping_Warp_Exits();
         void Clear_Blocked_Warp_Exits() { m_blocked_warp_exits.clear(); }
+        std::vector<int> Capture_Blocked_Warp_Exits();
+        void Restore_Blocked_Warp_Exits(const std::vector<int>& uids);
         // Shoot if available
         void Action_Shoot(void);
 
