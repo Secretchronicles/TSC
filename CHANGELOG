@@ -1,5 +1,87 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Version 2.2.0-beta3.
+	* Gameplay: Alex can swim in currents, use scuba gear and air bottles,
+		fly with the Wind charm, and carry a battery-powered
+		flashlight. Winged power-ups, directional gravity, one-way
+		slopes, conveyors, fans, and teleport effects give level
+		authors more ways to shape movement. (by Lauri Ojansivu)
+	* Enemies and bosses: Added Snappy, cave bats, Wraiths, Furbots,
+		Spikepots, Pango, Snapping and Flying Books, the Shooterplant,
+		and the Mega Larry boss. Updated the Army General artwork and
+		Larry variants, and added Dr. M. and a librarian with editable
+		dialogue. Enemies can use configurable ghost movement and
+		appearance. (by Lauri Ojansivu)
+	* Level and world content: Added factory and worn bookshelf tiles,
+		hollow tree stumps, animated and deep lava, safe and deadly
+		quicksand, meltable ice, freezable hot blocks, breakable boxes,
+		compactors, mines, and chain-reacting blast crates. Expanded
+		overworld scenery and repaired Mountain Trials graphics and
+		progress. (by Lauri Ojansivu)
+	* Level editor: Added grouped sprite editing, quarter-turn rotation,
+		autosave backups, camera zoom, editor previews, campaign
+		starting points, and improved object, background, and particle
+		controls. The Ruby editor has syntax highlighting, line
+		numbers, and Tab indentation. The level selector distinguishes
+		shipped and user copies. (by Lauri Ojansivu)
+	* Cinematics and scripting: Author in-level camera shots and actor
+		paths on a timeline with previews, easing, speed controls,
+		waypoint pauses, end actions, sound cues, and named script
+		cues. Actor tracks support movement timing, rotation, scale,
+		and opacity. Ruby scripts gained scoped persistent values,
+		drawing primitives, boss health meters, localized messages,
+		timed text, and more control over Alex and enemies. (by Lauri
+		Ojansivu)
+	* Replay recording and export: Record custom levels, replay them from
+		the title menu or command line, and export video at a fixed
+		size. New recordings can embed levels, sublevels, and Ruby
+		scripts, and capture additional player inputs. Seeded
+		randomness and a simulation clock improve repeatability.
+		Playback offers frame and time displays, input inspection,
+		pause, restart, and single-frame and one-second stepping.
+		Improved legacy playback, validation, and cleanup of
+		interrupted recordings and exports. (by Lauri Ojansivu)
+	* Menus and controls: Added keyboard and controller menu navigation,
+		corrected Windows D-pad directions, fixed analogue dead zones
+		and direction-release crashes, and added optional SDL3
+		controller vibration. The title menu uses translatable buttons
+		and can use the scene from the last save. The pause menu can
+		leave a level, and the tutorial shows configured controls. (by
+		Lauri Ojansivu)
+	* Audio, visuals, and performance: Added new music and berry sounds,
+		course-clear music based on score, and optional narration.
+		Level authors can control music volume and loop points and
+		configure ambient, local, and directional lighting. Improved
+		sound channel reuse and looping, particle batching and pooling,
+		on-demand artwork and palette loading, texture cache recovery,
+		and alignment of rendering and mouse input. (by Lauri Ojansivu)
+	* Save games and compatibility: Preserve sublevel progress, overworld
+		identity, collection records, scene music, and the state of
+		enemies, bosses, paths, warps, pickups, and platforms across
+		saves. Recover older saves and maps and validate malformed data
+		while preserving authored coordinates and timing. Added a
+		headless upgrader for level formats 38 through 48 and improved
+		portability of artwork and audio references. (by Lauri
+		Ojansivu)
+	* Collision and artwork fixes: Improved collisions among players,
+		enemies, projectiles, crates, slopes, and moving or falling
+		platforms, including when a rider loses support. Fixed rotated
+		sprite bounds and animation frame handling. Missing artwork
+		uses a placeholder that lets players pass through, and
+		replacing it restores the original collision type. (by Lauri
+		Ojansivu)
+	* Builds and packaging: Improved native Intel and Apple Silicon macOS
+		disk images, Windows 32-bit and 64-bit installers and DLL
+		collection, and Linux Debian, AppImage, and Flatpak builds.
+		Release workflows can build missing assets and refresh download
+		links and checksums. CMake now checks more dependency
+		combinations, with fixes for CEGUI, mruby, libxml2, and static
+		audio and graphics libraries across toolchains. Expanded
+		regression coverage and documented macOS builds, replays, and
+		cinematic editing. (by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Restore a sprite’s original collision type when its missing artwork
 	  is replaced in the editor, including after saving or undoing an edit.
 		(by Lauri Ojansivu)
