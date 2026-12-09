@@ -120,9 +120,10 @@ void Larry::Load_From_Savegame(SaveLevelObject* save)
     // MovingSprite restores the state value without selecting its animation.
     m_state = STA_STAY;
     Set_Moving_State(STA_RUN);
-    const auto fuse = save->exists("larry_fuse") ? save->Get_Value("larry_fuse") : save->Get_Value("boss_fuse");
-    const float counter = string_to_float(fuse);
-    m_explosion_counter = std::isfinite(counter) ? std::max(0.0f, counter) : 0.0f;
+    auto fuse = save->Read_Float("larry_fuse");
+    if (!fuse)
+        fuse = save->Read_Float("boss_fuse");
+    m_explosion_counter = std::max(0.0f, fuse.value_or(0.0f));
 
     const auto phase = save->Get_Value("larry_fuse_phase");
     m_show_explosion_warning = phase == "warning";
@@ -131,12 +132,10 @@ void Larry::Load_From_Savegame(SaveLevelObject* save)
     else if (phase == "turning")
         Set_Image_Set("run_turn");
 
-    const float limit = save->exists("larry_fuse_speed_limit")
-        ? string_to_float(save->Get_Value("larry_fuse_speed_limit"))
-        : (phase == "arming" || phase == "turning" ? 0.0f : 3.0f);
-    m_velx_max = std::isfinite(limit) ? std::max(0.0f, limit) : 3.0f;
-    if (save->exists("larry_fuse_anim_ms"))
-        m_anim_counter = string_to_uint(save->Get_Value("larry_fuse_anim_ms"));
+    const float default_limit = phase == "arming" || phase == "turning" ? 0.0f : 3.0f;
+    m_velx_max = std::max(0.0f, save->Read_Float("larry_fuse_speed_limit").value_or(default_limit));
+    if (const auto elapsed = save->Read_Int("larry_fuse_anim_ms"); elapsed && *elapsed >= 0)
+        m_anim_counter = *elapsed;
     Update_Rotation_Hor();
 }
 
@@ -147,8 +146,8 @@ bool Larry::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
     if (m_dead || m_state != STA_RUN)
         return true;
 
-    Add_Property(element, "larry_fuse", m_explosion_counter);
-    Add_Property(element, "larry_fuse_speed_limit", m_velx_max);
+    SaveLevelObject::Write_Float(element, "larry_fuse", m_explosion_counter);
+    SaveLevelObject::Write_Float(element, "larry_fuse_speed_limit", m_velx_max);
     Add_Property(element, "larry_fuse_anim_ms", m_anim_counter);
     if (m_show_explosion_warning)
         Add_Property(element, "larry_fuse_phase", std::string("warning"));

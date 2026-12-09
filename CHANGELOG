@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve exact Larry fuse timing and speed when loading saved games.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve Furbot and Mega Larry hit recovery and validate saved hit counts.
 		(by Lauri Ojansivu)
 
