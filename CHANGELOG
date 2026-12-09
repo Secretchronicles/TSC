@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Check that the selected FLAC library links even when Ogg is installed.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Recognize players and balls in Flyon collisions and forward enemy contacts to actual crates.
 		(by Lauri Ojansivu)
 
