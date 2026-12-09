@@ -1,4 +1,5 @@
 #include "../level/object_factory.hpp"
+#include "../objects/enemystopper.hpp"
 #include "furbot.hpp"
 
 #include "../core/collision.hpp"
@@ -102,7 +103,7 @@ void Furbot::DownGrade(bool force)
 
 CollisionValidType Furbot::Validate_Collision(Sprite* target)
 {
-    if (target->m_type == TYPE_ENEMY_STOPPER)
+    if (dynamic_cast<const EnemyStopper*>(target))
         return COL_VTYPE_BLOCKING;
     return Enemy::Validate_Collision(target);
 }

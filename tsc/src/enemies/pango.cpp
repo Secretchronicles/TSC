@@ -1,4 +1,5 @@
 #include "pango.hpp"
+#include "../objects/enemystopper.hpp"
 
 #include "../core/collision.hpp"
 #include "../core/framerate.hpp"
@@ -162,7 +163,7 @@ void Pango::DownGrade(bool force)
 
 CollisionValidType Pango::Validate_Collision(Sprite* target)
 {
-    if (target->m_type == TYPE_ENEMY_STOPPER)
+    if (dynamic_cast<const EnemyStopper*>(target))
         return COL_VTYPE_BLOCKING;
     return Enemy::Validate_Collision(target);
 }

@@ -15,6 +15,7 @@
 */
 
 #include "../core/math/random.hpp"
+#include "../objects/enemystopper.hpp"
 #include "../level/object_factory.hpp"
 #include "../enemies/spikeball.hpp"
 #include "../core/game_core.hpp"
@@ -408,15 +409,8 @@ CollisionValidType Spikeball::Validate_Collision(Sprite* obj)
             return COL_VTYPE_BLOCKING;
         }
     }
-    else if (obj->m_massive_type == MASS_PASSIVE) {
-        switch (obj->m_type) {
-        case TYPE_ENEMY_STOPPER: {
-            return COL_VTYPE_BLOCKING;
-        }
-        default: {
-            break;
-        }
-        }
+    else if (obj->m_massive_type == MASS_PASSIVE && dynamic_cast<const EnemyStopper*>(obj)) {
+        return COL_VTYPE_BLOCKING;
     }
 
     return COL_VTYPE_NOT_VALID;

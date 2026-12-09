@@ -15,6 +15,7 @@
 */
 
 #include "../level/object_factory.hpp"
+#include "../objects/enemystopper.hpp"
 #include "../enemies/krush.hpp"
 #include "../core/game_core.hpp"
 #include "../video/animation.hpp"
@@ -291,15 +292,8 @@ CollisionValidType Krush::Validate_Collision(Sprite* obj)
             return COL_VTYPE_BLOCKING;
         }
     }
-    else if (obj->m_massive_type == MASS_PASSIVE) {
-        switch (obj->m_type) {
-        case TYPE_ENEMY_STOPPER: {
-            return COL_VTYPE_BLOCKING;
-        }
-        default: {
-            break;
-        }
-        }
+    else if (obj->m_massive_type == MASS_PASSIVE && dynamic_cast<const EnemyStopper*>(obj)) {
+        return COL_VTYPE_BLOCKING;
     }
 
     return COL_VTYPE_NOT_VALID;

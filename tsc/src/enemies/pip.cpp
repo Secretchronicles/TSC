@@ -14,6 +14,7 @@
 */
 
 #include "../level/object_factory.hpp"
+#include "../objects/enemystopper.hpp"
 #include "../core/global_game.hpp"
 #include "../core/game_core.hpp"
 #include "../core/errors.hpp"
@@ -268,9 +269,8 @@ CollisionValidType Pip::Validate_Collision(Sprite* p_obj)
         if (m_vely >= 0.0f && Is_On_Top(p_obj))
             return COL_VTYPE_BLOCKING;
     }
-    else if (p_obj->m_massive_type == MASS_PASSIVE) {
-        if (p_obj->m_type == TYPE_ENEMY_STOPPER)
-            return COL_VTYPE_BLOCKING;
+    else if (p_obj->m_massive_type == MASS_PASSIVE && dynamic_cast<const EnemyStopper*>(p_obj)) {
+        return COL_VTYPE_BLOCKING;
     }
 
     return COL_VTYPE_NOT_VALID;

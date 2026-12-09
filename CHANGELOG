@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Recognize actual enemy stoppers in enemy collision rules.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Recognize actual enemy classes for lemon hits and for Alex standing on enemies.
 		(by Lauri Ojansivu)
 
