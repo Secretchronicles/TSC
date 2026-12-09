@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Reject malformed level engine versions in saved games.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Ignore malformed user-level origin flags in saved level snapshots.
 		(by Lauri Ojansivu)
 

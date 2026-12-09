@@ -421,7 +421,12 @@ void SavegameLoader::handle_information()
     if (!version || *version < 0)
         throw xmlpp::parse_error("Invalid version in savegame");
     mp_save->m_version              = *version;
-    mp_save->m_level_engine_version = m_current_properties.fetch<int>("level_engine_version", mp_save->m_level_engine_version);
+    if (m_current_properties.exists("level_engine_version")) {
+        const auto engine = SaveLevelObject::Read_Int(m_current_properties, "level_engine_version");
+        if (!engine || *engine < 0)
+            throw xmlpp::parse_error("Invalid level engine version in savegame");
+        mp_save->m_level_engine_version = *engine;
+    }
     mp_save->m_save_time            = string_to_int64(m_current_properties["save_time"]);
     mp_save->m_description          = m_current_properties["description"];
 }
