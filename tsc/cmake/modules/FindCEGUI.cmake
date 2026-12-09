@@ -272,6 +272,15 @@ if (_CEGUI_static)
         set_target_properties(CEGUI::GLEW PROPERTIES
           IMPORTED_LOCATION "${CEGUI_USE_GLEW_LIBRARY}"
           INTERFACE_INCLUDE_DIRECTORIES "${CEGUI_USE_GLEW_INCLUDE_DIR}")
+        if (WIN32)
+          get_filename_component(_CEGUI_glew_name "${CEGUI_USE_GLEW_LIBRARY}" NAME)
+          string(TOLOWER "${_CEGUI_glew_name}" _CEGUI_glew_name)
+          # Windows headers declare dllimport unless the selected GLEW is static.
+          if (_CEGUI_glew_name MATCHES "^(lib)?glew32s[.]lib$" OR
+              (_CEGUI_glew_name MATCHES "[.]a$" AND NOT _CEGUI_glew_name MATCHES "[.]dll[.]a$"))
+            set_property(TARGET CEGUI::GLEW APPEND PROPERTY INTERFACE_COMPILE_DEFINITIONS GLEW_STATIC)
+          endif()
+        endif()
       endif()
       list(APPEND CEGUI_LIBRARIES CEGUI::GLEW)
     endif()
