@@ -20,6 +20,8 @@
 #include "../core/global_basic.hpp"
 #include "../core/obj_manager.hpp"
 
+#include <map>
+
 namespace TSC {
 
     /* *** *** *** *** *** *** *** Sound object *** *** *** *** *** *** *** *** *** *** */
@@ -61,7 +63,10 @@ namespace TSC {
         /* Add a Sound
          * Should always have the path set
          */
-        void Add(Sound* item);
+        void Add(Sound* item) override;
+        bool Delete(size_t index, bool delete_data = true) override;
+        bool Delete(Sound* sound, bool delete_data = true) override;
+        void Delete_All() override;
 
         Sound* operator [](unsigned int identifier)
         {
@@ -79,6 +84,7 @@ namespace TSC {
     private:
         // sounds loaded since initialization
         unsigned int m_load_count;
+        std::multimap<boost::filesystem::path, Sound*> m_sounds_by_path;
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

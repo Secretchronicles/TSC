@@ -61,32 +61,63 @@ SoundManager::~SoundManager(void)
 
 Sound* SoundManager::Get_Pointer(const fs::path& path)
 {
-    for (SoundList::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
-        Sound* obj = (*itr);
-
-        if (obj->m_filename.compare(path) == 0) {
-            // return first found
-            return obj;
-        }
-    }
-
-    // not found
-    return NULL;
+    const auto sound = m_sounds_by_path.lower_bound(path);
+    return sound != m_sounds_by_path.end() && sound->first == path ? sound->second : nullptr;
 }
 
 void SoundManager::Add(Sound* sound)
 {
-    m_load_count++;
-    ObjectManager<Sound>::Add(sound);
+    const auto entry = m_sounds_by_path.emplace(sound->m_filename, sound);
+    try {
+        ObjectManager<Sound>::Add(sound);
+    }
+    catch (...) {
+        m_sounds_by_path.erase(entry);
+        throw;
+    }
+    ++m_load_count;
+}
+
+bool SoundManager::Delete(size_t index, bool delete_data)
+{
+    if (index >= objects.size())
+        return false;
+
+    auto* sound = objects[index];
+    if (sound) {
+        const auto [first, last] = m_sounds_by_path.equal_range(sound->m_filename);
+        const auto entry = std::find_if(first, last, [sound](const auto& candidate) {
+            return candidate.second == sound;
+        });
+        if (entry != last)
+            m_sounds_by_path.erase(entry);
+    }
+    objects.erase(objects.begin() + index);
+    if (delete_data)
+        delete sound;
+    return true;
+}
+
+bool SoundManager::Delete(Sound* sound, bool delete_data)
+{
+    if (!sound)
+        return false;
+    const auto entry = std::find(objects.begin(), objects.end(), sound);
+    return entry != objects.end() && Delete(static_cast<size_t>(entry - objects.begin()), delete_data);
+}
+
+void SoundManager::Delete_All()
+{
+    m_sounds_by_path.clear();
+    ObjectManager<Sound>::Delete_All();
 }
 
 void SoundManager::Delete_Sounds(void)
 {
-    for (SoundList::iterator itr = objects.begin(); itr != objects.end(); ++itr) {
-        Sound* obj = (*itr);
-
-        delete obj;
-        obj = NULL;
+    m_sounds_by_path.clear();
+    for (auto*& sound : objects) {
+        delete sound;
+        sound = nullptr;
     }
 }
 
