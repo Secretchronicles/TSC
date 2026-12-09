@@ -20,6 +20,7 @@
 #include "save_level.hpp"
 #include "../../core/game_core.hpp"
 #include "../../core/sprite_manager.hpp"
+#include "../../enemies/furball.hpp"
 #include "../../level/level_loader.hpp"
 
 #include <charconv>
@@ -119,19 +120,22 @@ void SaveLevelObject::Write_Float(xmlpp::Element* element, const char* name, flo
 
 bool SaveLevelObject::Matches_Type(const Sprite& sprite) const
 {
-    if (sprite.m_type == m_type ||
-        (m_type == TYPE_SPRITE && sprite.m_type == TYPE_UNDEFINED && sprite.Is_Basic_Sprite()))
-        return true;
+    if (m_type == TYPE_FURBALL || m_type == TYPE_FURBALL_BOSS) {
+        const auto* furball = dynamic_cast<const Furball*>(&sprite);
+        if (!furball)
+            return false;
 
-    // Ruby recoloring can change a Furball's runtime type while its
-    // authored identity still refers to the original variant.
-    if (m_type == TYPE_FURBALL_BOSS && sprite.m_type == TYPE_FURBALL)
-        return Get_Value("furball_runtime_color") == "black";
-    if (m_type == TYPE_FURBALL && sprite.m_type == TYPE_FURBALL_BOSS) {
+        const bool saved_boss = m_type == TYPE_FURBALL_BOSS;
+        if (furball->Is_Boss() == saved_boss)
+            return true;
+
+        // A saved color change can switch the variant of an authored Furball.
         const auto color = Get_Value("furball_runtime_color");
-        return color == "brown" || color == "blue";
+        return saved_boss ? color == "black" : color == "brown" || color == "blue";
     }
-    return false;
+
+    return sprite.m_type == m_type ||
+        (m_type == TYPE_SPRITE && sprite.m_type == TYPE_UNDEFINED && sprite.Is_Basic_Sprite());
 }
 
 void SaveLevel::Remove_Authored_Objects(SpriteManager& sprites) const
