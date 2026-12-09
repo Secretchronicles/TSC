@@ -112,7 +112,10 @@ void CameraPathTrigger::Load_From_Savegame(SaveLevelObject* saved)
     // A legacy load can reuse the trigger from the current level.
     Stop();
     Restore_Saved_Position(*saved);
-    Set_Active(saved->Get_Value("active") != "0");
+    if (!saved->exists("active"))
+        Set_Active(true);
+    else if (const auto active = saved->Read_Int("active"); active && (*active == 0 || *active == 1))
+        Set_Active(*active == 1);
 
     m_delay_remaining.reset();
     m_saved_playback.reset();
@@ -131,11 +134,14 @@ void CameraPathTrigger::Load_From_Savegame(SaveLevelObject* saved)
         const auto end_hold = saved->Read_Float("camera_trigger_end_hold");
         const auto x = saved->Read_Float("camera_trigger_x");
         const auto y = saved->Read_Float("camera_trigger_y");
+        const auto at_end = saved->exists("camera_trigger_at_end")
+            ? saved->Read_Int("camera_trigger_at_end") : std::optional<int>(0);
         if (index.ec == std::errc{} && index.ptr == end && distance && *distance >= 0.0f &&
-            segment_hold && *segment_hold >= 0.0f && end_hold && *end_hold >= 0.0f && x && y) {
+            segment_hold && *segment_hold >= 0.0f && end_hold && *end_hold >= 0.0f && x && y &&
+            at_end && (*at_end == 0 || *at_end == 1)) {
             m_saved_playback = CameraPathPlayback{
                 segment, *distance, *segment_hold, *end_hold, *x, *y,
-                saved->Get_Value("camera_trigger_at_end") == "1"
+                *at_end == 1
             };
         }
     }

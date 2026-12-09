@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Validate saved camera trigger activation and playback end flags.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Ignore saved cinematic poses with invalid presence or opacity values.
 		(by Lauri Ojansivu)
 
