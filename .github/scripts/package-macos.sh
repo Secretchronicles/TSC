@@ -6,7 +6,6 @@ shopt -s nullglob
 install_dir="$1"
 build_dir="$2"
 output_dir="${3:-$build_dir}"
-mkdir -p -- "$output_dir"
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 binary="$install_dir/bin/tsc"
 config="$build_dir/config.hpp"
@@ -15,6 +14,13 @@ version="$(awk '/^#define TSC_VERSION_MAJOR / {major=$3}
                /^#define TSC_VERSION_PATCH / {patch=$3}
                END {print major "." minor "." patch}' "$config")"
 postfix="$(awk -F '"' '/^#define TSC_VERSION_POSTFIX / {print $2}' "$config")"
+release_version="${version}${postfix:+-$postfix}"
+expected_version="${TSC_MAC_RELEASE_VERSION:-}"
+if [[ -n "$expected_version" && "$release_version" != "$expected_version" ]]; then
+    printf 'Built TSC version %s does not match release version %s.\n' "$release_version" "$expected_version" >&2
+    exit 1
+fi
+mkdir -p -- "$output_dir"
 arch="$(lipo -archs "$binary")"
 case "$arch" in
     arm64|x86_64) ;;
@@ -179,10 +185,10 @@ cat > "$contents/Info.plist" <<PLIST
 PLIST
 plutil -lint "$contents/Info.plist"
 
-name="${TSC_MAC_RELEASE_NAME:-TSC-${version}${postfix:+-$postfix}-macos${min_os%%.*}-$arch}"
-zip="${TSC_MAC_RELEASE_NAME:-TSC-${version}${postfix:+-$postfix}-macos${min_os}-$arch}.zip"
+name="${TSC_MAC_RELEASE_NAME:-TSC-$release_version-macos${min_os%%.*}-$arch}"
+zip="${TSC_MAC_RELEASE_NAME:-TSC-$release_version-macos${min_os}-$arch}.zip"
 dmg="$name.dmg"
-bash "$repo_dir/.github/scripts/make-macos-dmg.sh" "$app" "$stage/$dmg" "TSC ${version}${postfix:+-$postfix}"
+bash "$repo_dir/.github/scripts/make-macos-dmg.sh" "$app" "$stage/$dmg" "TSC $release_version"
 (
     unset TSC_DATA_DIR APPDIR DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
     cd "$stage"

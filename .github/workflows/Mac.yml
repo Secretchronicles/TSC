@@ -152,6 +152,7 @@ jobs:
           TSC_MAC_SIGN_IDENTITY: ${{ secrets.TSC_MAC_SIGN_IDENTITY }}
           TSC_MAC_BUILD_TYPE: Release
           TSC_MAC_TMPDIR: ${{ runner.temp }}
+          TSC_MAC_RELEASE_VERSION: ${{ needs.version.outputs.version }}
           TSC_MAC_RELEASE_NAME: TSC-${{ needs.version.outputs.version }}-macos${{ matrix.macos }}-${{ matrix.arch }}
           MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment_target }}
           EXPECTED_ARCH: ${{ matrix.arch }}

@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Check that the macOS binary version matches the requested GitHub release.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Read deployment targets reliably from macOS binaries with many load commands.
 		(by Lauri Ojansivu)
 
