@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Recognize mixed-case sprite settings extensions when rebuilding the image cache.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep linked PNGs with separate sprite settings in distinct image cache entries.
 		(by Lauri Ojansivu)
 

@@ -40,6 +40,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <iostream>
+#include <set>
 
 
 using namespace std;
@@ -577,21 +578,24 @@ void Video::Init_Image_Cache(bool recreate /* = false */)
     // set loading screen text
     Loading_Screen_Draw_Text(_("Caching Images"));
 
-    // get all files
-    vector<fs::path> image_files = Get_Directory_Files(pResource_Manager->Get_Game_Pixmaps_Directory(), ".settings");
+    // Match the loader's case-insensitive sidecar extension and cache each PNG once.
+    std::set<fs::path> image_files;
+    for (auto filename : Get_Directory_Files(pResource_Manager->Get_Game_Pixmaps_Directory())) {
+        if (Lowercase_File_Extension(filename) == ".settings")
+            image_files.insert(filename.replace_extension(".png"));
+    }
 
     unsigned int loaded_files = 0;
     const auto file_count = image_files.size();
 
     // Update progress for every entry, including ones that cannot be cached.
-    for (auto filename : image_files) {
+    for (const auto& filename : image_files) {
         if (loaded_files != 0) {
             Loading_Screen_Set_Progress(static_cast<float>(loaded_files) / static_cast<float>(file_count));
             Loading_Screen_Draw();
         }
         ++loaded_files;
         // Use the same PNG cache key as ordinary texture loading.
-        filename.replace_extension(".png");
         const auto cache_filename = Image_Cache_Path(filename, imgcache_dir_active);
         if (cache_filename.empty())
             continue;
