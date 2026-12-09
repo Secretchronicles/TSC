@@ -352,15 +352,28 @@ jobs:
           SilentInstall normal
           Page instfiles
           Section
-            SetOutPath "\$TEMP\\tsc-install"
+            ClearErrors
+            InitPluginsDir
+            SetOutPath "\$PLUGINSDIR"
             \${If} \${RunningX64}
-              File "tsc-win64.exe"
-              ExecWait '"\$TEMP\\tsc-install\\tsc-win64.exe" /S'
+              File /oname=tsc-child.exe "tsc-win64.exe"
             \${Else}
-              File "tsc-win32.exe"
-              ExecWait '"\$TEMP\\tsc-install\\tsc-win32.exe" /S'
+              File /oname=tsc-child.exe "tsc-win32.exe"
             \${EndIf}
-            RMDir /r "\$TEMP\\tsc-install"
+            \${If} \${Errors}
+              SetErrorLevel 1
+              Abort "Could not extract the TSC installer."
+            \${EndIf}
+
+            ExecWait '"\$PLUGINSDIR\\tsc-child.exe" /S' \$0
+            \${If} \${Errors}
+              SetErrorLevel 1
+              Abort "Could not start the TSC installer."
+            \${EndIf}
+            \${If} \$0 != 0
+              SetErrorLevel \$0
+              Abort "The TSC installer exited with code \$0."
+            \${EndIf}
           SectionEnd
           NSI
 
