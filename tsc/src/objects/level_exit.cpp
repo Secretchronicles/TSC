@@ -19,6 +19,7 @@
 #include "../level/level_player.hpp"
 #include "../core/game_core.hpp"
 #include "../user/preferences.hpp"
+#include "../user/savegame/save_level.hpp"
 #include "../audio/audio.hpp"
 #include "../core/framerate.hpp"
 #include "../core/main.hpp"
@@ -55,17 +56,13 @@ LevelExit::LevelExit(XmlAttributes& attributes, SpriteManager* sprite_manager)
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
 
-    // type
-    LevelExitType type = m_exit_type;
-    if (attributes.count("type") > 0)
-        type = static_cast<LevelExitType>(string_to_int(attributes["type"]));
-    Set_Type(type);
+    if (const auto type = SaveLevelObject::Read_Int(attributes, "type");
+        type && *type >= LEVEL_EXIT_BEAM && *type <= LEVEL_EXIT_TELEPORT)
+        Set_Type(static_cast<LevelExitType>(*type));
 
-    // motion
-    CameraMovement cm = m_exit_motion;
-    if (attributes.count("camera_motion") > 0)
-        cm = static_cast<CameraMovement>(string_to_int(attributes["camera_motion"]));
-    Set_Camera_Motion(cm);
+    if (const auto motion = SaveLevelObject::Read_Int(attributes, "camera_motion");
+        motion && *motion >= CAMERA_MOVE_NONE && *motion <= CAMERA_MOVE_ALONG_PATH_BACKWARDS)
+        Set_Camera_Motion(static_cast<CameraMovement>(*motion));
 
     // destination level
     Set_Level(attributes["level_name"]);
@@ -809,8 +806,10 @@ namespace TSC {
 void LevelExit::Upgrade_Camera_Motion(XmlAttributes& attributes, int engine_version)
 {
     // If V1.9.x and lower: change "motion" to "camera_motion"
-    if (engine_version < 36 && attributes.count("motion") > 0) {
-        attributes["camera_motion"] = int_to_string(string_to_int(attributes["motion"]) + 1);
+    if (engine_version < 36 && attributes.exists("motion")) {
+        const auto motion = SaveLevelObject::Read_Int(attributes, "motion");
+        if (motion && *motion >= CAMERA_MOVE_NONE - 1 && *motion <= CAMERA_MOVE_ALONG_PATH_BACKWARDS - 1)
+            attributes["camera_motion"] = int_to_string(*motion + 1);
         attributes.erase("motion");
     }
 }

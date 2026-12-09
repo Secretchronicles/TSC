@@ -143,6 +143,25 @@ if grep -Eq 'name="(motion|file)"' "$scratch/new-effects.tsclvl"; then
     exit 1
 fi
 
+cat > "$scratch/old-exit-motion.smclvl" <<'XML'
+<level>
+  <information><property name="engine_version" value="35"/></information>
+  <levelexit><property name="uid" value="1"/><property name="motion" value="2147483647"/><property name="camera_motion" value="2"/></levelexit>
+  <levelexit><property name="uid" value="2"/><property name="motion" value="1px"/></levelexit>
+  <levelexit><property name="uid" value="3"/><property name="motion" value="-1"/></levelexit>
+  <levelexit><property name="uid" value="4"/><property name="motion" value="3"/></levelexit>
+</level>
+XML
+"$tsc" --upgrade-level "$scratch/old-exit-motion.smclvl" > "$scratch/new-exit-motion.tsclvl"
+grep -q '<levelexit>.*name="uid" value="1".*name="camera_motion" value="2"' "$scratch/new-exit-motion.tsclvl"
+grep -q '<levelexit><property name="uid" value="2"/></levelexit>' "$scratch/new-exit-motion.tsclvl"
+grep -q '<levelexit>.*name="uid" value="3".*name="camera_motion" value="0"' "$scratch/new-exit-motion.tsclvl"
+grep -q '<levelexit>.*name="uid" value="4".*name="camera_motion" value="4"' "$scratch/new-exit-motion.tsclvl"
+if grep -q 'name="motion"' "$scratch/new-exit-motion.tsclvl"; then
+    echo "Legacy exit motion was retained in the converted file" >&2
+    exit 1
+fi
+
 cat > "$scratch/old-origin.smclvl" <<'XML'
 <level>
   <information><property name="engine_version" value="32"/></information>
