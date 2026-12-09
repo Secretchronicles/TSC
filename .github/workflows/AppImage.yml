@@ -81,6 +81,11 @@ on:
         required: false
         default: true
         type: boolean
+      publish_as_built:
+        description: 'Upload from each build job to the release prepared by the caller'
+        required: false
+        default: false
+        type: boolean
       only:
         description: 'Only these AppImages - x86_64 aarch64 armhf raspberrypios-armhf raspberrypios-aarch64 - as x86_64,armhf or ["x86_64","armhf"]; empty = all of them'
         required: false
@@ -246,8 +251,17 @@ jobs:
               bash .github/scripts/build-appimage.sh
             '
 
+      - name: Upload packages to the release
+        id: release_upload
+        if: ${{ inputs.publish_as_built && inputs.publish != false && env.BUILD_THIS == 'true' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: bash .github/scripts/upload-release-packages.sh dist/*.AppImage
+
       - uses: actions/upload-artifact@v4
-        if: ${{ env.BUILD_THIS == 'true' }}
+        if: ${{ (success() || failure() && steps.release_upload.outcome == 'failure') && env.BUILD_THIS == 'true' }}
         with:
           name: appimage-${{ matrix.selector }}
           path: dist/
@@ -310,6 +324,7 @@ jobs:
       # that output is `inputs.tag` when a caller gave one, so it is a value
       # somebody typed and must not be pasted into a shell line.
       - name: Make sure the release exists
+        if: ${{ !inputs.publish_as_built }}
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.version.outputs.tag }}
@@ -319,6 +334,7 @@ jobs:
             ${{ inputs.draft && '--draft' || '' }}
 
       - name: Upload them
+        if: ${{ !inputs.publish_as_built }}
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.version.outputs.tag }}

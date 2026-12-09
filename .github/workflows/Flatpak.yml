@@ -34,6 +34,11 @@ on:
         required: false
         default: true
         type: boolean
+      publish_as_built:
+        description: 'Upload from each build job to the release prepared by the caller'
+        required: false
+        default: false
+        type: boolean
       only:
         description: 'Only these architectures - x86_64 aarch64 - as x86_64,aarch64 or ["x86_64","aarch64"]; empty = all of them'
         required: false
@@ -181,8 +186,17 @@ jobs:
                     && sha256sum "${name}.flatpak" > "${name}.flatpak.sha256sum" )
           ls -l dist
 
+      - name: Upload packages to the release
+        id: release_upload
+        if: ${{ inputs.publish_as_built && inputs.publish != false && env.BUILD_THIS == 'true' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: bash .github/scripts/upload-release-packages.sh dist/*.flatpak
+
       - uses: actions/upload-artifact@v4
-        if: ${{ env.BUILD_THIS == 'true' }}
+        if: ${{ (success() || failure() && steps.release_upload.outcome == 'failure') && env.BUILD_THIS == 'true' }}
         with:
           name: flatpak-${{ matrix.arch }}
           path: dist/
@@ -191,7 +205,7 @@ jobs:
       # The per-architecture half of the repository. The publish job merges the
       # two into the one multi-architecture repository users add.
       - uses: actions/upload-artifact@v4
-        if: ${{ env.BUILD_THIS == 'true' }}
+        if: ${{ (success() || failure() && steps.release_upload.outcome == 'failure') && env.BUILD_THIS == 'true' }}
         with:
           name: flatpak-repo-${{ matrix.arch }}
           path: repo/
@@ -225,6 +239,7 @@ jobs:
           done
 
       - name: Work out which release to attach to
+        if: ${{ !inputs.publish_as_built }}
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -245,7 +260,7 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - name: Upload the bundles
-        if: ${{ inputs.publish != false }}
+        if: ${{ inputs.publish != false && !inputs.publish_as_built }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

@@ -54,6 +54,11 @@ on:
         required: false
         default: true
         type: boolean
+      publish_as_built:
+        description: 'Upload from each build job to the release prepared by the caller'
+        required: false
+        default: false
+        type: boolean
       only:
         description: 'Only these distro-arch pairs - resolute-amd64 resolute-arm64 resolute-armhf resolute-ppc64el ... - as resolute-amd64,resolute-arm64 or ["resolute-amd64","resolute-arm64"]; empty = all of them'
         required: false
@@ -137,6 +142,8 @@ jobs:
   build:
     name: ${{ matrix.distro }} ${{ matrix.arch }}
     needs: version
+    permissions:
+      contents: write
     runs-on: ${{ matrix.runs_on }}
     # An emulated architecture is best effort. A native one is not.
     continue-on-error: ${{ matrix.emulated || false }}
@@ -279,15 +286,24 @@ jobs:
                   "build-deb/$d/tsc_${{ needs.version.outputs.version }}/"
           fi
 
+      - name: Upload packages to the release
+        id: release_upload
+        if: ${{ inputs.publish_as_built && inputs.publish != false && env.BUILD_THIS == 'true' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: bash .github/scripts/upload-release-packages.sh dist/*.deb
+
       - uses: actions/upload-artifact@v4
-        if: ${{ env.BUILD_THIS == 'true' }}
+        if: ${{ (success() || failure() && steps.release_upload.outcome == 'failure') && env.BUILD_THIS == 'true' }}
         with:
           name: deb-${{ matrix.distro }}-${{ matrix.arch }}
           path: dist/
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v4
-        if: ${{ env.BUILD_THIS == 'true' }}
+        if: ${{ (success() || failure() && steps.release_upload.outcome == 'failure') && env.BUILD_THIS == 'true' }}
         with:
           name: build-deb-${{ matrix.distro }}-${{ matrix.arch }}
           path: build-deb/
@@ -300,6 +316,8 @@ jobs:
   data:
     name: tsc-data (all architectures)
     needs: version
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -327,7 +345,17 @@ jobs:
               bash .github/scripts/build-deb.sh
             '
 
+      - name: Upload packages to the release
+        id: release_upload
+        if: ${{ inputs.publish_as_built && inputs.publish != false }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: bash .github/scripts/upload-release-packages.sh dist/*.deb
+
       - uses: actions/upload-artifact@v4
+        if: ${{ (success() || failure() && steps.release_upload.outcome == 'failure') }}
         with:
           name: deb-data-all
           path: dist/
@@ -371,7 +399,20 @@ jobs:
             echo "Packed ${name}-build-deb.zip"
           done
 
+      - name: Upload the distribution build-script archives
+        if: ${{ inputs.publish_as_built }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          for archive in assets/*-build-deb.zip; do
+            [ -f "$archive" ] || continue
+            gh release upload --clobber -- "$RELEASE_TAG" "$archive"
+          done
+
       - name: Work out which release to attach to
+        if: ${{ !inputs.publish_as_built }}
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -419,6 +460,7 @@ jobs:
           done
 
       - name: Upload them
+        if: ${{ !inputs.publish_as_built }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

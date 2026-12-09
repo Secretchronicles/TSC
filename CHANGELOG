@@ -1,6 +1,8 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
 	* Version unreleased.
+	* Releases: Upload each finished package and its checksums immediately
+		in Release all and Release all missing. (by Lauri Ojansivu)
 	* Fix: Match the macOS gettext fixture to the CMake link probe so
 		Linux package builds can pass the standalone suite. Retry
 		dependency downloads with refreshed APT indexes when the

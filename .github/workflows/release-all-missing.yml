@@ -176,6 +176,13 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Prepare the release for parallel uploads
+        if: ${{ steps.plan.outputs.total != '0' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: bash .github/scripts/ensure-release.sh "$TAG"
+
   # Each workflow is called only when it has something to build, and told
   # exactly which entries. `only: ''` on deb means "all of it" - see the
   # build-script zip note above.
@@ -189,6 +196,7 @@ jobs:
     with:
       tag: ${{ needs.plan.outputs.tag }}
       publish: true
+      publish_as_built: true
       only: ${{ needs.plan.outputs.deb }}
 
   appimage:
@@ -201,6 +209,7 @@ jobs:
     with:
       tag: ${{ needs.plan.outputs.tag }}
       publish: true
+      publish_as_built: true
       only: ${{ needs.plan.outputs.appimage }}
 
   flatpak:
@@ -213,6 +222,7 @@ jobs:
     with:
       tag: ${{ needs.plan.outputs.tag }}
       publish: true
+      publish_as_built: true
       only: ${{ needs.plan.outputs.flatpak }}
 
   windows:
@@ -225,6 +235,7 @@ jobs:
     with:
       tag: ${{ needs.plan.outputs.tag }}
       publish: true
+      publish_as_built: true
       only: ${{ needs.plan.outputs.windows }}
 
   mac:
@@ -241,6 +252,7 @@ jobs:
     with:
       tag: ${{ needs.plan.outputs.tag }}
       publish: true
+      publish_as_built: true
       only: ${{ needs.plan.outputs.mac }}
 
   # Last and alone, out of whatever is on the release once the builds above have

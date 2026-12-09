@@ -14,6 +14,11 @@ on:
         required: false
         default: true
         type: boolean
+      publish_as_built:
+        description: 'Upload from each build job to the release prepared by the caller'
+        required: false
+        default: false
+        type: boolean
       only:
         description: 'Only these macOS runner and architecture pairs - 15-arm64 26-arm64 15-x86_64 - as 15-arm64,26-arm64 or ["15-arm64","26-arm64"]; empty = all of them'
         required: false
@@ -166,8 +171,17 @@ jobs:
             cp "tsc/build/$TSC_MAC_RELEASE_NAME.$suffix" dist/
           done
 
+      - name: Upload packages to the release
+        id: release_upload
+        if: ${{ inputs.publish_as_built && inputs.publish != false && env.BUILD_THIS == 'true' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: bash .github/scripts/upload-release-packages.sh dist/*.dmg
+
       - uses: actions/upload-artifact@v4
-        if: ${{ env.BUILD_THIS == 'true' }}
+        if: ${{ (success() || failure() && steps.release_upload.outcome == 'failure') && env.BUILD_THIS == 'true' }}
         with:
           name: mac-${{ matrix.macos }}-${{ matrix.arch }}
           path: dist/
@@ -259,8 +273,17 @@ jobs:
           bash .github/scripts/make-macos-dmg.sh "$app" \
             "dist/TSC-$VERSION-macos-universal.dmg" "TSC $VERSION"
 
+      - name: Upload packages to the release
+        id: release_upload
+        if: ${{ inputs.publish_as_built && inputs.publish != false && steps.pair.outputs.available == 'true' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: bash .github/scripts/upload-release-packages.sh dist/*.dmg
+
       - uses: actions/upload-artifact@v4
-        if: ${{ steps.pair.outputs.available == 'true' }}
+        if: ${{ (success() || failure() && steps.release_upload.outcome == 'failure') && steps.pair.outputs.available == 'true' }}
         with:
           name: mac-universal
           path: dist/
@@ -322,6 +345,7 @@ jobs:
 
       - name: Work out which release to attach to
         id: release
+        if: ${{ !inputs.publish_as_built }}
         env:
           GH_TOKEN: ${{ github.token }}
           IN_TAG: ${{ inputs.tag }}
@@ -341,6 +365,7 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - name: Upload them
+        if: ${{ !inputs.publish_as_built }}
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.release.outputs.tag }}

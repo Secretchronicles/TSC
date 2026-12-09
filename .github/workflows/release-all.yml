@@ -22,8 +22,9 @@ name: Release all
 # gets a release, with a line saying where the description should have come from.
 #
 # THE ORDER. The five package builds run in parallel; there is nothing between
-# them and they take very different lengths of time - Windows about half an hour,
-# the emulated .deb architectures several. Repos runs LAST and alone, because it
+# them. Each build uploads its files as soon as they are ready. Windows takes
+# about half an hour, while the emulated .deb builds can take several hours.
+# Repos runs LAST and alone, because it
 # builds the apt, AppImage and Flatpak repositories out of the files the others
 # attached: run it alongside them and it would package whatever happened to have
 # finished.
@@ -101,6 +102,7 @@ jobs:
     with:
       tag: ${{ needs.release.outputs.tag }}
       publish: ${{ inputs.publish != false }}
+      publish_as_built: true
 
   appimage:
     name: AppImages
@@ -111,6 +113,7 @@ jobs:
     with:
       tag: ${{ needs.release.outputs.tag }}
       publish: ${{ inputs.publish != false }}
+      publish_as_built: true
 
   flatpak:
     name: Flatpaks
@@ -121,6 +124,7 @@ jobs:
     with:
       tag: ${{ needs.release.outputs.tag }}
       publish: ${{ inputs.publish != false }}
+      publish_as_built: true
 
   windows:
     name: Windows installers
@@ -131,6 +135,7 @@ jobs:
     with:
       tag: ${{ needs.release.outputs.tag }}
       publish: ${{ inputs.publish != false }}
+      publish_as_built: true
 
   mac:
     name: macOS disk image
@@ -145,6 +150,7 @@ jobs:
     with:
       tag: ${{ needs.release.outputs.tag }}
       publish: ${{ inputs.publish != false }}
+      publish_as_built: true
 
   # Last, and only after the packages are on the release: this builds the
   # repositories OUT OF them.

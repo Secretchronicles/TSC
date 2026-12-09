@@ -55,6 +55,11 @@ on:
         required: false
         default: true
         type: boolean
+      publish_as_built:
+        description: 'Upload from each build job to the release prepared by the caller'
+        required: false
+        default: false
+        type: boolean
       only:
         description: 'Only these builds - win64 win32 - as win64,win32 or ["win64","win32"]; empty = all of them'
         required: false
@@ -301,8 +306,17 @@ jobs:
           fi
           ls -l dist
 
+      - name: Upload packages to the release
+        id: release_upload
+        if: ${{ inputs.publish_as_built && inputs.publish != false && env.BUILD_THIS == 'true' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: bash .github/scripts/upload-release-packages.sh dist/*.exe dist/*.7z
+
       - uses: actions/upload-artifact@v4
-        if: ${{ env.BUILD_THIS == 'true' }}
+        if: ${{ (success() || failure() && steps.release_upload.outcome == 'failure') && env.BUILD_THIS == 'true' }}
         with:
           name: windows-${{ matrix.name }}
           path: dist/
@@ -367,6 +381,7 @@ jobs:
           done
 
       - name: Weld them into one installer, if both are there
+        id: installer
         shell: bash
         run: |
           set -euo pipefail
@@ -398,8 +413,19 @@ jobs:
             md5sum    "${name}.exe" > "${name}.exe.md5sum"
             sha256sum "${name}.exe" > "${name}.exe.sha256sum" )
           ls -l dist
+          echo "available=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload packages to the release
+        id: release_upload
+        if: ${{ inputs.publish_as_built && inputs.publish != false && steps.installer.outputs.available == 'true' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: bash .github/scripts/upload-release-packages.sh dist/*.exe
 
       - uses: actions/upload-artifact@v4
+        if: ${{ (success() || failure() && steps.release_upload.outcome == 'failure') }}
         with:
           name: windows-combined
           path: dist/
@@ -432,6 +458,7 @@ jobs:
 
       - name: Work out which release to attach to
         id: release
+        if: ${{ !inputs.publish_as_built }}
         env:
           GH_TOKEN: ${{ github.token }}
           IN_TAG: ${{ inputs.tag }}
@@ -451,6 +478,7 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - name: Upload them
+        if: ${{ !inputs.publish_as_built }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
