@@ -132,8 +132,8 @@ xmlpp::Element* BaseBox::Save_To_XML_Node(xmlpp::Element* p_element)
 
 void BaseBox::Load_From_Savegame(SaveLevelObject* save_object)
 {
-    if (save_object->exists("useable_count"))
-        Set_Useable_Count(string_to_int(save_object->Get_Value("useable_count")));
+    if (const auto count = save_object->Read_Int("useable_count"))
+        Set_Useable_Count(*count);
     MovingSprite::Load_From_Savegame(save_object);
 
     if (m_box_invisible == BOX_INVISIBLE_SEMI_MASSIVE && save_object->exists("box_revealed"))

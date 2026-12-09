@@ -96,7 +96,7 @@ void SpinBox::Load_From_Savegame(SaveLevelObject* save_object)
     BaseBox::Load_From_Savegame(save_object);
 
     if (m_breakable) {
-        if (save_object->exists("broken") && string_to_int(save_object->Get_Value("broken")))
+        if (save_object->Read_Int("broken").value_or(0) == 1)
             Set_Broken();
         return;
     }
