@@ -1,5 +1,11 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Restore the authored delay and volume ranges when loading level
+	  and overworld sounds.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve exact coordinates when upgrading the vertical origin of
 	  old levels.
 		(by Lauri Ojansivu)
