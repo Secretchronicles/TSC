@@ -611,7 +611,7 @@ void Video::Init_Image_Cache(bool recreate /* = false */)
         // load software image
         SoftwareImage software_image = Load_Image(filename);
         sf::Image* p_sf_image = software_image.m_sf_image;
-        ImageSettingsData* settings = software_image.m_settings;
+        const std::unique_ptr<ImageSettingsData> settings(software_image.m_settings);
 
         // failed to load image
         if (!p_sf_image) {
@@ -640,7 +640,6 @@ void Video::Init_Image_Cache(bool recreate /* = false */)
 
         // get final size for this resolution
         SizeInt size = settings->Get_Surface_Size(p_sf_image);
-        delete settings;
         int new_width = size.m_width;
         int new_height = size.m_height;
 
