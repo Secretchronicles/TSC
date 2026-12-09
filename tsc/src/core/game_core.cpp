@@ -526,6 +526,9 @@ void Preload_Sounds(bool draw_gui /* = false */)
     sound_files.push_back(utf8_to_path("enemy/flyon/die.ogg"));
     // krush
     sound_files.push_back(utf8_to_path("enemy/krush/die.ogg"));
+    // Larry and Doom Larry can play these sounds on a projectile hit.
+    sound_files.push_back(utf8_to_path("ambient/thunder_1.ogg"));
+    sound_files.push_back(utf8_to_path("enemy/larry/red/die.ogg"));
     // rokko
     sound_files.push_back(utf8_to_path("enemy/rokko/activate.wav"));
     sound_files.push_back(utf8_to_path("enemy/rokko/hit.wav"));
