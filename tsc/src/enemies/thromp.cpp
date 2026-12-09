@@ -573,12 +573,8 @@ CollisionValidType Thromp::Validate_Collision(Sprite* obj)
     if (validation != COL_VTYPE_NOT_POSSIBLE)
         return validation;
 
-    // massive
+    // Enemy riders have already been handled above.
     if (obj->m_massive_type == MASS_MASSIVE) {
-        if (obj->m_type == TYPE_STATIC_ENEMY) {
-            return COL_VTYPE_NOT_VALID;
-        }
-
         return COL_VTYPE_INTERNAL;
     }
     if (obj->m_massive_type == MASS_HALFMASSIVE) {
