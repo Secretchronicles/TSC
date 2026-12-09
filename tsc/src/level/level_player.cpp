@@ -28,11 +28,16 @@
 #include "../core/framerate.hpp"
 #include "../audio/audio.hpp"
 #include "../enemies/army.hpp"
+#include "../enemies/beetle_barrage.hpp"
+#include "../enemies/bosses/army_boss.hpp"
 #include "../enemies/eato.hpp"
 #include "../enemies/flyon.hpp"
+#include "../enemies/furball.hpp"
 #include "../enemies/gee.hpp"
 #include "../enemies/rokko.hpp"
 #include "../enemies/spika.hpp"
+#include "../enemies/static.hpp"
+#include "../enemies/thromp.hpp"
 #include "../enemies/shell.hpp"
 #include "../objects/jewel.hpp"
 #include "../objects/powerups/cookie.hpp"
@@ -702,8 +707,10 @@ void LevelPlayer::Update_Walking(void)
         return;
     }
 
-    // validate ground object
-    if ((m_ground_object->m_type == TYPE_EATO || m_ground_object->m_type == TYPE_SPIKA || m_ground_object->m_type == TYPE_ROKKO || m_ground_object->m_type == TYPE_STATIC_ENEMY) && m_invincible <= 0 && !m_omega_mode) {
+    // These enemies support Alex only during invincibility or Omega Mode.
+    if (m_invincible <= 0 && !m_omega_mode &&
+        (dynamic_cast<const Eato*>(m_ground_object) || dynamic_cast<const Spika*>(m_ground_object) ||
+         dynamic_cast<const Rokko*>(m_ground_object) || dynamic_cast<const StaticEnemy*>(m_ground_object))) {
         Reset_On_Ground();
     }
 
@@ -4104,21 +4111,14 @@ bool LevelPlayer::Try_Lemon_Hit(Enemy& enemy, ObjectDirection direction)
         army && (army->m_state == STA_OBJ_LINKED || army->Is_In_Kick_Cooldown()))
         return false;
 
-    switch (enemy.m_type) {
-    case TYPE_ROKKO:
-    case TYPE_ARMY_BOSS:
-    case TYPE_FURBALL_BOSS:
+    if (dynamic_cast<const Rokko*>(&enemy) || dynamic_cast<const ArmyBoss*>(&enemy) ||
+        dynamic_cast<const FurballBoss*>(&enemy))
         return false;
-    case TYPE_SPIKA:
-    case TYPE_EATO:
-    case TYPE_THROMP:
-    case TYPE_BEETLE_BARRAGE:
-        if (direction == DIR_DOWN)
-            return false;
-        break;
-    default:
-        break;
-    }
+
+    if (direction == DIR_DOWN &&
+        (dynamic_cast<const Spika*>(&enemy) || dynamic_cast<const Eato*>(&enemy) ||
+         dynamic_cast<const Thromp*>(&enemy) || dynamic_cast<const BeetleBarrage*>(&enemy)))
+        return false;
 
     pAudio->Play_Sound("item/star_kill.ogg");
     gp_hud->Add_Points(static_cast<unsigned int>(enemy.m_kill_points * 1.2f),
@@ -4150,7 +4150,7 @@ void LevelPlayer::Handle_Collision_Enemy(ObjectCollision* collision)
     if (Try_Lemon_Hit(*enemy, collision->m_direction))
         return;
 
-    if (m_invincible_lemon > 0.0f && enemy->m_type == TYPE_EATO &&
+    if (m_invincible_lemon > 0.0f && dynamic_cast<const Eato*>(enemy) &&
         (collision->m_direction == DIR_LEFT || collision->m_direction == DIR_RIGHT))
         m_velx = 0.0f;
 
