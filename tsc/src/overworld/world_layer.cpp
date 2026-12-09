@@ -42,7 +42,7 @@ LayerLinePoint::LayerLinePoint(SpriteManager* sprite_manager, Overworld* overwor
     m_overworld = overworld;
     m_linked_point = NULL;
 
-    if (m_type == TYPE_OW_LINE_START) {
+    if (new_type == TYPE_OW_LINE_START) {
         m_pos_z += 0.001f;
         m_color = orange;
         m_name = _("Line Start Point");
@@ -97,9 +97,8 @@ void LayerLinePoint::Destroy(void)
         return;
     }
 
-    if (m_type == TYPE_OW_LINE_START) {
-        m_overworld->m_layer->Delete(static_cast<LayerLinePointStart*>(this), false);
-    }
+    if (auto* start = dynamic_cast<LayerLinePointStart*>(this))
+        m_overworld->m_layer->Delete(start, false);
 
     Sprite::Destroy();
 
