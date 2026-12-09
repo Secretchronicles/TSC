@@ -262,7 +262,7 @@ std::optional<SavedCinematicPose> SavedCinematicPose::Capture(const Sprite& spri
 
 std::optional<SavedCinematicPose> SavedCinematicPose::Read(XmlAttributes& attributes)
 {
-    if (!attributes.fetch<bool>("cinematic_pose", false))
+    if (SaveLevelObject::Read_Int(attributes, "cinematic_pose") != 1)
         return std::nullopt;
 
     const auto read = [&attributes](const char* key, float fallback) {
@@ -273,11 +273,12 @@ std::optional<SavedCinematicPose> SavedCinematicPose::Read(XmlAttributes& attrib
     const auto rotation = read("cinematic_rotation", 0.0f);
     const auto scale_x = read("cinematic_scale_x", 1.0f);
     const auto scale_y = read("cinematic_scale_y", 1.0f);
-    const int alpha = attributes.fetch<int>("cinematic_alpha", 255);
-    if (!x || !y || !rotation || !scale_x || !scale_y || alpha < 0 || alpha > 255)
+    const auto alpha = attributes.exists("cinematic_alpha")
+        ? SaveLevelObject::Read_Int(attributes, "cinematic_alpha") : std::optional<int>(255);
+    if (!x || !y || !rotation || !scale_x || !scale_y || !alpha || *alpha < 0 || *alpha > 255)
         return std::nullopt;
 
-    return SavedCinematicPose{*x, *y, *rotation, *scale_x, *scale_y, static_cast<uint8_t>(alpha)};
+    return SavedCinematicPose{*x, *y, *rotation, *scale_x, *scale_y, static_cast<uint8_t>(*alpha)};
 }
 
 void SavedCinematicPose::Write(xmlpp::Element* element) const
