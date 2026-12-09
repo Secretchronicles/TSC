@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve exact projectile rotation and ignore malformed saved angles.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve exact Wraith flight phase and ignore malformed saved phases.
 		(by Lauri Ojansivu)
 
