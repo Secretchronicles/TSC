@@ -33,29 +33,61 @@ if (LIBINTL_LIBRARY MATCHES "\\.(a|lib)$" AND NOT LIBINTL_LIBRARY MATCHES "\\.dl
   endif()
 endif()
 
-include(FindPackageHandleStandardArgs)
-find_package_handle_standard_args(LibIntl REQUIRED_VARS
-  LIBINTL_LIBRARY LIBINTL_INCLUDE_DIR ${_LibIntl_platform_requirements})
-
-if (LibIntl_FOUND AND NOT TARGET LibIntl::LibIntl)
-  add_library(LibIntl::LibIntl UNKNOWN IMPORTED)
-  set_target_properties(LibIntl::LibIntl PROPERTIES
-    IMPORTED_LOCATION "${LIBINTL_LIBRARY}"
-    INTERFACE_INCLUDE_DIRECTORIES "${LIBINTL_INCLUDE_DIR}")
-
+# Test the public function call because some headers define gettext as a macro.
+function(_libintl_check_link)
+  set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
+  set(_dependencies)
   if (_LibIntl_static)
     # Static gettext can leave iconv references for the final executable.
     if (NOT TARGET Iconv::Iconv)
       find_package(Iconv QUIET)
     endif()
     if (TARGET Iconv::Iconv)
-      set_property(TARGET LibIntl::LibIntl APPEND PROPERTY INTERFACE_LINK_LIBRARIES Iconv::Iconv)
+      list(APPEND _dependencies Iconv::Iconv)
     endif()
     if (APPLE)
-      set_property(TARGET LibIntl::LibIntl APPEND PROPERTY INTERFACE_LINK_LIBRARIES
-        "${LIBINTL_COREFOUNDATION_LIBRARY}")
+      list(APPEND _dependencies "${LIBINTL_COREFOUNDATION_LIBRARY}")
     endif()
   endif()
+
+  set(CMAKE_REQUIRED_INCLUDES "${LIBINTL_INCLUDE_DIR}")
+  set(CMAKE_REQUIRED_LIBRARIES "${LIBINTL_LIBRARY}" ${_dependencies})
+  set(_source [=[
+    #include <libintl.h>
+    #include <stdio.h>
+    int main(int argc, char **argv) {
+      return puts(gettext(argc == 1 ? "TSC probe" : argv[1])) < 0;
+    }
+  ]=])
+  unset(LibIntl_LINKS CACHE)
+  if (CMAKE_C_COMPILER_LOADED)
+    include(CheckCSourceCompiles)
+    check_c_source_compiles("${_source}" LibIntl_LINKS)
+  else()
+    include(CheckCXXSourceCompiles)
+    check_cxx_source_compiles("${_source}" LibIntl_LINKS)
+  endif()
+  set(_LibIntl_dependencies "${_dependencies}" PARENT_SCOPE)
+endfunction()
+
+if (LIBINTL_INCLUDE_DIR AND LIBINTL_LIBRARY AND
+    (NOT _LibIntl_platform_requirements OR LIBINTL_COREFOUNDATION_LIBRARY))
+  _libintl_check_link()
+else()
+  set(LibIntl_LINKS FALSE)
+endif()
+
+include(FindPackageHandleStandardArgs)
+find_package_handle_standard_args(LibIntl REQUIRED_VARS
+  LIBINTL_LIBRARY LIBINTL_INCLUDE_DIR ${_LibIntl_platform_requirements} LibIntl_LINKS
+  REASON_FAILURE_MESSAGE "Use compatible libintl and iconv libraries for the target.")
+
+if (LibIntl_FOUND AND NOT TARGET LibIntl::LibIntl)
+  add_library(LibIntl::LibIntl UNKNOWN IMPORTED)
+  set_target_properties(LibIntl::LibIntl PROPERTIES
+    IMPORTED_LOCATION "${LIBINTL_LIBRARY}"
+    INTERFACE_INCLUDE_DIRECTORIES "${LIBINTL_INCLUDE_DIR}"
+    INTERFACE_LINK_LIBRARIES "${_LibIntl_dependencies}")
 endif()
 
 mark_as_advanced(LIBINTL_INCLUDE_DIR LIBINTL_LIBRARY LIBINTL_COREFOUNDATION_LIBRARY)
