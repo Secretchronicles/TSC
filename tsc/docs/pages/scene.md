@@ -1,14 +1,39 @@
 Creating scenes
 ===============
 
-In order to narrate the game story, TSC supports two kinds of scene
-systems. The primary one is a visual novel system and described in
-this document. The other one is based on scripting and allows you
-construct small story scenes directly in the level. Since the visual
-detail of level graphics is limited, any larger story narration should
-use real scenes as described in this document. Documentation for the
-scripting scene system can be found in the scripting documentation for
-class `CinematicScene`.
+TSC supports visual novel scenes with full-screen images and story text,
+and in-level scenes with camera and actor movement. The instructions below
+cover visual novel scenes. Use the level editor for in-level scenes, or see
+the scripting documentation for the `CinematicScene` class.
+
+Editing an in-level scene
+-------------------------
+
+1. Add a **Camera Path Trigger** from the level editor's special objects.
+   Choose a route under **Camera path**, or use **Create path** and edit its
+   segments. Place the trigger where Alex should start the scene.
+2. Select a waypoint in the trigger's **Timeline**. Set segment speed and
+   waypoint pause to control the arrival time and hold. Set **Start delay**
+   to delay an automatic trigger, or **Hold at end** to keep the final shot.
+3. Choose an **Actor** to move on the camera route or on a separate
+   **Actor path**. Use **Create / edit actor path** to draw that route.
+   Use **Add actor track** to move other objects in the same segment.
+   Clearing **Track follows segment** positions that actor at the waypoint
+   when the camera arrives.
+4. Double-click a timeline waypoint to edit its path segment. The segment
+   settings include easing, actor rotation, scale and opacity. The timeline
+   also accepts waypoint captions, sounds and optional script cue names.
+5. Use **Preview / stop** to review the selected segment, or preview from
+   the beginning with no segment selected. **Preview actors** and **Preview
+   sound** enable those parts of the scene. The preview skips script cues.
+
+By default, Alex starts the scene by entering the trigger. With **Script
+only** enabled, call `play` on the trigger from Ruby. A trigger's `on_cue`
+callback can use the authored cue names to run level logic. Enable **Finish
+level** if the last shot and hold should end the level.
+
+Visual novel scenes
+-------------------
 
 Scene authors are asked to read I. and II. below. Scene implementors
 should also read III.
