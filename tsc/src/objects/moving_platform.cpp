@@ -38,11 +38,13 @@
 #include "../level/level_settings.hpp"
 #include "../core/editor/editor.hpp"
 #include "../level/level_editor.hpp"
+#include <algorithm>
 #include <cmath>
 
 namespace TSC {
 
 static constexpr float fall_support_limit = 15.0f;
+static constexpr int max_middle_count = 128;
 
 /* *** *** *** *** *** *** *** MovingPlatform *** *** *** *** *** *** *** *** *** *** */
 
@@ -92,7 +94,7 @@ MovingPlatform::MovingPlatform(XmlAttributes& attributes, SpriteManager* sprite_
     Set_Touch_Move_Time(attributes.fetch<float>("touch_move_time", m_touch_move_time));
 
     // middle image count
-    Set_Middle_Count(attributes.fetch<int>("middle_img_count", m_middle_count));
+    Set_Middle_Count(std::max(0, attributes.fetch<int>("middle_img_count", m_middle_count)));
 
     // image top left
     Set_Image_Top_Left(utf8_to_path(attributes.fetch("image_top_left", path_to_utf8(m_left_filename))));
@@ -429,8 +431,8 @@ void MovingPlatform::Set_Middle_Count(const unsigned int val)
 {
     m_middle_count = val;
 
-    if (m_middle_count > 128) {
-        m_middle_count = 128;
+    if (m_middle_count > max_middle_count) {
+        m_middle_count = max_middle_count;
     }
     Update_Rect();
 }
@@ -1298,8 +1300,8 @@ void MovingPlatform::Upgrade_Artwork_Paths(XmlAttributes& attributes, int engine
     // The replacement slider ends are half as wide, so add one middle image.
     if (matches_end("ground/green_1/slider/1/brown/left.png") ||
         matches_end("ground/green_1/slider/1/brown/right.png")) {
-        const auto count = static_cast<unsigned int>(attributes.fetch<int>("middle_img_count", 4));
-        attributes["middle_img_count"] = std::to_string(count < 128 ? count + 1 : 128);
+        const int count = attributes.fetch<int>("middle_img_count", 4);
+        attributes["middle_img_count"] = std::to_string(std::clamp(count, 0, max_middle_count - 1) + 1);
     }
 }
 

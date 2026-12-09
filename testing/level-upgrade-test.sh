@@ -202,6 +202,17 @@ fi
 grep -q '<moving_platform>.*name="speed" value="0".*name="uid" value="53".*name="shake_time" value="12".*name="touch_time" value="24.000000"' "$scratch/new-slider.tsclvl"
 grep -q '<moving_platform>.*name="touch_time" value="48".*name="shake_time" value="12".*name="uid" value="54".*name="speed" value="0"' "$scratch/new-slider.tsclvl"
 
+cat > "$scratch/old-slider-count.smclvl" <<'XML'
+<level>
+  <information><property name="engine_version" value="21"/></information>
+  <moving_platform><property name="uid" value="1"/><property name="image_top_left" value="slider/grey_1/slider_left.png"/><property name="middle_img_count" value="-3"/></moving_platform>
+  <moving_platform><property name="uid" value="2"/><property name="image_top_left" value="slider/grey_1/slider_left.png"/><property name="middle_img_count" value="128"/></moving_platform>
+</level>
+XML
+"$tsc" --upgrade-level "$scratch/old-slider-count.smclvl" > "$scratch/new-slider-count.tsclvl"
+grep -q '<moving_platform>.*name="uid" value="1".*name="middle_img_count" value="1"' "$scratch/new-slider-count.tsclvl"
+grep -q '<moving_platform>.*name="uid" value="2".*name="middle_img_count" value="128"' "$scratch/new-slider-count.tsclvl"
+
 cat > "$scratch/old-slope.smclvl" <<'XML'
 <level>
   <information><property name="engine_version" value="29"/></information>

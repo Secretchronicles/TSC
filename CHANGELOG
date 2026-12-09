@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Clamp negative moving platform tile counts before loading or converting levels.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep enemies moving normally while their ghost route has no segments.
 		(by Lauri Ojansivu)
 
