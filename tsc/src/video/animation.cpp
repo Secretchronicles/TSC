@@ -28,6 +28,7 @@
 #include "../core/filesystem/resource_manager.hpp"
 #include "../core/filesystem/relative.hpp"
 #include "../core/xml_attributes.hpp"
+#include "../user/savegame/save_level.hpp"
 #include "../input/mouse.hpp"
 #include "../core/global_basic.hpp"
 #include "../core/sprite_manager.hpp"
@@ -496,7 +497,8 @@ ParticleEmitter::ParticleEmitter(XmlAttributes& attributes, SpriteManager* sprit
     Set_Emitter_Iteration_Interval(attributes.fetch<float>("emitter_interval", m_emitter_iteration_interval));
 
     // quota/count
-    Set_Quota(attributes.fetch<int>("quota", m_emitter_quota));
+    const int quota = SaveLevelObject::Read_Int(attributes, "quota").value_or(m_emitter_quota);
+    Set_Quota(std::max(0, quota));
 
     // time for particle to live
     Set_Time_to_Live(attributes.fetch<float>("time_to_live", m_time_to_live),
@@ -549,7 +551,9 @@ ParticleEmitter::ParticleEmitter(XmlAttributes& attributes, SpriteManager* sprit
                   static_cast<float>(attributes.fetch<int>("clip_h", static_cast<int>(m_clip_rect.m_h))));
 
     // clip mode
-    Set_Clip_Mode(static_cast<ParticleClipMode>(attributes.fetch<int>("clip_mode", m_clip_mode)));
+    if (const auto mode = SaveLevelObject::Read_Int(attributes, "clip_mode");
+        mode && *mode >= PCM_MOVE && *mode <= PCM_DELETE)
+        Set_Clip_Mode(static_cast<ParticleClipMode>(*mode));
 }
 
 ParticleEmitter::~ParticleEmitter() = default;
