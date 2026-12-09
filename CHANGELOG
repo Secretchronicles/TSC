@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep a path cursor at the actual endpoint when it reaches either end.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Limit a restored camera waypoint hold to the current path setting.
 		(by Lauri Ojansivu)
 

@@ -325,12 +325,12 @@ bool PathState::Path_Move(float distance, float* camera_pause_seconds,
                     if (m_path->m_rewind) {
                         m_current_segment = 0;
                         m_current_segment_pos = 0;
-                        return false;
                     }
-                    // mirror
                     else {
-                        return false;
+                        // Keep the cursor at the endpoint for saves and reversals.
+                        m_current_segment_pos = obj.m_distance;
                     }
+                    return false;
                 }
 
                 // set current segment object
@@ -370,12 +370,12 @@ bool PathState::Path_Move(float distance, float* camera_pause_seconds,
                         m_current_segment = m_path->m_segments.size() - 1;
                         obj = m_path->m_segments[m_current_segment];
                         m_current_segment_pos = obj.m_distance;
-                        return false;
                     }
-                    // mirror
                     else {
-                        return false;
+                        // Keep the cursor at the endpoint for saves and reversals.
+                        m_current_segment_pos = 0.0f;
                     }
+                    return false;
                 }
 
                 // set current segment object
