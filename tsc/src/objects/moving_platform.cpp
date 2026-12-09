@@ -77,7 +77,7 @@ MovingPlatform::MovingPlatform(XmlAttributes& attributes, SpriteManager* sprite_
         Set_Direction(Get_Direction_Id(attributes.fetch("direction", Get_Direction_Name(m_start_direction))), true);
 
         // max distance
-        Set_Max_Distance(attributes.fetch<int>("max_distance", m_max_distance));
+        Set_Max_Distance(SaveLevelObject::Read_Int(attributes, "max_distance").value_or(m_max_distance));
     }
 
     // path identifier
@@ -85,16 +85,16 @@ MovingPlatform::MovingPlatform(XmlAttributes& attributes, SpriteManager* sprite_
         Set_Path_Identifier(attributes["path_identifier"]);
 
     // speed
-    Set_Speed(attributes.fetch<float>("speed", m_speed));
+    Set_Speed(SaveLevelObject::Read_Float(attributes, "speed").value_or(m_speed));
 
     // touch_time
-    Set_Touch_Time(attributes.fetch<float>("touch_time", m_touch_time));
+    Set_Touch_Time(SaveLevelObject::Read_Float(attributes, "touch_time").value_or(m_touch_time));
 
     // shake time
-    Set_Shake_Time(attributes.fetch<float>("shake_time", m_shake_time));
+    Set_Shake_Time(SaveLevelObject::Read_Float(attributes, "shake_time").value_or(m_shake_time));
 
     // touch move time
-    Set_Touch_Move_Time(attributes.fetch<float>("touch_move_time", m_touch_move_time));
+    Set_Touch_Move_Time(SaveLevelObject::Read_Float(attributes, "touch_move_time").value_or(m_touch_move_time));
 
     // middle image count
     const int count = SaveLevelObject::Read_Int(attributes, "middle_img_count").value_or(m_middle_count);

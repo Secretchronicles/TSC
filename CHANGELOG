@@ -1,5 +1,11 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve moving platform defaults when level XML contains malformed
+	  movement distances, speeds or timers.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Use the resolved PNG spelling when reading and rebuilding the image
 	  cache, including on case-sensitive filesystems.
 		(by Lauri Ojansivu)
