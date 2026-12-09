@@ -755,7 +755,7 @@ void BaseBox::Editor_Activate(void)
 {
     CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
 
-    if (m_type != TYPE_TEXT_BOX) {
+    if (!dynamic_cast<const TextBox*>(this)) {
         // useable count
         CEGUI::Editbox* editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_basebox_useable_count"));
         pLevel_Editor->Add_Config_Widget(UTF8_("Useable Count"), UTF8_("Useable Count"), editbox);
@@ -788,7 +788,7 @@ void BaseBox::Editor_Activate(void)
     combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&BaseBox::Editor_Invisible_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Invisible"), UTF8_("Massive is invisible until activated.\nGhost is only visible and activateable if in ghost mode.\nSemi Massive is like Massive but only touchable in the activation direction."), combobox);
 
-    if (m_type == TYPE_SPIN_BOX) {
+    if (dynamic_cast<const SpinBox*>(this)) {
         // init
         Editor_Init();
     }
