@@ -66,6 +66,8 @@ int Read_Engine_Version(const XmlAttributes& properties, const fs::path& filenam
 
     if (version < 3.0f)
         version *= 10.0f;
+    else if (std::trunc(version) != version)
+        throw InvalidLevelError("Invalid level engine version in " + name);
     if (version > level_engine_version) {
         throw InvalidLevelError("Level " + name + " requires engine version " + text +
                                 " (supported through " + int_to_string(level_engine_version) + ")");
