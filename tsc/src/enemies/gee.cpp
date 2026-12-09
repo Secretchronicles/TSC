@@ -528,22 +528,10 @@ bool Gee::Is_Draw_Valid(void)
 
 CollisionValidType Gee::Validate_Collision(Sprite* obj)
 {
-    if (obj->m_massive_type == MASS_MASSIVE) {
-        switch (obj->m_type) {
-        case TYPE_PLAYER: {
-            return COL_VTYPE_INTERNAL;
-        }
-        case TYPE_BALL: {
-            return COL_VTYPE_INTERNAL;
-        }
-        default: {
-            break;
-        }
-        }
-
-        return COL_VTYPE_NOT_VALID;
+    if (obj->m_massive_type == MASS_MASSIVE &&
+        (dynamic_cast<const LevelPlayer*>(obj) || dynamic_cast<const Ball*>(obj))) {
+        return COL_VTYPE_INTERNAL;
     }
-
     return COL_VTYPE_NOT_VALID;
 }
 

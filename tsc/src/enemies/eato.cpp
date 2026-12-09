@@ -208,22 +208,10 @@ void Eato::Update(void)
 
 CollisionValidType Eato::Validate_Collision(Sprite* obj)
 {
-    if (obj->m_massive_type == MASS_MASSIVE) {
-        switch (obj->m_type) {
-        case TYPE_PLAYER: {
-            return COL_VTYPE_BLOCKING;
-        }
-        case TYPE_BALL: {
-            return COL_VTYPE_BLOCKING;
-        }
-        default: {
-            break;
-        }
-        }
-
-        return COL_VTYPE_NOT_VALID;
+    if (obj->m_massive_type == MASS_MASSIVE &&
+        (dynamic_cast<const LevelPlayer*>(obj) || dynamic_cast<const Ball*>(obj))) {
+        return COL_VTYPE_BLOCKING;
     }
-
     return COL_VTYPE_NOT_VALID;
 }
 

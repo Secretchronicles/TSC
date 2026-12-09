@@ -216,18 +216,11 @@ void Beetle::Draw(SurfaceRequest* p_request /* = NULL */)
 
 CollisionValidType Beetle::Validate_Collision(Sprite* p_obj)
 {
-    if (p_obj->m_massive_type == MASS_MASSIVE) {
-        switch (p_obj->m_type) {
-        case TYPE_PLAYER:
-        case TYPE_BALL: // fallthru
-            return COL_VTYPE_INTERNAL;
-        default:
-            break;
-        }
-        return COL_VTYPE_NOT_VALID;
+    if (p_obj->m_massive_type == MASS_MASSIVE &&
+        (dynamic_cast<const LevelPlayer*>(p_obj) || dynamic_cast<const Ball*>(p_obj))) {
+        return COL_VTYPE_INTERNAL;
     }
-    else
-        return COL_VTYPE_NOT_VALID;
+    return COL_VTYPE_NOT_VALID;
 }
 
 void Beetle::Handle_Collision_Player(ObjectCollision* p_collision)
