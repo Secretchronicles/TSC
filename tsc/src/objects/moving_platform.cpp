@@ -239,26 +239,19 @@ void MovingPlatform::Set_Sprite_Manager(SpriteManager* sprite_manager)
 
 void MovingPlatform::Load_From_Savegame(SaveLevelObject* save_object)
 {
-    if (save_object->exists("platform_move_type")) {
-        const int type = string_to_int(save_object->Get_Value("platform_move_type"));
-        if (type >= MOVING_PLATFORM_TYPE_LINE && type <= MOVING_PLATFORM_TYPE_PATH_BACKWARDS)
-            Set_Move_Type(static_cast<MovingPlatformType>(type));
-    }
+    if (const auto type = save_object->Read_Int("platform_move_type");
+        type && *type >= MOVING_PLATFORM_TYPE_LINE && *type <= MOVING_PLATFORM_TYPE_PATH_BACKWARDS)
+        Set_Move_Type(static_cast<MovingPlatformType>(*type));
     if (const auto speed = save_object->Read_Float("platform_speed"))
         Set_Speed(*speed);
-    if (save_object->exists("platform_middle_count")) {
-        const int count = string_to_int(save_object->Get_Value("platform_middle_count"));
-        if (count >= 0)
-            Set_Middle_Count(count);
-    }
+    if (const auto count = save_object->Read_Int("platform_middle_count"); count && *count >= 0)
+        Set_Middle_Count(*count);
 
     MovingSprite::Load_From_Savegame(save_object);
 
-    if (save_object->exists("platform_state")) {
-        const int state = string_to_int(save_object->Get_Value("platform_state"));
-        if (state >= MOVING_PLATFORM_STAY && state <= MOVING_PLATFORM_FALL)
-            m_platform_state = static_cast<MovingPlatformState>(state);
-    }
+    if (const auto state = save_object->Read_Int("platform_state");
+        state && *state >= MOVING_PLATFORM_STAY && *state <= MOVING_PLATFORM_FALL)
+        m_platform_state = static_cast<MovingPlatformState>(*state);
 
     if (m_move_type == MOVING_PLATFORM_TYPE_CIRCLE)
         m_moving_angle = save_object->Read_Float("moving_angle").value_or(m_moving_angle);
@@ -266,14 +259,14 @@ void MovingPlatform::Load_From_Savegame(SaveLevelObject* save_object)
     m_touch_counter = save_object->Read_Float("touch_counter").value_or(m_touch_counter);
     m_shake_counter = save_object->Read_Float("shake_counter").value_or(m_shake_counter);
     m_shake_dir_counter = save_object->Read_Float("shake_dir_counter").value_or(m_shake_dir_counter);
-    if (save_object->exists("shake_dir"))
-        m_shake_dir = string_to_int(save_object->Get_Value("shake_dir")) != 0;
+    if (const auto shake_dir = save_object->Read_Int("shake_dir"); shake_dir && (*shake_dir == 0 || *shake_dir == 1))
+        m_shake_dir = *shake_dir == 1;
 
     if (m_platform_state == MOVING_PLATFORM_FALL) {
         if (const auto rotation = save_object->Read_Float("fall_rotation"))
             Set_Rotation_Z(*rotation);
-        if (save_object->exists("fall_can_be_ground"))
-            m_can_be_ground = string_to_int(save_object->Get_Value("fall_can_be_ground")) != 0;
+        if (const auto support = save_object->Read_Int("fall_can_be_ground"); support && (*support == 0 || *support == 1))
+            m_can_be_ground = *support == 1;
         else if (m_vely > fall_support_limit)
             m_can_be_ground = false;
 
