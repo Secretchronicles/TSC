@@ -155,21 +155,12 @@ void StaticEnemy::Set_Sprite_Manager(SpriteManager* sprite_manager)
 void StaticEnemy::Load_From_Savegame(SaveLevelObject* save_object)
 {
     Enemy::Load_From_Savegame(save_object);
-    if (save_object->exists("static_speed")) {
-        const float speed = string_to_float(save_object->Get_Value("static_speed"));
-        if (std::isfinite(speed))
-            Set_Speed(speed);
-    }
-    if (save_object->exists("static_rotation_speed")) {
-        const float speed = string_to_float(save_object->Get_Value("static_rotation_speed"));
-        if (std::isfinite(speed))
-            Set_Rotation_Speed(speed);
-    }
-    if (save_object->exists("static_rotation")) {
-        const float rotation = string_to_float(save_object->Get_Value("static_rotation"));
-        if (std::isfinite(rotation))
-            Set_Rotation_Z(rotation);
-    }
+    if (const auto speed = save_object->Read_Float("static_speed"))
+        Set_Speed(*speed);
+    if (const auto speed = save_object->Read_Float("static_rotation_speed"))
+        Set_Rotation_Speed(*speed);
+    if (const auto rotation = save_object->Read_Float("static_rotation"))
+        Set_Rotation_Z(*rotation);
     m_path_state.Load_From_Savegame(save_object);
 }
 
@@ -177,9 +168,9 @@ bool StaticEnemy::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 {
     Enemy::Save_To_Savegame_XML_Node(p_element);
 
-    Add_Property(p_element, "static_speed", m_speed);
-    Add_Property(p_element, "static_rotation_speed", m_rotation_speed);
-    Add_Property(p_element, "static_rotation", m_rotation);
+    SaveLevelObject::Write_Float(p_element, "static_speed", m_speed);
+    SaveLevelObject::Write_Float(p_element, "static_rotation_speed", m_rotation_speed);
+    SaveLevelObject::Write_Float(p_element, "static_rotation", m_rotation);
     m_path_state.Save_To_Savegame_XML_Node(p_element);
 
     return true;
