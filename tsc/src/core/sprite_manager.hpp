@@ -77,8 +77,6 @@ namespace TSC {
          */
         virtual void Delete_All(bool delayed = false);
 
-        // Return the first z position object from the given type
-        Sprite* Get_First(const SpriteType type) const;
         /* Return the object assigned the given UID. Returns NULL
          * if no object has this UID.
          */

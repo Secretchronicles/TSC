@@ -186,20 +186,23 @@ Sprite* SpriteManager::Copy(unsigned int identifier)
     return objects[identifier]->Copy();
 }
 
+namespace {
+
+bool Is_Manually_Layered(const Sprite* sprite)
+{
+    // Keep objects with fixed depth out of massivity-based ordering. Otherwise
+    // a Flyon, for example, could be drawn in front of its containing pipe.
+    return dynamic_cast<const Enemy*>(sprite) ||
+           dynamic_cast<const ParticleEmitter*>(sprite) ||
+           dynamic_cast<const Waypoint*>(sprite) ||
+           dynamic_cast<const LayerLinePoint*>(sprite);
+}
+
+} // namespace
+
 void SpriteManager::Ensure_Different_Z(Sprite* sprite)
 {
-    /*The following sprites should never be placed over one another,
-     * so they are excluded from the Z correction any may well have
-     * equal Z coordinates. As the Z correction focuses on the
-     * massivity, we would otherwise e.g. have the enemies (which are
-     * mostly massive) given Z coordinates from the line of normal
-     * massive tiles, causing for example flyons to appear over their
-     * containing pipe (given that the flyon sprite was added after
-     * the pipe sprite). */
-    if (dynamic_cast<Enemy*>(sprite) ||
-        dynamic_cast<ParticleEmitter*>(sprite) ||
-        dynamic_cast<Waypoint*>(sprite) ||
-        dynamic_cast<LayerLinePoint*>(sprite))
+    if (Is_Manually_Layered(sprite))
         return;
 
     // set new Z position if not higher than a prior Z of
@@ -231,33 +234,21 @@ void SpriteManager::Ensure_Different_Z(Sprite* sprite)
 
 void SpriteManager::Move_To_Front(Sprite* sprite)
 {
-    // not needed
-    if (objects.size() <= 1) {
+    const auto position = std::find(objects.begin(), objects.end(), sprite);
+    if (position == objects.end())
         return;
-    }
 
-    Sprite* first = objects.front();
-
-    // if already in front
-    if (sprite == first) {
+    std::rotate(objects.begin(), position, position + 1);
+    if (Is_Manually_Layered(sprite))
         return;
+
+    // Put the sprite behind live objects in its own massivity group.
+    for (const auto* other : objects) {
+        if (other != sprite && !other->m_auto_destroy &&
+            other->m_massive_type == sprite->m_massive_type && !Is_Manually_Layered(other)) {
+            sprite->m_pos_z = std::min(sprite->m_pos_z, other->m_pos_z - Sprite::m_pos_z_delta);
+        }
     }
-
-    // get iterator
-    SpriteList::iterator itr = std::find(objects.begin(), objects.end(), sprite);
-
-    // not available
-    if (itr == objects.end()) {
-        // fixme : should not happen but it does
-        return;
-    }
-
-    objects.erase(itr);
-    objects.front() = sprite;
-    objects.insert(objects.begin() + 1, first);
-
-    // make it the first z position
-    sprite->m_pos_z = Get_First(sprite->m_type)->m_pos_z - Sprite::m_pos_z_delta;
 }
 
 void SpriteManager::Move_To_Back(Sprite* sprite)
@@ -332,23 +323,6 @@ void SpriteManager::Delete_All(bool delayed /* = false */)
     // clear z position data
     std::fill(m_z_pos_data.begin(), m_z_pos_data.end(), 0.0f);
     std::fill(m_z_pos_data_editor.begin(), m_z_pos_data_editor.end(), 0.0f);
-}
-
-Sprite* SpriteManager::Get_First(const SpriteType type) const
-{
-    Sprite* first = NULL;
-
-    for (SpriteList::const_iterator itr = objects.begin(); itr != objects.end(); ++itr) {
-        // get object pointer
-        Sprite* obj = (*itr);
-
-        if (obj->m_type == type && (!first || obj->m_pos_z < first->m_pos_z)) {
-            first = obj;
-        }
-    }
-
-    // return result
-    return first;
 }
 
 Sprite* SpriteManager::Get_by_UID(int uid) const
