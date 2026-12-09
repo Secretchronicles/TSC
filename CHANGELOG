@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Match saved tiles, crates, moving platforms and paths by C++ class.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Match saved Furball state using the enemy class and its current variant.
 		(by Lauri Ojansivu)
 

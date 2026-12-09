@@ -22,6 +22,9 @@
 #include "../../core/sprite_manager.hpp"
 #include "../../enemies/furball.hpp"
 #include "../../level/level_loader.hpp"
+#include "../../objects/crate.hpp"
+#include "../../objects/moving_platform.hpp"
+#include "../../objects/path.hpp"
 
 #include <charconv>
 #include <cmath>
@@ -134,8 +137,18 @@ bool SaveLevelObject::Matches_Type(const Sprite& sprite) const
         return saved_boss ? color == "black" : color == "brown" || color == "blue";
     }
 
-    return sprite.m_type == m_type ||
-        (m_type == TYPE_SPRITE && sprite.m_type == TYPE_UNDEFINED && sprite.Is_Basic_Sprite());
+    switch (m_type) {
+    case TYPE_SPRITE:
+        return sprite.Is_Basic_Sprite();
+    case TYPE_CRATE:
+        return dynamic_cast<const Crate*>(&sprite) != nullptr;
+    case TYPE_MOVING_PLATFORM:
+        return dynamic_cast<const MovingPlatform*>(&sprite) != nullptr;
+    case TYPE_PATH:
+        return dynamic_cast<const Path*>(&sprite) != nullptr;
+    default:
+        return sprite.m_type == m_type;
+    }
 }
 
 void SaveLevel::Remove_Authored_Objects(SpriteManager& sprites) const
