@@ -94,6 +94,7 @@ bool AudioSound::Play(int use_res_id, bool loops, float volume)
     if (!mp_sound)
         mp_sound.emplace(m_data->m_buffer);
     mp_sound->setVolume(volume);
+    mp_sound->setLooping(loops);
     mp_sound->play();
 
     return true;

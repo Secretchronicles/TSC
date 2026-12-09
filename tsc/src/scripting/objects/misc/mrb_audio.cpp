@@ -81,10 +81,9 @@ static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
  *
  * Volume the sound shall have. Between 0 and 100.
  *
- * =item [loops (0)]
+ * =item [loops (false)]
  *
- * Number of times to repeat the sound I<after> it has been played once,
- * i.e. the number of sounds played equals C<1 + loops>.
+ * Pass C<true> to repeat the sound until stopped. The default plays it once.
  *
  * =item [resid (-1)]
  *
@@ -134,11 +133,11 @@ static mrb_value Play_Sound(mrb_state* p_state,  mrb_value self)
 {
     char* filename = NULL;
     mrb_int volume = -1;
-    mrb_bool loops = false;
+    mrb_value loops = mrb_false_value();
     mrb_int resid = -1;
-    mrb_get_args(p_state,"z|ibi", &filename, &volume, &loops, &resid);
+    mrb_get_args(p_state,"z|ioi", &filename, &volume, &loops, &resid);
 
-    if (pAudio->Play_Sound(filename, resid, volume, loops))
+    if (pAudio->Play_Sound(filename, resid, volume, mrb_type(loops) == MRB_TT_TRUE))
         return mrb_true_value();
     else
         return mrb_false_value();
