@@ -272,7 +272,7 @@ bool Audio::Play_Sound(fs::path filename, int res_id /* = -1 */, int volume /* =
     }
 
     // create channel
-    AudioSound* sound = Create_Sound_Channel();
+    AudioSound* sound = Create_Sound_Channel(sound_data);
 
     if (!sound) {
         // no free channel available
@@ -431,21 +431,21 @@ AudioSound* Audio::Get_Playing_Sound(fs::path filename)
     return NULL;
 }
 
-AudioSound* Audio::Create_Sound_Channel(void)
+AudioSound* Audio::Create_Sound_Channel(const Sound* data)
 {
     assert(m_max_sounds > 0);
 
-    // get all sounds
-    for (AudioSoundList::iterator itr = m_active_sounds.begin(); itr != m_active_sounds.end(); ++itr) {
-        // get object pointer
-        AudioSound* obj = (*itr);
-
-        // if not playing
-        if (!obj->mp_sound || obj->mp_sound->getStatus() != sf::SoundSource::Status::Playing) {
-            // Load will release the old playback object if the buffer changes.
-            return obj;
-        }
+    AudioSound* available = nullptr;
+    for (auto* channel : m_active_sounds) {
+        if (channel->mp_sound && channel->mp_sound->getStatus() == sf::SoundSource::Status::Playing)
+            continue;
+        if (channel->m_data == data)
+            return channel;
+        if (!available)
+            available = channel;
     }
+    if (available)
+        return available;
 
     // if not maximum sounds
     if (m_active_sounds.size() < m_max_sounds) {

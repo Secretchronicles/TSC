@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Prefer a free sound channel already attached to the requested effect.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Reuse stopped sound channels when replaying the same cached effect.
 		(by Lauri Ojansivu)
 

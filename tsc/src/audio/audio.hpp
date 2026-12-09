@@ -142,7 +142,7 @@ namespace TSC {
 
         /* Returns true if a free channel for the sound is available
         */
-        AudioSound* Create_Sound_Channel(void);
+        AudioSound* Create_Sound_Channel(const Sound* data);
 
         // Toggle Music on/off
         void Toggle_Music(void);
