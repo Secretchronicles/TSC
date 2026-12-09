@@ -539,46 +539,34 @@ float Video::Window_To_Game_Width(float width) const
  */
 void Video::Init_Image_Cache(bool recreate /* = false */)
 {
-    m_imgcache_dir = pResource_Manager->Get_User_Imgcache_Directory();
+    m_imgcache_dir.clear();
+    if (!pPreferences->m_image_cache_enabled)
+        return;
+
+    const auto cache_root = pResource_Manager->Get_User_Imgcache_Directory();
     const auto imgcache_dir_active = pResource_Manager->Get_User_Pixmaps_Directory();
+    boost::system::error_code error;
 
-    // if cache is disabled
-    if (!pPreferences->m_image_cache_enabled) {
-        m_imgcache_dir.clear();
-        return;
-    }
-
-    // if not the same game version
-    if (recreate || pPreferences->m_game_version != tsc_version) {
-        // delete all caches
-        if (Dir_Exists(m_imgcache_dir)) {
-            try {
-                fs::remove_all(m_imgcache_dir);
-            }
-            // could happen if a file is locked or we have no write rights
-            catch (const std::exception& ex) {
-                cerr << ex.what() << endl;
-
-                Loading_Screen_Draw_Text(_("Caching Images failed : Could not remove old images"));
-                //sleep(2);
-            }
+    if ((recreate || pPreferences->m_game_version != tsc_version) &&
+        fs::is_directory(cache_root, error)) {
+        fs::remove_all(cache_root, error);
+        if (error) {
+            cerr << "Warning: Could not remove the old image cache: " << error.message() << endl;
+            return;
         }
-
-        fs::create_directories(m_imgcache_dir);
     }
 
-    // no cache available
-    if (!Dir_Exists(imgcache_dir_active)) {
-        fs::create_directories(imgcache_dir_active / utf8_to_path(GAME_PIXMAPS_DIR));
-    }
-    // cache available
-    else {
-        m_imgcache_dir = imgcache_dir_active;
-        return;
+    const bool cache_available = fs::is_directory(imgcache_dir_active, error);
+    if (!cache_available) {
+        fs::create_directories(imgcache_dir_active / utf8_to_path(GAME_PIXMAPS_DIR), error);
+        if (error) {
+            cerr << "Warning: Could not create the image cache: " << error.message() << endl;
+            return;
+        }
     }
 
     // Normal startup creates entries only as textures are requested.
-    if (!recreate) {
+    if (cache_available || !recreate) {
         m_imgcache_dir = imgcache_dir_active;
         return;
     }

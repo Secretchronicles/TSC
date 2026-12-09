@@ -102,10 +102,6 @@ void ResourceManager::Init_User_Directory(void)
     if (!Dir_Exists(Get_User_Scripting_Directory())) {
         fs::create_directories(Get_User_Scripting_Directory());
     }
-    // Create cache directory
-    if (!Dir_Exists(Get_User_Imgcache_Directory())) {
-        fs::create_directories(Get_User_Imgcache_Directory());
-    }
     // Create config directory
     if (!Dir_Exists(m_paths.user_config_dir)) {
         fs::create_directories(m_paths.user_config_dir);
