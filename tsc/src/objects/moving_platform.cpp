@@ -39,6 +39,7 @@
 #include "../core/editor/editor.hpp"
 #include "../level/level_editor.hpp"
 #include <algorithm>
+#include <charconv>
 #include <cmath>
 
 namespace TSC {
@@ -1040,7 +1041,7 @@ void MovingPlatform::Editor_Activate(void)
     editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_moving_platform_hor_middle_count"));
     pLevel_Editor->Add_Config_Widget(UTF8_("Hor image count"), UTF8_("Horizontal middle image count"), editbox);
 
-    // editbox->setValidationString("^[+]?\\d*$");
+    // Apply complete integer counts as the value is edited.
     editbox->setText(int_to_string(m_middle_count));
     editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged, CEGUI::Event::Subscriber(&MovingPlatform::Editor_Hor_Middle_Count_Text_Changed, this));
 
@@ -1222,10 +1223,15 @@ bool MovingPlatform::Editor_Touch_Move_Time_Text_Changed(const CEGUI::EventArgs&
 
 bool MovingPlatform::Editor_Hor_Middle_Count_Text_Changed(const CEGUI::EventArgs& event)
 {
-    const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
-    std::string str_text = static_cast<CEGUI::Editbox*>(windowEventArgs.window)->getText().c_str();
+    const auto& args = static_cast<const CEGUI::WindowEventArgs&>(event);
+    const auto& text = args.window->getText();
+    const char* begin = text.c_str();
+    const char* end = begin + std::char_traits<char>::length(begin);
+    int count = 0;
+    const auto parsed = std::from_chars(begin, end, count);
 
-    Set_Middle_Count(string_to_int(str_text));
+    if (parsed.ec == std::errc{} && parsed.ptr == end)
+        Set_Middle_Count(std::max(0, count));
 
     return true;
 }
