@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Match saved bonus, spin and text boxes by C++ class.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Match saved Larry, Doom Larry and Mega Larry by exact C++ class.
 		(by Lauri Ojansivu)
 

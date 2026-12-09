@@ -23,9 +23,12 @@
 #include "../../enemies/doom_larry.hpp"
 #include "../../enemies/furball.hpp"
 #include "../../level/level_loader.hpp"
+#include "../../objects/bonusbox.hpp"
 #include "../../objects/crate.hpp"
 #include "../../objects/moving_platform.hpp"
 #include "../../objects/path.hpp"
+#include "../../objects/spinbox.hpp"
+#include "../../objects/text_box.hpp"
 
 #include <charconv>
 #include <cmath>
@@ -141,6 +144,12 @@ bool SaveLevelObject::Matches_Type(const Sprite& sprite) const
     switch (m_type) {
     case TYPE_SPRITE:
         return sprite.Is_Basic_Sprite();
+    case TYPE_BONUS_BOX:
+        return dynamic_cast<const BonusBox*>(&sprite) != nullptr;
+    case TYPE_SPIN_BOX:
+        return dynamic_cast<const SpinBox*>(&sprite) != nullptr;
+    case TYPE_TEXT_BOX:
+        return dynamic_cast<const TextBox*>(&sprite) != nullptr;
     case TYPE_CRATE:
         return dynamic_cast<const Crate*>(&sprite) != nullptr;
     case TYPE_MOVING_PLATFORM:
