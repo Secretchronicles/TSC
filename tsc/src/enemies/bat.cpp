@@ -75,9 +75,9 @@ void Bat::Load_From_Savegame(SaveLevelObject* save_object)
         return;
     }
 
-    const auto phase = string_to_int(save_object->Get_Value("bat_flight"));
-    m_flight = phase >= static_cast<int>(Flight::Hanging) && phase <= static_cast<int>(Flight::Patrolling)
-        ? static_cast<Flight>(phase) : Flight::Hanging;
+    const auto phase = save_object->Read_Int("bat_flight");
+    m_flight = phase && *phase >= static_cast<int>(Flight::Hanging) && *phase <= static_cast<int>(Flight::Patrolling)
+        ? static_cast<Flight>(*phase) : Flight::Hanging;
     m_swoop_left = m_flight == Flight::Swooping
         ? std::max(0.0f, save_object->Read_Float("bat_swoop_left").value_or(0.0f)) : 0.0f;
     m_light_stun = std::max(0.0f, save_object->Read_Float("bat_light_stun").value_or(0.0f));
