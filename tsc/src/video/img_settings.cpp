@@ -208,7 +208,7 @@ void ImageSettingsData::Apply(GLSurface* image) const
             // rotate collision position
             float orig_x = image->m_col_pos.m_x;
             image->m_col_pos.m_x = image->m_col_pos.m_y;
-            image->m_col_pos.m_y = orig_x;
+            image->m_col_pos.m_y = image->m_w - (image->m_col_w + orig_x);
 
             // switch width and height
             float orig_w = image->m_w;
