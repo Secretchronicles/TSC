@@ -142,9 +142,6 @@ bool Beetle::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
         SaveLevelObject::Write_Float(element, "beetle_life_remaining", m_rest_living_time);
         if (m_generation_in_progress)
             SaveLevelObject::Write_Float(element, "beetle_emerge_y", m_generation_max_y);
-        // The constructor supplies a nonzero horizontal velocity.
-        if (m_velx == 0.0f && m_vely == 0.0f)
-            SaveLevelObject::Write_Float(element, "velx", 0.0f);
     }
     return true;
 }

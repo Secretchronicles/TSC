@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Save explicit zero velocity so stopped moving sprites stay stopped after loading.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Restore moving jewel variants from older saves with separate object records.
 		(by Lauri Ojansivu)
 

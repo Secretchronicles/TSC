@@ -187,11 +187,9 @@ bool MovingSprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     // direction
     Add_Property(p_element, "direction", int_to_string(m_direction));
 
-    // velocity (only if needed)
-    if (m_velx != 0.0f || m_vely != 0.0f) {
-        SaveLevelObject::Write_Float(p_element, "velx", m_velx);
-        SaveLevelObject::Write_Float(p_element, "vely", m_vely);
-    }
+    // Zero velocity must override any motion supplied during reconstruction.
+    SaveLevelObject::Write_Float(p_element, "velx", m_velx);
+    SaveLevelObject::Write_Float(p_element, "vely", m_vely);
 
     // active ( only save if needed )
     if (!m_active) {
