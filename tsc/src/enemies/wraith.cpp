@@ -63,12 +63,9 @@ void Wraith::Load_From_Savegame(SaveLevelObject* save)
         return;
 
     Update_Rotation_Hor();
-    if (save->exists("wraith_flight_phase")) {
-        const float phase = string_to_float(save->Get_Value("wraith_flight_phase"));
-        if (std::isfinite(phase) && phase >= 0.0f) {
-            m_phase = std::fmod(phase, flight_cycle);
-            Update_Flight_Color();
-        }
+    if (const auto phase = save->Read_Float("wraith_flight_phase"); phase && *phase >= 0.0f) {
+        m_phase = std::fmod(*phase, flight_cycle);
+        Update_Flight_Color();
     }
 }
 
@@ -77,7 +74,7 @@ bool Wraith::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
     if (!Enemy::Save_To_Savegame_XML_Node(element))
         return false;
     if (!m_dead)
-        Add_Property(element, "wraith_flight_phase", m_phase);
+        SaveLevelObject::Write_Float(element, "wraith_flight_phase", m_phase);
     return true;
 }
 
