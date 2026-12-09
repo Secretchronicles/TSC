@@ -3566,10 +3566,8 @@ void LevelPlayer::Action_Interact(InputIdentifier key_type)
         const float center_x = m_col_rect.m_x + m_col_rect.m_w * 0.5f;
         const float center_y = m_col_rect.m_y + m_col_rect.m_h * 0.5f;
         for (auto* candidate : candidates) {
-            if (candidate->m_type != TYPE_NPC || !candidate->m_active)
-                continue;
-            auto* npc = static_cast<NPC*>(candidate);
-            if (!npc->Has_Text())
+            auto* npc = dynamic_cast<NPC*>(candidate);
+            if (!npc || !npc->m_active || !npc->Has_Text())
                 continue;
             const float dx = npc->m_col_rect.m_x + npc->m_col_rect.m_w * 0.5f - center_x;
             const float dy = npc->m_col_rect.m_y + npc->m_col_rect.m_h * 0.5f - center_y;
