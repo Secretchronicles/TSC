@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Create and edit additional cinematic actor paths from the timeline.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Allow an effect to replace a sound with the same resource ID when all channels are busy.
 		(by Lauri Ojansivu)
 

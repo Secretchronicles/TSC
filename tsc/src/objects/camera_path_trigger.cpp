@@ -608,6 +608,9 @@ void CameraPathTrigger::Editor_Activate()
     auto* remove_track = windows.createWindow("TSCLook256/Button", "camera_trigger_remove_actor_track");
     remove_track->setText(UTF8_("Remove actor track"));
 
+    auto* edit_track_path = windows.createWindow("TSCLook256/Button", "camera_trigger_edit_track_path");
+    edit_track_path->setText(UTF8_("Create / edit track path"));
+
     const auto selected_track = [selected_segment, track_index]() -> PathSegment::ActorTrack* {
         auto* segment = selected_segment();
         const auto index = static_cast<size_t>(track_index->getCurrentValue());
@@ -615,7 +618,7 @@ void CameraPathTrigger::Editor_Activate()
             return nullptr;
         return &segment->m_camera_actor_tracks[index - 1];
     };
-    const auto refresh_track = [selected_track, track_actor, track_path, track_editbox, remove_track] {
+    const auto refresh_track = [selected_track, track_actor, track_path, track_editbox, remove_track, edit_track_path] {
         const auto* track = selected_track();
         Path::Select_Editor_Actor(*track_actor, track ? track->uid : -1);
         track_editbox->setMutedState(true);
@@ -624,6 +627,7 @@ void CameraPathTrigger::Editor_Activate()
         track_actor->setEnabled(track != nullptr);
         track_path->setEnabled(track != nullptr);
         remove_track->setEnabled(track != nullptr);
+        edit_track_path->setEnabled(track != nullptr);
     };
     const auto select_track = [selected_segment, track_index, add_track, refresh_track](size_t index) {
         const auto* segment = selected_segment();
@@ -763,38 +767,51 @@ void CameraPathTrigger::Editor_Activate()
             edit_actor_path->setEnabled(selected_segment() != nullptr);
             return true;
         });
+    const auto open_actor_path = [this, find_path, create_path](
+        PathSegment& segment, int uid, std::string& reference, std::optional<std::size_t> track_index) {
+        auto* route = PathState(m_sprite_manager).Get_Path_Object(reference);
+        if (!route || route->m_spawned) {
+            auto* actor = uid == 0 ? m_sprite_manager->Get_Scene_Player()
+                                  : m_sprite_manager->Get_by_UID(uid);
+            auto* camera_route = find_path();
+            const bool has_actor = actor && !actor->m_auto_destroy;
+            const float x = has_actor ? actor->m_start_pos_x : camera_route->m_start_pos_x + segment.m_x1;
+            const float y = has_actor ? actor->m_start_pos_y : camera_route->m_start_pos_y + segment.m_y1;
+            const std::string base = reference.empty() ? m_path + "-actor" : reference;
+            route = create_path(base, x, y);
+            const auto waypoint = static_cast<std::size_t>(&segment - camera_route->m_segments.data());
+            pMouseCursor->Record_Added_Object_With_Link(*route, *camera_route,
+                [waypoint, track_index, previous = reference](Sprite& owner, const Sprite& object) {
+                    auto& segments = static_cast<Path&>(owner).m_segments;
+                    if (waypoint >= segments.size())
+                        return;
+                    auto& restored = segments[waypoint];
+                    if (track_index && *track_index >= restored.m_camera_actor_tracks.size())
+                        return;
+                    auto& restored_reference = track_index ? restored.m_camera_actor_tracks[*track_index].path
+                                                           : restored.m_camera_actor_path;
+                    if (restored_reference == static_cast<const Path&>(object).m_identifier)
+                        restored_reference = previous;
+                });
+            reference = route->m_identifier;
+        }
+        pMouseCursor->Set_Active_Object(route);
+        return true;
+    };
     edit_actor_path->subscribeEvent(CEGUI::PushButton::EventClicked,
-        [this, find_path, selected_segment, create_path](const CEGUI::EventArgs&) {
+        [selected_segment, open_actor_path](const CEGUI::EventArgs&) {
             auto* segment = selected_segment();
-            if (!segment)
+            return segment && open_actor_path(*segment, segment->m_camera_actor_uid,
+                                              segment->m_camera_actor_path, std::nullopt);
+        });
+    edit_track_path->subscribeEvent(CEGUI::PushButton::EventClicked,
+        [selected_segment, selected_track, open_actor_path](const CEGUI::EventArgs&) {
+            auto* track = selected_track();
+            if (!track)
                 return false;
-
-            auto* route = PathState(m_sprite_manager).Get_Path_Object(segment->m_camera_actor_path);
-            if (!route || route->m_spawned) {
-                const int uid = segment->m_camera_actor_uid;
-                auto* actor = uid == 0 ? m_sprite_manager->Get_Scene_Player()
-                                      : m_sprite_manager->Get_by_UID(uid);
-                auto* camera_route = find_path();
-                const bool has_actor = actor && !actor->m_auto_destroy;
-                const float x = has_actor ? actor->m_start_pos_x : camera_route->m_start_pos_x + segment->m_x1;
-                const float y = has_actor ? actor->m_start_pos_y : camera_route->m_start_pos_y + segment->m_y1;
-                const std::string base = segment->m_camera_actor_path.empty()
-                    ? m_path + "-actor" : segment->m_camera_actor_path;
-                route = create_path(base, x, y);
-                const auto waypoint = static_cast<std::size_t>(segment - camera_route->m_segments.data());
-                pMouseCursor->Record_Added_Object_With_Link(*route, *camera_route,
-                    [waypoint, previous = segment->m_camera_actor_path](Sprite& owner, const Sprite& object) {
-                        auto& segments = static_cast<Path&>(owner).m_segments;
-                        if (waypoint < segments.size()) {
-                            auto& reference = segments[waypoint].m_camera_actor_path;
-                            if (reference == static_cast<const Path&>(object).m_identifier)
-                                reference = previous;
-                        }
-                    });
-                segment->m_camera_actor_path = route->m_identifier;
-            }
-            pMouseCursor->Set_Active_Object(route);
-            return true;
+            auto& segment = *selected_segment();
+            const auto index = static_cast<std::size_t>(track - segment.m_camera_actor_tracks.data());
+            return open_actor_path(segment, track->uid, track->path, index);
         });
     timeline->subscribeEvent(CEGUI::MultiColumnList::EventMouseDoubleClick,
         [timeline, open_path](const CEGUI::EventArgs& event) {
@@ -910,6 +927,7 @@ void CameraPathTrigger::Editor_Activate()
     pLevel_Editor->Add_Config_Widget(UTF8_("Track actor"), UTF8_("Object moved by the selected track."), track_actor);
     pLevel_Editor->Add_Config_Widget(UTF8_("Track path"),
         UTF8_("Leave empty to move this actor along the camera segment."), track_path);
+    pLevel_Editor->Add_Config_Widget("-", UTF8_("Create or open the selected actor track's path."), edit_track_path);
     pLevel_Editor->Add_Config_Widget(UTF8_("Caption"),
         UTF8_("Message shown at the selected waypoint."), waypoint_caption);
     pLevel_Editor->Add_Config_Widget(UTF8_("Script cue"),
