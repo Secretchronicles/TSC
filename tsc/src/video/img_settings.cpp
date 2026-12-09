@@ -140,8 +140,17 @@ void ImageSettingsData::Apply(GLSurface* image) const
         image->m_col_h = m_col_rect.m_h;
     }
 
-    if (m_rotation_x != 0) {
-        image->m_base_rot_x = static_cast<float>(m_rotation_x);
+    // Equivalent angles must use the same collision and drawing transforms.
+    const auto normalize_angle = [](int degrees) {
+        const int angle = degrees % 360;
+        return angle < 0 ? angle + 360 : angle;
+    };
+    const int rotation_x = normalize_angle(m_rotation_x);
+    const int rotation_y = normalize_angle(m_rotation_y);
+    const int rotation_z = normalize_angle(m_rotation_z);
+
+    if (rotation_x != 0) {
+        image->m_base_rot_x = static_cast<float>(rotation_x);
 
         //image->m_col_pos = image->m_col_pos.rotate3d( image->base_rotx, 1, 0, 0 );
         // mirror
@@ -150,8 +159,8 @@ void ImageSettingsData::Apply(GLSurface* image) const
         }
     }
 
-    if (m_rotation_y != 0) {
-        image->m_base_rot_y = static_cast<float>(m_rotation_y);
+    if (rotation_y != 0) {
+        image->m_base_rot_y = static_cast<float>(rotation_y);
 
         //image->m_col_pos = image->m_col_pos.rotate3d( image->base_roty, 0, 1, 0 );
         // mirror
@@ -160,8 +169,8 @@ void ImageSettingsData::Apply(GLSurface* image) const
         }
     }
 
-    if (m_rotation_z != 0) {
-        image->m_base_rot_z = static_cast<float>(m_rotation_z);
+    if (rotation_z != 0) {
+        image->m_base_rot_z = static_cast<float>(rotation_z);
 
         //image->m_col_pos = image->m_col_pos.rotate3d( image->m_base_rot_z, 0, 0, 1 );
 

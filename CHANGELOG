@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Apply the same sprite collision geometry to equivalent angles in image settings.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Attempt both macOS release architectures even when one build fails.
 		(by Lauri Ojansivu)
 
