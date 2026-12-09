@@ -1,5 +1,11 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep missing-artwork placeholders from blocking players and retain
+	  the missing filename for editing.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Document creating in-level scenes with camera and actor paths, the
 	  timeline, previews and script cues.
 		(by Lauri Ojansivu)

@@ -361,13 +361,18 @@ Sprite::Sprite(XmlAttributes& attributes, SpriteManager* sprite_manager, const s
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
     const auto artwork = utf8_to_path(attributes["image"]);
-    if (!Set_Artwork(artwork)) {
+    const bool artwork_loaded = Set_Artwork(artwork);
+    if (!artwork_loaded) {
         std::cerr << "Warning: Sprite artwork does not load: " << artwork << std::endl;
-        Set_Artwork("game/image_not_found.png");
+        // The image manager owns the shared placeholder (#725).
+        Set_Image(pVideo->Get_Surface(utf8_to_path("game/image_not_found.png")), true);
+        m_image_filename = path_to_utf8(artwork);
     }
     // Massivity.
     // FIXME: Should be separate "massivity" attribute or so.
-    Set_Massive_Type(Get_Massive_Type_Id(attributes["type"]));
+    Set_Massive_Type(artwork_loaded ? Get_Massive_Type_Id(attributes["type"]) : MASS_PASSIVE);
+    if (!artwork_loaded)
+        Set_Active(false); // Show the placeholder only in the editor.
     m_start_massive_type = m_massive_type;
     const float conveyor_speed = attributes.fetch<float>("conveyor_speed", 0.0f);
     if (std::isfinite(conveyor_speed))
@@ -2043,17 +2048,6 @@ std::vector<Sprite*> Create_Sprites_From_XML(XmlAttributes& attributes, int engi
     }
 
     Sprite* p_sprite = new Sprite(attributes, p_sprite_manager);
-
-    // If image not available display placeholder
-    if (!p_sprite->m_start_image) {
-        // Get_Surface() returns the surface the image manager owns and hands to every caller, so the
-        // sprite must NOT take ownership of it (the third argument, del_img): each sprite with a
-        // missing image would delete the one shared placeholder, and the second delete - and the
-        // image manager's own at shutdown - read freed memory (#725).
-        p_sprite->Set_Image(pVideo->Get_Surface(utf8_to_path("game/image_not_found.png")), true);
-        p_sprite->Set_Massive_Type(MASS_PASSIVE); // It sholdn't hinder gameplay
-        p_sprite->Set_Active(false); // only display it in the editor
-    }
 
     // needs image
     if (p_sprite->m_image) {
