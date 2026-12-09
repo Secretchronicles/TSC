@@ -6,6 +6,7 @@
  ***************************************************************************/
 
 #include "powerup.hpp"
+#include "../ball.hpp"
 #include "../../core/game_core.hpp"
 #include "../../core/i18n.hpp"
 #include "../../core/property_helper.hpp"
@@ -154,17 +155,10 @@ CollisionValidType PowerUp::Validate_Collision(Sprite* obj)
         return basic_valid;
     }
 
-    switch (obj->m_type) {
-    case TYPE_PLAYER: {
+    if (dynamic_cast<const LevelPlayer*>(obj))
         return COL_VTYPE_INTERNAL;
-    }
-    case TYPE_BALL: {
+    if (dynamic_cast<const Ball*>(obj))
         return COL_VTYPE_NOT_VALID;
-    }
-    default: {
-        break;
-    }
-    }
 
     if (obj->m_massive_type == MASS_MASSIVE) {
         if (obj->m_sprite_array == ARRAY_ENEMY) {

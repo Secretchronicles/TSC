@@ -8,6 +8,7 @@
 #include "../core/xml_attributes.hpp"
 #include "../level/level_settings.hpp"
 #include "../level/level_editor.hpp"
+#include "../level/level_player.hpp"
 #include "../video/gl_surface.hpp"
 
 #include <CEGUI/widgets/Spinner.h>
@@ -83,7 +84,7 @@ void Water::Update()
     m_sprite_manager->Get_Colliding_Objects(targets, m_col_rect, false, this);
     for (auto* object : targets) {
         auto* moving = dynamic_cast<MovingSprite*>(object);
-        if (moving && moving->m_active && moving->m_type != TYPE_PLAYER &&
+        if (moving && moving->m_active && !dynamic_cast<const LevelPlayer*>(moving) &&
             moving->m_gravity_max > 0.0f && moving->m_vely > 3.2f)
             moving->m_vely = 3.2f;
     }
