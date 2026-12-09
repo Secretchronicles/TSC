@@ -262,7 +262,8 @@ namespace TSC {
 
     private:
         void Update_Render_Size(sf::Vector2u size);
-        boost::filesystem::path Image_Cache_Path(const boost::filesystem::path& filename) const;
+        boost::filesystem::path Image_Cache_Path(const boost::filesystem::path& filename,
+                                                const boost::filesystem::path& cache_dir) const;
         sf::Vector2f m_window_to_game_scale{1.0f, 1.0f};
     };
 

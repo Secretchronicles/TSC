@@ -32,7 +32,6 @@
 #include "../core/math/size.hpp"
 #include "../core/filesystem/filesystem.hpp"
 #include "../core/filesystem/resource_manager.hpp"
-#include "../core/filesystem/relative.hpp"
 #include "../gui/hud.hpp"
 #include "video.hpp"
 
@@ -579,7 +578,7 @@ void Video::Init_Image_Cache(bool recreate /* = false */)
     Loading_Screen_Draw_Text(_("Caching Images"));
 
     // get all files
-    vector<fs::path> image_files = Get_Directory_Files(pResource_Manager->Get_Game_Pixmaps_Directory(), ".settings", true);
+    vector<fs::path> image_files = Get_Directory_Files(pResource_Manager->Get_Game_Pixmaps_Directory(), ".settings");
 
     unsigned int loaded_files = 0;
     const auto file_count = image_files.size();
@@ -591,24 +590,11 @@ void Video::Init_Image_Cache(bool recreate /* = false */)
             Loading_Screen_Draw();
         }
         ++loaded_files;
-        fs::path cache_filename = imgcache_dir_active / fs_relative(pResource_Manager->Get_Game_Data_Directory(), filename);
-
-        // if directory
-        if (fs::is_directory(filename)) {
-            if (!fs::is_directory(cache_filename)) {
-                fs::create_directory(cache_filename);
-            }
-
+        // Use the same PNG cache key as ordinary texture loading.
+        filename.replace_extension(".png");
+        const auto cache_filename = Image_Cache_Path(filename, imgcache_dir_active);
+        if (cache_filename.empty())
             continue;
-        }
-
-        bool settings_file = false;
-
-        // Don't use .settings file type directly for image loading
-        if (filename.extension() == fs::path(".settings")) {
-            settings_file = true;
-            filename.replace_extension(".png");
-        }
 
         // load software image
         SoftwareImage software_image = Load_Image(filename);
@@ -664,17 +650,11 @@ void Video::Init_Image_Cache(bool recreate /* = false */)
 
         delete p_sf_image;
 
-        // if image is available
         if (downsampled && !software_image.m_used_fallback) {
-            // save as png
-            if (settings_file) {
-                cache_filename.replace_extension(".png");
-            }
-
-            // save image
-            Save_Surface(cache_filename, image_downsampled.data(), new_width, new_height, image_bpp);
+            fs::create_directories(cache_filename.parent_path(), error);
+            if (!error)
+                Save_Surface(cache_filename, image_downsampled.data(), new_width, new_height, image_bpp);
         }
-
     }
     Loading_Screen_Set_Progress(1.0f);
     Loading_Screen_Draw();
@@ -887,9 +867,9 @@ GLSurface* Video::Get_Surface(fs::path filename, bool print_errors /* = true */)
     return image;
 }
 
-fs::path Video::Image_Cache_Path(const fs::path& filename) const
+fs::path Video::Image_Cache_Path(const fs::path& filename, const fs::path& cache_dir) const
 {
-    if (m_imgcache_dir.empty())
+    if (cache_dir.empty())
         return {};
 
     // If the optional cache key cannot be resolved, load the source artwork directly.
@@ -899,7 +879,7 @@ fs::path Video::Image_Cache_Path(const fs::path& filename) const
     if (error || relative.empty() || relative.is_absolute() || *relative.begin() == "..")
         return {};
 
-    return m_imgcache_dir / fs::path(relative.native());
+    return cache_dir / fs::path(relative.native());
 }
 
 Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool load_settings /* = true */, bool print_errors /* = true */) const
@@ -951,7 +931,7 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
             }
 
             // The cache is generated only for images under the game data directory.
-            const auto cached_png = Image_Cache_Path(requested_filename);
+            const auto cached_png = Image_Cache_Path(requested_filename, m_imgcache_dir);
             if (!explicit_settings && !cached_png.empty() && is_regular_candidate(source_png)) {
                 // Keep subsecond timestamps so a quick source or sidecar edit
                 // invalidates a cache entry written in the same second.
@@ -1046,7 +1026,7 @@ GLSurface* Video::Load_GL_Surface(boost::filesystem::path filename, bool use_set
         // at the standard size so other quality settings can reuse it.
         if (Lowercase_File_Extension(filename) != ".settings" && !software_image.m_used_fallback && settings->m_width > 0 &&
             settings->m_height > 0 && m_texture_quality >= 0.25f) {
-            cache_path = Image_Cache_Path(filename);
+            cache_path = Image_Cache_Path(filename, m_imgcache_dir);
             if (software_image.m_real_png_path == cache_path)
                 cache_path.clear();
         }
