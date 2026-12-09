@@ -526,22 +526,30 @@ void Path::Normalize_Segment_Sound_Paths(XmlAttributes& attributes)
 void Path::Load_Segments(XmlAttributes& attributes)
 {
     Normalize_Segment_Sound_Paths(attributes);
-    m_segments.clear();
-    // load segments
-    unsigned int count = 0;
-    while (true) {
-        std::string str_pos = int_to_string(count);
-
-        // next line not available
-        if (!attributes.exists("segment_" + str_pos + "_x1"))
+    std::vector<PathSegment> segments;
+    // Keep the existing route if one record has invalid geometry.
+    for (unsigned int count = 0; ; ++count) {
+        const auto str_pos = int_to_string(count);
+        const auto key = "segment_" + str_pos;
+        if (!attributes.exists(key + "_x1") && !attributes.exists(key + "_y1") &&
+            !attributes.exists(key + "_x2") && !attributes.exists(key + "_y2"))
             break;
 
-        PathSegment obj;
+        const auto x1 = SaveLevelObject::Read_Float(attributes, key + "_x1");
+        const auto y1 = SaveLevelObject::Read_Float(attributes, key + "_y1");
+        const auto x2 = SaveLevelObject::Read_Float(attributes, key + "_x2");
+        const auto y2 = SaveLevelObject::Read_Float(attributes, key + "_y2");
+        if (!x1 || !y1 || !x2 || !y2) {
+            std::cerr << "Ignoring path geometry with invalid coordinates in segment " << count << std::endl;
+            return;
+        }
 
-        obj.Set_Pos(string_to_float(attributes["segment_" + str_pos + "_x1"]),
-                    string_to_float(attributes["segment_" + str_pos + "_y1"]),
-                    string_to_float(attributes["segment_" + str_pos + "_x2"]),
-                    string_to_float(attributes["segment_" + str_pos + "_y2"]));
+        PathSegment obj;
+        obj.Set_Pos(*x1, *y1, *x2, *y2);
+        if (!std::isfinite(obj.m_distance)) {
+            std::cerr << "Ignoring path geometry with an invalid length in segment " << count << std::endl;
+            return;
+        }
 
         if (const auto pause = SaveLevelObject::Read_Float(attributes, "segment_" + str_pos + "_camera_pause"))
             obj.m_camera_pause_seconds = std::clamp(*pause, 0.0f, 60.0f);
@@ -584,9 +592,9 @@ void Path::Load_Segments(XmlAttributes& attributes)
         if (const auto opacity = SaveLevelObject::Read_Float(attributes, "segment_" + str_pos + "_camera_actor_opacity"))
             obj.m_camera_actor_opacity = std::clamp(*opacity, 0.0f, 100.0f);
 
-        m_segments.push_back(obj);
-        count++;
+        segments.push_back(std::move(obj));
     }
+    m_segments = std::move(segments);
 }
 
 Path::~Path(void)
