@@ -206,19 +206,19 @@ void Furball::Load_From_Savegame(SaveLevelObject* save_object)
 
     Enemy::Load_From_Savegame(save_object);
     if (Is_Boss()) {
-        Set_Max_Downgrade_Count(properties.fetch<int>("furball_boss_max_hits", m_max_downgrade_count));
+        if (const auto max_hits = save_object->Read_Int("furball_boss_max_hits"))
+            Set_Max_Downgrade_Count(*max_hits);
         Set_Level_Ends_If_Killed(properties.fetch<bool>("furball_boss_ends_level", m_level_ends_if_killed));
     }
 
-    if (save_object->exists("stomp_hits_left"))
-        Set_Stomp_Hits(string_to_int(save_object->Get_Value("stomp_hits_left")));
+    if (const auto hits = save_object->Read_Int("stomp_hits_left"))
+        Set_Stomp_Hits(*hits);
 
     if (Is_Boss() && !m_dead && save_object->exists("furball_boss_hits")) {
-        m_downgrade_count = std::clamp(properties.fetch<int>("furball_boss_hits", 0),
+        m_downgrade_count = std::clamp(save_object->Read_Int("furball_boss_hits").value_or(m_downgrade_count),
                                        0, std::max(0, m_max_downgrade_count - 1));
-        const auto timer = [&properties](const char* key, float limit) {
-            const float value = properties.fetch<float>(key, 0.0f);
-            return std::isfinite(value) ? std::clamp(value, 0.0f, limit) : 0.0f;
+        const auto timer = [save_object](const char* key, float limit) {
+            return std::clamp(save_object->Read_Float(key).value_or(0.0f), 0.0f, limit);
         };
         m_counter_hit = timer("furball_boss_hit_elapsed", 60.0f);
         m_counter_running = timer("furball_boss_charge_elapsed", 120.0f);
@@ -233,9 +233,7 @@ void Furball::Load_From_Savegame(SaveLevelObject* save_object)
             Set_Animation_Speed(1.142);
         }
         Set_Pos(saved_position.m_x, saved_position.m_y);
-        const float rotation = properties.fetch<float>("furball_boss_rotation", 0.0f);
-        if (std::isfinite(rotation))
-            Set_Rotation_Z(rotation);
+        Set_Rotation_Z(save_object->Read_Float("furball_boss_rotation").value_or(0.0f));
         Update_Velocity_Max();
     }
 
@@ -250,13 +248,12 @@ bool Furball::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
         Add_Property(element, "furball_boss_max_hits", m_max_downgrade_count);
         Add_Property(element, "furball_boss_ends_level", m_level_ends_if_killed);
     }
-    if (m_stomp_hits_left > 1)
-        Add_Property(element, "stomp_hits_left", m_stomp_hits_left);
+    Add_Property(element, "stomp_hits_left", m_stomp_hits_left);
     if (Is_Boss() && !m_dead) {
         Add_Property(element, "furball_boss_hits", m_downgrade_count);
-        Add_Property(element, "furball_boss_hit_elapsed", m_counter_hit);
-        Add_Property(element, "furball_boss_charge_elapsed", m_counter_running);
-        Add_Property(element, "furball_boss_rotation", m_rotation);
+        SaveLevelObject::Write_Float(element, "furball_boss_hit_elapsed", m_counter_hit);
+        SaveLevelObject::Write_Float(element, "furball_boss_charge_elapsed", m_counter_running);
+        SaveLevelObject::Write_Float(element, "furball_boss_rotation", m_rotation);
     }
     return true;
 }

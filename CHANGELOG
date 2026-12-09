@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve the last Furball stomp hit and exact boss timers in save games.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Ignore malformed saved enemy death markers.
 		(by Lauri Ojansivu)
 
