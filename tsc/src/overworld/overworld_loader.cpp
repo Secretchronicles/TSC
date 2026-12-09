@@ -218,6 +218,7 @@ Sprite* OverworldLoader::Create_Sprite_From_XML_Tag(XmlAttributes& attributes, i
     Sprite* p_sprite = new Sprite(attributes, p_sprite_manager);
     // Set sprite type
     p_sprite->Set_Massive_Type(MASS_PASSIVE);
+    p_sprite->m_start_massive_type = MASS_PASSIVE;
 
     // needs image. If V.1.9 and lower: change old bridge to bridge 1 vertical
     if (p_sprite->m_image && engine_version < 3 && p_sprite->m_image->m_path.compare(pResource_Manager->Get_Game_Pixmap("world/objects/bridge/bridge_1_ver_start.png")) == 0) {

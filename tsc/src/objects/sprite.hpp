@@ -496,6 +496,7 @@ namespace TSC {
         GLSurface* m_start_image;
         /// image filename
         std::string m_image_filename;
+        bool m_missing_artwork = false;
 
         /// complete image rect
         GLRect m_rect;

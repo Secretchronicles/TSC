@@ -346,6 +346,7 @@ namespace TSC {
             uint32_t animation_counter;
             uint32_t animation_update;
             bool animated;
+            bool missing_artwork;
         };
 
         struct AddedObjectLink {

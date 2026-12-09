@@ -370,10 +370,11 @@ Sprite::Sprite(XmlAttributes& attributes, SpriteManager* sprite_manager, const s
     }
     // Massivity.
     // FIXME: Should be separate "massivity" attribute or so.
-    Set_Massive_Type(artwork_loaded ? Get_Massive_Type_Id(attributes["type"]) : MASS_PASSIVE);
-    if (!artwork_loaded)
+    m_start_massive_type = Get_Massive_Type_Id(attributes["type"]);
+    m_missing_artwork = !artwork_loaded;
+    Set_Massive_Type(artwork_loaded ? m_start_massive_type : MASS_PASSIVE);
+    if (m_missing_artwork)
         Set_Active(false); // Show the placeholder only in the editor.
-    m_start_massive_type = m_massive_type;
     const float conveyor_speed = attributes.fetch<float>("conveyor_speed", 0.0f);
     if (std::isfinite(conveyor_speed))
         m_conveyor_speed = std::clamp(conveyor_speed, -12.0f, 12.0f);
@@ -514,6 +515,7 @@ Sprite* Sprite::Create_Copy() const
  
     // current image
     basic_sprite->m_image_filename = m_image_filename;
+    basic_sprite->m_missing_artwork = m_missing_artwork;
     basic_sprite->Set_Image(m_start_image, true);
 
     // animation details
@@ -533,7 +535,7 @@ Sprite* Sprite::Create_Copy() const
     basic_sprite->m_type = m_type;
     basic_sprite->m_sprite_array = m_sprite_array;
     basic_sprite->Set_Massive_Type(m_massive_type);
-    basic_sprite->m_start_massive_type = m_massive_type;
+    basic_sprite->m_start_massive_type = m_missing_artwork ? m_start_massive_type : m_massive_type;
     basic_sprite->m_can_be_ground = m_can_be_ground;
     basic_sprite->Set_Rotation_Affects_Rect(m_rotation_affects_rect);
     basic_sprite->Set_Scale_Affects_Rect(m_scale_affects_rect);
@@ -595,7 +597,7 @@ xmlpp::Element* Sprite::Save_To_XML_Node(xmlpp::Element* p_element)
     // type is massive type in real. Should probably have an own XML attribute.
     std::string type = Get_XML_Type_Name();
     if (type.empty())
-        Add_Property(p_node, "type", Get_Massive_Type_Name(m_massive_type));
+        Add_Property(p_node, "type", Get_Massive_Type_Name(m_missing_artwork ? m_start_massive_type : m_massive_type));
     else
         Add_Property(p_node, "type", type);
 
@@ -673,7 +675,7 @@ bool Sprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
     if (replaced_image)
         Add_Property(p_element, "sprite_image", Artwork_Path_Text(m_image->m_path));
     // Spawned sprite definitions already contain their current collision mode.
-    const bool changed_collision = !m_spawned && m_massive_type != m_start_massive_type;
+    const bool changed_collision = !m_spawned && !m_missing_artwork && m_massive_type != m_start_massive_type;
     if (changed_collision)
         Add_Property(p_element, "sprite_massivity", Get_Massive_Type_Name(m_massive_type));
     return moved || !m_active || replaced_image || changed_collision;
@@ -1710,6 +1712,11 @@ bool Sprite::Set_Artwork(const fs::path& filename)
     }
 
     m_image_filename = path_to_utf8(filename);
+    if (m_missing_artwork) {
+        m_missing_artwork = false;
+        Set_Massive_Type(m_start_massive_type);
+        Set_Active(true);
+    }
     return true;
 }
 

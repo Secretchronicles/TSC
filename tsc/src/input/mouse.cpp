@@ -1586,7 +1586,8 @@ MouseCursor::ArtworkState::ArtworkState(const Sprite& sprite)
       filename(sprite.m_image_filename), name(sprite.m_name), editor_tags(sprite.m_editor_tags),
       current_frame(sprite.m_curr_img), first_frame(sprite.m_anim_img_start),
       last_frame(sprite.m_anim_img_end), animation_counter(sprite.m_anim_counter),
-      animation_update(sprite.m_anim_last_update), animated(sprite.m_anim_enabled)
+      animation_update(sprite.m_anim_last_update), animated(sprite.m_anim_enabled),
+      missing_artwork(sprite.m_missing_artwork)
 {
 }
 
@@ -1609,6 +1610,11 @@ void MouseCursor::ArtworkState::Restore(Sprite& sprite) &&
     sprite.m_anim_counter = animation_counter;
     sprite.m_anim_last_update = animation_update;
     sprite.Set_Animation(animated);
+    if (missing_artwork) {
+        sprite.m_missing_artwork = true;
+        sprite.Set_Massive_Type(MASS_PASSIVE);
+        sprite.Set_Active(false);
+    }
 }
 
 bool MouseCursor::Replace_Artwork(const SpriteList& sprites, const fs::path& filename)
@@ -1619,7 +1625,7 @@ bool MouseCursor::Replace_Artwork(const SpriteList& sprites, const fs::path& fil
     bool loaded = true;
     std::vector<ObjectEdit> edit;
     for (auto* sprite : sprites) {
-        if (!sprite->Is_Basic_Sprite() || sprite->Get_Artwork_Path() == filename)
+        if (!sprite->Is_Basic_Sprite() || (!sprite->m_missing_artwork && sprite->Get_Artwork_Path() == filename))
             continue;
 
         // Normal sprite artwork is owned by the image cache. An image the
