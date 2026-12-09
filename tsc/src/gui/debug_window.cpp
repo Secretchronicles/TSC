@@ -23,6 +23,7 @@
 #include "../level/level_player.hpp"
 #include "../overworld/overworld.hpp"
 #include "../objects/bonusbox.hpp"
+#include "../objects/moving_platform.hpp"
 #include "../scene/scene.hpp"
 #include "debug_window.hpp"
 
@@ -134,12 +135,13 @@ void DebugWindow::Update()
         if (p_obj->m_massive_type == MASS_HALFMASSIVE) {
             halfmassives++;
         }
-        if (p_obj->m_type == TYPE_MOVING_PLATFORM) { // not "else if"! A moving platform might be set to halfmassive and has then to be counted twice.
+        // A halfmassive moving platform contributes to both counts.
+        if (dynamic_cast<const MovingPlatform*>(p_obj)) {
             moving_platforms++;
         }
-        else if (p_obj->m_type == TYPE_BONUS_BOX) {
+        else if (const auto* box = dynamic_cast<const BonusBox*>(p_obj)) {
             bonusboxes++;
-            if (static_cast<const BonusBox*>(p_obj)->box_type == TYPE_JEWEL) {
+            if (box->box_type == TYPE_JEWEL) {
                 goldboxes++;
             }
         }
