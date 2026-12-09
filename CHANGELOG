@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Recognize actual collision partners for Furball, Furball Boss and static enemies.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Recognize actual players and balls in Gee, Eato, Rokko and Beetle collisions.
 		(by Lauri Ojansivu)
 

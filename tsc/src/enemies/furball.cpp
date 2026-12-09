@@ -17,6 +17,11 @@
 #include "../level/object_factory.hpp"
 #include "../objects/enemystopper.hpp"
 #include "../enemies/furball.hpp"
+#include "flyon.hpp"
+#include "gee.hpp"
+#include "rokko.hpp"
+#include "spikeball.hpp"
+#include "static.hpp"
 #include "../user/savegame/save_level.hpp"
 #include <algorithm>
 #include <cmath>
@@ -734,56 +739,19 @@ CollisionValidType Furball::Validate_Collision(Sprite* obj)
     }
 
     if (obj->m_massive_type == MASS_MASSIVE) {
-        switch (obj->m_type) {
-        case TYPE_PLAYER: {
-            if (Is_Boss()) {
-                // player is invincible
-                if (const auto* player = dynamic_cast<const LevelPlayer*>(obj);
-                    player && player->m_invincible > 0.0f) {
-                    return COL_VTYPE_NOT_VALID;
-                }
-
-                return COL_VTYPE_BLOCKING;
-            }
-
-            break;
-        }
-        case TYPE_STATIC_ENEMY: {
-            if (Is_Boss()) {
+        if (Is_Boss()) {
+            // The boss lets invincible players, static enemies, spikeballs and balls pass.
+            const auto* player = dynamic_cast<const LevelPlayer*>(obj);
+            if ((player && player->m_invincible > 0.0f) ||
+                dynamic_cast<const StaticEnemy*>(obj) || dynamic_cast<const Spikeball*>(obj) ||
+                dynamic_cast<const Ball*>(obj)) {
                 return COL_VTYPE_NOT_VALID;
             }
-
-            break;
         }
-        case TYPE_SPIKEBALL: {
-            if (Is_Boss()) {
-                return COL_VTYPE_NOT_VALID;
-            }
-
-            break;
-        }
-        case TYPE_BALL: {
-            // ignore balls
-            if (Is_Boss()) {
-                return COL_VTYPE_NOT_VALID;
-            }
-
-            break;
-        }
-        case TYPE_FLYON: {
+        if (dynamic_cast<const Flyon*>(obj) || dynamic_cast<const Rokko*>(obj) ||
+            dynamic_cast<const Gee*>(obj)) {
             return COL_VTYPE_NOT_VALID;
         }
-        case TYPE_ROKKO: {
-            return COL_VTYPE_NOT_VALID;
-        }
-        case TYPE_GEE: {
-            return COL_VTYPE_NOT_VALID;
-        }
-        default: {
-            break;
-        }
-        }
-
         return COL_VTYPE_BLOCKING;
     }
     else if (obj->m_massive_type == MASS_HALFMASSIVE) {

@@ -16,6 +16,11 @@
 
 #include "../level/object_factory.hpp"
 #include "../enemies/static.hpp"
+#include "bosses/army_boss.hpp"
+#include "furball.hpp"
+#include "gee.hpp"
+#include "rokko.hpp"
+#include "spikeball.hpp"
 #include "../core/game_core.hpp"
 #include "../level/level_player.hpp"
 #include "../level/level.hpp"
@@ -259,31 +264,12 @@ void StaticEnemy::Draw(SurfaceRequest* request /* = NULL */)
 CollisionValidType StaticEnemy::Validate_Collision(Sprite* obj)
 {
     if (obj->m_massive_type == MASS_MASSIVE) {
-        switch (obj->m_type) {
-        case TYPE_ROKKO: {
+        if (dynamic_cast<const Rokko*>(obj) || dynamic_cast<const Gee*>(obj) ||
+            dynamic_cast<const ArmyBoss*>(obj) || dynamic_cast<const FurballBoss*>(obj) ||
+            dynamic_cast<const Spikeball*>(obj)) {
             return COL_VTYPE_NOT_VALID;
         }
-        case TYPE_GEE: {
-            return COL_VTYPE_NOT_VALID;
-        }
-        case TYPE_ARMY_BOSS: {
-            return COL_VTYPE_NOT_VALID;
-        }
-        case TYPE_FURBALL_BOSS: {
-            return COL_VTYPE_NOT_VALID;
-        }
-        case TYPE_SPIKEBALL: {
-            return COL_VTYPE_NOT_VALID;
-        }
-        case TYPE_PLAYER: {
-            return COL_VTYPE_INTERNAL;
-        }
-        default: {
-            break;
-        }
-        }
-
-        if (obj->m_sprite_array == ARRAY_ENEMY) {
+        if (dynamic_cast<const LevelPlayer*>(obj) || obj->m_sprite_array == ARRAY_ENEMY) {
             return COL_VTYPE_INTERNAL;
         }
 
