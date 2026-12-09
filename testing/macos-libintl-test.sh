@@ -123,16 +123,18 @@ else
     mkdir -p "$tmp/keg/lib" "$tmp/keg/include" "$tmp/proj"
 
     # A libintl that EXISTS but is on no default search path - a keg, in one
-    # directory. Built as a shared library so find_library has something real.
-    printf 'char *libintl_textdomain(const char *d) { (void)d; return 0; }\n' > "$tmp/intl.c"
+    # directory. Export gettext under the name used by GNU libintl so the
+    # finder's link probe exercises the same header and library pairing.
+    printf 'const char *libintl_gettext(const char *message) { return message; }\n' > "$tmp/intl.c"
     cat > "$tmp/keg/include/libintl.h" <<'HDR'
 #ifdef __cplusplus
 extern "C" {
 #endif
-char *libintl_textdomain(const char *d);
+const char *libintl_gettext(const char *message);
 #ifdef __cplusplus
 }
 #endif
+#define gettext libintl_gettext
 HDR
     cc="$(command -v gcc || command -v cc)"
     soext="so"; [ "$(uname -s)" = "Darwin" ] && soext="dylib"
@@ -140,7 +142,7 @@ HDR
         echo "  --   could not build the fixture library; skipping"
     else
         cp "$findmod" "$tmp/proj/"
-        printf '#include <libintl.h>\nint main(void) { return libintl_textdomain("x") ? 1 : 0; }\n' \
+        printf '#include <libintl.h>\nint main(void) { return !gettext("x"); }\n' \
             > "$tmp/proj/main.cpp"
         cat > "$tmp/proj/CMakeLists.txt" <<'CMAKE'
 cmake_minimum_required(VERSION 3.5)

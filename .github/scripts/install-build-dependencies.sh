@@ -57,8 +57,6 @@ export DEBIAN_FRONTEND=noninteractive
 TSC_SFML="${TSC_SFML:-distro}"
 SFML_VERSION="${SFML_VERSION:-3.0.2}"
 
-apt-get update
-
 packages=(
     build-essential
     ca-certificates
@@ -108,7 +106,20 @@ else
     )
 fi
 
-apt-get install -y --no-install-recommends "${packages[@]}" "$@"
+# A mirror can retire a package between fetching its index and downloading
+# it. Refresh the indexes before retrying so a 404 can resolve to a new version.
+apt_options=(-o Acquire::Retries=3 -o Acquire::http::No-Cache=true
+             -o Acquire::https::No-Cache=true)
+for attempt in 1 2 3; do
+    if apt-get "${apt_options[@]}" -o APT::Update::Error-Mode=any update &&
+        apt-get "${apt_options[@]}" install -y --no-install-recommends "${packages[@]}" "$@"; then
+        break
+    fi
+    if [ "$attempt" -eq 3 ]; then
+        exit 1
+    fi
+    sleep "$((attempt * 5))"
+done
 
 if [ "$TSC_SFML" = "distro" ]; then
     # Fail here, with the version in the message, rather than inside cmake.

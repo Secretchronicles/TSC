@@ -1,5 +1,14 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Version unreleased.
+	* Fix: Match the macOS gettext fixture to the CMake link probe so
+		Linux package builds can pass the standalone suite. Retry
+		dependency downloads with refreshed APT indexes when the
+		mirror changes. Use SAPI token interfaces for Windows voice
+		selection so the code builds with MinGW. (by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Version 2.2.0-beta3.
 	* Gameplay: Alex can swim in currents, use scuba gear and air bottles,
 		fly with the Wind charm, and carry a battery-powered

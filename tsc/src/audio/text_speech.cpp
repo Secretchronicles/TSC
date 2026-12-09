@@ -10,10 +10,6 @@
 #include <windows.h>
 #include <sapi.h>
 #include <cwchar>
-#if __has_include(<sphelper.h>)
-#include <sphelper.h>
-#define TSC_SPEECH_VOICE_SELECTION
-#endif
 #elif defined(TSC_SPEECH_DISPATCHER)
 #include <libspeechd.h>
 #endif
@@ -87,8 +83,8 @@ void TextSpeech::Speak(const std::string& text, std::string language)
         return;
     const bool uninitialize = SUCCEEDED(init);
     ISpVoice* voice = nullptr;
-    if (FAILED(CoCreateInstance(CLSID_SpVoice, nullptr, CLSCTX_INPROC_SERVER,
-        IID_ISpVoice, reinterpret_cast<void**>(&voice)))) {
+    if (FAILED(CoCreateInstance(__uuidof(SpVoice), nullptr, CLSCTX_INPROC_SERVER,
+        __uuidof(ISpVoice), reinterpret_cast<void**>(&voice)))) {
         if (uninitialize)
             CoUninitialize();
         return;
@@ -99,7 +95,6 @@ void TextSpeech::Speak(const std::string& text, std::string language)
         if (uninitialize)
             CoUninitialize();
     };
-#ifdef TSC_SPEECH_VOICE_SELECTION
     const auto locale = Utf16(language);
     if (!locale.empty()) {
         const auto id = LocaleNameToLCID(locale.c_str(), 0);
@@ -107,14 +102,25 @@ void TextSpeech::Speak(const std::string& text, std::string language)
             wchar_t filter[32];
             std::swprintf(filter, sizeof(filter) / sizeof(*filter), L"Language=%x",
                 static_cast<unsigned>(LANGIDFROMLCID(id)));
-            ISpObjectToken* token = nullptr;
-            if (SUCCEEDED(SpFindBestToken(SPCAT_VOICES, filter, nullptr, &token))) {
-                voice->SetVoice(token);
-                token->Release();
+            // MinGW ships the SAPI interfaces without all of the SDK helpers.
+            ISpObjectTokenCategory* category = nullptr;
+            if (SUCCEEDED(CoCreateInstance(__uuidof(SpObjectTokenCategory), nullptr,
+                CLSCTX_INPROC_SERVER, __uuidof(ISpObjectTokenCategory),
+                reinterpret_cast<void**>(&category)))) {
+                IEnumSpObjectTokens* tokens = nullptr;
+                if (SUCCEEDED(category->SetId(SPCAT_VOICES, FALSE)) &&
+                    SUCCEEDED(category->EnumTokens(filter, nullptr, &tokens))) {
+                    ISpObjectToken* token = nullptr;
+                    if (tokens->Next(1, &token, nullptr) == S_OK) {
+                        voice->SetVoice(token);
+                        token->Release();
+                    }
+                    tokens->Release();
+                }
+                category->Release();
             }
         }
     }
-#endif
     voice->Speak(message.c_str(), SPF_ASYNC | SPF_IS_NOT_XML, nullptr);
 #elif defined(TSC_SPEECH_DISPATCHER)
     auto* connection = spd_open("tsc", "text-box", nullptr, SPD_MODE_SINGLE);
