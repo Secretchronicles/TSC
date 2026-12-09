@@ -43,8 +43,13 @@ AudioSound::~AudioSound(void)
 
 void AudioSound::Load(Sound* data)
 {
-    Free();
+    if (m_data == data && mp_sound) {
+        Stop();
+        m_resource_id = -1;
+        return;
+    }
 
+    Free();
     m_data = data;
 }
 
@@ -85,8 +90,9 @@ bool AudioSound::Play(int use_res_id /* = -1 */, bool loops /* = false */)
     }
 
     m_resource_id = use_res_id;
-    // play sound
-    mp_sound.emplace(m_data->m_buffer);
+    // A repeated sound can keep its existing SFML playback object.
+    if (!mp_sound)
+        mp_sound.emplace(m_data->m_buffer);
     mp_sound->play();
 
     return true;
@@ -436,8 +442,7 @@ AudioSound* Audio::Create_Sound_Channel(void)
 
         // if not playing
         if (!obj->mp_sound || obj->mp_sound->getStatus() != sf::SoundSource::Status::Playing) {
-            // found a free channel
-            obj->Free();
+            // Load will release the old playback object if the buffer changes.
             return obj;
         }
     }
