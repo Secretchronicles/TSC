@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Recognize actual slopes when enemies check for obstructions.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Recognize actual players and balls in power-up contacts and player water movement.
 		(by Lauri Ojansivu)
 

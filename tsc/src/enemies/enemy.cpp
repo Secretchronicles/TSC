@@ -15,6 +15,7 @@
 */
 
 #include "../objects/crate.hpp"
+#include "../objects/slope.hpp"
 #include "../core/math/random.hpp"
 #include "../enemies/enemy.hpp"
 #include <cmath>
@@ -187,7 +188,7 @@ std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertic
             objects.clear();
             m_sprite_manager->Get_Colliding_Objects(objects, bounds, false, this);
             for (const auto* object : objects) {
-                if (!object->m_active || object->m_type == TYPE_SLOPE ||
+                if (!object->m_active || dynamic_cast<const Slope*>(object) ||
                     (object->m_sprite_array != ARRAY_MASSIVE && object->m_sprite_array != ARRAY_ACTIVE))
                     continue;
 
