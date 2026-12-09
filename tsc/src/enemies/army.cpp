@@ -88,11 +88,11 @@ namespace TSC {
         m_pos_z = 0.091f;
         m_gravity_max = 24.0f;
 
+        m_army_state = ARMY_DEAD;
         m_color_type = COL_DEFAULT;
         Set_Color(COL_RED);
 
         m_player_counter = 0.0f;
-        m_army_state = ARMY_DEAD;
         Set_Army_Moving_State(ARMY_WALK);
 
         Set_Direction(DIR_RIGHT, true);
@@ -135,20 +135,15 @@ namespace TSC {
             return;
         }
 
-        // army_state
-        if (save_object->exists("army_state")) {
-            ArmyState mov_state = static_cast<ArmyState>(string_to_int(save_object->Get_Value("army_state")));
-
-            //Note: if the army object is in a linked status (STA_OBJ_LINKED), we are holding it and do not want to call
-            //Set_Army_Moving_State, since it will destroy this linked state
-            if (m_state != STA_OBJ_LINKED && (mov_state == ARMY_SHELL_STAND || mov_state == ARMY_SHELL_RUN)) {
-                // Changing the shell image can shift the sprite. Keep its saved position.
-                const GLPoint saved_position(m_pos_x, m_pos_y);
-                Set_Army_Moving_State(mov_state);
-                if (m_shell_start >= 0)
-                    Sprite::Set_Image(m_images[m_shell_start].m_image);
-                Set_Pos(saved_position.m_x, saved_position.m_y);
-            }
+        // A held shell stays linked instead of restoring a standing or rolling state.
+        const auto movement = save_object->Read_Int("army_state");
+        if (m_state != STA_OBJ_LINKED && (movement == ARMY_SHELL_STAND || movement == ARMY_SHELL_RUN)) {
+            // Changing the shell image can shift the sprite. Keep its saved position.
+            const GLPoint saved_position(m_pos_x, m_pos_y);
+            Set_Army_Moving_State(static_cast<ArmyState>(*movement));
+            if (m_shell_start >= 0)
+                Sprite::Set_Image(m_images[m_shell_start].m_image);
+            Set_Pos(saved_position.m_x, saved_position.m_y);
         }
 
         if (m_army_state == ARMY_SHELL_RUN)
@@ -158,14 +153,11 @@ namespace TSC {
 
         if (!m_dead && (m_army_state == ARMY_SHELL_STAND || m_army_state == ARMY_SHELL_RUN)) {
             const auto timer = [&save_object](const char* key) {
-                const float value = save_object->m_properties.fetch<float>(key, 0.0f);
-                return std::isfinite(value) && value > 0.0f ? value : 0.0f;
+                return std::max(0.0f, save_object->Read_Float(key).value_or(0.0f));
             };
             m_counter = timer("army_shell_elapsed");
             m_player_counter = timer("army_kick_cooldown");
-            const float rotation = save_object->m_properties.fetch<float>("army_shell_rotation", 0.0f);
-            if (std::isfinite(rotation))
-                Set_Rotation_Z(rotation);
+            Set_Rotation_Z(save_object->Read_Float("army_shell_rotation").value_or(0.0f));
         }
     }
 
@@ -186,10 +178,10 @@ namespace TSC {
         }
 
         if (!m_dead && (m_army_state == ARMY_SHELL_STAND || m_army_state == ARMY_SHELL_RUN)) {
-            Add_Property(p_element, "army_shell_elapsed", m_counter);
-            Add_Property(p_element, "army_shell_rotation", m_rotation);
+            SaveLevelObject::Write_Float(p_element, "army_shell_elapsed", m_counter);
+            SaveLevelObject::Write_Float(p_element, "army_shell_rotation", m_rotation);
             if (m_army_state == ARMY_SHELL_RUN) {
-                Add_Property(p_element, "army_kick_cooldown", m_player_counter);
+                SaveLevelObject::Write_Float(p_element, "army_kick_cooldown", m_player_counter);
                 LevelPlayer::Save_Projectile_Owner(p_element, "shell_kicker", m_sprite_manager, m_shell_player);
             }
         }
