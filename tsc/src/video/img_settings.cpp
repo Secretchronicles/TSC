@@ -446,27 +446,34 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
             }
         }
 
+        if (values[2] < 0 || values[3] < 0) {
+            cerr << path_to_utf8(data_file) << " : line " << line
+                 << " Error : " << parts[0] << " dimensions must be nonnegative" << endl;
+            return false;
+        }
+
         // Position and dimensions.
         m_settings_temp->m_col_rect = GLRect(static_cast<float>(values[0]), static_cast<float>(values[1]),
                                              static_cast<float>(values[2]), static_cast<float>(values[3]));
     }
-    else if (parts[0].compare("width") == 0) {
+    else if (parts[0] == "width" || parts[0] == "height") {
         if (count != 2) {
             cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error :" << endl;
             cerr << "Error : " << parts[0] << " needs 2 parameters" << endl;
             return false;
         }
 
-        return read_integer(1, m_settings_temp->m_width);
-    }
-    else if (parts[0].compare("height") == 0) {
-        if (count != 2) {
-            cerr << path_to_utf8(Trim_Filename(data_file, false, false)) << " : line " << line << " Error :" << endl;
-            cerr << "Error : " << parts[0] << " needs 2 parameters" << endl;
+        int dimension;
+        if (!read_integer(1, dimension))
+            return false;
+        if (dimension < 0) {
+            cerr << path_to_utf8(data_file) << " : line " << line
+                 << " Error : " << parts[0] << " must be nonnegative" << endl;
             return false;
         }
 
-        return read_integer(1, m_settings_temp->m_height);
+        auto& current = parts[0] == "width" ? m_settings_temp->m_width : m_settings_temp->m_height;
+        current = dimension;
     }
     else if (parts[0].compare("rotation") == 0) {
         if (count < 2 || count > 4) {
