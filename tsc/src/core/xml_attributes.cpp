@@ -62,7 +62,7 @@ void XmlAttributes::Upgrade_Level_Y_Property(int engine_version, const std::stri
 {
     const auto value = find(key);
     if (engine_version < 35 && value != end())
-        value->second = float_to_string(Upgrade_Level_Y(string_to_float(value->second), engine_version));
+        value->second = float_to_roundtrip_string(Upgrade_Level_Y(string_to_float(value->second), engine_version));
 }
 
 bool XmlAttributes::exists(const std::string& key)

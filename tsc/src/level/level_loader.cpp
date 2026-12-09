@@ -169,15 +169,6 @@ float Upgrade_Player_Start_Y(float y, int engine_version)
     return y;
 }
 
-std::string Serialize_Level_Position(float position)
-{
-    std::ostringstream result;
-    result.imbue(std::locale::classic());
-    result.precision(std::numeric_limits<float>::max_digits10);
-    result << position;
-    return result.str();
-}
-
 template<class Upgrade>
 void Upgrade_Object_Properties(xmlpp::Element* object, Upgrade upgrade)
 {
@@ -313,7 +304,7 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
         for (auto* node : root->find("player")) {
             Upgrade_Object_Properties(static_cast<xmlpp::Element*>(node), [&](XmlAttributes& attributes) {
                 const auto y = attributes.fetch<float>("posy", LevelPlayer::m_default_pos_y);
-                attributes["posy"] = Serialize_Level_Position(Upgrade_Player_Start_Y(y, source.engine_version));
+                attributes["posy"] = float_to_roundtrip_string(Upgrade_Player_Start_Y(y, source.engine_version));
             });
         }
         // Only these object factories use the old level origin.
@@ -356,9 +347,9 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
                 const auto image_name = attributes.fetch<std::string>("image", "");
                 const auto pipe_offset = Sprite::Legacy_Pipe_Offset(utf8_to_path(image_name), source.engine_version);
                 if (pipe_offset.m_x != 0.0f)
-                    attributes["posx"] = Serialize_Level_Position(attributes.fetch<float>("posx", 0.0f) + pipe_offset.m_x);
+                    attributes["posx"] = float_to_roundtrip_string(attributes.fetch<float>("posx", 0.0f) + pipe_offset.m_x);
                 if (pipe_offset.m_y != 0.0f)
-                    attributes["posy"] = Serialize_Level_Position(attributes.fetch<float>("posy", 0.0f) + pipe_offset.m_y);
+                    attributes["posy"] = float_to_roundtrip_string(attributes.fetch<float>("posy", 0.0f) + pipe_offset.m_y);
                 Sprite::Upgrade_Artwork_Paths(attributes, source.engine_version);
                 if (source.engine_version >= 32)
                     return;
@@ -370,7 +361,7 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
                     const auto offset = Sprite::Legacy_Terrain_Y_Offset(artwork);
                     if (offset != 0.0f) {
                         const auto y = attributes.fetch<float>("posy", 0.0f);
-                        attributes["posy"] = Serialize_Level_Position(y + offset);
+                        attributes["posy"] = float_to_roundtrip_string(y + offset);
                     }
                 }
                 const auto image = path_to_utf8(artwork);
@@ -380,15 +371,15 @@ std::string LevelLoader::Upgrade_Level_XML(const boost::filesystem::path& filena
                 if (left || right) {
                     copies.emplace_back();
                     copies.back()["image"] = "ground/green_1/slider/1/brown/middle.png";
-                    copies.back()["posx"] = Serialize_Level_Position(left ? x + 18.0f : x);
+                    copies.back()["posx"] = float_to_roundtrip_string(left ? x + 18.0f : x);
                     if (right)
-                        attributes["posx"] = Serialize_Level_Position(x + 18.0f);
+                        attributes["posx"] = float_to_roundtrip_string(x + 18.0f);
                 }
                 else if (source.engine_version < 31) {
                     for (const auto& [tile, position] : Sprite::Legacy_Jungle_Slope_Tiles(artwork, x)) {
                         copies.emplace_back();
                         copies.back()["image"] = tile;
-                        copies.back()["posx"] = Serialize_Level_Position(position);
+                        copies.back()["posx"] = float_to_roundtrip_string(position);
                     }
                 }
                 if (copies.empty())

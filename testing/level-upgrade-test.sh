@@ -173,6 +173,7 @@ cat > "$scratch/old-origin.smclvl" <<'XML'
   <path><property name="posy" value="190"/><property name="segment_0_y1" value="20"/></path>
   <moving_platform><property name="posy" value="210"/></moving_platform>
   <sound><property name="posy" value="220"/></sound>
+  <sound><property name="posy" value="600.00006103515625"/></sound>
 </level>
 XML
 "$tsc" --upgrade-level "$scratch/old-origin.smclvl" > "$scratch/new-origin.tsclvl"
@@ -193,6 +194,7 @@ grep -q 'name="posy" value="-410' "$scratch/new-origin.tsclvl"
 grep -q 'name="segment_0_y1" value="20"' "$scratch/new-origin.tsclvl"
 grep -q 'name="posy" value="-390' "$scratch/new-origin.tsclvl"
 grep -q 'name="posy" value="-380' "$scratch/new-origin.tsclvl"
+grep -q 'name="posy" value="6.10351562e-05"' "$scratch/new-origin.tsclvl"
 "$tsc" --upgrade-level "$scratch/new-origin.tsclvl" > "$scratch/origin-again.tsclvl"
 cmp "$scratch/new-origin.tsclvl" "$scratch/origin-again.tsclvl"
 
@@ -438,7 +440,7 @@ fi
 grep -q 'name="animation" value="Default"' "$scratch/new-boxes.tsclvl"
 grep -q 'name="invisible" value="1"' "$scratch/new-boxes.tsclvl"
 grep -q 'name="item" value="8"' "$scratch/new-boxes.tsclvl"
-grep -q 'name="posy" value="220.000000"' "$scratch/new-boxes.tsclvl"
+grep -q 'name="posy" value="220"' "$scratch/new-boxes.tsclvl"
 "$tsc" --upgrade-level "$scratch/new-boxes.tsclvl" > "$scratch/boxes-again.tsclvl"
 cmp "$scratch/new-boxes.tsclvl" "$scratch/boxes-again.tsclvl"
 
