@@ -150,6 +150,8 @@ else()
   add_definitions(-DCEGUI_STATIC)
 endif()
 
+# The level loader and save handling use the libxml2 API directly.
+find_package(LibXml2 REQUIRED)
 if (USE_LIBXMLPP3)
   find_package(LibXmlPP 3.0 REQUIRED)
 else()
@@ -241,7 +243,8 @@ target_link_libraries(tsc
   ${OPENGL_LIBRARIES}
   ${PNG_LIBRARIES}
   ${MRuby_LIBRARIES}
-  ${LibXmlPP_LIBRARIES})
+  ${LibXmlPP_LIBRARIES}
+  LibXml2::LibXml2)
 
 if (ENABLE_CONTROLLER_RUMBLE)
   find_package(SDL3 3.2 CONFIG QUIET)
