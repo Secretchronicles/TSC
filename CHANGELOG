@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Ignore malformed cinematic timing, speed and actor pose values in level XML.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep camera path and trigger settings precise when saving and copying levels.
 		(by Lauri Ojansivu)
 

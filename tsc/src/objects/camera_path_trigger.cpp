@@ -26,17 +26,15 @@ namespace TSC {
 CameraPathTrigger::CameraPathTrigger(XmlAttributes& attributes, SpriteManager* manager)
     : Sprite(manager, "camera_path_trigger"),
       m_path(attributes.fetch<std::string>("path", "")),
-      m_speed(attributes.fetch<float>("speed", 6.0f)),
-      m_hold_seconds(attributes.fetch<float>("hold_seconds", 0.0f)),
-      m_delay_seconds(attributes.fetch<float>("delay_seconds", 0.0f)),
+      m_speed(SaveLevelObject::Read_Float(attributes, "speed").value_or(6.0f)),
+      m_hold_seconds(SaveLevelObject::Read_Float(attributes, "hold_seconds").value_or(0.0f)),
+      m_delay_seconds(SaveLevelObject::Read_Float(attributes, "delay_seconds").value_or(0.0f)),
       m_finish_level(attributes.fetch<bool>("finish_level", false)),
       m_script_only(attributes.fetch<bool>("script_only", false))
 {
-    if (!std::isfinite(m_speed))
-        m_speed = 6.0f;
     m_speed = std::clamp(m_speed, 0.1f, 60.0f);
-    m_hold_seconds = std::isfinite(m_hold_seconds) ? std::clamp(m_hold_seconds, 0.0f, 60.0f) : 0.0f;
-    m_delay_seconds = std::isfinite(m_delay_seconds) ? std::clamp(m_delay_seconds, 0.0f, 60.0f) : 0.0f;
+    m_hold_seconds = std::clamp(m_hold_seconds, 0.0f, 60.0f);
+    m_delay_seconds = std::clamp(m_delay_seconds, 0.0f, 60.0f);
 
     m_type = TYPE_CAMERA_PATH_TRIGGER;
     m_sprite_array = ARRAY_ACTIVE;

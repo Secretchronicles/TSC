@@ -543,14 +543,13 @@ void Path::Load_Segments(XmlAttributes& attributes)
                     string_to_float(attributes["segment_" + str_pos + "_x2"]),
                     string_to_float(attributes["segment_" + str_pos + "_y2"]));
 
-        const float pause = attributes.fetch<float>("segment_" + str_pos + "_camera_pause", 0.0f);
-        if (std::isfinite(pause))
-            obj.m_camera_pause_seconds = std::clamp(pause, 0.0f, 60.0f);
+        if (const auto pause = SaveLevelObject::Read_Float(attributes, "segment_" + str_pos + "_camera_pause"))
+            obj.m_camera_pause_seconds = std::clamp(*pause, 0.0f, 60.0f);
         // Older levels used one switch to ease both ends of a segment.
         const bool smooth = attributes.fetch<bool>("segment_" + str_pos + "_camera_smooth", false);
         obj.m_camera_ease_in = attributes.fetch<bool>("segment_" + str_pos + "_camera_ease_in", smooth);
         obj.m_camera_ease_out = attributes.fetch<bool>("segment_" + str_pos + "_camera_ease_out", smooth);
-        obj.m_camera_speed_percent = std::clamp(attributes.fetch<int>("segment_" + str_pos + "_camera_speed_percent", 100), 10, 500);
+        obj.m_camera_speed_percent = std::clamp(SaveLevelObject::Read_Int(attributes, "segment_" + str_pos + "_camera_speed_percent").value_or(100), 10, 500);
         obj.m_camera_caption = attributes.fetch<std::string>("segment_" + str_pos + "_camera_caption", "");
         obj.m_camera_cue = attributes.fetch<std::string>("segment_" + str_pos + "_camera_cue", "");
         obj.m_camera_sound = attributes.fetch<std::string>("segment_" + str_pos + "_camera_sound", "");
@@ -577,17 +576,13 @@ void Path::Load_Segments(XmlAttributes& attributes)
                 obj.m_camera_actor_tracks.push_back({uid, path});
         }
 
-        const float rotation = attributes.fetch<float>("segment_" + str_pos + "_camera_actor_rotation",
-            std::numeric_limits<float>::quiet_NaN());
-        if (std::isfinite(rotation))
-            obj.m_camera_actor_rotation = std::fmod(rotation, 360.0f);
-        const float scale = attributes.fetch<float>("segment_" + str_pos + "_camera_actor_scale", 0.0f);
-        if (std::isfinite(scale) && scale > 0.0f)
-            obj.m_camera_actor_scale = scale;
-        const float opacity = attributes.fetch<float>("segment_" + str_pos + "_camera_actor_opacity",
-            std::numeric_limits<float>::quiet_NaN());
-        if (std::isfinite(opacity))
-            obj.m_camera_actor_opacity = std::clamp(opacity, 0.0f, 100.0f);
+        if (const auto rotation = SaveLevelObject::Read_Float(attributes, "segment_" + str_pos + "_camera_actor_rotation"))
+            obj.m_camera_actor_rotation = std::fmod(*rotation, 360.0f);
+        if (const auto scale = SaveLevelObject::Read_Float(attributes, "segment_" + str_pos + "_camera_actor_scale");
+            scale && *scale > 0.0f)
+            obj.m_camera_actor_scale = *scale;
+        if (const auto opacity = SaveLevelObject::Read_Float(attributes, "segment_" + str_pos + "_camera_actor_opacity"))
+            obj.m_camera_actor_opacity = std::clamp(*opacity, 0.0f, 100.0f);
 
         m_segments.push_back(obj);
         count++;
