@@ -872,9 +872,17 @@ void CameraPathTrigger::Editor_Activate()
 
     auto* editbox = path->getEditbox();
     editbox->subscribeEvent(CEGUI::Editbox::EventTextChanged,
-        [this, editbox, update_path_button, timeline, update_timing](const CEGUI::EventArgs&) {
+        [this, editbox, update_path_button, timeline, update_timing, find_path, waypoint_actor, track_actor]
+        (const CEGUI::EventArgs&) {
             timeline->clearAllSelections();
             m_path = editbox->getText().c_str();
+            const auto* route = find_path();
+            // The camera path cannot be its own actor.
+            for (auto* chooser : {waypoint_actor, track_actor}) {
+                chooser->resetList();
+                Path::Add_Editor_Actor_Items(*chooser, *m_sprite_manager, route);
+                Path::Select_Editor_Actor(*chooser, -1);
+            }
             update_path_button();
             update_timing();
             return true;
