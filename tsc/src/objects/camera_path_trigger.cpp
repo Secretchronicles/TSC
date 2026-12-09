@@ -53,9 +53,9 @@ CameraPathTrigger* CameraPathTrigger::Create_Copy() const
     attributes["posx"] = float_to_string(m_start_pos_x);
     attributes["posy"] = float_to_string(m_start_pos_y);
     attributes["path"] = m_path;
-    attributes["speed"] = float_to_string(m_speed);
-    attributes["hold_seconds"] = float_to_string(m_hold_seconds);
-    attributes["delay_seconds"] = float_to_string(m_delay_seconds);
+    attributes["speed"] = float_to_roundtrip_string(m_speed);
+    attributes["hold_seconds"] = float_to_roundtrip_string(m_hold_seconds);
+    attributes["delay_seconds"] = float_to_roundtrip_string(m_delay_seconds);
     attributes["finish_level"] = bool_to_string(m_finish_level);
     attributes["script_only"] = bool_to_string(m_script_only);
     return new CameraPathTrigger(attributes, m_sprite_manager);
@@ -65,11 +65,11 @@ xmlpp::Element* CameraPathTrigger::Save_To_XML_Node(xmlpp::Element* parent)
 {
     auto* node = Sprite::Save_To_XML_Node(parent);
     Add_Property(node, "path", m_path);
-    Add_Property(node, "speed", m_speed);
+    Add_Property(node, "speed", float_to_roundtrip_string(m_speed));
     if (m_hold_seconds > 0.0f)
-        Add_Property(node, "hold_seconds", m_hold_seconds);
+        Add_Property(node, "hold_seconds", float_to_roundtrip_string(m_hold_seconds));
     if (m_delay_seconds > 0.0f)
-        Add_Property(node, "delay_seconds", m_delay_seconds);
+        Add_Property(node, "delay_seconds", float_to_roundtrip_string(m_delay_seconds));
     if (m_finish_level)
         Add_Property(node, "finish_level", true);
     if (m_script_only)

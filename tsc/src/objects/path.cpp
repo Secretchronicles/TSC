@@ -669,7 +669,7 @@ void Path::Save_Path_Properties(xmlpp::Element* p_node) const
         Add_Property(p_node, "segment_" + str_pos + "_x2", m_segments[i].m_x2);
         Add_Property(p_node, "segment_" + str_pos + "_y2", m_segments[i].m_y2);
         if (m_segments[i].m_camera_pause_seconds > 0.0f)
-            Add_Property(p_node, "segment_" + str_pos + "_camera_pause", m_segments[i].m_camera_pause_seconds);
+            Add_Property(p_node, "segment_" + str_pos + "_camera_pause", float_to_roundtrip_string(m_segments[i].m_camera_pause_seconds));
         if (m_segments[i].m_camera_ease_in && m_segments[i].m_camera_ease_out)
             Add_Property(p_node, "segment_" + str_pos + "_camera_smooth", true);
         else if (m_segments[i].m_camera_ease_in)
@@ -706,11 +706,11 @@ void Path::Save_Path_Properties(xmlpp::Element* p_node) const
             }
         }
         if (m_segments[i].m_camera_actor_rotation)
-            Add_Property(p_node, "segment_" + str_pos + "_camera_actor_rotation", *m_segments[i].m_camera_actor_rotation);
+            Add_Property(p_node, "segment_" + str_pos + "_camera_actor_rotation", float_to_roundtrip_string(*m_segments[i].m_camera_actor_rotation));
         if (m_segments[i].m_camera_actor_scale)
-            Add_Property(p_node, "segment_" + str_pos + "_camera_actor_scale", *m_segments[i].m_camera_actor_scale);
+            Add_Property(p_node, "segment_" + str_pos + "_camera_actor_scale", float_to_roundtrip_string(*m_segments[i].m_camera_actor_scale));
         if (m_segments[i].m_camera_actor_opacity)
-            Add_Property(p_node, "segment_" + str_pos + "_camera_actor_opacity", *m_segments[i].m_camera_actor_opacity);
+            Add_Property(p_node, "segment_" + str_pos + "_camera_actor_opacity", float_to_roundtrip_string(*m_segments[i].m_camera_actor_opacity));
     }
 }
 
