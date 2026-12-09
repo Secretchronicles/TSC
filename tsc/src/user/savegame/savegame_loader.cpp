@@ -433,7 +433,7 @@ void SavegameLoader::handle_level()
     // Restore the general attributes.
     p_savelevel->m_name         = m_current_properties["level_name"];
     p_savelevel->m_source_filename = m_current_properties["source_filename"];
-    p_savelevel->m_source_user_level = m_current_properties.fetch<bool>("source_user_level", false);
+    p_savelevel->m_source_user_level = SaveLevelObject::Read_Int(m_current_properties, "source_user_level") == 1;
     const auto& encoded_source = m_current_properties["level_source"];
     if (!encoded_source.empty()) {
         auto source = Decode_Save_Base64(encoded_source);
