@@ -569,7 +569,7 @@ void SavegameLoader::handle_player()
     // The ghost fade lasts at most three seconds and is converted to an integer when drawn.
     mp_save->m_ghost_time_mod = std::clamp(SaveLevelObject::Read_Float(m_current_properties, "ghost_time_mod").value_or(0.0f),
                                           0.0f, speedfactor_fps * 3.0f);
-    mp_save->m_scuba_gear = m_current_properties.fetch<bool>("scuba_gear", false);
+    mp_save->m_scuba_gear = SaveLevelObject::Read_Int(m_current_properties, "scuba_gear") == 1;
     mp_save->m_water_submerged = std::max(0.0f, SaveLevelObject::Read_Float(m_current_properties, "water_submerged").value_or(0.0f));
     mp_save->m_quicksand_submerged = std::max(0.0f, SaveLevelObject::Read_Float(m_current_properties, "quicksand_submerged").value_or(0.0f));
     const auto state = SaveLevelObject::Read_Int(m_current_properties, "state");
