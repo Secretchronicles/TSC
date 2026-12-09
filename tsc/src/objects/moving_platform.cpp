@@ -96,7 +96,8 @@ MovingPlatform::MovingPlatform(XmlAttributes& attributes, SpriteManager* sprite_
     Set_Touch_Move_Time(attributes.fetch<float>("touch_move_time", m_touch_move_time));
 
     // middle image count
-    Set_Middle_Count(std::max(0, attributes.fetch<int>("middle_img_count", m_middle_count)));
+    const int count = SaveLevelObject::Read_Int(attributes, "middle_img_count").value_or(m_middle_count);
+    Set_Middle_Count(std::max(0, count));
 
     // image top left
     Set_Image_Top_Left(utf8_to_path(attributes.fetch("image_top_left", path_to_utf8(m_left_filename))));
@@ -1302,7 +1303,7 @@ void MovingPlatform::Upgrade_Artwork_Paths(XmlAttributes& attributes, int engine
     // The replacement slider ends are half as wide, so add one middle image.
     if (matches_end("ground/green_1/slider/1/brown/left.png") ||
         matches_end("ground/green_1/slider/1/brown/right.png")) {
-        const int count = attributes.fetch<int>("middle_img_count", 4);
+        const int count = SaveLevelObject::Read_Int(attributes, "middle_img_count").value_or(4);
         attributes["middle_img_count"] = std::to_string(std::clamp(count, 0, max_middle_count - 1) + 1);
     }
 }
