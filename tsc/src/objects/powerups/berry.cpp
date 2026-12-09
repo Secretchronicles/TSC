@@ -18,6 +18,7 @@
 #include <cmath>
 #include "../../core/math/utilities.hpp"
 #include "../../core/i18n.hpp"
+#include "../../user/savegame/save_level.hpp"
 
 namespace TSC {
 
@@ -128,7 +129,7 @@ public:
     }
 };
 
-const BerryVariant* Find_Berry_Variant(SpriteType type)
+const BerryVariant* Find_Berry_Variant(int type)
 {
     static const BerryVariant growth(TYPE_BERRY_GROWTH, "game/items/berry_big.imgset", N_("Berry"), 500);
     static const BerryVariant ghost(TYPE_BERRY_GHOST, "game/items/berry_ghost.imgset", N_("Ghost berry"), 800);
@@ -159,8 +160,16 @@ Berry::Berry(XmlAttributes& attributes, SpriteManager* sprite_manager)
 
     // position
     Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
-    // type
-    Set_Type(static_cast<SpriteType>(attributes.fetch<int>("berry_type", attributes.fetch<int>("mushroom_type", TYPE_BERRY_GROWTH))));
+    // Prefer the current spelling, with mushroom_type retained for older levels.
+    const char* property = attributes.exists("berry_type") ? "berry_type" : "mushroom_type";
+    if (attributes.exists(property)) {
+        const auto value = SaveLevelObject::Read_Int(attributes, property);
+        const auto* variant = value ? Find_Berry_Variant(*value) : nullptr;
+        if (variant)
+            Set_Type(variant->type);
+        else
+            cerr << "Warning: Unknown berry type: " << attributes[property] << endl;
+    }
 }
 
 
