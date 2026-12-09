@@ -82,7 +82,7 @@ ArmyBoss::ArmyBoss(XmlAttributes& attributes, SpriteManager* sprite_manager)
     Set_Max_Downgrade_Counts(attributes.fetch<int>("max_downgrade_count", m_max_downgrade_count));
 
     // shell time
-    Set_Shell_Time(attributes.fetch<int>("shell_time", static_cast<int>(m_shell_time)));
+    Set_Shell_Time(attributes.fetch<float>("shell_time", m_shell_time));
 
     // level ends if killed
     Set_Level_Ends_If_Killed(attributes.fetch<bool>("level_ends_if_killed", m_level_ends_if_killed));
