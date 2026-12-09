@@ -106,13 +106,9 @@ xmlpp::Element* Pip::Save_To_XML_Node(xmlpp::Element* p_element)
 
 void Pip::Load_From_Savegame(SaveLevelObject* p_save_object)
 {
-    // pip_state
-    if (p_save_object->exists("state")) {
-        MovingSpriteState mov_state = static_cast<MovingSpriteState>(string_to_int(p_save_object->Get_Value("state")));
-
-        if (mov_state == STA_RUN)
-            Set_Moving_State(mov_state);
-    }
+    // Restore the small, running form before the base class restores movement.
+    if (p_save_object->Read_Int("state") == STA_RUN)
+        Set_Moving_State(STA_RUN);
 
     Enemy::Load_From_Savegame(p_save_object);
 

@@ -130,9 +130,10 @@ void MovingSprite::Load_From_Savegame(SaveLevelObject* save_object)
     if (read_gravity("actor_gravity_max", gravity_max) && std::isfinite(gravity_max))
         m_gravity_max = gravity_max;
 
-    // state
-    if (save_object->exists("state")) {
-        m_state = static_cast<MovingSpriteState>(string_to_int(save_object->Get_Value("state")));
+    // Preserve the current state if the saved value is malformed or out of range.
+    if (const auto state = save_object->Read_Int("state");
+        state && *state >= STA_STAY && *state <= STA_OBJ_LINKED) {
+        m_state = static_cast<MovingSpriteState>(*state);
     }
 
     Restore_Saved_Position(*save_object);

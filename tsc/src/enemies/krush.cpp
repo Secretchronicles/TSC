@@ -112,14 +112,9 @@ xmlpp::Element* Krush::Save_To_XML_Node(xmlpp::Element* p_element)
 
 void Krush::Load_From_Savegame(SaveLevelObject* save_object)
 {
-    // krush_state
-    if (save_object->exists("state")) {
-        MovingSpriteState mov_state = static_cast<MovingSpriteState>(string_to_int(save_object->Get_Value("state")));
-
-        if (mov_state == STA_RUN) {
-            Set_Moving_State(mov_state);
-        }
-    }
+    // Restore the small, running form before the base class restores movement.
+    if (save_object->Read_Int("state") == STA_RUN)
+        Set_Moving_State(STA_RUN);
 
     Enemy::Load_From_Savegame(save_object);
 
