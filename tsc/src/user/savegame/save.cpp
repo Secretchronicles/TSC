@@ -686,9 +686,10 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
 
             // Find supports only after all restored objects have their saved positions.
             for (const auto& [level_object, save_object] : object_states) {
+                const auto grounded = save_object->Read_Int("actor_on_ground");
                 if (auto* moving = dynamic_cast<MovingSprite*>(level_object);
-                    moving && save_object->exists("actor_on_ground"))
-                    moving->Restore_Ground_Contact(save_object->m_properties.retrieve<bool>("actor_on_ground"));
+                    moving && grounded && (*grounded == 0 || *grounded == 1))
+                    moving->Restore_Ground_Contact(*grounded == 1);
             }
 
             // Suspended sublevels apply their saved scripts on entry.
