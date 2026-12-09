@@ -33,6 +33,12 @@ it back or export a silent video without passing the original level file.
 
 The optional recording flag `--seed UINT32` sets the random seed for the run.
 
+TSC reads replay formats 1 through 11. Formats 1 through 5 require the level
+file used to record the replay. Later formats embed the starting level. The
+current format also embeds visited sublevels and the script library.
+Playback applies the recorded inputs using the running TSC engine. Changes to
+game logic or assets can affect the result.
+
 Choose **Open replay** from the title menu and enter the path to a replay
 that contains its level. Playback starts paused. **Space** pauses or resumes
 and **Home** restarts playback at frame zero. While paused, the **Right arrow**
