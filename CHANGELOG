@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve Furbot and Mega Larry hit recovery and validate saved hit counts.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Ignore malformed box use counts and break flags in saved games.
 		(by Lauri Ojansivu)
 

@@ -16,6 +16,8 @@
 
 namespace TSC {
 
+static const Color hit_recovery_color(static_cast<uint8_t>(255), 155, 110);
+
 Furbot::Furbot(XmlAttributes& attributes, SpriteManager* manager)
     : Enemy(manager)
 {
@@ -52,14 +54,20 @@ bool Furbot::Save_To_Savegame_XML_Node(xmlpp::Element* node) const
 {
     Enemy::Save_To_Savegame_XML_Node(node);
     Add_Property(node, "hits_left", m_hits_left);
+    if (!m_dead && m_hit_recovery > 0.0f)
+        SaveLevelObject::Write_Float(node, "furbot_hit_recovery", m_hit_recovery);
     return true;
 }
 
 void Furbot::Load_From_Savegame(SaveLevelObject* saved)
 {
     Enemy::Load_From_Savegame(saved);
-    if (saved->exists("hits_left"))
-        m_hits_left = std::clamp(string_to_int(saved->Get_Value("hits_left")), 0, 3);
+    if (const auto hits = saved->Read_Int("hits_left"))
+        m_hits_left = std::clamp(*hits, 0, 3);
+    m_hit_recovery = m_dead ? 0.0f
+        : std::clamp(saved->Read_Float("furbot_hit_recovery").value_or(0.0f), 0.0f, 12.0f);
+    if (m_hit_recovery > 0.0f)
+        Set_Color(hit_recovery_color);
 }
 
 void Furbot::Update()
@@ -87,7 +95,7 @@ void Furbot::DownGrade(bool force)
 
     if (!force && --m_hits_left > 0) {
         m_hit_recovery = 12.0f;
-        Set_Color(Color(static_cast<uint8_t>(255), 155, 110));
+        Set_Color(hit_recovery_color);
         return;
     }
 

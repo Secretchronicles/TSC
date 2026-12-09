@@ -191,9 +191,10 @@ void MegaLarry::Kill_Objects_in_Explosion_Range()
 
 void MegaLarry::Load_From_Savegame(SaveLevelObject* save)
 {
-    if (save->exists("boss_hits"))
-        m_hits = std::clamp(string_to_int(save->Get_Value("boss_hits")), 0, max_hits);
+    if (const auto hits = save->Read_Int("boss_hits"))
+        m_hits = std::clamp(*hits, 0, max_hits);
     DoomLarry::Load_From_Savegame(save);
+    m_hit_cooldown = std::clamp(save->Read_Float("mega_larry_hit_cooldown").value_or(0.0f), 0.0f, 30.0f);
     if (m_dead || m_hits == 0) {
         m_hits = 0;
         Set_Active(false);
@@ -205,6 +206,8 @@ bool MegaLarry::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
     if (!DoomLarry::Save_To_Savegame_XML_Node(element))
         return false;
     Add_Property(element, "boss_hits", m_hits);
+    if (!m_dead && m_hit_cooldown > 0.0f)
+        SaveLevelObject::Write_Float(element, "mega_larry_hit_cooldown", m_hit_cooldown);
     return true;
 }
 
