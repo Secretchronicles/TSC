@@ -75,7 +75,7 @@ namespace TSC {
          * use_res_id: a non-negative ID stops other sounds using that resource ID.
          * loops : if set to true, loops indefinitely.
         */
-        bool Play(int use_res_id = -1, bool loops = false);
+        bool Play(int use_res_id = -1, bool loops = false, float volume = 100.0f);
         // Stop the Sound if playing
         void Stop(void);
 

@@ -66,7 +66,7 @@ void AudioSound::Free(void)
     m_resource_id = -1;
 }
 
-bool AudioSound::Play(int use_res_id /* = -1 */, bool loops /* = false */)
+bool AudioSound::Play(int use_res_id, bool loops, float volume)
 {
     if (!m_data) {
         return false;
@@ -93,6 +93,7 @@ bool AudioSound::Play(int use_res_id /* = -1 */, bool loops /* = false */)
     // A repeated sound can keep its existing SFML playback object.
     if (!mp_sound)
         mp_sound.emplace(m_data->m_buffer);
+    mp_sound->setVolume(volume);
     mp_sound->play();
 
     return true;
@@ -279,29 +280,18 @@ bool Audio::Play_Sound(fs::path filename, int res_id /* = -1 */, int volume /* =
         return false;
     }
 
-    // load data
-    sound->Load(sound_data);
+    if (volume > MAX_VOLUME) {
+        cerr << "PlaySound Volume is out of range : " << volume << endl;
+        volume = m_sound_volume;
+    }
+    else if (volume < 0) {
+        volume = m_sound_volume;
+    }
 
-    // failed to play
-    if (!sound->Play(res_id, loops)) {
+    sound->Load(sound_data);
+    if (!sound->Play(res_id, loops, volume)) {
         Report_Audio_File_Error(filename, _("Sound file could not be played."));
         return false;
-    }
-    // playing successfully
-    else {
-        // volume is out of range
-        if (volume > MAX_VOLUME) {
-            cerr << "PlaySound Volume is out of range : " << volume << endl;
-            volume = m_sound_volume;
-        }
-        // no volume is given
-        else if (volume < 0) {
-            volume = m_sound_volume;
-        }
-
-        // set volume
-        if (sound->mp_sound)
-            sound->mp_sound->setVolume(volume);
     }
 
     return true;
