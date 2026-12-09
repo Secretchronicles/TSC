@@ -798,27 +798,37 @@ void CameraPathTrigger::Editor_Activate()
             pMouseCursor->Record_Added_Object_With_Link(*route, *camera_route,
                 [waypoint, track_index, previous = reference](Sprite& owner, const Sprite& object) {
                     auto& segments = static_cast<Path&>(owner).m_segments;
-                    if (waypoint >= segments.size())
-                        return;
-                    auto& restored = segments[waypoint];
                     const auto& identifier = static_cast<const Path&>(object).m_identifier;
-                    if (!track_index) {
-                        if (restored.m_camera_actor_path == identifier)
-                            restored.m_camera_actor_path = previous;
-                        return;
-                    }
+                    const auto restore_link = [&identifier, &previous, track_index](PathSegment& candidate) {
+                        if (!track_index) {
+                            if (candidate.m_camera_actor_path != identifier)
+                                return false;
+                            candidate.m_camera_actor_path = previous;
+                            return true;
+                        }
 
-                    auto& tracks = restored.m_camera_actor_tracks;
-                    if (*track_index < tracks.size() && tracks[*track_index].path == identifier) {
-                        tracks[*track_index].path = previous;
-                        return;
-                    }
+                        auto& tracks = candidate.m_camera_actor_tracks;
+                        if (*track_index < tracks.size() && tracks[*track_index].path == identifier) {
+                            tracks[*track_index].path = previous;
+                            return true;
+                        }
 
-                    // Removing an earlier track can shift the track linked to this route.
-                    const auto linked = std::find_if(tracks.begin(), tracks.end(),
-                        [&identifier](const auto& track) { return track.path == identifier; });
-                    if (linked != tracks.end())
+                        // Removing an earlier track can shift the track linked to this route.
+                        const auto linked = std::find_if(tracks.begin(), tracks.end(),
+                            [&identifier](const auto& track) { return track.path == identifier; });
+                        if (linked == tracks.end())
+                            return false;
                         linked->path = previous;
+                        return true;
+                    };
+
+                    if (waypoint < segments.size() && restore_link(segments[waypoint]))
+                        return;
+                    // Inserting or removing a waypoint can also move the original link.
+                    for (auto& candidate : segments) {
+                        if (restore_link(candidate))
+                            break;
+                    }
                 });
             reference = route->m_identifier;
         }
