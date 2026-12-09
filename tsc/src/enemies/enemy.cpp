@@ -397,6 +397,10 @@ void Enemy::Collide_Ghost_Path()
     // Keep the route alive if an out-of-level callback reconfigures the enemy.
     const auto current_route = m_ghost_path;
     auto& route = *current_route;
+    // Relinking can reset the path cursor before a saved position is applied.
+    const auto saved_segment = route.m_current_segment;
+    const auto saved_offset = route.m_current_segment_pos;
+    const bool saved_forward = route.m_forward;
     if (route.m_sprite_manager != m_sprite_manager || (route.m_path && route.m_path->m_auto_destroy)) {
         const auto identifier = route.m_path_identifier;
         route.Set_Path_Identifier({});
@@ -404,20 +408,17 @@ void Enemy::Collide_Ghost_Path()
         route.Set_Sprite_Manager(m_sprite_manager);
     }
     if (!route.m_path || m_ghost_path_position_pending) {
-        const auto segment = route.m_current_segment;
-        const auto offset = route.m_current_segment_pos;
-        const bool forward = route.m_forward;
         route.Set_Path_Identifier(route.m_path_identifier);
         if (!route.m_path || route.m_path->m_segments.empty()) {
             MovingSprite::Collide_Move();
             return;
         }
 
-        if (m_ghost_path_position_pending && segment < route.m_path->m_segments.size()) {
-            const auto& line = route.m_path->m_segments[segment];
-            route.m_current_segment = segment;
-            route.m_current_segment_pos = std::clamp(offset, 0.0f, line.m_distance);
-            route.m_forward = forward;
+        if (m_ghost_path_position_pending && saved_segment < route.m_path->m_segments.size()) {
+            const auto& line = route.m_path->m_segments[saved_segment];
+            route.m_current_segment = saved_segment;
+            route.m_current_segment_pos = std::clamp(saved_offset, 0.0f, line.m_distance);
+            route.m_forward = saved_forward;
             route.m_pos_x = line.m_x1 + line.m_ux * route.m_current_segment_pos;
             route.m_pos_y = line.m_y1 + line.m_uy * route.m_current_segment_pos;
         }
