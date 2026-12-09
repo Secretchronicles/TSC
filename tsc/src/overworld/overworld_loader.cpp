@@ -259,9 +259,15 @@ Sprite* OverworldLoader::Create_Waypoint_From_XML_Tag(XmlAttributes& attributes,
 
 Sprite* OverworldLoader::Create_Sound_From_XML_Tag(XmlAttributes& attributes, int engine_version, SpriteManager* p_sprite_manager, Overworld* p_overworld)
 {
-    // if V.1.9 and lower : move y coordinate bottom to 0
-    if (engine_version < 2 && attributes.exists("pos_y"))
-        attributes["pos_y"] = float_to_string(attributes.retrieve<float>("pos_y") - 600.0f);
+    // V1.9 and older maps used underscored coordinate names and a lower Y origin.
+    if (engine_version < 2) {
+        if (const auto x = attributes.find("pos_x"); x != attributes.end())
+            attributes.emplace("posx", x->second);
+        if (const auto y = attributes.find("pos_y"); y != attributes.end())
+            attributes.emplace("posy", y->second);
+        if (const auto y = attributes.find("posy"); y != attributes.end())
+            y->second = float_to_roundtrip_string(string_to_float(y->second) - 600.0f);
+    }
 
     return new RandomSound(attributes, p_sprite_manager);
 }
