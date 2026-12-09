@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Ignore invalid directions and activation flags when loading moving sprites.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Ignore malformed crate states when loading saved games.
 		(by Lauri Ojansivu)
 

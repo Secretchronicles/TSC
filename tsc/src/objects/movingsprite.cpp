@@ -138,18 +138,24 @@ void MovingSprite::Load_From_Savegame(SaveLevelObject* save_object)
 
     Restore_Saved_Position(*save_object);
 
-    // direction
-    if (save_object->exists("direction")) {
-        m_direction = static_cast<ObjectDirection>(string_to_int(save_object->Get_Value("direction")));
+    // Direction codes are non-contiguous. Check them before casting.
+    if (const auto saved_direction = save_object->Read_Int("direction")) {
+        const int value = *saved_direction;
+        if ((value >= DIR_UNDEFINED && value <= DIR_BOTTOM_RIGHT) ||
+            value == DIR_HORIZONTAL || value == DIR_VERTICAL ||
+            (value >= DIR_ALL && value <= DIR_RIGHT_BOTTOM) ||
+            value == DIR_FIRST || value == DIR_LAST) {
+            m_direction = static_cast<ObjectDirection>(value);
+        }
     }
 
     // velocity
     m_velx = save_object->Read_Float("velx").value_or(m_velx);
     m_vely = save_object->Read_Float("vely").value_or(m_vely);
 
-    // active
-    if (save_object->exists("active")) {
-        Set_Active(string_to_int(save_object->Get_Value("active")) > 0);
+    // Active state is saved as 0 or 1.
+    if (const auto active = save_object->Read_Int("active"); active && (*active == 0 || *active == 1)) {
+        Set_Active(*active == 1);
     }
 
     // The remaining duration already accounts for ice resistance.
