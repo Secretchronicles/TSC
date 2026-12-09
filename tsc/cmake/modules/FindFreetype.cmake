@@ -149,7 +149,35 @@ endif()
 # Static archives do not carry the dependencies enabled in FreeType's build.
 set(_freetype_dependencies)
 set(_freetype_required_dependencies)
+set(_freetype_needs_dependencies FALSE)
 if (FREETYPE_LIBRARY MATCHES "[.]a$" AND NOT FREETYPE_LIBRARY MATCHES "[.]dll[.]a$")
+  set(_freetype_needs_dependencies TRUE)
+elseif (FREETYPE_LIBRARY MATCHES "[.][Ll][Ii][Bb]$" AND FREETYPE_INCLUDE_DIRS)
+  # MSVC uses .lib for both static archives and DLL import libraries.
+  # Only look for private dependencies if the library cannot link alone.
+  function(_freetype_check_link)
+    include(CheckCXXSourceCompiles)
+    set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
+    set(CMAKE_REQUIRED_INCLUDES "${FREETYPE_INCLUDE_DIRS}")
+    set(CMAKE_REQUIRED_LIBRARIES "${FREETYPE_LIBRARY}")
+    unset(FREETYPE_LINKS_ALONE CACHE)
+    check_cxx_source_compiles([=[
+      #include <ft2build.h>
+      #include FT_FREETYPE_H
+      int main() {
+        FT_Library library;
+        return FT_Init_FreeType(&library) || FT_Done_FreeType(library);
+      }
+    ]=] FREETYPE_LINKS_ALONE)
+  endfunction()
+
+  _freetype_check_link()
+  if (NOT FREETYPE_LINKS_ALONE)
+    set(_freetype_needs_dependencies TRUE)
+  endif()
+endif()
+
+if (_freetype_needs_dependencies)
   set(_freetype_options_header "${FREETYPE_INCLUDE_DIR_freetype2}/freetype/config/ftoption.h")
   if (NOT EXISTS "${_freetype_options_header}")
     set(_freetype_options_header "${FREETYPE_INCLUDE_DIR_freetype2}/config/ftoption.h")

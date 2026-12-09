@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Resolve private dependencies for FreeType static libraries with the .lib extension.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Check that the selected FLAC library links even when Ogg is installed.
 		(by Lauri Ojansivu)
 
