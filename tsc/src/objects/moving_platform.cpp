@@ -1319,13 +1319,12 @@ void MovingPlatform::Upgrade_Falling_Platform(XmlAttributes& attributes)
     // it's not moving
     attributes["speed"] = "0";
 
-    // renamed time_fall to touch_time and change to the new value
-    if (attributes.exists("time_fall")) {
-        attributes["touch_time"] = float_to_string(string_to_float(attributes["time_fall"]) * speedfactor_fps);
-        attributes.erase("time_fall");
-    }
-    else
-        attributes["touch_time"] = "48";
+    // Convert the old delay from seconds to ticks. Invalid delays use the
+    // same default as levels that omit the property.
+    const auto seconds = SaveLevelObject::Read_Float(attributes, "time_fall");
+    const float ticks = seconds.value_or(0.0f) * speedfactor_fps;
+    attributes["touch_time"] = seconds && std::isfinite(ticks) ? float_to_string(ticks) : "48";
+    attributes.erase("time_fall");
 
     // enable falling
     attributes["shake_time"] = "12";
