@@ -299,7 +299,7 @@ jobs:
               cd "${image%/*}"
               # Compare only the checksums for this image. Upload the original
               # manifests, which use relative paths for verification by players.
-              if [[ "$(md5sum "$name" | cut -d ' ' -f 1) $name" != "$(cat "$name.md5sum")" ||
+              if [[ "$(md5sum "$name")" != "$(cat "$name.md5sum")" ||
                     "$(sha256sum "$name")" != "$(cat "$name.sha256sum")" ]]; then
                 echo "::error::Checksum verification failed for $name."
                 exit 1

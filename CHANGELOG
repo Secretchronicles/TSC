@@ -1,5 +1,11 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Use the same MD5 checksum format for macOS disk images as for
+	  other release packages.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep the current moving platform width while its editor field contains
 	  incomplete input and clamp negative tile counts to zero.
 		(by Lauri Ojansivu)

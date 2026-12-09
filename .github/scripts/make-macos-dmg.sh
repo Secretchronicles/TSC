@@ -36,6 +36,8 @@ fi
 hdiutil verify "$stage/$dmg"
 (
     cd "$stage"
-    md5 -r "$dmg" > "$dmg.md5sum"
+    # Match the checksum manifest format of the other release assets.
+    digest="$(md5 -q "$dmg")"
+    printf '%s  %s\n' "$digest" "$dmg" > "$dmg.md5sum"
     shasum -a 256 "$dmg" > "$dmg.sha256sum"
 )
