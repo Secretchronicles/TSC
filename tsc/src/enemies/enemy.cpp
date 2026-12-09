@@ -994,10 +994,14 @@ void Enemy::Ball_Destroy_Animation(const Ball& ball)
     anim->Set_Speed(0.5f, 2.2f);
     anim->Set_Blending(BLEND_DRIVE);
 
-    // enemy rect particle animation
-    for (unsigned int w = 0; w < m_col_rect.m_w; w += 15) {
-        for (unsigned int h = 0; h < m_col_rect.m_h; h += 15) {
-            anim->Set_Pos(m_pos_x + w, m_pos_y + h);
+    // Keep normal particle spacing, but spread out bursts on oversized enemies.
+    constexpr unsigned int samples_per_axis = 16;
+    constexpr float spacing = 15.0f;
+    const float step_x = std::max(spacing, m_col_rect.m_w / samples_per_axis);
+    const float step_y = std::max(spacing, m_col_rect.m_h / samples_per_axis);
+    for (unsigned int x = 0; x < samples_per_axis && x * step_x < m_col_rect.m_w; ++x) {
+        for (unsigned int y = 0; y < samples_per_axis && y * step_y < m_col_rect.m_h; ++y) {
+            anim->Set_Pos(m_pos_x + x * step_x, m_pos_y + y * step_y);
 
             Color anim_color, anim_color_rand;
             if (ball.m_ball_type == FIREBALL_DEFAULT) {
