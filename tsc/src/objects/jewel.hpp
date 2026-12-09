@@ -92,7 +92,9 @@ namespace TSC {
     class JumpingJewel : public Jewel {
     public:
         JumpingJewel(SpriteManager* sprite_manager, DefaultColor color = COL_BLUE);
+        JumpingJewel(XmlAttributes& attributes, SpriteManager* sprite_manager);
         virtual ~JumpingJewel(void);
+        std::string Get_XML_Type_Name() override;
 
         // update
         virtual void Update(void);
@@ -118,7 +120,9 @@ namespace TSC {
     public:
         // if direction is undefined it moves into a random direction
         FallingJewel(SpriteManager* sprite_manager, ObjectDirection dir = DIR_UNDEFINED, DefaultColor color = COL_BLUE);
+        FallingJewel(XmlAttributes& attributes, SpriteManager* sprite_manager);
         virtual ~FallingJewel(void);
+        std::string Get_XML_Type_Name() override;
 
         // update
         virtual void Update(void);

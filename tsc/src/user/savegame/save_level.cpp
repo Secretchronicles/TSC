@@ -27,6 +27,7 @@
 #include "../../level/level_loader.hpp"
 #include "../../objects/bonusbox.hpp"
 #include "../../objects/crate.hpp"
+#include "../../objects/jewel.hpp"
 #include "../../objects/moving_platform.hpp"
 #include "../../objects/path.hpp"
 #include "../../objects/spinbox.hpp"
@@ -156,6 +157,12 @@ bool SaveLevelObject::Matches_Type(const Sprite& sprite) const
         return dynamic_cast<const Crate*>(&sprite) != nullptr;
     case TYPE_MOVING_PLATFORM:
         return dynamic_cast<const MovingPlatform*>(&sprite) != nullptr;
+    case TYPE_JEWEL:
+        return typeid(sprite) == typeid(Jewel);
+    case TYPE_JUMPING_JEWEL:
+        return dynamic_cast<const JumpingJewel*>(&sprite) != nullptr;
+    case TYPE_FALLING_JEWEL:
+        return dynamic_cast<const FallingJewel*>(&sprite) != nullptr;
     case TYPE_PATH:
         return dynamic_cast<const Path*>(&sprite) != nullptr;
     case TYPE_BOOK:
@@ -324,6 +331,13 @@ std::vector<PreparedSpawnedObject> SaveLevel::Create_Spawned_Objects(SpriteManag
     for (const auto& definition : m_spawned_definitions) {
         auto attributes = definition.attributes;
         const int saved_uid = SaveLevelObject::Read_Int(attributes, "uid").value_or(0);
+        // Earlier saves wrote both moving jewel variants as plain jewels.
+        if (definition.tag == "item" && attributes.fetch<std::string>("type", "") == "jewel" && definition.state) {
+            if (definition.state->m_type == TYPE_JUMPING_JEWEL)
+                attributes["type"] = "jumping_jewel";
+            else if (definition.state->m_type == TYPE_FALLING_JEWEL)
+                attributes["type"] = "falling_jewel";
+        }
         const auto sprites = LevelLoader::Create_Level_Objects_From_XML_Tag(
             definition.tag, attributes, engine_version, &manager);
 

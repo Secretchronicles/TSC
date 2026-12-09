@@ -262,6 +262,20 @@ JumpingJewel::JumpingJewel(SpriteManager* sprite_manager, DefaultColor color /* 
     m_vely = -18.0f;
 }
 
+JumpingJewel::JumpingJewel(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : JumpingJewel(sprite_manager, Get_Color_Id(attributes.fetch("color", "blue")))
+{
+    Set_Pos(attributes.fetch<float>("posx", 0.0f), attributes.fetch<float>("posy", 0.0f), true);
+    // The runtime record supplies velocity when the jewel is moving.
+    m_velx = 0.0f;
+    m_vely = 0.0f;
+}
+
+std::string JumpingJewel::Get_XML_Type_Name()
+{
+    return "jumping_jewel";
+}
+
 JumpingJewel::~JumpingJewel(void)
 {
     //
@@ -321,6 +335,20 @@ FallingJewel::FallingJewel(SpriteManager* sprite_manager, ObjectDirection dir /*
     else {
         m_velx = -5.0f;
     }
+}
+
+FallingJewel::FallingJewel(XmlAttributes& attributes, SpriteManager* sprite_manager)
+    : FallingJewel(sprite_manager, DIR_LEFT, Get_Color_Id(attributes.fetch("color", "blue")))
+{
+    Set_Pos(attributes.fetch<float>("posx", 0.0f), attributes.fetch<float>("posy", 0.0f), true);
+    // The runtime record supplies velocity when the jewel is moving.
+    m_velx = 0.0f;
+    m_vely = 0.0f;
+}
+
+std::string FallingJewel::Get_XML_Type_Name()
+{
+    return "falling_jewel";
 }
 
 FallingJewel::~FallingJewel(void)
@@ -429,6 +457,8 @@ namespace TSC {
 namespace {
 
 const bool registered_jewel = Register_Level_Object<Jewel>("item", "jewel");
+const bool registered_jumping_jewel = Register_Level_Object<JumpingJewel>("item", "jumping_jewel");
+const bool registered_falling_jewel = Register_Level_Object<FallingJewel>("item", "falling_jewel");
 
 const bool registered_goldpiece = Register_Level_Object<Jewel>("item", "goldpiece");
 
