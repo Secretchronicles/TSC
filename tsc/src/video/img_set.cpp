@@ -292,7 +292,7 @@ bool ImageSet::Set_Image_Set(const std::string& name, bool new_startimage /* =fa
 
 void ImageSet::Set_Image_Num(const int num, bool new_startimage /* = false */)
 {
-    if (m_curr_img == num) {
+    if (m_curr_img == num && (!new_startimage || num < 0)) {
         return;
     }
 
