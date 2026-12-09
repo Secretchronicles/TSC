@@ -140,9 +140,8 @@ namespace TSC {
         void Stop_Music_Preview();
         bool Has_Music_Preview() const { return bool(m_music_preview); }
 
-        /* Returns true if a free channel for the sound is available
-        */
-        AudioSound* Create_Sound_Channel(const Sound* data);
+        /* Find a free channel or reuse a playing channel with the same nonnegative resource ID. */
+        AudioSound* Create_Sound_Channel(const Sound* data, int resource_id);
 
         // Toggle Music on/off
         void Toggle_Music(void);
