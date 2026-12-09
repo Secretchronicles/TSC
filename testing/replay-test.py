@@ -86,6 +86,7 @@ def test_replays(tsc, directory):
                 assert summary in result.stdout.splitlines(), result.stdout
         else:
             assert result.returncode != 0 and error in result.stdout, result.stdout
+        return result.stdout
 
     def run_concurrently(*args, expected_error):
         with ThreadPoolExecutor(max_workers=2) as exports:
@@ -110,7 +111,9 @@ def test_replays(tsc, directory):
     replay = directory / "clock.replay"
     video = directory / "clock.y4m"
     level.write_text(LEVEL_START + CLOCK_SCRIPT + "</level>\n", encoding="utf-8")
-    run("Pacific/Honolulu", "--record-replay", replay, level, summary="Recorded 4 frames (0:00.125)")
+    recording_output = run("Pacific/Honolulu", "--record-replay", replay, level,
+                           summary="Recorded 4 frames (0:00.125)")
+    assert not any(line.startswith("Played ") for line in recording_output.splitlines()), recording_output
     if os.name == "posix":
         import resource
         import signal
@@ -132,6 +135,7 @@ def test_replays(tsc, directory):
         failure = invoke("UTC", "--record-replay", unfinished, level, "--seed", "42",
                          preexec_fn=lambda: limit_recording_size(footer_limit))
         assert failure.returncode != 0 and "Cannot finish writing the replay" in failure.stdout, failure.stdout
+        assert not any(line.startswith(("Played ", "Recorded ")) for line in failure.stdout.splitlines()), failure.stdout
         assert not unfinished.exists()
 
     if hasattr(os, "mkfifo"):

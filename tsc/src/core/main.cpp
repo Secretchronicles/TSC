@@ -1014,9 +1014,14 @@ void Update_Game(void)
 
     const bool replay_frame = replay.Enabled() && Game_Mode == MODE_LEVEL;
     if (replay.Enabled() && replay_level_seen && !replay_frame) {
-        if (replay.Playing())
+        if (replay.Playing()) {
             replay.Verify_End();
-        Finish_Replay_Playback();
+            Finish_Replay_Playback();
+        }
+        else {
+            // The recording is only complete after its footer is written.
+            game_exit = true;
+        }
         return;
     }
     const bool first_replay_frame = replay_frame && !replay_level_seen;

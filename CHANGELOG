@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Report replay recording success only after writing the final record.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Play complete final frames in legacy replays without a trailing newline.
 		(by Lauri Ojansivu)
 
