@@ -655,13 +655,13 @@ void Camera::Update(void)
                             actor->m_color.alpha = static_cast<std::uint8_t>(std::lround(*opacity * 255.0f / 100.0f));
                     };
 
-                    const auto place_additional_actors = [&](const PathSegment& segment, float progress, float x, float y) {
+                    const auto place_additional_actors = [&](const PathSegment& segment, float progress, float x, float y, bool reached_waypoint) {
                         if (segment.m_camera_actor_tracks.empty())
                             return;
                         std::unordered_set<int> actors;
                         actors.insert(segment.m_camera_actor_uid);
                         for (const auto& track : segment.m_camera_actor_tracks) {
-                            if (track.uid >= 0 && actors.insert(track.uid).second)
+                            if (track.uid >= 0 && actors.insert(track.uid).second && (track.follows || reached_waypoint))
                                 place_actor(track.uid, track.path, false, progress, x, y, {}, {}, {});
                         }
                     };
@@ -682,7 +682,7 @@ void Camera::Update(void)
                                                 segment.m_camera_actor_group, 1.0f, segment.m_x2, segment.m_y2,
                                                 segment.m_camera_actor_rotation, segment.m_camera_actor_scale,
                                                 segment.m_camera_actor_opacity);
-                                    place_additional_actors(segment, 1.0f, segment.m_x2, segment.m_y2);
+                                    place_additional_actors(segment, 1.0f, segment.m_x2, segment.m_y2, true);
                                 }
                                 if (gp_hud && !segment.m_camera_caption.empty()) {
                                     if (preview)
@@ -743,7 +743,7 @@ void Camera::Update(void)
                             place_actor(segment.m_camera_actor_uid, segment.m_camera_actor_path,
                                         segment.m_camera_actor_group, progress, x, y, rotation, scale, opacity);
                         }
-                        place_additional_actors(segment, progress, x, y);
+                        place_additional_actors(segment, progress, x, y, false);
                     }
                 }
 

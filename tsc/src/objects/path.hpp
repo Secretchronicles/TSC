@@ -166,6 +166,7 @@ namespace TSC {
         struct ActorTrack {
             int uid = -1;
             std::string path;
+            bool follows = true;
         };
         std::vector<ActorTrack> m_camera_actor_tracks;
         std::optional<float> m_camera_actor_rotation;

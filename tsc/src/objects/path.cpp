@@ -573,7 +573,8 @@ bool Path::Load_Segments(XmlAttributes& attributes)
             for (size_t index = 0; index < count; ++index) {
                 const auto key = track_prefix + std::to_string(index);
                 const int uid = std::max(-1, attributes.fetch<int>(key + "_uid", -1));
-                obj.m_camera_actor_tracks.push_back({uid, attributes.fetch<std::string>(key + "_path", "")});
+                obj.m_camera_actor_tracks.push_back({uid, attributes.fetch<std::string>(key + "_path", ""),
+                    attributes.fetch<bool>(key + "_follows", true)});
             }
         }
         else {
@@ -707,6 +708,8 @@ void Path::Save_Path_Properties(xmlpp::Element* p_node) const
                 Add_Property(p_node, key + "_uid", tracks[index].uid);
                 if (!tracks[index].path.empty())
                     Add_Property(p_node, key + "_path", tracks[index].path);
+                if (!tracks[index].follows)
+                    Add_Property(p_node, key + "_follows", false);
             }
         }
         if (m_segments[i].m_camera_actor_rotation)

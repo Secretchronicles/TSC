@@ -603,6 +603,8 @@ void CameraPathTrigger::Editor_Activate()
         windows.createWindow("TSCLook256/Combobox", "camera_trigger_actor_track_path"));
     Path::Add_Editor_Path_Items(*track_path, *m_sprite_manager);
     auto* track_editbox = track_path->getEditbox();
+    auto* track_follows = static_cast<CEGUI::ToggleButton*>(
+        windows.createWindow("TSCLook256/Checkbox", "camera_trigger_actor_track_follows"));
     auto* add_track = windows.createWindow("TSCLook256/Button", "camera_trigger_add_actor_track");
     add_track->setText(UTF8_("Add actor track"));
     auto* remove_track = windows.createWindow("TSCLook256/Button", "camera_trigger_remove_actor_track");
@@ -618,7 +620,7 @@ void CameraPathTrigger::Editor_Activate()
             return nullptr;
         return &segment->m_camera_actor_tracks[index - 1];
     };
-    const auto refresh_track = [selected_track, track_actor, track_path, track_editbox, remove_track, edit_track_path] {
+    const auto refresh_track = [selected_track, track_actor, track_path, track_editbox, track_follows, remove_track, edit_track_path] {
         const auto* track = selected_track();
         Path::Select_Editor_Actor(*track_actor, track ? track->uid : -1);
         track_editbox->setMutedState(true);
@@ -626,6 +628,10 @@ void CameraPathTrigger::Editor_Activate()
         track_editbox->setMutedState(false);
         track_actor->setEnabled(track != nullptr);
         track_path->setEnabled(track != nullptr);
+        track_follows->setMutedState(true);
+        track_follows->setSelected(track && track->follows);
+        track_follows->setMutedState(false);
+        track_follows->setEnabled(track != nullptr);
         remove_track->setEnabled(track != nullptr);
         edit_track_path->setEnabled(track != nullptr);
     };
@@ -688,6 +694,15 @@ void CameraPathTrigger::Editor_Activate()
             if (!track)
                 return false;
             track->path = track_editbox->getText().c_str();
+            return true;
+        });
+
+    track_follows->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged,
+        [selected_track, track_follows](const CEGUI::EventArgs&) {
+            auto* track = selected_track();
+            if (!track)
+                return false;
+            track->follows = track_follows->isSelected();
             return true;
         });
 
@@ -928,6 +943,8 @@ void CameraPathTrigger::Editor_Activate()
     pLevel_Editor->Add_Config_Widget(UTF8_("Track path"),
         UTF8_("Leave empty to move this actor along the camera segment."), track_path);
     pLevel_Editor->Add_Config_Widget("-", UTF8_("Create or open the selected actor track's path."), edit_track_path);
+    pLevel_Editor->Add_Config_Widget(UTF8_("Track follows segment"),
+        UTF8_("Move the track actor during the segment. When cleared, place it only at the waypoint."), track_follows);
     pLevel_Editor->Add_Config_Widget(UTF8_("Caption"),
         UTF8_("Message shown at the selected waypoint."), waypoint_caption);
     pLevel_Editor->Add_Config_Widget(UTF8_("Script cue"),
