@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep a falling platform’s last shake offset when loading a saved game.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Exercise the combined installer on the Windows release runner with
 	  both successful and failing child installers.
 		(by Lauri Ojansivu)

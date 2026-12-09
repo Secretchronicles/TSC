@@ -300,9 +300,11 @@ bool MovingPlatform::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 
     if (m_touch_time > 0.0f || m_touch_move_time > 0.0f)
         SaveLevelObject::Write_Float(p_element, "touch_counter", m_touch_counter);
+    // The last shake offset still affects drawing after the fall starts.
+    if (m_platform_state == MOVING_PLATFORM_SHAKE || m_shake_dir_counter != 0.0f)
+        SaveLevelObject::Write_Float(p_element, "shake_dir_counter", m_shake_dir_counter);
     if (m_platform_state == MOVING_PLATFORM_SHAKE) {
         SaveLevelObject::Write_Float(p_element, "shake_counter", m_shake_counter);
-        SaveLevelObject::Write_Float(p_element, "shake_dir_counter", m_shake_dir_counter);
         Add_Property(p_element, "shake_dir", static_cast<int>(m_shake_dir));
     }
 
