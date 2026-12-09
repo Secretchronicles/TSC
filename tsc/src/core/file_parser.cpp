@@ -83,29 +83,44 @@ bool Fileparser::Parse(const fs::path& filename, bool strict)
     };
 
     // Detect editor-supplied byte order marks before splitting into lines.
-    char prefix[3]{};
+    char prefix[4]{};
     ifs.read(prefix, sizeof(prefix));
     const std::string_view bom(prefix, static_cast<std::size_t>(ifs.gcount()));
     ifs.clear();
     const char* encoding = nullptr;
-    if (bom.substr(0, 2) == "\xFF\xFE")
+    std::streamoff bom_size = 0;
+    // UTF-32LE begins with the same two bytes as UTF-16LE.
+    if (bom == std::string_view("\xFF\xFE\x00\x00", 4)) {
+        encoding = "UTF-32LE";
+        bom_size = 4;
+    }
+    else if (bom == std::string_view("\x00\x00\xFE\xFF", 4)) {
+        encoding = "UTF-32BE";
+        bom_size = 4;
+    }
+    else if (bom.substr(0, 2) == "\xFF\xFE") {
         encoding = "UTF-16LE";
-    else if (bom.substr(0, 2) == "\xFE\xFF")
+        bom_size = 2;
+    }
+    else if (bom.substr(0, 2) == "\xFE\xFF") {
         encoding = "UTF-16BE";
-
-    if (!encoding) {
-        ifs.seekg(bom == "\xEF\xBB\xBF" ? 3 : 0);
-        return parse_lines(ifs);
+        bom_size = 2;
+    }
+    else if (bom.substr(0, 3) == "\xEF\xBB\xBF") {
+        bom_size = 3;
     }
 
-    ifs.seekg(2);
-    const std::string utf16((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
+    ifs.seekg(bom_size);
+    if (!encoding)
+        return parse_lines(ifs);
+
+    const std::string encoded((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
     gsize consumed = 0;
     gsize written = 0;
     const std::unique_ptr<gchar, decltype(&g_free)> utf8(
-        g_convert(utf16.data(), utf16.size(), "UTF-8", encoding, &consumed, &written, nullptr), &g_free);
-    if (!utf8 || consumed != utf16.size()) {
-        cerr << path_to_utf8(filename) << " : Invalid UTF-16 data" << endl;
+        g_convert(encoded.data(), encoded.size(), "UTF-8", encoding, &consumed, &written, nullptr), &g_free);
+    if (!utf8 || consumed != encoded.size()) {
+        cerr << path_to_utf8(filename) << " : Invalid " << encoding << " data" << endl;
         return false;
     }
     std::istringstream converted(std::string(utf8.get(), written));

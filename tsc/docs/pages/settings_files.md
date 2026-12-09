@@ -3,7 +3,8 @@
 A `.settings` file describes a sprite image. Put it next to the image and use
 the same stem, such as `1.png` and `1.settings`. Write one directive per line
 with a single space between values. Blank lines and lines beginning with `#`
-are ignored. Use underscores in names that contain several words.
+are ignored. Use underscores in names that contain several words. Save settings
+as UTF-8. UTF-16 and UTF-32 files are also accepted with a byte order mark.
 
 For example, `pixmaps/enemy/eato/brown/1.settings` contains:
 
