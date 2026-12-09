@@ -327,15 +327,44 @@ SaveLevel::~SaveLevel(void) = default;
 
 std::vector<PreparedSpawnedObject> SaveLevel::Create_Spawned_Objects(SpriteManager& manager, int engine_version) const
 {
+    std::map<int, const SaveLevelObject*> flat_states;
+    for (const auto& state : m_level_objects) {
+        if (const auto uid = state->Read_Int("spawned_uid"); uid && *uid > 0) {
+            const auto [entry, inserted] = flat_states.emplace(*uid, state.get());
+            if (!inserted)
+                entry->second = nullptr;
+        }
+    }
+
+    std::map<int, unsigned> definition_uid_counts;
+    if (!flat_states.empty()) {
+        for (const auto& definition : m_spawned_definitions) {
+            if (const auto uid = SaveLevelObject::Read_Int(definition.attributes, "uid"); uid && *uid > 0)
+                ++definition_uid_counts[*uid];
+        }
+    }
+
     std::vector<PreparedSpawnedObject> spawned;
     for (const auto& definition : m_spawned_definitions) {
         auto attributes = definition.attributes;
         const int saved_uid = SaveLevelObject::Read_Int(attributes, "uid").value_or(0);
-        // Earlier saves wrote both moving jewel variants as plain jewels.
-        if (definition.tag == "item" && attributes.fetch<std::string>("type", "") == "jewel" && definition.state) {
-            if (definition.state->m_type == TYPE_JUMPING_JEWEL)
+        const auto* nested_state = definition.state.get();
+        if (nested_state && nested_state->exists("spawned_uid") &&
+            (saved_uid <= 0 || nested_state->Read_Int("spawned_uid") != saved_uid))
+            nested_state = nullptr;
+
+        // Older saves used a plain jewel element with a nested or flat state.
+        if (definition.tag == "item" && attributes.fetch<std::string>("type", "") == "jewel") {
+            const auto* variant_state = nested_state;
+            if (!definition.state && !flat_states.empty()) {
+                const auto flat = flat_states.find(saved_uid);
+                const auto count = definition_uid_counts.find(saved_uid);
+                if (flat != flat_states.end() && count != definition_uid_counts.end() && count->second == 1)
+                    variant_state = flat->second;
+            }
+            if (variant_state && variant_state->m_type == TYPE_JUMPING_JEWEL)
                 attributes["type"] = "jumping_jewel";
-            else if (definition.state->m_type == TYPE_FALLING_JEWEL)
+            else if (variant_state && variant_state->m_type == TYPE_FALLING_JEWEL)
                 attributes["type"] = "falling_jewel";
         }
         const auto sprites = LevelLoader::Create_Level_Objects_From_XML_Tag(
@@ -345,11 +374,7 @@ std::vector<PreparedSpawnedObject> SaveLevel::Create_Spawned_Objects(SpriteManag
         if (sprites.size() == 1) {
             auto* sprite = sprites.front();
             sprite->m_uid = saved_uid;
-            auto* state = definition.state.get();
-            if (state && (!state->Matches_Type(*sprite) ||
-                          (state->exists("spawned_uid") &&
-                           (saved_uid <= 0 || state->Read_Int("spawned_uid") != saved_uid))))
-                state = nullptr;
+            auto* state = nested_state && nested_state->Matches_Type(*sprite) ? definition.state.get() : nullptr;
             spawned.push_back({std::unique_ptr<Sprite>(sprite), state});
         }
         else {
