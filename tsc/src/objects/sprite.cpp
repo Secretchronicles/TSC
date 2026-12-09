@@ -618,8 +618,8 @@ void Sprite::Load_From_Savegame(SaveLevelObject* save)
         }
     }
     Restore_Saved_Position(*save);
-    if (save->exists("active"))
-        Set_Active(save->Get_Value("active") != "0");
+    if (const auto active = save->Read_Int("active"); active && (*active == 0 || *active == 1))
+        Set_Active(*active == 1);
 }
 
 void Sprite::Restore_Saved_Position(SaveLevelObject& save)

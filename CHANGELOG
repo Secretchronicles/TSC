@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Ignore malformed saved activation flags for terrain sprites and fixtures.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Save explicit zero velocity so stopped moving sprites stay stopped after loading.
 		(by Lauri Ojansivu)
 
