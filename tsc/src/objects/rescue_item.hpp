@@ -28,6 +28,7 @@ namespace TSC {
         virtual ~RescueItem();
 
         void Set_Item_Type(SpriteType type);
+        SpriteType Get_Item_Type() const { return m_item_type; }
 
         virtual void Draw(SurfaceRequest* request = NULL);
 
@@ -36,6 +37,9 @@ namespace TSC {
         virtual void Handle_out_of_Level(ObjectDirection dir);
     protected:
         virtual void Handle_Collision_Player(ObjectCollision* collision);
+
+    private:
+        SpriteType m_item_type = TYPE_UNDEFINED;
     };
 
 }

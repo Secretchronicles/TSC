@@ -1382,7 +1382,7 @@ void Editor::Select_Same_Object_Types(const Sprite* obj)
 
     const auto* furball = dynamic_cast<const Furball*>(obj);
     const auto* berry = dynamic_cast<const Berry*>(obj);
-    const bool is_reserve = dynamic_cast<const RescueItem*>(obj) != nullptr;
+    const auto* reserve = dynamic_cast<const RescueItem*>(obj);
 
     for (auto* candidate : mp_edited_sprite_manager->objects) {
         if (furball) {
@@ -1399,7 +1399,7 @@ void Editor::Select_Same_Object_Types(const Sprite* obj)
             continue;
         if (berry && static_cast<const Berry*>(candidate)->Variant_Type() != berry->Variant_Type())
             continue;
-        if (is_reserve && candidate->m_type != obj->m_type)
+        if (reserve && static_cast<const RescueItem*>(candidate)->Get_Item_Type() != reserve->Get_Item_Type())
             continue;
 
         pMouseCursor->Add_Selected_Object(candidate, true);

@@ -60,7 +60,7 @@ RescueItem::RescueItem(XmlAttributes& attributes, SpriteManager* manager)
 xmlpp::Element* RescueItem::Save_To_XML_Node(xmlpp::Element* parent)
 {
     auto* node = MovingSprite::Save_To_XML_Node(parent);
-    Add_Property(node, "reserve_type", static_cast<int>(m_type));
+    Add_Property(node, "reserve_type", static_cast<int>(m_item_type));
     return node;
 }
 
@@ -122,7 +122,7 @@ void RescueItem::Handle_Collision_Player(ObjectCollision* collision)
         pLevel_Player->m_sprite_manager != m_sprite_manager)
         return;
 
-    pLevel_Player->Get_Item(m_type);
+    pLevel_Player->Get_Item(m_item_type);
     Destroy();
 }
 
@@ -148,6 +148,8 @@ void RescueItem::Set_Item_Type(SpriteType type)
         Add_Image_Set("main", "game/items/berry_big.imgset");
     }
 
+    m_item_type = type;
+    // Keep the legacy type code used by saved object records.
     m_type = type;
     Set_Image_Set("main", true);
 }
