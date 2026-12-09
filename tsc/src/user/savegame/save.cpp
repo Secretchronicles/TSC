@@ -663,17 +663,21 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
                     object_states.emplace_back(level_object, save_object);
             }
 
+            const auto restore_object = [](Sprite& sprite, SaveLevelObject& state) {
+                sprite.Load_From_Savegame(&state);
+                if (const auto pose = SavedCinematicPose::Read(state.m_properties))
+                    pose->Restore(sprite);
+            };
+
             // Restore paths before applying follower state.
             for (const auto& [level_object, save_object] : object_states) {
                 if (dynamic_cast<Path*>(level_object))
-                    level_object->Load_From_Savegame(save_object);
+                    restore_object(*level_object, *save_object);
             }
             for (const auto& [level_object, save_object] : object_states) {
                 if (dynamic_cast<Path*>(level_object))
                     continue;
-                level_object->Load_From_Savegame(save_object);
-                if (const auto pose = SavedCinematicPose::Read(save_object->m_properties))
-                    pose->Restore(*level_object);
+                restore_object(*level_object, *save_object);
                 // Only the active level can restore an item to the primary player.
                 if (auto* army = dynamic_cast<Army*>(level_object);
                     save_level->m_player_position && army && !army->m_dead && army->m_state == STA_OBJ_LINKED)

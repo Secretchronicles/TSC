@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Restore cinematic poses on paths before loading their followers.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve ghost flicker phase and opacity in saved games.
 		(by Lauri Ojansivu)
 
