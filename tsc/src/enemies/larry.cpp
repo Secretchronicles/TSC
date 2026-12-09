@@ -14,6 +14,12 @@
 */
 
 #include "../objects/explosive.hpp"
+#include "flyon.hpp"
+#include "rokko.hpp"
+#include "gee.hpp"
+#include "spika.hpp"
+#include "static.hpp"
+#include "bosses/army_boss.hpp"
 #include "../objects/enemystopper.hpp"
 #include "../level/object_factory.hpp"
 #include "larry.hpp"
@@ -282,17 +288,12 @@ CollisionValidType Larry::Validate_Collision(Sprite* p_sprite)
         return basic_valid;
 
     if (p_sprite->m_massive_type == MASS_MASSIVE) {
-        switch (p_sprite->m_type) {
-        case TYPE_FLYON: // fallthrough
-        case TYPE_ROKKO:
-        case TYPE_GEE:
-        case TYPE_SPIKA:
-        case TYPE_STATIC_ENEMY:
-        case TYPE_ARMY_BOSS:
+        if (dynamic_cast<const Flyon*>(p_sprite) || dynamic_cast<const Rokko*>(p_sprite) ||
+            dynamic_cast<const Gee*>(p_sprite) || dynamic_cast<const Spika*>(p_sprite) ||
+            dynamic_cast<const StaticEnemy*>(p_sprite) || dynamic_cast<const ArmyBoss*>(p_sprite)) {
             return COL_VTYPE_NOT_VALID;
-        default:
-            return COL_VTYPE_BLOCKING;
         }
+        return COL_VTYPE_BLOCKING;
     }
     else if (p_sprite->m_massive_type == MASS_HALFMASSIVE) {
         if (m_vely >= 0.0f && Is_On_Top(p_sprite))

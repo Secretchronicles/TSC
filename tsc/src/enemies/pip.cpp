@@ -14,6 +14,9 @@
 */
 
 #include "../level/object_factory.hpp"
+#include "flyon.hpp"
+#include "rokko.hpp"
+#include "gee.hpp"
 #include "../objects/enemystopper.hpp"
 #include "../core/global_game.hpp"
 #include "../core/game_core.hpp"
@@ -255,14 +258,11 @@ CollisionValidType Pip::Validate_Collision(Sprite* p_obj)
         return basic_valid;
 
     if (p_obj->m_massive_type == MASS_MASSIVE) {
-        switch (p_obj->m_type) {
-        case TYPE_FLYON:
-        case TYPE_ROKKO: // fallthrough
-        case TYPE_GEE:   // fallthrough
+        if (dynamic_cast<const Flyon*>(p_obj) || dynamic_cast<const Rokko*>(p_obj) ||
+            dynamic_cast<const Gee*>(p_obj)) {
             return COL_VTYPE_NOT_VALID;
-        default:
-            return COL_VTYPE_BLOCKING;
         }
+        return COL_VTYPE_BLOCKING;
     }
     else if (p_obj->m_massive_type == MASS_HALFMASSIVE) {
         // if moving downwards and the object is on bottom

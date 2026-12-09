@@ -15,6 +15,9 @@
 */
 
 #include "../level/object_factory.hpp"
+#include "flyon.hpp"
+#include "rokko.hpp"
+#include "gee.hpp"
 #include "../objects/enemystopper.hpp"
 #include "../enemies/krush.hpp"
 #include "../core/game_core.hpp"
@@ -269,21 +272,10 @@ CollisionValidType Krush::Validate_Collision(Sprite* obj)
     }
 
     if (obj->m_massive_type == MASS_MASSIVE) {
-        switch (obj->m_type) {
-        case TYPE_FLYON: {
+        if (dynamic_cast<const Flyon*>(obj) || dynamic_cast<const Rokko*>(obj) ||
+            dynamic_cast<const Gee*>(obj)) {
             return COL_VTYPE_NOT_VALID;
         }
-        case TYPE_ROKKO: {
-            return COL_VTYPE_NOT_VALID;
-        }
-        case TYPE_GEE: {
-            return COL_VTYPE_NOT_VALID;
-        }
-        default: {
-            break;
-        }
-        }
-
         return COL_VTYPE_BLOCKING;
     }
     else if (obj->m_massive_type == MASS_HALFMASSIVE) {

@@ -14,6 +14,9 @@
 */
 
 #include "../level/object_factory.hpp"
+#include "flyon.hpp"
+#include "rokko.hpp"
+#include "gee.hpp"
 #include "../objects/enemystopper.hpp"
 #include "beetle_barrage.hpp"
 #include "../core/errors.hpp"
@@ -226,14 +229,11 @@ CollisionValidType BeetleBarrage::Validate_Collision(Sprite* p_obj)
         return basic_valid;
 
     if (p_obj->m_massive_type == MASS_MASSIVE) {
-        switch (p_obj->m_type) {
-        case TYPE_FLYON:
-        case TYPE_ROKKO: // fallthru
-        case TYPE_GEE:   // fallthru
+        if (dynamic_cast<const Flyon*>(p_obj) || dynamic_cast<const Rokko*>(p_obj) ||
+            dynamic_cast<const Gee*>(p_obj)) {
             return COL_VTYPE_NOT_VALID;
-        default:
-            return COL_VTYPE_BLOCKING;
         }
+        return COL_VTYPE_BLOCKING;
     }
     else if (p_obj->m_massive_type == MASS_HALFMASSIVE) {
         // If moving downwards and the object is on bottom
