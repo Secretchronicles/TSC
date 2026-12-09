@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Check that the selected system MRuby can link for the target architecture.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Link libxml2 directly for level loading and save handling.
 		(by Lauri Ojansivu)
 
