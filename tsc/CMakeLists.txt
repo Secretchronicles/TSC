@@ -434,6 +434,10 @@ if(WIN32)
     endif()
   endif()
 
+  # Packages found through a private prefix may keep their DLLs off PATH.
+  file(TO_CMAKE_PATH "$ENV{CMAKE_PREFIX_PATH}" _tsc_runtime_env_prefixes)
+  set(TSC_RUNTIME_PREFIXES ${CMAKE_PREFIX_PATH} ${_tsc_runtime_env_prefixes})
+
   cmake_policy(PUSH)
   cmake_policy(SET CMP0087 NEW)
   install(CODE
@@ -441,6 +445,8 @@ if(WIN32)
      set(TSC_RUNTIME_BINDIR \"${CMAKE_INSTALL_BINDIR}\")
      set(TSC_RUNTIME_MODULE \"${TSC_CEGUI_RUNTIME_MODULE}\")
      set(TSC_RUNTIME_SEARCH_PATHS \"${TSC_CEGUI_RUNTIME_DIRS}\")
+     set(TSC_RUNTIME_PREFIXES \"${TSC_RUNTIME_PREFIXES}\")
+     set(TSC_RUNTIME_DEBUG $<CONFIG:Debug>)
      set(CMAKE_GET_RUNTIME_DEPENDENCIES_PLATFORM windows+pe)
      if (${MINGW})
        set(CMAKE_GET_RUNTIME_DEPENDENCIES_TOOL objdump)

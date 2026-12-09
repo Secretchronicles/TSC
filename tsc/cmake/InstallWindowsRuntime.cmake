@@ -1,3 +1,13 @@
+# Use the same dependency prefixes at install time as at configure time.
+foreach(_tsc_prefix IN LISTS TSC_RUNTIME_PREFIXES)
+  if (TSC_RUNTIME_DEBUG AND IS_DIRECTORY "${_tsc_prefix}/debug/bin")
+    list(APPEND TSC_RUNTIME_SEARCH_PATHS "${_tsc_prefix}/debug/bin")
+  endif()
+  if (IS_DIRECTORY "${_tsc_prefix}/bin")
+    list(APPEND TSC_RUNTIME_SEARCH_PATHS "${_tsc_prefix}/bin")
+  endif()
+endforeach()
+
 # Run at install time, when the executable and its DLLs are available.
 file(TO_CMAKE_PATH "$ENV{PATH}" _tsc_runtime_path)
 list(APPEND TSC_RUNTIME_SEARCH_PATHS ${_tsc_runtime_path})

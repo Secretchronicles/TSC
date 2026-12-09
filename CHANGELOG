@@ -1,5 +1,11 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Find Windows runtime DLLs in the package prefixes used by CMake,
+	  including debug DLLs for Debug installs.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Check that gettext and its static dependencies link for the target
 	  while configuring CMake.
 		(by Lauri Ojansivu)
