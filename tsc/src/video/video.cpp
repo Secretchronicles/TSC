@@ -962,8 +962,10 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
                     std::all_of(settings->m_dependencies.begin(), settings->m_dependencies.end(), cache_covers_settings) &&
                     is_regular_candidate(cached_png)) {
                     successfully_loaded = p_sf_image->loadFromFile(std::filesystem::path(cached_png.native()));
-                    if (successfully_loaded)
+                    if (successfully_loaded) {
                         final_png_path = cached_png;
+                        software_image.m_from_cache = true;
+                    }
                 }
             }
         }
@@ -1035,7 +1037,7 @@ GLSurface* Video::Load_GL_Surface(boost::filesystem::path filename, bool use_set
             if (software_image.m_real_png_path == cache_path)
                 cache_path.clear();
         }
-        image = Create_Texture(p_sf_image, settings->m_mipmap, size.m_width, size.m_height, cache_path);
+        image = Create_Texture(p_sf_image, settings->m_mipmap, size.m_width, size.m_height, cache_path, software_image.m_from_cache);
         // apply settings
         settings->Apply(image);
         delete settings;
@@ -1087,14 +1089,15 @@ sf::Image* Video::Convert_To_Final_Software_Image(sf::Image* p_sf_image) const
     return p_sf_image;
 }
 
-GLSurface* Video::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = false */, unsigned int force_width /* = 0 */, unsigned int force_height /* = 0 */, const fs::path& cache_path) const
+GLSurface* Video::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = false */, unsigned int force_width /* = 0 */, unsigned int force_height /* = 0 */, const fs::path& cache_path, bool from_cache) const
 {
     if (!p_sf_image) {
         return NULL;
     }
 
-    // create final image
-    p_sf_image = Convert_To_Final_Software_Image(p_sf_image);
+    // Cache entries have already been padded and resized for upload.
+    if (!from_cache)
+        p_sf_image = Convert_To_Final_Software_Image(p_sf_image);
 
     /* todo : Make this a render request because it forces an early thread render finish as opengl commands are used directly.
      * Reduces performance if the render thread is on. It's usually called from the text rendering in cTimeDisplay::Update.
