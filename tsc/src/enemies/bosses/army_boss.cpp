@@ -160,12 +160,11 @@ xmlpp::Element* ArmyBoss::Save_To_XML_Node(xmlpp::Element* p_element)
 
 void ArmyBoss::Load_From_Savegame(SaveLevelObject* save_object)
 {
-    auto& properties = save_object->m_properties;
-    const int state = properties.fetch<int>("army_boss_state", -1);
+    const int state = save_object->Read_Int("army_boss_state").value_or(-1);
     const bool has_phase = state >= ARMYBOSS_WALK && state <= ARMYBOSS_STAND_ANGRY;
     if (has_phase) {
-        m_hits = std::clamp(properties.fetch<int>("army_boss_hits", 0), 0, std::max(0, m_max_hits - 1));
-        m_downgrade_count = std::clamp(properties.fetch<int>("army_boss_downgrades", 0),
+        m_hits = std::clamp(save_object->Read_Int("army_boss_hits").value_or(0), 0, std::max(0, m_max_hits - 1));
+        m_downgrade_count = std::clamp(save_object->Read_Int("army_boss_downgrades").value_or(0),
                                        0, std::max(0, m_max_downgrade_count - 1));
         // Select the phase's image before restoring position and velocity.
         Set_Boss_Moving_State(static_cast<ArmyBossState>(state));
@@ -189,9 +188,8 @@ void ArmyBoss::Load_From_Savegame(SaveLevelObject* save_object)
     if (!has_phase)
         return;
 
-    const auto timer = [&properties](const char* key) {
-        const float value = properties.fetch<float>(key, 0.0f);
-        return std::isfinite(value) ? std::max(0.0f, value) : 0.0f;
+    const auto timer = [save_object](const char* key) {
+        return std::max(0.0f, save_object->Read_Float(key).value_or(0.0f));
     };
     m_counter = timer("army_boss_phase_elapsed");
     m_run_time_counter = timer("army_boss_shell_elapsed");
@@ -200,14 +198,11 @@ void ArmyBoss::Load_From_Savegame(SaveLevelObject* save_object)
 
     if (m_boss_state == ARMYBOSS_SHELL_RUN) {
         m_shell_player = LevelPlayer::Load_Projectile_Owner(*save_object, "shell_kicker");
-        const int attack = properties.fetch<int>("army_boss_shell_attack", 0);
+        const int attack = save_object->Read_Int("army_boss_shell_attack").value_or(0);
         if (attack >= static_cast<int>(ShellAttack::Rolling) && attack <= static_cast<int>(ShellAttack::Diving))
             m_shell_attack = static_cast<ShellAttack>(attack);
-        if (m_shell_attack == ShellAttack::Diving) {
-            const float rotation = properties.fetch<float>("army_boss_shell_rotation", 0.0f);
-            if (std::isfinite(rotation))
-                Set_Rotation_Z(rotation);
-        }
+        if (m_shell_attack == ShellAttack::Diving)
+            Set_Rotation_Z(save_object->Read_Float("army_boss_shell_rotation").value_or(0.0f));
     }
 }
 
@@ -218,14 +213,14 @@ bool ArmyBoss::Save_To_Savegame_XML_Node(xmlpp::Element* element) const
         Add_Property(element, "army_boss_state", static_cast<int>(m_boss_state));
         Add_Property(element, "army_boss_hits", m_hits);
         Add_Property(element, "army_boss_downgrades", m_downgrade_count);
-        Add_Property(element, "army_boss_phase_elapsed", m_counter);
+        SaveLevelObject::Write_Float(element, "army_boss_phase_elapsed", m_counter);
         if (m_boss_state == ARMYBOSS_SHELL_RUN) {
             LevelPlayer::Save_Projectile_Owner(element, "shell_kicker", m_sprite_manager, m_shell_player);
-            Add_Property(element, "army_boss_shell_elapsed", m_run_time_counter);
-            Add_Property(element, "army_boss_kick_cooldown", m_player_counter);
+            SaveLevelObject::Write_Float(element, "army_boss_shell_elapsed", m_run_time_counter);
+            SaveLevelObject::Write_Float(element, "army_boss_kick_cooldown", m_player_counter);
             Add_Property(element, "army_boss_shell_attack", static_cast<int>(m_shell_attack));
             if (m_shell_attack == ShellAttack::Diving)
-                Add_Property(element, "army_boss_shell_rotation", m_rotation);
+                SaveLevelObject::Write_Float(element, "army_boss_shell_rotation", m_rotation);
         }
     }
     return true;
