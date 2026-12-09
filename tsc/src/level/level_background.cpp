@@ -16,6 +16,7 @@
 
 #include "../level/level_background.hpp"
 #include "../user/preferences.hpp"
+#include "../user/savegame/save_level.hpp"
 #include "../core/game_core.hpp"
 #include "../video/gl_surface.hpp"
 #include "../core/framerate.hpp"
@@ -24,6 +25,8 @@
 #include "../core/xml_attributes.hpp"
 
 #include "../core/global_basic.hpp"
+
+#include <algorithm>
 
 using namespace std;
 
@@ -73,20 +76,29 @@ void Background::Init(void)
 
 void Background::Load_From_Attributes(XmlAttributes& attributes)
 {
-    Set_Type(static_cast<BackgroundType>(string_to_int(attributes["type"])));
+    const int type = SaveLevelObject::Read_Int(attributes, "type").value_or(BG_NONE);
+    switch (type) {
+    case BG_IMG_TOP:
+    case BG_IMG_BOTTOM:
+    case BG_IMG_ALL:
+    case BG_GR_VER:
+    case BG_GR_HOR:
+        Set_Type(static_cast<BackgroundType>(type));
+        break;
+    default:
+        Set_Type(BG_NONE);
+        break;
+    }
 
     if (m_type == BG_GR_HOR || m_type == BG_GR_VER) {
-        int r, g, b;
-
-        r = string_to_int(attributes["bg_color_1_red"]);
-        g = string_to_int(attributes["bg_color_1_green"]);
-        b = string_to_int(attributes["bg_color_1_blue"]);
-        Set_Color_1(Color(static_cast<uint8_t>(r), static_cast<uint8_t>(g), static_cast<uint8_t>(b)));
-
-        r = string_to_int(attributes["bg_color_2_red"]);
-        g = string_to_int(attributes["bg_color_2_green"]);
-        b = string_to_int(attributes["bg_color_2_blue"]);
-        Set_Color_2(Color(static_cast<uint8_t>(r), static_cast<uint8_t>(g), static_cast<uint8_t>(b)));
+        const auto channel = [&attributes](const std::string& field) {
+            const int value = SaveLevelObject::Read_Int(attributes, field).value_or(0);
+            return static_cast<uint8_t>(std::clamp(value, 0, 255));
+        };
+        Set_Color_1(Color(channel("bg_color_1_red"), channel("bg_color_1_green"),
+                          channel("bg_color_1_blue")));
+        Set_Color_2(Color(channel("bg_color_2_red"), channel("bg_color_2_green"),
+                          channel("bg_color_2_blue")));
     }
     else if (m_type == BG_IMG_BOTTOM || m_type == BG_IMG_TOP || m_type == BG_IMG_ALL) {
         Set_Start_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]));
