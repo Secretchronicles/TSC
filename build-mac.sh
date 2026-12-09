@@ -24,14 +24,18 @@ case "$arch_target" in
     x86_64|arm64|both) ;;
     *) echo "Unsupported macOS architecture: $arch_target (use arm64, amd64 or both)." >&2; exit 1 ;;
 esac
+rosetta_available=true
 if [[ "$apple_silicon" == 1 && ( "$arch_target" == both || "$arch_target" == x86_64 ) ]]; then
     if ! /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null; then
         echo "Installing Rosetta 2 for the Intel build."
-        /usr/sbin/softwareupdate --install-rosetta
+        /usr/sbin/softwareupdate --install-rosetta || echo "Rosetta 2 installation failed." >&2
     fi
     if ! /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null; then
         echo "Rosetta 2 did not enable x86_64 programs." >&2
-        exit 1
+        if [[ "$arch_target" == x86_64 ]]; then
+            exit 1
+        fi
+        rosetta_available=false
     fi
 fi
 if [[ "$arch_target" == both ]]; then
@@ -42,6 +46,11 @@ if [[ "$arch_target" == both ]]; then
     # Attempt each independent release and report any failure after both builds.
     failed=0
     for target in arm64 x86_64; do
+        if [[ "$target" == x86_64 && "$rosetta_available" == false ]]; then
+            echo "Skipping the Intel build because Rosetta 2 is unavailable." >&2
+            failed=1
+            continue
+        fi
         if ! TSC_MAC_ARCH="$target" \
             TSC_MAC_RELEASE_NAME="${TSC_MAC_RELEASE_NAME:+$TSC_MAC_RELEASE_NAME-$target}" \
             /usr/bin/arch "-$target" /bin/bash "$repo_dir/build-mac.sh" "$@"; then

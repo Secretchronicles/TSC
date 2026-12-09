@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep building the Apple Silicon package if Rosetta installation fails.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Create the macOS package output directory before writing release artifacts.
 		(by Lauri Ojansivu)
 
