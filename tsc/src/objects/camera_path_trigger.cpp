@@ -801,12 +801,24 @@ void CameraPathTrigger::Editor_Activate()
                     if (waypoint >= segments.size())
                         return;
                     auto& restored = segments[waypoint];
-                    if (track_index && *track_index >= restored.m_camera_actor_tracks.size())
+                    const auto& identifier = static_cast<const Path&>(object).m_identifier;
+                    if (!track_index) {
+                        if (restored.m_camera_actor_path == identifier)
+                            restored.m_camera_actor_path = previous;
                         return;
-                    auto& restored_reference = track_index ? restored.m_camera_actor_tracks[*track_index].path
-                                                           : restored.m_camera_actor_path;
-                    if (restored_reference == static_cast<const Path&>(object).m_identifier)
-                        restored_reference = previous;
+                    }
+
+                    auto& tracks = restored.m_camera_actor_tracks;
+                    if (*track_index < tracks.size() && tracks[*track_index].path == identifier) {
+                        tracks[*track_index].path = previous;
+                        return;
+                    }
+
+                    // Removing an earlier track can shift the track linked to this route.
+                    const auto linked = std::find_if(tracks.begin(), tracks.end(),
+                        [&identifier](const auto& track) { return track.path == identifier; });
+                    if (linked != tracks.end())
+                        linked->path = previous;
                 });
             reference = route->m_identifier;
         }
