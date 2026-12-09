@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Preserve valid sprite collision settings when a type name is misspelled.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Reject image settings rotation lines with more than three angles.
 		(by Lauri Ojansivu)
 

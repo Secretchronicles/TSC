@@ -531,7 +531,13 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
             cerr << path_to_utf8(data_file) << " : line " << line
                  << " Warning: image setting 'type' is deprecated, use 'massivity' instead" << endl;
         }
-        m_settings_temp->m_massive_type = Get_Massive_Type_Id(parts[1]);
+        const auto value = Get_Massive_Type_Id(parts[1]);
+        if (Get_Massive_Type_Name(value) != parts[1]) {
+            cerr << path_to_utf8(data_file) << " : line " << line
+                 << " Error : unknown massivity " << parts[1] << endl;
+            return false;
+        }
+        m_settings_temp->m_massive_type = value;
     }
     else if (parts[0].compare("ground_type") == 0) {
         if (count != 2) {
@@ -540,7 +546,13 @@ bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int c
             return false;
         }
 
-        m_settings_temp->m_ground_type = Get_Ground_Type_Id(parts[1]);
+        const auto value = Get_Ground_Type_Id(parts[1]);
+        if (Get_Ground_Type_Name(value) != parts[1]) {
+            cerr << path_to_utf8(data_file) << " : line " << line
+                 << " Error : unknown ground type " << parts[1] << endl;
+            return false;
+        }
+        m_settings_temp->m_ground_type = value;
     }
     else if (parts[0].compare("author") == 0) {
         if (count != 2) {
