@@ -648,7 +648,7 @@ void Enemy::Load_From_Savegame(SaveLevelObject* save_object)
 
     Load_Ghost_Settings(save_object->m_properties);
 
-    if (string_to_int(save_object->Get_Value("dead")) <= 0)
+    if (save_object->Read_Int("dead").value_or(0) <= 0)
         return;
 
     // Restoring an existing death must not fire the gameplay event again.

@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Ignore malformed saved enemy death markers.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Reject malformed saved flight phases for bats.
 		(by Lauri Ojansivu)
 
