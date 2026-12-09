@@ -1,5 +1,11 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Check that the selected Vorbis libraries link during CMake
+	  configuration, including Ogg and math dependencies for static builds.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Check that the selected libogg links for the target architecture
 	  while configuring CMake.
 		(by Lauri Ojansivu)
