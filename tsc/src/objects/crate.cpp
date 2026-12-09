@@ -77,14 +77,11 @@ void Crate::Load_From_Savegame(SaveLevelObject* save_object)
 {
     MovingSprite::Load_From_Savegame(save_object);
 
-    if (!save_object->exists("crate_state"))
+    const auto state = save_object->Read_Int("crate_state");
+    if (!state || *state < CRATE_DEAD || *state > CRATE_SLIDE)
         return;
 
-    const int state = string_to_int(save_object->Get_Value("crate_state"));
-    if (state < CRATE_DEAD || state > CRATE_SLIDE)
-        return;
-
-    m_crate_state = static_cast<CrateState>(state);
+    m_crate_state = static_cast<CrateState>(*state);
     if (m_crate_state == CRATE_DEAD) {
         m_massive_type = MASS_PASSIVE;
         Set_Active(false);
