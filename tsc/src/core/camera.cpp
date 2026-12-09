@@ -404,7 +404,7 @@ bool Camera::Play_Path(const std::string& identifier, float speed, float hold_ti
         m_path->m_pos_x = segment.m_x1 + segment.m_ux * m_path->m_current_segment_pos;
         m_path->m_pos_y = segment.m_y1 + segment.m_uy * m_path->m_current_segment_pos;
         m_path_segment_hold_ticks = restore->segment_hold_ticks;
-        m_path_hold_ticks = restore->end_hold_ticks;
+        m_path_hold_ticks = std::min(restore->end_hold_ticks, hold_ticks);
         m_path_at_end = restore->at_end;
         Set_Pos(restore->x, restore->y);
     }

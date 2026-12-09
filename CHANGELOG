@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Limit a restored camera end hold to the trigger’s current duration.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Validate saved camera trigger activation and playback end flags.
 		(by Lauri Ojansivu)
 
