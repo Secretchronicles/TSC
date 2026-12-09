@@ -667,10 +667,10 @@ void Path::Save_Path_Properties(xmlpp::Element* p_node) const
     for (unsigned int i=0; i < m_segments.size(); i++) {
         std::string str_pos = int_to_string(i);
 
-        Add_Property(p_node, "segment_" + str_pos + "_x1", m_segments[i].m_x1);
-        Add_Property(p_node, "segment_" + str_pos + "_y1", m_segments[i].m_y1);
-        Add_Property(p_node, "segment_" + str_pos + "_x2", m_segments[i].m_x2);
-        Add_Property(p_node, "segment_" + str_pos + "_y2", m_segments[i].m_y2);
+        Add_Property(p_node, "segment_" + str_pos + "_x1", float_to_roundtrip_string(m_segments[i].m_x1));
+        Add_Property(p_node, "segment_" + str_pos + "_y1", float_to_roundtrip_string(m_segments[i].m_y1));
+        Add_Property(p_node, "segment_" + str_pos + "_x2", float_to_roundtrip_string(m_segments[i].m_x2));
+        Add_Property(p_node, "segment_" + str_pos + "_y2", float_to_roundtrip_string(m_segments[i].m_y2));
         if (m_segments[i].m_camera_pause_seconds > 0.0f)
             Add_Property(p_node, "segment_" + str_pos + "_camera_pause", float_to_roundtrip_string(m_segments[i].m_camera_pause_seconds));
         if (m_segments[i].m_camera_ease_in && m_segments[i].m_camera_ease_out)

@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep path endpoint coordinates at full precision in level and save XML.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Keep path geometry intact when level or saved coordinates are malformed.
 		(by Lauri Ojansivu)
 
