@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep ghost flight and path settings and progress at full precision.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Preserve exact Pango phase timing and rotation in saved games.
 		(by Lauri Ojansivu)
 

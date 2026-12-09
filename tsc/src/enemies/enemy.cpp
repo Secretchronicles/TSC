@@ -927,19 +927,19 @@ xmlpp::Element* Enemy::Save_To_XML_Node(xmlpp::Element* p_element)
 void Enemy::Save_Ghost_Settings(xmlpp::Element* element, bool save_progress) const
 {
     if (m_ghost_flight_set) {
-        Add_Property(element, "ghost_flight_speed", m_ghost_flight_speed);
+        Add_Property(element, "ghost_flight_speed", float_to_roundtrip_string(m_ghost_flight_speed));
         Add_Property(element, "ghost_pursue", static_cast<int>(m_ghost_pursue));
-        Add_Property(element, "ghost_wave_height", m_ghost_wave_height);
-        Add_Property(element, "ghost_wave_period", m_ghost_wave_period);
+        Add_Property(element, "ghost_wave_height", float_to_roundtrip_string(m_ghost_wave_height));
+        Add_Property(element, "ghost_wave_period", float_to_roundtrip_string(m_ghost_wave_period));
         if (save_progress)
-            Add_Property(element, "ghost_wave_phase", m_ghost_wave_phase);
+            Add_Property(element, "ghost_wave_phase", float_to_roundtrip_string(m_ghost_wave_phase));
     }
     if (m_ghost_path_set) {
         Add_Property(element, "ghost_path", m_ghost_path ? m_ghost_path->m_path_identifier : std::string());
-        Add_Property(element, "ghost_path_speed", m_ghost_path_speed);
+        Add_Property(element, "ghost_path_speed", float_to_roundtrip_string(m_ghost_path_speed));
         if (save_progress && m_ghost_path && (m_ghost_path->m_path || m_ghost_path_position_pending)) {
             Add_Property(element, "ghost_path_segment", m_ghost_path->m_current_segment);
-            Add_Property(element, "ghost_path_offset", m_ghost_path->m_current_segment_pos);
+            Add_Property(element, "ghost_path_offset", float_to_roundtrip_string(m_ghost_path->m_current_segment_pos));
             Add_Property(element, "ghost_path_forward", static_cast<int>(m_ghost_path->m_forward));
         }
     }
