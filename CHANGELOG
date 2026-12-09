@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Use the jewel class for artwork, animation speed and collection behavior.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Match saved Book and Flying Book enemies by C++ class.
 		(by Lauri Ojansivu)
 

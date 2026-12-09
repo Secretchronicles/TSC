@@ -107,7 +107,8 @@ void Jewel::Set_Jewel_Color(DefaultColor color)
     // clear images
     Clear_Images();
 
-    if (m_type == TYPE_FALLING_JEWEL) {
+    const bool falling = dynamic_cast<const FallingJewel*>(this) != nullptr;
+    if (falling) {
         if (m_color_type == COL_RED) {
             Add_Image_Set("main", "game/items/goldpiece/red/falling.imgset");
 
@@ -135,7 +136,7 @@ void Jewel::Set_Jewel_Color(DefaultColor color)
     }
 
     Set_Image_Set("main", true);
-    if (m_type == TYPE_JUMPING_JEWEL || m_type == TYPE_FALLING_JEWEL) {
+    if (falling || dynamic_cast<const JumpingJewel*>(this)) {
         Set_Animation_Speed(1.143);
     }
     else {
@@ -157,7 +158,7 @@ void Jewel::Activate(void)
     unsigned int points = 0;
 
     if (m_color_type == COL_RED) {
-        if (!m_spawned && m_type == TYPE_JEWEL && pLevel_Manager &&
+        if (!m_spawned && typeid(*this) == typeid(Jewel) && pLevel_Manager &&
             pLevel_Manager->m_course_clear.entry_points)
             Collection::Add(pLevel_Manager->m_game_values.level, Collection::run_red_jewels, 1);
         gp_hud->Add_Jewels(5);
@@ -174,7 +175,7 @@ void Jewel::Activate(void)
         m_sprite_manager->Add_Animation(std::move(anim));
 
     // if jumping double the points
-    if (m_type == TYPE_JUMPING_JEWEL) {
+    if (dynamic_cast<const JumpingJewel*>(this)) {
         points *= 2;
     }
     else {
@@ -255,6 +256,7 @@ JumpingJewel::JumpingJewel(SpriteManager* sprite_manager, DefaultColor color /* 
         : Jewel(sprite_manager, color)
 {
     m_type = TYPE_JUMPING_JEWEL;
+    Set_Jewel_Color(color);
     Set_Spawned(true);
 
     m_vely = -18.0f;
@@ -294,6 +296,7 @@ FallingJewel::FallingJewel(SpriteManager* sprite_manager, ObjectDirection dir /*
         : Jewel(sprite_manager, color)
 {
     m_type = TYPE_FALLING_JEWEL;
+    Set_Jewel_Color(color);
     m_camera_range = 2000;
     m_gravity_max = 25.0f;
     m_can_be_on_ground = true;
