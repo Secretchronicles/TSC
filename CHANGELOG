@@ -1,5 +1,10 @@
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep replay video export state intact when an output request is rejected.
+		(by Lauri Ojansivu)
+
+2026-12-09  Lauri Ojansivu  <x@xet7.org>
+
 	* Check that the selected system MRuby can link for the target architecture.
 		(by Lauri Ojansivu)
 

@@ -709,6 +709,10 @@ void LevelReplay::Open_Video(const boost::filesystem::path& filename, std::optio
 {
     if (!m_playing)
         throw std::runtime_error("Video export requires replay playback");
+    if (Exporting_Video())
+        throw std::runtime_error("A replay video export is already open");
+
+    std::optional<sf::Vector2u> requested_size;
     if (size) {
         const auto separator = size->find('x');
         const auto* begin = size->data();
@@ -722,7 +726,7 @@ void LevelReplay::Open_Video(const boost::filesystem::path& filename, std::optio
             !parse_dimension(begin, begin + separator, requested.x) ||
             !parse_dimension(begin + separator + 1, end, requested.y))
             throw std::runtime_error("Video size must be WIDTHxHEIGHT with dimensions from 1 to 4096");
-        m_requested_video_size = requested;
+        requested_size = requested;
     }
     if (filename.empty())
         throw std::runtime_error("Cannot open the replay video");
@@ -732,6 +736,7 @@ void LevelReplay::Open_Video(const boost::filesystem::path& filename, std::optio
     if (boost::filesystem::exists(boost::filesystem::symlink_status(output)))
         throw std::runtime_error("The video output file already exists");
     m_video_path = output;
+    m_requested_video_size = requested_size;
     m_pause_frame.reset();
 }
 
