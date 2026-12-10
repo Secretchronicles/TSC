@@ -83,7 +83,7 @@ resolve_dependency() {
             while IFS= read -r directory; do
                 [[ -n "$directory" ]] || continue
                 candidate="$directory/${dependency#@rpath/}"
-                if [[ -f "$candidate" ]] && lipo -verify_arch "$arch" "$candidate" 2>/dev/null; then
+                if [[ -f "$candidate" ]] && lipo "$candidate" -verify_arch "$arch" 2>/dev/null; then
                     realpath "$candidate"
                     return
                 fi
@@ -92,7 +92,7 @@ resolve_dependency() {
             candidate="$(dirname "$source")/${dependency#@rpath/}" ;;
         *) candidate="" ;;
     esac
-    if [[ ! -f "$candidate" ]] || ! lipo -verify_arch "$arch" "$candidate" 2>/dev/null; then
+    if [[ ! -f "$candidate" ]] || ! lipo "$candidate" -verify_arch "$arch" 2>/dev/null; then
         printf 'Cannot resolve %s for %s required by %s\n' "$dependency" "$arch" "$source" >&2
         return 1
     fi

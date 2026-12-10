@@ -438,9 +438,9 @@ if(WIN32)
   file(TO_CMAKE_PATH "$ENV{CMAKE_PREFIX_PATH}" _tsc_runtime_env_prefixes)
   set(TSC_RUNTIME_PREFIXES ${CMAKE_PREFIX_PATH} ${_tsc_runtime_env_prefixes})
 
-  cmake_policy(PUSH)
-  cmake_policy(SET CMP0087 NEW)
-  install(CODE
+  # Expand the target path and configuration before CPack reads this script.
+  file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/InstallWindowsRuntime-$<CONFIG>.cmake"
+    CONTENT
     "set(TSC_RUNTIME_EXECUTABLE \"$<TARGET_FILE:tsc>\")
      set(TSC_RUNTIME_BINDIR \"${CMAKE_INSTALL_BINDIR}\")
      set(TSC_RUNTIME_MODULE \"${TSC_CEGUI_RUNTIME_MODULE}\")
@@ -453,8 +453,10 @@ if(WIN32)
        set(CMAKE_GET_RUNTIME_DEPENDENCIES_COMMAND \"${CMAKE_OBJDUMP}\")
      endif()
      include(\"${CMAKE_CURRENT_SOURCE_DIR}/cmake/InstallWindowsRuntime.cmake\")"
+  )
+  install(CODE
+    "include(\"${CMAKE_CURRENT_BINARY_DIR}/InstallWindowsRuntime-\${CMAKE_INSTALL_CONFIG_NAME}.cmake\")"
     COMPONENT base)
-  cmake_policy(POP)
 endif()
 
 install(DIRECTORY "${TSC_SOURCE_DIR}/data/campaigns/" # Note trailing slash for content copy
