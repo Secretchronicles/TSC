@@ -3,10 +3,6 @@
 set -euo pipefail
 
 if [[ -z "${TSC_MAC_SIGN_IDENTITY:-}" || "$TSC_MAC_SIGN_IDENTITY" == "-" ]]; then
-    if [[ "${TSC_MAC_PUBLISH:-false}" == "true" ]]; then
-        echo "::error::Set the TSC_MAC_SIGN_IDENTITY Actions secret to publish signed macOS releases."
-        exit 1
-    fi
     exit 0
 fi
 

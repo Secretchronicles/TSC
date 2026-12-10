@@ -62,7 +62,6 @@ jobs:
     outputs:
       version: ${{ steps.read.outputs.version }}
       only: ${{ steps.read.outputs.only }}
-      can_publish: ${{ steps.read.outputs.can_publish }}
     steps:
       - uses: actions/checkout@v4
       - id: read
@@ -84,10 +83,8 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Building release $version"
-          if [[ -n "$TSC_MAC_SIGN_IDENTITY" && "$TSC_MAC_SIGN_IDENTITY" != "-" ]]; then
-            echo "can_publish=true" >> "$GITHUB_OUTPUT"
-          elif [[ "$PUBLISH" == "true" ]]; then
-            echo "::warning::Set TSC_MAC_SIGN_IDENTITY and its certificate secrets to publish these disk images. Ad hoc signed packages will be available as workflow artifacts."
+          if [[ "$PUBLISH" == "true" && ( -z "$TSC_MAC_SIGN_IDENTITY" || "$TSC_MAC_SIGN_IDENTITY" == "-" ) ]]; then
+            echo "::warning::No Developer ID configured. The release disk images will contain an ad hoc signed app."
           fi
 
           # WHICH matrix entries this run wants, decided HERE rather than in a
@@ -156,7 +153,6 @@ jobs:
           TSC_MAC_SIGN_IDENTITY: ${{ secrets.TSC_MAC_SIGN_IDENTITY }}
           TSC_MAC_SIGN_CERTIFICATE: ${{ secrets.TSC_MAC_SIGN_CERTIFICATE }}
           TSC_MAC_SIGN_CERTIFICATE_PASSWORD: ${{ secrets.TSC_MAC_SIGN_CERTIFICATE_PASSWORD }}
-          TSC_MAC_PUBLISH: ${{ inputs.publish != false && needs.version.outputs.can_publish == 'true' }}
         run: bash .github/scripts/import-macos-signing.sh
 
       - name: Build and package TSC
@@ -181,7 +177,7 @@ jobs:
 
       - name: Upload packages to the release
         id: release_upload
-        if: ${{ inputs.publish_as_built && inputs.publish != false && needs.version.outputs.can_publish == 'true' && env.BUILD_THIS == 'true' }}
+        if: ${{ inputs.publish_as_built && inputs.publish != false && env.BUILD_THIS == 'true' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -229,7 +225,6 @@ jobs:
           TSC_MAC_SIGN_IDENTITY: ${{ secrets.TSC_MAC_SIGN_IDENTITY }}
           TSC_MAC_SIGN_CERTIFICATE: ${{ secrets.TSC_MAC_SIGN_CERTIFICATE }}
           TSC_MAC_SIGN_CERTIFICATE_PASSWORD: ${{ secrets.TSC_MAC_SIGN_CERTIFICATE_PASSWORD }}
-          TSC_MAC_PUBLISH: ${{ inputs.publish != false && needs.version.outputs.can_publish == 'true' }}
         run: bash .github/scripts/import-macos-signing.sh
 
       - name: Build and sign the universal disk image
@@ -283,7 +278,7 @@ jobs:
 
       - name: Upload packages to the release
         id: release_upload
-        if: ${{ inputs.publish_as_built && inputs.publish != false && needs.version.outputs.can_publish == 'true' && steps.pair.outputs.available == 'true' }}
+        if: ${{ inputs.publish_as_built && inputs.publish != false && steps.pair.outputs.available == 'true' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -300,7 +295,7 @@ jobs:
   publish:
     name: attach to the release
     needs: [version, build, universal]
-    if: ${{ !cancelled() && needs.version.result == 'success' && inputs.publish != false && needs.version.outputs.can_publish == 'true' }}
+    if: ${{ !cancelled() && needs.version.result == 'success' && inputs.publish != false }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
