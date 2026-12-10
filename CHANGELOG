@@ -11,6 +11,8 @@
 
 2026-12-10  Lauri Ojansivu  <x@xet7.org>
 
+	* Releases: Wait for active builds to stop before either release
+		menu option dispatches a workflow. (by Lauri Ojansivu)
 	* Website: Link to the checksum files and build status on each
 		localized download page. (by Lauri Ojansivu)
 	* Releases: Build the Win32 installer with an official MSYS2
