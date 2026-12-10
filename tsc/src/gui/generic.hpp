@@ -21,12 +21,12 @@
 
 namespace TSC {
 
-    /* *** *** *** *** *** *** *** *** DialogBox *** *** *** *** *** *** *** *** *** */
+    /* *** *** *** *** *** *** *** *** GameDialog *** *** *** *** *** *** *** *** *** */
 
-    class DialogBox {
+    class GameDialog {
     public:
-        DialogBox(void);
-        virtual ~DialogBox(void);
+        GameDialog(void);
+        virtual ~GameDialog(void);
 
         // initialize
         void Init(void);
@@ -50,7 +50,7 @@ namespace TSC {
     };
 
 // CEGUI EditBox with header
-    class DialogBoxText : public DialogBox {
+    class DialogBoxText : public GameDialog {
     public:
         DialogBoxText(void);
         virtual ~DialogBoxText(void);
@@ -70,7 +70,7 @@ namespace TSC {
     };
 
 // Button Question Box
-    class DialogBoxQuestion : public DialogBox {
+    class DialogBoxQuestion : public GameDialog {
     public:
         DialogBoxQuestion(void);
         virtual ~DialogBoxQuestion(void);

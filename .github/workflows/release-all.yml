@@ -157,7 +157,7 @@ jobs:
   repos:
     name: package repositories
     needs: [release, deb, appimage, flatpak, windows, mac]
-    if: ${{ always() && inputs.build_repos != false }}
+    if: ${{ !cancelled() && needs.release.result == 'success' && inputs.build_repos != false }}
     uses: ./.github/workflows/Repos.yml
     permissions:
       contents: write
@@ -171,6 +171,8 @@ jobs:
     secrets: inherit
     with:
       tag: ${{ needs.release.outputs.tag }}
+      publish: ${{ inputs.publish != false }}
+      push_to_website: ${{ inputs.publish != false }}
 
   # Repos.yml normally refreshes the beta tables. Run after it and refresh
   # them here when the package repository build was skipped or failed.

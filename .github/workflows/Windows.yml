@@ -191,9 +191,15 @@ jobs:
     # A job-level env CAN see matrix, so the answer is computed once here and
     # every step below asks for it.
     env:
-      BUILD_THIS: ${{ needs.version.outputs.only == '[]' || contains(fromJSON(needs.version.outputs.only), matrix.name) }}
+      WANT_BUILD: ${{ needs.version.outputs.only == '[]' || contains(fromJSON(needs.version.outputs.only), matrix.name) }}
+      BUILD_THIS: ${{ (needs.version.outputs.only == '[]' || contains(fromJSON(needs.version.outputs.only), matrix.name)) && (matrix.msystem != 'MINGW32' || vars.MINGW32_MIRROR != '') }}
 
     steps:
+      - name: Report an unavailable Win32 mirror
+        if: ${{ env.WANT_BUILD == 'true' && matrix.msystem == 'MINGW32' && vars.MINGW32_MIRROR == '' }}
+        shell: bash
+        run: echo "::warning::Set the MINGW32_MIRROR repository variable to a pacman mirror with TSC's i686 libraries to build Win32."
+
       - uses: actions/checkout@v4
         if: ${{ env.BUILD_THIS == 'true' }}
         with:
@@ -219,17 +225,13 @@ jobs:
       # mirror, whose pacman Server URL is the repo/org variable MINGW32_MIRROR.
       # See the mirror + package tooling in the wekan repo's log/ scripts:
       # mirror-mingw.sh, build-mingw32-package.sh, regenerate-mirror-db.sh,
-      # upload-msys2-mirror-to-github.sh. Until MINGW32_MIRROR is set this step
-      # fails with that message - which is why win32 stays expected_to_fail.
+      # upload-msys2-mirror-to-github.sh. The 32-bit leg requires that mirror.
       - name: Install win32 libraries from the WeKan mirror
         if: ${{ env.BUILD_THIS == 'true' && matrix.msystem == 'MINGW32' }}
+        env:
+          MIRROR: ${{ vars.MINGW32_MIRROR }}
         run: |
           set -euo pipefail
-          MIRROR='${{ vars.MINGW32_MIRROR }}'
-          if [ -z "$MIRROR" ]; then
-            echo "::error::win32 needs the MINGW32_MIRROR repository (or organization) variable set to your mirror's pacman Server URL, e.g. https://github.com/wekan/msys2-mirror/releases/download/mingw-mingw32 . MSYS2 dropped 32-bit; the i686 libraries and the rebuilt libxml++2.6 come from that mirror. See the log/ mirror scripts."
-            exit 1
-          fi
           printf '\n[mingw32-mirror]\nSigLevel = Optional TrustAll\nServer = %s\n' "$MIRROR" >> /etc/pacman.conf
           pacman -Sy --noconfirm
           # The same libraries win64 got from ucrt64, taken from the mirror. The
@@ -326,7 +328,11 @@ jobs:
   combined:
     name: combined 32/64-bit installer
     needs: [version, build]
-    if: ${{ always() }}
+    if: >-
+      ${{ !cancelled() && needs.version.result == 'success' && vars.MINGW32_MIRROR != '' &&
+          (needs.version.outputs.only == '[]' ||
+           (contains(fromJSON(needs.version.outputs.only), 'win32') &&
+            contains(fromJSON(needs.version.outputs.only), 'win64'))) }}
     runs-on: windows-2022
     continue-on-error: true
     timeout-minutes: 60
@@ -390,7 +396,7 @@ jobs:
           win32="$(ls parts/windows-win32/TSC-${version}-win32.exe 2>/dev/null | head -n1 || true)"
 
           if [ -z "$win64" ] || [ -z "$win32" ]; then
-            echo "::warning::A combined installer needs both a 32-bit and a 64-bit build, and $( [ -z "$win32" ] && echo 32 || echo 64 )-bit is missing. MSYS2 has had no 32-bit SFML 3 since it ended 32-bit support in May 2024, so this is expected until that changes; the per-CPU installers are published on their own."
+            echo "::warning::A combined installer needs both builds. The available per-CPU installers are published on their own."
             exit 0
           fi
 
@@ -434,7 +440,10 @@ jobs:
   publish:
     name: attach to the release
     needs: [version, build, combined]
-    if: ${{ always() && inputs.publish != false }}
+    if: >-
+      ${{ !cancelled() && needs.version.result == 'success' && inputs.publish != false &&
+          (vars.MINGW32_MIRROR != '' || needs.version.outputs.only == '[]' ||
+           contains(fromJSON(needs.version.outputs.only), 'win64')) }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -454,7 +463,7 @@ jobs:
             exit 1
           fi
           ls assets/*win32* >/dev/null 2>&1 || \
-            echo "::warning::no 32-bit installer - MSYS2 has had no 32-bit SFML 3 since it ended 32-bit support in May 2024; see the workflow comment"
+            echo "::warning::No 32-bit installer. The Win32 job reports the mirror status or build error."
 
       - name: Work out which release to attach to
         id: release

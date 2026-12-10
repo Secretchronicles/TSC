@@ -29,13 +29,8 @@ name: Release all missing
 # are the exception - they are published without checksums, so expected-assets.sh
 # marks them `nosums`.
 #
-# WHAT THIS CANNOT FIX: a package that is missing because it CANNOT be built
-# will be attempted again on every run. Today that is win32 (MSYS2's mingw32 has
-# a toolchain but no libraries) and the armhf AppImage (linuxdeploy is a
-# static-pie ARM binary qemu-user cannot load). Both are documented in their own
-# workflows, both are continue-on-error there, and neither makes this run fail -
-# but neither will ever stop being reported as missing, and that is honest
-# rather than a bug.
+# The report includes packages unavailable in that run, such as Win32 without
+# the i686 package mirror and release DMGs without a Developer ID certificate.
 #
 # Usage:
 #   gh workflow run release-all-missing.yml
@@ -83,6 +78,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           IN_TAG: ${{ inputs.release }}
+          HAS_WIN32_MIRROR: ${{ vars.MINGW32_MIRROR != '' }}
         run: |
           set -euo pipefail
 
@@ -148,6 +144,10 @@ jobs:
               }
               { print $2 }
             ' missing.txt | sort -u)"
+            if [[ "$kind" == windows && "$HAS_WIN32_MIRROR" != true ]]; then
+              echo "::notice::Win32 and the combined installer require MINGW32_MIRROR."
+              sels="$(printf '%s\n' "$sels" | awk '$0 != "win32" && $0 != "combined"')"
+            fi
             eval "pattern=\${derived_${kind}:-}"
             if [ -n "$pattern" ] && printf '%s\n' "$sels" | grep -q "$pattern"; then
               echo "  $kind: (all - a derived asset is missing, so its inputs must be rebuilt)"
@@ -260,7 +260,9 @@ jobs:
   repos:
     name: package repositories
     needs: [plan, deb, appimage, flatpak, windows, mac]
-    if: ${{ always() && inputs.build_repos != false && needs.plan.outputs.total != '0' }}
+    # Refresh the indexes even when all packages are present, so this also
+    # repairs a repository publication that failed after its packages uploaded.
+    if: ${{ !cancelled() && needs.plan.result == 'success' && inputs.build_repos != false }}
     uses: ./.github/workflows/Repos.yml
     permissions:
       contents: write
@@ -329,9 +331,7 @@ jobs:
             echo "$TAG is complete."
             echo "**$TAG is complete.**" >> "$GITHUB_STEP_SUMMARY"
           else
-            # A warning, not a failure: win32 and the armhf AppImage cannot be
-            # built at all today, so a run that fills in everything it can and
-            # still reports those two has done its job.
+            # Leave unavailable packages on the report for the maintainer.
             echo "::warning::$TAG is still missing:${still}. Each platform's log says why."
             echo "Still missing:\`${still# }\`" >> "$GITHUB_STEP_SUMMARY"
           fi

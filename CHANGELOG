@@ -9,6 +9,18 @@
 		mirror changes. Use SAPI token interfaces for Windows voice
 		selection so the code builds with MinGW. (by Lauri Ojansivu)
 
+2026-12-10  Lauri Ojansivu  <x@xet7.org>
+
+	* Releases: Fix AppImage compilation with older Boost versions and
+		avoid a Win32 API macro collision in the Windows build. Keep
+		macOS builds as workflow artifacts when Developer ID signing
+		is unavailable, and skip Win32-dependent builds when the i686
+		package mirror is unset. (by Lauri Ojansivu)
+	* Release repositories: Publish apt indexes alongside the release
+		packages and have website zsync controls fetch AppImages from
+		the release. Release all missing can repair the repository
+		indexes even when all packages are present. (by Lauri Ojansivu)
+
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
 	* Version 2.2.0-beta3.

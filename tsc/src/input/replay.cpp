@@ -1,5 +1,6 @@
 #include "replay.hpp"
 
+#include <boost/filesystem/fstream.hpp>
 #include <boost/filesystem/operations.hpp>
 #include <glibmm/base64.h>
 #include "../core/property_helper.hpp"
@@ -11,6 +12,7 @@
 #include <charconv>
 #include <cinttypes>
 #include <ctime>
+#include <filesystem>
 #include <limits>
 #include <locale>
 #include <sstream>
@@ -159,7 +161,7 @@ std::string Embedded_Source_Name(const boost::filesystem::path& filename)
     return name;
 }
 
-ReplaySource Read_Embedded_Source(boost::filesystem::ifstream& input, std::uint64_t expected_hash,
+ReplaySource Read_Embedded_Source(std::istream& input, std::uint64_t expected_hash,
                                  std::size_t limit = embedded_level_limit, bool script = false)
 {
     std::array<char, 8192> attachment{};
@@ -187,7 +189,7 @@ ReplaySource Read_Embedded_Source(boost::filesystem::ifstream& input, std::uint6
     return {basename, std::move(source)};
 }
 
-std::uint64_t Read_Level_Checksum(boost::filesystem::ifstream& input, const std::string& filename,
+std::uint64_t Read_Level_Checksum(std::istream& input, const std::string& filename,
                                   const char* kind = "L")
 {
     std::array<char, 32> line{};
@@ -222,7 +224,7 @@ std::vector<boost::filesystem::path> Script_Files(const boost::filesystem::path&
     return files;
 }
 
-std::vector<ReplaySource> Read_Script_Library(boost::filesystem::ifstream& input)
+std::vector<ReplaySource> Read_Script_Library(std::istream& input)
 {
     std::array<char, 32> line{};
     if (!input.getline(line.data(), line.size()) || input.eof())
@@ -300,7 +302,7 @@ void LevelReplay::Open(const boost::filesystem::path& replay_file, const boost::
         if (!boost::filesystem::is_regular_file(replay_file, status_error))
             throw std::runtime_error("Cannot read the replay header");
 
-        m_input.open(replay_file, std::ios::binary);
+        m_input.open(std::filesystem::path(replay_file.native()), std::ios::binary);
         m_input.imbue(std::locale::classic());
         std::array<char, 128> line{};
         if (!m_input.getline(line.data(), line.size()) || m_input.eof())

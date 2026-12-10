@@ -2,7 +2,8 @@
 #define TSC_REPLAY_HPP
 
 #include <SFML/System/Vector2.hpp>
-#include <boost/filesystem/fstream.hpp>
+#include <boost/filesystem/path.hpp>
+#include <fstream>
 #include <optional>
 #include <cstdint>
 #include <cstdio>
@@ -111,7 +112,8 @@ private:
     boost::filesystem::path m_replay_path;
     boost::filesystem::path m_initial_level_file;
     std::string m_embedded_initial_level;
-    boost::filesystem::ifstream m_input;
+    // The Boost filesystem stream is not movable on older Boost releases.
+    std::ifstream m_input;
     std::unique_ptr<std::FILE, decltype(&std::fclose)> m_output{nullptr, &std::fclose};
     std::unique_ptr<std::FILE, decltype(&std::fclose)> m_video{nullptr, &std::fclose};
     boost::filesystem::path m_video_path;

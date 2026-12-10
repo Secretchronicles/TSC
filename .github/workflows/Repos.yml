@@ -12,15 +12,11 @@ name: Repos
 # Nothing is rebuilt here. Every file comes off a GitHub release, so what the
 # repository hands out is the same byte-for-byte file the release page does.
 #
-# WHERE IT GOES. The website is a separate repository
-# (Secretchronicles/secretchronicles.github.io), so this uploads the three trees
-# as one artifact and, if a WEBSITE_TOKEN secret exists, commits them there
-# directly. In the same commit it rewrites the en/es/fi download pages for this
-# release - links and md5/sha256 for every asset - with
-# .github/scripts/update-download-pages.py, so the page that offers a download
-# and the repository that serves it always describe the same release. Without the
-# secret it stops at the artifact and says so, printing the one command to update
-# the pages by hand - a workflow should not need a credential to be useful.
+# Package binaries stay on the GitHub release. The apt indexes go beside the
+# .debs there and the website hosts zsync controls pointing to the release.
+# The complete trees are also uploaded as a workflow artifact for self-hosting.
+# With WEBSITE_TOKEN the website gets updated download pages, zsync controls
+# and a Flatpak repository if it fits GitHub's file size limit.
 #
 # THEY ARE UNSIGNED. Signing needs a GPG key, which is a secret rather than
 # something a build can invent, so the apt list line uses [trusted=yes] and the
@@ -35,7 +31,7 @@ on:
         required: false
         type: string
       publish:
-        description: 'Attach the binaries to the release'
+        description: 'Attach apt repository metadata to the release'
         required: false
         default: true
         type: boolean
@@ -50,6 +46,11 @@ on:
         description: 'Release to build the repositories from (empty = newest)'
         required: false
         type: string
+      publish:
+        description: 'Attach apt repository metadata to the release'
+        required: false
+        default: true
+        type: boolean
       push_to_website:
         description: 'Update the download pages and commit the repositories to the website (needs WEBSITE_TOKEN)'
         required: false
@@ -57,7 +58,7 @@ on:
         type: boolean
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: tsc-repos
@@ -137,11 +138,18 @@ jobs:
             echo "No .deb on this release; the apt repository is empty."
             exit 0
           fi
-          dpkg-scanpackages --multiversion . > Packages
+          dpkg-scanpackages --multiversion . | sed "s|^Filename: \./|Filename: |" > Packages
           gzip -9c Packages > Packages.gz
           apt-ftparchive release . > Release
           echo "apt repository:"
           grep -c '^Package: ' Packages | sed 's/^/  packages: /'
+
+      - name: Publish apt metadata beside the Debian packages
+        if: ${{ inputs.publish != false && hashFiles('site/apt/Release') != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.assets.outputs.tag }}
+        run: gh release upload "$TAG" site/apt/Packages site/apt/Packages.gz site/apt/Release --clobber
 
       # ---- AppImage ---------------------------------------------------------
       #
@@ -150,6 +158,8 @@ jobs:
       # .zsync is what people keep in their update command - it has to stay the
       # same across releases or the update stops working.
       - name: Build the AppImage repository
+        env:
+          TAG: ${{ steps.assets.outputs.tag }}
         run: |
           set -euo pipefail
           mkdir -p site/appimage
@@ -157,11 +167,11 @@ jobs:
           n=0
           for f in assets/*.AppImage; do
             base="$(basename "$f")"
-            arch="${base##*-}"; arch="${arch%.AppImage}"
+            arch="${base#TSC-${TAG#v}-}"; arch="${arch%.AppImage}"
             stable="TSC-${arch}.AppImage"
             cp "$f" "site/appimage/$stable"
             ( cd site/appimage
-              zsyncmake -u "https://secretchronicles.org/appimage/$stable" \
+              zsyncmake -u "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$base" \
                         -o "${stable}.zsync" "$stable"
               sha256sum "$stable" > "${stable}.sha256sum" )
             # The versioned name too, so a particular release stays fetchable.
@@ -209,13 +219,12 @@ jobs:
           Package repositories for The Secret Chronicles of Dr. M. (TSC),
           built from the assets of release ${{ steps.assets.outputs.tag }}.
 
-          Copy these three directories to the website root:
+          The apt indexes are published next to the .deb assets when publishing
+          is enabled. Use that release's download directory as the apt source.
+          AppImage update files point to the matching release assets.
 
-            apt/        ->  https://secretchronicles.org/apt/
-            appimage/   ->  https://secretchronicles.org/appimage/
-            flatpak/    ->  https://secretchronicles.org/flatpak/
-
-          The download page already documents how to use them.
+          These trees can also be hosted independently. For Flatpak, adjust
+          the URL in flatpak/tsc.flatpakrepo to the chosen host.
 
           THEY ARE NOT SIGNED. Signing needs a GPG key, which is a secret rather
           than something a build can invent, so the instructions tell apt
@@ -239,7 +248,7 @@ jobs:
                  gpg --default-key KEYID --clearsign -o apt/InRelease apt/Release
                  cp tsc-archive.gpg apt/
                Then the download page's line becomes
-                 deb [signed-by=/usr/share/keyrings/tsc-archive.gpg] https://secretchronicles.org/apt ./
+                 deb [signed-by=/usr/share/keyrings/tsc-archive.gpg] <apt-repository-url> ./
                after the user installs that key into /usr/share/keyrings.
 
             4. flatpak: sign the repository and name the key in the .flatpakrepo.
@@ -294,9 +303,19 @@ jobs:
           # binary again.
           python3 .github/scripts/fill-download-checksums.py website --upload --limit-mb 400
 
-          # The package repositories the pages point people at.
-          rm -rf website/apt website/appimage website/flatpak
-          cp -a site/apt site/appimage site/flatpak website/ 2>/dev/null || true
+          # The binary payloads are already available from the release. Publish
+          # only the small update controls and the Flatpak tree when it fits.
+          mkdir -p website/appimage
+          find site/appimage -maxdepth 1 -type f \
+            \( -name '*.zsync' -o -name '*.sha256sum' \) -exec cp {} website/appimage/ \;
+          if [ -f site/flatpak/summary ]; then
+            if find site/flatpak -type f -size +104857600c -print -quit | grep -q .; then
+              echo "::warning::Flatpak repository exceeds GitHub's per-file limit and is available in the website-repos artifact."
+            else
+              rm -rf website/flatpak
+              cp -a site/flatpak website/
+            fi
+          fi
 
           cd website
           git config user.name "Lauri Ojansivu"
@@ -316,9 +335,8 @@ jobs:
           WEBSITE_TOKEN: ${{ secrets.WEBSITE_TOKEN }}
         run: |
           echo "The repositories are in the website-repos artifact of this run."
-          echo "Download it and copy apt/, appimage/ and flatpak/ into the root"
-          echo "of Secretchronicles/secretchronicles.github.io, then update the"
-          echo "download pages for this release with:"
+          echo "Use the artifact to host the complete repositories independently."
+          echo "Update the download pages for this release with:"
           echo "  python3 .github/scripts/update-download-pages.py ${{ steps.assets.outputs.tag }} <website-checkout>"
           if [ -z "${WEBSITE_TOKEN:-}" ]; then
             echo "Set a WEBSITE_TOKEN secret and re-run with push_to_website to"

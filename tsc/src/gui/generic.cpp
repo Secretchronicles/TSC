@@ -26,21 +26,21 @@
 
 namespace TSC {
 
-/* *** *** *** *** *** *** *** DialogBox *** *** *** *** *** *** *** *** *** *** */
+/* *** *** *** *** *** *** *** GameDialog *** *** *** *** *** *** *** *** *** *** */
 
-DialogBox::DialogBox(void)
+GameDialog::GameDialog(void)
 {
     finished = false;
     window = NULL;
     mouse_hide = false;
 }
 
-DialogBox::~DialogBox(void)
+GameDialog::~GameDialog(void)
 {
 
 }
 
-void DialogBox::Init(void)
+void GameDialog::Init(void)
 {
     CEGUI::GUIContext& gui_context = CEGUI::System::getSingleton().getDefaultGUIContext();
 
@@ -55,7 +55,7 @@ void DialogBox::Init(void)
     }
 }
 
-void DialogBox::Exit(void)
+void GameDialog::Exit(void)
 {
     // hide mouse
     if (mouse_hide) {
@@ -66,7 +66,7 @@ void DialogBox::Exit(void)
     CEGUI::WindowManager::getSingleton().destroyWindow(window);
 }
 
-void DialogBox::Draw(void)
+void GameDialog::Draw(void)
 {
     Draw_Game();
     pVideo->Draw_Gradient(NULL, 0.905f, &whitealpha128, &black, DIR_VERTICAL);
@@ -76,7 +76,7 @@ void DialogBox::Draw(void)
     pMouseCursor->Update_Position();
 }
 
-void DialogBox::Update(void)
+void GameDialog::Update(void)
 {
     pFramerate->Update();
     Gui_Handle_Time();
@@ -85,7 +85,7 @@ void DialogBox::Update(void)
 /* *** *** *** *** *** *** *** DialogBoxText *** *** *** *** *** *** *** *** *** *** */
 
 DialogBoxText::DialogBoxText(void)
-    : DialogBox()
+    : GameDialog()
 {
     layout_file = "box_text.layout";
 }
@@ -97,7 +97,7 @@ DialogBoxText::~DialogBoxText(void)
 
 void DialogBoxText::Init(std::string title_text)
 {
-    DialogBox::Init();
+    GameDialog::Init();
 
     // get window
     CEGUI::FrameWindow* box_window = static_cast<CEGUI::FrameWindow*>(window);
@@ -180,7 +180,7 @@ bool DialogBoxText::Button_window_quit_clicked(const CEGUI::EventArgs& event)
 /* *** *** *** *** *** *** *** DialogBoxQuestion *** *** *** *** *** *** *** *** *** *** */
 
 DialogBoxQuestion::DialogBoxQuestion(void)
-    : DialogBox()
+    : GameDialog()
 {
     layout_file = "box_question.layout";
     box_window = NULL;
@@ -195,7 +195,7 @@ DialogBoxQuestion::~DialogBoxQuestion(void)
 void DialogBoxQuestion::Init(bool with_cancel)
 {
     pVideo->Render_Finish();
-    DialogBox::Init();
+    GameDialog::Init();
 
     // get window
     box_window = static_cast<CEGUI::FrameWindow*>(window);

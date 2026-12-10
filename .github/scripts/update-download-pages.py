@@ -335,6 +335,30 @@ def splice(htmltext, section):
     return htmltext[:m.start()] + section + htmltext[end_idx:]
 
 
+def update_repository_links(page, assets, base_url, version):
+    if {"Packages.gz", "Release"} <= set(assets):
+        page = re.sub(
+            r"(deb \[trusted=yes\] )(?:https://secretchronicles\.org/apt/?|"
+            r"https://github\.com/Secretchronicles/TSC/releases/download/[^/\s]+/?) (\./)",
+            lambda match: match[1] + base_url + " " + match[2], page,
+        )
+
+    for asset in assets:
+        match = re.fullmatch(r"TSC-" + re.escape(version) + r"-((?:[^/\s]+-)?(?:x86_64|aarch64|armhf))\.AppImage", asset)
+        if not match:
+            continue
+        arch = match[1]
+        stable = "TSC-" + arch + ".AppImage"
+        prior = (r"https://github\.com/Secretchronicles/TSC/releases/download/[^/\s]+/"
+                 r"TSC-[^/\s]+-" + re.escape(arch) + r"\.AppImage")
+        page = re.sub(
+            r"wget (?:-O " + re.escape(stable) + r" )?(?:https://secretchronicles\.org/appimage/"
+            + re.escape(stable) + "|" + prior + r")(?=\s|<|$)",
+            lambda _: "wget -O " + stable + " " + base_url + asset, page,
+        )
+    return page
+
+
 def main():
     if len(sys.argv) != 3:
         sys.exit("usage: update-download-pages.py <tag> <website-root>")
@@ -362,7 +386,7 @@ def main():
             continue
         text = open(path, encoding="utf-8").read()
         section = build_section(lang, version, tag, tag_url, date, assets, md5, sha, base_url)
-        new = splice(text, section)
+        new = update_repository_links(splice(text, section), assets, base_url, version)
         if new != text:
             open(path, "w", encoding="utf-8").write(new)
             changed.append(path)

@@ -302,6 +302,30 @@ else
     fail "tag refresh misses the new macOS download link or checksum"
 fi
 
+# Redirect package downloads only after the release carries the relevant files.
+cat >> "$new_page" <<'HTML'
+<pre>deb [trusted=yes] https://secretchronicles.org/apt ./</pre>
+<pre>wget https://secretchronicles.org/appimage/TSC-x86_64.AppImage
+zsync https://secretchronicles.org/appimage/TSC-x86_64.AppImage.zsync</pre>
+HTML
+image=TSC-2.2.0-beta3-x86_64.AppImage
+printf '%s\n' "$dmg" "$image" "Packages.gz" > "$rel/.tags/v2.2.0-beta3"
+if GH_FAKE_RELEASE="$rel" GH_REPO="$REPO" PATH="$work/bin:$PATH" python3 "$refresh" v2.2.0-beta3 "$work/new-site" &&
+   grep -qF "deb [trusted=yes] https://secretchronicles.org/apt ./" "$new_page" &&
+   grep -qF "wget -O TSC-x86_64.AppImage $base/v2.2.0-beta3/$image" "$new_page" &&
+   grep -qF "zsync https://secretchronicles.org/appimage/TSC-x86_64.AppImage.zsync" "$new_page"; then
+    ok "AppImage downloads use the release and the apt link waits for both metadata files"
+else
+    fail "package links point at missing assets or change the stable zsync URL"
+fi
+printf '%s\n' Release >> "$rel/.tags/v2.2.0-beta3"
+if GH_FAKE_RELEASE="$rel" GH_REPO="$REPO" PATH="$work/bin:$PATH" python3 "$refresh" v2.2.0-beta3 "$work/new-site" &&
+   grep -qF "deb [trusted=yes] $base/v2.2.0-beta3/ ./" "$new_page"; then
+    ok "apt points at the release when both metadata files exist"
+else
+    fail "published apt metadata does not reach the download page"
+fi
+
 # ── the workflows ────────────────────────────────────────────────────────────
 wf="$root/.github/workflows/website.yml"
 if [ -f "$wf" ]; then
