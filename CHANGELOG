@@ -11,6 +11,8 @@
 
 2026-12-10  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Set the compiled version to 2.2.0-beta3 so macOS packaging
+		accepts the binary for the beta3 release. (by Lauri Ojansivu)
 	* Fix: Define the loose shell enemy inside the TSC namespace to
 		avoid a name collision with the Windows Shell COM type.
 		(by Lauri Ojansivu)
