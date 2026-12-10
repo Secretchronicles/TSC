@@ -11,6 +11,8 @@
 
 2026-12-10  Lauri Ojansivu  <x@xet7.org>
 
+	* Releases: Build the Win32 installer with an official MSYS2
+		snapshot and SFML 3 built for i686. (by Lauri Ojansivu)
 	* Releases: Publish macOS disk images with ad hoc signing when
 		Developer ID credentials are absent. (by Lauri Ojansivu)
 	* Releases: Add build.sh and build.bat menus for local scripts,

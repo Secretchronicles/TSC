@@ -16,10 +16,14 @@ matrix_entry() {
 win64="$(matrix_entry win64)"
 win32="$(matrix_entry win32)"
 grep -qF 'mingw-w64-ucrt-x86_64-libxml++' <<< "$win64"
-grep -qF 'use_libxmlpp3: "ON"' <<< "$win64"
-grep -qF 'use_libxmlpp3: "OFF"' <<< "$win32"
-grep -qF 'mingw-w64-i686-libxml++2.6' "$workflow"
-grep -qF 'matrix.use_libxmlpp3' "$workflow"
+grep -qF 'msystem: MINGW32' <<< "$win32"
+grep -qF -- '-DUSE_LIBXMLPP3=ON' "$workflow"
+grep -qF 'install-win32-dependencies.sh' "$workflow"
+grep -qF 'libxml++ libxml2 glibmm' "$root/.github/scripts/install-win32-dependencies.sh"
+if grep -qF 'MINGW32_MIRROR' "$workflow" "$root/.github/workflows/release-all-missing.yml"; then
+    echo "Win32 builds must be selectable without a custom mirror." >&2
+    exit 1
+fi
 
 if grep -qF 'mingw-w64-ucrt-x86_64-libxml++2.6' "$workflow"; then
     echo "Windows workflow still references the delisted UCRT64 libxml++ 2.6 package." >&2
@@ -28,4 +32,4 @@ fi
 
 grep -qF 'libxml++-3.0' "$install"
 grep -qF -- '-DUSE_LIBXMLPP3=ON' "$install"
-echo "UCRT64 libxml++ 3.0, i686 mirror ABI, and developer instructions match."
+echo "UCRT64 and archived MinGW32 use the libxml++ 3.0 ABI."

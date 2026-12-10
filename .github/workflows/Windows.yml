@@ -6,42 +6,9 @@ name: Windows
 # statically using ProvideCEGUI.cmake and also builds its own mruby and
 # pod-parser. INSTALL.md uses the same native UCRT64 dependencies as this job.
 #
-# The 64-bit build uses MSYS2 UCRT64 and its packaged SFML 3 and libxml++ 3.0
-# ABI. The separate i686 mirror below supplies the 2.6 ABI for the 32-bit job.
-#
-# 32-BIT builds against a WeKan-maintained mirror. MSYS2 ended 32-bit support in
-# May 2024: the mingw32 database still carries the TOOLCHAIN (gcc 16.1.0, cmake,
-# ninja, pkgconf) but every i686 LIBRARY - sfml, boost, glew, glm, freetype,
-# libxml++, ... - was delisted, so `pacman -S mingw-w64-i686-sfml` says
-#   error: target not found: mingw-w64-i686-sfml
-# even though the .pkg.tar.zst is still physically served from
-# https://repo.msys2.org/mingw/mingw32/ (it is only gone from the db).
-#
-# So the delisted libraries are mirrored and re-served with a regenerated db, and
-# the delisted libxml++ 2.6 package is rebuilt for i686. The win32 job installs
-# its toolchain from the live mingw32 db and other packages from the mirror. Its
-# Server URL is the repo/org variable MINGW32_MIRROR. The mirror + package tooling
-# lives in the wekan repo's log/ directory: mirror-mingw.sh (mirror the leftovers),
-# build-mingw32-package.sh + pkgbuilds/mingw-w64-libxml++2.6 (rebuild libxml++),
-# regenerate-mirror-db.sh (make it a working repo), upload-msys2-mirror-to-github.sh
-# and generate-msys2-mirror-site.sh (host it on GitHub Releases + Pages).
-#
-# It stays continue-on-error (expected_to_fail) until MINGW32_MIRROR is set and
-# the mirror is populated; then the Install-win32-libraries step succeeds, win32
-# builds, and expected_to_fail can be removed.
-#
-# The installers are made by CPack's NSIS generator, which tsc/CMakeLists.txt
-# already configures - installer icon, desktop shortcut, the lot - so this runs
-# it rather than describing the packaging a second time.
-#
-# EACH CPU SEPARATELY, AND A COMBINED INSTALLER WHEN BOTH EXIST. NSIS can carry
-# both builds in one .exe and pick at install time, which is the Windows
-# equivalent of a macOS universal binary - one download for somebody who does not
-# know which Windows they have. It needs both halves, so it is built by a job
-# after them and is skipped, with a line saying so, when 32-bit did not build -
-# which today is every time, for the MSYS2 reason above. It is written now so
-# that the day a 32-bit SFML 3 exists, the combined installer appears without
-# anybody having to remember this.
+# Win64 uses the live MSYS2 UCRT64 repo. Win32 uses the official archived
+# MinGW32 packages and builds SFML 3 with that i686 toolchain. CPack builds
+# both installers and a separate job combines them when both are available.
 
 on:
   workflow_call:
@@ -133,7 +100,6 @@ jobs:
     name: ${{ matrix.name }}
     needs: version
     runs-on: windows-2022
-    continue-on-error: ${{ matrix.expected_to_fail || false }}
     timeout-minutes: 180
     strategy:
       fail-fast: false
@@ -142,7 +108,6 @@ jobs:
           - name: win64
             msystem: UCRT64
             prefix: mingw-w64-ucrt-x86_64
-            use_libxmlpp3: "ON"
             # win64 gets everything from MSYS2's own ucrt64 repo, as before.
             setup_install: >-
               git patch bison gperf
@@ -167,18 +132,7 @@ jobs:
           - name: win32
             msystem: MINGW32
             prefix: mingw-w64-i686
-            use_libxmlpp3: "OFF"
-            expected_to_fail: true
-            # win32 installs ONLY the toolchain here - MSYS2 delisted every i686
-            # LIBRARY when it dropped 32-bit, so gcc/cmake/ninja/pkgconf are all
-            # that pacman can still see in mingw32. The libraries come from the
-            # WeKan mirror in the next step (see the MINGW32_MIRROR note below).
-            setup_install: >-
-              git patch bison gperf
-              mingw-w64-i686-toolchain
-              mingw-w64-i686-cmake
-              mingw-w64-i686-ninja
-              mingw-w64-i686-pkgconf
+            setup_install: git patch bison gperf curl
     defaults:
       run:
         shell: msys2 {0}
@@ -191,15 +145,9 @@ jobs:
     # A job-level env CAN see matrix, so the answer is computed once here and
     # every step below asks for it.
     env:
-      WANT_BUILD: ${{ needs.version.outputs.only == '[]' || contains(fromJSON(needs.version.outputs.only), matrix.name) }}
-      BUILD_THIS: ${{ (needs.version.outputs.only == '[]' || contains(fromJSON(needs.version.outputs.only), matrix.name)) && (matrix.msystem != 'MINGW32' || vars.MINGW32_MIRROR != '') }}
+      BUILD_THIS: ${{ needs.version.outputs.only == '[]' || contains(fromJSON(needs.version.outputs.only), matrix.name) }}
 
     steps:
-      - name: Report an unavailable Win32 mirror
-        if: ${{ env.WANT_BUILD == 'true' && matrix.msystem == 'MINGW32' && vars.MINGW32_MIRROR == '' }}
-        shell: bash
-        run: echo "::warning::Set the MINGW32_MIRROR repository variable to a pacman mirror with TSC's i686 libraries to build Win32."
-
       - uses: actions/checkout@v4
         if: ${{ env.BUILD_THIS == 'true' }}
         with:
@@ -214,40 +162,12 @@ jobs:
           # No cegui and no mruby: TSC compiles both itself (#709). No devil: TSC
           # switched CEGUI to its built-in STB image codec, so DevIL is gone. The
           # per-arch package set is matrix.setup_install (win64: everything from
-          # ucrt64; win32: only the toolchain - its libraries come next).
+          # ucrt64; win32: MSYS utilities, followed by the pinned MinGW packages).
           install: ${{ matrix.setup_install }}
 
-      # win32 only: MSYS2 dropped 32-bit, so its i686 LIBRARY packages (sfml,
-      # boost, glew, freetype, ..., and libxml++2.6) are delisted from mingw32.db
-      # and `pacman -S` them says "target not found". They still exist, and are
-      # served - together with a rebuilt mingw-w64-i686-libxml++2.6 (MSYS2's
-      # current libxmlpp is 5.x; TSC needs the 2.6 API) - by the WeKan-maintained
-      # mirror, whose pacman Server URL is the repo/org variable MINGW32_MIRROR.
-      # See the mirror + package tooling in the wekan repo's log/ scripts:
-      # mirror-mingw.sh, build-mingw32-package.sh, regenerate-mirror-db.sh,
-      # upload-msys2-mirror-to-github.sh. The 32-bit leg requires that mirror.
-      - name: Install win32 libraries from the WeKan mirror
+      - name: Install Win32 dependencies
         if: ${{ env.BUILD_THIS == 'true' && matrix.msystem == 'MINGW32' }}
-        env:
-          MIRROR: ${{ vars.MINGW32_MIRROR }}
-        run: |
-          set -euo pipefail
-          printf '\n[mingw32-mirror]\nSigLevel = Optional TrustAll\nServer = %s\n' "$MIRROR" >> /etc/pacman.conf
-          pacman -Sy --noconfirm
-          # The same libraries win64 got from ucrt64, taken from the mirror. The
-          # toolchain (installed above) stays from the live mingw32 db.
-          pacman -S --needed --noconfirm \
-            mingw-w64-i686-ruby \
-            mingw-w64-i686-sfml \
-            mingw-w64-i686-libxml++2.6 \
-            mingw-w64-i686-boost \
-            mingw-w64-i686-glew \
-            mingw-w64-i686-glm \
-            mingw-w64-i686-freetype \
-            mingw-w64-i686-expat \
-            mingw-w64-i686-libpng \
-            mingw-w64-i686-gettext \
-            mingw-w64-i686-nsis
+        run: bash .github/scripts/install-win32-dependencies.sh
 
       - name: Build TSC
         if: ${{ env.BUILD_THIS == 'true' }}
@@ -255,7 +175,7 @@ jobs:
           set -euo pipefail
           cd tsc
           cmake -B build -G Ninja \
-            -DUSE_LIBXMLPP3=${{ matrix.use_libxmlpp3 }} \
+            -DUSE_LIBXMLPP3=ON \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_INSTALL_PREFIX=dist
           cmake --build build -j "$(nproc)"
@@ -271,6 +191,8 @@ jobs:
       - name: Smoke-test the packaged Windows executable
         if: ${{ env.BUILD_THIS == 'true' }}
         timeout-minutes: 5
+        env:
+          TSC_WINDOWS_PACKAGE_ARCH: ${{ matrix.name }}
         run: |
           set -euo pipefail
           shopt -s nullglob
@@ -329,7 +251,7 @@ jobs:
     name: combined 32/64-bit installer
     needs: [version, build]
     if: >-
-      ${{ !cancelled() && needs.version.result == 'success' && vars.MINGW32_MIRROR != '' &&
+      ${{ !cancelled() && needs.version.result == 'success' &&
           (needs.version.outputs.only == '[]' ||
            (contains(fromJSON(needs.version.outputs.only), 'win32') &&
             contains(fromJSON(needs.version.outputs.only), 'win64'))) }}
@@ -440,10 +362,7 @@ jobs:
   publish:
     name: attach to the release
     needs: [version, build, combined]
-    if: >-
-      ${{ !cancelled() && needs.version.result == 'success' && inputs.publish != false &&
-          (vars.MINGW32_MIRROR != '' || needs.version.outputs.only == '[]' ||
-           contains(fromJSON(needs.version.outputs.only), 'win64')) }}
+    if: ${{ !cancelled() && needs.version.result == 'success' && inputs.publish != false }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

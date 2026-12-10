@@ -20,6 +20,13 @@ if [[ "${#executables[@]}" -ne 1 ]]; then
     exit 1
 fi
 
+if [[ "${TSC_WINDOWS_PACKAGE_ARCH:-}" == win32 ]]; then
+    if ! objdump -f "${executables[0]}" | grep -q 'file format pei-i386$'; then
+        echo "Expected a 32-bit Windows executable in $archive" >&2
+        exit 1
+    fi
+fi
+
 windows_dir="$(cygpath -u "${SYSTEMROOT:-${WINDIR:-C:/Windows}}")"
 unset TSC_DATA_DIR
 # DLLs beside tsc.exe remain discoverable. Keep MSYS2 and the build tree out

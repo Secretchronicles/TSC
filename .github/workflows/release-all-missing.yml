@@ -78,7 +78,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           IN_TAG: ${{ inputs.release }}
-          HAS_WIN32_MIRROR: ${{ vars.MINGW32_MIRROR != '' }}
         run: |
           set -euo pipefail
 
@@ -144,10 +143,6 @@ jobs:
               }
               { print $2 }
             ' missing.txt | sort -u)"
-            if [[ "$kind" == windows && "$HAS_WIN32_MIRROR" != true ]]; then
-              echo "::notice::Win32 and the combined installer require MINGW32_MIRROR."
-              sels="$(printf '%s\n' "$sels" | awk '$0 != "win32" && $0 != "combined"')"
-            fi
             eval "pattern=\${derived_${kind}:-}"
             if [ -n "$pattern" ] && printf '%s\n' "$sels" | grep -q "$pattern"; then
               echo "  $kind: (all - a derived asset is missing, so its inputs must be rebuilt)"
