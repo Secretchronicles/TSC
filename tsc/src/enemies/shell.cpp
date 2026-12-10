@@ -27,7 +27,7 @@
 #include "../core/editor/editor.hpp"
 #include "../level/level_editor.hpp"
 
-using namespace TSC;
+namespace TSC {
 
 Shell::Shell(SpriteManager* p_sprite_manager)
     : Army(p_sprite_manager)
@@ -139,7 +139,6 @@ std::string Shell::Create_Name() const
     return m_name + " " + _(Get_Color_Name(m_color_type).c_str()) + " " + _(Get_Direction_Name(m_start_direction).c_str());
 }
 
-namespace TSC {
 namespace {
 
 const bool registered_shell = Register_Level_Object<Shell>("enemy", "shell");
