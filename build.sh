@@ -141,6 +141,7 @@ HELP
             printf 'Invalid TSC release tag: %s\n' "$tag" >&2
             exit 2
         fi
+        bash .github/scripts/stop-builds.sh --wait
         exec gh workflow run "$command.yml" --repo "$remote_repo" --ref "$release_branch" -f "release=$tag"
         ;;
     build-windows|build-macos|build-deb|build-appimage|build-flatpak-ci)
