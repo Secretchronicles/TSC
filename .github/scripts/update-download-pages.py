@@ -66,7 +66,7 @@ DISTRO = {
 
 L = {
     "en": dict(
-        h2="Beta Version", summary="Checksums", md5="MD5 sum:", sha="SHA256 hash:",
+        h2="Beta Version", summary="Checksums",
         ver="Version", plat="Platform", cpu="CPU", dl="Download", chk="Checksums",
         intro='{v} was released on {date}. Its packages are attached to the '
               '<a href="{tag_url}">GitHub release</a> and listed below.',
@@ -74,13 +74,16 @@ L = {
               '<a href="{tag_url}">GitHub release</a> and listed below.',
         note='Each Debian and Ubuntu <code>.deb</code> below also needs the shared '
              '<code>{data}</code> data package installed alongside it.',
+        upcoming='Additional packages and their checksum files will appear on the '
+                 '<a href="{tag_url}">release page</a> as they are published. '
+                 'Follow the <a href="{build_url}">build status</a> on GitHub.',
         p_linux="Any Linux distribution", p_flatpak="Any distribution with Flatpak",
         p_win="Windows (64-bit)", p_win32="Windows (32-bit)", p_data="Shared data package",
         h_appimage="AppImage", h_flatpak="Flatpak", h_win="Windows", h_mac="macOS",
         h_data="Shared data package",
     ),
     "es": dict(
-        h2="Versión Beta", summary="Sumas de verificación", md5="Suma MD5:", sha="Hash SHA256:",
+        h2="Versión Beta", summary="Sumas de verificación",
         ver="Versión", plat="Plataforma", cpu="CPU", dl="Descarga", chk="Sumas de verificación",
         intro='{v} se publicó el {date}. Sus paquetes están adjuntos a la '
               '<a href="{tag_url}">versión de GitHub</a> y se enumeran a continuación.',
@@ -88,13 +91,16 @@ L = {
               '<a href="{tag_url}">versión de GitHub</a> y se enumeran a continuación.',
         note='Cada <code>.deb</code> de Debian y Ubuntu de abajo necesita además que se '
              'instale junto a él el paquete de datos compartido <code>{data}</code>.',
+        upcoming='Los paquetes restantes y sus archivos de sumas de verificación aparecerán '
+                 'en la <a href="{tag_url}">página de la versión</a> a medida que se publiquen. '
+                 'Consulta el <a href="{build_url}">estado de las compilaciones</a> en GitHub.',
         p_linux="Cualquier distribución de Linux", p_flatpak="Cualquier distribución con Flatpak",
         p_win="Windows (64 bits)", p_win32="Windows (32 bits)", p_data="Paquete de datos compartido",
         h_appimage="AppImage", h_flatpak="Flatpak", h_win="Windows", h_mac="macOS",
         h_data="Paquete de datos compartido",
     ),
     "fi": dict(
-        h2="Beta Versio", summary="Tarkistussummat", md5="MD5 summa:", sha="SHA256 tiiviste:",
+        h2="Beta Versio", summary="Tarkistussummat",
         ver="Versio", plat="Alusta", cpu="Suoritin", dl="Lataa", chk="Tarkistussummat",
         intro='{v} julkaistiin {date}. Sen paketit on liitetty '
               '<a href="{tag_url}">GitHub-julkaisuun</a> ja luetellaan alla.',
@@ -102,6 +108,9 @@ L = {
               '<a href="{tag_url}">GitHub-julkaisuun</a> ja luetellaan alla.',
         note='Jokainen alla oleva Debianin ja Ubuntun <code>.deb</code> tarvitsee lisäksi '
              'rinnalleen asennettuna jaetun datapaketin <code>{data}</code>.',
+        upcoming='Loput paketit ja niiden tarkistussummatiedostot ilmestyvät '
+                 '<a href="{tag_url}">julkaisusivulle</a> sitä mukaa kuin ne julkaistaan. '
+                 'Katso <a href="{build_url}">koontien tila</a> GitHubista.',
         p_linux="Mikä tahansa Linux-jakelu", p_flatpak="Mikä tahansa jakelu, jossa on Flatpak",
         p_win="Windows (64-bittinen)", p_win32="Windows (32-bittinen)", p_data="Jaettu datapaketti",
         h_appimage="AppImage", h_flatpak="Flatpak", h_win="Windows", h_mac="macOS",
@@ -136,10 +145,10 @@ def download_sums(tag, into):
         if len(parts) < 2:
             continue
         digest = parts[0]
-        target = parts[-1].lstrip("*")  # md5sum writes " *name" for binary mode
-        if fn.endswith(".md5sum"):
+        target = os.path.basename(parts[-1].lstrip("*"))
+        if fn == target + ".md5sum" and re.fullmatch(r"[a-fA-F0-9]{32}", digest):
             md5[target] = digest
-        elif fn.endswith(".sha256sum"):
+        elif fn == target + ".sha256sum" and re.fullmatch(r"[a-fA-F0-9]{64}", digest):
             sha[target] = digest
     return md5, sha
 
@@ -167,15 +176,15 @@ def classify(name, version):
     return None
 
 
-def checksum_cell(t, name, md5, sha):
+def checksum_cell(t, base_url, name, md5, sha):
     m, s = md5.get(name), sha.get(name)
     if not m and not s:
         return "    <td>&nbsp;</td>"
     body = []
     if m:
-        body.append("    %s<br /><code>%s</code>" % (t["md5"], m))
+        body.append('    <a href="%s%s.md5sum">MD5</a><br /><code>%s</code>' % (base_url, name, m))
     if s:
-        body.append("    %s<br /><code>%s</code>" % (t["sha"], s))
+        body.append('    <a href="%s%s.sha256sum">SHA256</a><br /><code>%s</code>' % (base_url, name, s))
     return ("    <td>\n    <details>\n    <summary>%s</summary>\n\n%s\n    </details>\n  </td>"
             % (t["summary"], "<br />\n".join(body)))
 
@@ -188,7 +197,7 @@ def row(t, base_url, version, platform, cpu, name, md5, sha):
             "    <td><a href=\"%s%s\">%s</a></td>\n"
             "%s\n"
             "  </tr>" % (version, platform, cpu, base_url, name, name,
-                         checksum_cell(t, name, md5, sha)))
+                         checksum_cell(t, base_url, name, md5, sha)))
 
 
 def table(t, rows):
@@ -260,6 +269,9 @@ def build_section(lang, version, tag, tag_url, date, assets, md5, sha, base_url)
     else:
         intro = t["intro_nodate"].format(v=version, tag_url=tag_url)
     out.append("<p>%s</p>" % intro)
+    out.append("")
+    out.append("<p>%s</p>" % t["upcoming"].format(
+        tag_url=tag_url, build_url="https://github.com/%s/actions" % REPO))
     out.append("")
     if debs:
         out.append("<p>%s</p>" % t["note"].format(data=html.escape(data_name)))

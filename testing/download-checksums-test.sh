@@ -296,6 +296,7 @@ printf '%s\n' "$dmg" "$dmg.sha256sum" > "$rel/.tags/v2.2.0-beta3"
 if GH_FAKE_RELEASE="$rel" GH_REPO="$REPO" PATH="$work/bin:$PATH" python3 "$refresh" v2.2.0-beta3 "$work/new-site" &&
    grep -q 'id="beta-mac"' "$new_page" &&
    grep -qF "/releases/download/v2.2.0-beta3/$dmg" "$new_page" &&
+   grep -qF "/releases/download/v2.2.0-beta3/$dmg.sha256sum" "$new_page" &&
    grep -qF "$PUB_SHA" "$new_page"; then
     ok "tag refresh creates a macOS download link and shows its checksum"
 else
