@@ -72,6 +72,7 @@ run_script() {
 # The release workflows' `only` input: what it accepts, and that no workflow
 # hands a raw input to fromJSON, which used to stop a run from LOADING.
 run_script matrix_only_test "$here/../../testing/matrix-only-test.sh"
+run_script build_menu_test "$here/../../testing/build-menu-test.sh"
 
 # Every PNG in the game data must be at least 8 bits per channel: the image
 # codec TSC ships decodes 8 and 16 only, and a 1-bit one aborted the 2.2.0-beta2

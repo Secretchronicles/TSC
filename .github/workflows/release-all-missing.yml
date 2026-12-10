@@ -52,11 +52,11 @@ on:
 permissions:
   contents: write
 
-# The same group release-all.yml uses, so filling in the gaps and a full run
-# cannot upload to one release at the same time.
+# A new recovery replaces earlier release runs for the same tag, then
+# plans only assets the release still lacks.
 concurrency:
   group: tsc-release-all-${{ inputs.release || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   plan:

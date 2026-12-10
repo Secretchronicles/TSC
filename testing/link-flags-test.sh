@@ -171,29 +171,26 @@ CMAKE
         cmake -S "$tmp" -B "$dir" "$@" 2>&1 | sed -n 's/^-- TRIM_WITH=//p'
     }
 
-    # A: the real candidate list. This machine's linker is GNU ld, so it must
-    # settle on --as-needed and build.
+    # A: the normal candidate list. Verify that the chosen option actually
+    # links on the current toolchain, including Apple ld's fallback.
     got="$(configure_case a)"
-    if [ "$got" = "-Wl,--as-needed" ]; then
-        ok "live: GNU ld is given --as-needed"
-    else
-        fail "live: expected --as-needed here, got '${got:-<nothing>}'"
-    fi
+    case "$got" in
+        -Wl,--as-needed|-Wl,-dead_strip_dylibs|none) ok "live: selected $got" ;;
+        *) fail "live: unexpected linker choice '${got:-<nothing>}'" ;;
+    esac
     if cmake --build "$tmp/a" >/dev/null 2>&1; then
         ok "live: and it links"
     else
         fail "live: the chosen flag broke the link"
     fi
 
-    # B: THE MACOS CASE, MIRRORED. Offer only the flag this linker does not
-    # have. On a Mac that is --as-needed; here it is -dead_strip_dylibs. Either
-    # way the flag must be dropped, not passed on - and the build must survive,
-    # because the flag is a check and not a requirement.
-    got="$(configure_case b -DTSC_TEST_FLAGS=-Wl,-dead_strip_dylibs)"
-    if [ "$got" = "none" ]; then
-        ok "live: a flag this linker refuses is dropped, not passed on"
+    # B: an unsupported first candidate must not change the result, regardless
+    # of whether this linker supports GNU's flag, Apple's flag, or neither.
+    with_refused="$(configure_case b '-DTSC_TEST_FLAGS=-Wl,--definitely-not-a-real-linker-flag;-Wl,--as-needed;-Wl,-dead_strip_dylibs')"
+    if [ -n "$got" ] && [ "$with_refused" = "$got" ]; then
+        ok "live: the linker falls through the unsupported first candidate"
     else
-        fail "live: expected the refused flag to be dropped, got '${got:-<nothing>}'"
+        fail "live: expected fallback '$got', got '${with_refused:-<nothing>}'"
     fi
     if cmake --build "$tmp/b" >/dev/null 2>&1; then
         ok "live: and the build still succeeds without it"

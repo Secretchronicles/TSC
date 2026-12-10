@@ -55,11 +55,10 @@ on:
 permissions:
   contents: write
 
-# One run per release. A second would upload over the first's assets half way
-# through, and the two would be indistinguishable on the release page.
+# A new release build replaces a running or queued build for the same tag.
 concurrency:
   group: tsc-release-all-${{ inputs.release || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   # What the release is called, and that it exists, decided ONCE here rather

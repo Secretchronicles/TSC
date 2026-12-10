@@ -11,6 +11,11 @@
 
 2026-12-10  Lauri Ojansivu  <x@xet7.org>
 
+	* Releases: Add build.sh and build.bat menus for local scripts,
+		GitHub builds, build status and cancellation. New release runs
+		replace earlier runs for the same tag. (by Lauri Ojansivu)
+	* Tests: Verify linker flag selection on macOS as well as GNU
+		toolchains. (by Lauri Ojansivu)
 	* Fix: Resolve the Windows executable path before CPack scans its
 		DLLs, and check macOS dependency slices with the file-first lipo
 		syntax. (by Lauri Ojansivu)

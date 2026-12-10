@@ -46,6 +46,33 @@ VI. Compiling on Windows with MSYS2
 
 VII. Building on macOS
 
+Build and release menu
+----------------------
+
+Run `./build.sh` on macOS and Linux, or `build.bat` on Windows with Git Bash
+or MSYS2 installed. The same commands are available directly from either
+launcher. Use `--list` to see them. For a local Windows build, run
+`./build.sh build-tsc` in the MSYS2 UCRT64 shell after installing the
+dependencies below.
+
+The hosted commands require an authenticated GitHub CLI. Builds use the
+TSC repository's `devel` branch as it exists on GitHub:
+
+```sh
+./build.sh release-all
+./build.sh release-all-missing
+./build.sh build-windows win64
+./build.sh build-macos 26-arm64
+./build.sh build-status
+./build.sh stop-builds
+```
+
+Release All uses the version in the changelog. Release All Missing checks
+the newest published release, including prereleases. Either command accepts
+an explicit release tag. A new release run replaces earlier runs for the
+same tag. Individual hosted package commands produce workflow artifacts.
+Stop Builds requests cancellation of active TSC build and release workflows.
+
 I. Dependencies
 ----------------
 
