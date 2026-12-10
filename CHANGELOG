@@ -11,6 +11,9 @@
 
 2026-12-10  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Avoid Windows header macros in enemy sight-line clipping
+		and correct the architecture checks for macOS packages.
+		(by Lauri Ojansivu)
 	* Releases: Fix AppImage compilation with older Boost versions and
 		avoid a Win32 API macro collision in the Windows build. Keep
 		macOS builds as workflow artifacts when Developer ID signing

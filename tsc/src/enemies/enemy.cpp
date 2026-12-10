@@ -56,10 +56,10 @@ bool Intersects_Sight_Line(const GLRect& rect, const GLPoint& from, const GLPoin
     const auto clip_axis = [&](float origin, float delta, float low, float high) {
         if (delta == 0.0f)
             return origin >= low && origin <= high;
-        const float near = (low - origin) / delta;
-        const float far = (high - origin) / delta;
-        first = std::max(first, std::min(near, far));
-        last = std::min(last, std::max(near, far));
+        const float low_fraction = (low - origin) / delta;
+        const float high_fraction = (high - origin) / delta;
+        first = std::max(first, std::min(low_fraction, high_fraction));
+        last = std::min(last, std::max(low_fraction, high_fraction));
         return first <= last;
     };
     return clip_axis(from.m_x, to.m_x - from.m_x, rect.m_x, rect.m_x + rect.m_w) &&

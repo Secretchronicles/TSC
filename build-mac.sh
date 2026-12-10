@@ -196,7 +196,7 @@ mkdir "$log_dir"
     # Keep the normal local install and its CMake install manifest.
     "$cmake_bin" --install "$build_dir"
     "$install_dir/bin/tsc" --print-paths
-    lipo -verify_arch "$arch_target" "$package_install_dir/bin/tsc"
+    lipo "$package_install_dir/bin/tsc" -verify_arch "$arch_target"
     bash "$repo_dir/.github/scripts/package-macos.sh" "$package_install_dir" "$build_dir" "$release_dir"
     printf 'Run TSC with: %q\n' "$install_dir/bin/tsc"
 ) 2>&1 | tee "$log_dir/build.log"
