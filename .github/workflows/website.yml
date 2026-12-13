@@ -15,7 +15,7 @@ name: Website
 # Windows rows said nothing while the .sha256sum files sat on the release), or a
 # row in the hand-written stable tables, which a beta rewrite never touches.
 #
-# By default, walk en/es/fi/download/index.html and reconcile
+# By default, walk en/es/fi/de/download/index.html and reconcile
 # every row that links a release asset with what that release actually has. No
 # checksum shown and the file is there -> put one in, from the release's own
 # checksum file or by downloading the file and computing it. File not there ->

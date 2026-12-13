@@ -271,8 +271,8 @@ jobs:
 
       # Optional, and only when a token exists: a workflow that needs a
       # credential to do anything useful is a workflow nobody can run. This does
-      # two things to the website in one commit: it rewrites the en/es/fi
-      # download pages so they list THIS release's packages, links and checksums
+      # two things to the website in one commit: it updates the en/es/fi/de
+      # platform tables with this release's packages, links and checksums
       # (update-download-pages.py), and it drops in the three package
       # repositories built above. Both come from the same release, so the page
       # that offers a download and the repository that serves it cannot drift
@@ -297,7 +297,7 @@ jobs:
           # pages offer. Two kinds of hole the rewrite above cannot close: a
           # checksum uploaded AFTER the page was written for that release (the
           # 2.2.0-beta2 AppImage and Windows rows sat empty for exactly that
-          # reason), and the hand-written stable tables, which a beta rewrite never
+          # reason), and the rows for older releases, which this refresh never
           # touches. --upload publishes a digest computed here as the release's own
           # .md5sum/.sha256sum, so the next reader gets it without downloading the
           # binary again.

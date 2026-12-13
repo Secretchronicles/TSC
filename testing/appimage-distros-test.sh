@@ -72,8 +72,13 @@ python3 - "$repo" <<'PY' && ok "the download page labels and orders the names" |
 import importlib.util, sys
 sp = importlib.util.spec_from_file_location('u', sys.argv[1] + '/.github/scripts/update-download-pages.py')
 u = importlib.util.module_from_spec(sp); sp.loader.exec_module(u)
-keys = ['raspberrypios-armhf', 'x86_64', 'raspberrypios-aarch64', 'armhf', 'aarch64']
-assert sorted(keys, key=u.appimage_sort) == ['x86_64', 'aarch64', 'armhf', 'raspberrypios-aarch64', 'raspberrypios-armhf']
+rows = u.build_rows('en', '2.2.0-beta3',
+    ['TSC-2.2.0-beta3-raspberrypios-armhf.AppImage', 'TSC-2.2.0-beta3-x86_64.AppImage',
+     'TSC-2.2.0-beta3-raspberrypios-aarch64.AppImage', 'TSC-2.2.0-beta3-aarch64.AppImage'],
+    {}, {}, 'https://example.test/')
+assert len(rows['raspi']) == len(rows['appimage']) == 2
+assert 'raspberrypios-aarch64' in rows['raspi'][0]
+assert 'x86_64' in rows['appimage'][0]
 assert u.cpu_label('raspberrypios-aarch64') == 'Raspberry Pi OS - 64-bit ARM'
 assert u.cpu_label('x86_64') == '64-bit x86', 'the plain label is unchanged'
 assert u.classify('TSC-2.2.0-beta3-raspberrypios-armhf.AppImage', '2.2.0-beta3') == ('appimage', 'raspberrypios-armhf')

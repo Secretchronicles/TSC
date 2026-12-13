@@ -290,23 +290,34 @@ cp "$work/keep.html" "$site/index.html"
 
 # A newly published disk image needs a link even when there was no macOS table.
 refresh="$root/.github/scripts/update-download-pages.py"
-mkdir -p "$work/new-site/en/download" "$work/new-site/de/download"
+for lang in en fi es de; do
+    mkdir -p "$work/new-site/$lang/download"
+    {
+        for platform in windows mac raspi appimage flatpak ubuntu debian data source; do
+            printf '<h2 id="downloads-%s">%s</h2>\n<table>\n' "$platform" "$platform"
+            printf '<!-- TSC-DOWNLOADS:%s:START -->\n' "$platform"
+            if [ "$platform" = windows ]; then
+                printf '  <tr><td>2.1.0</td><td><a href="%s/v2.1.0/TSC-2.1.0-win64.exe">Old</a></td><td>&nbsp;</td></tr>\n' "$base"
+            fi
+            printf '<!-- TSC-DOWNLOADS:%s:END -->\n</table>\n' "$platform"
+        done
+        printf '<h2 id="installation">Installation</h2>\n'
+    } > "$work/new-site/$lang/download/index.html"
+done
 new_page="$work/new-site/en/download/index.html"
-printf '%s\n' '<h2 id="beta-version">Beta</h2>' '<p>Old beta</p>' '<h2>Stable</h2>' > "$new_page"
-cp "$new_page" "$work/before.html"
 german_page="$work/new-site/de/download/index.html"
-cp "$new_page" "$german_page"
+cp "$new_page" "$work/before.html"
 touch "$rel/.tags/v2.2.0-beta3"
 if GH_FAKE_RELEASE="$rel" GH_REPO="$REPO" PATH="$work/bin:$PATH" python3 "$refresh" v2.2.0-beta3 "$work/new-site" && cmp -s "$work/before.html" "$new_page"; then
-    ok "empty releases preserve the beta table"
+    ok "empty releases preserve the download tables"
 else
-    fail "empty releases erase the beta table"
+    fail "empty releases erase the download tables"
 fi
 dmg=TSC-2.2.0-beta3-macos-universal.dmg
 printf '%s  %s\n' "$PUB_SHA" "$dmg" > "$rel/$dmg.sha256sum"
 printf '%s\n' "$dmg" "$dmg.sha256sum" > "$rel/.tags/v2.2.0-beta3"
 if GH_FAKE_RELEASE="$rel" GH_REPO="$REPO" PATH="$work/bin:$PATH" python3 "$refresh" v2.2.0-beta3 "$work/new-site" &&
-   grep -q 'id="beta-mac"' "$new_page" &&
+   grep -q 'id="downloads-mac"' "$new_page" &&
    grep -qF "/releases/download/v2.2.0-beta3/$dmg" "$new_page" &&
    grep -qF "/releases/download/v2.2.0-beta3/$dmg.sha256sum" "$new_page" &&
    grep -qF "$PUB_SHA" "$new_page"; then
@@ -315,11 +326,40 @@ else
     fail "tag refresh misses the new macOS download link or checksum"
 fi
 
-if grep -q 'Betaversion' "$german_page" && grep -q 'Prüfsummen' "$german_page" &&
+if grep -q 'Prüfsummen' "$german_page" &&
    grep -qF "$PUB_SHA" "$german_page"; then
-    ok "tag refresh creates a German beta table with the new checksum"
+    ok "tag refresh updates the German macOS table with the new checksum"
 else
-    fail "German beta table or checksum is missing"
+    fail "German macOS table or checksum is missing"
+fi
+
+# Refresh several releases in reverse publication order. The platform layout
+# stays fixed, and each table retains its newer and older rows.
+older=TSC-2.2.0-beta2-win64.exe
+newer=TSC-2.2.0-beta3-win64.exe
+raspi=TSC-2.2.0-beta3-raspberrypios-aarch64.AppImage
+printf '%s\n' "$dmg" "$dmg.sha256sum" "$newer" "$raspi" > "$rel/.tags/v2.2.0-beta3"
+printf '%s\n' "$older" > "$rel/.tags/v2.2.0-beta2"
+if GH_FAKE_RELEASE="$rel" GH_REPO="$REPO" PATH="$work/bin:$PATH" python3 "$refresh" v2.2.0-beta3 "$work/new-site" &&
+   GH_FAKE_RELEASE="$rel" GH_REPO="$REPO" PATH="$work/bin:$PATH" python3 "$refresh" v2.2.0-beta2 "$work/new-site" &&
+   python3 - "$work/new-site" "$newer" "$older" "$raspi" <<'PYTEST'
+from pathlib import Path
+import re
+import sys
+root, newer, older, raspi = sys.argv[1:]
+for lang in ("en", "fi", "es", "de"):
+    page = Path(root, lang, "download/index.html").read_text()
+    assert re.findall(r'<!-- TSC-DOWNLOADS:([a-z]+):START -->', page) == [
+        "windows", "mac", "raspi", "appimage", "flatpak", "ubuntu", "debian", "data", "source"
+    ]
+    assert page.index(newer) < page.index(older) < page.index("TSC-2.1.0-win64.exe")
+    assert page.index("TSC-DOWNLOADS:raspi:START") < page.index(raspi) < page.index("TSC-DOWNLOADS:raspi:END")
+    assert page.index("TSC-DOWNLOADS:source:END") < page.index('id="installation"')
+PYTEST
+then
+    ok "out-of-order release updates preserve inventory and platform order in all languages"
+else
+    fail "a release update removed an older release or changed platform order"
 fi
 
 # Redirect package downloads only after the release carries the relevant files.
@@ -344,6 +384,16 @@ if GH_FAKE_RELEASE="$rel" GH_REPO="$REPO" PATH="$work/bin:$PATH" python3 "$refre
     ok "apt points at the release when both metadata files exist"
 else
     fail "published apt metadata does not reach the download page"
+fi
+
+old_image=TSC-2.2.0-beta2-x86_64.AppImage
+printf '%s\n' "$old_image" Packages.gz Release > "$rel/.tags/v2.2.0-beta2"
+if GH_FAKE_RELEASE="$rel" GH_REPO="$REPO" PATH="$work/bin:$PATH" python3 "$refresh" v2.2.0-beta2 "$work/new-site" &&
+   grep -qF "deb [trusted=yes] $base/v2.2.0-beta3/ ./" "$new_page" &&
+   grep -qF "wget -O TSC-x86_64.AppImage $base/v2.2.0-beta3/$image" "$new_page"; then
+    ok "refreshing an older release does not downgrade apt or AppImage installation links"
+else
+    fail "an older release moved installation links backwards"
 fi
 
 # ── the workflows ────────────────────────────────────────────────────────────

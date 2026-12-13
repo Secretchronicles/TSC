@@ -2,45 +2,15 @@
 #
 # update-download-pages.py <tag> <website-root>
 #
-# Rewrite the "Beta Version" download tables on the TSC website
-# (Secretchronicles/secretchronicles.github.io) so they point at ONE release -
-# the tag this is given - with that release's real download links and its real
-# md5/sha256 checksums. It edits en/es/fi/de/download/index.html in place.
+# Refresh one release's rows in the four localized platform download tables.
+# Other releases and installation instructions are preserved.
 #
-# WHY IT LIVES HERE. The packages are built here, in Secretchronicles/TSC, by
-# Release all / Release all missing; the page that offers them to download lives
-# in the other repository. Keeping the two in step by hand is how the page came
-# to still advertise v2.2.0-beta1 long after beta2 existed. So the workflow that
-# builds a release also rewrites the page for it: Repos.yml runs this, then
-# commits the result to the website (see that workflow).
-#
-# WHERE THE DATA COMES FROM. Nothing is hardcoded about which packages a release
-# has. `gh release view` lists the assets, `gh release download` fetches only the
-# small *.md5sum / *.sha256sum text files (never the binaries), and the tables
-# are built from whatever is actually there - so a release with no macOS image
-# simply has no macOS table, and the day one gains a new architecture it appears
-# on its own. Checksums are named <asset>.md5sum / <asset>.sha256sum (the full
-# asset name kept), which is what lets an AppImage and the same-arch Flatpak each
-# keep their own; an asset whose checksum is not published gets an empty cell
-# rather than a wrong one.
-#
-# WHERE IT WRITES. Between the markers
-#   <!-- TSC-DOWNLOADS:START --> ... <!-- TSC-DOWNLOADS:END -->
-# in each language's download page. The first time, before the markers exist, it
-# replaces the old hand-written "Beta Version" heading and paragraph (from
-# <h2 id="beta-version"> up to the next <h2>) and leaves the markers behind, so
-# every run after that is a clean marker-to-marker replacement.
-#
-# The repository gh talks to is $GH_REPO if set (the workflow sets it to
-# github.repository), else Secretchronicles/TSC. GH_TOKEN must be in the
-# environment, as it already is in Actions.
+# The repository gh reads is $GH_REPO, defaulting to Secretchronicles/TSC.
 
 import os, re, sys, json, subprocess, tempfile, html
 
 REPO = os.environ.get("GH_REPO", "Secretchronicles/TSC")
 LANGS = ("en", "es", "fi", "de")
-START = "<!-- TSC-DOWNLOADS:START -->"
-END = "<!-- TSC-DOWNLOADS:END -->"
 
 # CPU labels, kept technical (the existing tables leave these in English).
 CPU = {
@@ -56,7 +26,7 @@ CPU = {
 DISTRO = {
     "resolute": "Ubuntu 26.04 Resolute Raccoon",
     "forky": "Debian 14 Forky",
-    "noble": "Ubuntu 26.04 Noble Numbat",
+    "noble": "Ubuntu 24.04 Noble Numbat",
     "jammy": "Ubuntu 22.04 Jammy Jellyfish",
     "bookworm": "Debian 12 Bookworm",
     "bullseye": "Debian 11 Bullseye",
@@ -65,81 +35,31 @@ DISTRO = {
 }
 
 L = {
-    "de": dict(
-        h2="Betaversion", summary="Prüfsummen",
-        ver="Version", plat="Plattform", cpu="CPU", dl="Download", chk="Prüfsummen",
-        intro='{v} wurde am {date} veröffentlicht. Die Pakete sind an die '
-              '<a href="{tag_url}">GitHub-Veröffentlichung</a> angehängt und unten aufgeführt.',
-        intro_nodate='Die Pakete von {v} sind an die '
-              '<a href="{tag_url}">GitHub-Veröffentlichung</a> angehängt und unten aufgeführt.',
-        note='Installiere zu jedem unten aufgeführten <code>.deb</code>-Paket für Debian '
-             'und Ubuntu auch das gemeinsame Datenpaket <code>{data}</code>.',
-        upcoming='Weitere Pakete und Prüfsummendateien erscheinen auf der '
-                 '<a href="{tag_url}">Veröffentlichungsseite</a>. '
-                 'Den <a href="{build_url}">Build-Status</a> findest du auf GitHub.',
-        p_linux="Beliebige Linux-Distribution", p_flatpak="Beliebige Distribution mit Flatpak",
-        p_win="Windows (64 Bit)", p_win32="Windows (32 Bit)", p_data="Gemeinsames Datenpaket", all_cpu="alle",
-        h_appimage="AppImage", h_flatpak="Flatpak", h_win="Windows", h_mac="macOS",
-        h_data="Gemeinsames Datenpaket",
-    ),
-    "en": dict(
-        h2="Beta Version", summary="Checksums",
-        ver="Version", plat="Platform", cpu="CPU", dl="Download", chk="Checksums",
-        intro='{v} was released on {date}. Its packages are attached to the '
-              '<a href="{tag_url}">GitHub release</a> and listed below.',
-        intro_nodate='{v} packages are attached to the '
-              '<a href="{tag_url}">GitHub release</a> and listed below.',
-        note='Each Debian and Ubuntu <code>.deb</code> below also needs the shared '
-             '<code>{data}</code> data package installed alongside it.',
-        upcoming='Additional packages and their checksum files will appear on the '
-                 '<a href="{tag_url}">release page</a> as they are published. '
-                 'Follow the <a href="{build_url}">build status</a> on GitHub.',
-        p_linux="Any Linux distribution", p_flatpak="Any distribution with Flatpak",
-        p_win="Windows (64-bit)", p_win32="Windows (32-bit)", p_data="Shared data package",
-        h_appimage="AppImage", h_flatpak="Flatpak", h_win="Windows", h_mac="macOS",
-        h_data="Shared data package",
-    ),
-    "es": dict(
-        h2="Versión Beta", summary="Sumas de verificación",
-        ver="Versión", plat="Plataforma", cpu="CPU", dl="Descarga", chk="Sumas de verificación",
-        intro='{v} se publicó el {date}. Sus paquetes están adjuntos a la '
-              '<a href="{tag_url}">versión de GitHub</a> y se enumeran a continuación.',
-        intro_nodate='Los paquetes de {v} están adjuntos a la '
-              '<a href="{tag_url}">versión de GitHub</a> y se enumeran a continuación.',
-        note='Cada <code>.deb</code> de Debian y Ubuntu de abajo necesita además que se '
-             'instale junto a él el paquete de datos compartido <code>{data}</code>.',
-        upcoming='Los paquetes restantes y sus archivos de sumas de verificación aparecerán '
-                 'en la <a href="{tag_url}">página de la versión</a> a medida que se publiquen. '
-                 'Consulta el <a href="{build_url}">estado de las compilaciones</a> en GitHub.',
-        p_linux="Cualquier distribución de Linux", p_flatpak="Cualquier distribución con Flatpak",
-        p_win="Windows (64 bits)", p_win32="Windows (32 bits)", p_data="Paquete de datos compartido", all_cpu="todas",
-        h_appimage="AppImage", h_flatpak="Flatpak", h_win="Windows", h_mac="macOS",
-        h_data="Paquete de datos compartido",
-    ),
-    "fi": dict(
-        h2="Beta Versio", summary="Tarkistussummat",
-        ver="Versio", plat="Alusta", cpu="Suoritin", dl="Lataa", chk="Tarkistussummat",
-        intro='{v} julkaistiin {date}. Sen paketit on liitetty '
-              '<a href="{tag_url}">GitHub-julkaisuun</a> ja luetellaan alla.',
-        intro_nodate='{v} paketit on liitetty '
-              '<a href="{tag_url}">GitHub-julkaisuun</a> ja luetellaan alla.',
-        note='Jokainen alla oleva Debianin ja Ubuntun <code>.deb</code> tarvitsee lisäksi '
-             'rinnalleen asennettuna jaetun datapaketin <code>{data}</code>.',
-        upcoming='Loput paketit ja niiden tarkistussummatiedostot ilmestyvät '
-                 '<a href="{tag_url}">julkaisusivulle</a> sitä mukaa kuin ne julkaistaan. '
-                 'Katso <a href="{build_url}">koontien tila</a> GitHubista.',
-        p_linux="Mikä tahansa Linux-jakelu", p_flatpak="Mikä tahansa jakelu, jossa on Flatpak",
-        p_win="Windows (64-bittinen)", p_win32="Windows (32-bittinen)", p_data="Jaettu datapaketti", all_cpu="kaikki",
-        h_appimage="AppImage", h_flatpak="Flatpak", h_win="Windows", h_mac="macOS",
-        h_data="Jaettu datapaketti",
-    ),
+    "en": dict(summary="Checksums", p_linux="Any Linux distribution",
+               p_flatpak="Any distribution with Flatpak", p_win="Windows (64-bit)",
+               p_win32="Windows (32-bit)", p_data="Shared data package", all_cpu="all"),
+    "fi": dict(summary="Tarkistussummat", p_linux="Mikä tahansa Linux-jakelu",
+               p_flatpak="Mikä tahansa jakelu, jossa on Flatpak", p_win="Windows (64-bittinen)",
+               p_win32="Windows (32-bittinen)", p_data="Jaettu datapaketti", all_cpu="kaikki"),
+    "es": dict(summary="Sumas de verificación", p_linux="Cualquier distribución de Linux",
+               p_flatpak="Cualquier distribución con Flatpak", p_win="Windows (64 bits)",
+               p_win32="Windows (32 bits)", p_data="Paquete de datos compartido", all_cpu="todas"),
+    "de": dict(summary="Prüfsummen", p_linux="Beliebige Linux-Distribution",
+               p_flatpak="Beliebige Distribution mit Flatpak", p_win="Windows (64 Bit)",
+               p_win32="Windows (32 Bit)", p_data="Gemeinsames Datenpaket", all_cpu="alle"),
 }
+
+PLATFORMS = ("windows", "mac", "raspi", "appimage", "flatpak", "ubuntu", "debian", "data", "source")
+SECTION_RE = re.compile(
+    r'(<!-- TSC-DOWNLOADS:([a-z]+):START -->\n)(.*?)(<!-- TSC-DOWNLOADS:\2:END -->)', re.S)
+ROW_RE = re.compile(r'^  <tr>\s*<td>([^<]+)</td>.*?</tr>\n', re.M | re.S)
+RELEASE_RE = re.compile(r'/releases/download/([^/]+)/')
 
 
 def gh_json(tag):
     out = subprocess.run(
         ["gh", "release", "view", tag, "--repo", REPO,
-         "--json", "assets,publishedAt,createdAt,tagName"],
+         "--json", "assets"],
         check=True, capture_output=True, text=True).stdout
     return json.loads(out)
 
@@ -171,8 +91,9 @@ def download_sums(tag, into):
 
 
 def classify(name, version):
-    # Returns (category, cpu_key, sort_index) or None to skip.
-    stem = name
+    # Returns (category, package key) or None to skip.
+    if name == "TSC-%s.tar.gz" % version:
+        return ("source", "")
     prefix = "TSC-%s-" % version
     if not name.startswith(prefix):
         # build-script zips, config, and anything unversioned: not a download.
@@ -186,7 +107,7 @@ def classify(name, version):
         return ("data", "all")
     if rest.endswith(".deb"):
         return ("deb", rest[:-len(".deb")])  # <distro>-<arch>
-    if rest.endswith(".exe") or rest.endswith(".7z"):
+    if rest.endswith((".exe", ".7z")) and rest.startswith("win"):
         return ("windows", rest)  # keep win64.exe / win64.7z whole
     if rest.endswith(".dmg"):
         return ("mac", rest[:-len(".dmg")])
@@ -217,12 +138,6 @@ def row(t, base_url, version, platform, cpu, name, md5, sha):
                          checksum_cell(t, base_url, name, md5, sha)))
 
 
-def table(t, rows):
-    head = ("  <tr><th>%s</th><th>%s</th><th>%s</th><th>%s</th><th>%s</th></tr>"
-            % (t["ver"], t["plat"], t["cpu"], t["dl"], t["chk"]))
-    return '<table class="downloads">\n' + head + "\n" + "\n".join(rows) + "\n</table>"
-
-
 # One order that reads naturally in BOTH an AppImage table (x86_64, aarch64,
 # armhf) and a .deb table (amd64, arm64, armhf, ...): 64-bit x86 first, then
 # 64-bit ARM, then 32-bit ARM, then the less common ones. The two naming schemes
@@ -248,13 +163,6 @@ def split_appimage(key):
     return "", key
 
 
-def appimage_sort(key):
-    distro, arch = split_appimage(key)
-    names = [d for d, _ in APPIMAGE_DISTROS]
-    # the generic builds first, then by distribution, then 64-bit x86, 64-bit ARM, 32-bit ARM
-    return (names.index(distro) + 1 if distro in names else 0, arch_key(arch))
-
-
 def cpu_label(key, lang="en"):
     distro, arch = split_appimage(key)
     label = CPU.get(arch, arch)
@@ -263,114 +171,104 @@ def cpu_label(key, lang="en"):
     return "%s - %s" % (names[distro], label) if distro in names else label
 
 
-def build_section(lang, version, tag, tag_url, date, assets, md5, sha, base_url):
+def build_rows(lang, version, assets, md5, sha, base_url):
     t = L[lang]
-    buckets = {"appimage": [], "flatpak": [], "windows": [], "mac": [], "data": []}
-    debs = {}  # distro -> [(arch, name)]
-    for a in assets:
-        c = classify(a, version)
-        if not c:
+    rows = {platform: [] for platform in PLATFORMS}
+    for asset in sorted(assets):
+        package = classify(asset, version)
+        if not package:
             continue
-        cat, keypart = c
-        if cat == "deb":
-            distro, _, arch = keypart.partition("-")
-            debs.setdefault(distro, []).append((arch, a))
+        category, key = package
+        cpu = cpu_label(key, lang)
+        order = arch_key(key)
+        if category == "appimage":
+            distro, arch = split_appimage(key)
+            if distro == "raspberrypios":
+                category = "raspi"
+                platform = "Raspberry Pi OS (AppImage)"
+                cpu = cpu_label(arch, lang)
+            else:
+                platform = t["p_linux"]
+            order = arch_key(arch)
+        elif category == "flatpak":
+            platform = t["p_flatpak"]
+        elif category == "windows":
+            platform = t["p_win32"] if key.startswith("win32") else t["p_win"]
+            cpu = cpu_label("win32" if key.startswith("win32") else
+                            "windows" if key.startswith("windows.") else "win64", lang)
+            order = 0 if key.endswith(".exe") else 1
+        elif category == "mac":
+            platform, cpu = "macOS", key.replace("-", " ")
+        elif category == "deb":
+            distro, _, arch = key.rpartition("-")
+            if distro in ("raspi", "raspberrypios") or key == "armhf":
+                category, platform = "raspi", "Raspberry Pi OS"
+            elif not distro:
+                category, platform = "ubuntu", "Ubuntu / Linux Mint"
+            else:
+                platform = DISTRO.get(distro, distro.capitalize())
+                category = "ubuntu" if platform.startswith("Ubuntu") else "debian"
+            cpu, order = cpu_label(arch, lang), arch_key(arch)
+        elif category == "source":
+            platform, cpu = {"en": "Source code", "fi": "Lähdekoodi",
+                             "es": "Código fuente", "de": "Quellcode"}[lang], ""
         else:
-            buckets[cat].append((keypart, a))
-
-    out = [START, ""]
-    out.append('<h2 id="beta-version">%s</h2>' % t["h2"])
-    out.append("")
-    data_name = next((a for (_, a) in buckets["data"]), "TSC-%s-data-all.deb" % version)
-    if date:
-        intro = t["intro"].format(v=version, date=date, tag_url=tag_url)
-    else:
-        intro = t["intro_nodate"].format(v=version, tag_url=tag_url)
-    out.append("<p>%s</p>" % intro)
-    out.append("")
-    out.append("<p>%s</p>" % t["upcoming"].format(
-        tag_url=tag_url, build_url="https://github.com/%s/actions" % REPO))
-    out.append("")
-    if debs:
-        out.append("<p>%s</p>" % t["note"].format(data=html.escape(data_name)))
-        out.append("")
-
-    def add_table(anchor, heading, rows):
-        out.append('<h3 id="%s">%s</h3>' % (anchor, heading))
-        out.append("")
-        out.append(table(t, rows))
-        out.append("")
-
-    # AppImage
-    if buckets["appimage"]:
-        rows = [row(t, base_url, version, t["p_linux"], cpu_label(k, lang), n, md5, sha)
-                for (k, n) in sorted(buckets["appimage"], key=lambda kn: appimage_sort(kn[0]))]
-        add_table("beta-appimage", t["h_appimage"], rows)
-    # Flatpak
-    if buckets["flatpak"]:
-        rows = [row(t, base_url, version, t["p_flatpak"], cpu_label(k, lang), n, md5, sha)
-                for (k, n) in sorted(buckets["flatpak"], key=lambda kn: arch_key(kn[0]))]
-        add_table("beta-flatpak", t["h_flatpak"], rows)
-    # Windows
-    if buckets["windows"]:
-        def win_plat(n):
-            return t["p_win32"] if "win32" in n else t["p_win"]
-        def win_cpu(n):
-            return cpu_label("win32" if "win32" in n else ("windows" if "-windows." in ("-" + n) else "win64"), lang)
-        # The .exe installer before the .7z archive - it is what most people want.
-        def win_sort(n):
-            return (0 if n.endswith(".exe") else 1 if n.endswith(".7z") else 2, n)
-        rows = [row(t, base_url, version, win_plat(n), win_cpu(n), n, md5, sha)
-                for (_, n) in sorted(buckets["windows"], key=lambda kn: win_sort(kn[1]))]
-        add_table("beta-windows", t["h_win"], rows)
-    # Debian/Ubuntu distributions
-    order = ["resolute", "noble", "jammy", "forky", "trixie", "bookworm", "bullseye", "sid"]
-    seen = [d for d in order if d in debs] + [d for d in debs if d not in order]
-    for i, distro in enumerate(seen):
-        plat = DISTRO.get(distro, distro.capitalize())
-        rows = [row(t, base_url, version, plat, cpu_label(arch, lang), n, md5, sha)
-                for (arch, n) in sorted(debs[distro], key=lambda an: arch_key(an[0]))]
-        anchor = "beta-deb-%s" % re.sub(r"[^a-z0-9]+", "-", distro.lower())
-        add_table(anchor, plat, rows)
-    # macOS
-    if buckets["mac"]:
-        rows = [row(t, base_url, version, "macOS", n.replace("-", " "), fn, md5, sha)
-                for (n, fn) in sorted(buckets["mac"], key=lambda kn: kn[0])]
-        add_table("beta-mac", t["h_mac"], rows)
-    # Shared data package
-    if buckets["data"]:
-        rows = [row(t, base_url, version, t["p_data"], t.get("all_cpu", "all"), n, md5, sha)
-                for (_, n) in buckets["data"]]
-        add_table("beta-data", t["h_data"], rows)
-
-    if out and out[-1] == "":
-        out.pop()
-    out.append(END)
-    return "\n".join(out)
+            platform, cpu = t["p_data"], t["all_cpu"]
+        rows[category].append((order, row(t, base_url, version, platform, cpu, asset, md5, sha)))
+    return {platform: [text for _, text in sorted(entries, key=lambda entry: entry[0])]
+            for platform, entries in rows.items()}
 
 
-def splice(htmltext, section):
-    if START in htmltext and END in htmltext:
-        return re.sub(re.escape(START) + r".*?" + re.escape(END), lambda m: section,
-                      htmltext, count=1, flags=re.DOTALL)
-    # First run: replace the old hand-written beta block (from its <h2> to the
-    # next <h2>) and leave the markers behind.
-    m = re.search(r'<h2 id="beta-version">', htmltext)
-    if not m:
-        raise SystemExit("no <h2 id=\"beta-version\"> and no markers to anchor on")
-    nxt = re.search(r'\n<h2\b', htmltext[m.end():])
-    if not nxt:
-        raise SystemExit("could not find the heading after the beta section")
-    end_idx = m.end() + nxt.start()
-    return htmltext[:m.start()] + section + htmltext[end_idx:]
+def version_key(version):
+    match = re.fullmatch(r'v?(\d+)\.(\d+)\.(\d+)(?:[-.+]([a-z]+)[.-]?(\d*)?)?', version)
+    if not match:
+        return (0, 0, 0, 0, 0)
+    major, minor, patch, stage, number = match.groups()
+    rank = {"git": 0, "dev": 0, "alpha": 1, "beta": 2, "rc": 3, None: 4}
+    return (int(major), int(minor), int(patch), rank.get(stage, 0), int(number or 0))
+
+
+def refresh_tables(page, tag, rows):
+    sections = list(SECTION_RE.finditer(page))
+    if [section[2] for section in sections] != list(PLATFORMS):
+        raise SystemExit("download tables are missing or out of platform order")
+
+    def refresh(section):
+        blocks = list(ROW_RE.finditer(section[3]))
+        if "".join(block[0] for block in blocks) != section[3]:
+            raise SystemExit("unexpected content in the %s download table" % section[2])
+        existing = []
+        previous = {}
+        for block in blocks:
+            text = block[0].rstrip("\n")
+            link = RELEASE_RE.search(text)
+            if not link or link[1] != tag:
+                existing.append((block[1], text))
+            else:
+                previous[text.split('href="', 1)[1].split('"', 1)[0]] = text
+        added = []
+        for text in rows[section[2]]:
+            url = text.split('href="', 1)[1].split('"', 1)[0]
+            old = previous.get(url)
+            if old and "<td>&nbsp;</td>" in text:
+                text = old
+            added.append((tag.removeprefix("v"), text))
+        ordered = sorted(added + existing, key=lambda entry: version_key(entry[0]), reverse=True)
+        return section[1] + "".join(text + "\n" for _, text in ordered) + section[4]
+
+    return SECTION_RE.sub(refresh, page)
 
 
 def update_repository_links(page, assets, base_url, version):
+    def can_update(match):
+        previous = RELEASE_RE.search(match[0])
+        return not previous or version_key(previous[1]) <= version_key(version)
+
     if {"Packages.gz", "Release"} <= set(assets):
         page = re.sub(
             r"(deb \[trusted=yes\] )(?:https://secretchronicles\.org/apt/?|"
             r"https://github\.com/Secretchronicles/TSC/releases/download/[^/\s]+/?) (\./)",
-            lambda match: match[1] + base_url + " " + match[2], page,
+            lambda match: match[1] + base_url + " " + match[2] if can_update(match) else match[0], page,
         )
 
     for asset in assets:
@@ -384,7 +282,7 @@ def update_repository_links(page, assets, base_url, version):
         page = re.sub(
             r"wget (?:-O " + re.escape(stable) + r" )?(?:https://secretchronicles\.org/appimage/"
             + re.escape(stable) + "|" + prior + r")(?=\s|<|$)",
-            lambda _: "wget -O " + stable + " " + base_url + asset, page,
+            lambda match: "wget -O " + stable + " " + base_url + asset if can_update(match) else match[0], page,
         )
     return page
 
@@ -394,16 +292,13 @@ def main():
         sys.exit("usage: update-download-pages.py <tag> <website-root>")
     tag, root = sys.argv[1], sys.argv[2]
     version = tag[1:] if tag.startswith("v") else tag
-    tag_url = "https://github.com/%s/releases/tag/%s" % (REPO, tag)
     base_url = "https://github.com/%s/releases/download/%s/" % (REPO, tag)
 
     meta = gh_json(tag)
     assets = [a["name"] for a in meta.get("assets", [])]
     if not any(classify(name, version) for name in assets):
-        print("No downloadable packages for %s; leaving the beta tables unchanged." % tag)
+        print("No downloadable packages for %s; leaving the download tables unchanged." % tag)
         return
-    stamp = meta.get("publishedAt") or meta.get("createdAt") or ""
-    date = stamp[:10] if stamp else ""
 
     with tempfile.TemporaryDirectory() as tmp:
         md5, sha = download_sums(tag, tmp)
@@ -415,8 +310,8 @@ def main():
             print("skip (missing): %s" % path)
             continue
         text = open(path, encoding="utf-8").read()
-        section = build_section(lang, version, tag, tag_url, date, assets, md5, sha, base_url)
-        new = update_repository_links(splice(text, section), assets, base_url, version)
+        rows = build_rows(lang, version, assets, md5, sha, base_url)
+        new = update_repository_links(refresh_tables(text, tag, rows), assets, base_url, version)
         if new != text:
             open(path, "w", encoding="utf-8").write(new)
             changed.append(path)
