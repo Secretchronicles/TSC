@@ -67,6 +67,12 @@ void Overworlddescription::Note_Source(bool user_dir)
 
 /* *** *** *** *** *** *** *** *** Overworld *** *** *** *** *** *** *** *** *** */
 
+const char* Overworld::Get_Display_Name() const
+{
+    const char* name = Get_Name().c_str();
+    return Get_Source() == 0 && *name ? pgettext_expr("world name", name) : name;
+}
+
 Overworld::Overworld(const std::string& name)
     // Use the supplied name as the initial path, without assuming world_1 exists.
     : Overworld(utf8_to_path(name), 0)
@@ -333,7 +339,7 @@ void Overworld::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     pFramerate->Reset();
 
     // Show HUD with updated world name
-    gp_hud->Set_World_Name(Get_Name());
+    gp_hud->Set_World_Name(Get_Display_Name());
     gp_hud->Show();
 }
 

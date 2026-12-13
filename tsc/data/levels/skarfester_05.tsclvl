@@ -13951,6 +13951,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="                     -THE TOWN-&#10;&#10;Their neighbours aren't very friendly.&#10;"/>
+    <property name="text-de" value="– DIE STADT –&#10;&#10;Ihre Nachbarn sind nicht besonders freundlich."/>
+    <property name="text-fi" value="– KAUPUNKI –&#10;&#10;Heidän naapurinsa eivät ole kovin ystävällisiä."/>
+    <property name="text-es" value="– EL PUEBLO –&#10;&#10;Sus vecinos no son muy amables."/>
   </box>
   <item>
     <property name="posx" value="2261"/>
@@ -15088,6 +15091,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="The exit is not here...&#10;"/>
+    <property name="text-de" value="Der Ausgang ist nicht hier …"/>
+    <property name="text-fi" value="Uloskäynti ei ole täällä…"/>
+    <property name="text-es" value="La salida no está aquí…"/>
   </box>
   <item>
     <property name="posx" value="13136"/>

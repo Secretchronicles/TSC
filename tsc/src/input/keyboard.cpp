@@ -205,10 +205,10 @@ bool Keyboard::Key_Down(const sf::Event& evt)
         pAudio->Toggle_Sounds();
 
         if (!pAudio->m_sound_enabled) {
-            gp_hud->Set_Text("Sound disabled");
+            gp_hud->Set_Text(_("Sound disabled"));
         }
         else {
-            gp_hud->Set_Text("Sound enabled");
+            gp_hud->Set_Text(_("Sound enabled"));
         }
     }
     // music toggle
@@ -216,10 +216,10 @@ bool Keyboard::Key_Down(const sf::Event& evt)
         pAudio->Toggle_Music();
 
         if (!pAudio->m_music_enabled) {
-            gp_hud->Set_Text("Music disabled");
+            gp_hud->Set_Text(_("Music disabled"));
         }
         else {
-            gp_hud->Set_Text("Music enabled");
+            gp_hud->Set_Text(_("Music enabled"));
         }
     }
     // debug mode
@@ -240,33 +240,33 @@ bool Keyboard::Key_Down(const sf::Event& evt)
     // performance mode
     else if (keyPressed->code == sf::Keyboard::Key::P && keyPressed->control) {
         if (game_debug_performance) {
-            gp_hud->Set_Text("Performance debug mode disabled");
+            gp_hud->Set_Text(_("Performance debug mode disabled"));
         }
         else {
             pFramerate->m_fps_worst = 100000;
             pFramerate->m_fps_best = 0;
-            gp_hud->Set_Text("Performance debug mode enabled");
+            gp_hud->Set_Text(_("Performance debug mode enabled"));
         }
 
         game_debug_performance = !game_debug_performance;
     }
     // set fixed speed factor mode
     else if (keyPressed->code == sf::Keyboard::Key::F5) {
-        float fixed_speedfactor = string_to_float(Box_Text_Input(float_to_string(pFramerate->m_force_speed_factor, 2), "Set Fixed Speedfactor", true));
+        float fixed_speedfactor = string_to_float(Box_Text_Input(float_to_string(pFramerate->m_force_speed_factor, 2), _("Set fixed speed factor"), true));
 
         // disable
         if (Is_Float_Equal(fixed_speedfactor, 0.0f)) {
             pFramerate->Set_Fixed_Speedfacor(0.0f);
-            gp_hud->Set_Text("Fixed speed factor disabled");
+            gp_hud->Set_Text(_("Fixed speed factor disabled"));
         }
         // below minimum
         else if (fixed_speedfactor <= 0.04f) {
-            gp_hud->Set_Text("Fixed speed factor must be greater than 0.04");
+            gp_hud->Set_Text(_("Fixed speed factor must be greater than 0.04"));
         }
         // enable
         else {
             pFramerate->Set_Fixed_Speedfacor(fixed_speedfactor);
-            gp_hud->Set_Text("Fixed speed factor enabled");
+            gp_hud->Set_Text(_("Fixed speed factor enabled"));
         }
     }
     // take a screenshot

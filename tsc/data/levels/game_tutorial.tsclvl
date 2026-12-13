@@ -4137,8 +4137,50 @@
     <property name="force_best_item" value="0"/>
   </box>
   <script>messages = {
-  "en" => { climb: "Want the red jewel as well?\nClimb the chains by pressing up (%s)." },
-  "fi" => { climb: "Haluatko myös punaisen jalokiven?\nKiipeä ketjua painamalla ylös (%s)." }
+  "en" => {
+    climb: "Want the red jewel as well?\nClimb the chains by pressing up (%s).",
+    next_jewel: "To reach the next jewel, hold run (%s) or duck (%s) while jumping (%s).\nListen to the pitch of the jump sounds!",
+    safe_house: "Getting to the safe house requires overcoming those two Furballs.",
+    power_up: "Stomp on them or look for a powerup.",
+    enter: "Duck (%s), then press up (%s) to enter.",
+    oops: "Ooops.",
+    climb_higher: "Now climb higher...",
+    higher: "And higher...",
+    a_little_higher: "A little higher..."
+  },
+  "de" => {
+    climb: "Möchtest du auch den roten Edelstein?\nKlettere an den Ketten hoch, indem du nach oben drückst (%s).",
+    next_jewel: "Halte beim Springen (%3$s) die Lauf- (%1$s) oder Ducktaste (%2$s) gedrückt, um den nächsten Edelstein zu erreichen.\nAchte auf die Tonhöhe beim Springen!",
+    safe_house: "Um das sichere Haus zu erreichen, musst du an den beiden Furballs vorbei.",
+    power_up: "Spring ihnen auf den Kopf oder suche ein Extra.",
+    enter: "Ducke dich (%s) und drücke dann nach oben (%s), um einzutreten.",
+    oops: "Hoppla.",
+    climb_higher: "Jetzt klettere höher …",
+    higher: "Und noch höher …",
+    a_little_higher: "Noch ein bisschen höher …"
+  },
+  "fi" => {
+    climb: "Haluatko myös punaisen jalokiven?\nKiipeä ketjua painamalla ylös (%s).",
+    next_jewel: "Pääset seuraavalle jalokivelle pitämällä juoksun (%s) tai kyyristymisen (%s) painiketta pohjassa hypätessäsi (%s).\nKuuntele hyppyäänten korkeutta!",
+    safe_house: "Turvatalolle päästäksesi sinun on päihitettävä nuo kaksi Furballia.",
+    power_up: "Hyppää niiden päälle tai etsi tehoste.",
+    enter: "Kyykisty (%s) ja mene sisään painamalla ylös (%s).",
+    oops: "Hups.",
+    climb_higher: "Kiipeä nyt ylemmäs…",
+    higher: "Ja vielä ylemmäs…",
+    a_little_higher: "Vielä vähän ylemmäs…"
+  },
+  "es" => {
+    climb: "¿Quieres también la gema roja?\nTrepa por las cadenas pulsando arriba (%s).",
+    next_jewel: "Para llegar a la siguiente gema, mantén pulsado correr (%s) o agacharte (%s) mientras saltas (%s).\n¡Presta atención al tono de los saltos!",
+    safe_house: "Para llegar al refugio tienes que superar a esos dos Furball.",
+    power_up: "Salta sobre ellos o busca un potenciador.",
+    enter: "Agáchate (%s) y pulsa arriba (%s) para entrar.",
+    oops: "Vaya.",
+    climb_higher: "Ahora trepa más alto…",
+    higher: "Y más alto…",
+    a_little_higher: "Un poco más arriba…"
+  }
 }
 
 # the first jewel on the left
@@ -4159,7 +4201,7 @@ end
 
 UIDS[142].on_activate do
   tb2 = TextBox.new
-  tb2.text = "To reach the next jewel, hold run (#{Input.control_hint(:action)}) or duck (#{Input.control_hint(:down)}) while jumping (#{Input.control_hint(:jump)}).\nListen to the pitch of the jump sounds!"
+  tb2.text = Std::I18n.translate(messages, :next_jewel) % [Input.control_hint(:action), Input.control_hint(:down), Input.control_hint(:jump)]
   tb2.start_at(1295, -417)
   tb2.animation_type = :bonus
   tb2.show
@@ -4171,9 +4213,9 @@ end
 
 UIDS[407].on_activate do
   if UIDS[418].active?() or UIDS[544].active?()
-    Level.display_info_message("Getting to the safe house requires overcoming those two Furballs.")
+    Level.display_info_message(Std::I18n.translate(messages, :safe_house))
     timer = Timer.new(3000, false) {
-      Level.display_info_message("Stomp on them or look for a powerup.")
+      Level.display_info_message(Std::I18n.translate(messages, :power_up))
     }
     timer.start
   end
@@ -4184,7 +4226,7 @@ end
 # the jewel above the safe house
 
 UIDS[532].on_activate do
-  Level.display_info_message("Duck (#{Input.control_hint(:down)}), then press up (#{Input.control_hint(:up)}) to enter.")
+  Level.display_info_message(Std::I18n.translate(messages, :enter) % [Input.control_hint(:down), Input.control_hint(:up)])
 end
 
 
@@ -4192,7 +4234,7 @@ end
 # the red jewel at the top clouds
 
 UIDS[306].on_activate do
-  Level.display_info_message("Ooops.")
+  Level.display_info_message(Std::I18n.translate(messages, :oops))
 end
 
 
@@ -4200,15 +4242,15 @@ end
 # some jewels at the mountains
 
 UIDS[145].on_activate do
-  Level.display_info_message("Now climb higher...")
+  Level.display_info_message(Std::I18n.translate(messages, :climb_higher))
 end
 
 UIDS[281].on_activate do
-  Level.display_info_message("And higher...")
+  Level.display_info_message(Std::I18n.translate(messages, :higher))
 end
 
 UIDS[286].on_activate do
-  Level.display_info_message("A little higher...")
+  Level.display_info_message(Std::I18n.translate(messages, :a_little_higher))
 end
 
 

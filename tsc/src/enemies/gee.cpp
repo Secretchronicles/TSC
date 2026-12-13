@@ -598,10 +598,10 @@ void Gee::Editor_Activate(void)
     // direction
     CEGUI::Combobox* combobox = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "editor_gee_direction"));
 
-    combobox->addItem(new CEGUI::ListboxTextItem("horizontal"));
-    combobox->addItem(new CEGUI::ListboxTextItem("vertical"));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("horizontal"), DIR_HORIZONTAL));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("vertical"), DIR_VERTICAL));
 
-    combobox->setText(Get_Direction_Name(m_start_direction));
+    combobox->setText(UTF8_(Get_Direction_Name(m_start_direction).c_str()));
     combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Gee::Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Starting direction."), combobox);
 
@@ -654,7 +654,7 @@ bool Gee::Editor_Direction_Select(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
 
-    Set_Direction(Get_Direction_Id(item->getText().c_str()));
+    Set_Direction(static_cast<ObjectDirection>(item->getID()));
 
     return true;
 }

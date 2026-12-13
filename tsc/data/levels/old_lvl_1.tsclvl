@@ -3510,6 +3510,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="            ---    Enemies   ---&#10;&#10;Most enemies can be hit through jumping on their head like the hairy Furball on the ground but not the plant which jumps out of the pipe.&#10;"/>
+    <property name="text-de" value="--- Gegner ---&#10;&#10;Die meisten Gegner kannst du treffen, indem du ihnen auf den Kopf springst. Das klappt beim haarigen Furball am Boden, aber nicht bei der Pflanze, die aus dem Rohr springt."/>
+    <property name="text-fi" value="--- Viholliset ---&#10;&#10;Useimpiin vihollisiin voi osua hyppäämällä niiden päälle. Se toimii maassa kulkevaan karvaiseen Furballiin, muttei putkesta hyppäävään kasviin."/>
+    <property name="text-es" value="--- Enemigos ---&#10;&#10;Puedes golpear a casi todos los enemigos saltándoles encima, como al peludo Furball del suelo. Con la planta que salta de la tubería no funciona."/>
   </box>
   <box>
     <property name="posx" value="3033"/>
@@ -3520,6 +3523,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="            ---    High Jump   ---&#10;&#10;To overcome large spaces press the Run key all the time and jump on the last moment.&#10;&#10;If you want to stop the jump early release the jump button.&#10;&#10;"/>
+    <property name="text-de" value="--- Weiter Sprung ---&#10;&#10;Halte zum Überqueren großer Lücken die Lauftaste gedrückt und spring im letzten Moment.&#10;&#10;Lass die Sprungtaste früh los, wenn du den Sprung verkürzen möchtest."/>
+    <property name="text-fi" value="--- Pitkä hyppy ---&#10;&#10;Ylitä leveät aukot pitämällä juoksunäppäintä painettuna ja hyppäämällä viime hetkellä.&#10;&#10;Lyhennä hyppyä vapauttamalla hyppynäppäin aikaisin."/>
+    <property name="text-es" value="--- Salto largo ---&#10;&#10;Para cruzar huecos grandes, mantén pulsada la tecla de correr y salta en el último instante.&#10;&#10;Para acortar el salto, suelta antes el botón de salto."/>
   </box>
   <box>
     <property name="posx" value="3876"/>
@@ -3645,6 +3651,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="What happened ?&#10;&#10;Monsters are everywhere but luckily they seem to have missed me.&#10;&#10;I should find out what happened...&#10;"/>
+    <property name="text-de" value="Was ist passiert?&#10;&#10;Überall sind Monster, aber zum Glück scheinen sie mich übersehen zu haben.&#10;&#10;Ich sollte herausfinden, was passiert ist …"/>
+    <property name="text-fi" value="Mitä tapahtui?&#10;&#10;Hirviöitä on kaikkialla, mutta onneksi ne eivät kai huomanneet minua.&#10;&#10;Minun pitäisi selvittää, mitä tapahtui…"/>
+    <property name="text-es" value="¿Qué ha pasado?&#10;&#10;Hay monstruos por todas partes, pero por suerte parece que no me han visto.&#10;&#10;Debería averiguar qué ocurrió…"/>
   </box>
   <box>
     <property name="posx" value="7317"/>
@@ -3655,6 +3664,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="          ---   Savegames   ---&#10;&#10;You can always save on the world but in a level you need 3000 points.&#10;&#10;Save before running into difficult passages.&#10;&#10;If you need more points find all the Waffles, Powerups and the secret areas.&#10;"/>
+    <property name="text-de" value="--- Spielstände ---&#10;&#10;Auf der Weltkarte kannst du jederzeit speichern. Im Level brauchst du 3000 Punkte.&#10;&#10;Speichere vor schwierigen Passagen.&#10;&#10;Sammle für mehr Punkte alle Waffeln und Extras und suche nach geheimen Bereichen."/>
+    <property name="text-fi" value="--- Tallennukset ---&#10;&#10;Maailmankartalla voit tallentaa milloin tahansa. Kentässä tarvitset 3000 pistettä.&#10;&#10;Tallenna ennen vaikeita osuuksia.&#10;&#10;Kerää lisäpisteitä etsimällä kaikki vohvelit, tehosteet ja salaiset alueet."/>
+    <property name="text-es" value="--- Partidas guardadas ---&#10;&#10;En el mapa del mundo puedes guardar en cualquier momento. Dentro de un nivel necesitas 3000 puntos.&#10;&#10;Guarda antes de los tramos difíciles.&#10;&#10;Para conseguir más puntos, busca todos los gofres, las mejoras y las zonas secretas."/>
   </box>
   <script></script>
 </level>

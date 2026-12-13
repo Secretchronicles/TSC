@@ -2827,6 +2827,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="Congratulations! You've unlocked a piece of bonus artwork. Go here to view it: http://i15.tinypic.com/6628e15.jpg&#10;&#10;This is a flow chart I drew to go with my Puzzling Pipes map. From this, it's much easier to see where everything leads and the best way through.&#10;I used this for most of the warp programming. Each number refers to a pipe on the map.&#10;You can find the map hidden somwhere in this level.&#10;"/>
+    <property name="text-de" value="Glückwunsch! Du hast Bonusgrafik freigeschaltet: http://i15.tinypic.com/6628e15.jpg&#10;&#10;Dieses Flussdiagramm habe ich für meine Karte der rätselhaften Rohre gezeichnet. Man sieht leichter, wohin die Rohre führen und wie man am besten durchkommt.&#10;&#10;Ich habe es für die meisten Teleportverbindungen verwendet. Jede Nummer steht für ein Rohr auf der Karte.&#10;&#10;Die Karte ist irgendwo im Level versteckt."/>
+    <property name="text-fi" value="Onnittelut! Avasit bonuskuvan: http://i15.tinypic.com/6628e15.jpg&#10;&#10;Piirsin tämän vuokaavion arvoituksellisten putkien karttaa varten. Siitä näkee helpommin, mihin kaikki putket vievät ja mitä kautta kannattaa kulkea.&#10;&#10;Käytin kaaviota useimpien siirtymien ohjelmointiin. Kukin numero vastaa kartan putkea.&#10;&#10;Kartta on piilotettu johonkin tähän kenttään."/>
+    <property name="text-es" value="¡Enhorabuena! Has desbloqueado una ilustración adicional: http://i15.tinypic.com/6628e15.jpg&#10;&#10;Dibujé este diagrama para mi mapa de las tuberías enigmáticas. Así se ve mejor adónde lleva cada tubería y cuál es el mejor camino.&#10;&#10;Lo usé para programar casi todos los teletransportes. Cada número corresponde a una tubería en el mapa.&#10;&#10;El mapa está escondido en algún lugar del nivel."/>
   </box>
   <sprite>
     <property name="posx" value="644"/>

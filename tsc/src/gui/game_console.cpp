@@ -52,7 +52,7 @@ GameConsole::GameConsole()
       m_history_idx(0)
 {
     // Load layout file and add it to the root
-    mp_console_root = CEGUI::WindowManager::getSingleton().loadLayoutFromFile("game_console.layout");
+    mp_console_root = Load_Translated_Layout("game_console.layout");
     CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->addChild(mp_console_root);
 
     mp_console_root->hide(); // Do not show for now

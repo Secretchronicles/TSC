@@ -1703,19 +1703,19 @@ void ParticleEmitter::Editor_Activate(void)
     // clip mode
     CEGUI::Combobox* combobox = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "emitter_clip_mode"));
 
-    combobox->addItem(new CEGUI::ListboxTextItem("move"));
-    combobox->addItem(new CEGUI::ListboxTextItem("reverse"));
-    combobox->addItem(new CEGUI::ListboxTextItem("delete"));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("move"), PCM_MOVE));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("reverse"), PCM_REVERSE));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("delete"), PCM_DELETE));
     p_editor->Add_Config_Widget(UTF8_("Clip mode"), UTF8_("Clipping mode if particle is out the rectangle"), combobox);
 
     if (m_clip_mode == PCM_MOVE) {
-        combobox->setText("move");
+        combobox->setText(UTF8_("move"));
     }
     else if (m_clip_mode == PCM_REVERSE) {
-        combobox->setText("reverse");
+        combobox->setText(UTF8_("reverse"));
     }
     else if (m_clip_mode == PCM_DELETE) {
-        combobox->setText("delete");
+        combobox->setText(UTF8_("delete"));
     }
 
     combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&ParticleEmitter::Editor_Clip_Mode_Select, this));
@@ -2124,18 +2124,10 @@ bool ParticleEmitter::Editor_Clip_Mode_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
-    std::string str_text = item->getText().c_str();
+    if (!item)
+        return false;
 
-    if (str_text.compare("move") == 0) {
-        Set_Clip_Mode(PCM_MOVE);
-    }
-    else if (str_text.compare("reverse") == 0) {
-        Set_Clip_Mode(PCM_REVERSE);
-    }
-    else if (str_text.compare("delete") == 0) {
-        Set_Clip_Mode(PCM_DELETE);
-    }
-
+    Set_Clip_Mode(static_cast<ParticleClipMode>(item->getID()));
     Pre_Update();
 
     return true;

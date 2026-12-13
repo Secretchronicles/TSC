@@ -357,9 +357,9 @@ void Pip::Editor_Activate()
     // direction
     CEGUI::Combobox* p_combo = static_cast<CEGUI::Combobox*>(wm.createWindow("TSCLook256/Combobox", "editor_pip_direction"));
 
-    p_combo->addItem(new CEGUI::ListboxTextItem("left"));
-    p_combo->addItem(new CEGUI::ListboxTextItem("right"));
-    p_combo->setText(Get_Direction_Name(m_start_direction));
+    p_combo->addItem(new CEGUI::ListboxTextItem(UTF8_("left"), DIR_LEFT));
+    p_combo->addItem(new CEGUI::ListboxTextItem(UTF8_("right"), DIR_RIGHT));
+    p_combo->setText(UTF8_(Get_Direction_Name(m_start_direction).c_str()));
     p_combo->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Pip::Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Starting direction"), p_combo);
 
@@ -372,7 +372,7 @@ bool Pip::Editor_Direction_Select(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& args = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* p_item = static_cast<CEGUI::Combobox*>(args.window)->getSelectedItem();
 
-    Set_Direction(Get_Direction_Id(p_item->getText().c_str()));
+    Set_Direction(static_cast<ObjectDirection>(p_item->getID()));
     return true;
 }
 

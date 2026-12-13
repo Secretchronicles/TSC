@@ -1619,7 +1619,12 @@
   <script>
     EXIT_MOON = UIDS[203]
     EXIT_MOON.on_activate do
-    		Level.display_info_message("Objective #3 Complete!")
+        Level.display_info_message(Std::I18n.text(
+      "en" => "Objective #%d Complete!",
+      "de" => "Aufgabe Nr. %d abgeschlossen!",
+      "fi" => "Tehtävä %d suoritettu!",
+      "es" => "¡Objetivo n.º %d completado!"
+    ) % 3)
 		Timer.after(1000) {
 		    Level.finish(true)
 		}

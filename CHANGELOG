@@ -3,6 +3,12 @@
 	* Fix: Create the user cache directory before opening the CEGUI log
 		and fall back to stderr if the log cannot be opened.
 		(by Lauri Ojansivu)
+	* Translations: Complete the current German, Finnish and Spanish
+		gettext catalogs, translate bundled level messages and localize
+		shipped campaigns, world names, layout labels and editor controls.
+		(by Lauri Ojansivu)
+	* Website: Include German download pages in package and checksum
+		updates. (by Lauri Ojansivu)
 
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 

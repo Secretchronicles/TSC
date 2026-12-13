@@ -173,7 +173,7 @@ void SecretArea::Activate(void)
         mp_msg_window = NULL;
     }
 
-    mp_msg_window = CEGUI::WindowManager::getSingleton().loadLayoutFromFile("secret_area_message.layout");
+    mp_msg_window = Load_Translated_Layout("secret_area_message.layout");
     mp_msg_window->getChild("message")->setText(UTF8_("You found a secret area!"));
     CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->addChild(mp_msg_window);
 

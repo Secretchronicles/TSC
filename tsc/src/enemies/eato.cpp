@@ -254,16 +254,16 @@ void Eato::Editor_Activate(void)
     // direction
     CEGUI::Combobox* combobox = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "editor_eato_direction"));
 
-    combobox->addItem(new CEGUI::ListboxTextItem("top_left"));
-    combobox->addItem(new CEGUI::ListboxTextItem("top_right"));
-    combobox->addItem(new CEGUI::ListboxTextItem("bottom_left"));
-    combobox->addItem(new CEGUI::ListboxTextItem("bottom_right"));
-    combobox->addItem(new CEGUI::ListboxTextItem("left_top"));
-    combobox->addItem(new CEGUI::ListboxTextItem("left_bottom"));
-    combobox->addItem(new CEGUI::ListboxTextItem("right_top"));
-    combobox->addItem(new CEGUI::ListboxTextItem("right_bottom"));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("top_left"), DIR_TOP_LEFT));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("top_right"), DIR_TOP_RIGHT));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("bottom_left"), DIR_BOTTOM_LEFT));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("bottom_right"), DIR_BOTTOM_RIGHT));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("left_top"), DIR_LEFT_TOP));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("left_bottom"), DIR_LEFT_BOTTOM));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("right_top"), DIR_RIGHT_TOP));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("right_bottom"), DIR_RIGHT_BOTTOM));
 
-    combobox->setText(Get_Direction_Name(m_start_direction));
+    combobox->setText(UTF8_(Get_Direction_Name(m_start_direction).c_str()));
     combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Eato::Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Direction"), combobox);
 
@@ -282,7 +282,7 @@ bool Eato::Editor_Direction_Select(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
 
-    Set_Direction(Get_Direction_Id(item->getText().c_str()));
+    Set_Direction(static_cast<ObjectDirection>(item->getID()));
 
     return true;
 }

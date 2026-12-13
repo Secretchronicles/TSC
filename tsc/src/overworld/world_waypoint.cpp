@@ -42,6 +42,10 @@ using namespace std;
 
 namespace TSC {
 
+namespace {
+constexpr size_t WAYPOINT_AUTOMATIC_DIRECTION_ID = DIR_ALL + 1;
+}
+
 /* *** *** *** *** *** *** *** *** Waypoint *** *** *** *** *** *** *** *** *** */
 
 Waypoint::Waypoint(SpriteManager* sprite_manager)
@@ -546,11 +550,11 @@ void Waypoint::Editor_Activate(void)
         // backward direction
         combobox = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "waypoint_backward_direction"));
 
-        combobox->addItem(new CEGUI::ListboxTextItem("up"));
-        combobox->addItem(new CEGUI::ListboxTextItem("down"));
-        combobox->addItem(new CEGUI::ListboxTextItem("right"));
-        combobox->addItem(new CEGUI::ListboxTextItem("left"));
-        combobox->setText(Get_Direction_Name(m_direction_backward));
+        combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("up"), DIR_UP));
+        combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("down"), DIR_DOWN));
+        combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("right"), DIR_RIGHT));
+        combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("left"), DIR_LEFT));
+        combobox->setText(UTF8_(Get_Direction_Name(m_direction_backward).c_str()));
 
         combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Waypoint::Editor_Backward_Direction_Select, this));
         pWorld_Editor->Add_Config_Widget(UTF8_("Backward Direction"), UTF8_("Backward Direction"), combobox);
@@ -561,11 +565,11 @@ void Waypoint::Editor_Activate(void)
         // forward direction
         combobox = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "waypoint_forward_direction"));
 
-        combobox->addItem(new CEGUI::ListboxTextItem("up"));
-        combobox->addItem(new CEGUI::ListboxTextItem("down"));
-        combobox->addItem(new CEGUI::ListboxTextItem("right"));
-        combobox->addItem(new CEGUI::ListboxTextItem("left"));
-        combobox->setText(Get_Direction_Name(m_direction_forward));
+        combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("up"), DIR_UP));
+        combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("down"), DIR_DOWN));
+        combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("right"), DIR_RIGHT));
+        combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("left"), DIR_LEFT));
+        combobox->setText(UTF8_(Get_Direction_Name(m_direction_forward).c_str()));
 
         combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Waypoint::Editor_Forward_Direction_Select, this));
         pWorld_Editor->Add_Config_Widget(UTF8_("Forward Direction"), UTF8_("Forward Direction"), combobox);
@@ -611,12 +615,12 @@ void Waypoint::Editor_Activate(void)
     // waypoint exit direction
     mp_wp_exit_dir_box = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "waypoint_exit_direction"));
 
-    mp_wp_exit_dir_box->addItem(new CEGUI::ListboxTextItem(UTF8_("Automatic"), 1));
-    mp_wp_exit_dir_box->addItem(new CEGUI::ListboxTextItem("up"));
-    mp_wp_exit_dir_box->addItem(new CEGUI::ListboxTextItem("down"));
-    mp_wp_exit_dir_box->addItem(new CEGUI::ListboxTextItem("right"));
-    mp_wp_exit_dir_box->addItem(new CEGUI::ListboxTextItem("left"));
-    mp_wp_exit_dir_box->setText("up");
+    mp_wp_exit_dir_box->addItem(new CEGUI::ListboxTextItem(UTF8_("Automatic"), WAYPOINT_AUTOMATIC_DIRECTION_ID));
+    mp_wp_exit_dir_box->addItem(new CEGUI::ListboxTextItem(UTF8_("up"), DIR_UP));
+    mp_wp_exit_dir_box->addItem(new CEGUI::ListboxTextItem(UTF8_("down"), DIR_DOWN));
+    mp_wp_exit_dir_box->addItem(new CEGUI::ListboxTextItem(UTF8_("right"), DIR_RIGHT));
+    mp_wp_exit_dir_box->addItem(new CEGUI::ListboxTextItem(UTF8_("left"), DIR_LEFT));
+    mp_wp_exit_dir_box->setText(UTF8_("up"));
 
     mp_wp_exit_dir_box->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Waypoint::Editor_Waypoint_Exit_Direction_Select, this));
     pWorld_Editor->Add_Config_Widget(UTF8_("Leave direction"), UTF8_("Direction key to press for leaving the waypoint for this exit"), mp_wp_exit_dir_box);
@@ -684,7 +688,7 @@ bool Waypoint::Editor_Backward_Direction_Select(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
 
-    Set_Direction_Backward(Get_Direction_Id(item->getText().c_str()));
+    Set_Direction_Backward(static_cast<ObjectDirection>(item->getID()));
 
     return true;
 }
@@ -694,7 +698,7 @@ bool Waypoint::Editor_Forward_Direction_Select(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
 
-    Set_Direction_Forward(Get_Direction_Id(item->getText().c_str()));
+    Set_Direction_Forward(static_cast<ObjectDirection>(item->getID()));
 
     return true;
 }
@@ -759,7 +763,7 @@ bool Waypoint::Editor_Waypoint_Exit_Direction_Select(const CEGUI::EventArgs& eve
 
     const auto* selected = mp_wp_exit_dir_box->getSelectedItem();
     if (selected)
-        p_exit->direction = selected->getID() == 1 ? DIR_UNDEFINED : Get_Direction_Id(selected->getText().c_str());
+        p_exit->direction = selected->getID() == WAYPOINT_AUTOMATIC_DIRECTION_ID ? DIR_UNDEFINED : static_cast<ObjectDirection>(selected->getID());
     return true;
 }
 
@@ -832,7 +836,7 @@ void Waypoint::update_exit_widgets()
         if (p_exit->direction == DIR_UNDEFINED)
             mp_wp_exit_dir_box->setText(UTF8_("Automatic"));
         else
-            mp_wp_exit_dir_box->setText(Get_Direction_Name(p_exit->direction));
+            mp_wp_exit_dir_box->setText(UTF8_(Get_Direction_Name(p_exit->direction).c_str()));
 
         if (p_exit->locked_by_default)
             mp_wp_exit_lock_box->setText(UTF8_("Locked"));
@@ -850,7 +854,7 @@ void Waypoint::update_exit_widgets()
         mp_wp_exit_target_edit->enable();
     }
     else {
-        mp_wp_exit_dir_box->setText(Get_Direction_Name(DIR_UP));
+        mp_wp_exit_dir_box->setText(UTF8_(Get_Direction_Name(DIR_UP).c_str()));
         mp_wp_exit_lock_box->setText(UTF8_("Locked"));
         mp_wp_exit_name_edit->setText("");
         mp_wp_exit_uid_edit->setText("");

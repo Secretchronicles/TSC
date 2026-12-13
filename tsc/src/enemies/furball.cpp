@@ -870,11 +870,11 @@ void Furball::Editor_Activate(void)
 
     // direction
     CEGUI::Combobox* combobox = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "editor_furball_direction"));
-    combobox->addItem(new CEGUI::ListboxTextItem("left"));
-    combobox->addItem(new CEGUI::ListboxTextItem("right"));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("left"), DIR_LEFT));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("right"), DIR_RIGHT));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Starting direction."), combobox);
 
-    combobox->setText(Get_Direction_Name(m_start_direction));
+    combobox->setText(UTF8_(Get_Direction_Name(m_start_direction).c_str()));
     combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Furball::Editor_Direction_Select, this));
 
     if (Is_Boss()) {
@@ -925,7 +925,7 @@ bool Furball::Editor_Direction_Select(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
 
-    Set_Direction(Get_Direction_Id(item->getText().c_str()));
+    Set_Direction(static_cast<ObjectDirection>(item->getID()));
 
     return true;
 }

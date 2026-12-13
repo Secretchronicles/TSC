@@ -58,6 +58,20 @@ void I18N_Init(void)
                   << (textdomain_default ? textdomain_default : "(unavailable)") << "\n");
 }
 
+CEGUI::Window* Load_Translated_Layout(const CEGUI::String& filename)
+{
+    return CEGUI::WindowManager::getSingleton().loadLayoutFromFile(
+        filename, "", [](CEGUI::Window*, CEGUI::String& property, CEGUI::String& value, void*) {
+            if ((property == "Text" || property == "TooltipText") && !value.empty()) {
+                const char* original = value.c_str();
+                const char* translated = gettext(original);
+                if (translated != original)
+                    value = reinterpret_cast<const CEGUI::utf8*>(translated);
+            }
+            return true;
+        });
+}
+
 #ifdef _WIN32
 int Get_Windows_Primary_Language(const std::string& language)
 {
@@ -73,7 +87,7 @@ int Get_Windows_Primary_Language(const std::string& language)
     else if (language.compare("es") == 0) {
         return LANG_SPANISH;
     }
-    else if (language.compare("fi") == 0) {
+    else if (language == "fi" || language == "fi_FI") {
         return LANG_FINNISH;
     }
     else if (language.compare("fr") == 0) {
@@ -124,10 +138,13 @@ void I18N_Set_Language(const std::string& language)
 {
     selected_language = language;
 #ifdef _WIN32
+    _putenv_s("LANGUAGE", language.c_str());
     int primary_language = Get_Windows_Primary_Language(language);
     int sub_language = Get_Windows_Sub_Language(language);
+    if (primary_language == LANG_FINNISH)
+        sub_language = SUBLANG_DEFAULT;
 
-    bool success = SUCCEEDED(SetThreadLocale(MAKELCID(MAKELANGID(primary_language, sub_language), SORT_DEFAULT)));
+    bool success = SetThreadLocale(MAKELCID(MAKELANGID(primary_language, sub_language), SORT_DEFAULT)) != FALSE;
 
     if (!success) {
         TSC_DEBUG_LOG("Failed to set translation locale to " << primary_language << " " << sub_language

@@ -966,13 +966,13 @@ void Path::Editor_Activate(void)
     // show path moving line
     CEGUI::Combobox* combobox_line = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "path_show_line"));
 
-    combobox_line->addItem(new CEGUI::ListboxTextItem("show"));
-    combobox_line->addItem(new CEGUI::ListboxTextItem("hide"));
+    combobox_line->addItem(new CEGUI::ListboxTextItem(UTF8_("show"), 1));
+    combobox_line->addItem(new CEGUI::ListboxTextItem(UTF8_("hide"), 0));
 
     if (m_show_line)
-        combobox_line->setText("show");
+        combobox_line->setText(UTF8_("show"));
     else
-        combobox_line->setText("hide");
+        combobox_line->setText(UTF8_("hide"));
 
     combobox_line->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Path::Editor_Show_Line_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Show Line"), UTF8_("Wether or not to show the path's moving line ingame."), combobox_line);
@@ -980,14 +980,14 @@ void Path::Editor_Activate(void)
     // move type
     CEGUI::Combobox* combobox = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "path_move_type"));
 
-    combobox->addItem(new CEGUI::ListboxTextItem("mirror"));
-    combobox->addItem(new CEGUI::ListboxTextItem("rewind"));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("mirror"), 0));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("rewind"), 1));
 
     if (m_rewind) {
-        combobox->setText("rewind");
+        combobox->setText(UTF8_("rewind"));
     }
     else {
-        combobox->setText("mirror");
+        combobox->setText(UTF8_("mirror"));
     }
 
     combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Path::Editor_Move_Type_Select, this));
@@ -1422,10 +1422,10 @@ bool Path::Editor_Show_Line_Select(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
 
-    if (item->getText() == "show")
-        Set_Show_Line(true);
-    else
-        Set_Show_Line(false);
+    if (!item)
+        return false;
+
+    Set_Show_Line(item->getID() != 0);
 
     return true;
 }
@@ -1434,14 +1434,10 @@ bool Path::Editor_Move_Type_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
-    std::string str_text = item->getText().c_str();
+    if (!item)
+        return false;
 
-    if (str_text.compare("mirror") == 0) {
-        Set_Rewind(false);
-    }
-    else {
-        Set_Rewind(true);
-    }
+    Set_Rewind(item->getID() != 0);
 
     return true;
 }

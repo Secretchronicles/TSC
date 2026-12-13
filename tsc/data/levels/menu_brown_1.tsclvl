@@ -2030,7 +2030,12 @@ touched = false
 
 UIDS[219].on_touch do |other|
   if touched == false and other.player?
-    Level.display_info_message("The door is open. Come in.")
+    Level.display_info_message(Std::I18n.text(
+      "en" => "The door is open. Come in.",
+      "de" => "Die Tür ist offen. Komm herein.",
+      "fi" => "Ovi on auki. Tule sisään.",
+      "es" => "La puerta está abierta. Pasa."
+    ))
     touched = true
   end
 end

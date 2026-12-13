@@ -72,7 +72,6 @@ void MenuOptions::Init(void)
 void MenuOptions::Init_GUI(void)
 {
     MenuBase::Init_GUI();
-    CEGUI::WindowManager& wmgr = CEGUI::WindowManager::getSingleton();
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
 
     // back button
@@ -83,22 +82,22 @@ void MenuOptions::Init_GUI(void)
     // Tab Control
     m_tabcontrol = static_cast<CEGUI::TabControl*>(p_root->getChild("options/window_options/tabcontrol_main"));
     // tab game
-    CEGUI::Window* tabwindow = wmgr.loadLayoutFromFile("menu/tab_game.layout");
+    CEGUI::Window* tabwindow = Load_Translated_Layout("menu/tab_game.layout");
     m_tabcontrol->addTab(tabwindow);
     // tab video
-    tabwindow = wmgr.loadLayoutFromFile("menu/tab_video.layout");
+    tabwindow = Load_Translated_Layout("menu/tab_video.layout");
     m_tabcontrol->addTab(tabwindow);
     // tab audio
-    tabwindow = wmgr.loadLayoutFromFile("menu/tab_audio.layout");
+    tabwindow = Load_Translated_Layout("menu/tab_audio.layout");
     m_tabcontrol->addTab(tabwindow);
     // tab keyboard
-    tabwindow = wmgr.loadLayoutFromFile("menu/tab_keyboard.layout");
+    tabwindow = Load_Translated_Layout("menu/tab_keyboard.layout");
     m_tabcontrol->addTab(tabwindow);
     // tab joystick
-    tabwindow = wmgr.loadLayoutFromFile("menu/tab_joystick.layout");
+    tabwindow = Load_Translated_Layout("menu/tab_joystick.layout");
     m_tabcontrol->addTab(tabwindow);
     // tab editor
-    tabwindow = wmgr.loadLayoutFromFile("menu/tab_editor.layout");
+    tabwindow = Load_Translated_Layout("menu/tab_editor.layout");
     m_tabcontrol->addTab(tabwindow);
 
     Init_GUI_Game();

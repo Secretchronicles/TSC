@@ -59,8 +59,7 @@ Hud::Hud()
     load_hud_images_into_cegui();
 
     mp_hud_root = static_cast<CEGUI::FrameWindow*>(
-        CEGUI::WindowManager::getSingleton()
-        .loadLayoutFromFile("hud.layout"));
+        Load_Translated_Layout("hud.layout"));
 
     mp_points_label   = mp_hud_root->getChild("points");
     mp_time_label     = mp_hud_root->getChild("time");
@@ -77,10 +76,10 @@ Hud::Hud()
         .getRootWindow()
         ->addChild(mp_hud_root);
 
-    mp_warning_text = CEGUI::WindowManager::getSingleton().loadLayoutFromFile("warning.layout");
+    mp_warning_text = Load_Translated_Layout("warning.layout");
     CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->addChild(mp_warning_text);
 
-    mp_editor_caption = CEGUI::WindowManager::getSingleton().loadLayoutFromFile("editor_cinematic_caption.layout");
+    mp_editor_caption = Load_Translated_Layout("editor_cinematic_caption.layout");
     CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->addChild(mp_editor_caption);
 
     // Hide by default

@@ -6235,6 +6235,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="                   - THE BEACH -&#10;&#10;Water can be fun, but beware of deep sea.&#10;"/>
+    <property name="text-de" value="– DER STRAND –&#10;&#10;Im Wasser kannst du Spaß haben, aber hüte dich vor der Tiefsee."/>
+    <property name="text-fi" value="– RANTA –&#10;&#10;Vedessä on hauskaa, mutta varo syvää merta."/>
+    <property name="text-es" value="– LA PLAYA –&#10;&#10;El agua puede ser divertida, pero ten cuidado en alta mar."/>
   </box>
   <item>
     <property name="posx" value="82"/>

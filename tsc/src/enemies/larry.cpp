@@ -484,9 +484,9 @@ void Larry::Editor_Activate()
     // direction
     CEGUI::Combobox* p_combobox = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "editor_larry_direction"));
 
-    p_combobox->addItem(new CEGUI::ListboxTextItem("left"));
-    p_combobox->addItem(new CEGUI::ListboxTextItem("right"));
-    p_combobox->setText(Get_Direction_Name(m_start_direction));
+    p_combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("left"), DIR_LEFT));
+    p_combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("right"), DIR_RIGHT));
+    p_combobox->setText(UTF8_(Get_Direction_Name(m_start_direction).c_str()));
     p_combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Larry::On_Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Starting direction."), p_combobox);
 
@@ -498,7 +498,7 @@ bool Larry::On_Editor_Direction_Select(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& args = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* p_item = static_cast<CEGUI::Combobox*>(args.window)->getSelectedItem();
 
-    Set_Direction(Get_Direction_Id(p_item->getText().c_str()));
+    Set_Direction(static_cast<ObjectDirection>(p_item->getID()));
 
     return true;
 }

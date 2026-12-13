@@ -180,6 +180,10 @@ cat > "$site/index.html" <<EOF
 EOF
 
 cp "$site/index.html" "$work/keep-original.html"
+german_site="$work/website/de/download"
+mkdir -p "$german_site"
+cp "$work/keep-original.html" "$german_site/index.html"
+
 
 out="$work/run.log"
 GH_FAKE_RELEASE="$rel" GH_REPO="$REPO" PATH="$work/bin:$PATH" \
@@ -188,6 +192,12 @@ rc=$?
 page="$(cat "$site/index.html")"
 
 [ "$rc" = 0 ] && ok "it runs" || { fail "it exited $rc"; sed 's/^/      /' "$out"; }
+if grep -qF "$PUB_SHA" "$german_site/index.html" && grep -qF "$EXPECT_SHA" "$german_site/index.html"; then
+    ok "the German page gets both published and computed checksums"
+else
+    fail "checksums are missing on the German page"
+fi
+
 
 case "$page" in
   *"$PUB_SHA"*) ok "a published checksum is used as it is (the beta2 AppImage case)" ;;
@@ -280,10 +290,12 @@ cp "$work/keep.html" "$site/index.html"
 
 # A newly published disk image needs a link even when there was no macOS table.
 refresh="$root/.github/scripts/update-download-pages.py"
-mkdir -p "$work/new-site/en/download"
+mkdir -p "$work/new-site/en/download" "$work/new-site/de/download"
 new_page="$work/new-site/en/download/index.html"
 printf '%s\n' '<h2 id="beta-version">Beta</h2>' '<p>Old beta</p>' '<h2>Stable</h2>' > "$new_page"
 cp "$new_page" "$work/before.html"
+german_page="$work/new-site/de/download/index.html"
+cp "$new_page" "$german_page"
 touch "$rel/.tags/v2.2.0-beta3"
 if GH_FAKE_RELEASE="$rel" GH_REPO="$REPO" PATH="$work/bin:$PATH" python3 "$refresh" v2.2.0-beta3 "$work/new-site" && cmp -s "$work/before.html" "$new_page"; then
     ok "empty releases preserve the beta table"
@@ -301,6 +313,13 @@ if GH_FAKE_RELEASE="$rel" GH_REPO="$REPO" PATH="$work/bin:$PATH" python3 "$refre
     ok "tag refresh creates a macOS download link and shows its checksum"
 else
     fail "tag refresh misses the new macOS download link or checksum"
+fi
+
+if grep -q 'Betaversion' "$german_page" && grep -q 'Prüfsummen' "$german_page" &&
+   grep -qF "$PUB_SHA" "$german_page"; then
+    ok "tag refresh creates a German beta table with the new checksum"
+else
+    fail "German beta table or checksum is missing"
 fi
 
 # Redirect package downloads only after the release carries the relevant files.

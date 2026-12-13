@@ -14871,6 +14871,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="                     -THE HILLS-&#10;&#10;A wide open area for you to explore.&#10;"/>
+    <property name="text-de" value="– DIE HÜGEL –&#10;&#10;Ein weites, offenes Gebiet zum Erkunden."/>
+    <property name="text-fi" value="– KUKKULAT –&#10;&#10;Laaja avoin alue tutkittavaksi."/>
+    <property name="text-es" value="– LAS COLINAS –&#10;&#10;Una amplia zona abierta para explorar."/>
   </box>
   <box>
     <property name="posx" value="128"/>

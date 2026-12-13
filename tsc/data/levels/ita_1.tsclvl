@@ -5162,6 +5162,9 @@
 		<Property name="invisible" value="0" />
 		<Property name="useable_count" value="-1" />
 		<Property name="text" value="CAUTION!&lt;br/&gt;Rokko is very angry!&lt;br/&gt;" />
+		<Property name="text-de" value="VORSICHT!&#10;Rokko ist sehr wütend!"/>
+		<Property name="text-fi" value="VARO!&#10;Rokko on todella vihainen!"/>
+		<Property name="text-es" value="¡CUIDADO!&#10;¡Rokko está muy enfadado!"/>
 	</box>
 	<sprite>
 		<Property name="posx" value="5692" />

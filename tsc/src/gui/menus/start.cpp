@@ -301,7 +301,7 @@ void MenuStart::Load_Selected(void)
         CEGUI::ListboxItem* item = listbox_campaigns->getFirstSelectedItem();
 
         if (item) {
-            Load_Campaign(item->getText().c_str());
+            Load_Campaign(static_cast<const Campaign*>(item->getUserData())->m_name);
         }
     }
     // World
@@ -310,7 +310,7 @@ void MenuStart::Load_Selected(void)
         CEGUI::ListboxItem* item = listbox_worlds->getFirstSelectedItem();
 
         if (item) {
-            Load_World(item->getText().c_str());
+            Load_World(static_cast<const Overworld*>(item->getUserData())->Get_Name());
         }
     }
     // Level
@@ -435,7 +435,10 @@ void MenuStart::Update_Lists(void)
     for (vector<Campaign*>::const_iterator itr = pCampaign_Manager->objects.begin(); itr != pCampaign_Manager->objects.end(); ++itr) {
         Campaign* campaign = (*itr);
 
-        CEGUI::ListboxTextItem* item = new CEGUI::ListboxTextItem(reinterpret_cast<const CEGUI::utf8*>(campaign->m_name.c_str()));
+        const char* name = campaign->m_name.c_str();
+        if (campaign->m_user == 0)
+            name = pgettext_expr("campaign name", name);
+        CEGUI::ListboxTextItem* item = new CEGUI::ListboxTextItem(reinterpret_cast<const CEGUI::utf8*>(name));
         item->setUserData(campaign);
         // is in game dir
         if (campaign->m_user == 0) {
@@ -467,7 +470,7 @@ void MenuStart::Update_Lists(void)
 
     // overworld names
     for (vector<Overworld*>::const_iterator itr = pOverworld_Manager->objects.begin(); itr != pOverworld_Manager->objects.end(); ++itr) {
-        const Overworld* world = *itr;
+        Overworld* world = *itr;
 
         if (!world->Is_Visible()) {
 #ifdef _DEBUG
@@ -478,7 +481,8 @@ void MenuStart::Update_Lists(void)
 #endif
         }
 
-        CEGUI::ListboxTextItem* item = new CEGUI::ListboxTextItem(reinterpret_cast<const CEGUI::utf8*>(world->Get_Name().c_str()));
+        CEGUI::ListboxTextItem* item = new CEGUI::ListboxTextItem(reinterpret_cast<const CEGUI::utf8*>(world->Get_Display_Name()));
+        item->setUserData(world);
         // is in game dir
         if (world->Get_Source() == 0) {
             item->setTextColours(CEGUI::Colour(1, 0.8f, 0.6f));
@@ -600,8 +604,7 @@ bool MenuStart::Open_Campaign_Editor(Campaign* campaign)
         return false;
 
     m_edited_campaign = campaign;
-    auto& windows = CEGUI::WindowManager::getSingleton();
-    m_campaign_editor = windows.loadLayoutFromFile("menu/campaign_editor.layout");
+    m_campaign_editor = Load_Translated_Layout("menu/campaign_editor.layout");
     m_gui_window->addChild(m_campaign_editor);
     m_campaign_editor->setText(campaign ? UTF8_("Edit Campaign") : UTF8_("New Campaign"));
     m_campaign_editor->getChild("name_label")->setText(UTF8_("Name"));
@@ -754,7 +757,10 @@ bool MenuStart::Campaign_Select(const CEGUI::EventArgs& event)
     // set description
     if (item) {
         const auto* campaign = static_cast<const Campaign*>(item->getUserData());
-        editbox_campaign_description->setText(reinterpret_cast<const CEGUI::utf8*>(campaign->m_description.c_str()));
+        const char* description = campaign->m_description.c_str();
+        if (campaign->m_user == 0 && *description)
+            description = pgettext_expr("campaign description", description);
+        editbox_campaign_description->setText(reinterpret_cast<const CEGUI::utf8*>(description));
     }
     // clear
     else {
@@ -771,7 +777,7 @@ bool MenuStart::Campaign_Select_final_list(const CEGUI::EventArgs& event)
 
     // load campaign
     if (item) {
-        Load_Campaign(item->getText().c_str());
+        Load_Campaign(static_cast<const Campaign*>(item->getUserData())->m_name);
     }
 
     return true;
@@ -789,7 +795,7 @@ bool MenuStart::World_Select(const CEGUI::EventArgs& event)
     // set description
     if (item) {
         // todo : should be from the path not name (more unique)
-        const auto* world = pOverworld_Manager->Get_from_Name(item->getText().c_str());
+        const auto* world = static_cast<const Overworld*>(item->getUserData());
         std::string description = world->Get_Comment();
         const auto prefix = Collection::World_Prefix(world->Get_Name());
         const auto& records = pLevel_Manager->m_game_values.global;
@@ -817,7 +823,7 @@ bool MenuStart::World_Select_final_list(const CEGUI::EventArgs& event)
 
     // load world
     if (item) {
-        Load_World(item->getText().c_str());
+        Load_World(static_cast<const Overworld*>(item->getUserData())->Get_Name());
     }
 
     return true;

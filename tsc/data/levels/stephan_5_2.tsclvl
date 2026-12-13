@@ -2934,6 +2934,9 @@
 		<Property name="invisible" value="0" />
 		<Property name="useable_count" value="-1" />
 		<Property name="text" value="Gratulation! This is the End of the Stephae Levelset!&lt;br/&gt;&lt;br/&gt;Stay tune for more Levels ;)&lt;br/&gt;&lt;br/&gt;Weeeeeeeeeeeeeeeeeeeee;)&lt;br/&gt;" />
+		<Property name="text-de" value="Glückwunsch! Du hast das Ende der Stephae-Levelreihe erreicht!&#10;&#10;Weitere Level folgen ;)&#10;&#10;Juhuuuuuuuu! ;)"/>
+		<Property name="text-fi" value="Onnittelut! Pääsit Stephae-kenttäsarjan loppuun!&#10;&#10;Lisää kenttiä on tulossa ;)&#10;&#10;Jippiiiiii! ;)"/>
+		<Property name="text-es" value="¡Enhorabuena! ¡Has llegado al final de los niveles de Stephae!&#10;&#10;Habrá más niveles ;)&#10;&#10;¡Bieeeeeen! ;)"/>
 	</box>
 	<sprite>
 		<Property name="posx" value="782" />

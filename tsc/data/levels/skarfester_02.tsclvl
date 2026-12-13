@@ -18022,6 +18022,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="              - THE CATACOMBS -&#10;&#10;An ancient place full of traps. &#10;Choose the right path.&#10;"/>
+    <property name="text-de" value="– DIE KATAKOMBEN –&#10;&#10;Ein uralter Ort voller Fallen.&#10;Wähle den richtigen Weg."/>
+    <property name="text-fi" value="– KATAKOMBIT –&#10;&#10;Ikivanha paikka täynnä ansoja.&#10;Valitse oikea reitti."/>
+    <property name="text-es" value="– LAS CATACUMBAS –&#10;&#10;Un lugar antiguo lleno de trampas.&#10;Elige el camino correcto."/>
   </box>
   <sprite>
     <property name="posx" value="1256"/>

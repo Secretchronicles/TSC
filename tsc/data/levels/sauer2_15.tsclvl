@@ -5346,7 +5346,12 @@
   <script>furball_count = 0
 
 UIDS[653].on_activate do
-  Level.display_info_message("He stole all our gems! Get him!")
+  Level.display_info_message(Std::I18n.text(
+      "en" => "He stole all our gems! Get him!",
+      "de" => "Er hat alle unsere Edelsteine gestohlen! Schnappt ihn!",
+      "fi" => "Hän varasti kaikki jalokivemme! Ottakaa hänet kiinni!",
+      "es" => "¡Se ha llevado todas nuestras gemas! ¡Atrápalo!"
+    ))
 
   timer = Timer.new(400, true) {
       fb = Furball.new

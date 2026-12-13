@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../core/i18n.hpp"
 #include "../core/global_basic.hpp"
 #include "../gui/menu_data.hpp"
 #include "../core/game_core.hpp"
@@ -69,7 +70,7 @@ void MenuBase::Init_GUI(void)
         return;
     }
 
-    m_gui_window = CEGUI::WindowManager::getSingleton().loadLayoutFromFile(m_layout_file.c_str());
+    m_gui_window = Load_Translated_Layout(m_layout_file.c_str());
     CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->addChild(m_gui_window);
 }
 

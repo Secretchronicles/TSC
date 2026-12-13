@@ -3,7 +3,7 @@
 # fill-download-checksums.py <website-root> [--upload] [--limit-mb N] [--dry-run]
 #                            [--keep-missing]
 #
-# Make the website's download pages (en/es/fi/download/index.html) say exactly
+# Make the website's download pages (en/es/fi/de/download/index.html) say exactly
 # what the GitHub releases hold: every file that IS there gets its checksums, and
 # a row for a file that is NOT there is removed. Nothing else on the page is
 # touched.
@@ -51,7 +51,7 @@
 import os, re, sys, html, hashlib, subprocess, tempfile
 
 REPO = os.environ.get("GH_REPO", "Secretchronicles/TSC")
-LANGS = ("en", "es", "fi")
+LANGS = ("en", "es", "fi", "de")
 # Only follow links that point at a release of this repository.
 URL_RE = re.compile(
     r"https://github\.com/([^/\s\"]+/[^/\s\"]+)/releases/download/([^/\s\"]+)/([^\"\s<>]+)")

@@ -169,6 +169,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="This box contains 3 ghost berries.&#10;Don't waste them.&#10;"/>
+    <property name="text-de" value="Diese Kiste enthält drei Geisterbeeren.&#10;Verschwende sie nicht."/>
+    <property name="text-fi" value="Tässä laatikossa on kolme aavemarjaa.&#10;Älä tuhlaa niitä."/>
+    <property name="text-es" value="Esta caja contiene tres bayas fantasma.&#10;No las desperdicies."/>
   </box>
   <sprite>
     <property name="posx" value="0"/>
@@ -13666,6 +13669,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="                   -LONG NIGHT-&#10;&#10;It's not a good idea to go outside after dark.&#10;"/>
+    <property name="text-de" value="– LANGE NACHT –&#10;&#10;Nach Einbruch der Dunkelheit solltest du lieber nicht nach draußen gehen."/>
+    <property name="text-fi" value="– PITKÄ YÖ –&#10;&#10;Ulos ei kannata mennä pimeän tultua."/>
+    <property name="text-es" value="– NOCHE LARGA –&#10;&#10;No es buena idea salir cuando oscurece."/>
   </box>
   <particle_emitter>
     <property name="posx" value="7184"/>

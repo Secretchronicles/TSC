@@ -139,14 +139,14 @@ void LevelSettings::Init(void)
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
 
     // GUI
-    m_gui_window = wmgr.loadLayoutFromFile("level_settings/main.layout");
+    m_gui_window = Load_Translated_Layout("level_settings/main.layout");
     p_root->addChild(m_gui_window);
 
     // Tab Control
     m_tabcontrol = static_cast<CEGUI::TabControl*>(p_root->getChild("level_settings/tabcontrol_main"));
-    m_tabcontrol->addTab(wmgr.loadLayoutFromFile("level_settings/tab_main.layout"));
-    m_tabcontrol->addTab(wmgr.loadLayoutFromFile("level_settings/tab_background.layout"));
-    auto* effects = wmgr.loadLayoutFromFile("level_settings/tab_global_effect.layout");
+    m_tabcontrol->addTab(Load_Translated_Layout("level_settings/tab_main.layout"));
+    m_tabcontrol->addTab(Load_Translated_Layout("level_settings/tab_background.layout"));
+    auto* effects = Load_Translated_Layout("level_settings/tab_global_effect.layout");
     m_tabcontrol->addTab(effects);
     effects->getChild("text_ambient_light")->setText(UTF8_("Ambient brightness (%)"));
     auto* ambient_light = static_cast<CEGUI::Spinner*>(effects->getChild("spinner_ambient_light"));
@@ -156,8 +156,8 @@ void LevelSettings::Init(void)
     const auto sun = m_level->Get_Authored_Sun_Light();
     static_cast<CEGUI::Spinner*>(effects->getChild("spinner_sun_angle"))->setCurrentValue(sun.angle);
     static_cast<CEGUI::Spinner*>(effects->getChild("spinner_sun_strength"))->setCurrentValue(sun.strength * 100.0f);
-    m_tabcontrol->addTab(wmgr.loadLayoutFromFile("level_settings/tab_script.layout"));
-    auto* course_clear_tab = wmgr.loadLayoutFromFile("level_settings/tab_course_clear.layout");
+    m_tabcontrol->addTab(Load_Translated_Layout("level_settings/tab_script.layout"));
+    auto* course_clear_tab = Load_Translated_Layout("level_settings/tab_course_clear.layout");
     course_clear_tab->setText(UTF8_("Finish Music"));
     m_tabcontrol->addTab(course_clear_tab);
     course_clear_tab->getChild("instructions")->setText(
@@ -210,7 +210,7 @@ void LevelSettings::Init(void)
     m_slider_difficulty->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&LevelSettings::Slider_Difficulty_Changed, this));
 
     m_text_difficulty_name = m_tabcontrol->getChild("level_settings_tab_main/text_difficulty_name");
-    m_text_difficulty_name->setText(Get_Difficulty_Name(m_level->Get_Difficulty()));
+    m_text_difficulty_name->setText(reinterpret_cast<const CEGUI::utf8*>(Get_Difficulty_Name(m_level->Get_Difficulty()).c_str()));
 
     // music filename
     CEGUI::Combobox* combo_music_filename = static_cast<CEGUI::Combobox*>(m_tabcontrol->getChild("level_settings_tab_main/combo_music_filename"));
@@ -251,9 +251,15 @@ void LevelSettings::Init(void)
     CEGUI::Combobox* combo_land_type = static_cast<CEGUI::Combobox*>(m_tabcontrol->getChild("level_settings_tab_main/combo_land_type"));
     // add all types
     for (unsigned int i = 0; i < LLT_LAST; i++) {
-        combo_land_type->addItem(new CEGUI::ListboxTextItem(Get_Level_Land_Type_Name(static_cast<LevelLandType>(i)), i));
+        combo_land_type->addItem(new CEGUI::ListboxTextItem(UTF8_(Get_Level_Land_Type_Name(static_cast<LevelLandType>(i)).c_str()), i));
     }
-    combo_land_type->setText(Get_Level_Land_Type_Name(m_level->Get_Land_Type()).c_str());
+    combo_land_type->setReadOnly(true);
+    const auto land_type = m_level->Get_Land_Type();
+    if (land_type < LLT_LAST) {
+        auto* current = combo_land_type->getListboxItemFromIndex(land_type);
+        combo_land_type->setItemSelectState(current, true);
+        combo_land_type->setText(current->getText());
+    }
     // description
     CEGUI::MultiLineEditbox* multieditbox_description = static_cast<CEGUI::MultiLineEditbox*>(m_tabcontrol->getChild("level_settings_tab_main/multieditbox_description"));
     multieditbox_description->setText(reinterpret_cast<const CEGUI::utf8*>(m_level->Get_Description().c_str()));
@@ -272,9 +278,11 @@ void LevelSettings::Init(void)
 
     // unload after exit
     CEGUI::Combobox* combo_unload_after_exit = static_cast<CEGUI::Combobox*>(m_tabcontrol->getChild("level_settings_tab_main/unload_after_exit"));
-    combo_unload_after_exit->addItem(new CEGUI::ListboxTextItem("Do not unload", 0));
-    combo_unload_after_exit->addItem(new CEGUI::ListboxTextItem("Unload", 1));
-    combo_unload_after_exit->setText(m_level->Unloads_After_Exit() ? "Unload" : "Do not unload");
+    combo_unload_after_exit->addItem(new CEGUI::ListboxTextItem(UTF8_("Do not unload"), 0));
+    combo_unload_after_exit->addItem(new CEGUI::ListboxTextItem(UTF8_("Unload"), 1));
+    const bool unload = m_level->Unloads_After_Exit();
+    combo_unload_after_exit->setText(unload ? UTF8_("Unload") : UTF8_("Do not unload"));
+    combo_unload_after_exit->setItemSelectState(combo_unload_after_exit->getListboxItemFromIndex(unload ? 1 : 0), true);
 
     //////////////////// Background ////////////////////
 
@@ -291,10 +299,10 @@ void LevelSettings::Init(void)
     listbox->subscribeEvent(CEGUI::Listbox::EventSelectionChanged, CEGUI::Event::Subscriber(&LevelSettings::Set_Background_Image, this));
     // type
     CEGUI::Combobox* combobox = static_cast<CEGUI::Combobox*>(m_tabcontrol->getChild("level_settings_tab_background/combo_bg_image_type"));
-    combobox->addItem(new CEGUI::ListboxTextItem(Background::Get_Type_Name(BG_NONE)));
-    combobox->addItem(new CEGUI::ListboxTextItem(Background::Get_Type_Name(BG_IMG_TOP)));
-    combobox->addItem(new CEGUI::ListboxTextItem(Background::Get_Type_Name(BG_IMG_BOTTOM)));
-    combobox->addItem(new CEGUI::ListboxTextItem(Background::Get_Type_Name(BG_IMG_ALL)));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("Disabled"), BG_NONE));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("Top"), BG_IMG_TOP));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("Bottom"), BG_IMG_BOTTOM));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("All"), BG_IMG_ALL));
     combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&LevelSettings::Update_BG_Image, this));
     // speed
     spinner = static_cast<CEGUI::Spinner*>(m_tabcontrol->getChild("level_settings_tab_background/spinner_bg_image_speed_x"));
@@ -543,7 +551,9 @@ void LevelSettings::Leave(void)
     // difficulty
     m_level->Set_Difficulty(static_cast<CEGUI::Spinner*>(m_tabcontrol->getChild("level_settings_tab_main/spinner_difficulty"))->getCurrentValue());
     // land type
-    m_level->Set_Land_Type(Get_Level_Land_Type_Id(static_cast<CEGUI::Combobox*>(m_tabcontrol->getChild("level_settings_tab_main/combo_land_type"))->getText().c_str()));
+    const auto* land_types = static_cast<CEGUI::Combobox*>(m_tabcontrol->getChild("level_settings_tab_main/combo_land_type"));
+    if (const auto* land_type = land_types->getSelectedItem())
+        m_level->Set_Land_Type(static_cast<LevelLandType>(land_type->getID()));
     // description
     m_level->Set_Description(static_cast<CEGUI::MultiLineEditbox*>(m_tabcontrol->getChild("level_settings_tab_main/multieditbox_description"))->getText().c_str());
 
@@ -708,8 +718,16 @@ bool LevelSettings::Set_Background_Image(const CEGUI::EventArgs& event)
         fs::path background_filename = background->m_image_1_filename;
 
         // type
-        m_tabcontrol->getChild("level_settings_tab_background/combo_bg_image_type")
-            ->setText(reinterpret_cast<const CEGUI::utf8*>(background->Get_Type_Name().c_str()));
+        auto* type = static_cast<CEGUI::Combobox*>(m_tabcontrol->getChild("level_settings_tab_background/combo_bg_image_type"));
+        type->clearAllSelections();
+        type->setText(UTF8_(background->Get_Type_Name().c_str()));
+        for (size_t index = 0; index < type->getItemCount(); ++index) {
+            auto* choice = type->getListboxItemFromIndex(index);
+            if (choice->getID() == static_cast<size_t>(background->m_type)) {
+                type->setItemSelectState(choice, true);
+                break;
+            }
+        }
         // filename
         CEGUI::Combobox* combobox = static_cast<CEGUI::Combobox*>(m_tabcontrol->getChild("level_settings_tab_background/combo_bg_image_name"));
         if (background_filename == fs::path())
@@ -876,7 +894,7 @@ bool LevelSettings::Update_BG_Image(const CEGUI::EventArgs& event)
         return true;
     }
 
-    std::string bg_type = m_tabcontrol->getChild("level_settings_tab_background/combo_bg_image_type")->getText().c_str();
+    const auto* type = static_cast<CEGUI::Combobox*>(m_tabcontrol->getChild("level_settings_tab_background/combo_bg_image_type"))->getSelectedItem();
     std::string bg_name = m_tabcontrol->getChild("level_settings_tab_background/combo_bg_image_name")->getText().c_str();
     float posx = string_to_float((m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_image_posx"))->getText().c_str());
     float posy = string_to_float((m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_image_posy"))->getText().c_str());
@@ -889,7 +907,8 @@ bool LevelSettings::Update_BG_Image(const CEGUI::EventArgs& event)
     // get background
     Background* background = static_cast<Background*>(item->getUserData());
     // set type
-    background->Set_Type(bg_type);
+    if (type)
+        background->Set_Type(static_cast<BackgroundType>(type->getID()));
     // set position
     background->Set_Start_Pos(posx, posy);
     // set position z
@@ -934,7 +953,7 @@ void LevelSettings::Set_Layer_Controls_Enabled(bool enabled)
 void LevelSettings::Clear_Layer_Field(void)
 {
     Set_Layer_Controls_Enabled(false);
-    m_tabcontrol->getChild("level_settings_tab_background/combo_bg_image_type")->setText("Disabled");
+    m_tabcontrol->getChild("level_settings_tab_background/combo_bg_image_type")->setText(UTF8_("Disabled"));
     m_tabcontrol->getChild("level_settings_tab_background/combo_bg_image_name")->setText(UTF8_("(None)"));
     m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_image_posx")->setText("");
     m_tabcontrol->getChild("level_settings_tab_background/editbox_bg_image_posy")->setText("");
@@ -952,7 +971,7 @@ bool LevelSettings::Spinner_Difficulty_Changed(const CEGUI::EventArgs& event)
     float val = spinner->getCurrentValue();
 
     m_slider_difficulty->setCurrentValue(val);
-    m_text_difficulty_name->setText(Get_Difficulty_Name(val));
+    m_text_difficulty_name->setText(reinterpret_cast<const CEGUI::utf8*>(Get_Difficulty_Name(val).c_str()));
 
     return true;
 }
@@ -963,7 +982,7 @@ bool LevelSettings::Slider_Difficulty_Changed(const CEGUI::EventArgs& event)
     float val = static_cast<CEGUI::Slider*>(windowEventArgs.window)->getCurrentValue();
 
     m_spinner_difficulty->setCurrentValue(val);
-    m_text_difficulty_name->setText(Get_Difficulty_Name(val));
+    m_text_difficulty_name->setText(reinterpret_cast<const CEGUI::utf8*>(Get_Difficulty_Name(val).c_str()));
 
     return true;
 }

@@ -8113,6 +8113,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="&#10;&#10;A cave can be a dangerous place, but is often full of surprises.&#10;&#10;Beware the pipes! They may lead to hidden treasure or sudden death!&#10;&#10;But if you look hard enough, one may even lead you to your final destination.&#10;"/>
+    <property name="text-de" value="Eine Höhle kann gefährlich sein, steckt aber oft voller Überraschungen.&#10;&#10;Vorsicht bei den Rohren! Sie können zu versteckten Schätzen oder zum sicheren Tod führen.&#10;&#10;Wenn du genau hinsiehst, bringt dich vielleicht eines ans Ziel."/>
+    <property name="text-fi" value="Luola voi olla vaarallinen, mutta se on usein täynnä yllätyksiä.&#10;&#10;Varo putkia! Ne voivat viedä piilossa olevan aarteen luo tai suoraan surmaan.&#10;&#10;Jos etsit tarkasti, jokin niistä saattaa johdattaa sinut perille."/>
+    <property name="text-es" value="Una cueva puede ser peligrosa, pero suele estar llena de sorpresas.&#10;&#10;¡Cuidado con las tuberías! Pueden llevarte a tesoros ocultos o a una muerte repentina.&#10;&#10;Si buscas bien, puede que una incluso te lleve a tu destino."/>
   </box>
   <box>
     <property name="posx" value="330"/>

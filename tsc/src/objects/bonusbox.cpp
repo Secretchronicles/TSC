@@ -44,11 +44,16 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <memory>
 
 using namespace std;
 
 namespace TSC {
+
+namespace {
+constexpr const char* bonus_box_animations[] = {N_("Default"), N_("Bonus"), N_("Power")};
+}
 
 /* *** *** *** *** *** *** *** *** BonusBox *** *** *** *** *** *** *** *** *** */
 
@@ -544,11 +549,11 @@ void BonusBox::Editor_Activate(void)
     // Animation
     CEGUI::Combobox* combobox = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "editor_bonusbox_animation"));
 
-    combobox->addItem(new CEGUI::ListboxTextItem("Default"));
-    combobox->addItem(new CEGUI::ListboxTextItem("Bonus"));
-    combobox->addItem(new CEGUI::ListboxTextItem("Power"));
+    for (size_t index = 0; index < std::size(bonus_box_animations); ++index)
+        combobox->addItem(new CEGUI::ListboxTextItem(UTF8_(bonus_box_animations[index]), index));
 
-    combobox->setText(reinterpret_cast<const CEGUI::utf8*>(m_anim_type.c_str()));
+    if (!m_anim_type.empty())
+        combobox->setText(UTF8_(m_anim_type.c_str()));
 
     combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&BonusBox::Editor_Animation_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Animation"), UTF8_("Use the Power animation if the box has a good or needed item for this level"), combobox);
@@ -620,8 +625,8 @@ void BonusBox::Editor_Activate(void)
     // gold color
     mp_jewel_color_box = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "editor_bonusbox_jewel_color"));
 
-    mp_jewel_color_box->addItem(new CEGUI::ListboxTextItem("blue"));
-    mp_jewel_color_box->addItem(new CEGUI::ListboxTextItem("red"));
+    mp_jewel_color_box->addItem(new CEGUI::ListboxTextItem(UTF8_("blue"), COL_BLUE));
+    mp_jewel_color_box->addItem(new CEGUI::ListboxTextItem(UTF8_("red"), COL_RED));
 
     mp_jewel_color_box->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&BonusBox::Editor_Jewel_Color_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Jewel color"), UTF8_("Jewel color if the item is a jewel"), mp_jewel_color_box);
@@ -652,7 +657,10 @@ void BonusBox::Editor_State_Update(void)
 
     // Only jewel contents have a color to edit.
     mp_jewel_color_box->setEnabled(m_jewel.has_value());
-    mp_jewel_color_box->setText(m_jewel ? Get_Color_Name(m_jewel->color) : "");
+    if (m_jewel)
+        mp_jewel_color_box->setText(UTF8_(Get_Color_Name(m_jewel->color).c_str()));
+    else
+        mp_jewel_color_box->setText("");
 
 }
 
@@ -661,7 +669,10 @@ bool BonusBox::Editor_Animation_Select(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
 
-    Set_Animation_Type(item->getText().c_str());
+    if (!item)
+        return false;
+
+    Set_Animation_Type(bonus_box_animations[item->getID()]);
 
     return true;
 }
@@ -727,7 +738,7 @@ bool BonusBox::Editor_Jewel_Color_Select(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
 
-    Set_Jewel_Color(Get_Color_Id(item->getText().c_str()));
+    Set_Jewel_Color(static_cast<DefaultColor>(item->getID()));
 
     return true;
 }

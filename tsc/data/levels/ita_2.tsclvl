@@ -2815,6 +2815,9 @@
 		<Property name="invisible" value="0" />
 		<Property name="useable_count" value="-1" />
 		<Property name="text" value="There&apos;s something special on the snowman!&lt;br/&gt;" />
+		<Property name="text-de" value="Auf dem Schneemann ist etwas Besonderes!"/>
+		<Property name="text-fi" value="Lumiukon päällä on jotakin erityistä!"/>
+		<Property name="text-es" value="¡Hay algo especial encima del muñeco de nieve!"/>
 	</box>
 	<sprite>
 		<Property name="posx" value="903" />
@@ -4281,6 +4284,9 @@
 		<Property name="invisible" value="0" />
 		<Property name="useable_count" value="-1" />
 		<Property name="text" value="This is a teleport, you can warp everywhere, in a dangerous place too!&lt;br/&gt;" />
+		<Property name="text-de" value="Dieser Teleporter kann dich überallhin bringen, auch an gefährliche Orte!"/>
+		<Property name="text-fi" value="Tämä teleportti voi siirtää sinut minne tahansa, myös vaaralliseen paikkaan!"/>
+		<Property name="text-es" value="¡Este teletransportador puede llevarte a cualquier sitio, incluso a un lugar peligroso!"/>
 	</box>
 	<sprite>
 		<Property name="posx" value="2868" />
@@ -5697,6 +5703,9 @@
 		<Property name="invisible" value="0" />
 		<Property name="useable_count" value="-1" />
 		<Property name="text" value="The door is closed.&lt;br/&gt;" />
+		<Property name="text-de" value="Die Tür ist geschlossen."/>
+		<Property name="text-fi" value="Ovi on kiinni."/>
+		<Property name="text-es" value="La puerta está cerrada."/>
 	</box>
 	<sprite>
 		<Property name="posx" value="3249" />
@@ -29201,6 +29210,9 @@
 		<Property name="invisible" value="0" />
 		<Property name="useable_count" value="-1" />
 		<Property name="text" value="Hitting that box is impossible, but I can do something with the armadillo...&lt;br/&gt;" />
+		<Property name="text-de" value="Die Kiste kann ich unmöglich treffen, aber mit dem Gürteltier lässt sich etwas anfangen …"/>
+		<Property name="text-fi" value="Tuohon laatikkoon ei voi osua, mutta vyötiäisestä voi olla apua…"/>
+		<Property name="text-es" value="Es imposible golpear esa caja, pero quizá pueda usar el armadillo…"/>
 	</box>
 	<box>
 		<Property name="posx" value="13998" />

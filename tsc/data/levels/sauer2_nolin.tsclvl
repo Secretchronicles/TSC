@@ -7701,6 +7701,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="There are 3 normal and one bonus-&#10;exit in the level.&#10;Find one of them. &#10;"/>
+    <property name="text-de" value="In diesem Level gibt es drei normale Ausgänge und einen Bonusausgang.&#10;Finde einen davon."/>
+    <property name="text-fi" value="Kentässä on kolme tavallista uloskäyntiä ja yksi bonusuloskäynti.&#10;Etsi jokin niistä."/>
+    <property name="text-es" value="Hay tres salidas normales y una de bonificación en el nivel.&#10;Encuentra una de ellas."/>
   </box>
   <item>
     <property name="posx" value="3905"/>

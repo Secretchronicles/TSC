@@ -959,22 +959,22 @@ void MovingPlatform::Editor_Activate(void)
     // move type
     CEGUI::Combobox* combobox = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "editor_moving_platform_move_type"));
 
-    combobox->addItem(new CEGUI::ListboxTextItem("line"));
-    combobox->addItem(new CEGUI::ListboxTextItem("circle"));
-    combobox->addItem(new CEGUI::ListboxTextItem("path"));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("line"), MOVING_PLATFORM_TYPE_LINE));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("circle"), MOVING_PLATFORM_TYPE_CIRCLE));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("path"), MOVING_PLATFORM_TYPE_PATH));
     //combobox->addItem( new CEGUI::ListboxTextItem( "path backwards" ) );
 
     if (m_move_type == MOVING_PLATFORM_TYPE_LINE) {
-        combobox->setText("line");
+        combobox->setText(UTF8_("line"));
     }
     else if (m_move_type == MOVING_PLATFORM_TYPE_CIRCLE) {
-        combobox->setText("circle");
+        combobox->setText(UTF8_("circle"));
     }
     else if (m_move_type == MOVING_PLATFORM_TYPE_PATH_BACKWARDS) {
-        combobox->setText("path backwards");
+        combobox->setText(UTF8_("path backwards"));
     }
     else {
-        combobox->setText("path");
+        combobox->setText(UTF8_("path"));
     }
 
     combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MovingPlatform::Editor_Move_Type_Select, this));
@@ -990,12 +990,12 @@ void MovingPlatform::Editor_Activate(void)
     // direction
     mp_direction_box = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "editor_moving_platform_direction"));
 
-    mp_direction_box->addItem(new CEGUI::ListboxTextItem("up"));
-    mp_direction_box->addItem(new CEGUI::ListboxTextItem("down"));
-    mp_direction_box->addItem(new CEGUI::ListboxTextItem("left"));
-    mp_direction_box->addItem(new CEGUI::ListboxTextItem("right"));
+    mp_direction_box->addItem(new CEGUI::ListboxTextItem(UTF8_("up"), DIR_UP));
+    mp_direction_box->addItem(new CEGUI::ListboxTextItem(UTF8_("down"), DIR_DOWN));
+    mp_direction_box->addItem(new CEGUI::ListboxTextItem(UTF8_("left"), DIR_LEFT));
+    mp_direction_box->addItem(new CEGUI::ListboxTextItem(UTF8_("right"), DIR_RIGHT));
 
-    mp_direction_box->setText(Get_Direction_Name(m_start_direction));
+    mp_direction_box->setText(UTF8_(Get_Direction_Name(m_start_direction).c_str()));
     mp_direction_box->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MovingPlatform::Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Starting direction."), mp_direction_box);
 
@@ -1116,13 +1116,13 @@ void MovingPlatform::Editor_State_Update(void)
             CEGUI::ListboxItem* item = mp_direction_box->findItemWithText("up", NULL);
 
             if (!item) {
-                mp_direction_box->addItem(new CEGUI::ListboxTextItem("up"));
+                mp_direction_box->addItem(new CEGUI::ListboxTextItem(UTF8_("up"), DIR_UP));
             }
 
             item = mp_direction_box->findItemWithText("down", NULL);
 
             if (!item) {
-                mp_direction_box->addItem(new CEGUI::ListboxTextItem("down"));
+                mp_direction_box->addItem(new CEGUI::ListboxTextItem(UTF8_("down"), DIR_DOWN));
             }
         }
     }
@@ -1132,21 +1132,10 @@ bool MovingPlatform::Editor_Move_Type_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
-    std::string str_text = item->getText().c_str();
+    if (!item)
+        return false;
 
-    if (str_text.compare("line") == 0) {
-        Set_Move_Type(MOVING_PLATFORM_TYPE_LINE);
-    }
-    else if (str_text.compare("circle") == 0) {
-        Set_Move_Type(MOVING_PLATFORM_TYPE_CIRCLE);
-    }
-    else if (str_text.compare("path backwards") == 0) {
-        Set_Move_Type(MOVING_PLATFORM_TYPE_PATH_BACKWARDS);
-    }
-    else {
-        Set_Move_Type(MOVING_PLATFORM_TYPE_PATH);
-    }
-
+    Set_Move_Type(static_cast<MovingPlatformType>(item->getID()));
     Editor_State_Update();
 
     return true;
@@ -1168,7 +1157,7 @@ bool MovingPlatform::Editor_Direction_Select(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
 
-    Set_Direction(Get_Direction_Id(item->getText().c_str()), true);
+    Set_Direction(static_cast<ObjectDirection>(item->getID()), true);
 
     return true;
 }

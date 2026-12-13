@@ -13,7 +13,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-TSC_SOURCE_FILES = $(shell find ../../src -iregex '.*\.[ch]pp$$' -print0 | xargs -0)
+TSC_SOURCE_FILES = $(shell find ../../src \( -name '*.cpp' -o -name '*.hpp' \) | LC_ALL=C sort)
 PO_FILES = $(wildcard *.po)
 
 checkpo:
@@ -43,7 +43,9 @@ potfile:
 		--package-name='Secretchronicles' \
 		$(TSC_SOURCE_FILES) -o Secretchronicles.pot.tmp
 	python3 extract-image-names.py >> Secretchronicles.pot.tmp
-	mv Secretchronicles.pot.tmp Secretchronicles.pot
+	python3 extract-game-data.py >> Secretchronicles.pot.tmp
+	msguniq Secretchronicles.pot.tmp -o Secretchronicles.pot
+	rm Secretchronicles.pot.tmp
 
 %.po: Secretchronicles.pot
 	msgmerge -U $@ $<

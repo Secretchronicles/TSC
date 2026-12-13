@@ -900,6 +900,9 @@
 		<Property name="invisible" value="0" />
 		<Property name="useable_count" value="-1" />
 		<Property name="text" value="&lt;br/&gt;&lt;br/&gt;&lt;br/&gt;HINT: Blue will always lead you to safety but not always to where you want to go.&lt;br/&gt;&lt;br/&gt;Choose other colors to your risk or reward!&lt;br/&gt;" />
+		<Property name="text-de" value="HINWEIS: Blau bringt dich immer in Sicherheit, aber nicht unbedingt dorthin, wo du hinwillst.&#10;&#10;Die anderen Farben können sich lohnen oder gefährlich sein!"/>
+		<Property name="text-fi" value="VIHJE: Sininen johtaa aina turvaan, muttei välttämättä sinne, minne haluat.&#10;&#10;Muiden värien valinta voi kannattaa tai olla vaarallista!"/>
+		<Property name="text-es" value="PISTA: El azul siempre te lleva a un lugar seguro, aunque no siempre a donde quieres ir.&#10;&#10;¡Con los otros colores puedes ganar o arriesgarte!"/>
 	</box>
 	<sprite>
 		<Property name="posx" value="34" />
@@ -1100,6 +1103,9 @@
 		<Property name="invisible" value="0" />
 		<Property name="useable_count" value="-1" />
 		<Property name="text" value="HINT: Colors always match.  Green to green, blue to blue, yellow to yellow, and gray to gray.&lt;br/&gt;" />
+		<Property name="text-de" value="HINWEIS: Gleiche Farben gehören zusammen. Grün zu Grün, Blau zu Blau, Gelb zu Gelb und Grau zu Grau."/>
+		<Property name="text-fi" value="VIHJE: Samanväriset kuuluvat yhteen. Vihreä vihreään, sininen siniseen, keltainen keltaiseen ja harmaa harmaaseen."/>
+		<Property name="text-es" value="PISTA: Los colores siempre coinciden. Verde con verde, azul con azul, amarillo con amarillo y gris con gris."/>
 	</box>
 	<sprite>
 		<Property name="posx" value="172" />

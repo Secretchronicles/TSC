@@ -293,20 +293,20 @@ void Beetle::Editor_Activate()
 
     // direction
     CEGUI::Combobox* p_combo = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "editor_beetle_direction"));
-    p_combo->addItem(new CEGUI::ListboxTextItem("left"));
-    p_combo->addItem(new CEGUI::ListboxTextItem("right"));
-    p_combo->setText(Get_Direction_Name(m_start_direction));
+    p_combo->addItem(new CEGUI::ListboxTextItem(UTF8_("left"), DIR_LEFT));
+    p_combo->addItem(new CEGUI::ListboxTextItem(UTF8_("right"), DIR_RIGHT));
+    p_combo->setText(UTF8_(Get_Direction_Name(m_start_direction).c_str()));
     p_combo->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Beetle::Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Starting direction."), p_combo);
 
     // color
     p_combo = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "editor_beetle_color"));
-    p_combo->addItem(new CEGUI::ListboxTextItem("blue"));
-    p_combo->addItem(new CEGUI::ListboxTextItem("green"));
-    p_combo->addItem(new CEGUI::ListboxTextItem("red"));
-    p_combo->addItem(new CEGUI::ListboxTextItem("violet"));
-    p_combo->addItem(new CEGUI::ListboxTextItem("yellow"));
-    p_combo->setText(Get_Color_Name(m_color));
+    p_combo->addItem(new CEGUI::ListboxTextItem(UTF8_("blue"), COL_BLUE));
+    p_combo->addItem(new CEGUI::ListboxTextItem(UTF8_("green"), COL_GREEN));
+    p_combo->addItem(new CEGUI::ListboxTextItem(UTF8_("red"), COL_RED));
+    p_combo->addItem(new CEGUI::ListboxTextItem(UTF8_("violet"), COL_VIOLET));
+    p_combo->addItem(new CEGUI::ListboxTextItem(UTF8_("yellow"), COL_YELLOW));
+    p_combo->setText(UTF8_(Get_Color_Name(m_color).c_str()));
     p_combo->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Beetle::Editor_Color_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Color"), UTF8_("Color."), p_combo);
 
@@ -317,7 +317,7 @@ bool Beetle::Editor_Direction_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& args = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* p_item = static_cast<CEGUI::Combobox*>(args.window)->getSelectedItem();
-    Set_Direction(Get_Direction_Id(p_item->getText().c_str()), true);
+    Set_Direction(static_cast<ObjectDirection>(p_item->getID()), true);
 
     Update_Rotation_Hor();
     return true;
@@ -327,7 +327,7 @@ bool Beetle::Editor_Color_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& args = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* p_item = static_cast<CEGUI::Combobox*>(args.window)->getSelectedItem();
-    Set_Color(Get_Color_Id(p_item->getText().c_str()));
+    Set_Color(static_cast<DefaultColor>(p_item->getID()));
 
     return true;
 }

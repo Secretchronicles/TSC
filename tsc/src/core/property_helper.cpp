@@ -944,40 +944,40 @@ DefaultColor Get_Color_Id(const std::string& str_color)
 std::string Get_Difficulty_Name(uint8_t difficulty)
 {
     if (difficulty == 0) {
-        return "Undefined";
+        return _("Undefined");
     }
     else if (difficulty < 10) {
-        return "Easy-Peasy";
+        return _("Easy-Peasy");
     }
     else if (difficulty < 20) {
-        return "Very Easy";
+        return _("Very Easy");
     }
     else if (difficulty < 30) {
-        return "Easy";
+        return _("Easy");
     }
     else if (difficulty < 40) {
-        return "Easy-Medium";
+        return _("Easy-Medium");
     }
     else if (difficulty < 50) {
-        return "Medium";
+        return _("Medium");
     }
     else if (difficulty < 60) {
-        return "Medium-Hard";
+        return _("Medium-Hard");
     }
     else if (difficulty < 70) {
-        return "Hard";
+        return _("Hard");
     }
     else if (difficulty < 80) {
-        return "Very Hard";
+        return _("Very Hard");
     }
     else if (difficulty < 90) {
-        return "Extreme";
+        return _("Extreme");
     }
     else if (difficulty < 95) {
-        return "Nightmare";
+        return _("Nightmare");
     }
 
-    return "Ultimate";
+    return _("Ultimate");
 }
 
 string Get_SFML_Key_Name(sf::Keyboard::Key key)

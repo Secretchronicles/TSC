@@ -169,6 +169,7 @@ namespace TSC {
 
         const fs::path& Get_Path() const { return m_description.Get_Path(); }
         const std::string& Get_Name() const { return m_description.Get_Name(); }
+        const char* Get_Display_Name() const;
         bool Is_Visible() const { return m_description.Is_Visible(); }
         int Get_Source() const { return m_description.Get_Source(); }
         void Note_Source(bool user_dir) { m_description.Note_Source(user_dir); }

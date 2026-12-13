@@ -2642,6 +2642,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="#2 - Fall into the caged moon&#10;&#10;Jump onto the lift to the left. Somewhere under this lift is a moon trapped in a cage. Find it to complete this objective.&#10;&#10;Warning! It's a long way down.&#10;"/>
+    <property name="text-de" value="#2 – Sprung zum Mond im Käfig&#10;&#10;Spring auf den Aufzug links. Irgendwo darunter steckt ein Mond in einem Käfig. Finde ihn, um diese Aufgabe abzuschließen.&#10;&#10;Vorsicht! Es geht tief hinunter."/>
+    <property name="text-fi" value="#2 – Pudottaudu häkissä olevan kuun luo&#10;&#10;Hyppää vasemmalla olevalle hissille. Jossain sen alla on häkkiin vangittu kuu. Löydä se, niin tehtävä on suoritettu.&#10;&#10;Varo! Alas on pitkä matka."/>
+    <property name="text-es" value="#2 – Déjate caer hasta la luna enjaulada&#10;&#10;Salta al ascensor de la izquierda. Debajo hay una luna atrapada en una jaula. Encuéntrala para completar el objetivo.&#10;&#10;¡Cuidado! Hay un largo trecho hacia abajo."/>
   </box>
   <sprite>
     <property name="posx" value="3084"/>
@@ -2659,6 +2662,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="#7 - 100 Jewels&#10;&#10;There's a secret objective. Try to collect 100 jewels (red are worth 5) to find a secret moon.&#10;"/>
+    <property name="text-de" value="#7 – 100 Edelsteine&#10;&#10;Es gibt eine geheime Aufgabe. Sammle 100 Edelsteine (rote zählen fünffach), um einen geheimen Mond zu finden."/>
+    <property name="text-fi" value="#7 – 100 jalokiveä&#10;&#10;Kentässä on salainen tehtävä. Kerää 100 jalokiveä (punainen vastaa viittä), niin löydät salaisen kuun."/>
+    <property name="text-es" value="#7 – 100 gemas&#10;&#10;Hay un objetivo secreto. Intenta reunir 100 gemas (las rojas valen cinco) para encontrar una luna secreta."/>
   </box>
   <sprite>
     <property name="posx" value="4269"/>
@@ -2690,6 +2696,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="#5 - Puzzling Pipes&#10;&#10;Can you solve the mystery of the warping pipes?&#10;"/>
+    <property name="text-de" value="#5 – Rätselhafte Rohre&#10;&#10;Kannst du das Geheimnis der Teleportrohre lüften?"/>
+    <property name="text-fi" value="#5 – Arvoitukselliset putket&#10;&#10;Ratkaisetko siirtoputkien arvoituksen?"/>
+    <property name="text-es" value="#5 – Tuberías enigmáticas&#10;&#10;¿Puedes resolver el misterio de las tuberías que te teletransportan?"/>
   </box>
   <box>
     <property name="posx" value="4421"/>
@@ -2700,6 +2709,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="#6 - Ghostly Dash to the moon&#10;&#10;In the next box is a ghost power. When you grab it, run. Try to reach the moon before you return to normal.&#10;"/>
+    <property name="text-de" value="#6 – Geistersprint zum Mond&#10;&#10;In der nächsten Kiste steckt eine Geisterkraft. Schnapp sie dir und lauf los. Versuche, den Mond zu erreichen, bevor du dich zurückverwandelst."/>
+    <property name="text-fi" value="#6 – Aavepyrähdys kuuhun&#10;&#10;Seuraavassa laatikossa on aavevoima. Nappaa se ja juokse. Yritä päästä kuulle ennen kuin palaat ennallesi."/>
+    <property name="text-es" value="#6 – Carrera espectral hasta la luna&#10;&#10;La próxima caja contiene un poder fantasmal. Agárralo y corre. Intenta llegar a la luna antes de volver a la normalidad."/>
   </box>
   <sprite>
     <property name="posx" value="4575"/>
@@ -5984,6 +5996,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="#1 - Big Furball On The Mountain&#10;&#10;At the top of the mountain is a big Furball. He's... huge. Defeat him to complete this objective.&#10;"/>
+    <property name="text-de" value="#1 – Großer Furball auf dem Berg&#10;&#10;Auf dem Gipfel wartet ein großer Furball. Er ist … riesig. Besiege ihn, um diese Aufgabe abzuschließen."/>
+    <property name="text-fi" value="#1 – Iso Furball vuorella&#10;&#10;Vuoren huipulla on iso Furball. Se on… valtava. Päihitä se, niin tehtävä on suoritettu."/>
+    <property name="text-es" value="#1 – El gran Furball de la montaña&#10;&#10;En la cima hay un gran Furball. Es… enorme. Derrótalo para completar este objetivo."/>
   </box>
   <box>
     <property name="posx" value="4357"/>
@@ -5994,6 +6009,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="#3 - Secret of the Mountainside&#10;&#10;Psst. Somewhere up the mountain is a secret door. Find it and  complete its challenge for another exit.&#10;"/>
+    <property name="text-de" value="#3 – Das Geheimnis am Berghang&#10;&#10;Psst. Irgendwo am Berg gibt es eine geheime Tür. Finde sie und meistere die Aufgabe dahinter, um einen weiteren Ausgang zu erreichen."/>
+    <property name="text-fi" value="#3 – Vuorenrinteen salaisuus&#10;&#10;Psst. Jossain vuorella on salainen ovi. Löydä se ja suorita sen takana oleva haaste, niin löydät toisen uloskäynnin."/>
+    <property name="text-es" value="#3 – El secreto de la ladera&#10;&#10;Psst. En algún lugar de la montaña hay una puerta secreta. Encuéntrala y supera su desafío para hallar otra salida."/>
   </box>
   <sprite>
     <property name="posx" value="2851"/>
@@ -8494,6 +8512,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="#4 - Bubbly Clouds, Red Jewels&#10;&#10;There are 8 red jewels hidden in the clouds. Try to find them all...&#10;"/>
+    <property name="text-de" value="#4 – Wolkenblasen und rote Edelsteine&#10;&#10;In den Wolken sind acht rote Edelsteine versteckt. Versuche, alle zu finden …"/>
+    <property name="text-fi" value="#4 – Kuplapilvet ja punaiset jalokivet&#10;&#10;Pilviin on piilotettu kahdeksan punaista jalokiveä. Yritä löytää ne kaikki…"/>
+    <property name="text-es" value="#4 – Nubes de burbujas y gemas rojas&#10;&#10;Hay ocho gemas rojas escondidas en las nubes. Intenta encontrarlas todas…"/>
   </box>
   <item>
     <property name="posx" value="1931"/>
@@ -14434,6 +14455,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="Congratulations! You've unlocked a piece of bonus artwork. Go here to view it: http://i11.tinypic.com/6ag2g5y.jpg&#10;&#10;This is the first map I drew of the level. I used this to work out the relative positions of everything, as well as the general shapes involved. I didn't stick very strictly to this. For one thing, I replaced the slopes with platforms, due to lack of slope support. &#10;Also, I imagined the 4th objective as just platforms, but changed it to clouds. I made that objective very close to this map, in stark contrast to Puzzling Pipes, which I changed completely. &#10;You can find my redrawn maps of Puzzling Pipes hidden somewhere in the level.&#10;"/>
+    <property name="text-de" value="Glückwunsch! Du hast Bonusgrafik freigeschaltet: http://i11.tinypic.com/6ag2g5y.jpg&#10;&#10;Das ist meine erste Karte des Levels. Damit habe ich die Positionen und Grundformen geplant. Später wich ich davon ab. Zum Beispiel wurden die Hänge zu Plattformen, weil es damals noch keine Hänge gab.&#10;&#10;Für die vierte Aufgabe hatte ich ursprünglich Plattformen vorgesehen, die ich dann durch Wolken ersetzte. Die Aufgabe blieb der Karte ansonsten treu. Die rätselhaften Rohre änderte ich dagegen komplett.&#10;&#10;Meine überarbeiteten Karten der rätselhaften Rohre sind irgendwo im Level versteckt."/>
+    <property name="text-fi" value="Onnittelut! Avasit bonuskuvan: http://i11.tinypic.com/6ag2g5y.jpg&#10;&#10;Tämä on ensimmäinen kartta, jonka piirsin kentästä. Sen avulla suunnittelin kohteiden keskinäiset sijainnit ja yleiset muodot. En noudattanut karttaa tarkasti. Esimerkiksi korvasin rinteet tasoilla, koska rinteitä ei vielä tuettu.&#10;&#10;Neljänteen tehtävään suunnittelin aluksi tasoja, mutta vaihdoin ne pilviksi. Muuten tehtävä pysyi lähellä karttaa, toisin kuin arvoitukselliset putket, jotka muutin kokonaan.&#10;&#10;Uudelleen piirtämäni putkikartat ovat piilossa jossakin kentässä."/>
+    <property name="text-es" value="¡Enhorabuena! Has desbloqueado una ilustración adicional: http://i11.tinypic.com/6ag2g5y.jpg&#10;&#10;Este es el primer mapa que dibujé del nivel. Lo usé para situar los objetos y esbozar las formas generales. Luego me aparté del dibujo. Por ejemplo, sustituí las pendientes por plataformas porque aún no se admitían.&#10;&#10;En el cuarto objetivo imaginé plataformas, pero acabé usando nubes. Por lo demás, ese objetivo se parece al mapa, a diferencia de las tuberías enigmáticas, que rehice por completo.&#10;&#10;Mis mapas revisados de las tuberías están escondidos en algún lugar del nivel."/>
   </box>
   <moving_platform>
     <property name="posx" value="1927"/>
@@ -18847,6 +18871,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="Congratulations! You've unlocked a piece of bonus artwork. Go here to view it: http://i1.tinypic.com/5x590mg.jpg&#10;&#10;This is my fist map of puzzling pipes. I ended up using this only for the general shape and pipe placement, because it was too hard to follow. I redrew it as a simple flow chart, and realised it wasn't that good anyway, so I made some fixes (such as that B2=B3 business).&#10;You can find my flow chart hidden in this level too.&#10;"/>
+    <property name="text-de" value="Glückwunsch! Du hast Bonusgrafik freigeschaltet: http://i1.tinypic.com/5x590mg.jpg&#10;&#10;Das ist meine erste Karte der rätselhaften Rohre. Sie war schwer zu lesen, also nutzte ich sie nur für die Grundform und die Position der Rohre. Ich zeichnete ein einfaches Flussdiagramm und korrigierte ein paar Dinge, etwa die Verbindung B2=B3.&#10;&#10;Das Flussdiagramm ist ebenfalls in diesem Level versteckt."/>
+    <property name="text-fi" value="Onnittelut! Avasit bonuskuvan: http://i1.tinypic.com/5x590mg.jpg&#10;&#10;Tämä on ensimmäinen karttani arvoituksellisista putkista. Karttaa oli vaikea seurata, joten käytin sitä vain yleismuotoon ja putkien sijoitteluun. Piirsin tilalle yksinkertaisen vuokaavion ja tein samalla korjauksia, kuten B2=B3-yhteyden muuttamisen.&#10;&#10;Vuokaavionikin on piilotettu tähän kenttään."/>
+    <property name="text-es" value="¡Enhorabuena! Has desbloqueado una ilustración adicional: http://i1.tinypic.com/5x590mg.jpg&#10;&#10;Este es mi primer mapa de las tuberías enigmáticas. Era difícil de seguir, así que solo lo usé para la forma general y la ubicación de las tuberías. Lo redibujé como un diagrama sencillo e hice algunos cambios, como el de B2=B3.&#10;&#10;El diagrama también está escondido en este nivel."/>
   </box>
   <sprite>
     <property name="posx" value="6085"/>
@@ -24369,13 +24396,21 @@
     <property name="type" value="passive"/>
   </sprite>
   <script>
+  OBJECTIVE_COMPLETE = Std::I18n.text(
+      "en" => "Objective #%d Complete!",
+      "de" => "Aufgabe Nr. %d abgeschlossen!",
+      "fi" => "Tehtävä %d suoritettu!",
+      "es" => "¡Objetivo n.º %d completado!"
+    )
+
   #Welcome message
   $shown_greeting = false
-  GREETING = Std::Message.new("Welcome to Mountain Trials!
-
-  There are seven objectives around this mountain. Each is described by a textbox, and is completed by collecting a moon.
-
-  How many can you find?")
+  GREETING = Std::Message.new(Std::I18n.text(
+      "en" => "Welcome to Mountain Trials!\n\nThere are seven objectives around this mountain. Each is described by a textbox, and is completed by collecting a moon.\n\nHow many can you find?",
+      "de" => "Willkommen bei den Bergprüfungen!\n\nRund um den Berg gibt es sieben Aufgaben. Jede wird in einem Textfeld beschrieben und durch das Einsammeln eines Mondes abgeschlossen.\n\nWie viele findest du?",
+      "fi" => "Tervetuloa Vuorikokeisiin!\n\nVuoren ympärillä on seitsemän tehtävää. Jokainen niistä kuvataan tekstiruudussa ja suoritetaan keräämällä kuu.\n\nKuinka monta löydät?",
+      "es" => "¡Te damos la bienvenida a las pruebas de la montaña!\n\nHay siete objetivos alrededor de la montaña. Cada uno se explica en un cuadro de texto y se completa al recoger una luna.\n\n¿Cuántas puedes encontrar?"
+    ))
   #Don't show this until player finishes falling, otherwise it won't show properly
 
   #Static setup for exit moons
@@ -24401,17 +24436,19 @@
   $boss_music = false
   BOSS_ACTIVATE_UIDS = [*1289..1291, *1141..1154, *1285..1287]
   FURBALL_BOSS = UIDS[1782]
-  BOSS_INTRO = Std::Message.new("Who dares to walk up my mountain?
-
-  I'll crush you!
-  ")
+  BOSS_INTRO = Std::Message.new(Std::I18n.text(
+      "en" => "Who dares to walk up my mountain?\n\nI’ll crush you!",
+      "de" => "Wer wagt es, auf meinen Berg zu steigen?\n\nIch werde dich zermalmen!",
+      "fi" => "Kuka uskaltaa kiivetä vuorelleni?\n\nMurskaan sinut!",
+      "es" => "¿Quién se atreve a subir a mi montaña?\n\n¡Te aplastaré!"
+    ))
 
   FURBALL_BOSS.disable()
   EXIT_1_MOON = UIDS[2610]
   prepareMoon(EXIT_1_MOON)
   FURBALL_BOSS.on_die do
     EXIT_1_MOON.enable()
-    Level.display_info_message("Objective #1 Complete!")
+    Level.display_info_message(OBJECTIVE_COMPLETE % 1)
   end
 
   def activateBoss()
@@ -24438,7 +24475,7 @@
   LIFT_RESET_UIDS = [187, 188, 213, 214, 229, 233]
 
   EXIT_2_MOON = UIDS[3126]
-  prepareMoon(EXIT_2_MOON, false, "Objective #2 Complete!")
+  prepareMoon(EXIT_2_MOON, false, OBJECTIVE_COMPLETE % 2)
 
   def activateLift()
     LIFT_OBJ.speed = 8
@@ -24472,13 +24509,13 @@
     $red_jewels += 1
     if ($red_jewels == 8)
       EXIT_4_MOON.enable()
-      Level.display_info_message("Objective #4 Complete!")
+      Level.display_info_message(OBJECTIVE_COMPLETE % 4)
     end
   end
 
   #Objective 5 (Puzzling pipes)
   EXIT_5_MOON  = UIDS[1796]
-  prepareMoon(EXIT_5_MOON, false, "Objective #5 Complete!")
+  prepareMoon(EXIT_5_MOON, false, OBJECTIVE_COMPLETE % 5)
 
   #Objective 6 (Ghostly dash)
   ghost_box = UIDS[301]
@@ -24489,7 +24526,7 @@
   end
 
   EXIT_6_MOON = UIDS[3292]
-  prepareMoon(EXIT_6_MOON, false, "Objective #6 Complete!")
+  prepareMoon(EXIT_6_MOON, false, OBJECTIVE_COMPLETE % 6)
 
   #Objective 7 (100 jewels)
 
@@ -24503,7 +24540,7 @@
   def check100Jewels(show_message = true)
     return if $total_jewels &lt; 100 || $objective7_reward_spawned
 
-    Level.display_info_message("Objective #7 Complete!") if show_message
+    Level.display_info_message(OBJECTIVE_COMPLETE % 7) if show_message
     reward = Cookie.new
     reward.start_at(Player.x, Player.y - 50)
     # Recreate the reward and its finish callback from the saved objective progress.

@@ -423,6 +423,9 @@
     <property name="invisible" value="1"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="Maybe you are asking yourself, why there is a 1-up mushroom in the&#10;stone cage.&#10;&#10;The answer is, this level was created by a reactor accident and everything here is caused by that explosion.&#10;"/>
+    <property name="text-de" value="Vielleicht fragst du dich, warum der Extraleben-Pilz im Steinkäfig steckt.&#10;&#10;Dieses Level entstand durch einen Reaktorunfall. Alles hier ist eine Folge dieser Explosion."/>
+    <property name="text-fi" value="Saatat ihmetellä, miksi kivihäkissä on lisäelämäsieni.&#10;&#10;Tämä kenttä syntyi reaktorionnettomuudessa, ja kaikki täällä on tuon räjähdyksen seurausta."/>
+    <property name="text-es" value="Quizá te preguntes por qué hay una seta de vida extra dentro de la jaula de piedra.&#10;&#10;El nivel se creó por un accidente en un reactor y todo lo que hay aquí es consecuencia de la explosión."/>
   </box>
   <sprite>
     <property name="posx" value="133"/>

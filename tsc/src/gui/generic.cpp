@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../core/i18n.hpp"
 #include "../core/game_core.hpp"
 #include "../core/main.hpp"
 #include "../core/framerate.hpp"
@@ -45,7 +46,7 @@ void GameDialog::Init(void)
     CEGUI::GUIContext& gui_context = CEGUI::System::getSingleton().getDefaultGUIContext();
 
     // load layout
-    window = CEGUI::WindowManager::getSingleton().loadLayoutFromFile(layout_file);
+    window = Load_Translated_Layout(layout_file);
     gui_context.getRootWindow()->addChild(window);
 
     // hide mouse on exit
@@ -364,7 +365,7 @@ void Draw_Static_Text(const std::string& text, const Color* color_text, const Co
     CEGUI::Window* p_rootwindow = gui_context.getRootWindow();
 
     // get default text
-    CEGUI::Window* text_default = CEGUI::WindowManager::getSingleton().loadLayoutFromFile("statictext.layout");
+    CEGUI::Window* text_default = Load_Translated_Layout("statictext.layout");
     p_rootwindow->addChild(text_default);
 
     // set text

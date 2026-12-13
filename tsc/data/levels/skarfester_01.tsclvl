@@ -6342,6 +6342,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="Maybe you should look what's inside that jar...&#10;"/>
+    <property name="text-de" value="Vielleicht solltest du nachsehen, was im Krug ist …"/>
+    <property name="text-fi" value="Kannattaa ehkä katsoa, mitä ruukussa on…"/>
+    <property name="text-es" value="Quizá deberías mirar dentro de esa vasija…"/>
   </box>
   <item>
     <property name="posx" value="4502"/>
@@ -7759,6 +7762,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="                  - THE DESERT -&#10;&#10;Hot and dry but not empty!&#10;"/>
+    <property name="text-de" value="– DIE WÜSTE –&#10;&#10;Heiß und trocken, aber keineswegs leer!"/>
+    <property name="text-fi" value="– AAVIKKO –&#10;&#10;Kuumaa ja kuivaa, mutta ei tyhjää!"/>
+    <property name="text-es" value="– EL DESIERTO –&#10;&#10;¡Caluroso y seco, pero lleno de cosas!"/>
   </box>
   <sprite>
     <property name="posx" value="12840"/>

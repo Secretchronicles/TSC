@@ -17950,6 +17950,8 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="Press F8 while playing to open the level editor. Press F1 in the editor to see its shortcuts."/>
+    <property name="text-de" value="Drücke beim Spielen F8, um den Leveleditor zu öffnen. Im Editor zeigt F1 die Tastenkürzel an."/>
+    <property name="text-es" value="Pulsa F8 mientras juegas para abrir el editor de niveles. Dentro del editor, pulsa F1 para ver los atajos."/>
     <property name="text-fi" value="Avaa tasoeditori pelin aikana painamalla F8. Näet editorin pikanäppäimet painamalla F1."/>
   </box>
   <script>dead = false

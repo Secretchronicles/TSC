@@ -23686,6 +23686,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="----&gt;&#10;Secret exit, if ever...&#10;"/>
+    <property name="text-de" value="----&gt;&#10;Geheimausgang, falls es einen gibt …"/>
+    <property name="text-fi" value="----&gt;&#10;Salainen uloskäynti, jos sellainen on…"/>
+    <property name="text-es" value="----&gt;&#10;Salida secreta, si es que existe…"/>
   </box>
   <item>
     <property name="posx" value="5"/>

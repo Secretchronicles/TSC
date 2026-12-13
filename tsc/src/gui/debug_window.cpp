@@ -36,7 +36,7 @@ DebugWindow::DebugWindow()
     : mp_debugwin_root(NULL)
 {
     // Load layout file and add it to the root
-    mp_debugwin_root = CEGUI::WindowManager::getSingleton().loadLayoutFromFile("debug_window.layout");
+    mp_debugwin_root = Load_Translated_Layout("debug_window.layout");
     CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow()->addChild(mp_debugwin_root);
     mp_debugwin_root->hide(); // Do not show for now
 

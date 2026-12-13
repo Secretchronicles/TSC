@@ -587,33 +587,33 @@ void LevelExit::Editor_Activate(void)
 
     auto* direction = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "level_exit_direction"));
     direction->setReadOnly(true);
-    direction->addItem(new CEGUI::ListboxTextItem("up"));
-    direction->addItem(new CEGUI::ListboxTextItem("down"));
-    direction->addItem(new CEGUI::ListboxTextItem("right"));
-    direction->addItem(new CEGUI::ListboxTextItem("left"));
-    direction->setText(Get_Direction_Name(m_start_direction));
+    direction->addItem(new CEGUI::ListboxTextItem(UTF8_("up"), DIR_UP));
+    direction->addItem(new CEGUI::ListboxTextItem(UTF8_("down"), DIR_DOWN));
+    direction->addItem(new CEGUI::ListboxTextItem(UTF8_("right"), DIR_RIGHT));
+    direction->addItem(new CEGUI::ListboxTextItem(UTF8_("left"), DIR_LEFT));
+    direction->setText(UTF8_(Get_Direction_Name(m_start_direction).c_str()));
     direction->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&LevelExit::Editor_Direction_Select, this));
     pLevel_Editor->Add_Config_Widget(UTF8_("Direction"), UTF8_("Direction to press to use the exit"), direction);
 
     // motion
     CEGUI::Combobox* combobox = static_cast<CEGUI::Combobox*>(wmgr.createWindow("TSCLook256/Combobox", "CAMERA_MOVEotion"));
 
-    combobox->addItem(new CEGUI::ListboxTextItem("fly"));
-    combobox->addItem(new CEGUI::ListboxTextItem("blink"));
-    combobox->addItem(new CEGUI::ListboxTextItem("path"));
-    combobox->addItem(new CEGUI::ListboxTextItem("path backwards"));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("fly"), CAMERA_MOVE_FLY));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("blink"), CAMERA_MOVE_BLINK));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("path"), CAMERA_MOVE_ALONG_PATH));
+    combobox->addItem(new CEGUI::ListboxTextItem(UTF8_("path backwards"), CAMERA_MOVE_ALONG_PATH_BACKWARDS));
 
     if (m_exit_motion == CAMERA_MOVE_FLY) {
-        combobox->setText("fly");
+        combobox->setText(UTF8_("fly"));
     }
     else if (m_exit_motion == CAMERA_MOVE_BLINK) {
-        combobox->setText("blink");
+        combobox->setText(UTF8_("blink"));
     }
     else if (m_exit_motion == CAMERA_MOVE_ALONG_PATH_BACKWARDS) {
-        combobox->setText("path backwards");
+        combobox->setText(UTF8_("path backwards"));
     }
     else {
-        combobox->setText("path");
+        combobox->setText(UTF8_("path"));
     }
 
     combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&LevelExit::Editor_Motion_Select, this));
@@ -704,7 +704,7 @@ bool LevelExit::Editor_Direction_Select(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
 
-    Set_Direction(Get_Direction_Id(item->getText().c_str()));
+    Set_Direction(static_cast<ObjectDirection>(item->getID()));
 
     return true;
 }
@@ -713,21 +713,10 @@ bool LevelExit::Editor_Motion_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
-    std::string str_text = item->getText().c_str();
+    if (!item)
+        return false;
 
-    if (str_text.compare("fly") == 0) {
-        Set_Camera_Motion(CAMERA_MOVE_FLY);
-    }
-    else if (str_text.compare("blink") == 0) {
-        Set_Camera_Motion(CAMERA_MOVE_BLINK);
-    }
-    else if (str_text.compare("path backwards") == 0) {
-        Set_Camera_Motion(CAMERA_MOVE_ALONG_PATH_BACKWARDS);
-    }
-    else {
-        Set_Camera_Motion(CAMERA_MOVE_ALONG_PATH);
-    }
-
+    Set_Camera_Motion(static_cast<CameraMovement>(item->getID()));
     Editor_State_Update();
 
     return true;

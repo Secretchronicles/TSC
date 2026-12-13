@@ -5,7 +5,7 @@
 # Rewrite the "Beta Version" download tables on the TSC website
 # (Secretchronicles/secretchronicles.github.io) so they point at ONE release -
 # the tag this is given - with that release's real download links and its real
-# md5/sha256 checksums. It edits en/es/fi/download/index.html in place.
+# md5/sha256 checksums. It edits en/es/fi/de/download/index.html in place.
 #
 # WHY IT LIVES HERE. The packages are built here, in Secretchronicles/TSC, by
 # Release all / Release all missing; the page that offers them to download lives
@@ -38,7 +38,7 @@
 import os, re, sys, json, subprocess, tempfile, html
 
 REPO = os.environ.get("GH_REPO", "Secretchronicles/TSC")
-LANGS = ("en", "es", "fi")
+LANGS = ("en", "es", "fi", "de")
 START = "<!-- TSC-DOWNLOADS:START -->"
 END = "<!-- TSC-DOWNLOADS:END -->"
 
@@ -65,6 +65,23 @@ DISTRO = {
 }
 
 L = {
+    "de": dict(
+        h2="Betaversion", summary="Prüfsummen",
+        ver="Version", plat="Plattform", cpu="CPU", dl="Download", chk="Prüfsummen",
+        intro='{v} wurde am {date} veröffentlicht. Die Pakete sind an die '
+              '<a href="{tag_url}">GitHub-Veröffentlichung</a> angehängt und unten aufgeführt.',
+        intro_nodate='Die Pakete von {v} sind an die '
+              '<a href="{tag_url}">GitHub-Veröffentlichung</a> angehängt und unten aufgeführt.',
+        note='Installiere zu jedem unten aufgeführten <code>.deb</code>-Paket für Debian '
+             'und Ubuntu auch das gemeinsame Datenpaket <code>{data}</code>.',
+        upcoming='Weitere Pakete und Prüfsummendateien erscheinen auf der '
+                 '<a href="{tag_url}">Veröffentlichungsseite</a>. '
+                 'Den <a href="{build_url}">Build-Status</a> findest du auf GitHub.',
+        p_linux="Beliebige Linux-Distribution", p_flatpak="Beliebige Distribution mit Flatpak",
+        p_win="Windows (64 Bit)", p_win32="Windows (32 Bit)", p_data="Gemeinsames Datenpaket", all_cpu="alle",
+        h_appimage="AppImage", h_flatpak="Flatpak", h_win="Windows", h_mac="macOS",
+        h_data="Gemeinsames Datenpaket",
+    ),
     "en": dict(
         h2="Beta Version", summary="Checksums",
         ver="Version", plat="Platform", cpu="CPU", dl="Download", chk="Checksums",
@@ -95,7 +112,7 @@ L = {
                  'en la <a href="{tag_url}">página de la versión</a> a medida que se publiquen. '
                  'Consulta el <a href="{build_url}">estado de las compilaciones</a> en GitHub.',
         p_linux="Cualquier distribución de Linux", p_flatpak="Cualquier distribución con Flatpak",
-        p_win="Windows (64 bits)", p_win32="Windows (32 bits)", p_data="Paquete de datos compartido",
+        p_win="Windows (64 bits)", p_win32="Windows (32 bits)", p_data="Paquete de datos compartido", all_cpu="todas",
         h_appimage="AppImage", h_flatpak="Flatpak", h_win="Windows", h_mac="macOS",
         h_data="Paquete de datos compartido",
     ),
@@ -112,7 +129,7 @@ L = {
                  '<a href="{tag_url}">julkaisusivulle</a> sitä mukaa kuin ne julkaistaan. '
                  'Katso <a href="{build_url}">koontien tila</a> GitHubista.',
         p_linux="Mikä tahansa Linux-jakelu", p_flatpak="Mikä tahansa jakelu, jossa on Flatpak",
-        p_win="Windows (64-bittinen)", p_win32="Windows (32-bittinen)", p_data="Jaettu datapaketti",
+        p_win="Windows (64-bittinen)", p_win32="Windows (32-bittinen)", p_data="Jaettu datapaketti", all_cpu="kaikki",
         h_appimage="AppImage", h_flatpak="Flatpak", h_win="Windows", h_mac="macOS",
         h_data="Jaettu datapaketti",
     ),
@@ -238,9 +255,10 @@ def appimage_sort(key):
     return (names.index(distro) + 1 if distro in names else 0, arch_key(arch))
 
 
-def cpu_label(key):
+def cpu_label(key, lang="en"):
     distro, arch = split_appimage(key)
     label = CPU.get(arch, arch)
+    label = label.replace("-bit ", {"de": "-Bit-", "es": " bits ", "fi": "-bittinen "}.get(lang, "-bit "))
     names = dict(APPIMAGE_DISTROS)
     return "%s - %s" % (names[distro], label) if distro in names else label
 
@@ -285,12 +303,12 @@ def build_section(lang, version, tag, tag_url, date, assets, md5, sha, base_url)
 
     # AppImage
     if buckets["appimage"]:
-        rows = [row(t, base_url, version, t["p_linux"], cpu_label(k), n, md5, sha)
+        rows = [row(t, base_url, version, t["p_linux"], cpu_label(k, lang), n, md5, sha)
                 for (k, n) in sorted(buckets["appimage"], key=lambda kn: appimage_sort(kn[0]))]
         add_table("beta-appimage", t["h_appimage"], rows)
     # Flatpak
     if buckets["flatpak"]:
-        rows = [row(t, base_url, version, t["p_flatpak"], cpu_label(k), n, md5, sha)
+        rows = [row(t, base_url, version, t["p_flatpak"], cpu_label(k, lang), n, md5, sha)
                 for (k, n) in sorted(buckets["flatpak"], key=lambda kn: arch_key(kn[0]))]
         add_table("beta-flatpak", t["h_flatpak"], rows)
     # Windows
@@ -298,7 +316,7 @@ def build_section(lang, version, tag, tag_url, date, assets, md5, sha, base_url)
         def win_plat(n):
             return t["p_win32"] if "win32" in n else t["p_win"]
         def win_cpu(n):
-            return cpu_label("win32" if "win32" in n else ("windows" if "-windows." in ("-" + n) else "win64"))
+            return cpu_label("win32" if "win32" in n else ("windows" if "-windows." in ("-" + n) else "win64"), lang)
         # The .exe installer before the .7z archive - it is what most people want.
         def win_sort(n):
             return (0 if n.endswith(".exe") else 1 if n.endswith(".7z") else 2, n)
@@ -310,7 +328,7 @@ def build_section(lang, version, tag, tag_url, date, assets, md5, sha, base_url)
     seen = [d for d in order if d in debs] + [d for d in debs if d not in order]
     for i, distro in enumerate(seen):
         plat = DISTRO.get(distro, distro.capitalize())
-        rows = [row(t, base_url, version, plat, cpu_label(arch), n, md5, sha)
+        rows = [row(t, base_url, version, plat, cpu_label(arch, lang), n, md5, sha)
                 for (arch, n) in sorted(debs[distro], key=lambda an: arch_key(an[0]))]
         anchor = "beta-deb-%s" % re.sub(r"[^a-z0-9]+", "-", distro.lower())
         add_table(anchor, plat, rows)
@@ -321,7 +339,7 @@ def build_section(lang, version, tag, tag_url, date, assets, md5, sha, base_url)
         add_table("beta-mac", t["h_mac"], rows)
     # Shared data package
     if buckets["data"]:
-        rows = [row(t, base_url, version, t["p_data"], "all", n, md5, sha)
+        rows = [row(t, base_url, version, t["p_data"], t.get("all_cpu", "all"), n, md5, sha)
                 for (_, n) in buckets["data"]]
         add_table("beta-data", t["h_data"], rows)
 

@@ -5275,6 +5275,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="There are no extras!!!&#10;"/>
+    <property name="text-de" value="Hier gibt es keine Extras!"/>
+    <property name="text-fi" value="Täällä ei ole mitään ylimääräistä!"/>
+    <property name="text-es" value="¡No hay extras!"/>
   </box>
   <sprite>
     <property name="posx" value="372"/>

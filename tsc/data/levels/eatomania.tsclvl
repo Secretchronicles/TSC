@@ -8239,6 +8239,9 @@
     <property name="invisible" value="0"/>
     <property name="useable_count" value="-1"/>
     <property name="text" value="Did you ever worm a secret out of a stone?&#10;You should give it a try anyway!&#10;"/>
+    <property name="text-de" value="Hast du schon einmal einem Stein ein Geheimnis entlockt?&#10;Versuch es doch mal!"/>
+    <property name="text-fi" value="Oletko koskaan saanut kiveä paljastamaan salaisuuttaan?&#10;Kannattaa kokeilla!"/>
+    <property name="text-es" value="¿Alguna vez le has sacado un secreto a una piedra?&#10;¡No pierdes nada con intentarlo!"/>
   </box>
   <sprite>
     <property name="posx" value="556"/>

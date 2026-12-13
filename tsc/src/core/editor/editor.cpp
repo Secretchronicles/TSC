@@ -146,7 +146,7 @@ Editor::~Editor()
  */
 void Editor::Init(void)
 {
-    mp_editor_root = CEGUI::WindowManager::getSingleton().loadLayoutFromFile("editor.layout");
+    mp_editor_root = Load_Translated_Layout("editor.layout");
     mp_editor_tabpane = static_cast<CEGUI::TabControl*>(mp_editor_root->getChild("editor_tabpane"));
     mp_object_config_pane = mp_editor_root->getChild("object_config_pane");
     mp_status_bar = mp_editor_root->getChild("status_bar");
@@ -612,8 +612,8 @@ bool Editor::Key_Down(const sf::Event& evt)
         }
         if (pMouseCursor->Group_Selected_Objects(false))
             return true;
-        int pos_x = string_to_int(Box_Text_Input(int_to_string(static_cast<int>(pActive_Camera->m_x)), "Position X", true));
-        int pos_y = string_to_int(Box_Text_Input(int_to_string(static_cast<int>(pActive_Camera->m_y)), "Position Y", true));
+        int pos_x = string_to_int(Box_Text_Input(int_to_string(static_cast<int>(pActive_Camera->m_x)), _("Position X"), true));
+        int pos_y = string_to_int(Box_Text_Input(int_to_string(static_cast<int>(pActive_Camera->m_y)), _("Position Y"), true));
 
         pActive_Camera->Set_Pos(static_cast<float>(pos_x), static_cast<float>(pos_y));
     }

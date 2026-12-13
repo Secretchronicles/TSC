@@ -2515,6 +2515,9 @@
 		<Property name="invisible" value="0" />
 		<Property name="useable_count" value="-1" />
 		<Property name="text" value="Find the five red coins to get a bonus live!&lt;br/&gt;&lt;br/&gt;It is not very hard ;)&lt;br/&gt;" />
+		<Property name="text-de" value="Finde die fünf roten Münzen für ein Extraleben!&#10;&#10;So schwer ist das nicht ;)"/>
+		<Property name="text-fi" value="Etsi viisi punaista kolikkoa, niin saat lisäelämän!&#10;&#10;Ei se kovin vaikeaa ole ;)"/>
+		<Property name="text-es" value="¡Encuentra las cinco monedas rojas para ganar una vida extra!&#10;&#10;No es tan difícil ;)"/>
 	</box>
 	<sprite>
 		<Property name="posx" value="1558" />
