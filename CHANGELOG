@@ -1,5 +1,7 @@
 2026-12-13  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Keep the Back button and lower controls visible in Settings.
+		(by Lauri Ojansivu)
 	* Use translucent title and game menu windows with translated headings.
 		(by Lauri Ojansivu)
 	* Fix: Create the user cache directory before opening the CEGUI log

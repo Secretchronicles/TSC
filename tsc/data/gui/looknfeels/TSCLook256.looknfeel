@@ -671,7 +671,7 @@
                 <Dim type="LeftEdge"><AbsoluteDim value="0" /></Dim>
                 <Dim type="TopEdge"><WidgetDim dimension="BottomEdge" widget="__auto_titlebar__" /></Dim>
                 <Dim type="Width"><UnifiedDim scale="1" type="Width" /></Dim>
-                <Dim type="BottomEdge"><WidgetDim dimension="BottomEdge" /></Dim>
+                <Dim type="BottomEdge"><UnifiedDim scale="1" type="BottomEdge" /></Dim>
             </Area>
         </NamedArea>
         <NamedArea name="ClientNoTitleWithFrame">
