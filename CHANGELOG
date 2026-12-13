@@ -1,5 +1,7 @@
 2026-12-13  Lauri Ojansivu  <x@xet7.org>
 
+	* Use translucent title and game menu windows with translated headings.
+		(by Lauri Ojansivu)
 	* Fix: Create the user cache directory before opening the CEGUI log
 		and fall back to stderr if the log cannot be opened.
 		(by Lauri Ojansivu)

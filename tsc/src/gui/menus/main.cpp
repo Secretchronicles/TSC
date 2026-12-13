@@ -47,17 +47,19 @@ void MenuMain::Init_GUI()
     const bool title = m_exit_to_gamemode == MODE_NOTHING;
     m_gui_window->getChild("text_website")->setVisible(title);
 
-    const auto add = [this](const char* name, const CEGUI::String& label, Action action) {
+    auto* panel = static_cast<CEGUI::TabControl*>(m_gui_window->getChild("panel"));
+    auto* page = panel->getTabContentsAtIndex(0);
+    page->setText(UTF8_("Menu"));
+
+    const auto add = [this, page](const char* name, const CEGUI::String& label, Action action) {
         auto& windows = CEGUI::WindowManager::getSingleton();
         auto* button = windows.createWindow("TSCLook256/Button", name);
-        const auto row = static_cast<int>(m_entries.size());
         button->setText(label);
-        button->setPosition(CEGUI::UVector2(CEGUI::UDim(0.35f, 0), CEGUI::UDim(0.26f + row * 0.083f, 0)));
-        button->setSize(CEGUI::USize(CEGUI::UDim(0.30f, 0), CEGUI::UDim(0.072f, 0)));
+        button->setInheritsAlpha(false);
         button->setAlpha(0.82f);
         button->setProperty("NormalTextColour", "FF49352B");
         button->setProperty("HoverTextColour", "FF271A13");
-        m_gui_window->addChild(button);
+        page->addChild(button);
 
         m_entries.push_back({button, action});
         auto* handler = pMenuCore->m_handler;
@@ -87,8 +89,13 @@ void MenuMain::Init_GUI()
     if (title)
         add("credits", UTF8_("Credits"), Action::Credits);
     add("quit", UTF8_("Quit"), Action::Quit);
-    m_gui_window->getChild("panel")->setHeight(
-        CEGUI::UDim(0.048f + static_cast<float>(m_entries.size()) * 0.083f, 0));
+    const float row_height = 0.94f / static_cast<float>(m_entries.size());
+    panel->setHeight(CEGUI::UDim(0.072f + static_cast<float>(m_entries.size()) * 0.083f, 0));
+    for (std::size_t row = 0; row < m_entries.size(); ++row) {
+        auto* button = m_entries[row].button;
+        button->setPosition(CEGUI::UVector2(CEGUI::UDim(0.10f, 0), CEGUI::UDim(0.03f + row * row_height, 0)));
+        button->setSize(CEGUI::USize(CEGUI::UDim(0.80f, 0), CEGUI::UDim(row_height * 0.87f, 0)));
+    }
 }
 
 void MenuMain::Show_Replay_Result(const std::string& result)

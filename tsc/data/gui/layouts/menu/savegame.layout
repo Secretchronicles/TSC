@@ -8,6 +8,8 @@
     <Property name="MousePassThroughEnabled" value="True"/>
 
     <Window type="TSCLook256/TabControl" name="savegame_tabcontrol">
+      <Property name="Alpha" value="0.7"/>
+      <Property name="TabPanePosition" value="Top"/>
       <Property name="Area" value="{{0.182812,0},{0.241666,0},{0.840625,0},{0.793749,0}}"/>
 
       <Window type="DefaultWindow" name="tab_savegame">

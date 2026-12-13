@@ -60,12 +60,6 @@ void MenuOptions::Init(void)
     m_vid_geometry_detail = pPreferences->m_geometry_quality;
     m_vid_texture_detail = pPreferences->m_texture_quality;
 
-    // options image
-    HudSprite* hud_sprite = new HudSprite(pMenuCore->m_handler->Get_Overlay_Sprites());
-    hud_sprite->Set_Image(pVideo->Get_Surface("menu/options.png"));
-    hud_sprite->Set_Pos(game_res_w * 0.01f, 100);
-    m_draw_list.push_back(hud_sprite);
-
     Init_GUI();
 }
 
@@ -73,6 +67,7 @@ void MenuOptions::Init_GUI(void)
 {
     MenuBase::Init_GUI();
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
+    m_gui_window->getChild("window_options")->setText(UTF8_("Options"));
 
     // back button
     CEGUI::PushButton* button_back = static_cast<CEGUI::PushButton*>(p_root->getChild("options/window_options/button_back"));

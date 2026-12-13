@@ -52,26 +52,10 @@ void MenuSavegames::Init(void)
 
     m_layout_file = "menu/savegame.layout";
 
-    if (m_type_save) {
-        HudSprite* hud_sprite = new HudSprite(pMenuCore->m_handler->Get_Overlay_Sprites());
-        hud_sprite->Set_Image(pVideo->Get_Surface("menu/save.png"));
-        hud_sprite->Set_Pos(game_res_w * 0.2f, game_res_h * 0.15f);
-        m_draw_list.push_back(hud_sprite);
-        hud_sprite = new HudSprite(pMenuCore->m_handler->Get_Overlay_Sprites());
-        hud_sprite->Set_Image(pVideo->Get_Surface("menu/items/save.png"));
-        hud_sprite->Set_Pos(game_res_w * 0.07f, game_res_h * 0.24f);
-        m_draw_list.push_back(hud_sprite);
-    }
-    else {
-        HudSprite* hud_sprite = new HudSprite(pMenuCore->m_handler->Get_Overlay_Sprites());
-        hud_sprite->Set_Image(pVideo->Get_Surface("menu/load.png"));
-        hud_sprite->Set_Pos(game_res_w * 0.2f, game_res_h * 0.15f);
-        m_draw_list.push_back(hud_sprite);
-        hud_sprite = new HudSprite(pMenuCore->m_handler->Get_Overlay_Sprites());
-        hud_sprite->Set_Image(pVideo->Get_Surface("menu/items/load.png"));
-        hud_sprite->Set_Pos(game_res_w * 0.07f, game_res_h * 0.24f);
-        m_draw_list.push_back(hud_sprite);
-    }
+    auto* icon = new HudSprite(pMenuCore->m_handler->Get_Overlay_Sprites());
+    icon->Set_Image(pVideo->Get_Surface(m_type_save ? "menu/items/save.png" : "menu/items/load.png"));
+    icon->Set_Pos(game_res_w * 0.07f, game_res_h * 0.24f);
+    m_draw_list.push_back(icon);
 
     Init_GUI();
 }
@@ -80,7 +64,7 @@ void MenuSavegames::Init_GUI(void)
 {
     MenuBase::Init_GUI();
 
-    CEGUI::Window* p_tab             = static_cast<CEGUI::Listbox*>(m_gui_window->getChild("savegame_tabcontrol/tab_savegame"));
+    CEGUI::Window* p_tab             = m_gui_window->getChild("savegame_tabcontrol/tab_savegame");
     CEGUI::Window* p_caption         = p_tab->getChild("caption_text");
     CEGUI::PushButton* p_ok_button   = static_cast<CEGUI::PushButton*>(p_tab->getChild("ok_button"));
     CEGUI::PushButton* p_back_button = static_cast<CEGUI::PushButton*>(p_tab->getChild("back_button"));

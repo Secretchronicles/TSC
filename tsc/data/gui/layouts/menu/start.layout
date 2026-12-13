@@ -6,125 +6,136 @@
     <Property name="MaxSize" value="{{1,0},{1,0}}"/>
     <Property name="Area" value="{{0,0},{0,0},{1,0},{1,0}}"/>
     <Property name="MousePassThroughEnabled" value="True"/>
-    <Window type="TSCLook256/TabControl" name="tabcontrol_main">
-      <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-      <Property name="TabPanePosition" value="Top"/>
-      <Property name="Area" value="{{0.182812,0},{0.241666,0},{0.840625,0},{0.793749,0}}"/>
-      <Window type="DefaultWindow" name="tab_campaign">
-        <Property name="Text" value="Campaign"/>
-	<Property name="Visible" value="True"/>
+    <Window type="TSCLook256/FrameWindow" name="window_start">
+      <Property name="Alpha" value="0.5"/>
+      <Property name="FrameEnabled" value="False"/>
+      <Property name="TitlebarFont" value="Ubuntu"/>
+      <Property name="SizingEnabled" value="False"/>
+      <Property name="DragMovingEnabled" value="False"/>
+      <Property name="CloseButtonEnabled" value="False"/>
+      <Property name="Area" value="{{0.182812,0},{0.19,0},{0.840625,0},{0.793749,0}}"/>
+      <Window type="TSCLook256/TabControl" name="tabcontrol_main">
         <Property name="MaxSize" value="{{1,0},{1,0}}"/>
+        <Property name="TabPanePosition" value="Top"/>
+        <Property name="Alpha" value="0.7"/>
+        <Property name="InheritsAlpha" value="False"/>
         <Property name="Area" value="{{0,0},{0,0},{1,0},{1,0}}"/>
-        <Window type="TSCLook256/Listbox" name="listbox_campaigns">
+        <Window type="DefaultWindow" name="tab_campaign">
+          <Property name="Text" value="Campaign"/>
+          <Property name="Visible" value="True"/>
           <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-          <Property name="Area" value="{{0.015,0},{0.105,0},{0.5,0},{0.9,0}}"/>
+          <Property name="Area" value="{{0,0},{0,0},{1,0},{1,0}}"/>
+          <Window type="TSCLook256/Listbox" name="listbox_campaigns">
+            <Property name="MaxSize" value="{{1,0},{1,0}}"/>
+            <Property name="Area" value="{{0.015,0},{0.105,0},{0.5,0},{0.9,0}}"/>
+          </Window>
+          <Window type="TSCLook256/MultiLineEditbox" name="editbox_campaign_description">
+            <Property name="Text"></Property>
+            <Property name="ReadOnly" value="True"/>
+            <Property name="MaxTextLength" value="1073741823"/>
+            <Property name="MaxSize" value="{{1,0},{1,0}}"/>
+            <Property name="Area" value="{{0.53,0},{0.21,0},{0.98,0},{0.6,0}}"/>
+          </Window>
+          <Window type="TSCLook256/StaticText" name="text_campaign_description">
+            <Property name="TooltipText" value="Campaign Description"/>
+            <Property name="FrameEnabled" value="False"/>
+            <Property name="MaxSize" value="{{1,0},{1,0}}"/>
+            <Property name="Area" value="{{0.53,0},{0.11,0},{0.8,0},{0.19,0}}"/>
+            <Property name="BackgroundEnabled" value="False"/>
+          </Window>
+          <Window type="TSCLook256/StaticText" name="text_campaign_select">
+            <Property name="Text" value="Select Campaign"/>
+            <Property name="TextColours" value="tl:FFAAFFAA tr:FFAAFFAA bl:FFAAFFAA br:FFAAFFAA"/>
+            <Property name="FrameEnabled" value="False"/>
+            <Property name="HorzFormatting" value="CentreAligned"/>
+            <Property name="MaxSize" value="{{1,0},{1,0}}"/>
+            <Property name="Area" value="{{0.015,0},{0,0},{0.497184,0},{0.1,0}}"/>
+            <Property name="BackgroundEnabled" value="False"/>
+          </Window>
+          <Window type="TSCLook256/Button" name="button_campaign_new">
+            <Property name="Area" value="{{0.02,0},{0.92,0},{0.17,0},{0.99,0}}"/>
+          </Window>
+          <Window type="TSCLook256/Button" name="button_campaign_edit">
+            <Property name="Area" value="{{0.20,0},{0.92,0},{0.35,0},{0.99,0}}"/>
+          </Window>
         </Window>
-        <Window type="TSCLook256/MultiLineEditbox" name="editbox_campaign_description">
-          <Property name="Text"></Property>
-          <Property name="ReadOnly" value="True"/>
-          <Property name="MaxTextLength" value="1073741823"/>
+        <Window type="DefaultWindow" name="tab_world">
+          <Property name="Text" value="World"/>
+          <Property name="Visible" value="False"/>
           <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-          <Property name="Area" value="{{0.53,0},{0.21,0},{0.98,0},{0.6,0}}"/>
+          <Property name="Area" value="{{0,0},{0,0},{1,0},{1,0}}"/>
+          <Window type="TSCLook256/Listbox" name="listbox_worlds">
+            <Property name="MaxSize" value="{{1,0},{1,0}}"/>
+            <Property name="Area" value="{{0.015,0},{0.105,0},{0.5,0},{0.9,0}}"/>
+          </Window>
+          <Window type="TSCLook256/Button" name="button_world_new">
+            <Property name="Text" value="New"/>
+            <Property name="MaxSize" value="{{1,0},{1,0}}"/>
+            <Property name="Area" value="{{0.02,0},{0.92,0},{0.17,0},{0.99,0}}"/>
+          </Window>
+          <Window type="TSCLook256/MultiLineEditbox" name="editbox_world_description">
+            <Property name="Text"></Property>
+            <Property name="ReadOnly" value="True"/>
+            <Property name="MaxTextLength" value="1073741823"/>
+            <Property name="MaxSize" value="{{1,0},{1,0}}"/>
+            <Property name="Area" value="{{0.53,0},{0.21,0},{0.98,0},{0.6,0}}"/>
+          </Window>
+          <Window type="TSCLook256/StaticText" name="text_world_description">
+            <Property name="TooltipText" value="World Description"/>
+            <Property name="FrameEnabled" value="False"/>
+            <Property name="MaxSize" value="{{1,0},{1,0}}"/>
+            <Property name="Area" value="{{0.53,0},{0.11,0},{0.8,0},{0.19,0}}"/>
+            <Property name="BackgroundEnabled" value="False"/>
+          </Window>
+          <Window type="TSCLook256/StaticText" name="text_world_select">
+            <Property name="Text" value="Select Overworld"/>
+            <Property name="TextColours" value="tl:FFAAFFAA tr:FFAAFFAA bl:FFAAFFAA br:FFAAFFAA"/>
+            <Property name="FrameEnabled" value="False"/>
+            <Property name="HorzFormatting" value="CentreAligned"/>
+            <Property name="MaxSize" value="{{1,0},{1,0}}"/>
+            <Property name="Area" value="{{0.015,0},{0,0},{0.497184,0},{0.1,0}}"/>
+            <Property name="BackgroundEnabled" value="False"/>
+          </Window>
         </Window>
-        <Window type="TSCLook256/StaticText" name="text_campaign_description">
-          <Property name="TooltipText" value="Campaign Description"/>
-          <Property name="FrameEnabled" value="False"/>
+        <Window type="DefaultWindow" name="tab_level">
+          <Property name="Text" value="Level"/>
+          <Property name="Visible" value="False"/>
           <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-          <Property name="Area" value="{{0.53,0},{0.11,0},{0.8,0},{0.19,0}}"/>
-          <Property name="BackgroundEnabled" value="False"/>
-        </Window>
-        <Window type="TSCLook256/StaticText" name="text_campaign_select">
-          <Property name="Text" value="Select Campaign"/>
-          <Property name="TextColours" value="tl:FFAAFFAA tr:FFAAFFAA bl:FFAAFFAA br:FFAAFFAA"/>
-          <Property name="FrameEnabled" value="False"/>
-          <Property name="HorzFormatting" value="CentreAligned"/>
-          <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-          <Property name="Area" value="{{0.015,0},{0,0},{0.497184,0},{0.1,0}}"/>
-          <Property name="BackgroundEnabled" value="False"/>
-        </Window>
-        <Window type="TSCLook256/Button" name="button_campaign_new">
-          <Property name="Area" value="{{0.02,0},{0.92,0},{0.17,0},{0.99,0}}"/>
-        </Window>
-        <Window type="TSCLook256/Button" name="button_campaign_edit">
-          <Property name="Area" value="{{0.20,0},{0.92,0},{0.35,0},{0.99,0}}"/>
-        </Window>
-      </Window>
-      <Window type="DefaultWindow" name="tab_world">
-        <Property name="Text" value="World"/>
-        <Property name="Visible" value="False"/>
-        <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-        <Property name="Area" value="{{0,0},{0,0},{1,0},{1,0}}"/>
-        <Window type="TSCLook256/Listbox" name="listbox_worlds">
-          <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-          <Property name="Area" value="{{0.015,0},{0.105,0},{0.5,0},{0.9,0}}"/>
-        </Window>
-        <Window type="TSCLook256/Button" name="button_world_new">
-          <Property name="Text" value="New"/>
-          <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-          <Property name="Area" value="{{0.02,0},{0.92,0},{0.17,0},{0.99,0}}"/>
-        </Window>
-        <Window type="TSCLook256/MultiLineEditbox" name="editbox_world_description">
-          <Property name="Text"></Property>
-          <Property name="ReadOnly" value="True"/>
-          <Property name="MaxTextLength" value="1073741823"/>
-          <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-          <Property name="Area" value="{{0.53,0},{0.21,0},{0.98,0},{0.6,0}}"/>
-        </Window>
-        <Window type="TSCLook256/StaticText" name="text_world_description">
-          <Property name="TooltipText" value="World Description"/>
-          <Property name="FrameEnabled" value="False"/>
-          <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-          <Property name="Area" value="{{0.53,0},{0.11,0},{0.8,0},{0.19,0}}"/>
-          <Property name="BackgroundEnabled" value="False"/>
-        </Window>
-        <Window type="TSCLook256/StaticText" name="text_world_select">
-          <Property name="Text" value="Select Overworld"/>
-          <Property name="TextColours" value="tl:FFAAFFAA tr:FFAAFFAA bl:FFAAFFAA br:FFAAFFAA"/>
-          <Property name="FrameEnabled" value="False"/>
-          <Property name="HorzFormatting" value="CentreAligned"/>
-          <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-          <Property name="Area" value="{{0.015,0},{0,0},{0.497184,0},{0.1,0}}"/>
-          <Property name="BackgroundEnabled" value="False"/>
-        </Window>
-      </Window>
-      <Window type="DefaultWindow" name="tab_level">
-        <Property name="Text" value="Level"/>
-        <Property name="Visible" value="False"/>
-        <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-        <Property name="Area" value="{{0,0},{0,0},{1,0},{1,0}}"/>
-        <Window type="TSCLook256/Listbox" name="listbox_levels">
-          <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-          <Property name="Area" value="{{0.015,0},{0.105,0},{0.5,0},{0.9,0}}"/>
-        </Window>
-        <Window type="TSCLook256/StaticText" name="text_level_select">
-          <Property name="Text" value="Select Level"/>
-          <Property name="TextColours" value="tl:FFAAFFAA tr:FFAAFFAA bl:FFAAFFAA br:FFAAFFAA"/>
-          <Property name="FrameEnabled" value="False"/>
-          <Property name="HorzFormatting" value="CentreAligned"/>
-          <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-          <Property name="Area" value="{{0.015,0},{0,0},{0.5,0},{0.1,0}}"/>
-          <Property name="BackgroundEnabled" value="False"/>
-        </Window>
-        <Window type="TSCLook256/StaticText" name="text_level_info">
-          <Property name="TextColours" value="tl:FFF8BF26 tr:FFF8BF26 bl:FFF8BF26 br:FFF8BF26"/>
-          <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-          <Property name="VertFormatting" value="TopAligned"/>
-          <Property name="Area" value="{{0.55,0},{0.105,0},{0.940903,0},{0.488335,0}}"/>
-        </Window>
-        <Window type="TSCLook256/Button" name="button_level_new">
-          <Property name="Text" value="New"/>
-          <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-          <Property name="Area" value="{{0.02,0},{0.92,0},{0.13,0},{0.99,0}}"/>
-        </Window>
-        <Window type="TSCLook256/Button" name="button_level_edit">
-          <Property name="Text" value="Edit"/>
-          <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-          <Property name="Area" value="{{0.16,0},{0.92,0},{0.28,0},{0.99,0}}"/>
-        </Window>
-        <Window type="TSCLook256/Button" name="button_level_delete">
-          <Property name="Text" value="Delete"/>
-          <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-          <Property name="Area" value="{{0.31,0},{0.92,0},{0.45,0},{0.99,0}}"/>
+          <Property name="Area" value="{{0,0},{0,0},{1,0},{1,0}}"/>
+          <Window type="TSCLook256/Listbox" name="listbox_levels">
+            <Property name="MaxSize" value="{{1,0},{1,0}}"/>
+            <Property name="Area" value="{{0.015,0},{0.105,0},{0.5,0},{0.9,0}}"/>
+          </Window>
+          <Window type="TSCLook256/StaticText" name="text_level_select">
+            <Property name="Text" value="Select Level"/>
+            <Property name="TextColours" value="tl:FFAAFFAA tr:FFAAFFAA bl:FFAAFFAA br:FFAAFFAA"/>
+            <Property name="FrameEnabled" value="False"/>
+            <Property name="HorzFormatting" value="CentreAligned"/>
+            <Property name="MaxSize" value="{{1,0},{1,0}}"/>
+            <Property name="Area" value="{{0.015,0},{0,0},{0.5,0},{0.1,0}}"/>
+            <Property name="BackgroundEnabled" value="False"/>
+          </Window>
+          <Window type="TSCLook256/StaticText" name="text_level_info">
+            <Property name="TextColours" value="tl:FFF8BF26 tr:FFF8BF26 bl:FFF8BF26 br:FFF8BF26"/>
+            <Property name="MaxSize" value="{{1,0},{1,0}}"/>
+            <Property name="VertFormatting" value="TopAligned"/>
+            <Property name="Area" value="{{0.55,0},{0.105,0},{0.940903,0},{0.488335,0}}"/>
+          </Window>
+          <Window type="TSCLook256/Button" name="button_level_new">
+            <Property name="Text" value="New"/>
+            <Property name="MaxSize" value="{{1,0},{1,0}}"/>
+            <Property name="Area" value="{{0.02,0},{0.92,0},{0.13,0},{0.99,0}}"/>
+          </Window>
+          <Window type="TSCLook256/Button" name="button_level_edit">
+            <Property name="Text" value="Edit"/>
+            <Property name="MaxSize" value="{{1,0},{1,0}}"/>
+            <Property name="Area" value="{{0.16,0},{0.92,0},{0.28,0},{0.99,0}}"/>
+          </Window>
+          <Window type="TSCLook256/Button" name="button_level_delete">
+            <Property name="Text" value="Delete"/>
+            <Property name="MaxSize" value="{{1,0},{1,0}}"/>
+            <Property name="Area" value="{{0.31,0},{0.92,0},{0.45,0},{0.99,0}}"/>
+          </Window>
         </Window>
       </Window>
     </Window>

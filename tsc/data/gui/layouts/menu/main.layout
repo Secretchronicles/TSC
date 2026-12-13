@@ -6,11 +6,13 @@
         <Property name="MaxSize" value="{{1,0},{1,0}}"/>
         <Property name="Area" value="{{0,0},{0,0},{1,0},{1,0}}"/>
         <Property name="MousePassThroughEnabled" value="True"/>
-        <Window type="TSCLook256/StaticText" name="panel">
-            <Property name="Area" value="{{0.31,0},{0.24,0},{0.69,0},{0.72,0}}"/>
-            <Property name="FrameEnabled" value="False"/>
-            <Property name="BackgroundColours" value="tl:DF23242A tr:DF23242A bl:E618191E br:E618191E"/>
-            <Property name="MousePassThroughEnabled" value="True"/>
+        <Window type="TSCLook256/TabControl" name="panel">
+            <Property name="Alpha" value="0.7"/>
+            <Property name="TabPanePosition" value="Top"/>
+            <Property name="Area" value="{{0.31,0},{0.24,0},{0.69,0},{0.81,0}}"/>
+            <Window type="DefaultWindow" name="tab_menu">
+                <Property name="Area" value="{{0,0},{0,0},{1,0},{1,0}}"/>
+            </Window>
         </Window>
         <Window type="TSCLook256/StaticText" name="replay_result">
             <Property name="Area" value="{{0.13,0},{0.82,0},{0.87,0},{0.92,0}}"/>
