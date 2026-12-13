@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from xml.sax.saxutils import quoteattr
 
 
 LEVEL_START = """<level>
@@ -114,6 +115,34 @@ def test_replays(tsc, directory):
     recording_output = run("Pacific/Honolulu", "--record-replay", replay, level,
                            summary="Recorded 4 frames (0:00.125)")
     assert not any(line.startswith("Played ") for line in recording_output.splitlines()), recording_output
+    sprite_level = directory / "custom-sprites.tsclvl"
+    artwork = directory / "custom sprite.png"
+    shipped_art = Path(environment["TSC_DATA_DIR"]) / "pixmaps/signs/default_1/1_ending.png"
+    shutil.copyfile(shipped_art, artwork)
+    sidecar = artwork.with_suffix(".settings")
+    sidecar.write_text("base missing\\artwork.png 1\n", encoding="utf-8")
+    missing = directory / "missing sprite.settings"
+    missing.write_text("base missing\\artwork.png 1\n", encoding="utf-8")
+    sprite_level.write_text(LEVEL_START + f"""
+      <sprite>
+        <property name="uid" value="81"/>
+        <property name="image" value={quoteattr(sidecar.as_posix())}/>
+        <property name="type" value="massive"/>
+      </sprite>
+      <sprite>
+        <property name="uid" value="82"/>
+        <property name="image" value={quoteattr(missing.as_posix())}/>
+        <property name="type" value="massive"/>
+      </sprite>
+    """ + CLOCK_SCRIPT.replace("<script>", """<script>
+        raise "valid fallback artwork lost collision" unless UIDS[81].active? &amp;&amp; UIDS[81].massive_type == :massive
+        raise "missing artwork still blocks collision" unless !UIDS[82].active? &amp;&amp; UIDS[82].massive_type == :passive
+    """) + "</level>\n", encoding="utf-8")
+    sprite_output = run("UTC", "--record-replay", directory / "custom-sprites.replay", sprite_level,
+                        summary="Recorded 4 frames (0:00.125)")
+    assert "valid fallback artwork lost collision" not in sprite_output, sprite_output
+    assert "missing artwork still blocks collision" not in sprite_output, sprite_output
+
     if os.name == "posix":
         import resource
         import signal
