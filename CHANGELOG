@@ -1,5 +1,7 @@
 2026-12-13  Lauri Ojansivu  <x@xet7.org>
 
+	* Document how to check the installed native MSYS2 build.
+		(by Lauri Ojansivu)
 	* Website: List the shared data package before the Ubuntu and Debian
 		package tables. (by Lauri Ojansivu)
 	* Website: Keep localized download tables in platform order and

@@ -452,11 +452,14 @@ cd TSC
 cmake -S tsc -B tsc/build -G Ninja -DUSE_LIBXMLPP3=ON -DCMAKE_BUILD_TYPE=Debug
 cmake --build tsc/build --parallel
 cmake --install tsc/build --prefix "$PWD/tsc/stage"
+./tsc/stage/bin/tsc.exe --print-paths
 ./tsc/stage/bin/tsc.exe
 ```
 
 Run the installed copy from `tsc/stage`, where the game can find its data
-and runtime libraries. For a release installer, configure a separate
+and runtime libraries. The `--print-paths` check reports the resolved data
+and user directories before the graphical launch. For a release installer,
+configure a separate
 build directory and use CPack:
 
 ```sh
