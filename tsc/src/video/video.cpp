@@ -52,6 +52,9 @@ class GameGuiLogger final : public CEGUI::Logger {
 public:
     explicit GameGuiLogger(const fs::path& path)
     {
+        // CEGUI starts before the image cache creates the user cache directory.
+        boost::system::error_code error;
+        fs::create_directories(path.parent_path(), error);
         open(path, false);
     }
 
@@ -153,9 +156,7 @@ void Video::Init_CEGUI(void)
     const std::string utf8_logpath = path_to_utf8(logpath);
     TSC_DEBUG_LOG("CEGUI log file is at '" << utf8_logpath << "'.\n");
 
-#ifdef _WIN32
     mp_cegui_logger = std::make_unique<GameGuiLogger>(logpath);
-#endif
 
     // create CEGUI renderer and system objects
     mp_cegui_renderer = &CEGUI::OpenGLRenderer::create();

@@ -1,3 +1,9 @@
+2026-12-13  Lauri Ojansivu  <x@xet7.org>
+
+	* Fix: Create the user cache directory before opening the CEGUI log
+		and fall back to stderr if the log cannot be opened.
+		(by Lauri Ojansivu)
+
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
 	* Version unreleased.
