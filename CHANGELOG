@@ -1,5 +1,7 @@
 2026-12-13  Lauri Ojansivu  <x@xet7.org>
 
+	* Website: List the shared data package before the Ubuntu and Debian
+		package tables. (by Lauri Ojansivu)
 	* Website: Keep localized download tables in platform order and
 		retain older releases when refreshing package links and checksums.
 		(by Lauri Ojansivu)

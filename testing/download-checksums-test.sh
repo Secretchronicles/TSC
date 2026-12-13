@@ -293,7 +293,7 @@ refresh="$root/.github/scripts/update-download-pages.py"
 for lang in en fi es de; do
     mkdir -p "$work/new-site/$lang/download"
     {
-        for platform in windows mac raspi appimage flatpak ubuntu debian data source; do
+        for platform in windows mac raspi appimage flatpak data ubuntu debian source; do
             printf '<h2 id="downloads-%s">%s</h2>\n<table>\n' "$platform" "$platform"
             printf '<!-- TSC-DOWNLOADS:%s:START -->\n' "$platform"
             if [ "$platform" = windows ]; then
@@ -338,22 +338,26 @@ fi
 older=TSC-2.2.0-beta2-win64.exe
 newer=TSC-2.2.0-beta3-win64.exe
 raspi=TSC-2.2.0-beta3-raspberrypios-aarch64.AppImage
-printf '%s\n' "$dmg" "$dmg.sha256sum" "$newer" "$raspi" > "$rel/.tags/v2.2.0-beta3"
+data=TSC-2.2.0-beta3-data-all.deb
+ubuntu=TSC-2.2.0-beta3-resolute-amd64.deb
+debian=TSC-2.2.0-beta3-forky-amd64.deb
+printf '%s\n' "$dmg" "$dmg.sha256sum" "$newer" "$raspi" "$ubuntu" "$debian" "$data" > "$rel/.tags/v2.2.0-beta3"
 printf '%s\n' "$older" > "$rel/.tags/v2.2.0-beta2"
 if GH_FAKE_RELEASE="$rel" GH_REPO="$REPO" PATH="$work/bin:$PATH" python3 "$refresh" v2.2.0-beta3 "$work/new-site" &&
    GH_FAKE_RELEASE="$rel" GH_REPO="$REPO" PATH="$work/bin:$PATH" python3 "$refresh" v2.2.0-beta2 "$work/new-site" &&
-   python3 - "$work/new-site" "$newer" "$older" "$raspi" <<'PYTEST'
+   python3 - "$work/new-site" "$newer" "$older" "$raspi" "$data" "$ubuntu" "$debian" <<'PYTEST'
 from pathlib import Path
 import re
 import sys
-root, newer, older, raspi = sys.argv[1:]
+root, newer, older, raspi, data, ubuntu, debian = sys.argv[1:]
 for lang in ("en", "fi", "es", "de"):
     page = Path(root, lang, "download/index.html").read_text()
     assert re.findall(r'<!-- TSC-DOWNLOADS:([a-z]+):START -->', page) == [
-        "windows", "mac", "raspi", "appimage", "flatpak", "ubuntu", "debian", "data", "source"
+        "windows", "mac", "raspi", "appimage", "flatpak", "data", "ubuntu", "debian", "source"
     ]
     assert page.index(newer) < page.index(older) < page.index("TSC-2.1.0-win64.exe")
     assert page.index("TSC-DOWNLOADS:raspi:START") < page.index(raspi) < page.index("TSC-DOWNLOADS:raspi:END")
+    assert page.index("TSC-DOWNLOADS:data:START") < page.index(data) < page.index(ubuntu) < page.index(debian)
     assert page.index("TSC-DOWNLOADS:source:END") < page.index('id="installation"')
 PYTEST
 then

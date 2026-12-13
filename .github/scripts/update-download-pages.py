@@ -49,7 +49,7 @@ L = {
                p_win32="Windows (32 Bit)", p_data="Gemeinsames Datenpaket", all_cpu="alle"),
 }
 
-PLATFORMS = ("windows", "mac", "raspi", "appimage", "flatpak", "ubuntu", "debian", "data", "source")
+PLATFORMS = ("windows", "mac", "raspi", "appimage", "flatpak", "data", "ubuntu", "debian", "source")
 SECTION_RE = re.compile(
     r'(<!-- TSC-DOWNLOADS:([a-z]+):START -->\n)(.*?)(<!-- TSC-DOWNLOADS:\2:END -->)', re.S)
 ROW_RE = re.compile(r'^  <tr>\s*<td>([^<]+)</td>.*?</tr>\n', re.M | re.S)
