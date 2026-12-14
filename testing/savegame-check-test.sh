@@ -85,6 +85,16 @@ fi
 grep -Fq 'invalid-waypoint.tscsav: Invalid overworld waypoint index' "$scratch/waypoints.log"
 grep -Fq 'overflow-waypoint.save: Invalid overworld waypoint index' "$scratch/waypoints.log"
 
+sed '/^<\/Savegame>$/i\
+  <Overworld_Data><Property Name="current_waypoint" Value="1"/></Overworld_Data>' \
+    "$scratch/legacy.save" > "$scratch/duplicate-legacy-overworld.save"
+if "$tsc" --check-savegame "$scratch/duplicate-legacy-overworld.save" > "$scratch/legacy-overworld.log" 2>&1; then
+    cat "$scratch/legacy-overworld.log"
+    exit 1
+fi
+grep -Fq 'duplicate-legacy-overworld.save: Duplicate legacy overworld section' "$scratch/legacy-overworld.log"
+
+
 
 
 for access in 0 1 broken; do

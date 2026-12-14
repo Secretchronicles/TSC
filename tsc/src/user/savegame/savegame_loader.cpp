@@ -778,6 +778,10 @@ void SavegameLoader::handle_return()
 // in handle_player().
 void SavegameLoader::handle_old_format_overworld_data()
 {
+    if (m_seen_legacy_overworld)
+        throw xmlpp::parse_error("Duplicate legacy overworld section");
+    m_seen_legacy_overworld = true;
+
     mp_save->m_overworld_active = m_current_properties["active"];
     mp_save->m_overworld_current_waypoint = Read_Overworld_Waypoint_Index(m_current_properties, "current_waypoint");
 }
