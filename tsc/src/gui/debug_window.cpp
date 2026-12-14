@@ -107,7 +107,7 @@ void DebugWindow::Update()
         snprintf(buf,
                  4096,
                  _("Level: %s (return stack size: %ld)"),
-                 pActive_Level->Get_Level_Name().c_str(),
+                 pActive_Level ? pActive_Level->Get_Level_Name().c_str() : "",
                  pLevel_Player->m_return_stack.size());
         break;
     case MODE_OVERWORLD:

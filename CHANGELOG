@@ -1,5 +1,9 @@
 2026-12-15  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep title and overworld screens independent of a gameplay scene.
+		Release level, camera, and editor bindings when a run ends.
+		(by Lauri Ojansivu)
+
 	* Derive legacy sprite save IDs from C++ classes and item variants.
 		(by Lauri Ojansivu)
 

@@ -72,7 +72,7 @@ bool Keyboard::Key_Up(const sf::Event& evt)
     // handle key in the current mode
     if (Game_Mode == MODE_LEVEL) {
         // got processed
-        if (pActive_Level->Key_Up(evt)) {
+        if (pActive_Level && pActive_Level->Key_Up(evt)) {
             return true;
         }
     }
@@ -277,7 +277,7 @@ bool Keyboard::Key_Down(const sf::Event& evt)
     // ## then handle key in the current mode
     if (Game_Mode == MODE_LEVEL) {
         // processed by the level
-        if (pActive_Level->Key_Down(evt)) {
+        if (pActive_Level && pActive_Level->Key_Down(evt)) {
             return true;
         }
     }

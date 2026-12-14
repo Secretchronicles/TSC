@@ -1030,8 +1030,12 @@ def test_replays(tsc, directory):
           <property name="return_level_name" value="{parent.as_posix()}"/>
         </levelexit>
         <script>
+          Level.set_data(:scene, "parent-only", 3)
+          Level.set_data(:level, "run-state", 7)
           Timer.every(31) do
             if $went
+              raise "departed scene values survived return" unless Level.data(:scene, "parent-only").nil?
+              raise "run state was lost" unless Level.data(:level, "run-state") == 7
               Level.finish(false)
             else
               $went = true
@@ -1050,6 +1054,9 @@ def test_replays(tsc, directory):
           entry = LevelEntry.new
           entry.name = "scripted-entry"
           entry.on_enter do
+            raise "child inherited parent scene values" unless Level.data(:scene, "parent-only").nil?
+            raise "sublevel lost run state" unless Level.data(:level, "run-state") == 7
+            Level.set_data(:scene, "parent-only", 9)
             Timer.every(31) { UIDS[78].activate }
           end
         </script></level>""",

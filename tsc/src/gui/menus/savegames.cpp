@@ -151,7 +151,7 @@ bool MenuSavegames::Button_Load_Clicked(const CEGUI::EventArgs& event)
 bool MenuSavegames::Button_Save_Clicked(const CEGUI::EventArgs& event)
 {
     // not valid (most likely title screen)
-    if (pOverworld_Player->m_current_waypoint < 0 && !pActive_Level->Is_Loaded()) {
+    if (pOverworld_Player->m_current_waypoint < 0 && (!pActive_Level || !pActive_Level->Is_Loaded())) {
         return true;
     }
 
@@ -241,7 +241,7 @@ std::string MenuSavegames::Set_Save_Description(unsigned int save_slot)
     }
 // save always in debug builds
 #ifndef _DEBUG
-    if (pActive_Level->Is_Loaded() && gp_hud->Get_Points() < 3000) {
+    if (pActive_Level && pActive_Level->Is_Loaded() && gp_hud->Get_Points() < 3000) {
         Clear_Input_Events();
         Draw_Static_Text(_("3000 Points needed for saving in a level.\nSaving on the Overworld is free."));
 

@@ -895,7 +895,7 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
     }
 
     // if in a level
-    if (pActive_Level->Is_Loaded()) {
+    if (pActive_Level && pActive_Level->Is_Loaded()) {
         // General info relating to all loaded levels
         savegame->m_level_time = gp_hud->Get_Elapsed_Time();
         savegame->m_course_clear = pLevel_Manager->m_course_clear;
@@ -1007,7 +1007,7 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
     }
 
     savegame->m_game_values = pLevel_Manager->m_game_values;
-    if (pActive_Level->Is_Loaded())
+    if (pActive_Level && pActive_Level->Is_Loaded())
         savegame->m_scene_values = pActive_Level->Get_Scene_Values();
 
     fs::path save_dir = pResource_Manager->Get_User_Savegame_Directory();

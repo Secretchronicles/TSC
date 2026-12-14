@@ -94,10 +94,9 @@ namespace TSC {
         Camera* m_camera;
 
     private:
-        // Provides a detached scene when no gameplay level is active.
-        std::unique_ptr<Level> m_idle_level;
         // Old scenes can still be referenced until the new level is entered.
         std::vector<std::unique_ptr<Level>> m_departing_levels;
+        bool Owns_Level(const Level* level) const;
         Level* Start_Fresh_Run(std::unique_ptr<Level> level);
         void Reset_Run_Level_State();
         boost::filesystem::path Resolve_Level_Path(const std::string& levelname);

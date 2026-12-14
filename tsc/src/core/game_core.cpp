@@ -368,7 +368,7 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
     if (action_data.exists("screen_fadein")) {
         Draw_Effect_In(static_cast<EffectFadeIn>(action_data.getValueAsInteger("screen_fadein")), action_data.getValueAsFloat("screen_fadein_speed", 1));
     }
-    if (action_data.exists("activate_level_entry")) {
+    if (pActive_Level && action_data.exists("activate_level_entry")) {
         std::string str_entry = action_data.getValueAsString("activate_level_entry");
         LevelEntry* entry = pActive_Level->Get_Entry(str_entry);
 
@@ -377,7 +377,7 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
         }
     }
     if (action_data.getValueAsBool("activate_editor")) {
-        if (Game_Mode == MODE_LEVEL) {
+        if (Game_Mode == MODE_LEVEL && pActive_Level) {
             pLevel_Editor->Enable(pActive_Level->Get_Sprite_Manager());
         }
         else if (Game_Mode == MODE_OVERWORLD) {
@@ -391,7 +391,7 @@ void Leave_Game_Mode(const GameMode next_mode)
     if (Game_Mode == MODE_OVERWORLD) {
         pActive_Overworld->Leave(next_mode);
     }
-    else if (Game_Mode == MODE_LEVEL) {
+    else if (Game_Mode == MODE_LEVEL && pActive_Level) {
         pActive_Level->Leave(next_mode);
     }
     else if (Game_Mode == MODE_MENU) {
@@ -415,7 +415,7 @@ void Enter_Game_Mode(const GameMode new_mode)
     Game_Mode = new_mode;
 
     // mode gets level
-    if (new_mode == MODE_LEVEL) {
+    if (new_mode == MODE_LEVEL && pActive_Level) {
         pActive_Level->Enter(old_mode);
     }
     // mode gets overworld

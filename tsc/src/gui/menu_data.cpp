@@ -111,7 +111,7 @@ void MenuBase::Exit(void)
 
 void MenuBase::Update(void)
 {
-    if (m_exit_to_gamemode != MODE_LEVEL && m_exit_to_gamemode != MODE_OVERWORLD) {
+    if ((m_exit_to_gamemode != MODE_LEVEL || !pActive_Level) && m_exit_to_gamemode != MODE_OVERWORLD) {
         // animation
         pMenuCore->m_animation_manager->Update();
     }
@@ -121,7 +121,7 @@ void MenuBase::Draw(void)
 {
     pVideo->Clear_Screen();
 
-    if (m_exit_to_gamemode == MODE_LEVEL) {
+    if (m_exit_to_gamemode == MODE_LEVEL && pActive_Level) {
         auto* sprites = pActive_Level->Get_Sprite_Manager();
         sprites->Update_Items_Valid_Draw();
         // draw level layer 1

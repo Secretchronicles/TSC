@@ -50,26 +50,27 @@ LevelManager::LevelManager(void)
     if (pActive_Camera == NULL) {
         pActive_Camera = m_camera;
     }
-
-    m_idle_level = std::make_unique<Level>();
-    pActive_Level = m_idle_level.get();
-    m_camera->Set_Sprite_Manager(pActive_Level->Get_Sprite_Manager());
 }
 
 LevelManager::~LevelManager(void)
 {
-    const bool owns_active_level = pActive_Level == m_idle_level.get() ||
-        std::find(objects.begin(), objects.end(), pActive_Level) != objects.end() ||
-        std::any_of(m_departing_levels.begin(), m_departing_levels.end(), [](const auto& level) {
-            return level.get() == pActive_Level;
-        });
-    Delete_All();
-    m_departing_levels.clear();
-    if (owns_active_level)
+    if (Owns_Level(pActive_Level))
         pActive_Level = nullptr;
     if (pActive_Camera == m_camera)
         pActive_Camera = nullptr;
+
+    m_camera->Set_Sprite_Manager(nullptr);
+    Delete_All();
+    m_departing_levels.clear();
     delete m_camera;
+}
+
+bool LevelManager::Owns_Level(const Level* level) const
+{
+    return level && (std::find(objects.begin(), objects.end(), level) != objects.end() ||
+        std::any_of(m_departing_levels.begin(), m_departing_levels.end(), [level](const auto& departing) {
+            return departing.get() == level;
+        }));
 }
 
 void LevelManager::Init(void)
@@ -82,21 +83,19 @@ void LevelManager::Unload(void)
     m_game_values.level.clear();
     m_camera->m_fixed_hor_vel = 0.0f;
 
-    // Disconnect pointers into gameplay scenes before destroying them.
-    pActive_Level = m_idle_level.get();
+    // A title screen or overworld can run without an active gameplay level.
+    pActive_Level = nullptr;
+    if (Game_Mode == MODE_LEVEL_SETTINGS)
+        pActive_Camera = m_camera;
 
-    if (Game_Mode == MODE_LEVEL || Game_Mode == MODE_LEVEL_SETTINGS) {
-        if (Game_Mode == MODE_LEVEL_SETTINGS)
-            pActive_Camera = m_camera;
-        pActive_Level->Set_Sprite_Manager();
+    if (pLevel_Editor)
+        pLevel_Editor->Set_Level(nullptr);
+    if (pMouseCursor) {
+        const auto* sprites = pMouseCursor->Get_Editor_Sprite_Manager();
+        if (sprites && Owns_Level(sprites->Get_Owning_Level()))
+            pMouseCursor->Set_Editor_Sprite_Manager(nullptr);
     }
-    else {
-        // The menu and world retain their own camera and mouse managers.
-        // Destroying the old scene detaches the level player.
-        m_camera->Set_Sprite_Manager(pActive_Level->Get_Sprite_Manager());
-        if (pLevel_Editor)
-            pLevel_Editor->Set_Level(pActive_Level);
-    }
+    m_camera->Set_Sprite_Manager(nullptr);
 
     Delete_All();
     m_departing_levels.clear();
@@ -370,6 +369,9 @@ void LevelManager::Preload_Nearby_Exit()
 
 void LevelManager::Update(void)
 {
+    if (!pActive_Level)
+        return;
+
     // input
     pActive_Level->Process_Input();
 
@@ -430,6 +432,8 @@ void LevelManager::Draw(void)
 {
     // clear
     pVideo->Clear_Screen();
+    if (!pActive_Level)
+        return;
 
     // draw level layer 1
     pActive_Level->Draw_Layer_1();
@@ -505,7 +509,8 @@ void LevelManager::Return_From_Level(bool win_music)
         Game_Action = GA_ENTER_MENU;
         Game_Action_Data_Start.add("screen_fadeout_speed", "1.5");
         Game_Action_Data_Middle.add("load_menu", int_to_string(MENU_START));
-        Game_Action_Data_Middle.add("menu_start_current_level", path_to_utf8(pActive_Level->Get_Filename()));
+        if (pActive_Level)
+            Game_Action_Data_Middle.add("menu_start_current_level", path_to_utf8(pActive_Level->Get_Filename()));
         Game_Action_Data_End.add("screen_fadein_speed", "1.5");
     }
     else {
@@ -525,6 +530,9 @@ void LevelManager::Return_From_Level(bool win_music)
 
 void LevelManager::Goto_Sub_Level(std::string str_level, const std::string& str_entry, CameraMovement move_camera /* = CAMERA_MOVE_FLY */, const std::string& path_identifier /* = "" */)
 {
+    if (!pActive_Level)
+        return;
+
     // if empty use same level
     if (str_level.empty()) {
         str_level = pActive_Level->Get_Level_Name();

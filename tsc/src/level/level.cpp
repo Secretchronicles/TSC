@@ -666,7 +666,6 @@ bool Level::Save(void)
 void Level::Delete(void)
 {
     fs::remove(m_level_filename);
-    Unload();
 }
 
 void Level::Reset_Settings(void)
@@ -769,8 +768,8 @@ std::string Level::Get_Level_Name() const
 
 void Level::Set_Sprite_Manager(void)
 {
-    pMouseCursor->Set_Editor_Sprite_Manager(m_sprite_manager);
     pLevel_Editor->Set_Level(this);
+    pMouseCursor->Set_Editor_Sprite_Manager(m_sprite_manager);
     // camera
     pLevel_Manager->m_camera->Set_Sprite_Manager(m_sprite_manager);
     pLevel_Manager->m_camera->Set_Limits(m_camera_limits);

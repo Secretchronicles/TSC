@@ -499,7 +499,7 @@ void MenuCore::Enter(const GameMode old_mode /* = MODE_NOTHING */)
 {
     // Use the frozen scene’s camera while drawing a pause menu.
     const auto resume_mode = m_menu_data ? m_menu_data->m_exit_to_gamemode : MODE_NOTHING;
-    if (resume_mode == MODE_LEVEL)
+    if (resume_mode == MODE_LEVEL && pActive_Level)
         pActive_Camera = pLevel_Manager->m_camera;
     else if (resume_mode == MODE_OVERWORLD)
         pActive_Camera = pOverworld_Manager->m_camera;
@@ -550,7 +550,7 @@ void MenuCore::Enter(const GameMode old_mode /* = MODE_NOTHING */)
     // within a level.
     // TODO: Also don’t play it when the menu is entered from
     // an overworld.
-    if (!pActive_Level->Is_Loaded()) {
+    if (!pActive_Level || !pActive_Level->Is_Loaded()) {
         if (m_menu_id == MENU_CREDITS)
             pAudio->Play_Music(GAME_CREDITS_MUSIC, true, false, 1500);
         else

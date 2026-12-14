@@ -265,7 +265,7 @@ bool MouseCursor::Handle_Mouse_Down(sf::Mouse::Button button)
     // if CEGUI didn't handle it, forward to the current mode
     if (Game_Mode == MODE_LEVEL) {
         // processed by the level
-        if (pActive_Level->Mouse_Down(button)) {
+        if (pActive_Level && pActive_Level->Mouse_Down(button)) {
             return true;
         }
     }
@@ -372,7 +372,7 @@ bool MouseCursor::Handle_Mouse_Up(sf::Mouse::Button button)
     // if CEGUI didn't want it, forward button to the current mode
     if (Game_Mode == MODE_LEVEL) {
         // processed by the level
-        if (pActive_Level->Mouse_Up(button)) {
+        if (pActive_Level && pActive_Level->Mouse_Up(button)) {
             return true;
         }
     }

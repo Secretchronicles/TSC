@@ -317,8 +317,8 @@ void Joystick::Dispatch_Direction(InputIdentifier direction, bool pressed, sf::K
 {
     switch (Game_Mode) {
     case MODE_LEVEL:
-        if ((pressed && !gp_game_console->IsVisible()) ||
-            (!pressed && !sf::Keyboard::isKeyPressed(binding))) {
+        if (pActive_Level && ((pressed && !gp_game_console->IsVisible()) ||
+            (!pressed && !sf::Keyboard::isKeyPressed(binding)))) {
             pActive_Level->Handle_Gameplay_Input(direction, pressed);
         }
         break;
@@ -355,7 +355,7 @@ bool Joystick::Handle_Button_Down_Event(const sf::Event& evt)
     const auto button = joyButtonPressed->button;
     switch (Game_Mode) {
     case MODE_LEVEL:
-        return pActive_Level->Joy_Button_Down(button);
+        return pActive_Level && pActive_Level->Joy_Button_Down(button);
     case MODE_OVERWORLD:
         return pActive_Overworld->Joy_Button_Down(button);
     case MODE_MENU:
@@ -386,7 +386,7 @@ bool Joystick::Handle_Button_Up_Event(const sf::Event& evt)
     const auto button = joyButtonReleased->button;
     switch (Game_Mode) {
     case MODE_LEVEL:
-        return pActive_Level->Joy_Button_Up(button);
+        return pActive_Level && pActive_Level->Joy_Button_Up(button);
     case MODE_OVERWORLD:
         return pActive_Overworld->Joy_Button_Up(button);
     case MODE_MENU:

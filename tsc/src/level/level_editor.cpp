@@ -104,7 +104,7 @@ bool EditorLevel::Key_Down(const sf::Event& evt)
     const sf::Event::KeyPressed* keyPressed = evt.getIf<sf::Event::KeyPressed>();
     assert(keyPressed); // Caller in Handle_Input_Global() ensures this is a KeyPressed event
 
-    if (!m_enabled)
+    if (!m_enabled || !mp_level)
         return false;
 
     // Ignore key presses if the editor config pane is open
@@ -141,7 +141,7 @@ bool EditorLevel::Key_Down(const sf::Event& evt)
     }
     // Move camera to level top edge
     else if (keyPressed->code == sf::Keyboard::Key::PageUp && keyPressed->shift) {
-        pActive_Camera->Set_Pos(pActive_Camera->m_x, pActive_Level->Get_Camera_Limits().m_h);
+        pActive_Camera->Set_Pos(pActive_Camera->m_x, mp_level->Get_Camera_Limits().m_h);
     }
     // Move camera to level bottom edge
     else if (keyPressed->code == sf::Keyboard::Key::PageDown && keyPressed->shift) {
@@ -153,7 +153,7 @@ bool EditorLevel::Key_Down(const sf::Event& evt)
     }
     // Move camera to level right edge
     else if (keyPressed->code == sf::Keyboard::Key::PageDown) {
-        pActive_Camera->Set_Pos(pActive_Level->Get_Camera_Limits().m_w - static_cast<float>(game_res_w), pActive_Camera->m_y);
+        pActive_Camera->Set_Pos(mp_level->Get_Camera_Limits().m_w - static_cast<float>(game_res_w), pActive_Camera->m_y);
     }
     // Handle level-editor-specific commands
     else if (keyPressed->code == sf::Keyboard::Key::M) {
@@ -170,7 +170,18 @@ bool EditorLevel::Key_Down(const sf::Event& evt)
 
 void EditorLevel::Set_Level(Level* p_level)
 {
+    if (!p_level)
+        Disable();
     if (mp_level != p_level) {
+        if (m_enabled && p_level) {
+            // The outgoing scene still exists here, so drop editor selections before rebinding.
+            pMouseCursor->Reset(false);
+            Hide_Config_Panel();
+            mp_edited_sprite_manager = p_level->Get_Sprite_Manager();
+            for (auto* sprite : mp_edited_sprite_manager->objects)
+                sprite->Update_Position_Rect();
+            m_focused_exit = 0;
+        }
         m_backup_checkpoint.reset();
         m_offer_backup = true;
         m_defer_backup = false;
@@ -359,17 +370,17 @@ void EditorLevel::Function_Load(void)
 void EditorLevel::Function_Save(bool with_dialog /* = false */)
 {
     // not loaded
-    if (!pActive_Level->Is_Loaded()) {
+    if (!mp_level || !mp_level->Is_Loaded()) {
         return;
     }
 
     // if denied
-    if (with_dialog && !Box_Question(_("Save ") + pActive_Level->Get_Level_Name() + " ?")) {
+    if (with_dialog && !Box_Question(_("Save ") + mp_level->Get_Level_Name() + " ?")) {
         return;
     }
 
-    const auto original = pActive_Level->Get_Filename();
-    if (pActive_Level->Save()) {
+    const auto original = mp_level->Get_Filename();
+    if (mp_level->Save()) {
         Remove_Backup(original);
         m_backup_checkpoint.reset();
         m_defer_backup = false;
@@ -378,6 +389,9 @@ void EditorLevel::Function_Save(bool with_dialog /* = false */)
 
 void EditorLevel::Function_Save_as(void)
 {
+    if (!mp_level)
+        return;
+
     std::string levelname = Box_Text_Input(_("Save Level as"), _("New name"), true);
 
     // aborted
@@ -385,22 +399,25 @@ void EditorLevel::Function_Save_as(void)
         return;
     }
 
-    const auto original = pActive_Level->Get_Filename();
-    pActive_Level->Set_Filename(levelname, false);
-    if (pActive_Level->Save()) {
+    const auto original = mp_level->Get_Filename();
+    mp_level->Set_Filename(levelname, false);
+    if (mp_level->Save()) {
         Remove_Backup(original);
         m_backup_checkpoint.reset();
         m_defer_backup = false;
     }
     else {
-        pActive_Level->Set_Resolved_Filename(original);
+        mp_level->Set_Resolved_Filename(original);
     }
 }
 
 void EditorLevel::Function_Delete(void)
 {
-    std::string levelname = pActive_Level->Get_Level_Name();
-    const fs::path filename = pActive_Level->Get_Filename();
+    if (!mp_level)
+        return;
+
+    std::string levelname = mp_level->Get_Level_Name();
+    const fs::path filename = mp_level->Get_Filename();
     if (filename.parent_path() != pResource_Manager->Get_User_Level_Directory()) {
         gp_hud->Show_Warning(_("Shipped levels cannot be deleted from the editor."));
         return;
@@ -415,7 +432,7 @@ void EditorLevel::Function_Delete(void)
         return;
     }
 
-    pActive_Level->Delete();
+    mp_level->Delete();
     Remove_Backup(filename);
     Disable();
 
@@ -423,6 +440,7 @@ void EditorLevel::Function_Delete(void)
     Game_Action_Data_Start.add("music_fadeout", "1000");
     Game_Action_Data_Start.add("screen_fadeout", int_to_string(EFFECT_OUT_BLACK));
     Game_Action_Data_Start.add("screen_fadeout_speed", "3");
+    Game_Action_Data_Middle.add("unload_levels", "1");
     Game_Action_Data_Middle.add("load_menu", int_to_string(MENU_MAIN));
     if (Game_Mode_Type != MODE_TYPE_LEVEL_CUSTOM) {
         Game_Action_Data_Middle.add("menu_exit_back_to", int_to_string(MODE_OVERWORLD));
@@ -433,6 +451,9 @@ void EditorLevel::Function_Delete(void)
 
 void EditorLevel::Function_Settings(void)
 {
+    if (!mp_level)
+        return;
+
     Game_Action = GA_ENTER_LEVEL_SETTINGS;
     Game_Action_Data_Start.add("screen_fadeout", int_to_string(EFFECT_OUT_BLACK));
     Game_Action_Data_Start.add("screen_fadeout_speed", "3");

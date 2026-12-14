@@ -666,7 +666,7 @@ void LevelSettings::Set_Level(Level* level)
     if (m_camera)
         delete m_camera;
 
-    m_camera = new Camera(level->Get_Sprite_Manager());
+    m_camera = level ? new Camera(level->Get_Sprite_Manager()) : nullptr;
 }
 
 bool LevelSettings::Add_Background_Image(const CEGUI::EventArgs& event)

@@ -71,7 +71,7 @@ namespace TSC {
         // Save the Level
         bool Save(void);
         std::string Serialize_For_Backup();
-        // Delete and unload
+        // Delete the authored file. The level manager disposes of the live scene.
         void Delete(void);
         // Reset settings data
         void Reset_Settings(void);

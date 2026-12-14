@@ -1073,7 +1073,7 @@ void Update_Game(void)
     // ## game events
     Handle_Game_Events();
 
-    const bool replay_frame = replay.Enabled() && Game_Mode == MODE_LEVEL;
+    const bool replay_frame = replay.Enabled() && Game_Mode == MODE_LEVEL && pActive_Level;
     if (replay.Enabled() && replay_level_seen && !replay_frame) {
         if (replay.Playing()) {
             replay.Verify_End();
