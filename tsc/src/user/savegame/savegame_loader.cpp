@@ -15,8 +15,10 @@
 
 #include <algorithm>
 #include <charconv>
+#include <boost/filesystem/fstream.hpp>
 #include <glibmm/base64.h>
 #include "../../core/errors.hpp"
+#include "../../core/filesystem/filesystem.hpp"
 #include "../../core/i18n.hpp"
 #include "../../core/property_helper.hpp"
 #include "../../level/level_loader.hpp"
@@ -147,13 +149,15 @@ void SavegameLoader::parse_file(fs::path filename)
     if (!fs::is_regular_file(filename, status_error))
         throw xmlpp::parse_error("Cannot read savegame: " + path_to_utf8(filename));
 
-    m_savefile = filename;
+    boost::filesystem::ifstream input(filename, std::ios::binary);
+    if (!input)
+        throw xmlpp::parse_error("Cannot read savegame: " + path_to_utf8(filename));
 
-    //Note: If changes are made to the .tscsav format but not the .smcsav format, the below logic will need to change
-    m_is_old_format = m_savefile.extension() == utf8_to_path(".tscsav") || m_savefile.extension() == utf8_to_path(".smcsav") ? false : true;
+    const auto extension = Lowercase_File_Extension(filename);
+    m_is_old_format = extension != ".tscsav" && extension != ".smcsav";
 
     try {
-        xmlpp::SaxParser::parse_file(path_to_utf8(filename));
+        xmlpp::SaxParser::parse_stream(input);
     }
     catch (const XmlKeyDoesNotExist& error) {
         throw xmlpp::parse_error(error.what());

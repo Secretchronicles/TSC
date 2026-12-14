@@ -68,8 +68,6 @@ namespace TSC {
         SaveOverworldWaypointList m_waypoints;
         // mruby script storage objects
         std::vector<ScriptData> m_script_datas;
-        // The file we’re parsing.
-        boost::filesystem::path m_savefile;
         // The <property> results we found before the current tag.
         XmlAttributes m_current_properties;
         XmlAttributes m_waypoint_parent_properties;

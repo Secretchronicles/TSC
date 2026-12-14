@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Open saves using native filesystem paths and recognize save
+		extensions regardless of capitalization. (by Lauri Ojansivu)
+
 	* Fix: Reject savegames written in newer, unsupported formats.
 		(by Lauri Ojansivu)
 

@@ -37,6 +37,19 @@ XML
 grep -Fq 'current save.tscsav: savegame version 12' "$scratch/valid.log"
 grep -Fq 'legacy.save: savegame version 7' "$scratch/valid.log"
 
+cp "$scratch/current save.tscsav" "$scratch/Tallennus ä #1.SMCSAV"
+"$tsc" --check-savegame "$scratch/Tallennus ä #1.SMCSAV" > "$scratch/filename.log" 2>&1 ||
+    { cat "$scratch/filename.log"; exit 1; }
+grep -Fq 'Tallennus ä #1.SMCSAV: savegame version 12' "$scratch/filename.log"
+
+sed '/name="overworld_current_waypoint"/d' "$scratch/current save.tscsav" > "$scratch/no-waypoint.TSCSAV"
+if "$tsc" --check-savegame "$scratch/no-waypoint.TSCSAV" > "$scratch/no-waypoint.log" 2>&1; then
+    cat "$scratch/no-waypoint.log"
+    exit 1
+fi
+grep -Fq "XML key 'overworld_current_waypoint' does not exist" "$scratch/no-waypoint.log"
+
+
 sed 's/name="state" value="0"/name="state" value="999"/' "$scratch/current save.tscsav" > "$scratch/invalid.tscsav"
 sed 's/name="version" value="12"/name="version" value="13"/' "$scratch/current save.tscsav" > "$scratch/future.tscsav"
 printf '%s\n' '<savegame><player>' > "$scratch/truncated.tscsav"
