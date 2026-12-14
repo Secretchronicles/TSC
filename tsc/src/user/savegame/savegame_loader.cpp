@@ -670,8 +670,11 @@ void SavegameLoader::handle_player()
     mp_save->m_player_cinematic_pose = SavedCinematicPose::Read(m_current_properties);
 
     // New in V.11
-    if (m_current_properties.exists("level_time"))
-        mp_save->m_level_time = m_current_properties.retrieve<int>("level_time");
+    const auto level_time = m_current_properties.find("level_time");
+    if (level_time != m_current_properties.end() &&
+        (level_time->second.find('-') != std::string::npos ||
+         !read_counter("level_time", mp_save->m_level_time)))
+        throw xmlpp::parse_error("Invalid level time in savegame");
 
     // See handle_old_format_overworld_data() for the old format handler
     if (!m_is_old_format) {

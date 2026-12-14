@@ -92,6 +92,20 @@ grep -Fq "underflow-lives.tscsav: Invalid player counter 'lives'" "$scratch/coun
 grep -Fq 'signed-lives.tscsav: savegame version 12' "$scratch/counters.log"
 grep -Fq 'wrapped-lives.tscsav: savegame version 12' "$scratch/counters.log"
 
+for time in 4294967295 4294967296 -1 42extra; do
+    sed "/name=\"lives\"/a\\
+    <property name=\"level_time\" value=\"$time\"/>" "$scratch/current save.tscsav" > "$scratch/level-time-$time.tscsav"
+done
+"$tsc" --check-savegame "$scratch/level-time-4294967295.tscsav"
+if "$tsc" --check-savegame "$scratch/level-time-4294967296.tscsav" "$scratch/level-time--1.tscsav" \
+        "$scratch/level-time-42extra.tscsav" > "$scratch/level-time.log" 2>&1; then
+    cat "$scratch/level-time.log"
+    exit 1
+fi
+for time in 4294967296 -1 42extra; do
+    grep -Fq "level-time-$time.tscsav: Invalid level time" "$scratch/level-time.log"
+done
+
 make_snapshot() {
     local save="$1" level="$2" xml="$3"
     local encoded
