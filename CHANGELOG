@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Reject duplicate embedded level files during savegame
+		validation. (by Lauri Ojansivu)
+
 	* Select Larry’s explosion debris using the enemy class instead
 		of the saved sprite type ID. (by Lauri Ojansivu)
 

@@ -108,6 +108,22 @@ make_snapshot "$scratch/snapshot.tscsav" 'snapshot.tsclvl' '<level/>'
 make_snapshot "$scratch/malformed-snapshot.tscsav" 'snapshot.tsclvl' '<level>'
 make_snapshot "$scratch/nested-snapshot.tscsav" 'nested/snapshot.tsclvl' '<level/>'
 make_snapshot "$scratch/future-snapshot.tscsav" 'snapshot.tsclvl' '<level><information><property name="engine_version" value="999"/></information></level>'
+# Repeat the snapshot under a different saved name but the same source filename.
+{
+    sed '$d' "$scratch/snapshot.tscsav"
+    sed -n '/^  <level>$/,/^  <\/level>$/p' "$scratch/snapshot.tscsav" |
+        sed 's/name="level_name" value="snapshot"/name="level_name" value="another-name"/'
+    printf '%s\n' '</savegame>'
+} > "$scratch/duplicate-snapshot.tscsav"
+sed '/name="level_name" value="another-name"/a\
+    <property name="source_user_level" value="1"/>' "$scratch/duplicate-snapshot.tscsav" > "$scratch/distinct-snapshots.tscsav"
+if "$tsc" --check-savegame "$scratch/duplicate-snapshot.tscsav" > "$scratch/duplicate.log" 2>&1; then
+    cat "$scratch/duplicate.log"
+    exit 1
+fi
+grep -Fq "Duplicate level snapshot filename 'snapshot.tsclvl'" "$scratch/duplicate.log"
+"$tsc" --check-savegame "$scratch/distinct-snapshots.tscsav"
+
 if "$tsc" --check-savegame "$scratch/malformed-snapshot.tscsav" "$scratch/nested-snapshot.tscsav" \
         "$scratch/future-snapshot.tscsav" "$scratch/snapshot.tscsav" > "$scratch/snapshots.log" 2>&1; then
     cat "$scratch/snapshots.log"

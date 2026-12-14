@@ -453,6 +453,13 @@ void SavegameLoader::handle_level()
             (filename.extension() != ".tsclvl" && filename.extension() != ".smclvl"))
             throw xmlpp::parse_error("Invalid level snapshot filename for saved level '" + name + "'");
         const bool user_level = SaveLevelObject::Read_Int(m_current_properties, "source_user_level") == 1;
+        const bool duplicate_snapshot = std::any_of(mp_save->m_levels.begin(), mp_save->m_levels.end(),
+            [&source_filename, user_level](const SaveLevel* level) {
+                const auto& existing = level->Get_Snapshot();
+                return existing && existing->user_level == user_level && existing->filename == source_filename;
+            });
+        if (duplicate_snapshot)
+            throw xmlpp::parse_error("Duplicate level snapshot filename '" + source_filename + "' in savegame");
         snapshot = SaveLevel::Snapshot{source_filename, std::move(*source), user_level};
     }
     auto p_savelevel = std::make_unique<SaveLevel>(name, std::move(snapshot));
