@@ -53,7 +53,7 @@ MenuHandler::MenuHandler(void)
     else
         m_level = new Level();
 
-    m_camera = new Camera(m_level->m_sprite_manager);
+    m_camera = new Camera(m_level->Get_Sprite_Manager());
     m_player = new Sprite(m_overlay_sprites.get());
     m_overlay_sprites->Set_Scene_Player(m_player);
     m_player->Set_Massive_Type(MASS_PASSIVE);
@@ -150,7 +150,7 @@ void MenuHandler::Update(void)
     // level
     m_level->Update();
     // collision and movement handling
-    m_level->m_sprite_manager->Handle_Collision_Items();
+    m_level->Get_Sprite_Manager()->Handle_Collision_Items();
 }
 
 void MenuHandler::Draw(bool with_background /* = true */)
@@ -245,7 +245,7 @@ bool MenuHandler::Refresh_Background()
     auto* previous = m_level;
     m_level = replacement.release();
     m_background_path = path;
-    auto* sprites = m_level->m_sprite_manager;
+    auto* sprites = m_level->Get_Sprite_Manager();
     m_camera->Set_Sprite_Manager(sprites);
     if (pActive_Camera == m_camera)
         pMouseCursor->Set_Editor_Sprite_Manager(sprites);
@@ -523,7 +523,7 @@ void MenuCore::Enter(const GameMode old_mode /* = MODE_NOTHING */)
         m_handler->m_camera->Reset_Pos();
 
         // pre-update animations
-        for (SpriteList::iterator itr = m_handler->m_level->m_sprite_manager->objects.begin(); itr != m_handler->m_level->m_sprite_manager->objects.end(); ++itr) {
+        for (SpriteList::iterator itr = m_handler->m_level->Get_Sprite_Manager()->objects.begin(); itr != m_handler->m_level->Get_Sprite_Manager()->objects.end(); ++itr) {
             Sprite* obj = (*itr);
 
             if (auto* emitter = dynamic_cast<ParticleEmitter*>(obj)) {

@@ -1,5 +1,8 @@
 2026-12-15  Lauri Ojansivu  <x@xet7.org>
 
+	* Encapsulate Level runtime state, scene drawings and scene services.
+		(by Lauri Ojansivu)
+
 	* Add collectible level keys and show the shared count in the HUD.
 		(by Lauri Ojansivu)
 

@@ -278,7 +278,7 @@ bool LevelExit::Can_Activate() const
 {
     // A queued exit may be processed after another scene becomes active.
     return m_active && !m_auto_destroy && m_sprite_manager && Game_Mode == MODE_LEVEL &&
-        pActive_Level && pActive_Level->m_sprite_manager == m_sprite_manager &&
+        pActive_Level && pActive_Level->Get_Sprite_Manager() == m_sprite_manager &&
         pLevel_Player && pLevel_Player->m_sprite_manager == m_sprite_manager;
 }
 

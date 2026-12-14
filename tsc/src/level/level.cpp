@@ -421,7 +421,7 @@ Level* Level::Load_From_File(fs::path filename, const std::string& embedded_sour
     /* late initialization
      * needed to create links to other objects
     */
-    for (SpriteList::iterator itr = p_level->m_sprite_manager->objects.begin(); itr != p_level->m_sprite_manager->objects.end(); ++itr) {
+    for (SpriteList::iterator itr = p_level->Get_Sprite_Manager()->objects.begin(); itr != p_level->Get_Sprite_Manager()->objects.end(); ++itr) {
         Sprite* obj = (*itr);
 
         if (obj->m_authored_tag > 0 && obj->m_authored_part > 0)
@@ -1055,6 +1055,32 @@ void Level::Draw_Layer_1(LevelDrawType type /* = LVL_DRAW */)
     m_sprite_manager->Draw_Items();
     // Animations
     m_animation_manager->Draw();
+}
+
+std::optional<std::int64_t> Level::Get_Scene_Value(const std::string& key) const
+{
+    const auto found = m_scene_values.find(key);
+    if (found != m_scene_values.end())
+        return found->second;
+    return std::nullopt;
+}
+
+void Level::Set_Scene_Value(const std::string& key, std::optional<std::int64_t> value)
+{
+    if (value)
+        m_scene_values.insert_or_assign(key, *value);
+    else
+        m_scene_values.erase(key);
+}
+
+void Level::Set_Script_Drawing(int slot, ScriptDrawing drawing)
+{
+    m_script_drawings.insert_or_assign(slot, std::move(drawing));
+}
+
+bool Level::Remove_Script_Drawing(int slot)
+{
+    return m_script_drawings.erase(slot) != 0;
 }
 
 void Level::Set_Authored_Ambient_Light(float brightness)

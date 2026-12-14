@@ -565,7 +565,7 @@ void LevelLoader::Load_Source(boost::filesystem::path filename, const Source& so
         if (value > 0)
             reserved_uids.insert(value);
     }
-    auto& sprites = *mp_level->m_sprite_manager;
+    auto& sprites = *mp_level->Get_Sprite_Manager();
     sprites.Reserve_Loaded_UIDs(std::move(reserved_uids));
 
     m_authored_tag = 0;
@@ -736,9 +736,9 @@ void LevelLoader::Parse_Tag_Background()
 
     // Use gradient background
     if (bg_type == BG_GR_HOR || bg_type == BG_GR_VER)
-        mp_level->m_background_manager->Get_Pointer(0)->Load_From_Attributes(m_current_properties);
+        mp_level->Get_Background_Manager()->Get_Pointer(0)->Load_From_Attributes(m_current_properties);
     else // default background
-        mp_level->m_background_manager->Add(new Background(m_current_properties, mp_level->m_sprite_manager));
+        mp_level->Get_Background_Manager()->Add(new Background(m_current_properties, mp_level->Get_Sprite_Manager()));
 }
 
 void LevelLoader::Parse_Tag_Player()
@@ -761,7 +761,7 @@ void LevelLoader::Parse_Tag_Player()
 void LevelLoader::Parse_Level_Object_Tag(const std::string& name)
 {
     // create sprite
-    std::vector<Sprite*> sprites = Create_Level_Objects_From_XML_Tag(name, m_current_properties, mp_level->Get_Engine_Version(), mp_level->m_sprite_manager);
+    std::vector<Sprite*> sprites = Create_Level_Objects_From_XML_Tag(name, m_current_properties, mp_level->Get_Engine_Version(), mp_level->Get_Sprite_Manager());
 
     // valid
     if (sprites.size() > 0) {
@@ -779,7 +779,7 @@ void LevelLoader::Parse_Level_Object_Tag(const std::string& name)
         for (auto* sprite : sprites) {
             sprite->m_authored_tag = m_authored_tag;
             sprite->m_authored_part = ++part;
-            mp_level->m_sprite_manager->Add_Loaded(sprite);
+            mp_level->Get_Sprite_Manager()->Add_Loaded(sprite);
         }
     }
 }

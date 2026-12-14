@@ -53,7 +53,7 @@ LevelManager::LevelManager(void)
 
     m_idle_level = std::make_unique<Level>();
     pActive_Level = m_idle_level.get();
-    m_camera->Set_Sprite_Manager(pActive_Level->m_sprite_manager);
+    m_camera->Set_Sprite_Manager(pActive_Level->Get_Sprite_Manager());
 }
 
 LevelManager::~LevelManager(void)
@@ -93,7 +93,7 @@ void LevelManager::Unload(void)
     else {
         // The menu and world retain their own camera and mouse managers.
         // Destroying the old scene detaches the level player.
-        m_camera->Set_Sprite_Manager(pActive_Level->m_sprite_manager);
+        m_camera->Set_Sprite_Manager(pActive_Level->Get_Sprite_Manager());
         if (pLevel_Editor)
             pLevel_Editor->Set_Level(pActive_Level);
     }
@@ -216,11 +216,11 @@ bool LevelManager::Set_Active(Level* level)
             }
         }
         pActive_Level->Dismiss_Secret_Area_Messages();
-        pActive_Level->m_scene_values.clear();
+        pActive_Level->Clear_Scene_Values();
     }
     pActive_Level = level;
     // Level initialization can run scripts before the mode switch calls Enter.
-    level->m_sprite_manager->Set_Scene_Player(pLevel_Player);
+    level->Get_Sprite_Manager()->Set_Scene_Player(pLevel_Player);
     m_next_exit_preload_check = {};
     gp_game_console->Reset();
 
@@ -338,7 +338,7 @@ void LevelManager::Preload_Nearby_Exit()
     const auto& returns = pLevel_Player->m_return_stack;
     const std::string* nearest = nullptr;
 
-    for (const auto* sprite : pActive_Level->m_sprite_manager->objects) {
+    for (const auto* sprite : pActive_Level->Get_Sprite_Manager()->objects) {
         const auto* exit = dynamic_cast<const LevelExit*>(sprite);
         if (!exit || exit->m_auto_destroy)
             continue;
@@ -411,7 +411,7 @@ void LevelManager::Update(void)
 
     // level collisions
     if (!editor_enabled) {
-        pActive_Level->m_sprite_manager->Handle_Collision_Items();
+        pActive_Level->Get_Sprite_Manager()->Handle_Collision_Items();
         if (pLevel_Player->m_active && Game_Action == GA_NONE)
             Preload_Nearby_Exit();
     }
@@ -558,7 +558,7 @@ void LevelManager::Goto_Sub_Level(std::string str_level, const std::string& str_
                 // move along path
                 if (move_camera == CAMERA_MOVE_ALONG_PATH || move_camera == CAMERA_MOVE_ALONG_PATH_BACKWARDS) {
                     // create path state
-                    PathState path_state = PathState(pActive_Level->m_sprite_manager);
+                    PathState path_state = PathState(pActive_Level->Get_Sprite_Manager());
                     // set parent path
                     path_state.Set_Path_Identifier(path_identifier);
 
@@ -595,7 +595,7 @@ void LevelManager::Goto_Sub_Level(std::string str_level, const std::string& str_
                             pActive_Camera->Set_Pos(start_path_pos_x + path_state.m_pos_x, start_path_pos_y + path_state.m_pos_y);
 
                             // keep particles on screen
-                            for (SpriteList::iterator itr = pActive_Level->m_sprite_manager->objects.begin(); itr != pActive_Level->m_sprite_manager->objects.end(); ++itr) {
+                            for (SpriteList::iterator itr = pActive_Level->Get_Sprite_Manager()->objects.begin(); itr != pActive_Level->Get_Sprite_Manager()->objects.end(); ++itr) {
                                 Sprite* obj = (*itr);
 
                                 if (auto* emitter = dynamic_cast<ParticleEmitter*>(obj)) {

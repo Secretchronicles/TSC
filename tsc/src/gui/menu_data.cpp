@@ -122,7 +122,7 @@ void MenuBase::Draw(void)
     pVideo->Clear_Screen();
 
     if (m_exit_to_gamemode == MODE_LEVEL) {
-        auto* sprites = pActive_Level->m_sprite_manager;
+        auto* sprites = pActive_Level->Get_Sprite_Manager();
         sprites->Update_Items_Valid_Draw();
         // draw level layer 1
         pActive_Level->Draw_Layer_1();

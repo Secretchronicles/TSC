@@ -129,7 +129,7 @@ void SecretArea::Update(void)
     }
 
     // Award this shared discovery once when any player in this level enters.
-    if (!m_activated && pActive_Level && pActive_Level->m_sprite_manager == m_sprite_manager &&
+    if (!m_activated && pActive_Level && pActive_Level->Get_Sprite_Manager() == m_sprite_manager &&
         Is_In_Range() && m_sprite_manager->Has_Living_Player_In(m_col_rect))
         Activate();
 }

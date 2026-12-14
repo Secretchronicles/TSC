@@ -240,31 +240,36 @@ namespace TSC {
 
         static bool Is_Level_Object_Element(const CEGUI::String& element);
 
-        // unload the level on the next update
-        bool m_delayed_unload;
+        SpriteManager* Get_Sprite_Manager() { return m_sprite_manager; }
+        const SpriteManager* Get_Sprite_Manager() const { return m_sprite_manager; }
+        BackgroundManager* Get_Background_Manager() { return m_background_manager; }
+        AnimationManager* Get_Animation_Manager() { return m_animation_manager; }
+        Scripting::MRubyInterpreter* Get_Script_Interpreter() { return m_mruby; }
 
-        // background manager
-        BackgroundManager* m_background_manager;
-        // animation manager
-        AnimationManager* m_animation_manager;
-        // sprite manager
-        SpriteManager* m_sprite_manager;
-        // MRuby interpreter used for this level
-        Scripting::MRubyInterpreter* m_mruby;
-
-        /* *** *** *** Settings *** *** *** *** */
-
-        LevelValues m_scene_values;
+        std::optional<std::int64_t> Get_Scene_Value(const std::string& key) const;
+        void Set_Scene_Value(const std::string& key, std::optional<std::int64_t> value);
+        const LevelValues& Get_Scene_Values() const { return m_scene_values; }
+        void Restore_Scene_Values(const LevelValues& values) { m_scene_values = values; }
+        void Clear_Scene_Values() { m_scene_values.clear(); }
 
         struct ScriptDrawing {
             std::variant<GLRect, GLLine> shape;
             Color color;
             bool world_coordinates;
         };
+        void Set_Script_Drawing(int slot, ScriptDrawing drawing);
+        bool Remove_Script_Drawing(int slot);
+
+    private:
+        bool m_delayed_unload;
+        BackgroundManager* m_background_manager;
+        AnimationManager* m_animation_manager;
+        SpriteManager* m_sprite_manager;
+        Scripting::MRubyInterpreter* m_mruby;
+        LevelValues m_scene_values;
         std::map<int, ScriptDrawing> m_script_drawings;
         float m_cheat_counter;
 
-    private:
         // level filename
         boost::filesystem::path m_level_filename;
         // The XML actually used to build the level, before gameplay can modify it.

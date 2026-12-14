@@ -59,7 +59,7 @@ static mrb_value _Index(mrb_state* p_state, mrb_value cache, mrb_value ruid)
     const auto uid = mrb_fixnum(ruid);
     const auto sprite = mrb_hash_get(p_state, cache, ruid);
     if (uid == 0) {
-        auto* player = level ? level->m_sprite_manager->Get_Scene_Player() : nullptr;
+        auto* player = level ? level->Get_Sprite_Manager()->Get_Scene_Player() : nullptr;
         if (!player)
             return mrb_nil_value();
         if (mrb_data_p(sprite) && DATA_PTR(sprite) == player)
@@ -70,7 +70,7 @@ static mrb_value _Index(mrb_state* p_state, mrb_value cache, mrb_value ruid)
         auto wrapper = primary;
         if (!mrb_data_p(primary) || DATA_PTR(primary) != player) {
             // A player also present in the object list has a canonical UID wrapper.
-            if (player->m_uid > 0 && level->m_sprite_manager->Get_Array_Num(player) >= 0)
+            if (player->m_uid > 0 && level->Get_Sprite_Manager()->Get_Array_Num(player) >= 0)
                 wrapper = _Index(p_state, cache, mrb_fixnum_value(player->m_uid));
             else
                 wrapper = player->Create_MRuby_Object(p_state);
@@ -87,7 +87,7 @@ static mrb_value _Index(mrb_state* p_state, mrb_value cache, mrb_value ruid)
 
     // On a cache miss, look in the interpreter's own level and wrap the sprite.
     if (level && uid > 0 && uid <= std::numeric_limits<int>::max()) {
-        auto* target = level->m_sprite_manager->Get_by_UID(static_cast<int>(uid));
+        auto* target = level->Get_Sprite_Manager()->Get_by_UID(static_cast<int>(uid));
         if (target && !target->m_auto_destroy) {
             // Ask the sprite for its Ruby type instead of maintaining a mapping table.
             const auto obj = target->Create_MRuby_Object(p_state);
@@ -242,7 +242,7 @@ static mrb_value Cached_UIDs(mrb_state* p_state, mrb_value self)
 
 SpriteManager* TSC::Scripting::Get_Script_Sprite_Manager(mrb_state* p_state)
 {
-    return static_cast<Level*>(p_state->ud)->m_sprite_manager;
+    return static_cast<Level*>(p_state->ud)->Get_Sprite_Manager();
 }
 
 void TSC::Scripting::Add_Script_Sprite(mrb_state* p_state, mrb_value wrapper, Sprite* sprite)

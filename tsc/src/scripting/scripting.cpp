@@ -190,19 +190,19 @@ MRubyInterpreter::MRubyInterpreter(Level* p_level)
 
     // Load TSC classes into mruby
     Load_Wrappers();
-    mp_level->m_sprite_manager->Set_Script_Interpreter(this);
+    mp_level->Get_Sprite_Manager()->Set_Script_Interpreter(this);
     // Load scripting library
     Load_Scripts();
 }
 
 MRubyInterpreter::~MRubyInterpreter()
 {
-    mp_level->m_sprite_manager->Set_Script_Interpreter(nullptr);
+    mp_level->Get_Sprite_Manager()->Set_Script_Interpreter(nullptr);
     /* When the mruby interpreter gets deleted, all remaining mruby objects
      * (mrb_value instances) are invalidated. Therefore, we wipe all the
      * existing event callbacks here. */
     SpriteList::iterator iter;
-    for (iter = mp_level->m_sprite_manager->objects.begin(); iter != mp_level->m_sprite_manager->objects.end(); iter++) {
+    for (iter = mp_level->Get_Sprite_Manager()->objects.begin(); iter != mp_level->Get_Sprite_Manager()->objects.end(); iter++) {
         Sprite* p_sprite = *iter;
         p_sprite->clear_event_handlers(mp_mruby);
     }
@@ -213,7 +213,7 @@ MRubyInterpreter::~MRubyInterpreter()
     pSavegame->clear_event_handlers(mp_mruby);
     if (pLevel_Player)
         pLevel_Player->clear_event_handlers(mp_mruby);
-    if (auto* scene_player = mp_level->m_sprite_manager->Get_Scene_Player();
+    if (auto* scene_player = mp_level->Get_Sprite_Manager()->Get_Scene_Player();
         scene_player && scene_player != pLevel_Player) {
         scene_player->clear_event_handlers(mp_mruby);
     }
@@ -240,7 +240,7 @@ MRubyInterpreter::~MRubyInterpreter()
     mrbc_context_free(mp_mruby, mp_console_ctx);
 
     // Animated particles may outlive this interpreter when a script is reloaded.
-    Detach_Particle_Emitters(mp_mruby, *mp_level->m_animation_manager);
+    Detach_Particle_Emitters(mp_mruby, *mp_level->Get_Animation_Manager());
 
     // Terminate mruby interpreter
     mrb_close(mp_mruby);

@@ -42,7 +42,7 @@ void TouchEvent::Run_MRuby_Callback(MRubyInterpreter* p_mruby, mrb_value callbac
 
     // The scene player has the reserved Ruby UID 0 even if its native UID differs.
     auto* level = p_mruby->Get_Level();
-    const auto uid = level && level->m_sprite_manager->Get_Scene_Player() == mp_collided
+    const auto uid = level && level->Get_Sprite_Manager()->Get_Scene_Player() == mp_collided
         ? 0 : mp_collided->m_uid;
     // Use the UIDS cache to keep the colliding sprite's Ruby identity.
     mrb_value rcollided = mrb_funcall(p_state,

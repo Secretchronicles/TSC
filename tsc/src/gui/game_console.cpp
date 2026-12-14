@@ -129,8 +129,9 @@ void GameConsole::Reset()
     m_logfile << std::endl << "--- Console Reset ---" << std::endl;
     print_preamble();
 
-    if (pActive_Level && pActive_Level->m_mruby /* exclude menu level */) {
-        mp_lino_text->setText(string_format("%02d>>", pActive_Level->m_mruby->Get_Console_Context()->lineno));
+    auto* interpreter = pActive_Level ? pActive_Level->Get_Script_Interpreter() : nullptr;
+    if (interpreter) {
+        mp_lino_text->setText(string_format("%02d>>", interpreter->Get_Console_Context()->lineno));
     }
     else {
         mp_lino_text->setText("1>>");
@@ -196,20 +197,21 @@ bool GameConsole::on_input_accepted(const CEGUI::EventArgs& evt)
     m_history_idx = m_history.size();
     m_last_edit.clear();
 
-    if (!pActive_Level || !pActive_Level->m_mruby) { // This should never happen (2nd case may be menu level)
+    auto* interpreter = pActive_Level ? pActive_Level->Get_Script_Interpreter() : nullptr;
+    if (!interpreter) {
         Append_Text(std::string("ERROR: No active level!"));
         return true;
     }
 
-    const mrbc_context* p_console_ctx = pActive_Level->m_mruby->Get_Console_Context();
+    const mrbc_context* p_console_ctx = interpreter->Get_Console_Context();
 
     // Echo user input back
     Append_Text(string_format("%02d>> ", p_console_ctx->lineno) + code);
 
     // TODO: Given that the console should be the regular output in the future,
     // the following code should be merged into MRubyInterpreter::Run_Code().
-    mrb_state* p_mrb_state = pActive_Level->m_mruby->Get_MRuby_State();
-    mrb_value result = pActive_Level->m_mruby->Run_Code_In_Console_Context(code);
+    mrb_state* p_mrb_state = interpreter->Get_MRuby_State();
+    mrb_value result = interpreter->Run_Code_In_Console_Context(code);
 
     if (p_mrb_state->exc) {
         Display_Exception(p_mrb_state);

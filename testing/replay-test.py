@@ -69,6 +69,49 @@ def check_video(path, expected_size=None):
         assert not stream.read(1), "Unexpected extra video data"
 
 
+def test_level_runtime_state(run, directory):
+    level = directory / "level-runtime-state.tsclvl"
+    level.write_text(LEVEL_START + """
+      <script>
+        scopes = [:scene, :level, :persistent, :global]
+        key = "runtime-example"
+        scopes.each_with_index do |scope, index|
+          raise "new scope already contains value" unless Level.data(scope, key).nil?
+          Level.set_data(scope, key, -index)
+        end
+        scopes.each_with_index do |scope, index|
+          raise "scope value changed" unless Level.data(scope, key) == -index
+        end
+        Level.set_data(:scene, key, nil)
+        raise "scene value did not clear" unless Level.data(:scene, key).nil?
+        raise "clearing scene reset level data" unless Level.data(:level, key) == -1
+
+        begin
+          Level.set_data(:invalid, key, 9)
+          raise "unknown scope accepted"
+        rescue ArgumentError
+        end
+        raise "unused drawing slot was present" if Level.remove_drawing(127)
+        Level.draw_rectangle(127, 10, 20, 40, 30, "FFFF0000")
+        Level.draw_line(127, 10, 20, 40, 30, "FF00FF00", true)
+        begin
+          Level.remove_drawing(128)
+          raise "invalid drawing slot accepted"
+        rescue ArgumentError
+        end
+        Timer.after(31) do
+          raise "drawing slot did not survive update" unless Level.remove_drawing(127)
+          raise "drawing survived removal" if Level.remove_drawing(127)
+          Level.finish(false)
+        end
+      </script>
+    </level>
+    """, encoding="utf-8")
+    replay = directory / "level-runtime-state.replay"
+    run("UTC", "--record-replay", replay, level, summary="Recorded 1 frames (0:00.031)")
+    run("UTC", "--play-replay", replay, summary="Played 1 frames (0:00.031)")
+
+
 def test_collectible_keys(run, directory):
     level = directory / "collectible-keys.tsclvl"
     keys = "".join(f"""
@@ -197,6 +240,7 @@ def test_replays(tsc, directory):
         assert [result.returncode for result in results] == [0, 1], [result.stdout for result in results]
         assert expected_error in results[1].stdout, results[1].stdout
 
+    test_level_runtime_state(run, directory)
     test_collectible_keys(run, directory)
     test_furballs(run, directory)
 

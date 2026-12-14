@@ -128,8 +128,8 @@ void MenuCredits::Leave(const GameMode next_mode /* = MODE_NOTHING */)
     }
 
     // set menu gradient colors back
-    pMenuCore->m_handler->m_level->m_background_manager->Get_Pointer(0)->m_color_1.alpha = 255;
-    pMenuCore->m_handler->m_level->m_background_manager->Get_Pointer(0)->m_color_2.alpha = 255;
+    pMenuCore->m_handler->m_level->Get_Background_Manager()->Get_Pointer(0)->m_color_1.alpha = 255;
+    pMenuCore->m_handler->m_level->Get_Background_Manager()->Get_Pointer(0)->m_color_2.alpha = 255;
 }
 
 void MenuCredits::Exit(void)
@@ -198,7 +198,7 @@ void MenuCredits::Update(void)
 
     if (Presentation_Random(100) > 95) {
         // add particles
-        ParticleEmitter* anim = new ParticleEmitter(pMenuCore->m_handler->m_level->m_sprite_manager);
+        ParticleEmitter* anim = new ParticleEmitter(pMenuCore->m_handler->m_level->Get_Sprite_Manager());
         anim->Set_Emitter_Rect(Presentation_Random_Float(game_res_w * 0.1f, game_res_w * 0.8f), -Presentation_Random_Float(game_res_h * 0.8f, game_res_h * 0.9f), Presentation_Random_Float(0.0f, 5.0f), Presentation_Random_Float(0.0f, 5.0f));
         unsigned int quota = 4;
 
@@ -261,7 +261,7 @@ void MenuCredits::Draw(void)
 
     // darken background
     RectRequest* request = new RectRequest();
-    pVideo->Draw_Rect(NULL, 0.095f, &pMenuCore->m_handler->m_level->m_background_manager->Get_Pointer(0)->m_color_2, request);
+    pVideo->Draw_Rect(NULL, 0.095f, &pMenuCore->m_handler->m_level->Get_Background_Manager()->Get_Pointer(0)->m_color_2, request);
     request->m_color.red = static_cast<uint8_t>(request->m_color.red * 0.1f);
     request->m_color.green = static_cast<uint8_t>(request->m_color.green * 0.1f);
     request->m_color.blue = static_cast<uint8_t>(request->m_color.blue * 0.1f);
@@ -349,8 +349,8 @@ void MenuCredits::Menu_Fade(bool fade_in /* = true */)
         }
 
         // set menu gradient colors
-        pMenuCore->m_handler->m_level->m_background_manager->Get_Pointer(0)->m_color_1.alpha = static_cast<uint8_t>(counter);
-        pMenuCore->m_handler->m_level->m_background_manager->Get_Pointer(0)->m_color_2.alpha = static_cast<uint8_t>(counter);
+        pMenuCore->m_handler->m_level->Get_Background_Manager()->Get_Pointer(0)->m_color_1.alpha = static_cast<uint8_t>(counter);
+        pMenuCore->m_handler->m_level->Get_Background_Manager()->Get_Pointer(0)->m_color_2.alpha = static_cast<uint8_t>(counter);
 
         // # Draw
 
@@ -363,7 +363,7 @@ void MenuCredits::Menu_Fade(bool fade_in /* = true */)
 
         // create request
         RectRequest* request = new RectRequest();
-        pVideo->Draw_Rect(NULL, 0.095f, &pMenuCore->m_handler->m_level->m_background_manager->Get_Pointer(0)->m_color_2, request);
+        pVideo->Draw_Rect(NULL, 0.095f, &pMenuCore->m_handler->m_level->Get_Background_Manager()->Get_Pointer(0)->m_color_2, request);
         request->m_color.red = static_cast<uint8_t>(request->m_color.red * 0.1f);
         request->m_color.green = static_cast<uint8_t>(request->m_color.green * 0.1f);
         request->m_color.blue = static_cast<uint8_t>(request->m_color.blue * 0.1f);

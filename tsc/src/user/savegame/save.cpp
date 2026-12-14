@@ -449,7 +449,7 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
                     throw InvalidLevelError("Unsupported saved level file");
                 prepared.scene = prepared.owned_level.get();
                 if (snapshot) {
-                    const auto authored = Index_Authored_Objects(*prepared.scene->m_sprite_manager);
+                    const auto authored = Index_Authored_Objects(*prepared.scene->Get_Sprite_Manager());
                     const auto check_key = [&](int tag, int part) -> const Sprite& {
                         const auto found = authored.find({tag, part});
                         if (found == authored.end() || !found->second)
@@ -468,14 +468,14 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
                         }
                     }
                 }
-                saved_level->Remove_Authored_Objects(*prepared.scene->m_sprite_manager);
+                saved_level->Remove_Authored_Objects(*prepared.scene->Get_Sprite_Manager());
                 if (reuse_legacy_levels)
                     legacy_levels.emplace(filename, prepared.scene);
             }
 
             if (!saved_level->m_spawned_definitions.empty()) {
                 prepared.spawned = saved_level->Create_Spawned_Objects(
-                    *prepared.scene->m_sprite_manager, savegame->m_level_engine_version);
+                    *prepared.scene->Get_Sprite_Manager(), savegame->m_level_engine_version);
             }
             prepared_levels.push_back(std::move(prepared));
         }
@@ -586,7 +586,7 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
             // active level
             if (save_level->m_player_position) {
                 pLevel_Manager->Set_Active(level);
-                level->m_scene_values = savegame->m_scene_values;
+                level->Restore_Scene_Values(savegame->m_scene_values);
                 level->Init(false);
 
                 // if below version 9 : move y coordinate bottom to 0 and remove screen height adjustment
@@ -620,7 +620,7 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
             // the others. Script references can then resolve the original IDs.
             SpriteList restored;
             restored.reserve(spawned.size());
-            auto& sprites = *level->m_sprite_manager;
+            auto& sprites = *level->Get_Sprite_Manager();
             std::vector<std::pair<Sprite*, SaveLevelObject*>> object_states;
             std::unordered_set<Sprite*> sprites_with_state;
             for (auto& [owned, state] : spawned) {
@@ -932,7 +932,7 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
             save_level->m_removed_authored_objects = level->Get_Authored_Object_Keys();
 
             // All the sprites in the level.
-            for (SpriteList::iterator itr = level->m_sprite_manager->objects.begin(); itr != level->m_sprite_manager->objects.end(); ++itr) {
+            for (SpriteList::iterator itr = level->Get_Sprite_Manager()->objects.begin(); itr != level->Get_Sprite_Manager()->objects.end(); ++itr) {
                 Sprite* p_obj = (*itr);
 
                 /* Spawned objects. These cannot be in the level XML
@@ -1008,7 +1008,7 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
 
     savegame->m_game_values = pLevel_Manager->m_game_values;
     if (pActive_Level->Is_Loaded())
-        savegame->m_scene_values = pActive_Level->m_scene_values;
+        savegame->m_scene_values = pActive_Level->Get_Scene_Values();
 
     fs::path save_dir = pResource_Manager->Get_User_Savegame_Directory();
     fs::path filename = save_dir / utf8_to_path(int_to_string(save_slot) + ".tscsav");

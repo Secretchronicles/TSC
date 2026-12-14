@@ -357,7 +357,7 @@ static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
     mrb_get_args(p_state, "i|o&", &interval, &is_periodic, &block);
 
     // Bind the timer to the level that owns its Ruby interpreter.
-    Timer* p_timer = new Timer(static_cast<Level*>(p_state->ud)->m_mruby, interval, block, mrb_test(is_periodic));
+    Timer* p_timer = new Timer(static_cast<Level*>(p_state->ud)->Get_Script_Interpreter(), interval, block, mrb_test(is_periodic));
     DATA_PTR(self) = p_timer;
     DATA_TYPE(self) = &rtTSC_Scriptable;
 
@@ -400,7 +400,7 @@ static mrb_value Every(mrb_state* p_state,  mrb_value self)
     mrb_value block;
     mrb_get_args(p_state, "i&", &interval, &block);
 
-    Timer* p_timer = new Timer(static_cast<Level*>(p_state->ud)->m_mruby, interval, block, true);
+    Timer* p_timer = new Timer(static_cast<Level*>(p_state->ud)->Get_Script_Interpreter(), interval, block, true);
 
     mrb_value instance = mrb_obj_value(Data_Wrap_Struct(p_state, mrb_class_get(p_state, "Timer"), &rtTSC_Scriptable, p_timer));
 
@@ -441,7 +441,7 @@ static mrb_value After(mrb_state* p_state,  mrb_value self)
     mrb_value block;
     mrb_get_args(p_state, "i&", &millisecs, &block);
 
-    Timer* p_timer = new Timer(static_cast<Level*>(p_state->ud)->m_mruby, millisecs, block);
+    Timer* p_timer = new Timer(static_cast<Level*>(p_state->ud)->Get_Script_Interpreter(), millisecs, block);
     mrb_value instance = mrb_obj_value(Data_Wrap_Struct(p_state, mrb_class_get(p_state, "Timer"), &rtTSC_Scriptable, p_timer));
 
     // Prevent mruby timer from getting out of scope

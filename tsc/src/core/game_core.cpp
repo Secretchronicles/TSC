@@ -378,7 +378,7 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
     }
     if (action_data.getValueAsBool("activate_editor")) {
         if (Game_Mode == MODE_LEVEL) {
-            pLevel_Editor->Enable(pActive_Level->m_sprite_manager);
+            pLevel_Editor->Enable(pActive_Level->Get_Sprite_Manager());
         }
         else if (Game_Mode == MODE_OVERWORLD) {
             pWorld_Editor->Enable(pActive_Overworld->m_sprite_manager);

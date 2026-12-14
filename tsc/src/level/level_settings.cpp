@@ -322,8 +322,8 @@ void LevelSettings::Init(void)
     spinner = static_cast<CEGUI::Spinner*>(m_tabcontrol->getChild("level_settings_tab_background/spinner_bg_image_const_vel_y"));
     spinner->subscribeEvent(CEGUI::Spinner::EventKeyUp, CEGUI::Event::Subscriber(&LevelSettings::Update_BG_Image, this));
     // Gradient colors
-    m_bg_color_1 = Color(m_level->m_background_manager->Get_Pointer(0)->m_color_1.red, m_level->m_background_manager->Get_Pointer(0)->m_color_1.green, m_level->m_background_manager->Get_Pointer(0)->m_color_1.blue, 255);
-    m_bg_color_2 = Color(m_level->m_background_manager->Get_Pointer(0)->m_color_2.red, m_level->m_background_manager->Get_Pointer(0)->m_color_2.green, m_level->m_background_manager->Get_Pointer(0)->m_color_2.blue, 255);
+    m_bg_color_1 = Color(m_level->Get_Background_Manager()->Get_Pointer(0)->m_color_1.red, m_level->Get_Background_Manager()->Get_Pointer(0)->m_color_1.green, m_level->Get_Background_Manager()->Get_Pointer(0)->m_color_1.blue, 255);
+    m_bg_color_2 = Color(m_level->Get_Background_Manager()->Get_Pointer(0)->m_color_2.red, m_level->Get_Background_Manager()->Get_Pointer(0)->m_color_2.green, m_level->Get_Background_Manager()->Get_Pointer(0)->m_color_2.blue, 255);
 
     // filename
     combobox = static_cast<CEGUI::Combobox*>(m_tabcontrol->getChild("level_settings_tab_background/combo_bg_image_name"));
@@ -573,8 +573,8 @@ void LevelSettings::Leave(void)
 
     // # Background Tab
     // Gradient
-    m_level->m_background_manager->Get_Pointer(0)->Set_Color_1(m_bg_color_1);
-    m_level->m_background_manager->Get_Pointer(0)->Set_Color_2(m_bg_color_2);
+    m_level->Get_Background_Manager()->Get_Pointer(0)->Set_Color_1(m_bg_color_1);
+    m_level->Get_Background_Manager()->Get_Pointer(0)->Set_Color_2(m_bg_color_2);
 
     // # Script tab
     std::string new_code = static_cast<CEGUI::MultiLineEditbox*>(m_tabcontrol->getChild("level_settings_tab_script/multieditbox_script"))->getText().c_str();
@@ -666,16 +666,16 @@ void LevelSettings::Set_Level(Level* level)
     if (m_camera)
         delete m_camera;
 
-    m_camera = new Camera(level->m_sprite_manager);
+    m_camera = new Camera(level->Get_Sprite_Manager());
 }
 
 bool LevelSettings::Add_Background_Image(const CEGUI::EventArgs& event)
 {
-    Background* background = new Background(m_level->m_sprite_manager);
+    Background* background = new Background(m_level->Get_Sprite_Manager());
     background->Set_Type(BG_IMG_BOTTOM);
     background->Set_Image(LEVEL_DEFAULT_BACKGROUND);
 
-    m_level->m_background_manager->Add(background);
+    m_level->Get_Background_Manager()->Add(background);
 
     Load_BG_Image_List(background);
 
@@ -694,7 +694,7 @@ bool LevelSettings::Delete_Background_Image(const CEGUI::EventArgs& event)
     // get background
     Background* background = static_cast<Background*>(item->getUserData());
     // delete it
-    m_level->m_background_manager->Delete(background);
+    m_level->Get_Background_Manager()->Delete(background);
 
     // update list
     Load_BG_Image_List();
@@ -823,7 +823,7 @@ void LevelSettings::Load_BG_Image_List(Background* selected)
     std::vector<std::pair<std::string, float>> backgrounds;
     CEGUI::ListboxItem* selected_item = nullptr;
 
-    for (vector<Background*>::iterator itr = m_level->m_background_manager->objects.begin(); itr != m_level->m_background_manager->objects.end(); ++itr) {
+    for (vector<Background*>::iterator itr = m_level->Get_Background_Manager()->objects.begin(); itr != m_level->Get_Background_Manager()->objects.end(); ++itr) {
         Background* background = (*itr);
 
         // skip gradients
@@ -875,7 +875,7 @@ void LevelSettings::Load_BG_Image_List(Background* selected)
     CEGUI::PushButton* button_add = static_cast<CEGUI::PushButton*>(m_tabcontrol->getChild("level_settings_tab_background/button_add_background_image"));
 
     // 9 layers + default background is the maximum
-    if (m_level->m_background_manager->size() >= 10) {
+    if (m_level->Get_Background_Manager()->size() >= 10) {
         button_add->disable();
     }
     else {

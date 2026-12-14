@@ -235,18 +235,14 @@ static LevelPlayer* Active_Script_Player(mrb_state* state)
     return dynamic_cast<LevelPlayer*>(Get_Script_Sprite_Manager(state)->Get_Scene_Player());
 }
 
-static LevelValues* Values_For(mrb_state* state, mrb_sym scope, bool create)
+static LevelValues* Game_Values_For(mrb_state* state, std::string_view scope, bool create)
 {
-    auto* level = static_cast<Level*>(state->ud);
-    const std::string_view name = mrb_sym_name(state, scope);
-    if (name == "scene")
-        return &level->m_scene_values;
-    if (name == "level")
+    if (scope == "level")
         return &pLevel_Manager->m_game_values.level;
-    if (name == "global")
+    if (scope == "global")
         return &pLevel_Manager->m_game_values.global;
-    if (name == "persistent") {
-        const auto level_name = level->Get_Level_Name();
+    if (scope == "persistent") {
+        const auto level_name = Script_Level(state).Get_Level_Name();
         if (level_name.empty())
             mrb_raise(state, MRB_RUNTIME_ERROR(state), "Persistent data requires a named level");
         auto& store = pLevel_Manager->m_game_values.persistent;
@@ -270,17 +266,21 @@ static mrb_value Get_Data(mrb_state* state, mrb_value)
     mrb_sym scope;
     const char* key;
     mrb_get_args(state, "nz", &scope, &key);
-    const auto* values = Values_For(state, scope, false);
-    if (values) {
-        const auto found = values->find(key);
-        if (found != values->end()) {
-            if (found->second < MRB_INT_MIN ||
-                found->second > MRB_INT_MAX)
-                mrb_raise(state, mrb_class_get(state, "RangeError"), "Stored integer is out of range");
-            return mrb_fixnum_value(static_cast<mrb_int>(found->second));
-        }
+    const std::string_view name = mrb_sym_name(state, scope);
+    std::optional<std::int64_t> value;
+    if (name == "scene") {
+        value = Script_Level(state).Get_Scene_Value(key);
     }
-    return mrb_nil_value();
+    else if (const auto* values = Game_Values_For(state, name, false)) {
+        const auto found = values->find(key);
+        if (found != values->end())
+            value = found->second;
+    }
+    if (!value)
+        return mrb_nil_value();
+    if (*value < MRB_INT_MIN || *value > MRB_INT_MAX)
+        mrb_raise(state, mrb_class_get(state, "RangeError"), "Stored integer is out of range");
+    return mrb_fixnum_value(static_cast<mrb_int>(*value));
 }
 
 /**
@@ -300,12 +300,20 @@ static mrb_value Set_Data(mrb_state* state, mrb_value)
     if (!*key || (!mrb_nil_p(value) && mrb_type(value) != MRB_TT_FIXNUM))
         mrb_raise(state, MRB_ARGUMENT_ERROR(state), "Expected a non-empty name and an integer or nil");
 
+    const std::string_view name = mrb_sym_name(state, scope);
     const bool clear = mrb_nil_p(value);
-    auto* values = Values_For(state, scope, !clear);
-    if (!clear)
-        (*values)[key] = mrb_fixnum(value);
-    else if (values)
-        values->erase(key);
+    if (name == "scene") {
+        std::optional<std::int64_t> scene_value;
+        if (!clear)
+            scene_value = mrb_fixnum(value);
+        Script_Level(state).Set_Scene_Value(key, scene_value);
+    }
+    else if (auto* values = Game_Values_For(state, name, !clear)) {
+        if (clear)
+            values->erase(key);
+        else
+            values->insert_or_assign(key, mrb_fixnum(value));
+    }
     return value;
 }
 
@@ -973,7 +981,7 @@ static mrb_value Set_Drawing(mrb_state* p_state, bool line)
         drawing.shape = GLRect(x, y, w, h);
     drawing.color = Color(std::string(hex));
     drawing.world_coordinates = world;
-    Script_Level(p_state).m_script_drawings.insert_or_assign(static_cast<int>(slot), drawing);
+    Script_Level(p_state).Set_Script_Drawing(static_cast<int>(slot), std::move(drawing));
     return mrb_nil_value();
 }
 
@@ -1026,7 +1034,7 @@ static mrb_value Remove_Drawing(mrb_state* p_state, mrb_value self)
     mrb_get_args(p_state, "i", &slot);
     if (!Valid_Drawing_Slot(slot))
         mrb_raise(p_state, mrb_exc_get(p_state, "ArgumentError"), "drawing slot must be in 0..127");
-    return mrb_bool_value(Script_Level(p_state).m_script_drawings.erase(static_cast<int>(slot)) != 0);
+    return mrb_bool_value(Script_Level(p_state).Remove_Script_Drawing(static_cast<int>(slot)));
 }
 
 /**
