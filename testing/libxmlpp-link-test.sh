@@ -25,6 +25,19 @@ file(WRITE "\${CMAKE_BINARY_DIR}/includes.txt" "")
 foreach(directory IN LISTS LibXmlPP_INCLUDE_DIRS)
   file(APPEND "\${CMAKE_BINARY_DIR}/includes.txt" " -I\"\${directory}\"")
 endforeach()
+if (LibXmlPP_LINKS)
+  file(WRITE "\${CMAKE_BINARY_DIR}/library.txt" "\${LibXmlPP_LIBRARY}")
+  set(dependencies LIBXML2_LIBRARY LIBXML2_LIBRARY_RELEASE LIBXML2_LIBRARY_DEBUG
+    LibXmlPP_GlibMM_LIBRARY LibXmlPP_Glib_LIBRARY LibXmlPP_GObject_LIBRARY LibXmlPP_SigC_LIBRARY
+    LibXmlPP_${abi_key}_Config_INCLUDE_DIR)
+  file(WRITE "\${CMAKE_BINARY_DIR}/dependencies.cmake" "")
+  foreach(dependency IN LISTS dependencies)
+    if (\${dependency})
+      file(APPEND "\${CMAKE_BINARY_DIR}/dependencies.cmake"
+        "set(\${dependency} [==[\${\${dependency}}]==] CACHE FILEPATH \"Test dependency\")\n")
+    endif()
+  endforeach()
+endif()
 CMAKE
 
 configure() {
@@ -61,4 +74,22 @@ PC
     grep -q 'LibXmlPP_PKG_LINKS - Failed' "$scratch/pkg.log" || { cat "$scratch/pkg.log"; exit 1; }
     grep -q 'LibXmlPP_LINKS - Success' "$scratch/pkg.log" || { cat "$scratch/pkg.log"; exit 1; }
     echo "libxml++ $abi discovery falls back after rejecting invalid pkg-config metadata."
+
+    # Restrict library search to a fresh root. Only pkg-config names the
+    # nonstandard directory containing the usable libxml++ archive.
+    library="$(cat "$scratch/build/library.txt")"
+    mkdir -p "$scratch/root/vendor-archive"
+    cp "$library" "$scratch/root/vendor-archive/"
+    cp "$scratch/invalid.a" "$scratch/root/vendor-archive/libtsc_invalid_xmlpp.a"
+    sed "s|Libs: .*|Libs: -L\"$source_path/root/vendor-archive\" -ltsc_invalid_xmlpp|" \
+        "$scratch/metadata/libxml++-$abi.pc" > "$scratch/metadata/staged.pc"
+    mv "$scratch/metadata/staged.pc" "$scratch/metadata/libxml++-$abi.pc"
+    PKG_CONFIG_PATH="$source_path/metadata" cmake -S "$source_path" -B "$source_path/hint-build" \
+        -C "$source_path/build/dependencies.cmake" "-DCMAKE_MODULE_PATH=$module_path" "$@" \
+        -DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=OFF "-DCMAKE_FIND_ROOT_PATH=$source_path/root" \
+        -DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=ONLY > "$scratch/hint.log" 2>&1 || { cat "$scratch/hint.log"; exit 1; }
+    grep -q 'LibXmlPP_PKG_LINKS - Failed' "$scratch/hint.log" || { cat "$scratch/hint.log"; exit 1; }
+    grep -q 'LibXmlPP_LINKS - Success' "$scratch/hint.log" || { cat "$scratch/hint.log"; exit 1; }
+    grep -Fq "/root/vendor-archive/" "$scratch/hint-build/library.txt"
+    echo "libxml++ $abi fallback locates the library using pkg-config directory hints."
 fi

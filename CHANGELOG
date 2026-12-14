@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Test libxml++ fallback with a library outside CMake’s usual
+		search directories. (by Lauri Ojansivu)
+
 	* Use pkg-config library directories for direct libxml++ discovery
 		when the pkg-config link check fails. (by Lauri Ojansivu)
 
