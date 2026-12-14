@@ -136,7 +136,7 @@ void Book::Handle_Collision_Player(ObjectCollision* collision)
         player->Add_Kill_Multiplier();
     }
     else if (m_phase == Phase::Lunging) {
-        player->DownGrade_Player(player == pLevel_Player);
+        player->DownGrade_Player(true);
     }
 }
 

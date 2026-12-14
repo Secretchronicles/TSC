@@ -120,7 +120,7 @@ void Spikepot::Handle_Collision_Player(ObjectCollision* collision)
         DownGrade(true);
     }
     else if (m_phase == Phase::Raised) {
-        player->DownGrade_Player(player == pLevel_Player);
+        player->DownGrade_Player(true);
     }
     else if (collision->m_direction == DIR_TOP && player->m_state != STA_FLY) {
         DownGrade();

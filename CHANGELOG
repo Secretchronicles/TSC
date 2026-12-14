@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Let the hit player choose how to schedule enemy contact damage.
+		(by Lauri Ojansivu)
+
 	* Route scripted jewel rewards through the jewel’s scene player.
 		(by Lauri Ojansivu)
 

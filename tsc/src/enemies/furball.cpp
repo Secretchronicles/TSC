@@ -796,7 +796,7 @@ void Furball::Handle_Collision_Player(ObjectCollision* collision)
     else {
         // Enemy::Handle_Collision already resolves lethal lemon contacts.
         // Ordinary invulnerability only prevents player damage.
-        player->DownGrade_Player(player == pLevel_Player);
+        player->DownGrade_Player(true);
 
         if (collision->m_direction == DIR_RIGHT || collision->m_direction == DIR_LEFT) {
             Turn_Around(collision->m_direction);

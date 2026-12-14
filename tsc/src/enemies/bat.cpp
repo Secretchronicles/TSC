@@ -174,7 +174,7 @@ void Bat::Handle_Collision_Player(ObjectCollision* collision)
         player->Add_Kill_Multiplier();
     }
     else if (!player->m_invincible) {
-        player->DownGrade_Player(player == pLevel_Player);
+        player->DownGrade_Player(true);
     }
 }
 
