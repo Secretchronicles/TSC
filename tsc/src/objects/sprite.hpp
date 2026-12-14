@@ -181,15 +181,14 @@ namespace TSC {
         }
 
         // Identity reported by image set
+        SpriteType Get_Save_Type() const { return m_type; }
+
         virtual std::string Get_Identity()
         {
             std::stringstream ss;
             ss << "sprite type " << m_type << ", name " << m_name.c_str();
             return ss.str();
         }
-
-        // Set the sprite type
-        void Set_Sprite_Type(SpriteType type);
 
         /* Set if the camera should be ignored
          * default : disabled
@@ -549,8 +548,6 @@ namespace TSC {
         /// combine color
         float m_combine_color[3];
 
-        /// sprite type
-        SpriteType m_type;
         /// internal type name
         const std::string m_type_name;
         /// sprite array type
@@ -621,6 +618,9 @@ namespace TSC {
         virtual std::string Create_Name() const;
 
     protected:
+        /// Numeric sprite ID retained for saved state and projectile origins.
+        SpriteType m_type;
+
         /// Construct the class-specific copy, or return null if it cannot be copied.
         virtual Sprite* Create_Copy() const;
 

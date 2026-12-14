@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Restrict access to numeric sprite IDs to sprite classes.
+		(by Lauri Ojansivu)
+
 	* Fix: Reject incomplete saved level snapshots and invalid
 		source origins. (by Lauri Ojansivu)
 

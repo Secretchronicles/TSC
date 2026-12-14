@@ -779,11 +779,6 @@ void Sprite::Set_Image(GLSurface* new_image, bool new_start_image /* = false */,
     Update_Position_Rect();
 }
 
-void Sprite::Set_Sprite_Type(SpriteType type)
-{
-    m_type = type;
-}
-
 /**
  * Returns the string to use for the XML `type` property of
  * the sprite. Override in subclasses and do not call

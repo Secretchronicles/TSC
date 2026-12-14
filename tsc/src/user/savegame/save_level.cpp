@@ -176,7 +176,7 @@ bool SaveLevelObject::Matches_Type(const Sprite& sprite) const
     case TYPE_MEGA_LARRY:
         return typeid(sprite) == typeid(MegaLarry);
     default:
-        return sprite.m_type == m_type;
+        return sprite.Get_Save_Type() == m_type;
     }
 }
 
