@@ -74,6 +74,17 @@ int Read_Overworld_Waypoint_Index(XmlAttributes& properties, const char* key)
     return *index;
 }
 
+int Read_Optional_Waypoint_UID(XmlAttributes& properties, const char* key)
+{
+    if (!properties.exists(key))
+        return -1;
+
+    const auto uid = SaveLevelObject::Read_Int(properties, key);
+    if (!uid || *uid < -1)
+        throw xmlpp::parse_error("Invalid saved waypoint UID");
+    return *uid;
+}
+
 std::optional<Level::RuntimeSettings> Read_Runtime_Settings(const std::string& value)
 {
     std::istringstream input(value);
@@ -742,7 +753,7 @@ void SavegameLoader::handle_player()
         if (m_current_properties.exists("overworld_waypoint_destination")) {
             mp_save->m_overworld_waypoint = SavedWaypointReference{
                 m_current_properties["overworld_waypoint_destination"],
-                SaveLevelObject::Read_Int(m_current_properties, "overworld_waypoint_uid").value_or(-1)
+                Read_Optional_Waypoint_UID(m_current_properties, "overworld_waypoint_uid")
             };
         }
     }
@@ -791,7 +802,7 @@ void SavegameLoader::handle_overworld_waypoint()
     if (access != 0 && access != 1)
         throw xmlpp::parse_error("Invalid saved waypoint access flag");
     p_waypoint->m_access = access == 1;
-    p_waypoint->m_reference.uid = SaveLevelObject::Read_Int(m_current_properties, "waypoint_uid").value_or(-1);
+    p_waypoint->m_reference.uid = Read_Optional_Waypoint_UID(m_current_properties, "waypoint_uid");
 
     // Since 2.1.0: alternate path lock state
     for (std::size_t i = 0; i < MAX_WAYPOINT_EXITS; ++i) {

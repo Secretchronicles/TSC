@@ -99,6 +99,22 @@ if "$tsc" --check-savegame "$scratch/waypoint-access-broken.tscsav" > "$scratch/
 fi
 grep -Fq 'waypoint-access-broken.tscsav: Invalid saved waypoint access flag' "$scratch/waypoint-access.log"
 
+sed 's|<property name="access" value="1"/>|<property name="access" value="1"/><property name="waypoint_uid" value="12extra"/>|' \
+    "$scratch/waypoint-access-1.tscsav" > "$scratch/invalid-progress-uid.tscsav"
+sed '/name="overworld_current_waypoint"/a\
+    <property name="overworld_waypoint_destination" value="demo"/>\
+    <property name="overworld_waypoint_uid" value="2147483648"/>' \
+    "$scratch/current save.tscsav" > "$scratch/invalid-active-uid.tscsav"
+if "$tsc" --check-savegame "$scratch/invalid-progress-uid.tscsav" "$scratch/invalid-active-uid.tscsav" \
+        > "$scratch/waypoint-uids.log" 2>&1; then
+    cat "$scratch/waypoint-uids.log"
+    exit 1
+fi
+grep -Fq 'invalid-progress-uid.tscsav: Invalid saved waypoint UID' "$scratch/waypoint-uids.log"
+grep -Fq 'invalid-active-uid.tscsav: Invalid saved waypoint UID' "$scratch/waypoint-uids.log"
+sed 's/value="2147483648"/value="-1"/' "$scratch/invalid-active-uid.tscsav" > "$scratch/unspecified-active-uid.tscsav"
+"$tsc" --check-savegame "$scratch/unspecified-active-uid.tscsav"
+
 sed 's/name="state" value="0"/name="state" value="999"/' "$scratch/current save.tscsav" > "$scratch/invalid.tscsav"
 sed 's/name="version" value="12"/name="version" value="13"/' "$scratch/current save.tscsav" > "$scratch/future.tscsav"
 sed 's|</information>|<Property Name="version" Value="12"/></information>|' "$scratch/future.tscsav" > "$scratch/duplicate-version.tscsav"

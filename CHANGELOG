@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Reject malformed saved waypoint IDs before restoring
+		overworld positions or progress. (by Lauri Ojansivu)
+
 	* Fix: Reject malformed saved waypoint access flags instead of
 		unlocking the waypoint. (by Lauri Ojansivu)
 
