@@ -268,18 +268,26 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
         const auto result = std::from_chars(value.data(), end, parsed);
         const auto key = Decode_Save_Base64(encoded_key);
         if (!key || key->empty() || result.ec != std::errc{} || result.ptr != end)
-            return;
+            throw xmlpp::parse_error("Invalid saved scoped value");
 
+        LevelValues* values;
         if (scope == "scene")
-            mp_save->m_scene_values[*key] = parsed;
+            values = &mp_save->m_scene_values;
         else if (scope == "level")
-            mp_save->m_game_values.level[*key] = parsed;
+            values = &mp_save->m_game_values.level;
         else if (scope == "global")
-            mp_save->m_game_values.global[*key] = parsed;
+            values = &mp_save->m_game_values.global;
         else if (scope == "persistent") {
-            if (const auto level = Decode_Save_Base64(encoded_level); level && !level->empty())
-                mp_save->m_game_values.persistent[*level][*key] = parsed;
+            const auto level = Decode_Save_Base64(encoded_level);
+            if (!level || level->empty())
+                throw xmlpp::parse_error("Invalid level for saved persistent value");
+            values = &mp_save->m_game_values.persistent[*level];
         }
+        else
+            throw xmlpp::parse_error("Unknown saved value scope");
+
+        if (!values->emplace(*key, parsed).second)
+            throw xmlpp::parse_error("Duplicate saved scoped value");
     }
     else if (name == "property" || name == "Property") {
         // A property is a leaf belonging directly to a record.

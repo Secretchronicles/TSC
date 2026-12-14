@@ -192,6 +192,24 @@ for timestamp in -1 1700000000extra 9223372036854775807 18446744073709551616; do
     grep -Fq "save-time-$timestamp.tscsav: Invalid save timestamp" "$scratch/save-time.log"
 done
 
+add_scoped_values() {
+    sed "/^<\/savegame>$/i\\
+  $2" "$scratch/current save.tscsav" > "$scratch/$1"
+}
+add_scoped_values 'scoped-value.tscsav' '<scoped_value scope="global" key="a2V5" value="-9223372036854775808"/>'
+add_scoped_values 'bad-scoped-value.tscsav' '<scoped_value scope="global" key="a2V5" value="15extra"/>'
+add_scoped_values 'bad-scoped-level.tscsav' '<scoped_value scope="persistent" key="a2V5" value="15" level="!"/>'
+add_scoped_values 'duplicate-scoped-value.tscsav' '<scoped_value scope="scene" key="a2V5" value="1"/><scoped_value scope="scene" key="a2V5" value="2"/>'
+"$tsc" --check-savegame "$scratch/scoped-value.tscsav"
+if "$tsc" --check-savegame "$scratch/bad-scoped-value.tscsav" "$scratch/bad-scoped-level.tscsav" \
+        "$scratch/duplicate-scoped-value.tscsav" > "$scratch/scoped-values.log" 2>&1; then
+    cat "$scratch/scoped-values.log"
+    exit 1
+fi
+grep -Fq 'bad-scoped-value.tscsav: Invalid saved scoped value' "$scratch/scoped-values.log"
+grep -Fq 'bad-scoped-level.tscsav: Invalid level for saved persistent value' "$scratch/scoped-values.log"
+grep -Fq 'duplicate-scoped-value.tscsav: Duplicate saved scoped value' "$scratch/scoped-values.log"
+
 make_snapshot() {
     local save="$1" level="$2" xml="$3"
     local encoded
