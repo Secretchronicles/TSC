@@ -115,6 +115,17 @@ grep -Fq 'invalid-active-uid.tscsav: Invalid saved waypoint UID' "$scratch/waypo
 sed 's/value="2147483648"/value="-1"/' "$scratch/invalid-active-uid.tscsav" > "$scratch/unspecified-active-uid.tscsav"
 "$tsc" --check-savegame "$scratch/unspecified-active-uid.tscsav"
 
+for lock in 0 1 broken; do
+    sed "s|</waypoint>|<property name=\"waypoint_exit_0_locked\" value=\"$lock\"/></waypoint>|" \
+        "$scratch/waypoint-access-1.tscsav" > "$scratch/exit-lock-$lock.tscsav"
+done
+"$tsc" --check-savegame "$scratch/exit-lock-0.tscsav" "$scratch/exit-lock-1.tscsav"
+if "$tsc" --check-savegame "$scratch/exit-lock-broken.tscsav" > "$scratch/exit-lock.log" 2>&1; then
+    cat "$scratch/exit-lock.log"
+    exit 1
+fi
+grep -Fq 'exit-lock-broken.tscsav: Invalid saved waypoint exit lock' "$scratch/exit-lock.log"
+
 sed 's/name="state" value="0"/name="state" value="999"/' "$scratch/current save.tscsav" > "$scratch/invalid.tscsav"
 sed 's/name="version" value="12"/name="version" value="13"/' "$scratch/current save.tscsav" > "$scratch/future.tscsav"
 sed 's|</information>|<Property Name="version" Value="12"/></information>|' "$scratch/future.tscsav" > "$scratch/duplicate-version.tscsav"
