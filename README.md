@@ -73,8 +73,8 @@ Checking savegame files
 
 Run `tsc --check-savegame FILE...` to check save files with the same parser
 used by the Load menu. It reports each readable save's format version and
-returns a failure status when any file is rejected. This check reads the
-save files without starting a game or checking installed level files.
+returns a failure status when any file is rejected. It also checks embedded
+level snapshots without starting a game or checking installed level files.
 
 Links
 -----

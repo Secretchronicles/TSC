@@ -63,6 +63,7 @@ namespace TSC {
         void parse_file(boost::filesystem::path filename, Source* source = nullptr);
         void Parse_Text(const boost::filesystem::path& filename, const std::string& xml, Source* source = nullptr);
         static Source Read_Source(const boost::filesystem::path& filename);
+        static Source Parse_Source(const boost::filesystem::path& filename, std::string xml);
         static void Refresh_Authored_Object_Keys(Level& level, const boost::filesystem::path& filename);
         static std::string Upgrade_Level_XML(const boost::filesystem::path& filename);
         void Load_Source(boost::filesystem::path filename, const Source& source);
@@ -75,7 +76,6 @@ namespace TSC {
         void on_cdata_block(const Glib::ustring& text) override;
 
     private:
-        static Source Parse_Source(const boost::filesystem::path& filename, std::string xml);
         void Apply_Tag(const std::string& name);
         void Parse_Tag_Information();
         void Parse_Tag_Settings();

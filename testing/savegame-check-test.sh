@@ -65,6 +65,35 @@ grep -Fq 'truncated.tscsav:' "$scratch/mixed.log"
 grep -Fq 'future.tscsav: Unsupported savegame version 13 (supported through 12)' "$scratch/mixed.log"
 grep -Fq 'current save.tscsav: savegame version 12' "$scratch/mixed.log"
 
+make_snapshot() {
+    local save="$1" level="$2" xml="$3"
+    local encoded
+    encoded="$(printf '%s' "$xml" | base64 | tr -d '\n')"
+    sed '$d' "$scratch/current save.tscsav" > "$save"
+    cat >> "$save" <<XML
+  <level>
+    <property name="level_name" value="snapshot"/>
+    <property name="source_filename" value="$level"/>
+    <property name="level_source" value="$encoded"/>
+  </level>
+</savegame>
+XML
+}
+
+make_snapshot "$scratch/snapshot.tscsav" 'snapshot.tsclvl' '<level/>'
+make_snapshot "$scratch/malformed-snapshot.tscsav" 'snapshot.tsclvl' '<level>'
+make_snapshot "$scratch/nested-snapshot.tscsav" 'nested/snapshot.tsclvl' '<level/>'
+make_snapshot "$scratch/future-snapshot.tscsav" 'snapshot.tsclvl' '<level><information><property name="engine_version" value="999"/></information></level>'
+if "$tsc" --check-savegame "$scratch/malformed-snapshot.tscsav" "$scratch/nested-snapshot.tscsav" \
+        "$scratch/future-snapshot.tscsav" "$scratch/snapshot.tscsav" > "$scratch/snapshots.log" 2>&1; then
+    cat "$scratch/snapshots.log"
+    exit 1
+fi
+grep -Fq 'malformed-snapshot.tscsav: Malformed level XML in snapshot.tsclvl' "$scratch/snapshots.log"
+grep -Fq 'nested-snapshot.tscsav: Invalid level snapshot filename' "$scratch/snapshots.log"
+grep -q 'future-snapshot.tscsav:.*999' "$scratch/snapshots.log"
+grep -Fq 'snapshot.tscsav: savegame version 12' "$scratch/snapshots.log"
+
 if "$tsc" --check-savegame > "$scratch/usage.log" 2>&1; then
     exit 1
 fi

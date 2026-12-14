@@ -451,6 +451,10 @@ void SavegameLoader::handle_level()
         auto source = Decode_Save_Base64(encoded_source);
         if (!source)
             throw xmlpp::parse_error("Invalid embedded source for saved level '" + p_savelevel->m_name + "'");
+        const auto filename = utf8_to_path(p_savelevel->m_source_filename);
+        if (filename != filename.filename() ||
+            (filename.extension() != ".tsclvl" && filename.extension() != ".smclvl"))
+            throw xmlpp::parse_error("Invalid level snapshot filename for saved level '" + p_savelevel->m_name + "'");
         p_savelevel->m_authored_source = std::move(*source);
     }
     if (m_current_properties.exists("removed_authored_objects")) {

@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Validate embedded level snapshots when checking savegames.
+		(by Lauri Ojansivu)
+
 	* Fix: Keep delayed jewel rewards shared without notifying another
 		player when the box opener is gone. (by Lauri Ojansivu)
 

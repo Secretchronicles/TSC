@@ -1048,13 +1048,8 @@ Save* Save::Load(unsigned int save_slot)
     if (!savegame->m_levels.empty()) {
         for (SaveLevelList::iterator itr = savegame->m_levels.begin(); itr != savegame->m_levels.end(); ++itr) {
             SaveLevel* save_level = (*itr);
-            if (!save_level->m_authored_source.empty()) {
-                const auto source_filename = utf8_to_path(save_level->m_source_filename);
-                if (source_filename != source_filename.filename() ||
-                    (source_filename.extension() != ".tsclvl" && source_filename.extension() != ".smclvl"))
-                    throw InvalidSavegameError(save_slot, "Invalid level snapshot filename");
+            if (!save_level->m_authored_source.empty())
                 continue;
-            }
 
             fs::path filename = pLevel_Manager->Get_Path(save_level->m_name);
             if (filename.empty()) {
