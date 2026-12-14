@@ -1556,9 +1556,9 @@ bool Sprite::Is_On_Top(const Sprite* obj) const
         return false;
     }
 
-    // always collide upwards because of the image size collision checking
+    // The feet may already touch the surface before a downward step.
     if (m_col_rect.m_x + m_col_rect.m_w > obj->m_col_rect.m_x && m_col_rect.m_x < obj->m_col_rect.m_x + obj->m_col_rect.m_w &&
-            m_col_rect.m_y + m_col_rect.m_h < obj->m_col_rect.m_y) {
+            m_col_rect.m_y + m_col_rect.m_h <= obj->m_col_rect.m_y) {
         return true;
     }
 

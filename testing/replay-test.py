@@ -204,6 +204,47 @@ def test_replays(tsc, directory):
     assert 1 < frames < 120, lemon_output
     run("UTC", "--play-replay", lemon_replay)
 
+    platform_level = directory / "one-way-edge.tsclvl"
+    platform_level.write_text(LEVEL_START + """
+      <sprite>
+        <property name="uid" value="88"/>
+        <property name="image" value="ground/castle_1/ground/top/1.png"/>
+        <property name="posx" value="240"/>
+        <property name="type" value="halfmassive"/>
+      </sprite>
+      <script>
+        Level.gravity_scale = 0
+        Player.x = 260
+        platform = UIDS[88]
+        _, y, _, height = Player.collision_rect
+        platform.y += y + height - platform.collision_rect[1]
+        top = platform.collision_rect[1]
+        Player.velocity_y = 4
+
+        frames = 0
+        tested_landing = false
+        Timer.every(31) do
+          frames += 1
+          if frames == 4
+            _, y, _, height = Player.collision_rect
+            raise "player fell through the platform edge" if y + height &gt; top
+            tested_landing = true
+            Player.reset_on_ground
+            Player.y += 8
+            Player.velocity_y = -4
+          elsif frames == 8 &amp;&amp; tested_landing
+            _, y, _, height = Player.collision_rect
+            raise "platform blocked the player from below" unless y + height &lt; top
+            Level.finish(false)
+          end
+          Level.finish(false) if frames == 10
+        end
+      </script>
+    </level>
+    """, encoding="utf-8")
+    run("UTC", "--record-replay", directory / "one-way-edge.replay", platform_level,
+        summary="Recorded 8 frames (0:00.250)")
+
     if os.name == "posix":
         import resource
         import signal
