@@ -1,5 +1,7 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Remove the Iron Procession military theme. (by Lauri Ojansivu)
+
 	* Fix: Reject malformed saved player gravity and facing direction.
 		(by Lauri Ojansivu)
 
@@ -4973,11 +4975,6 @@
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
 
 	* Add The Closed Archive, an original theme for Lord Âzdhor.
-		(by Lauri Ojansivu)
-
-2026-12-06  Lauri Ojansivu  <x@xet7.org>
-
-	* Add Iron Procession, an original looping military theme.
 		(by Lauri Ojansivu)
 
 2026-12-06  Lauri Ojansivu  <x@xet7.org>
