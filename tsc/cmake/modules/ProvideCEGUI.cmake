@@ -86,6 +86,22 @@ if (DEFINED CMAKE_DISABLE_FIND_PACKAGE_PkgConfig)
   list(APPEND TSC_CEGUI_PLATFORM_ARGS
     "-DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig:BOOL=${CMAKE_DISABLE_FIND_PACKAGE_PkgConfig}")
 endif()
+# CEGUI must resolve dependencies with the same toolchain as the game.
+if (CMAKE_TOOLCHAIN_FILE)
+  get_filename_component(_cegui_toolchain "${CMAKE_TOOLCHAIN_FILE}" ABSOLUTE
+    BASE_DIR "${CMAKE_BINARY_DIR}")
+  if (NOT EXISTS "${_cegui_toolchain}")
+    get_filename_component(_cegui_toolchain "${CMAKE_TOOLCHAIN_FILE}" ABSOLUTE
+      BASE_DIR "${CMAKE_SOURCE_DIR}")
+  endif()
+  list(APPEND TSC_CEGUI_PLATFORM_ARGS "-DCMAKE_TOOLCHAIN_FILE:FILEPATH=${_cegui_toolchain}")
+  foreach(_setting VCPKG_TARGET_TRIPLET VCPKG_HOST_TRIPLET
+                   VCPKG_INSTALLED_DIR VCPKG_CHAINLOAD_TOOLCHAIN_FILE)
+    if (DEFINED ${_setting})
+      list(APPEND TSC_CEGUI_PLATFORM_ARGS "-D${_setting}=${${_setting}}")
+    endif()
+  endforeach()
+endif()
 if (APPLE)
   if (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR)
     list(APPEND TSC_CEGUI_PLATFORM_ARGS "-DCMAKE_OSX_ARCHITECTURES=${CMAKE_SYSTEM_PROCESSOR}")
@@ -233,5 +249,11 @@ set(CEGUI_LIBRARIES ${CEGUI_LIBRARIES}
   "${EXPAT_LIBRARIES}"
   Freetype::Freetype
   ${TSC_GLEW_LIBRARIES})
+
+# These are CEGUIBase link dependencies in its own MSVC build. Linking
+# its archive by filename does not give the game that library's link interface.
+if (MSVC)
+  list(APPEND CEGUI_LIBRARIES winmm "$<$<CONFIG:Debug>:DbgHelp>")
+endif()
 
 set(CEGUI_INCLUDE_DIR "${TSC_BINARY_DIR}/cegui-install/include/cegui-0")

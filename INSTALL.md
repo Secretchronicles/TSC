@@ -476,10 +476,32 @@ workflow](.github/workflows/Windows.yml) also documents the separate
 32-bit MinGW build, which requires a mirror for MSYS2's retired i686
 library packages.
 
-When testing a Visual Studio generator, use libraries built for MSVC and
-start the build from a Visual Studio Developer Command Prompt matching the
-target architecture. The bundled mruby build needs the compiler and Windows
-SDK environment from that prompt, plus Ruby, Bison, gperf and patch on PATH.
+### Visual Studio 2022
+
+Use the x64 Native Tools Command Prompt for Visual Studio 2022. Install
+Ruby with the Rake gem, Bison, gperf, and patch. Build or install all
+libraries with the same MSVC architecture and runtime as the game.
+The required C++ dependencies are SFML 3, Boost, GLEW, GLM, and
+libxml++ and its GLib dependencies. The build also needs libxml2, libpng,
+FreeType, Expat, gettext, and iconv.
+
+For a Release build with the libraries in an MSVC dependency prefix:
+
+```bat
+cmake -S tsc -B tsc/build-vs -G "Visual Studio 17 2022" -A x64 ^
+  -DCMAKE_PREFIX_PATH=C:/tsc-deps -DUSE_LIBXMLPP3=ON ^
+  -DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON
+cmake --build tsc/build-vs --config Release --parallel
+cmake --install tsc/build-vs --config Release --prefix tsc/stage-vs
+tsc\stage-vs\bin\tsc.exe --print-paths
+```
+
+Open `tsc/build-vs/TSC.sln` to build or debug from Visual Studio.
+Select the configuration that matches your dependency libraries. TSC
+supports libxml++ 2.6 and 3.0. Omit `-DUSE_LIBXMLPP3=ON` for 2.6.
+If your dependencies use a CMake toolchain, pass its
+`CMAKE_TOOLCHAIN_FILE` when first configuring the solution. For shared
+Boost libraries, also pass `-DBoost_USE_STATIC_LIBS=OFF`.
 
 [1]: http://cmake.org
 [2]: http://mxe.cc

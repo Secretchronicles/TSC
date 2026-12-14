@@ -1,5 +1,8 @@
 2026-12-15  Lauri Ojansivu  <x@xet7.org>
 
+	* Forward the toolchain to bundled CEGUI and link its Windows SDK
+		dependencies for Visual Studio builds. (by Lauri Ojansivu)
+
 	* Exercise dependency discovery without pkg-config in the full native
 		Windows build. (by Lauri Ojansivu)
 

@@ -55,13 +55,13 @@ if (PkgConfig_FOUND AND TARGET PkgConfig::${_xmlpp_pkg} AND
 endif()
 
 find_package(LibXml2 QUIET)
-find_library(LibXmlPP_${_xmlpp_abi_key}_LIBRARY NAMES "xml++-${LibXmlPP_FIND_VERSION}"
+find_library(LibXmlPP_${_xmlpp_abi_key}_LIBRARY NAMES "xml++-${LibXmlPP_FIND_VERSION}" "libxml++-${LibXmlPP_FIND_VERSION}"
   HINTS ${${_xmlpp_pkg}_LIBRARY_DIRS})
 set(LibXmlPP_LIBRARY "${LibXmlPP_${_xmlpp_abi_key}_LIBRARY}")
-find_library(LibXmlPP_GlibMM_LIBRARY NAMES glibmm-2.4)
-find_library(LibXmlPP_Glib_LIBRARY NAMES glib-2.0)
-find_library(LibXmlPP_GObject_LIBRARY NAMES gobject-2.0)
-find_library(LibXmlPP_SigC_LIBRARY NAMES sigc-2.0)
+find_library(LibXmlPP_GlibMM_LIBRARY NAMES glibmm-2.4 libglibmm-2.4)
+find_library(LibXmlPP_Glib_LIBRARY NAMES glib-2.0 libglib-2.0)
+find_library(LibXmlPP_GObject_LIBRARY NAMES gobject-2.0 libgobject-2.0)
+find_library(LibXmlPP_SigC_LIBRARY NAMES sigc-2.0 libsigc-2.0)
 
 # Find public headers beside the selected library before considering other
 # installations. The extra parent covers multiarch lib directories.
