@@ -287,6 +287,46 @@ def test_replays(tsc, directory):
     run("UTC", "--record-replay", directory / "actor-jewel-threshold.replay", jewel_level,
         summary="Recorded 8 frames (0:00.250)")
 
+    box_jewel_level = directory / "box-jewel-threshold.tsclvl"
+    box_jewel_level.write_text(LEVEL_START + """
+      <box>
+        <property name="uid" value="97"/>
+        <property name="type" value="bonus"/>
+        <property name="item" value="8"/>
+        <property name="posx" value="400"/>
+        <property name="posy" value="-100"/>
+      </box>
+      <script>
+        Level.gravity_scale = 0
+        actor = Level.spawn_player(400, -55, {left: 'j', right: 'k'})
+        actor_events = 0
+        primary_events = 0
+        actor.on_jewel_100 { actor_events += 1 }
+        Player.on_jewel_100 { primary_events += 1 }
+        starting_lives = Player.lives
+        Player.jewels = 99
+
+        bx, by, bw, bh = UIDS[97].collision_rect
+        px, py, pw, _ = actor.collision_rect
+        actor.x += bx + bw / 2 - px - pw / 2
+        actor.y += by + bh + 2 - py
+        actor.velocity_y = -8
+        frames = 0
+        Timer.every(31) do
+          frames += 1
+          if frames == 28
+            raise "box jewel did not award a life" unless Player.lives == starting_lives + 1 &amp;&amp; Player.jewels == 0
+            raise "box jewel credited the wrong player" unless actor_events == 1 &amp;&amp; primary_events == 0
+            Level.finish(false)
+          end
+          Level.finish(false) if frames == 32
+        end
+      </script>
+    </level>
+    """, encoding="utf-8")
+    run("UTC", "--record-replay", directory / "box-jewel-threshold.replay", box_jewel_level,
+        summary="Recorded 28 frames (0:00.875)")
+
     combo_level = directory / "actor-combo.tsclvl"
     enemies = "".join(f"""
       <enemy>

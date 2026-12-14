@@ -253,12 +253,17 @@ void Jewel::Handle_Collision_Lava(ObjectCollision* collision)
 
 /* *** *** *** *** *** *** JumpingJewel *** *** *** *** *** *** *** *** *** *** *** */
 
-JumpingJewel::JumpingJewel(SpriteManager* sprite_manager, DefaultColor color /* = COL_BLUE */)
+JumpingJewel::JumpingJewel(SpriteManager* sprite_manager, DefaultColor color, LevelPlayer* player)
         : Jewel(sprite_manager, color)
 {
     m_type = TYPE_JUMPING_JEWEL;
     Set_Jewel_Color(color);
     Set_Spawned(true);
+
+    if (player && sprite_manager && player->m_sprite_manager == sprite_manager) {
+        const int index = player == sprite_manager->Get_Scene_Player() ? -1 : sprite_manager->Get_Array_Num(player);
+        m_credit.Set_Target(*player, index);
+    }
 
     m_vely = -18.0f;
 }
@@ -296,7 +301,9 @@ void JumpingJewel::Update(void)
     }
     // finished animation
     else {
-        Activate();
+        auto* player = m_credit.Resolve_Target(m_sprite_manager)
+            ? dynamic_cast<LevelPlayer*>(m_credit.m_obj) : nullptr;
+        Activate(player);
     }
 }
 

@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Credit delayed bonus-box jewel rewards to the player who
+		opened the box. (by Lauri Ojansivu)
+
 	* Fix: Fire the Ruby jewel threshold event on the player who earned
 		the extra life. (by Lauri Ojansivu)
 

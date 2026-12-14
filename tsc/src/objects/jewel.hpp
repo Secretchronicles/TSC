@@ -17,6 +17,7 @@
 #ifndef TSC_JEWEL_HPP
 #define TSC_JEWEL_HPP
 
+#include "../core/collision.hpp"
 #include "../core/global_basic.hpp"
 #include "../core/xml_attributes.hpp"
 #include "../objects/movingsprite.hpp"
@@ -91,7 +92,7 @@ namespace TSC {
     */
     class JumpingJewel : public Jewel {
     public:
-        JumpingJewel(SpriteManager* sprite_manager, DefaultColor color = COL_BLUE);
+        JumpingJewel(SpriteManager* sprite_manager, DefaultColor color = COL_BLUE, LevelPlayer* player = nullptr);
         JumpingJewel(XmlAttributes& attributes, SpriteManager* sprite_manager);
         virtual ~JumpingJewel(void);
         std::string Get_XML_Type_Name() override;
@@ -111,6 +112,9 @@ namespace TSC {
          * returns 2 if the given object collides with this object (blocking)
         */
         virtual CollisionValidType Validate_Collision(Sprite* obj);
+
+    private:
+        ObjectCollision m_credit;
     };
 
     /* *** *** *** *** *** FallingJewel *** *** *** *** *** *** *** *** *** *** *** *** */

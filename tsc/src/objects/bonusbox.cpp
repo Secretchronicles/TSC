@@ -320,10 +320,10 @@ const char* BonusBox::JewelContents::Name() const
     return color == COL_RED ? _("Bonusbox Red Jewel") : _("Bonusbox Jewel");
 }
 
-void BonusBox::JewelContents::Spawn(const BonusBox& box) const
+void BonusBox::JewelContents::Spawn(const BonusBox& box, LevelPlayer* player) const
 {
     pAudio->Play_Sound("item/jewel_1.ogg");
-    auto* jewel = new JumpingJewel(box.m_sprite_manager, color);
+    auto* jewel = new JumpingJewel(box.m_sprite_manager, color, player);
     const float x = box.m_pos_x - ((box.m_item_image->m_w - box.m_rect.m_w) / 2);
     jewel->Set_Pos(x, box.m_pos_y, true);
     box.m_sprite_manager->Add(jewel);
@@ -443,7 +443,7 @@ void BonusBox::Activate_With_Player(LevelPlayer* player)
         m_sprite_manager->Add(lemon);
     }
     else if (m_jewel) {
-        m_jewel->Spawn(*this);
+        m_jewel->Spawn(*this, player);
     }
     else {
         cerr << "Error : Unknown bonusbox item type " << box_type << endl;

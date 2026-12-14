@@ -126,7 +126,7 @@ namespace TSC {
 
             GLSurface* Image() const;
             const char* Name() const;
-            void Spawn(const BonusBox& box) const;
+            void Spawn(const BonusBox& box, LevelPlayer* player) const;
         };
 
         std::optional<JewelContents> m_jewel;
