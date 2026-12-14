@@ -63,6 +63,16 @@ bool Read_Settings_Fields(std::istream& input, Values&... values)
     return (read_field(values) && ...);
 }
 
+int Read_Overworld_Waypoint_Index(XmlAttributes& properties, const char* key)
+{
+    if (!properties.exists(key))
+        throw XmlKeyDoesNotExist(key);
+    const auto index = SaveLevelObject::Read_Int(properties, key);
+    if (!index)
+        throw xmlpp::parse_error("Invalid overworld waypoint index in savegame");
+    return *index;
+}
+
 std::optional<Level::RuntimeSettings> Read_Runtime_Settings(const std::string& value)
 {
     std::istringstream input(value);
@@ -688,7 +698,7 @@ void SavegameLoader::handle_player()
     if (!m_is_old_format) {
         mp_save->m_overworld_active = m_current_properties["overworld_active"];
         mp_save->m_overworld_active_id = m_current_properties.fetch<std::string>("overworld_active_id", "");
-        mp_save->m_overworld_current_waypoint = m_current_properties.retrieve<int>("overworld_current_waypoint");
+        mp_save->m_overworld_current_waypoint = Read_Overworld_Waypoint_Index(m_current_properties, "overworld_current_waypoint");
         if (m_current_properties.exists("overworld_waypoint_destination")) {
             mp_save->m_overworld_waypoint = SavedWaypointReference{
                 m_current_properties["overworld_waypoint_destination"],
@@ -710,7 +720,7 @@ void SavegameLoader::handle_return()
 void SavegameLoader::handle_old_format_overworld_data()
 {
     mp_save->m_overworld_active = m_current_properties["active"];
-    mp_save->m_overworld_current_waypoint = m_current_properties.retrieve<int>("current_waypoint");
+    mp_save->m_overworld_current_waypoint = Read_Overworld_Waypoint_Index(m_current_properties, "current_waypoint");
 }
 
 void SavegameLoader::handle_overworld()

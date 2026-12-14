@@ -54,6 +54,18 @@ if "$tsc" --check-savegame "$scratch/no-waypoint.TSCSAV" > "$scratch/no-waypoint
 fi
 grep -Fq "XML key 'overworld_current_waypoint' does not exist" "$scratch/no-waypoint.log"
 
+sed 's/name="overworld_current_waypoint" value="0"/name="overworld_current_waypoint" value="2extra"/' \
+    "$scratch/current save.tscsav" > "$scratch/invalid-waypoint.tscsav"
+sed 's/Name="current_waypoint" Value="0"/Name="current_waypoint" Value="2147483648"/' \
+    "$scratch/legacy.save" > "$scratch/overflow-waypoint.save"
+if "$tsc" --check-savegame "$scratch/invalid-waypoint.tscsav" "$scratch/overflow-waypoint.save" > "$scratch/waypoints.log" 2>&1; then
+    cat "$scratch/waypoints.log"
+    exit 1
+fi
+grep -Fq 'invalid-waypoint.tscsav: Invalid overworld waypoint index' "$scratch/waypoints.log"
+grep -Fq 'overflow-waypoint.save: Invalid overworld waypoint index' "$scratch/waypoints.log"
+
+
 
 sed 's/name="state" value="0"/name="state" value="999"/' "$scratch/current save.tscsav" > "$scratch/invalid.tscsav"
 sed 's/name="version" value="12"/name="version" value="13"/' "$scratch/current save.tscsav" > "$scratch/future.tscsav"
