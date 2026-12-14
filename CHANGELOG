@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Verified the existing World 3 desert route and scripted
+		Mountain Trials in the original campaign. (by Lauri Ojansivu)
+
 	* Fix: Report malformed saved object types instead of silently
 		dropping the affected runtime state. (by Lauri Ojansivu)
 
