@@ -124,6 +124,16 @@ fi
 grep -Fq "Duplicate level snapshot filename 'snapshot.tsclvl'" "$scratch/duplicate.log"
 "$tsc" --check-savegame "$scratch/distinct-snapshots.tscsav"
 
+sed '/name="level_source"/d' "$scratch/snapshot.tscsav" > "$scratch/incomplete-snapshot.tscsav"
+sed '/name="source_filename"/a\
+    <property name="source_user_level" value="2"/>' "$scratch/snapshot.tscsav" > "$scratch/bad-snapshot-origin.tscsav"
+if "$tsc" --check-savegame "$scratch/incomplete-snapshot.tscsav" "$scratch/bad-snapshot-origin.tscsav" > "$scratch/snapshot-metadata.log" 2>&1; then
+    cat "$scratch/snapshot-metadata.log"
+    exit 1
+fi
+grep -Fq 'incomplete-snapshot.tscsav: Missing embedded source' "$scratch/snapshot-metadata.log"
+grep -Fq 'bad-snapshot-origin.tscsav: Invalid level snapshot origin' "$scratch/snapshot-metadata.log"
+
 if "$tsc" --check-savegame "$scratch/malformed-snapshot.tscsav" "$scratch/nested-snapshot.tscsav" \
         "$scratch/future-snapshot.tscsav" "$scratch/snapshot.tscsav" > "$scratch/snapshots.log" 2>&1; then
     cat "$scratch/snapshots.log"

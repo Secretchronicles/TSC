@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Reject incomplete saved level snapshots and invalid
+		source origins. (by Lauri Ojansivu)
+
 	* Keep warp entry readiness inside the level interface.
 		(by Lauri Ojansivu)
 

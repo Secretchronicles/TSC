@@ -442,8 +442,12 @@ void SavegameLoader::handle_level()
 {
     const auto& name = m_current_properties["level_name"];
     std::optional<SaveLevel::Snapshot> snapshot;
-    const auto& encoded_source = m_current_properties["level_source"];
-    if (!encoded_source.empty()) {
+    if (m_current_properties.exists("level_source") ||
+        m_current_properties.exists("source_filename") ||
+        m_current_properties.exists("source_user_level")) {
+        const auto& encoded_source = m_current_properties["level_source"];
+        if (encoded_source.empty())
+            throw xmlpp::parse_error("Missing embedded source for saved level '" + name + "'");
         auto source = Decode_Save_Base64(encoded_source);
         if (!source)
             throw xmlpp::parse_error("Invalid embedded source for saved level '" + name + "'");
@@ -452,7 +456,10 @@ void SavegameLoader::handle_level()
         if (filename != filename.filename() ||
             (filename.extension() != ".tsclvl" && filename.extension() != ".smclvl"))
             throw xmlpp::parse_error("Invalid level snapshot filename for saved level '" + name + "'");
-        const bool user_level = SaveLevelObject::Read_Int(m_current_properties, "source_user_level") == 1;
+        const auto origin = SaveLevelObject::Read_Int(m_current_properties, "source_user_level");
+        if (m_current_properties.exists("source_user_level") && origin != 0 && origin != 1)
+            throw xmlpp::parse_error("Invalid level snapshot origin for saved level '" + name + "'");
+        const bool user_level = origin == 1;
         const bool duplicate_snapshot = std::any_of(mp_save->m_levels.begin(), mp_save->m_levels.end(),
             [&source_filename, user_level](const SaveLevel* level) {
                 const auto& existing = level->Get_Snapshot();
