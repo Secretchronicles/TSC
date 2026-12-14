@@ -13,6 +13,22 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 include(FindPackageHandleStandardArgs)
+include(CheckCXXSourceCompiles)
+
+function(_xmlpp_check_link result)
+  set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
+  set(CMAKE_REQUIRED_INCLUDES ${LibXmlPP_INCLUDE_DIRS})
+  set(CMAKE_REQUIRED_LIBRARIES ${LibXmlPP_LIBRARIES})
+  unset(${result} CACHE)
+  check_cxx_source_compiles([=[
+    #include <libxml++/parsers/saxparser.h>
+    int main() {
+      xmlpp::SaxParser parser;
+      parser.parse_memory("<level/>");
+      return 0;
+    }
+  ]=] ${result})
+endfunction()
 
 # Match headers and libraries to the requested ABI when several coexist.
 set(_xmlpp_abi "libxml++-${LibXmlPP_FIND_VERSION}")
@@ -30,9 +46,12 @@ if (PkgConfig_FOUND AND TARGET PkgConfig::${_xmlpp_pkg} AND
     ${_xmlpp_pkg}_INCLUDE_DIRS AND ${_xmlpp_pkg}_LIBRARIES)
   set(LibXmlPP_LIBRARIES PkgConfig::${_xmlpp_pkg})
   set(LibXmlPP_INCLUDE_DIRS ${${_xmlpp_pkg}_INCLUDE_DIRS})
-  find_package_handle_standard_args(LibXmlPP REQUIRED_VARS LibXmlPP_LIBRARIES
-    VERSION_VAR ${_xmlpp_pkg}_VERSION)
-  return()
+  _xmlpp_check_link(LibXmlPP_PKG_LINKS)
+  if (LibXmlPP_PKG_LINKS)
+    find_package_handle_standard_args(LibXmlPP REQUIRED_VARS LibXmlPP_LIBRARIES
+      VERSION_VAR ${_xmlpp_pkg}_VERSION)
+    return()
+  endif()
 endif()
 
 find_package(LibXml2 QUIET)
@@ -96,30 +115,18 @@ set(_xmlpp_fallback_requirements
   LibXmlPP_GlibMM_INCLUDE_DIR LibXmlPP_GlibMM_Config_INCLUDE_DIR LibXmlPP_Glib_INCLUDE_DIR
   LibXmlPP_Glib_Config_INCLUDE_DIR LibXmlPP_SigC_INCLUDE_DIR LibXmlPP_SigC_Config_INCLUDE_DIR)
 
-include(CheckCXXSourceCompiles)
-function(_xmlpp_check_link)
-  foreach(requirement IN LISTS _xmlpp_fallback_requirements)
-    if (NOT ${requirement})
-      set(LibXmlPP_LINKS FALSE PARENT_SCOPE)
-      return()
-    endif()
-  endforeach()
-
-  set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
-  set(CMAKE_REQUIRED_INCLUDES ${LibXmlPP_INCLUDE_DIRS})
-  set(CMAKE_REQUIRED_LIBRARIES ${LibXmlPP_LIBRARIES})
-  unset(LibXmlPP_LINKS CACHE)
-  check_cxx_source_compiles([=[
-    #include <libxml++/parsers/saxparser.h>
-    int main() {
-      xmlpp::SaxParser parser;
-      parser.parse_memory("<level/>");
-      return 0;
-    }
-  ]=] LibXmlPP_LINKS)
-endfunction()
-
-_xmlpp_check_link()
+set(_xmlpp_fallback_ready TRUE)
+foreach(requirement IN LISTS _xmlpp_fallback_requirements)
+  if (NOT ${requirement})
+    set(_xmlpp_fallback_ready FALSE)
+    break()
+  endif()
+endforeach()
+if (_xmlpp_fallback_ready)
+  _xmlpp_check_link(LibXmlPP_LINKS)
+else()
+  set(LibXmlPP_LINKS FALSE)
+endif()
 find_package_handle_standard_args(LibXmlPP
   REQUIRED_VARS ${_xmlpp_fallback_requirements} LibXmlPP_LINKS
   REASON_FAILURE_MESSAGE "Use libxml++ headers and libraries that link for the target architecture.")

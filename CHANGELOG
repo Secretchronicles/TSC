@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Verify that libxml++ links even when pkg-config reports it
+		and fall back to direct discovery when needed. (by Lauri Ojansivu)
+
 	* Keep saved level names and optional snapshots behind the save
 		model’s interface. (by Lauri Ojansivu)
 

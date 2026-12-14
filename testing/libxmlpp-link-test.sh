@@ -21,6 +21,10 @@ cat > "$scratch/CMakeLists.txt" <<CMAKE
 cmake_minimum_required(VERSION 3.10)
 project(TestLibXmlPP LANGUAGES CXX)
 find_package(LibXmlPP $abi REQUIRED)
+file(WRITE "\${CMAKE_BINARY_DIR}/includes.txt" "")
+foreach(directory IN LISTS LibXmlPP_INCLUDE_DIRS)
+  file(APPEND "\${CMAKE_BINARY_DIR}/includes.txt" " -I\"\${directory}\"")
+endforeach()
 CMAKE
 
 configure() {
@@ -39,3 +43,22 @@ if configure "$@" "-DLibXmlPP_${abi_key}_LIBRARY=$source_path/invalid.a" > "$scr
 fi
 grep -q 'LibXmlPP_LINKS - Failed' "$scratch/bad.log" || { cat "$scratch/bad.log"; exit 1; }
 echo "libxml++ $abi discovery links a valid library and rejects an invalid archive."
+
+if command -v pkg-config >/dev/null 2>&1 || command -v pkgconf >/dev/null 2>&1; then
+    # Supply the known-good headers but point the metadata at an invalid archive.
+    mkdir "$scratch/metadata"
+    cp "$scratch/invalid.a" "$scratch/libtsc_invalid_xmlpp.a"
+    cat > "$scratch/metadata/libxml++-$abi.pc" <<PC
+Name: libxml++ test
+Description: Fixture with invalid linked library
+Version: $abi.1
+Libs: -L"$source_path" -ltsc_invalid_xmlpp
+Cflags: $(cat "$scratch/build/includes.txt")
+PC
+    PKG_CONFIG_PATH="$source_path/metadata" cmake -S "$source_path" -B "$source_path/pkg-build" \
+        "-DCMAKE_MODULE_PATH=$module_path" -DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=OFF "$@" \
+        > "$scratch/pkg.log" 2>&1 || { cat "$scratch/pkg.log"; exit 1; }
+    grep -q 'LibXmlPP_PKG_LINKS - Failed' "$scratch/pkg.log" || { cat "$scratch/pkg.log"; exit 1; }
+    grep -q 'LibXmlPP_LINKS - Success' "$scratch/pkg.log" || { cat "$scratch/pkg.log"; exit 1; }
+    echo "libxml++ $abi discovery falls back after rejecting invalid pkg-config metadata."
+fi
