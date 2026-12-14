@@ -402,13 +402,16 @@ void SavegameLoader::on_end_element(const Glib::ustring& name)
                 (m_elements.size() == 3 && m_elements[2] == "objects_data"));
             const bool spawned = in_spawned_objects && m_elements.size() == 4 &&
                 m_object_scopes.size() == 2 && m_object_scopes.front().definition;
-            if (authored || spawned) {
-                if (auto state = read_level_object()) {
-                    if (authored)
-                        m_level_objects.push_back(std::move(state));
-                    else if (!m_object_scopes.front().state)
-                        m_object_scopes.front().state = std::move(state);
-                }
+            if (authored) {
+                if (auto state = read_level_object())
+                    m_level_objects.push_back(std::move(state));
+            }
+            else if (spawned) {
+                auto& definition = m_object_scopes.front();
+                if (definition.state_seen)
+                    throw xmlpp::parse_error("Duplicate runtime state for spawned object");
+                definition.state_seen = true;
+                definition.state = read_level_object();
             }
         }
         else if (in_spawned_objects && m_elements.size() == 3) {

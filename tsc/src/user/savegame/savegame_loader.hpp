@@ -76,6 +76,7 @@ namespace TSC {
             XmlAttributes parent_properties;
             std::unique_ptr<SaveLevelObject> state;
             bool definition;
+            bool state_seen = false;
         };
         std::vector<ObjectScope> m_object_scopes;
         // The <item>s found in the current script storage.

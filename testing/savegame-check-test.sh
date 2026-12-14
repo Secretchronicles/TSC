@@ -201,6 +201,15 @@ if "$tsc" --check-savegame "$scratch/object-type-1extra.tscsav" > "$scratch/obje
 fi
 grep -Fq 'object-type-1extra.tscsav: Invalid saved level object type' "$scratch/object-type.log"
 
+sed '/^  <\/level>$/i\
+    <spawned_objects><crate><object><property name="type" value="0"/></object><object><property name="type" value="1"/></object></crate></spawned_objects>' \
+    "$scratch/snapshot.tscsav" > "$scratch/duplicate-spawned-state.tscsav"
+if "$tsc" --check-savegame "$scratch/duplicate-spawned-state.tscsav" > "$scratch/spawned-state.log" 2>&1; then
+    cat "$scratch/spawned-state.log"
+    exit 1
+fi
+grep -Fq 'duplicate-spawned-state.tscsav: Duplicate runtime state for spawned object' "$scratch/spawned-state.log"
+
 # Repeat the snapshot under a different saved name but the same source filename.
 {
     sed '$d' "$scratch/snapshot.tscsav"
