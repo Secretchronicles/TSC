@@ -1,0 +1,34 @@
+#!/bin/bash
+# Test native CMake discovery with real headers and a deliberately invalid library.
+# Pass the libxml++ ABI (2.6 or 3.0) followed by any CMake toolchain or prefix options.
+set -euo pipefail
+
+abi="${1:?Usage: libxmlpp-link-test.sh ABI [CMake options]}"
+shift
+abi_key="${abi//./_}"
+root="$(cd "$(dirname "$0")/.." && pwd)"
+scratch="$(mktemp -d "${TMPDIR:?Set TMPDIR to the workspace scratch directory}/tsc-xmlpp.XXXXXX")"
+trap 'rm -rf "$scratch"' EXIT
+
+cat > "$scratch/CMakeLists.txt" <<CMAKE
+cmake_minimum_required(VERSION 3.10)
+project(TestLibXmlPP LANGUAGES CXX)
+list(PREPEND CMAKE_MODULE_PATH "$root/tsc/cmake/modules")
+find_package(LibXmlPP $abi REQUIRED)
+CMAKE
+
+configure() {
+    cmake -S "$scratch" -B "$scratch/build" -DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON "$@"
+}
+
+configure "$@" > "$scratch/good.log" 2>&1 || { cat "$scratch/good.log"; exit 1; }
+grep -q 'LibXmlPP_LINKS - Success' "$scratch/good.log"
+
+# Reuse the same configuration to ensure the previous link result is invalidated.
+printf 'not a library\n' > "$scratch/invalid.a"
+if configure "$@" "-DLibXmlPP_${abi_key}_LIBRARY=$scratch/invalid.a" > "$scratch/bad.log" 2>&1; then
+    cat "$scratch/bad.log"
+    exit 1
+fi
+grep -q 'LibXmlPP_LINKS - Failed' "$scratch/bad.log" || { cat "$scratch/bad.log"; exit 1; }
+echo "libxml++ $abi discovery links a valid library and rejects an invalid archive."

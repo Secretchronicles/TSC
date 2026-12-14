@@ -81,19 +81,45 @@ _xmlpp_find_config(LibXmlPP_GlibMM_Config_INCLUDE_DIR "${LibXmlPP_GlibMM_LIBRARY
 _xmlpp_find_config(LibXmlPP_Glib_Config_INCLUDE_DIR "${LibXmlPP_Glib_LIBRARY}" glibconfig.h glib-2.0)
 _xmlpp_find_config(LibXmlPP_SigC_Config_INCLUDE_DIR "${LibXmlPP_SigC_LIBRARY}" sigc++config.h sigc++-2.0)
 
-find_package_handle_standard_args(LibXmlPP REQUIRED_VARS
+set(LibXmlPP_LIBRARIES
+    ${LibXmlPP_LIBRARY} LibXml2::LibXml2 ${LibXmlPP_GlibMM_LIBRARY}
+    ${LibXmlPP_GObject_LIBRARY} ${LibXmlPP_SigC_LIBRARY} ${LibXmlPP_Glib_LIBRARY})
+set(LibXmlPP_INCLUDE_DIRS
+    ${LibXmlPP_INCLUDE_DIR} ${LibXmlPP_Config_INCLUDE_DIR}
+    ${LibXmlPP_GlibMM_INCLUDE_DIR} ${LibXmlPP_GlibMM_Config_INCLUDE_DIR}
+    ${LibXmlPP_Glib_INCLUDE_DIR} ${LibXmlPP_Glib_Config_INCLUDE_DIR}
+    ${LibXmlPP_SigC_INCLUDE_DIR} ${LibXmlPP_SigC_Config_INCLUDE_DIR})
+
+set(_xmlpp_fallback_requirements
   LibXml2_FOUND LibXmlPP_LIBRARY LibXmlPP_GlibMM_LIBRARY LibXmlPP_GObject_LIBRARY
   LibXmlPP_SigC_LIBRARY LibXmlPP_Glib_LIBRARY LibXmlPP_INCLUDE_DIR LibXmlPP_Config_INCLUDE_DIR
   LibXmlPP_GlibMM_INCLUDE_DIR LibXmlPP_GlibMM_Config_INCLUDE_DIR LibXmlPP_Glib_INCLUDE_DIR
   LibXmlPP_Glib_Config_INCLUDE_DIR LibXmlPP_SigC_INCLUDE_DIR LibXmlPP_SigC_Config_INCLUDE_DIR)
 
-if (LibXmlPP_FOUND)
-  set(LibXmlPP_LIBRARIES
-    ${LibXmlPP_LIBRARY} LibXml2::LibXml2 ${LibXmlPP_GlibMM_LIBRARY}
-    ${LibXmlPP_GObject_LIBRARY} ${LibXmlPP_SigC_LIBRARY} ${LibXmlPP_Glib_LIBRARY})
-  set(LibXmlPP_INCLUDE_DIRS
-    ${LibXmlPP_INCLUDE_DIR} ${LibXmlPP_Config_INCLUDE_DIR}
-    ${LibXmlPP_GlibMM_INCLUDE_DIR} ${LibXmlPP_GlibMM_Config_INCLUDE_DIR}
-    ${LibXmlPP_Glib_INCLUDE_DIR} ${LibXmlPP_Glib_Config_INCLUDE_DIR}
-    ${LibXmlPP_SigC_INCLUDE_DIR} ${LibXmlPP_SigC_Config_INCLUDE_DIR})
-endif()
+include(CheckCXXSourceCompiles)
+function(_xmlpp_check_link)
+  foreach(requirement IN LISTS _xmlpp_fallback_requirements)
+    if (NOT ${requirement})
+      set(LibXmlPP_LINKS FALSE PARENT_SCOPE)
+      return()
+    endif()
+  endforeach()
+
+  set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
+  set(CMAKE_REQUIRED_INCLUDES ${LibXmlPP_INCLUDE_DIRS})
+  set(CMAKE_REQUIRED_LIBRARIES ${LibXmlPP_LIBRARIES})
+  unset(LibXmlPP_LINKS CACHE)
+  check_cxx_source_compiles([=[
+    #include <libxml++/parsers/saxparser.h>
+    int main() {
+      xmlpp::SaxParser parser;
+      parser.parse_memory("<level/>");
+      return 0;
+    }
+  ]=] LibXmlPP_LINKS)
+endfunction()
+
+_xmlpp_check_link()
+find_package_handle_standard_args(LibXmlPP
+  REQUIRED_VARS ${_xmlpp_fallback_requirements} LibXmlPP_LINKS
+  REASON_FAILURE_MESSAGE "Use libxml++ headers and libraries that link for the target architecture.")

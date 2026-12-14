@@ -1,5 +1,10 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Check that libxml++ links during CMake configuration when
+		pkg-config is unavailable. (by Lauri Ojansivu)
+
+2026-12-14  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Use hdiutil on macOS runners whose diskutil cannot set the
 		volume name of a release disk image. (by Lauri Ojansivu)
 
