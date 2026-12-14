@@ -22,7 +22,9 @@ done
 codesign --force --sign "$identity" ${sign_options[@]+"${sign_options[@]}"} "$app"
 codesign --verify --deep --strict "$app"
 ln -s /Applications "$image_dir/Applications"
-if diskutil image create from --help >/dev/null 2>&1; then
+# Some macOS 15 versions have the subcommand but lack the volume-name option.
+diskutil_help=$(diskutil image create from --help 2>&1 || true)
+if [[ "$diskutil_help" == *--volumeName* ]]; then
     diskutil image create from --volumeName "$volume" --format UDZO \
         "$image_dir" "$stage/$dmg"
 else

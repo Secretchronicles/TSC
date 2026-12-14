@@ -1,3 +1,8 @@
+2026-12-14  Lauri Ojansivu  <x@xet7.org>
+
+	* Fix: Use hdiutil on macOS runners whose diskutil cannot set the
+		volume name of a release disk image. (by Lauri Ojansivu)
+
 2026-12-13  Lauri Ojansivu  <x@xet7.org>
 
 	* Document how to check the installed native MSYS2 build.
