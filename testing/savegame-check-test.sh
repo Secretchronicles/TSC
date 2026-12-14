@@ -231,6 +231,25 @@ grep -Fq 'bad-scoped-value.tscsav: Invalid saved scoped value' "$scratch/scoped-
 grep -Fq 'bad-scoped-level.tscsav: Invalid level for saved persistent value' "$scratch/scoped-values.log"
 grep -Fq 'duplicate-scoped-value.tscsav: Duplicate saved scoped value' "$scratch/scoped-values.log"
 
+add_player_motion() {
+    sed "s|</player>|$2</player>|" "$scratch/current save.tscsav" > "$scratch/$1"
+}
+add_player_motion 'player-motion.tscsav' '<property name="player_velx" value="-1.25"/><property name="player_vely" value="2"/><property name="player_on_ground" value="0"/><property name="blocked_warp_exits" value="20 21"/>'
+add_player_motion 'partial-player-velocity.tscsav' '<property name="player_velx" value="3"/>'
+add_player_motion 'bad-player-velocity.tscsav' '<property name="player_velx" value="nan"/><property name="player_vely" value="2"/>'
+add_player_motion 'bad-player-ground.tscsav' '<property name="player_on_ground" value="2"/>'
+add_player_motion 'bad-blocked-exits.tscsav' '<property name="blocked_warp_exits" value="20 21bad"/>'
+"$tsc" --check-savegame "$scratch/player-motion.tscsav"
+if "$tsc" --check-savegame "$scratch/partial-player-velocity.tscsav" "$scratch/bad-player-velocity.tscsav" \
+        "$scratch/bad-player-ground.tscsav" "$scratch/bad-blocked-exits.tscsav" > "$scratch/player-motion.log" 2>&1; then
+    cat "$scratch/player-motion.log"
+    exit 1
+fi
+grep -Fq 'partial-player-velocity.tscsav: Invalid saved player velocity' "$scratch/player-motion.log"
+grep -Fq 'bad-player-velocity.tscsav: Invalid saved player velocity' "$scratch/player-motion.log"
+grep -Fq 'bad-player-ground.tscsav: Invalid saved player ground contact' "$scratch/player-motion.log"
+grep -Fq 'bad-blocked-exits.tscsav: Invalid saved blocked warp exit' "$scratch/player-motion.log"
+
 make_snapshot() {
     local save="$1" level="$2" xml="$3"
     local encoded

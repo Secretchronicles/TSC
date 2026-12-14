@@ -703,13 +703,19 @@ void SavegameLoader::handle_player()
     if (!state)
         throw xmlpp::parse_error("Invalid player state in savegame");
     mp_save->m_player_state = *state;
-    const auto velx = SaveLevelObject::Read_Float(m_current_properties, "player_velx");
-    const auto vely = SaveLevelObject::Read_Float(m_current_properties, "player_vely");
-    if (velx && vely)
+    if (m_current_properties.exists("player_velx") || m_current_properties.exists("player_vely")) {
+        const auto velx = SaveLevelObject::Read_Float(m_current_properties, "player_velx");
+        const auto vely = SaveLevelObject::Read_Float(m_current_properties, "player_vely");
+        if (!velx || !vely)
+            throw xmlpp::parse_error("Invalid saved player velocity");
         mp_save->m_player_velocity.emplace(*velx, *vely);
-    if (const auto grounded = SaveLevelObject::Read_Int(m_current_properties, "player_on_ground");
-        grounded && (*grounded == 0 || *grounded == 1))
-        mp_save->m_player_on_ground = *grounded == 1;
+    }
+    if (m_current_properties.exists("player_on_ground")) {
+        const auto grounded = SaveLevelObject::Read_Int(m_current_properties, "player_on_ground");
+        if (grounded != 0 && grounded != 1)
+            throw xmlpp::parse_error("Invalid saved player ground contact");
+        mp_save->m_player_on_ground = grounded == 1;
+    }
     if (const auto blocked = m_current_properties.find("blocked_warp_exits"); blocked != m_current_properties.end()) {
         std::istringstream input(blocked->second);
         input.imbue(std::locale::classic());
@@ -718,10 +724,8 @@ void SavegameLoader::handle_player()
             int uid;
             const auto* end = token.data() + token.size();
             const auto parsed = std::from_chars(token.data(), end, uid);
-            if (parsed.ec != std::errc{} || parsed.ptr != end || uid < 0) {
-                mp_save->m_blocked_warp_exits.clear();
-                break;
-            }
+            if (parsed.ec != std::errc{} || parsed.ptr != end || uid < 0)
+                throw xmlpp::parse_error("Invalid saved blocked warp exit");
             mp_save->m_blocked_warp_exits.push_back(uid);
         }
     }

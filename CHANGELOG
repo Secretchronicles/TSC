@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Reject malformed saved player velocity, ground contact and
+		blocked warp exits. (by Lauri Ojansivu)
+
 	* Fix: Reject duplicate legacy save sections that specify the active
 		overworld and waypoint. (by Lauri Ojansivu)
 
