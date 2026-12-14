@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Detect missing menu layouts and core GUI resources in the
+		package smoke test. (by Lauri Ojansivu)
+
 	* Fix: Check that libxml++ links during CMake configuration when
 		pkg-config is unavailable. (by Lauri Ojansivu)
 

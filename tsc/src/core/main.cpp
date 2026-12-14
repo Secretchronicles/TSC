@@ -402,7 +402,6 @@ int main(int argc, char** argv)
                 ResourceManager paths;
 
                 boost::filesystem::path datadir = paths.Get_Game_Data_Directory();
-                boost::filesystem::path scheme  = paths.Get_Gui_Scheme_Directory() / utf8_to_path("TSCLook256.scheme");
 
                 cout << "Game data directory: " << path_to_utf8(datadir) << endl;
                 cout << "User data directory: " << path_to_utf8(paths.Get_User_Data_Directory()) << endl;
@@ -412,12 +411,37 @@ int main(int argc, char** argv)
                     cerr << "Error: the game data directory does not exist." << endl;
                     return EXIT_FAILURE;
                 }
-                // The file the game aborted on when the data directory was
-                // wrong; the directory alone existing is not enough.
-                if (!boost::filesystem::exists(scheme)) {
-                    cerr << "Error: " << path_to_utf8(scheme) << " does not exist." << endl;
-                    return EXIT_FAILURE;
+                // A scheme alone is insufficient if menu data or the default font is missing.
+                const auto layouts = paths.Get_Gui_Layout_Directory();
+                const auto fonts = paths.Get_Gui_Font_Directory();
+                const auto images = paths.Get_Gui_Imageset_Directory();
+                bool complete = true;
+                for (const auto& file : {
+                         paths.Get_Gui_Scheme_Directory() / "TSCLook256.scheme",
+                         paths.Get_Gui_LookNFeel_Directory() / "TSCLook256.looknfeel",
+                         images / "TSCLook256.imageset",
+                         images / "TSCLook512.png",
+                         fonts / "Ubuntu-Regular.font",
+                         fonts / "Ubuntu-R.ttf",
+                         layouts / "menu/main.layout",
+                         layouts / "menu/savegame.layout",
+                         layouts / "menu/options_main.layout",
+                         layouts / "menu/tab_game.layout",
+                         layouts / "menu/tab_video.layout",
+                         layouts / "menu/tab_audio.layout",
+                         layouts / "menu/tab_keyboard.layout",
+                         layouts / "menu/tab_joystick.layout",
+                         layouts / "menu/tab_editor.layout"}) {
+                    boost::system::error_code error;
+                    if (!boost::filesystem::is_regular_file(file, error) ||
+                        boost::filesystem::ifstream(file, std::ios::binary).peek() == std::char_traits<char>::eof()) {
+                        cerr << "Error: required GUI resource is missing, empty, or unreadable: "
+                             << path_to_utf8(file) << endl;
+                        complete = false;
+                    }
                 }
+                if (!complete)
+                    return EXIT_FAILURE;
 
                 cout << "The game data is in place." << endl;
                 return EXIT_SUCCESS;
