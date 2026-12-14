@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Keep warp entry readiness inside the level interface.
+		(by Lauri Ojansivu)
+
 	* Fix: Reject duplicate embedded level files during savegame
 		validation. (by Lauri Ojansivu)
 

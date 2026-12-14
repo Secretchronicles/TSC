@@ -681,6 +681,7 @@ def test_replays(tsc, directory):
           <property name="uid" value="77"/>
           <property name="type" value="2"/>
           <property name="level_name" value="{child.as_posix()}"/>
+          <property name="entry" value="scripted-entry"/>
           <property name="return_level_name" value="{parent.as_posix()}"/>
         </levelexit>
         <script>
@@ -700,7 +701,13 @@ def test_replays(tsc, directory):
           <property name="uid" value="78"/>
           <property name="type" value="2"/>
         </levelexit>
-        <script>Timer.every(31) { UIDS[78].activate }</script></level>""",
+        <script>
+          entry = LevelEntry.new
+          entry.name = "scripted-entry"
+          entry.on_enter do
+            Timer.every(31) { UIDS[78].activate }
+          end
+        </script></level>""",
         encoding="utf-8",
     )
     transitions = directory / "transitions.replay"

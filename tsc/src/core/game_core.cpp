@@ -236,10 +236,7 @@ void Handle_Game_Events(void)
                     return;
 
                 const std::string entry = current_game_action_data_middle.getValueAsString("load_level_entry");
-                // A startup script may create the entry when the level initializes.
-                const bool entries_ready = destination->m_mruby_has_been_initialized ||
-                    destination->Get_Script().empty();
-                if (entries_ready && !entry.empty() && !destination->Has_Entry(entry)) {
+                if (!entry.empty() && destination->Entries_Are_Ready() && !destination->Has_Entry(entry)) {
                     cerr << "Level entry " << entry << " not found in "
                          << path_to_utf8(destination->Get_Filename()) << endl;
                     gp_hud->Set_Text(_("Level entry not found: ") + entry);

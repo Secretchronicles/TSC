@@ -220,6 +220,8 @@ namespace TSC {
         // Get entry with the given name
         LevelEntry* Get_Entry(const std::string& name);
         bool Has_Entry(const std::string& name) const;
+        // A startup script may still create entries before the first visit.
+        bool Entries_Are_Ready() const { return m_mruby_has_been_initialized || m_script.empty(); }
 
         // Return true if a level is loaded
         bool Is_Loaded(void) const;
@@ -249,8 +251,6 @@ namespace TSC {
         SpriteManager* m_sprite_manager;
         // MRuby interpreter used for this level
         Scripting::MRubyInterpreter* m_mruby;
-        // Do not re-Init() on sublevel loading.
-        bool m_mruby_has_been_initialized;
 
         /* *** *** *** Settings *** *** *** *** */
 
@@ -275,6 +275,7 @@ namespace TSC {
         boost::filesystem::path  m_next_level_filename;
         // MRuby script code associated with this level
         std::string m_script;
+        bool m_mruby_has_been_initialized;
         std::optional<std::vector<ScriptData>> m_pending_script_state;
 
         // level engine version
