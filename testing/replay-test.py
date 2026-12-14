@@ -220,10 +220,12 @@ def test_replays(tsc, directory):
             obstacle = """
               <slope>
                 <property name="uid" value="82"/>
-                <property name="rise" value="right"/>
+                <property name="rise" value="left"/>
               </slope>"""
-            near, far, obstacle_offset = -150, 165, -80
-            obstacle_height = -10 if blocked else 80
+            near, far, obstacle_offset = -115, 165, -100
+            # The nearer player is over the low end, within the slope's
+            # bounding rectangle. Move the surface into or out of sight.
+            obstacle_height = -10 if blocked else 14
         else:
             obstacle = f"""
               <sprite>

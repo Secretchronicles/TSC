@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Verify that Bats see players above a slope’s solid surface.
+		(by Lauri Ojansivu)
+
 	* Verify clear and obstructed Flying Book dives in replay tests.
 		(by Lauri Ojansivu)
 
