@@ -1,5 +1,7 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Revert the original Furball variant split. (by Lauri Ojansivu)
+
 	* Remove the Iron Procession military theme. (by Lauri Ojansivu)
 
 	* Fix: Reject malformed saved player gravity and facing direction.
@@ -4608,11 +4610,6 @@
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
 
 	* Record and replay custom-level input and export replay video frame by frame.
-		(by Lauri Ojansivu)
-
-2026-12-07  Lauri Ojansivu  <x@xet7.org>
-
-	* Separate land, ice and boss Furballs while preserving level XML and Ruby color changes.
 		(by Lauri Ojansivu)
 
 2026-12-07  Lauri Ojansivu  <x@xet7.org>
