@@ -495,6 +495,16 @@ void SavegameLoader::handle_level()
             throw xmlpp::parse_error("Duplicate level snapshot filename '" + source_filename + "' in savegame");
         snapshot = SaveLevel::Snapshot{source_filename, std::move(*source), user_level};
     }
+    else {
+        if (name.empty())
+            throw xmlpp::parse_error("Missing name for saved level without embedded source");
+        const bool duplicate_name = std::any_of(mp_save->m_levels.begin(), mp_save->m_levels.end(),
+            [&name](const SaveLevel* level) {
+                return !level->Get_Snapshot() && level->Get_Name() == name;
+            });
+        if (duplicate_name)
+            throw xmlpp::parse_error("Duplicate saved level name '" + name + "'");
+    }
     auto p_savelevel = std::make_unique<SaveLevel>(name, std::move(snapshot));
     if (m_current_properties.exists("removed_authored_objects")) {
         std::istringstream removed(m_current_properties["removed_authored_objects"]);

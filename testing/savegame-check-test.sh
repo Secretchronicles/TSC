@@ -43,6 +43,18 @@ XML
 grep -Fq 'current save.tscsav: savegame version 12' "$scratch/valid.log"
 grep -Fq 'legacy.save: savegame version 7' "$scratch/valid.log"
 
+sed '/Name="level_name"/d' "$scratch/legacy.save" > "$scratch/unnamed-level.save"
+sed '/^<\/Savegame>$/i\
+  <Level><Property Name="level_name" Value="external legacy level"/></Level>' \
+    "$scratch/legacy.save" > "$scratch/duplicate-legacy-level.save"
+if "$tsc" --check-savegame "$scratch/unnamed-level.save" "$scratch/duplicate-legacy-level.save" \
+        > "$scratch/legacy-levels.log" 2>&1; then
+    cat "$scratch/legacy-levels.log"
+    exit 1
+fi
+grep -Fq 'unnamed-level.save: Missing name for saved level without embedded source' "$scratch/legacy-levels.log"
+grep -Fq "duplicate-legacy-level.save: Duplicate saved level name 'external legacy level'" "$scratch/legacy-levels.log"
+
 sed '/name="overworld_active_id"/d' "$scratch/current save.tscsav" > "$scratch/no-active-scene.tscsav"
 if "$tsc" --check-savegame "$scratch/no-active-scene.tscsav" > "$scratch/no-active-scene.log" 2>&1; then
     cat "$scratch/no-active-scene.log"

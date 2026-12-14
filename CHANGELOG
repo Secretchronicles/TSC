@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Reject unnamed or duplicate level references in saves
+		that rely on external level files. (by Lauri Ojansivu)
+
 	* Fix: Reject saves that have no active level or overworld to restore.
 		(by Lauri Ojansivu)
 
