@@ -57,7 +57,8 @@ namespace TSC {
         virtual void Set_Jewel_Color(DefaultColor color);
 
         // activate the jewel
-        void Activate(LevelPlayer* player = nullptr);
+        void Activate();
+        void Activate(LevelPlayer* player);
 
         // update
         virtual void Update(void);

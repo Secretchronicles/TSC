@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Keep delayed jewel rewards shared without notifying another
+		player when the box opener is gone. (by Lauri Ojansivu)
+
 	* Check libxml++ discovery without pkg-config in both native
 		Windows build jobs. (by Lauri Ojansivu)
 

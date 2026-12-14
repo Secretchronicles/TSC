@@ -248,11 +248,14 @@ long Hud::Get_Points()
     return m_points;
 }
 
+void Hud::Set_Jewels(int jewels)
+{
+    Set_Jewels(jewels, pLevel_Player);
+}
+
 void Hud::Set_Jewels(int jewels, LevelPlayer* player)
 {
     m_jewels = jewels;
-    if (!player)
-        player = pLevel_Player;
 
     while (m_jewels >= 100) {
         m_jewels -= 100;

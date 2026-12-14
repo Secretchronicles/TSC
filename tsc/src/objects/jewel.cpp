@@ -144,6 +144,11 @@ void Jewel::Set_Jewel_Color(DefaultColor color)
     }
 }
 
+void Jewel::Activate()
+{
+    Activate(pLevel_Player);
+}
+
 void Jewel::Activate(LevelPlayer* player)
 {
     if (!m_active) {
@@ -299,8 +304,12 @@ void JumpingJewel::Update(void)
     if (m_vely < 8.0f) {
         Add_Velocity_Y_Max(1.62f, 8.0f);
     }
-    // finished animation
+    // Scripted or restored jewels without recorded credit use the usual fallback.
+    else if (!m_credit.m_target_id) {
+        Activate();
+    }
     else {
+        // If the original player is gone, award the shared jewel without an actor callback.
         auto* player = m_credit.Resolve_Target(m_sprite_manager)
             ? dynamic_cast<LevelPlayer*>(m_credit.m_obj) : nullptr;
         Activate(player);

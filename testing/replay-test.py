@@ -327,6 +327,16 @@ def test_replays(tsc, directory):
     run("UTC", "--record-replay", directory / "box-jewel-threshold.replay", box_jewel_level,
         summary="Recorded 28 frames (0:00.875)")
 
+    departed_opener = directory / "box-jewel-departed-opener.tsclvl"
+    departed_source = box_jewel_level.read_text(encoding="utf-8").replace(
+        '          if frames == 28',
+        '          actor.kill! if frames == 5\n          if frames == 28',
+    ).replace('actor_events == 1 &amp;&amp; primary_events == 0',
+              'actor_events == 0 &amp;&amp; primary_events == 0')
+    departed_opener.write_text(departed_source, encoding="utf-8")
+    run("UTC", "--record-replay", directory / "box-jewel-departed-opener.replay", departed_opener,
+        summary="Recorded 28 frames (0:00.875)")
+
     combo_level = directory / "actor-combo.tsclvl"
     enemies = "".join(f"""
       <enemy>
