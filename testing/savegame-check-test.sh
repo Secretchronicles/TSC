@@ -87,6 +87,18 @@ grep -Fq 'overflow-waypoint.save: Invalid overworld waypoint index' "$scratch/wa
 
 
 
+for access in 0 1 broken; do
+    sed "/^<\/savegame>$/i\\
+  <overworld><property name=\"world_id\" value=\"campaign.xml\"/><waypoint><property name=\"destination\" value=\"demo\"/><property name=\"access\" value=\"$access\"/></waypoint></overworld>" \
+        "$scratch/current save.tscsav" > "$scratch/waypoint-access-$access.tscsav"
+done
+"$tsc" --check-savegame "$scratch/waypoint-access-0.tscsav" "$scratch/waypoint-access-1.tscsav"
+if "$tsc" --check-savegame "$scratch/waypoint-access-broken.tscsav" > "$scratch/waypoint-access.log" 2>&1; then
+    cat "$scratch/waypoint-access.log"
+    exit 1
+fi
+grep -Fq 'waypoint-access-broken.tscsav: Invalid saved waypoint access flag' "$scratch/waypoint-access.log"
+
 sed 's/name="state" value="0"/name="state" value="999"/' "$scratch/current save.tscsav" > "$scratch/invalid.tscsav"
 sed 's/name="version" value="12"/name="version" value="13"/' "$scratch/current save.tscsav" > "$scratch/future.tscsav"
 sed 's|</information>|<Property Name="version" Value="12"/></information>|' "$scratch/future.tscsav" > "$scratch/duplicate-version.tscsav"

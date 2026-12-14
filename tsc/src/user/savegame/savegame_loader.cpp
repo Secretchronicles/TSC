@@ -785,7 +785,12 @@ void SavegameLoader::handle_overworld_waypoint()
     else // default
         p_waypoint->m_reference.destination = m_current_properties["destination"];
 
-    p_waypoint->m_access = m_current_properties.retrieve<bool>("access");
+    if (!m_current_properties.exists("access"))
+        throw XmlKeyDoesNotExist("access");
+    const auto access = SaveLevelObject::Read_Int(m_current_properties, "access");
+    if (access != 0 && access != 1)
+        throw xmlpp::parse_error("Invalid saved waypoint access flag");
+    p_waypoint->m_access = access == 1;
     p_waypoint->m_reference.uid = SaveLevelObject::Read_Int(m_current_properties, "waypoint_uid").value_or(-1);
 
     // Since 2.1.0: alternate path lock state
