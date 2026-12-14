@@ -101,14 +101,14 @@ namespace TSC {
         std::string m_description;
 
         // lives
-        unsigned int m_lives;
+        int m_lives;
         // points
         long m_points;
         CourseClearRun m_course_clear;
         GameValues m_game_values;
         LevelValues m_scene_values;
         // jewels
-        unsigned int m_jewels;
+        int m_jewels;
         // player type
         unsigned int m_player_type;
         // player's previous type (previous power before a temporary power)

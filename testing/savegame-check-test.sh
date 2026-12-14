@@ -65,6 +65,25 @@ grep -Fq 'truncated.tscsav:' "$scratch/mixed.log"
 grep -Fq 'future.tscsav: Unsupported savegame version 13 (supported through 12)' "$scratch/mixed.log"
 grep -Fq 'current save.tscsav: savegame version 12' "$scratch/mixed.log"
 
+sed 's/name="lives" value="3"/name="lives" value="3extra"/' "$scratch/current save.tscsav" > "$scratch/bad-lives.tscsav"
+sed 's/name="goldpieces" value="0"/name="goldpieces" value="99999999999999"/' "$scratch/current save.tscsav" > "$scratch/bad-jewels.tscsav"
+sed '/name="lives"/a\
+    <property name="points" value="1200extra"/>' "$scratch/current save.tscsav" > "$scratch/bad-points.tscsav"
+sed 's/name="lives" value="3"/name="lives" value="-2147483649"/' "$scratch/current save.tscsav" > "$scratch/underflow-lives.tscsav"
+sed 's/name="lives" value="3"/name="lives" value=" -1 "/' "$scratch/current save.tscsav" > "$scratch/signed-lives.tscsav"
+sed 's/name="lives" value="3"/name="lives" value="4294967295"/' "$scratch/current save.tscsav" > "$scratch/wrapped-lives.tscsav"
+if "$tsc" --check-savegame "$scratch/bad-lives.tscsav" "$scratch/bad-jewels.tscsav" \
+        "$scratch/bad-points.tscsav" "$scratch/underflow-lives.tscsav" "$scratch/signed-lives.tscsav" "$scratch/wrapped-lives.tscsav" > "$scratch/counters.log" 2>&1; then
+    cat "$scratch/counters.log"
+    exit 1
+fi
+grep -Fq "bad-lives.tscsav: Invalid player counter 'lives'" "$scratch/counters.log"
+grep -Fq "bad-jewels.tscsav: Invalid player counter 'goldpieces'" "$scratch/counters.log"
+grep -Fq "bad-points.tscsav: Invalid player counter 'points'" "$scratch/counters.log"
+grep -Fq "underflow-lives.tscsav: Invalid player counter 'lives'" "$scratch/counters.log"
+grep -Fq 'signed-lives.tscsav: savegame version 12' "$scratch/counters.log"
+grep -Fq 'wrapped-lives.tscsav: savegame version 12' "$scratch/counters.log"
+
 make_snapshot() {
     local save="$1" level="$2" xml="$3"
     local encoded

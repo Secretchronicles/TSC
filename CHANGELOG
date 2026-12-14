@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Reject malformed savegame player counters and preserve
+		negative life and jewel counts. (by Lauri Ojansivu)
+
 	* Fix: Validate embedded level snapshots when checking savegames.
 		(by Lauri Ojansivu)
 

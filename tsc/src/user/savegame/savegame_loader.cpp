@@ -554,18 +554,38 @@ void SavegameLoader::handle_level_spawned_object(const Glib::ustring& name)
 
 void SavegameLoader::handle_player()
 {
-    //Note: fetch defaults to a value if an xml element is not found rather than throw an exception as retrieve does
-    //This allows reverse compatibility with old save formats
-    mp_save->m_lives                    = m_current_properties.retrieve<int>("lives");
-    mp_save->m_points                   = m_current_properties.fetch<long>("points", 0);
+    const auto read_counter = [this](const char* key, auto& value) {
+        std::istringstream input(m_current_properties[key]);
+        input.imbue(std::locale::classic());
+        return Read_Settings_Fields(input, value) && (input >> std::ws).eof();
+    };
+    const auto read_hud_counter = [&](const char* key) {
+        int value;
+        if (read_counter(key, value))
+            return value;
+
+        // Older versions wrote negative HUD counters through unsigned save fields.
+        unsigned int wrapped;
+        if (m_current_properties[key].find('-') == std::string::npos && read_counter(key, wrapped) &&
+            wrapped > static_cast<unsigned int>(std::numeric_limits<int>::max()))
+            return -1 - static_cast<int>(std::numeric_limits<unsigned int>::max() - wrapped);
+        throw xmlpp::parse_error(std::string("Invalid player counter '") + key + "' in savegame");
+    };
+
+    mp_save->m_lives = read_hud_counter("lives");
+    mp_save->m_jewels = read_hud_counter("goldpieces");
+    if (m_current_properties.exists("points") && !read_counter("points", mp_save->m_points))
+        throw xmlpp::parse_error("Invalid player counter 'points' in savegame");
     if (m_current_properties.exists("course_clear_entry_points")) {
-        mp_save->m_course_clear.entry_points = m_current_properties.retrieve<long>("course_clear_entry_points");
+        long points;
+        if (!read_counter("course_clear_entry_points", points))
+            throw xmlpp::parse_error("Invalid player counter 'course_clear_entry_points' in savegame");
+        mp_save->m_course_clear.entry_points = points;
         for (std::size_t i = 0; i < course_clear_ranks.size(); ++i) {
             const int threshold = m_current_properties.fetch<int>(Course_Clear_Threshold_Key(i), -1);
             mp_save->m_course_clear.thresholds[i] = threshold < 0 ? -1 : threshold;
         }
     }
-    mp_save->m_jewels                   = m_current_properties.retrieve<int>("goldpieces");
     const auto read_player_form = [this](const char* key, int fallback) {
         if (!m_current_properties.exists(key))
             return fallback;
