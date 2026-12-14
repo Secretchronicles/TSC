@@ -261,8 +261,12 @@ int main(int argc, char** argv)
             return EXIT_FAILURE;
         }
         try {
-            cout << LevelLoader::Upgrade_Level_XML(utf8_to_path(arguments[2]));
-            return cout ? EXIT_SUCCESS : EXIT_FAILURE;
+            cout << LevelLoader::Upgrade_Level_XML(utf8_to_path(arguments[2])) << std::flush;
+            if (!cout) {
+                cerr << "Cannot write upgraded level to standard output." << endl;
+                return EXIT_FAILURE;
+            }
+            return EXIT_SUCCESS;
         }
         catch (const std::exception& error) {
             cerr << arguments[2] << ": " << error.what() << endl;

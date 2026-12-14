@@ -27,6 +27,17 @@ cmp "$scratch/old.smclvl" "$scratch/original"
 
 case "$(uname -s)" in
     Darwin|Linux|*BSD)
+        if failure=$( (
+            trap '' XFSZ
+            ulimit -f 0
+            "$tsc" --upgrade-level "$scratch/old.smclvl" 2>&1 > "$scratch/unwritable.tsclvl"
+        )); then
+            echo "Expected conversion to fail when standard output cannot be written" >&2
+            exit 1
+        fi
+        [[ "$failure" == *'Cannot write upgraded level to standard output.'* ]]
+        test ! -s "$scratch/unwritable.tsclvl"
+
         mkfifo "$scratch/pipe.tsclvl"
         ln -s "pipe.tsclvl" "$scratch/pipe-link.tsclvl"
         ln -s "new.tsclvl" "$scratch/level-link.tsclvl"

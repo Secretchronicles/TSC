@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Return an error if converted level XML cannot be written
+		to standard output. (by Lauri Ojansivu)
+
 	* Fix: Credit delayed bonus-box jewel rewards to the player who
 		opened the box. (by Lauri Ojansivu)
 
