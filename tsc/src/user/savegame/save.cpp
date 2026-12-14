@@ -750,6 +750,12 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
         pLevel_Player->Reset_Gravity_Tuning();
     }
 
+    if (active_saved_level) {
+        // Restoring the form or held-item images can shift the player's sprite origin.
+        const auto& position = *active_saved_level->m_player_position;
+        pLevel_Player->Set_Runtime_Pos(position.m_x, position.m_y);
+    }
+
     if (save_type == 1 && savegame->m_player_cinematic_pose)
         savegame->m_player_cinematic_pose->Restore(*pLevel_Player);
 

@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Preserve Alex’s exact position after restoring the saved
+		player form. (by Lauri Ojansivu)
+
 	* Fix: Reject malformed alternate-path lock flags in saves.
 		(by Lauri Ojansivu)
 
