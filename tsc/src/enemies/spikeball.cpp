@@ -73,7 +73,6 @@ Spikeball::~Spikeball(void)
 
 void Spikeball::Init(void)
 {
-    m_type = TYPE_SPIKEBALL;
     m_name = "Spikeball";
     m_pos_z = 0.09f;
     m_gravity_max = 29.0f;

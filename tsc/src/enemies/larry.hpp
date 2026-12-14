@@ -22,6 +22,8 @@ namespace TSC {
 
     class Larry: public Enemy {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_LARRY; }
+
         Larry(SpriteManager* p_sprite_manager);
         Larry(XmlAttributes& attributes, SpriteManager* p_sprite_manager);
         virtual ~Larry();

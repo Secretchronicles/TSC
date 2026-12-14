@@ -21,6 +21,8 @@ namespace TSC {
 
     class Lava: public MovingSprite {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_ACTIVE_SPRITE; }
+
         Lava(SpriteManager* p_sprite_manager, bool full_tile = false);
         Lava(XmlAttributes& attributes, SpriteManager* p_sprite_manager);
         virtual ~Lava();

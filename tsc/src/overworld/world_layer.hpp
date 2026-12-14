@@ -30,8 +30,10 @@ namespace TSC {
 // TODO : create a real basic/virtual sprite ?
     class LayerLinePoint : public Sprite {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_OW_LINE_END; }
+
         // constructor
-        LayerLinePoint(SpriteManager* sprite_manager, Overworld* overworld, SpriteType new_type);
+        LayerLinePoint(SpriteManager* sprite_manager, Overworld* overworld);
         // destructor
         virtual ~LayerLinePoint(void);
 
@@ -59,6 +61,8 @@ namespace TSC {
 // Layer line start point class
     class LayerLinePointStart : public LayerLinePoint {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_OW_LINE_START; }
+
         // constructor
         LayerLinePointStart(SpriteManager* sprite_manager, Overworld* overworld);
         // destructor

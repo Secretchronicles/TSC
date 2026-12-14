@@ -19,7 +19,6 @@ namespace TSC {
 FlyingBook::FlyingBook(XmlAttributes& attributes, SpriteManager* manager)
     : Enemy(manager)
 {
-    m_type = TYPE_FLYING_BOOK;
     m_name = _("Flying Book");
     m_kill_points = 150;
     m_can_be_on_ground = false;

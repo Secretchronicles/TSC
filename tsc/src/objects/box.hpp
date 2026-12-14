@@ -43,6 +43,8 @@ namespace TSC {
 
     class BaseBox : public MovingSprite {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_ACTIVE_SPRITE; }
+
         BaseBox(SpriteManager* sprite_manager);
         virtual ~BaseBox(void);
 

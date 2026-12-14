@@ -500,7 +500,6 @@ HudSprite* HudSprite::Create_Copy() const
     HudSprite* hud_sprite = new HudSprite(m_sprite_manager);
     hud_sprite->Set_Image(m_start_image);
     hud_sprite->Set_Pos(m_start_pos_x, m_start_pos_y, true);
-    hud_sprite->m_type = m_type;
     hud_sprite->m_sprite_array = m_sprite_array;
     hud_sprite->m_massive_type = m_massive_type;
     hud_sprite->Set_Ignore_Camera(m_no_camera);

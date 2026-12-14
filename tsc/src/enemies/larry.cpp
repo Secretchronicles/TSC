@@ -68,7 +68,6 @@ Larry::~Larry()
 
 void Larry::Init()
 {
-    m_type = TYPE_LARRY;
     m_name = "Larry";
     m_pos_z = 0.09f;
     m_gravity_max = 29.0f;

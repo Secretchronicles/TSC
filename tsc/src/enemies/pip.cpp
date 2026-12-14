@@ -66,7 +66,6 @@ Pip::~Pip()
 
 void Pip::Init()
 {
-    m_type = TYPE_PIP;
     m_name = "Pip";
     m_pos_z = 0.093f;
     m_gravity_max = 13.0f;

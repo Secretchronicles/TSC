@@ -26,6 +26,8 @@ namespace TSC {
 
     class RandomSound : public Sprite {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_SOUND; }
+
         // constructor
         RandomSound(SpriteManager* sprite_manager);
         // create from stream

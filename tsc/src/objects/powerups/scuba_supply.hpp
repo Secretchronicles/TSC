@@ -7,6 +7,8 @@ namespace TSC {
 
 class ScubaSupply : public PowerUp {
 public:
+    SpriteType Get_Save_Type() const override { return m_bottle ? TYPE_AIR_BOTTLE : TYPE_SCUBA_GEAR; }
+
     ScubaSupply(XmlAttributes& attributes, SpriteManager* manager);
     void Apply_To_Player(LevelPlayer& player) override;
 

@@ -19,7 +19,6 @@ namespace TSC {
 Pango::Pango(XmlAttributes& attributes, SpriteManager* manager)
     : Enemy(manager)
 {
-    m_type = TYPE_PANGO;
     m_name = _("Pango");
     m_kill_points = 150;
     m_gravity_max = 18.0f;

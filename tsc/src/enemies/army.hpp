@@ -39,6 +39,8 @@ namespace TSC {
     */
     class Army : public Enemy {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_ARMY; }
+
         // constructor
         Army(SpriteManager* sprite_manager);
         // create from stream

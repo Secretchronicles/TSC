@@ -27,6 +27,8 @@ namespace TSC {
      */
     class Rokko : public Enemy {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_ROKKO; }
+
         // constructor
         Rokko(SpriteManager* sprite_manager);
         // create from stream

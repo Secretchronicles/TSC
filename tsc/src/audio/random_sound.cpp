@@ -82,7 +82,6 @@ RandomSound::~RandomSound(void)
 void RandomSound::Init(void)
 {
     m_sprite_array = ARRAY_ACTIVE;
-    m_type = TYPE_SOUND;
     m_massive_type = MASS_PASSIVE;
     m_editor_pos_z = 0.111f;
     m_camera_range = 0;

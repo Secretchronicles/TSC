@@ -33,6 +33,8 @@ namespace TSC {
 
     class Enemy : public MovingSprite {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_ENEMY; }
+
         // constructor
         Enemy(SpriteManager* sprite_manager);
         // destructor

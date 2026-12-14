@@ -50,7 +50,6 @@ Lemon::~Lemon(void)
 
 void Lemon::Init(void)
 {
-    m_type = TYPE_LEMON;
     m_pos_z = 0.053f;
 
     m_direction = DIR_RIGHT;

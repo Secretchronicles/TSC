@@ -12,6 +12,8 @@ class LevelPlayer;
 
 class GravityTrigger final : public Sprite {
 public:
+    SpriteType Get_Save_Type() const override { return TYPE_GRAVITY_TRIGGER; }
+
     GravityTrigger(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
     void Draw(SurfaceRequest* request = nullptr) override;

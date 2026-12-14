@@ -22,6 +22,8 @@ namespace TSC {
 
     class SecretArea: public MovingSprite {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_SECRET_AREA; }
+
         // constructor
         SecretArea(SpriteManager* sprite_manager);
         // create from stream

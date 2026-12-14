@@ -13,7 +13,6 @@ Slope::Slope(XmlAttributes& attributes, SpriteManager* manager)
     : Sprite(manager, "slope"),
       m_ascending_right(attributes.fetch<std::string>("rise", "right") != "left")
 {
-    m_type = TYPE_SLOPE;
     m_sprite_array = ARRAY_MASSIVE;
     m_massive_type = MASS_MASSIVE;
     m_can_be_ground = true;

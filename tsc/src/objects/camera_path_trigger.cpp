@@ -36,7 +36,6 @@ CameraPathTrigger::CameraPathTrigger(XmlAttributes& attributes, SpriteManager* m
     m_hold_seconds = std::clamp(m_hold_seconds, 0.0f, 60.0f);
     m_delay_seconds = std::clamp(m_delay_seconds, 0.0f, 60.0f);
 
-    m_type = TYPE_CAMERA_PATH_TRIGGER;
     m_sprite_array = ARRAY_ACTIVE;
     m_massive_type = MASS_PASSIVE;
     m_name = _("Camera Path Trigger");

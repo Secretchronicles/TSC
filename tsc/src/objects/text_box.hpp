@@ -26,6 +26,8 @@ namespace TSC {
 
     class TextBox : public BaseBox {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_TEXT_BOX; }
+
         // constructor
         TextBox(SpriteManager* sprite_manager);
         // create from stream

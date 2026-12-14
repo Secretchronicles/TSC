@@ -19,7 +19,6 @@ namespace TSC {
 Shooterplant::Shooterplant(XmlAttributes& attributes, SpriteManager* manager)
     : Enemy(manager)
 {
-    m_type = TYPE_SHOOTERPLANT;
     m_name = _("Shooterplant");
     m_kill_points = 150;
     m_gravity_max = 18.0f;
@@ -115,7 +114,7 @@ void Shooterplant::Shoot()
 {
     auto* ball = new Ball(m_sprite_manager);
     const bool left = m_direction == DIR_LEFT;
-    ball->Set_Origin(m_sprite_array, m_type);
+    ball->Set_Origin(m_sprite_array, TYPE_SHOOTERPLANT);
     ball->Set_Ball_Type(FIREBALL_DEFAULT);
     const float mouth_x = m_col_rect.m_x + (left ? 3.0f : m_col_rect.m_w - 3.0f);
     const float mouth_y = m_col_rect.m_y + 12.0f;

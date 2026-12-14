@@ -21,7 +21,6 @@ Compactor::Compactor(XmlAttributes& attributes, SpriteManager* manager)
     : Sprite(manager, "compactor"), m_stroke(attributes.fetch<float>("stroke", 128.0f))
 {
     m_stroke = std::isfinite(m_stroke) ? std::clamp(m_stroke, 16.0f, 384.0f) : 128.0f;
-    m_type = TYPE_ACTIVE_SPRITE;
     m_sprite_array = ARRAY_ACTIVE;
     m_name = _("Compactor");
     m_pos_z = 0.085f;

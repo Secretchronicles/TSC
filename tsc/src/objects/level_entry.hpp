@@ -37,6 +37,8 @@ namespace TSC {
     */
     class LevelEntry : public MovingSprite {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_LEVEL_ENTRY; }
+
         // constructor
         LevelEntry(SpriteManager* sprite_manager);
         // create from stream

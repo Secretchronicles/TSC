@@ -220,10 +220,8 @@ SpriteType Berry::Variant_Type() const
 void Berry::Set_Type(SpriteType new_type)
 {
     // already set
-    if (m_variant && Variant_Type() == new_type) {
-        m_type = new_type;
+    if (m_variant && Variant_Type() == new_type)
         return;
-    }
 
     const auto* variant = Find_Berry_Variant(new_type);
     if (!variant) {
@@ -236,7 +234,6 @@ void Berry::Set_Type(SpriteType new_type)
     Add_Image_Set("main", variant->appearance);
     m_name = _(variant->name);
     m_variant = variant;
-    m_type = new_type;
     Set_Image_Set("main", true);
 }
 

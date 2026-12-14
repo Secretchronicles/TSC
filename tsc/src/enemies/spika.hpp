@@ -29,6 +29,8 @@ namespace TSC {
      */
     class Spika : public Enemy {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_SPIKA; }
+
         // constructor
         Spika(SpriteManager* sprite_manager);
         // create from stream

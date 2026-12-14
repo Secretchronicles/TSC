@@ -264,7 +264,6 @@ Enemy::Enemy(SpriteManager* sprite_manager)
     : MovingSprite(sprite_manager, "enemy")
 {
     m_sprite_array = ARRAY_ENEMY;
-    m_type = TYPE_ENEMY;
     m_blowable = true;
 
     m_camera_range = 1500;

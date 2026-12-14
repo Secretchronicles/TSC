@@ -37,7 +37,6 @@ OverworldPlayer::OverworldPlayer(SpriteManager* sprite_manager, Overworld* overw
     : MovingSprite(sprite_manager)
 {
     m_sprite_array = ARRAY_PLAYER;
-    m_type = TYPE_PLAYER;
     m_pos_z = 0.0999f;
     m_massive_type = MASS_MASSIVE;
     m_camera_range = 0;

@@ -7,6 +7,8 @@ namespace TSC {
 
 class Quicksand : public Sprite {
 public:
+    SpriteType Get_Save_Type() const override { return TYPE_QUICKSAND; }
+
     Quicksand(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
     void Editor_Activate() override;

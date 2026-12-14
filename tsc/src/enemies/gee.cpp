@@ -76,7 +76,6 @@ Gee::~Gee(void)
 
 void Gee::Init(void)
 {
-    m_type = TYPE_GEE;
     m_camera_range = 1000;
     m_pos_z = 0.088f;
     m_can_be_on_ground = false;

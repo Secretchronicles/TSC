@@ -607,7 +607,6 @@ Path::~Path(void)
 void Path::Init(void)
 {
     m_sprite_array = ARRAY_ACTIVE;
-    m_type = TYPE_PATH;
     m_massive_type = MASS_PASSIVE;
     m_editor_pos_z = 0.11f;
     m_show_line = false;

@@ -124,7 +124,6 @@ Waypoint::~Waypoint(void)
 void Waypoint::Init(void)
 {
     m_sprite_array = ARRAY_PASSIVE;
-    m_type = TYPE_OW_WAYPOINT;
     // Pretend we are passive (so the player doesn’t get stuck on us),
     // but set the Z for massive objects, so waypoints always appear
     // above the background (which is passive).

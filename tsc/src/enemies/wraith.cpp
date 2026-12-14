@@ -23,7 +23,6 @@ constexpr float flight_cycle = 2.0f * static_cast<float>(M_PI);
 Wraith::Wraith(XmlAttributes& attributes, SpriteManager* manager)
     : Enemy(manager), m_ghost_only(attributes.fetch<bool>("ghost_only", false))
 {
-    m_type = TYPE_WRAITH;
     m_name = m_ghost_only ? _("Hidden wraith") : _("Wraith");
     m_massive_type = MASS_PASSIVE;
     m_can_be_ground = false;

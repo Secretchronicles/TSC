@@ -27,6 +27,8 @@ namespace TSC {
      */
     class Spikeball : public Enemy {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_SPIKEBALL; }
+
         // constructor
         Spikeball(SpriteManager* sprite_manager);
         // create from stream

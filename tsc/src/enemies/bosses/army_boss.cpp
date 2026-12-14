@@ -96,7 +96,6 @@ ArmyBoss::~ArmyBoss(void)
 
 void ArmyBoss::Init(void)
 {
-    m_type = TYPE_ARMY_BOSS;
     m_name = _("Army Boss");
     m_pos_z = 0.092f;
     m_gravity_max = 19.0f;
@@ -738,7 +737,7 @@ void ArmyBoss::Throw_Fireballs(unsigned int amount /* = 6 */)
 
         Ball* ball = new Ball(m_sprite_manager);
         ball->Set_Pos(m_pos_x + m_col_rect.m_w / 2, m_pos_y + m_col_rect.m_h / 2, true);
-        ball->Set_Origin(m_sprite_array, m_type);
+        ball->Set_Origin(m_sprite_array, TYPE_ARMY_BOSS);
         ball->Set_Ball_Type(FIREBALL_EXPLOSION);
         ball->Set_Velocity_From_Angle(ball_angle, 15);
         if (ball->m_velx > 0.0f) {

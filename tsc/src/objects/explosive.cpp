@@ -31,7 +31,6 @@ LevelPlayer* Active_Player_In_Scene(Sprite* sprite, const SpriteManager* manager
 Explosive::Explosive(XmlAttributes& attributes, SpriteManager* manager)
     : Sprite(manager, "explosive"), m_contact_trigger(attributes.fetch<bool>("contact_trigger", false))
 {
-    m_type = TYPE_EXPLOSIVE;
     m_sprite_array = ARRAY_ACTIVE;
     m_massive_type = m_contact_trigger ? MASS_PASSIVE : MASS_MASSIVE;
     m_can_be_ground = !m_contact_trigger;

@@ -86,7 +86,6 @@ Ball::~Ball(void) = default;
 void Ball::Init(void)
 {
     m_sprite_array = ARRAY_ACTIVE;
-    m_type = TYPE_BALL;
     m_pos_z = 0.095f;
     m_gravity_max = 20.0f;
 

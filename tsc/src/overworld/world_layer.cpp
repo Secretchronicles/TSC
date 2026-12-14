@@ -30,11 +30,10 @@ namespace TSC {
 
 /* *** *** *** *** *** *** *** *** LayerLinePoint *** *** *** *** *** *** *** *** *** */
 
-LayerLinePoint::LayerLinePoint(SpriteManager* sprite_manager, Overworld* overworld, SpriteType new_type)
+LayerLinePoint::LayerLinePoint(SpriteManager* sprite_manager, Overworld* overworld)
     : Sprite(sprite_manager)
 {
     m_sprite_array = ARRAY_PASSIVE;
-    m_type = new_type;
     m_massive_type = MASS_PASSIVE;
     // Show line connection points slightly above waypoints.
     m_pos_z = Sprite::m_pos_z_massive_start + 0.007f;
@@ -42,15 +41,8 @@ LayerLinePoint::LayerLinePoint(SpriteManager* sprite_manager, Overworld* overwor
     m_overworld = overworld;
     m_linked_point = NULL;
 
-    if (new_type == TYPE_OW_LINE_START) {
-        m_pos_z += 0.001f;
-        m_color = orange;
-        m_name = _("Line Start Point");
-    }
-    else {
-        m_color = red;
-        m_name = _("Line End Point");
-    }
+    m_color = red;
+    m_name = _("Line End Point");
 
     m_rect.m_w = 4;
     m_rect.m_h = 4;
@@ -122,13 +114,13 @@ float LayerLinePoint::Get_Line_Pos_Y(void) const
 /* *** *** *** *** *** *** *** *** LayerLinePointStart *** *** *** *** *** *** *** *** *** */
 
 LayerLinePointStart::LayerLinePointStart(SpriteManager* sprite_manager, Overworld* overworld)
-    : LayerLinePoint(sprite_manager, overworld, TYPE_OW_LINE_START)
+    : LayerLinePoint(sprite_manager, overworld)
 {
     LayerLinePointStart::Init();
 }
 
 LayerLinePointStart::LayerLinePointStart(XmlAttributes& attributes, SpriteManager* sprite_manager, Overworld* overworld)
-    : LayerLinePoint(sprite_manager, overworld, TYPE_OW_LINE_START)
+    : LayerLinePoint(sprite_manager, overworld)
 {
     LayerLinePointStart::Init();
 
@@ -154,11 +146,15 @@ LayerLinePointStart::~LayerLinePointStart(void)
 
 void LayerLinePointStart::Init(void)
 {
+    m_pos_z = Sprite::m_pos_z_massive_start + 0.007f + 0.001f;
+    m_color = orange;
+    m_name = _("Line Start Point");
+
     m_anim_type = 0;
     m_origin = 0;
 
     // create end point
-    m_linked_point = new LayerLinePoint(m_sprite_manager, m_overworld, TYPE_OW_LINE_END);
+    m_linked_point = new LayerLinePoint(m_sprite_manager, m_overworld);
     m_linked_point->m_linked_point = this;
 }
 

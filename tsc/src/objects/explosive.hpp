@@ -7,6 +7,8 @@ namespace TSC {
 
 class Explosive final : public Sprite {
 public:
+    SpriteType Get_Save_Type() const override { return TYPE_EXPLOSIVE; }
+
     Explosive(XmlAttributes& attributes, SpriteManager* manager);
     Explosive* Create_Copy() const override;
     void Update() override;

@@ -13,7 +13,6 @@ namespace TSC {
 Fan::Fan(XmlAttributes& attributes, SpriteManager* manager)
     : Sprite(manager, "fan")
 {
-    m_type = TYPE_ACTIVE_SPRITE;
     m_sprite_array = ARRAY_ACTIVE;
     m_can_be_ground = true;
     Set_Massive_Type(MASS_MASSIVE);

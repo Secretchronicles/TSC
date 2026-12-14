@@ -7,6 +7,8 @@ namespace TSC {
 
 class NPC : public Sprite {
 public:
+    SpriteType Get_Save_Type() const override { return TYPE_NPC; }
+
     NPC(XmlAttributes& attributes, SpriteManager* manager);
     virtual void Speak();
     bool Has_Text() const { return !m_text.empty(); }

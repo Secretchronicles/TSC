@@ -21,6 +21,8 @@ namespace TSC {
 
     class Beetle: public Enemy {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_BEETLE; }
+
         Beetle(SpriteManager* p_sprite_manager);
         Beetle(XmlAttributes& attributes, SpriteManager* p_sprite_manager);
         virtual ~Beetle();

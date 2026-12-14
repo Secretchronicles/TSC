@@ -107,7 +107,6 @@ BonusBox::~BonusBox(void)
 
 void BonusBox::Init(void)
 {
-    m_type = TYPE_BONUS_BOX;
     m_force_best_item = false;
     m_camera_range = 5000;
     m_can_be_on_ground = false;

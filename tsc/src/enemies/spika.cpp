@@ -71,7 +71,6 @@ Spika::~Spika(void)
 
 void Spika::Init(void)
 {
-    m_type = TYPE_SPIKA;
     m_name = "Spika";
     m_pos_z = 0.09f;
     m_gravity_max = 25.0f;

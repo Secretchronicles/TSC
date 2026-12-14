@@ -411,7 +411,6 @@ void Sprite::Set_Sprite_Manager(SpriteManager* sprite_manager)
 void Sprite::Init(void)
 {
     // undefined
-    m_type = TYPE_UNDEFINED;
     m_sprite_array = ARRAY_UNDEFINED;
 
     // animation data
@@ -532,7 +531,6 @@ Sprite* Sprite::Create_Copy() const
 
     // basic settings
     basic_sprite->Set_Pos(m_start_pos_x, m_start_pos_y, true);
-    basic_sprite->m_type = m_type;
     basic_sprite->m_sprite_array = m_sprite_array;
     basic_sprite->Set_Massive_Type(m_massive_type);
     basic_sprite->m_start_massive_type = m_missing_artwork ? m_start_massive_type : m_massive_type;
@@ -581,7 +579,7 @@ xmlpp::Element* Sprite::Save_To_XML_Node(xmlpp::Element* p_element)
     // image
     const auto img_filename = Get_Artwork_Path();
     if (img_filename.empty())
-        cerr << "Warnung: Sprite::Save_To_XML_Node() no image from type '" << m_type << "'" << endl;
+        cerr << "Warnung: Sprite::Save_To_XML_Node() no image from type '" << Get_Save_Type() << "'" << endl;
 
     Add_Property(p_node, "image", Artwork_Path_Text(img_filename));
 
@@ -659,7 +657,7 @@ bool Sprite::Save_Changed_Position(xmlpp::Element* node) const
 bool Sprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 {
     const bool basic = Is_Basic_Sprite();
-    Add_Property(p_element, "type", basic && m_type == TYPE_UNDEFINED ? TYPE_SPRITE : m_type);
+    Add_Property(p_element, "type", basic ? TYPE_SPRITE : Get_Save_Type());
     Add_Property(p_element, "posx", int_to_string(static_cast<int>(m_start_pos_x)));
     Add_Property(p_element, "posy", int_to_string(static_cast<int>(m_start_pos_y)));
     if (!basic && !Saves_Position_And_Active_State())

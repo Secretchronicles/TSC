@@ -18,7 +18,6 @@ namespace TSC {
 Snappy::Snappy(XmlAttributes& attributes, SpriteManager* manager)
     : Enemy(manager)
 {
-    m_type = TYPE_SNAPPY;
     m_name = _("Snappy");
     m_massive_type = MASS_PASSIVE;
     m_can_be_ground = false;

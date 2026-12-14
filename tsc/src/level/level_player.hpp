@@ -74,6 +74,8 @@ namespace TSC {
 
     class LevelPlayer : public MovingSprite {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_PLAYER; }
+
         // constructor
         LevelPlayer(SpriteManager* sprite_manager);
         // destructor

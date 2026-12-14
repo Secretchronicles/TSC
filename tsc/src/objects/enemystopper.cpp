@@ -55,7 +55,6 @@ EnemyStopper* EnemyStopper::Create_Copy() const
 void EnemyStopper::Init(void)
 {
     m_sprite_array = ARRAY_ACTIVE;
-    m_type = TYPE_ENEMY_STOPPER;
     m_massive_type = MASS_PASSIVE;
     m_editor_pos_z = 0.11f;
 

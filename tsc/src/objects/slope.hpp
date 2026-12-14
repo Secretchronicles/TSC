@@ -9,6 +9,8 @@ namespace TSC {
 
 class Slope final : public Sprite {
 public:
+    SpriteType Get_Save_Type() const override { return TYPE_SLOPE; }
+
     Slope(XmlAttributes& attributes, SpriteManager* manager);
     std::optional<float> Height_At(float x) const;
     std::optional<float> Support_Height(float left, float right) const;

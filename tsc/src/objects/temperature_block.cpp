@@ -13,7 +13,6 @@ namespace TSC {
 TemperatureBlock::TemperatureBlock(XmlAttributes& attributes, SpriteManager* manager)
     : Sprite(manager, "temperature_block"), m_hot(attributes.fetch<std::string>("kind", "ice") == "hot")
 {
-    m_type = TYPE_TEMPERATURE_BLOCK;
     m_sprite_array = ARRAY_ACTIVE;
     m_massive_type = MASS_MASSIVE;
     m_can_be_ground = true;

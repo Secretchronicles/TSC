@@ -61,7 +61,6 @@ void DoomLarry::Init()
     //also be needed again.
     Clear_Images(true, true);
 
-    m_type = TYPE_DOOM_LARRY;
     m_name = "Doom Larry";
     m_pos_z = 0.09f;
     m_gravity_max = 29.0f;
@@ -114,7 +113,6 @@ MegaLarry::MegaLarry(XmlAttributes& attributes, SpriteManager* manager) : DoomLa
 
 void MegaLarry::Init()
 {
-    m_type = TYPE_MEGA_LARRY;
     m_name = "Mega Larry";
     m_kill_points = 750;
     Set_Custom_Scale(1.75f);

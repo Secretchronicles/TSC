@@ -22,7 +22,6 @@ public:
     LevelKey(XmlAttributes& attributes, SpriteManager* manager)
         : Sprite(manager, "item")
     {
-        m_type = TYPE_KEY;
         m_sprite_array = ARRAY_ACTIVE;
         m_massive_type = MASS_PASSIVE;
         m_pos_z = 0.041f;
@@ -30,6 +29,8 @@ public:
         Set_Image(pVideo->Get_Surface("game/items/level_key.png"), true);
         Set_Pos(attributes.fetch<float>("posx", 0), attributes.fetch<float>("posy", 0), true);
     }
+
+    SpriteType Get_Save_Type() const override { return TYPE_KEY; }
 
     void Update() override
     {

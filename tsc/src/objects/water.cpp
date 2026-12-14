@@ -32,7 +32,6 @@ Water::Water(XmlAttributes& attributes, SpriteManager* manager)
       m_current_x(Read_Range(attributes, "current_x", 0.0f, -8.0f, 8.0f)),
       m_current_y(Read_Range(attributes, "current_y", 0.0f, -8.0f, 8.0f))
 {
-    m_type = TYPE_WATER;
     m_sprite_array = ARRAY_PASSIVE;
     m_pos_z = m_pos_z_front_passive_start;
     m_name = _("Water");

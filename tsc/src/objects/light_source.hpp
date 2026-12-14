@@ -9,6 +9,8 @@ struct LevelLight;
 
 class LightSource final : public Sprite {
 public:
+    SpriteType Get_Save_Type() const override { return TYPE_LIGHT_SOURCE; }
+
     LightSource(XmlAttributes& attributes, SpriteManager* manager);
     LightSource* Create_Copy() const override;
     LevelLight Get_Light() const;

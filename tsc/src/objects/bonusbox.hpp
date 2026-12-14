@@ -31,6 +31,8 @@ namespace TSC {
 
     class BonusBox : public BaseBox {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_BONUS_BOX; }
+
         // constructor
         BonusBox(SpriteManager* sprite_manager);
         // create from stream

@@ -24,7 +24,6 @@ Quicksand::Quicksand(XmlAttributes& attributes, SpriteManager* manager)
       m_deadly(attributes.fetch<bool>("deadly", true))
 {
     m_sink_speed = std::isfinite(m_sink_speed) ? std::clamp(m_sink_speed, 0.5f, 10.0f) : 2.0f;
-    m_type = TYPE_QUICKSAND;
     m_sprite_array = ARRAY_PASSIVE;
     m_massive_type = MASS_FRONT_PASSIVE;
     m_pos_z = m_pos_z_front_passive_start;

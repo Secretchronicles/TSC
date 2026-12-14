@@ -50,6 +50,8 @@ namespace TSC {
     */
     class MovingPlatform : public MovingSprite {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_MOVING_PLATFORM; }
+
         // constructor
         MovingPlatform(SpriteManager* sprite_manager);
         // create from stream

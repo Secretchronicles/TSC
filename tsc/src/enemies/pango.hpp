@@ -7,6 +7,8 @@ namespace TSC {
 
 class Pango final : public Enemy {
 public:
+    SpriteType Get_Save_Type() const override { return TYPE_PANGO; }
+
     Pango(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
     void DownGrade(bool force = false) override;

@@ -27,6 +27,8 @@ namespace TSC {
 
     class EnemyStopper : public MovingSprite {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_ENEMY_STOPPER; }
+
         // constructor
         EnemyStopper(SpriteManager* sprite_manager);
         // create from stream

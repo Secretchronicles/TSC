@@ -24,7 +24,6 @@ LightSource::LightSource(XmlAttributes& attributes, SpriteManager* manager)
 {
     m_radius = std::isfinite(m_radius) ? std::clamp(m_radius, 1.0f, 4096.0f) : 160.0f;
     m_strength = std::isfinite(m_strength) ? std::clamp(m_strength, 0.0f, 1.0f) : 1.0f;
-    m_type = TYPE_LIGHT_SOURCE;
     m_name = _("Light source");
     m_sprite_array = ARRAY_PASSIVE;
     m_pos_z = m_pos_z_front_passive_start;

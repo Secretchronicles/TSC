@@ -89,7 +89,6 @@ StaticEnemy::~StaticEnemy(void)
 
 void StaticEnemy::Init(void)
 {
-    m_type = TYPE_STATIC_ENEMY;
     m_name = "Static Enemy";
     m_pos_z = 0.094f;
     m_can_be_on_ground = false;

@@ -21,6 +21,8 @@ namespace TSC {
 
     class Pip: public Enemy {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_PIP; }
+
 
         Pip(SpriteManager* p_sprite_manager);
         Pip(XmlAttributes& attributes, SpriteManager* p_sprite_manager);

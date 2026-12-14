@@ -16,6 +16,8 @@ namespace TSC {
 
     class FirePlant : public PowerUp {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_FIREPLANT; }
+
         // constructor
         FirePlant(SpriteManager* sprite_manager);
         // create from stream

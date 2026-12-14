@@ -7,6 +7,8 @@ namespace TSC {
 
 class Bat : public Enemy {
 public:
+    SpriteType Get_Save_Type() const override { return TYPE_BAT; }
+
     Bat(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
     void Collide_Move() override;

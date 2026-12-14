@@ -23,6 +23,8 @@
 namespace TSC {
     class DoomLarry : public Larry {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_DOOM_LARRY; }
+
         DoomLarry(SpriteManager* p_sprite_manager);
         DoomLarry(XmlAttributes& attributes, SpriteManager* p_sprite_manager);
         ~DoomLarry();
@@ -37,6 +39,8 @@ namespace TSC {
 
     class MegaLarry final : public DoomLarry {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_MEGA_LARRY; }
+
         MegaLarry(SpriteManager* manager);
         MegaLarry(XmlAttributes& attributes, SpriteManager* manager);
         MegaLarry* Create_Copy() const override;

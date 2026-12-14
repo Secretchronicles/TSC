@@ -11,7 +11,6 @@ namespace TSC {
 WindCharm::WindCharm(XmlAttributes& attributes, SpriteManager* manager)
     : PowerUp(attributes, manager)
 {
-    m_type = TYPE_WIND_CHARM;
     m_name = _("Wind charm");
     Set_Image(pVideo->Get_Surface("animation/particles/cloud.png"), true);
     Set_Pos(attributes.fetch<float>("posx", 0), attributes.fetch<float>("posy", 0), true);

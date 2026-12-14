@@ -27,6 +27,8 @@ namespace TSC {
     */
     class Thromp : public Enemy {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_THROMP; }
+
         // constructor
         Thromp(SpriteManager* sprite_manager);
         // create from stream

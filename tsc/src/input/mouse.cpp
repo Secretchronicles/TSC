@@ -83,7 +83,6 @@ CopyObject::~CopyObject(void)
 MouseCursor::MouseCursor(SpriteManager* sprite_manager)
     : MovingSprite(nullptr), m_editor_sprites(sprite_manager)
 {
-    m_type = TYPE_MOUSECURSOR;
 
     m_click_counter = 0.0f;
 

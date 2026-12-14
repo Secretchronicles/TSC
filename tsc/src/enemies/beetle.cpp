@@ -69,7 +69,6 @@ Beetle::~Beetle()
 
 void Beetle::Init()
 {
-    m_type = TYPE_BEETLE;
     m_pos_z = beetle_behind_barrage; // Ensure this is behind BeetleBarrage
     m_gravity_max = 0.0f;
     m_editor_pos_z = 0.089f;

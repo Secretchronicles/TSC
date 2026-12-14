@@ -27,7 +27,6 @@ PowerUp::PowerUp(SpriteManager* sprite_manager)
 {
     m_sprite_array = ARRAY_ACTIVE;
     m_massive_type = MASS_PASSIVE;
-    m_type = TYPE_POWERUP;
     m_pos_z = 0.05f;
     m_gravity_max = 25.0f;
 

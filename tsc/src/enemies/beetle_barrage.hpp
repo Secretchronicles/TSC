@@ -23,6 +23,8 @@ namespace TSC {
 
     class BeetleBarrage: public Enemy {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_BEETLE_BARRAGE; }
+
         BeetleBarrage(SpriteManager* p_sprite_manager);
         BeetleBarrage(XmlAttributes& attributes, SpriteManager* p_sprite_manager);
         virtual ~BeetleBarrage();

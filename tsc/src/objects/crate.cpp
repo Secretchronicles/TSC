@@ -55,7 +55,6 @@ Crate::~Crate()
 
 void Crate::Init()
 {
-    m_type = TYPE_CRATE;
     m_blowable = true;
     m_sprite_array = ARRAY_ACTIVE;
     m_massive_type = MASS_MASSIVE;

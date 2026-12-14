@@ -17,6 +17,8 @@ namespace TSC {
 
     class PowerUp : public MovingSprite {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_POWERUP; }
+
         // constructor
         PowerUp(SpriteManager* sprite_manager);
         // destructor

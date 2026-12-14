@@ -22,6 +22,8 @@ namespace TSC {
 
     class RescueItem: public MovingSprite {
     public:
+        SpriteType Get_Save_Type() const override { return Get_Item_Type(); }
+
         RescueItem(SpriteManager* sprite_manager);
         RescueItem(XmlAttributes& attributes, SpriteManager* sprite_manager);
         xmlpp::Element* Save_To_XML_Node(xmlpp::Element* parent) override;

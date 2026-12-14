@@ -29,6 +29,8 @@ namespace TSC {
      */
     class Krush : public Enemy {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_KRUSH; }
+
         // constructor
         Krush(SpriteManager* sprite_manager);
         // create from stream

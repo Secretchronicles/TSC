@@ -12,7 +12,6 @@ namespace TSC {
 ScubaSupply::ScubaSupply(XmlAttributes& attributes, SpriteManager* manager)
     : PowerUp(attributes, manager), m_bottle(attributes.fetch<std::string>("type", "") == "air_bottle")
 {
-    m_type = m_bottle ? TYPE_AIR_BOTTLE : TYPE_SCUBA_GEAR;
     m_name = m_bottle ? _("Air bottle") : _("Scuba gear");
     Set_Image(pVideo->Get_Surface(m_bottle ? "game/items/air_bottle.png" : "game/items/scuba_gear.png"), true);
     Set_Pos(attributes.fetch<float>("posx", 0), attributes.fetch<float>("posy", 0), true);

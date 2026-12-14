@@ -18,7 +18,6 @@ namespace TSC {
 Bat::Bat(XmlAttributes& attributes, SpriteManager* manager)
     : Enemy(manager)
 {
-    m_type = TYPE_BAT;
     m_name = _("Bat");
     m_gravity_max = 0.0f;
     m_can_be_on_ground = false;

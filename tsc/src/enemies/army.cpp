@@ -83,7 +83,6 @@ namespace TSC {
 
     void Army::Init(void)
     {
-        m_type = TYPE_ARMY;
         m_name = "Armadillo";
         m_pos_z = 0.091f;
         m_gravity_max = 24.0f;

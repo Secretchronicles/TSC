@@ -7,6 +7,8 @@ namespace TSC {
 
 class TemperatureBlock : public Sprite {
 public:
+    SpriteType Get_Save_Type() const override { return TYPE_TEMPERATURE_BLOCK; }
+
     TemperatureBlock(XmlAttributes& attributes, SpriteManager* manager);
     bool React_To_Projectile(bool fire);
     xmlpp::Element* Save_To_XML_Node(xmlpp::Element* parent) override;

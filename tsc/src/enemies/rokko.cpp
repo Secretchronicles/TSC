@@ -70,7 +70,6 @@ Rokko::~Rokko(void)
 
 void Rokko::Init(void)
 {
-    m_type = TYPE_ROKKO;
     m_name = "Rokko";
     m_massive_type = MASS_PASSIVE;
     m_pos_z = 0.03f;

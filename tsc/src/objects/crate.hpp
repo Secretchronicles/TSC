@@ -33,6 +33,8 @@ namespace TSC {
      */
     class Crate: public MovingSprite {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_CRATE; }
+
         // contructor
         Crate(SpriteManager* p_sprite_manager);
         Crate(XmlAttributes& attributes, SpriteManager* p_sprite_manager);

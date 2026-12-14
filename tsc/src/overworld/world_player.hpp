@@ -29,6 +29,8 @@ namespace TSC {
 
     class OverworldPlayer : public MovingSprite {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_PLAYER; }
+
         OverworldPlayer(SpriteManager* sprite_manager, Overworld* overworld);
         virtual ~OverworldPlayer(void);
 

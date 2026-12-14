@@ -41,7 +41,6 @@ Cookie::~Cookie(void)
 
 void Cookie::Init(void)
 {
-    m_type = TYPE_COOKIE;
     m_can_be_on_ground = false;
     m_pos_z = 0.052f;
 

@@ -63,7 +63,6 @@ void Shell::Init()
 {
     Army::Init();
 
-    m_type = TYPE_SHELL;
     m_name = "Shell";
     m_gravity_max = 22.0f;
 

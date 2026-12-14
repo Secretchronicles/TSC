@@ -27,6 +27,8 @@ namespace TSC {
     */
     class Gee : public Enemy {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_GEE; }
+
         // constructor
         Gee(SpriteManager* sprite_manager);
         // create from stream

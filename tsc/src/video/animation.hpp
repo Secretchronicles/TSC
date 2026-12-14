@@ -38,6 +38,8 @@ namespace TSC {
 
     class Animation : public MovingSprite {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_ACTIVE_SPRITE; }
+
         Animation(SpriteManager* sprite_manager, std::string type_name = "sprite");
         virtual ~Animation(void);
 
@@ -170,6 +172,8 @@ namespace TSC {
 
     class ParticleEmitter : public Animation {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_PARTICLE_EMITTER; }
+
         // constructor
         ParticleEmitter(SpriteManager* sprite_manager);
         // create from stream

@@ -27,6 +27,8 @@ namespace TSC {
     */
     class Flyon : public Enemy {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_FLYON; }
+
         // constructor
         Flyon(SpriteManager* sprite_manager);
         // create from stream

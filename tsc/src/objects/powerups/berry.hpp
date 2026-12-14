@@ -18,6 +18,8 @@ namespace TSC {
 
     class Berry : public PowerUp {
     public:
+        SpriteType Get_Save_Type() const override { return Variant_Type(); }
+
         // constructor
         Berry(SpriteManager* sprite_manager);
         // create from stream

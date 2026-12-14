@@ -29,6 +29,8 @@ namespace TSC {
      */
     class Furball : public Enemy {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_FURBALL; }
+
         enum class Coat { Brown, Blue };
 
         explicit Furball(SpriteManager* sprite_manager, Coat coat = Coat::Brown);
@@ -173,6 +175,8 @@ namespace TSC {
 
     class FurballBoss final : public Furball {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_FURBALL_BOSS; }
+
         explicit FurballBoss(SpriteManager* manager) : Furball(manager, COL_BLACK) {}
 
     protected:

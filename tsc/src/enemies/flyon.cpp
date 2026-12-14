@@ -75,7 +75,6 @@ Flyon::~Flyon(void)
 
 void Flyon::Init(void)
 {
-    m_type = TYPE_FLYON;
     m_name = "Flyon";
     m_pos_z = 0.06f;
     Set_Rotation_Affects_Rect(true);

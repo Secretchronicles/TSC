@@ -84,7 +84,6 @@ Thromp::~Thromp(void)
 
 void Thromp::Init(void)
 {
-    m_type = TYPE_THROMP;
     m_name = "Thromp";
     m_pos_z = 0.093f;
     m_camera_range = 1000;

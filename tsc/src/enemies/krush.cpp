@@ -68,7 +68,6 @@ Krush::~Krush(void)
 
 void Krush::Init(void)
 {
-    m_type = TYPE_KRUSH;
     m_name = "Krush";
     m_pos_z = 0.093f;
     m_gravity_max = 27.0f;

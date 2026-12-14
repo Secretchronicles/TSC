@@ -31,6 +31,8 @@ namespace TSC {
 
     class Ball : public MovingSprite {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_BALL; }
+
         // Projectiles can recognize their shooter without holding a player pointer.
         struct PlayerOwner {};
         using PlayerOwnerRef = std::optional<std::weak_ptr<const PlayerOwner>>;

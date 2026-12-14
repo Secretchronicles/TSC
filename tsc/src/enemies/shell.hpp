@@ -21,6 +21,8 @@ namespace TSC {
 
     class Shell: public Army {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_SHELL; }
+
         Shell(SpriteManager* p_sprite_manager);
         Shell(XmlAttributes& attributes, SpriteManager* p_sprite_manager);
         virtual ~Shell();

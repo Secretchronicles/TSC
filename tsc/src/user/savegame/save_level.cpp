@@ -21,18 +21,8 @@
 #include "../../core/errors.hpp"
 #include "../../core/game_core.hpp"
 #include "../../core/sprite_manager.hpp"
-#include "../../enemies/book.hpp"
-#include "../../enemies/doom_larry.hpp"
-#include "../../enemies/flying_book.hpp"
-#include "../../enemies/furball.hpp"
 #include "../../level/level_loader.hpp"
-#include "../../objects/bonusbox.hpp"
-#include "../../objects/crate.hpp"
-#include "../../objects/jewel.hpp"
-#include "../../objects/moving_platform.hpp"
-#include "../../objects/path.hpp"
-#include "../../objects/spinbox.hpp"
-#include "../../objects/text_box.hpp"
+#include "../../objects/sprite.hpp"
 
 #include <charconv>
 #include <cmath>
@@ -131,45 +121,7 @@ void SaveLevelObject::Write_Float(xmlpp::Element* element, const char* name, flo
 
 bool SaveLevelObject::Matches_Type(const Sprite& sprite) const
 {
-    if (m_type == TYPE_FURBALL || m_type == TYPE_FURBALL_BOSS) {
-        const auto* furball = dynamic_cast<const Furball*>(&sprite);
-        return furball && furball->Is_Boss() == (m_type == TYPE_FURBALL_BOSS);
-    }
-
-    switch (m_type) {
-    case TYPE_SPRITE:
-        return sprite.Is_Basic_Sprite();
-    case TYPE_BONUS_BOX:
-        return dynamic_cast<const BonusBox*>(&sprite) != nullptr;
-    case TYPE_SPIN_BOX:
-        return dynamic_cast<const SpinBox*>(&sprite) != nullptr;
-    case TYPE_TEXT_BOX:
-        return dynamic_cast<const TextBox*>(&sprite) != nullptr;
-    case TYPE_CRATE:
-        return dynamic_cast<const Crate*>(&sprite) != nullptr;
-    case TYPE_MOVING_PLATFORM:
-        return dynamic_cast<const MovingPlatform*>(&sprite) != nullptr;
-    case TYPE_JEWEL:
-        return typeid(sprite) == typeid(Jewel);
-    case TYPE_JUMPING_JEWEL:
-        return dynamic_cast<const JumpingJewel*>(&sprite) != nullptr;
-    case TYPE_FALLING_JEWEL:
-        return dynamic_cast<const FallingJewel*>(&sprite) != nullptr;
-    case TYPE_PATH:
-        return dynamic_cast<const Path*>(&sprite) != nullptr;
-    case TYPE_BOOK:
-        return dynamic_cast<const Book*>(&sprite) != nullptr;
-    case TYPE_FLYING_BOOK:
-        return dynamic_cast<const FlyingBook*>(&sprite) != nullptr;
-    case TYPE_LARRY:
-        return typeid(sprite) == typeid(Larry);
-    case TYPE_DOOM_LARRY:
-        return typeid(sprite) == typeid(DoomLarry);
-    case TYPE_MEGA_LARRY:
-        return typeid(sprite) == typeid(MegaLarry);
-    default:
-        return sprite.Get_Save_Type() == m_type;
-    }
+    return m_type == TYPE_SPRITE ? sprite.Is_Basic_Sprite() : m_type == sprite.Get_Save_Type();
 }
 
 void SaveLevel::Remove_Authored_Objects(SpriteManager& sprites) const

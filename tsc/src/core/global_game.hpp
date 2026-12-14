@@ -197,6 +197,7 @@ namespace TSC {
 
     /* *** Sprite Types *** */
 
+    // Stable numeric IDs used by saves and item definitions.
     enum SpriteType {
         TYPE_UNDEFINED = 0,
         // global

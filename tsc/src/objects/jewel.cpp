@@ -65,7 +65,6 @@ void Jewel::Init(DefaultColor color /* = COL_BLUE */)
 {
     m_sprite_array = ARRAY_ACTIVE;
     m_massive_type = MASS_PASSIVE;
-    m_type = TYPE_JEWEL;
     m_pos_z = 0.041f;
     m_can_be_on_ground = false;
 
@@ -262,7 +261,6 @@ void Jewel::Handle_Collision_Lava(ObjectCollision* collision)
 JumpingJewel::JumpingJewel(SpriteManager* sprite_manager, DefaultColor color, LevelPlayer* player)
         : Jewel(sprite_manager, color)
 {
-    m_type = TYPE_JUMPING_JEWEL;
     Set_Jewel_Color(color);
     Set_Spawned(true);
 
@@ -327,7 +325,6 @@ CollisionValidType JumpingJewel::Validate_Collision(Sprite* obj)
 FallingJewel::FallingJewel(SpriteManager* sprite_manager, ObjectDirection dir /* = DIR_NOTHING */, DefaultColor color /* = COL_BLUE */)
         : Jewel(sprite_manager, color)
 {
-    m_type = TYPE_FALLING_JEWEL;
     Set_Jewel_Color(color);
     m_camera_range = 2000;
     m_gravity_max = 25.0f;

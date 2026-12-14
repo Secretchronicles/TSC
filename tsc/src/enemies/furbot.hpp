@@ -7,6 +7,8 @@ namespace TSC {
 
 class Furbot : public Enemy {
 public:
+    SpriteType Get_Save_Type() const override { return TYPE_FURBOT; }
+
     Furbot(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
     void DownGrade(bool force = false) override;

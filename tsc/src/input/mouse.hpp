@@ -72,6 +72,8 @@ namespace TSC {
 
     class MouseCursor : public MovingSprite {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_MOUSECURSOR; }
+
         MouseCursor(SpriteManager* sprite_manager);
         virtual ~MouseCursor(void);
 

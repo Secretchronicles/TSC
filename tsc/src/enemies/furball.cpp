@@ -117,7 +117,6 @@ Furball::~Furball(void)
 
 void Furball::Init(DefaultColor color)
 {
-    m_type = TYPE_FURBALL;
     m_name = "Furball";
     m_pos_z = 0.09f;
     m_gravity_max = 19.0f;
@@ -282,7 +281,6 @@ void Furball::Apply_Color(DefaultColor col)
     Clear_Images();
     m_color_type = col;
     const auto& settings = Get_Settings(col);
-    m_type = Is_Boss() ? TYPE_FURBALL_BOSS : TYPE_FURBALL;
     const std::string filename_dir = settings.artwork;
     m_kill_points = settings.points;
     m_fire_resistant = Is_Boss();

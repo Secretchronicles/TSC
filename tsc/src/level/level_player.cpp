@@ -89,7 +89,6 @@ LevelPlayer::LevelPlayer(SpriteManager* sprite_manager)
     : MovingSprite(sprite_manager)
 {
     m_sprite_array = ARRAY_PLAYER;
-    m_type = TYPE_PLAYER;
     m_blowable = true;
     m_massive_type = MASS_MASSIVE;
     m_state = STA_FALL;

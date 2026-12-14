@@ -65,7 +65,6 @@ Eato::~Eato(void)
 
 void Eato::Init(void)
 {
-    m_type = TYPE_EATO;
     m_name = "Eato";
     m_camera_range = 1000;
     m_pos_z = 0.087f;

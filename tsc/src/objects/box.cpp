@@ -53,7 +53,6 @@ namespace TSC {
 BaseBox::BaseBox(SpriteManager* sprite_manager)
     : MovingSprite(sprite_manager, "box")
 {
-    m_type = TYPE_ACTIVE_SPRITE;
     m_sprite_array = ARRAY_ACTIVE;
     m_massive_type = MASS_MASSIVE;
     m_name = _("Box");

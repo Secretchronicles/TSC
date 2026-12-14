@@ -66,7 +66,6 @@ LevelEntry::~LevelEntry(void)
 void LevelEntry::Init(void)
 {
     m_sprite_array = ARRAY_ACTIVE;
-    m_type = TYPE_LEVEL_ENTRY;
     m_massive_type = MASS_PASSIVE;
     m_name = "Level Entry";
     m_editor_pos_z = 0.112f;

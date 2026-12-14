@@ -7,6 +7,8 @@ namespace TSC {
 
 class FlyingBook final : public Enemy {
 public:
+    SpriteType Get_Save_Type() const override { return TYPE_FLYING_BOOK; }
+
     FlyingBook(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
     void Load_From_Savegame(SaveLevelObject* save_object) override;

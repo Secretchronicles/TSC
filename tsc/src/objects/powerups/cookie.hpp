@@ -16,6 +16,8 @@ namespace TSC {
 
     class Cookie : public PowerUp {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_COOKIE; }
+
         // constructor
         Cookie(SpriteManager* sprite_manager);
         // create from stream

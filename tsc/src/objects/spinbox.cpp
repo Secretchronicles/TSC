@@ -55,7 +55,6 @@ SpinBox::~SpinBox(void)
 
 void SpinBox::Init(void)
 {
-    m_type = TYPE_SPIN_BOX;
     m_name = _("Spinbox");
     m_camera_range = 5000;
     m_can_be_on_ground = false;

@@ -180,13 +180,13 @@ namespace TSC {
             Set_Image(new_image, new_startimage, false);
         }
 
-        // Identity reported by image set
-        SpriteType Get_Save_Type() const { return m_type; }
+        // Legacy numeric code for this class at the save boundary.
+        virtual SpriteType Get_Save_Type() const { return TYPE_UNDEFINED; }
 
         virtual std::string Get_Identity()
         {
             std::stringstream ss;
-            ss << "sprite type " << m_type << ", name " << m_name.c_str();
+            ss << "sprite type " << Get_Save_Type() << ", name " << m_name.c_str();
             return ss.str();
         }
 
@@ -618,9 +618,6 @@ namespace TSC {
         virtual std::string Create_Name() const;
 
     protected:
-        /// Numeric sprite ID retained for saved state and projectile origins.
-        SpriteType m_type;
-
         /// Construct the class-specific copy, or return null if it cannot be copied.
         virtual Sprite* Create_Copy() const;
 

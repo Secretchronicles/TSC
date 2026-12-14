@@ -28,6 +28,8 @@ namespace TSC {
     */
     class Eato : public Enemy {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_EATO; }
+
         // constructor
         Eato(SpriteManager* sprite_manager);
         // create from stream

@@ -78,7 +78,6 @@ TextBox::~TextBox(void)
 
 void TextBox::Init(void)
 {
-    m_type = TYPE_TEXT_BOX;
     m_can_be_on_ground = false;
     m_name = _("Text Box");
 

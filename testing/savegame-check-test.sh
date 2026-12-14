@@ -343,6 +343,25 @@ grep -Fq 'missing-object-tag.tscsav: Unknown authored object tag 999' "$scratch/
 grep -Fq 'missing-removed-tag.tscsav: Unknown authored object tag 999' "$scratch/unknown-object-tags.log"
 grep -Fq 'non-object-tag.tscsav: Unknown authored object tag 2' "$scratch/unknown-object-tags.log"
 
+# Legacy object IDs stay readable after runtime type tags are removed.
+class_source='<level>
+  <sprite/>
+  <enemy><property name="type" value="furball"/></enemy>
+  <enemy><property name="type" value="furball"/><property name="color" value="black"/></enemy>
+  <item><property name="type" value="jumping_jewel"/></item>
+  <item><property name="type" value="falling_jewel"/></item>
+</level>'
+make_snapshot "$scratch/class-ids.tscsav" 'snapshot.tsclvl' "$class_source"
+sed '/^  <\/level>$/i\
+    <objects_data>\
+      <object><property name="type" value="0"/><property name="authored_tag" value="1"/><property name="authored_part" value="1"/></object>\
+      <object><property name="type" value="10"/><property name="authored_tag" value="2"/><property name="authored_part" value="1"/></object>\
+      <object><property name="type" value="62"/><property name="authored_tag" value="3"/><property name="authored_part" value="1"/></object>\
+      <object><property name="type" value="22"/><property name="authored_tag" value="4"/><property name="authored_part" value="1"/></object>\
+      <object><property name="type" value="48"/><property name="authored_tag" value="5"/><property name="authored_part" value="1"/></object>\
+    </objects_data>' "$scratch/class-ids.tscsav" > "$scratch/legacy-class-ids.tscsav"
+"$tsc" --check-savegame "$scratch/legacy-class-ids.tscsav"
+
 sed '/^  <\/level>$/i\
     <mruby_data><script_data><script_data_entry type="string" name_base64="YQA=" value_base64="AGI="/></script_data></mruby_data>' \
     "$scratch/snapshot.tscsav" > "$scratch/encoded-script-state.tscsav"

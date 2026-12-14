@@ -9,6 +9,8 @@ class LevelPlayer;
 
 class Wraith : public Enemy {
 public:
+    SpriteType Get_Save_Type() const override { return TYPE_WRAITH; }
+
     Wraith(XmlAttributes& attributes, SpriteManager* manager);
     bool Can_Interact(const LevelPlayer& player) const;
     void Update() override;

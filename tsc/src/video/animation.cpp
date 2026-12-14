@@ -51,7 +51,6 @@ Animation::Animation(SpriteManager* sprite_manager, std::string type_name /* = "
     : MovingSprite(sprite_manager, type_name)
 {
     m_sprite_array = ARRAY_ANIM;
-    m_type = TYPE_ACTIVE_SPRITE;
     m_massive_type = MASS_PASSIVE;
     Set_Spawned(true);
     m_can_be_on_ground = false;
@@ -562,7 +561,6 @@ void ParticleEmitter::Init(void)
 {
     m_editor_pos_z = 0.111f;
     m_sprite_array = ARRAY_ACTIVE;
-    m_type = TYPE_PARTICLE_EMITTER;
     m_name = "Particle Emitter";
 
     m_emitter_based_on_camera_pos = false;

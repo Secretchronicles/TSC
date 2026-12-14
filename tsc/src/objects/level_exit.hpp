@@ -41,6 +41,8 @@ namespace TSC {
     */
     class LevelExit : public MovingSprite {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_LEVEL_EXIT; }
+
         // constructor
         LevelExit(SpriteManager* sprite_manager);
         // create from stream

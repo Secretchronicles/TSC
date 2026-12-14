@@ -178,6 +178,8 @@ namespace TSC {
 
     class Path : public Sprite {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_PATH; }
+
         // constructor
         Path(SpriteManager* sprite_manager);
         // create from stream

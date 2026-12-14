@@ -21,7 +21,6 @@ static const Color hit_recovery_color(static_cast<uint8_t>(255), 155, 110);
 Furbot::Furbot(XmlAttributes& attributes, SpriteManager* manager)
     : Enemy(manager)
 {
-    m_type = TYPE_FURBOT;
     m_name = _("Furbot");
     m_kill_points = 150;
     m_gravity_max = 18.0f;

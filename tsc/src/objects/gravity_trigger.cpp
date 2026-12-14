@@ -35,7 +35,6 @@ GravityTrigger::GravityTrigger(XmlAttributes& attributes, SpriteManager* manager
     if (std::find(std::begin(directions), std::end(directions), m_direction) == std::end(directions))
         m_direction = DIR_DOWN;
 
-    m_type = TYPE_GRAVITY_TRIGGER;
     m_sprite_array = ARRAY_ACTIVE;
     m_massive_type = MASS_PASSIVE;
     m_name = _("Gravity Trigger");

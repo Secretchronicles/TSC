@@ -31,6 +31,8 @@ namespace TSC {
 
     class Jewel : public MovingSprite {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_JEWEL; }
+
         // constructor
         Jewel(SpriteManager* sprite_manager, DefaultColor jewel_color = COL_BLUE);
         // create from stream
@@ -93,6 +95,8 @@ namespace TSC {
     */
     class JumpingJewel : public Jewel {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_JUMPING_JEWEL; }
+
         JumpingJewel(SpriteManager* sprite_manager, DefaultColor color = COL_BLUE, LevelPlayer* player = nullptr);
         JumpingJewel(XmlAttributes& attributes, SpriteManager* sprite_manager);
         virtual ~JumpingJewel(void);
@@ -123,6 +127,8 @@ namespace TSC {
 // Falling Jewel
     class FallingJewel : public Jewel {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_FALLING_JEWEL; }
+
         // if direction is undefined it moves into a random direction
         FallingJewel(SpriteManager* sprite_manager, ObjectDirection dir = DIR_UNDEFINED, DefaultColor color = COL_BLUE);
         FallingJewel(XmlAttributes& attributes, SpriteManager* sprite_manager);

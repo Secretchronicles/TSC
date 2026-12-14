@@ -7,6 +7,8 @@ namespace TSC {
 
 class Snappy : public Enemy {
 public:
+    SpriteType Get_Save_Type() const override { return TYPE_SNAPPY; }
+
     Snappy(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
     void Draw(SurfaceRequest* request = nullptr) override;

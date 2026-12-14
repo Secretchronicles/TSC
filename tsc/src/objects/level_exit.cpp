@@ -103,7 +103,6 @@ std::weak_ptr<LevelExit*> LevelExit::Get_Activation_Handle()
 void LevelExit::Init(void)
 {
     m_sprite_array = ARRAY_ACTIVE;
-    m_type = TYPE_LEVEL_EXIT;
     m_name = "Level Exit";
     m_massive_type = MASS_PASSIVE;
     m_editor_pos_z = 0.111f;

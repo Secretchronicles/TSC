@@ -18,7 +18,6 @@ NPC::NPC(XmlAttributes& attributes, SpriteManager* manager)
       m_is_dr_m(attributes.fetch<std::string>("character", "") == "dr_m"),
       m_text(attributes.fetch<std::string>("text", ""))
 {
-    m_type = TYPE_NPC;
     m_sprite_array = ARRAY_PASSIVE;
     m_pos_z = m_pos_z_passive_start;
     m_name = m_is_dr_m ? _("Dr. M.") : _("Librarian");

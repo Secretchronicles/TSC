@@ -207,7 +207,6 @@ bool MovingSprite::Save_To_Savegame_XML_Node(xmlpp::Element* p_element) const
 void MovingSprite::Init(void)
 {
     m_state = STA_STAY;
-    m_type = TYPE_UNDEFINED;
 
     m_velx = 0.0f;
     m_vely = 0.0f;
@@ -227,7 +226,6 @@ MovingSprite* MovingSprite::Create_Copy() const
     MovingSprite* moving_sprite = new MovingSprite(m_sprite_manager);
     moving_sprite->Set_Image(m_start_image, true);
     moving_sprite->Set_Pos(m_start_pos_x, m_start_pos_y, true);
-    moving_sprite->m_type = m_type;
     moving_sprite->m_sprite_array = m_sprite_array;
     moving_sprite->Set_Massive_Type(m_massive_type);
     moving_sprite->m_can_be_ground = m_can_be_ground;

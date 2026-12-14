@@ -17,7 +17,6 @@ namespace TSC {
 Spikepot::Spikepot(XmlAttributes& attributes, SpriteManager* manager)
     : Enemy(manager)
 {
-    m_type = TYPE_SPIKEPOT;
     m_name = _("Spikepot");
     m_kill_points = 100;
     m_gravity_max = 18.0f;

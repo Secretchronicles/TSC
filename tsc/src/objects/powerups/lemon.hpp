@@ -27,6 +27,8 @@ namespace TSC {
 
     class Lemon : public PowerUp {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_LEMON; }
+
         // constructor
         Lemon(SpriteManager* sprite_manager);
         // create from stream

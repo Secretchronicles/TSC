@@ -41,7 +41,6 @@ FirePlant::~FirePlant(void)
 
 void FirePlant::Init(void)
 {
-    m_type = TYPE_FIREPLANT;
     m_can_be_on_ground = false;
     m_pos_z = 0.051f;
 

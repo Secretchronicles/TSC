@@ -118,7 +118,6 @@ MovingPlatform::~MovingPlatform(void)
 void MovingPlatform::Init(void)
 {
     m_sprite_array = ARRAY_ACTIVE;
-    m_type = TYPE_MOVING_PLATFORM;
     m_name = "Moving Platform";
     m_pos_z = 0.085f;
     m_gravity_max = 25.0f;

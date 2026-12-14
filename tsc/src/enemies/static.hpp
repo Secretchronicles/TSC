@@ -28,6 +28,8 @@ namespace TSC {
      */
     class StaticEnemy : public Enemy {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_STATIC_ENEMY; }
+
         // constructor
         StaticEnemy(SpriteManager* sprite_manager);
         // create from stream

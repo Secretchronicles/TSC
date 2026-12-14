@@ -7,6 +7,8 @@ namespace TSC {
 
 class Compactor : public Sprite {
 public:
+    SpriteType Get_Save_Type() const override { return TYPE_ACTIVE_SPRITE; }
+
     Compactor(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
     void Draw(SurfaceRequest* request = nullptr) override;

@@ -16,7 +16,6 @@ namespace TSC {
 Book::Book(XmlAttributes& attributes, SpriteManager* manager)
     : Enemy(manager)
 {
-    m_type = TYPE_BOOK;
     m_name = _("Snapping Book");
     m_kill_points = 100;
     m_gravity_max = 18.0f;

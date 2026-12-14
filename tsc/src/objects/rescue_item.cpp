@@ -41,7 +41,6 @@ RescueItem::RescueItem(SpriteManager* p_sprite_manager)
 {
     m_sprite_array = ARRAY_ACTIVE;
     m_massive_type = MASS_PASSIVE;
-    m_type = TYPE_UNDEFINED;
     m_pos_z = RESCUE_ITEM_Z_POS;
     m_gravity_max = 5.0f;
     m_can_be_on_ground = false;
@@ -156,8 +155,6 @@ void RescueItem::Set_Item_Type(SpriteType type)
     }
 
     m_item_type = type;
-    // Keep the legacy type code used by saved object records.
-    m_type = type;
     Set_Image_Set("main", true);
 }
 

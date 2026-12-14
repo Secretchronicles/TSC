@@ -16,6 +16,8 @@ void Init_Camera_Path_Trigger(mrb_state* state);
 
 class CameraPathTrigger final : public Sprite {
 public:
+    SpriteType Get_Save_Type() const override { return TYPE_CAMERA_PATH_TRIGGER; }
+
     CameraPathTrigger(XmlAttributes& attributes, SpriteManager* manager);
     void Update() override;
     void Destroy() override;

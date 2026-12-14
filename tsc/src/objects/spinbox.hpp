@@ -27,6 +27,8 @@ namespace TSC {
 
     class SpinBox : public BaseBox {
     public:
+        SpriteType Get_Save_Type() const override { return TYPE_SPIN_BOX; }
+
         // constructor
         SpinBox(SpriteManager* sprite_manager);
         // create from stream
