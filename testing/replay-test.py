@@ -369,6 +369,10 @@ def test_replays(tsc, directory):
           if frames == 8
             raise "jewel rewards did not reach the shared HUD" unless Player.lives == starting_lives + 3 &amp;&amp; Player.jewels == 0
             raise "wrong jewel event recipient" unless actor_events == 3 &amp;&amp; primary_events == 0
+            Player.jewels = 99
+            Jewel.new.activate
+            raise "scripted jewel did not notify the scene player" unless primary_events == 1 &amp;&amp; actor_events == 3
+            raise "scripted jewel did not reach the shared HUD" unless Player.lives == starting_lives + 4 &amp;&amp; Player.jewels == 0
             Level.finish(false)
           end
           Level.finish(false) if frames == 12

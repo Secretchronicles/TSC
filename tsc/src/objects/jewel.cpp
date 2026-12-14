@@ -146,7 +146,8 @@ void Jewel::Set_Jewel_Color(DefaultColor color)
 
 void Jewel::Activate()
 {
-    Activate(pLevel_Player);
+    auto* player = m_sprite_manager ? m_sprite_manager->Get_Scene_Player() : nullptr;
+    Activate(dynamic_cast<LevelPlayer*>(player));
 }
 
 void Jewel::Activate(LevelPlayer* player)

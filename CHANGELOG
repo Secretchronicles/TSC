@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Route scripted jewel rewards through the jewel’s scene player.
+		(by Lauri Ojansivu)
+
 	* Cover falling crate contact with a Pip in replay tests.
 		(by Lauri Ojansivu)
 
