@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Report malformed saved object types instead of silently
+		dropping the affected runtime state. (by Lauri Ojansivu)
+
 	* Fix: Reject future or duplicate level engine versions in savegames.
 		(by Lauri Ojansivu)
 

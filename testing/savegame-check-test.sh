@@ -189,6 +189,18 @@ sed '/name="overworld_active_id"/d
 make_snapshot "$scratch/malformed-snapshot.tscsav" 'snapshot.tsclvl' '<level>'
 make_snapshot "$scratch/nested-snapshot.tscsav" 'nested/snapshot.tsclvl' '<level/>'
 make_snapshot "$scratch/future-snapshot.tscsav" 'snapshot.tsclvl' '<level><information><property name="engine_version" value="999"/></information></level>'
+for type in 0 1extra; do
+    sed "/^  <\/level>$/i\\
+    <objects_data><object><property name=\"type\" value=\"$type\"/></object></objects_data>" \
+        "$scratch/snapshot.tscsav" > "$scratch/object-type-$type.tscsav"
+done
+"$tsc" --check-savegame "$scratch/object-type-0.tscsav"
+if "$tsc" --check-savegame "$scratch/object-type-1extra.tscsav" > "$scratch/object-type.log" 2>&1; then
+    cat "$scratch/object-type.log"
+    exit 1
+fi
+grep -Fq 'object-type-1extra.tscsav: Invalid saved level object type' "$scratch/object-type.log"
+
 # Repeat the snapshot under a different saved name but the same source filename.
 {
     sed '$d' "$scratch/snapshot.tscsav"

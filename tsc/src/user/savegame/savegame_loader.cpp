@@ -590,10 +590,10 @@ std::unique_ptr<SaveLevelObject> SavegameLoader::read_level_object()
     auto p_object = std::make_unique<SaveLevelObject>();
     p_object->m_properties = std::move(m_current_properties);
     const auto type = p_object->Read_Int("type");
-    if (!type || *type <= 0) {
-        cerr << "Warning: Unknown level object type '" << p_object->Get_Value("type") << "'" << endl;
+    if (!type || *type < TYPE_UNDEFINED)
+        throw xmlpp::parse_error("Invalid saved level object type '" + p_object->Get_Value("type") + "'");
+    if (*type == TYPE_UNDEFINED)
         return nullptr;
-    }
 
     p_object->m_type = *type;
     p_object->m_properties.erase("type");
