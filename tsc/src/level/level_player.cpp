@@ -4195,7 +4195,7 @@ void LevelPlayer::Handle_Collision_Enemy(ObjectCollision* collision)
         pAudio->Play_Sound("item/ice_kill.wav");
 
         // get points
-        gp_hud->Add_Points(enemy->m_kill_points, enemy->m_pos_x, enemy->m_pos_y - 10.0f, "", static_cast<uint8_t>(255), true);
+        gp_hud->Add_Combo_Points(*this, enemy->m_kill_points, enemy->m_pos_x, enemy->m_pos_y - 10.0f, white);
 
         // kill enemy
         enemy->DownGrade(true);

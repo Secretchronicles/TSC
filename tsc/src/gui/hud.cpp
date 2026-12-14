@@ -232,6 +232,12 @@ void Hud::Add_Points(long points, float x /* = 0.0f */, float y /* = 0.0f */, st
     m_active_mini_points.push_back(new MiniPoints(strtext, x, y, color));
 }
 
+void Hud::Add_Combo_Points(const LevelPlayer& player, long points, float x, float y, const Color& color)
+{
+    Add_Points(static_cast<unsigned int>(player.m_kill_multiplier * static_cast<float>(points)),
+               x, y, "", color);
+}
+
 void Hud::Reset_Points()
 {
     Set_Points(0);

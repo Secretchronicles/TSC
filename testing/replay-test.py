@@ -245,6 +245,56 @@ def test_replays(tsc, directory):
     run("UTC", "--record-replay", directory / "one-way-edge.replay", platform_level,
         summary="Recorded 8 frames (0:00.250)")
 
+    combo_level = directory / "actor-combo.tsclvl"
+    enemies = "".join(f"""
+      <enemy>
+        <property name="uid" value="{uid}"/>
+        <property name="type" value="furball"/>
+        <property name="posx" value="{x}"/>
+        <property name="posy" value="-60"/>
+      </enemy>
+    """ for uid, x in ((91, 350), (92, 520), (93, 650)))
+    combo_level.write_text(LEVEL_START + enemies + """
+      <script>
+        Level.gravity_scale = 0
+        actor = Level.spawn_player(350, -125, {left: 'j', right: 'k'})
+        start_points = Player.points
+        first = 0
+        second = 0
+        step = 0
+        stomp = ->(player, enemy) do
+          x, y, width, _ = enemy.collision_rect
+          px, py, pw, ph = player.collision_rect
+          player.x += x + width / 2 - px - pw / 2
+          player.y += y - 2 - py - ph
+          player.velocity_y = 8
+        end
+        stomp.call(actor, UIDS[91])
+        Timer.every(31) do
+          points = Player.points - start_points
+          if step == 0 &amp;&amp; points &gt; 0
+            first = points
+            step = 1
+            stomp.call(actor, UIDS[92])
+          elsif step == 1 &amp;&amp; points &gt; first
+            second = points - first
+            step = 2
+            stomp.call(Player, UIDS[93])
+          elsif step == 2 &amp;&amp; points &gt; first + second
+            third = points - first - second
+            raise "wrong actor combo scores #{first}, #{second}, #{third}" unless second &gt; first &amp;&amp; third == first
+            Level.finish(false)
+          end
+        end
+        Timer.every(2000) { Level.finish(false) }
+      </script>
+    </level>
+    """, encoding="utf-8")
+    combo_output = run("UTC", "--record-replay", directory / "actor-combo.replay", combo_level)
+    frames = next(int(line.split()[1]) for line in combo_output.splitlines()
+                  if line.startswith("Recorded "))
+    assert 1 < frames < 64, combo_output
+
     if os.name == "posix":
         import resource
         import signal

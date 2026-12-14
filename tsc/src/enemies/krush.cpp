@@ -293,7 +293,7 @@ void Krush::Handle_Collision_Player(ObjectCollision* collision)
         return;
 
     if (collision->m_direction == DIR_TOP && player->m_state != STA_FLY) {
-        gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
+        gp_hud->Add_Combo_Points(*player, m_kill_points, m_pos_x, m_pos_y - 5.0f, static_cast<uint8_t>(255));
         pAudio->Play_Sound(m_kill_sound);
 
         // big walking

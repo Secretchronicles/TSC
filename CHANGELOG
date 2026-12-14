@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Use the scoring player’s combo multiplier for direct enemy
+		contacts. (by Lauri Ojansivu)
+
 	* Fix: Support a descending player whose feet already touch the
 		top edge of a one-way platform. (by Lauri Ojansivu)
 

@@ -152,7 +152,7 @@ void Wraith::Handle_Collision_Player(ObjectCollision* collision)
         DownGrade();
         pAudio->Play_Sound(m_kill_sound);
         player->Action_Jump(true);
-        gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y, "", white, true);
+        gp_hud->Add_Combo_Points(*player, m_kill_points, m_pos_x, m_pos_y, white);
         player->Add_Kill_Multiplier();
     }
     else if (!player->m_invincible) {

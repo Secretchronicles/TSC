@@ -789,7 +789,7 @@ void Furball::Handle_Collision_Player(ObjectCollision* collision)
         player->Action_Jump(true);
 
         if (m_dead) {
-            gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
+            gp_hud->Add_Combo_Points(*player, m_kill_points, m_pos_x, m_pos_y - 5.0f, static_cast<uint8_t>(255));
             player->Add_Kill_Multiplier();
         }
     }

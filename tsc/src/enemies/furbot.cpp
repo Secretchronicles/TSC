@@ -133,7 +133,7 @@ void Furbot::Handle_Collision_Player(ObjectCollision* collision)
         player->Action_Jump(true);
         if (m_dead) {
             pAudio->Play_Sound(m_kill_sound);
-            gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y, "", white, true);
+            gp_hud->Add_Combo_Points(*player, m_kill_points, m_pos_x, m_pos_y, white);
             player->Add_Kill_Multiplier();
         }
     }

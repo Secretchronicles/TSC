@@ -59,6 +59,7 @@ namespace TSC {
 
         void Set_Points(long points);
         void Add_Points(long points, float x = 0.0f, float y = 0.0f, std::string strtext = "", const Color& color = static_cast<uint8_t>(255), bool allow_multiplier = false);
+        void Add_Combo_Points(const LevelPlayer& player, long points, float x, float y, const Color& color);
         void Reset_Points(void);
         long Get_Points(void);
 
