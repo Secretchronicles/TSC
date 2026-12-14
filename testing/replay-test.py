@@ -143,6 +143,33 @@ def test_replays(tsc, directory):
     assert "valid fallback artwork lost collision" not in sprite_output, sprite_output
     assert "missing artwork still blocks collision" not in sprite_output, sprite_output
 
+    downgrade_level = directory / "jump-downgrade.tsclvl"
+    downgrade_level.write_text(LEVEL_START + """
+      <slope>
+        <property name="uid" value="83"/>
+        <property name="rise" value="right"/>
+      </slope>
+      <script>
+        slope = UIDS[83]
+        [4, -4].each do |velocity|
+          Player.type = :big
+          x, y, width, height = Player.collision_rect
+          slope_x, slope_y, slope_width, _ = slope.collision_rect
+          slope.x += x + width - slope_x - slope_width - 1
+          slope.y += y + height - slope_y
+
+          Player.velocity_y = velocity
+          Player.type = :small
+          expected = velocity &lt; 0 ? velocity : 0
+          raise "unexpected downgrade velocity: #{Player.velocity_y}" unless Player.velocity_y == expected
+        end
+        Timer.every(31) { Level.finish(false) }
+      </script>
+    </level>
+    """, encoding="utf-8")
+    run("UTC", "--record-replay", directory / "jump-downgrade.replay", downgrade_level,
+        summary="Recorded 1 frames (0:00.031)")
+
     if os.name == "posix":
         import resource
         import signal
