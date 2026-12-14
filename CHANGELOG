@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Reject saves that have no active level or overworld to restore.
+		(by Lauri Ojansivu)
+
 	* Fix: Reject malformed saved overworld waypoint indices in
 		current and legacy saves. (by Lauri Ojansivu)
 

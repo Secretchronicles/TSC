@@ -14,6 +14,7 @@ cat > "$scratch/current save.tscsav" <<'XML'
     <property name="goldpieces" value="0"/>
     <property name="state" value="0"/>
     <property name="itembox_item" value="0"/>
+    <property name="overworld_active_id" value="campaign.tscworld"/>
     <property name="overworld_current_waypoint" value="0"/>
   </player>
 </savegame>
@@ -41,6 +42,13 @@ XML
     { cat "$scratch/valid.log"; exit 1; }
 grep -Fq 'current save.tscsav: savegame version 12' "$scratch/valid.log"
 grep -Fq 'legacy.save: savegame version 7' "$scratch/valid.log"
+
+sed '/name="overworld_active_id"/d' "$scratch/current save.tscsav" > "$scratch/no-active-scene.tscsav"
+if "$tsc" --check-savegame "$scratch/no-active-scene.tscsav" > "$scratch/no-active-scene.log" 2>&1; then
+    cat "$scratch/no-active-scene.log"
+    exit 1
+fi
+grep -Fq 'no-active-scene.tscsav: Savegame has no active level or overworld' "$scratch/no-active-scene.log"
 
 cp "$scratch/current save.tscsav" "$scratch/Tallennus ä #1.SMCSAV"
 "$tsc" --check-savegame "$scratch/Tallennus ä #1.SMCSAV" > "$scratch/filename.log" 2>&1 ||
@@ -148,6 +156,12 @@ XML
 }
 
 make_snapshot "$scratch/snapshot.tscsav" 'snapshot.tsclvl' '<level/>'
+sed '/name="overworld_active_id"/d
+/name="level_name" value="snapshot"/a\
+    <property name="player_posx" value="40"/>\
+    <property name="player_posy" value="-100"/>' "$scratch/snapshot.tscsav" > "$scratch/active-snapshot.tscsav"
+"$tsc" --check-savegame "$scratch/active-snapshot.tscsav"
+
 make_snapshot "$scratch/malformed-snapshot.tscsav" 'snapshot.tsclvl' '<level>'
 make_snapshot "$scratch/nested-snapshot.tscsav" 'nested/snapshot.tsclvl' '<level/>'
 make_snapshot "$scratch/future-snapshot.tscsav" 'snapshot.tsclvl' '<level><information><property name="engine_version" value="999"/></information></level>'

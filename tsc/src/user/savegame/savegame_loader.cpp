@@ -198,6 +198,11 @@ void SavegameLoader::on_end_document()
         throw xmlpp::parse_error("Invalid player form or movement state in savegame");
     }
 
+    if (mp_save->m_overworld_active.empty() && mp_save->m_overworld_active_id.empty() &&
+        std::none_of(mp_save->m_levels.begin(), mp_save->m_levels.end(),
+            [](const SaveLevel* level) { return level->m_player_position.has_value(); }))
+        throw xmlpp::parse_error("Savegame has no active level or overworld");
+
     // if no description is set
     if (mp_save->m_description.empty())
         mp_save->m_description = _("No description");
