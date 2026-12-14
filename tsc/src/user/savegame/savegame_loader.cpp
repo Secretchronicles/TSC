@@ -437,7 +437,15 @@ void SavegameLoader::handle_information()
             throw xmlpp::parse_error("Invalid level engine version in savegame");
         mp_save->m_level_engine_version = *engine;
     }
-    mp_save->m_save_time            = string_to_int64(m_current_properties["save_time"]);
+    const auto timestamp = m_current_properties.find("save_time");
+    if (timestamp != m_current_properties.end()) {
+        std::istringstream input(timestamp->second);
+        input.imbue(std::locale::classic());
+        auto& time = mp_save->m_save_time;
+        if (!Read_Settings_Fields(input, time) || !(input >> std::ws).eof() ||
+            time < 0 || !std::localtime(&time))
+            throw xmlpp::parse_error("Invalid save timestamp");
+    }
     mp_save->m_description          = m_current_properties["description"];
 }
 

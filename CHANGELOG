@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Reject malformed or unrepresentable saved timestamps.
+		(by Lauri Ojansivu)
+
 	* Fix: Read saved level times as unsigned milliseconds and reject
 		invalid values. (by Lauri Ojansivu)
 

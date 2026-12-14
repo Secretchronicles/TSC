@@ -106,6 +106,20 @@ for time in 4294967296 -1 42extra; do
     grep -Fq "level-time-$time.tscsav: Invalid level time" "$scratch/level-time.log"
 done
 
+for timestamp in 1700000000 -1 1700000000extra 9223372036854775807 18446744073709551616; do
+    sed "s|</information>|<property name=\"save_time\" value=\"$timestamp\"/></information>|" \
+        "$scratch/current save.tscsav" > "$scratch/save-time-$timestamp.tscsav"
+done
+"$tsc" --check-savegame "$scratch/save-time-1700000000.tscsav"
+if "$tsc" --check-savegame "$scratch/save-time--1.tscsav" "$scratch/save-time-1700000000extra.tscsav" \
+        "$scratch/save-time-9223372036854775807.tscsav" "$scratch/save-time-18446744073709551616.tscsav" > "$scratch/save-time.log" 2>&1; then
+    cat "$scratch/save-time.log"
+    exit 1
+fi
+for timestamp in -1 1700000000extra 9223372036854775807 18446744073709551616; do
+    grep -Fq "save-time-$timestamp.tscsav: Invalid save timestamp" "$scratch/save-time.log"
+done
+
 make_snapshot() {
     local save="$1" level="$2" xml="$3"
     local encoded
