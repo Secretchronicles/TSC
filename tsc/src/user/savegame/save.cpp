@@ -449,17 +449,23 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
                     throw InvalidLevelError("Unsupported saved level file");
                 prepared.scene = prepared.owned_level.get();
                 if (snapshot) {
-                    const auto& authored_keys = prepared.scene->Get_Authored_Object_Keys();
-                    const auto check_key = [&](int tag, int part) {
-                        if (!authored_keys.count({tag, part}))
+                    const auto authored = Index_Authored_Objects(*prepared.scene->m_sprite_manager);
+                    const auto check_key = [&](int tag, int part) -> const Sprite& {
+                        const auto found = authored.find({tag, part});
+                        if (found == authored.end() || !found->second)
                             throw InvalidLevelError("Unknown authored object " + int_to_string(tag) +
                                                     ":" + int_to_string(part) + " in " + snapshot->filename);
+                        return *found->second;
                     };
                     for (const auto& [tag, part] : saved_level->m_removed_authored_objects)
                         check_key(tag, part);
                     for (const auto& state : saved_level->m_level_objects) {
-                        if (const auto tag = state->Read_Int("authored_tag"))
-                            check_key(*tag, state->Read_Int("authored_part").value_or(0));
+                        if (const auto tag = state->Read_Int("authored_tag")) {
+                            const int part = state->Read_Int("authored_part").value_or(0);
+                            if (!state->Matches_Type(check_key(*tag, part)))
+                                throw InvalidLevelError("Mismatched type for authored object " + int_to_string(*tag) +
+                                                        ":" + int_to_string(part) + " in " + snapshot->filename);
+                        }
                     }
                 }
                 saved_level->Remove_Authored_Objects(*prepared.scene->m_sprite_manager);

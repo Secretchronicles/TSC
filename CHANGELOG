@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Reject saved runtime state that has the wrong type for the
+		reconstructed authored object. (by Lauri Ojansivu)
+
 	* Fix: Check saved object identities against the reconstructed level
 		before replacing an active game. (by Lauri Ojansivu)
 
