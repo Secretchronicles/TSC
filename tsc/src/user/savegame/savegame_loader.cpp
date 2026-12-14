@@ -299,8 +299,12 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
         }
 
         if (depth == 3 && (parent == "information" || parent == "Information") &&
-            key == "version" && m_current_properties.exists(key))
-            throw xmlpp::parse_error("Duplicate savegame version");
+            m_current_properties.exists(key)) {
+            if (key == "version")
+                throw xmlpp::parse_error("Duplicate savegame version");
+            if (key == "level_engine_version")
+                throw xmlpp::parse_error("Duplicate savegame level engine version");
+        }
         m_current_properties[key] = value;
     }
     else if (name == "script_data_entry") {
@@ -450,6 +454,9 @@ void SavegameLoader::handle_information()
         const auto engine = SaveLevelObject::Read_Int(m_current_properties, "level_engine_version");
         if (!engine || *engine < 0)
             throw xmlpp::parse_error("Invalid level engine version in savegame");
+        if (*engine > level_engine_version)
+            throw xmlpp::parse_error("Unsupported savegame level engine version " + int_to_string(*engine) +
+                                     " (supported through " + int_to_string(level_engine_version) + ")");
         mp_save->m_level_engine_version = *engine;
     }
     const auto timestamp = m_current_properties.find("save_time");

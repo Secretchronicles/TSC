@@ -105,6 +105,18 @@ grep -Fq 'future.tscsav: Unsupported savegame version 13 (supported through 12)'
 grep -Fq 'duplicate-version.tscsav: Duplicate savegame version' "$scratch/mixed.log"
 grep -Fq 'current save.tscsav: savegame version 12' "$scratch/mixed.log"
 
+sed 's|</information>|<property name="level_engine_version" value="999"/></information>|' \
+    "$scratch/current save.tscsav" > "$scratch/future-level-engine.tscsav"
+sed 's|</information>|<Property Name="level_engine_version" Value="48"/></information>|' \
+    "$scratch/future-level-engine.tscsav" > "$scratch/duplicate-level-engine.tscsav"
+if "$tsc" --check-savegame "$scratch/future-level-engine.tscsav" "$scratch/duplicate-level-engine.tscsav" \
+        > "$scratch/level-engines.log" 2>&1; then
+    cat "$scratch/level-engines.log"
+    exit 1
+fi
+grep -Fq 'future-level-engine.tscsav: Unsupported savegame level engine version 999' "$scratch/level-engines.log"
+grep -Fq 'duplicate-level-engine.tscsav: Duplicate savegame level engine version' "$scratch/level-engines.log"
+
 sed 's/name="lives" value="3"/name="lives" value="3extra"/' "$scratch/current save.tscsav" > "$scratch/bad-lives.tscsav"
 sed 's/name="goldpieces" value="0"/name="goldpieces" value="99999999999999"/' "$scratch/current save.tscsav" > "$scratch/bad-jewels.tscsav"
 sed '/name="lives"/a\
