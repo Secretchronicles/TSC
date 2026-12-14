@@ -1,5 +1,8 @@
 2026-12-15  Lauri Ojansivu  <x@xet7.org>
 
+	* Add collectible level keys and show the shared count in the HUD.
+		(by Lauri Ojansivu)
+
 	* Update the scripting API reference and add a website exporter.
 		(by Lauri Ojansivu)
 

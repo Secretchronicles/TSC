@@ -8,7 +8,9 @@
 #include "../core/i18n.hpp"
 #include "../audio/audio.hpp"
 #include "../video/gl_surface.hpp"
+#include "../level/collection_records.hpp"
 #include "../level/level.hpp"
+#include "../level/level_manager.hpp"
 #include "../level/level_player.hpp"
 #include "../objects/powerups/powerup.hpp"
 #include "../scripting/events/jewel_100_event.hpp"
@@ -69,6 +71,7 @@ Hud::Hud()
     mp_world_label    = mp_hud_root->getChild("world_name");
     mp_message_text   = mp_hud_root->getChild("message");
     mp_item_image     = mp_hud_root->getChild("itembox_image/item_image");
+    mp_key_inventory  = mp_hud_root->getChild("key_inventory");
 
     mp_hud_root->hide();
     CEGUI::System::getSingleton()
@@ -118,6 +121,7 @@ Hud::~Hud()
 void Hud::Show()
 {
     mp_hud_root->show();
+    Update_Key_Inventory();
     Set_Boss_Health(Game_Mode == MODE_LEVEL && pActive_Level
                     ? pActive_Level->Get_Boss_Health() : std::nullopt);
 
@@ -149,8 +153,18 @@ void Hud::Hide()
     mp_hud_root->hide();
 }
 
+void Hud::Update_Key_Inventory()
+{
+    const auto count = Game_Mode == MODE_LEVEL && !editor_enabled && pLevel_Manager
+        ? Collection::Read(pLevel_Manager->m_game_values.level, Collection::run_keys) : 0;
+    mp_key_inventory->setVisible(count > 0);
+    if (count > 0)
+        mp_key_inventory->getChild("count")->setText(std::to_string(count));
+}
+
 void Hud::Update()
 {
+    Update_Key_Inventory();
     // Update elapsed time
     if (Game_Mode == MODE_LEVEL) {
         // Do not add to elapsed time while in editor. m_last_time
@@ -426,6 +440,7 @@ void Hud::load_hud_images_into_cegui()
 {
     CEGUI::ImageManager& imgmanager = CEGUI::ImageManager::getSingleton();
 
+    imgmanager.addFromImageFile("hud_key", "game/items/level_key.png", "ingame-images");
     imgmanager.addFromImageFile("hud_jewel",   "game/hud_jewel.png",   "ingame-images");
     imgmanager.addFromImageFile("hud_alex",    "game/hud_alex.png",    "ingame-images");
     imgmanager.addFromImageFile("hud_itembox", "game/hud_itembox.png", "ingame-images");
@@ -446,6 +461,10 @@ void Hud::Screen_Size_Changed()
     // Size of the jewel image
     mp_hud_root->getChild("jewel_image")->setSize(CEGUI::USize(CEGUI::UDim(0, JEWEL_WIDTH),
                                                                CEGUI::UDim(0, JEWEL_HEIGHT)));
+
+    mp_key_inventory->getChild("icon")->setSize(CEGUI::USize(CEGUI::UDim(0, JEWEL_WIDTH),
+                                                             CEGUI::UDim(0, JEWEL_HEIGHT)));
+    mp_key_inventory->getChild("count")->setXPosition(CEGUI::UDim(0, JEWEL_WIDTH + 4 * global_upscalex));
 
     // Size of Alex head image
     mp_hud_root->getChild("alex_image")->setSize(CEGUI::USize(CEGUI::UDim(0, ALEX_HEAD_WIDTH),

@@ -120,11 +120,13 @@ namespace TSC {
         CEGUI::Window* mp_warning_text;
         CEGUI::Window* mp_editor_caption;
         CEGUI::Window* mp_item_image;
+        CEGUI::Window* mp_key_inventory;
 
         std::vector<MiniPoints*> m_active_mini_points;
 
         // Register the HUD and berry images under fixed CEGUI names.
         void load_hud_images_into_cegui();
+        void Update_Key_Inventory();
     };
 
     /* *** *** *** *** *** *** *** HudSprite *** *** *** *** *** *** *** *** *** *** */

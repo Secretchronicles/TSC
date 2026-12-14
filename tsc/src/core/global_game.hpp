@@ -263,6 +263,7 @@ namespace TSC {
         TYPE_FLYING_BOOK = 95,
         TYPE_SHOOTERPLANT = 96,
         // items
+        TYPE_KEY = 97,
         TYPE_POWERUP = 23,
         TYPE_BERRY_GROWTH = 25,
         TYPE_BERRY_LIFE = 35,

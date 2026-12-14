@@ -204,6 +204,16 @@ Use L<IceFurball::new> for blue Furballs and L<FurballBoss::new> for
 bosses. The old L<Furball#color=> setter is deprecated and cannot
 change whether a Furball is a boss.
 
+Place a Level Key from the editor's special objects menu. Keys are
+shared by the players in the current level run and shown in the HUD.
+Check how many keys are available with:
+
+    keys = Level.data(:level, "collection:run:keys") || 0
+
+You can use L<LevelClass#set_data> to spend keys in a scripted puzzle.
+The count carries into sublevels, survives saving and loading, and
+clears when a new level run begins.
+
 Use L<LevelClass#set_data> for named integers and
 L<LevelClass#on_save_load> for custom save data. Give save/load
 handlers stable names. L<Timer::after> runs a callback once,

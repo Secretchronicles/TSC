@@ -8345,3 +8345,7 @@ msgstr "keine"
 
 #~ msgid "Vertical gravity random"
 #~ msgstr "Vertikale Schwerkraft Zufall"
+
+#: src/objects/level_key.cpp
+msgid "Level Key"
+msgstr "Levelschlüssel"

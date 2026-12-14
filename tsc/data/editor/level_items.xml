@@ -683,6 +683,11 @@ by selecting it from the editor's menu.
 	<item>
 		<property name="object_name" value="item" />
 		<property name="object_tags" value="level;special" />
+		<property name="type" value="key" />
+	</item>
+	<item>
+		<property name="object_name" value="item" />
+		<property name="object_tags" value="level;special" />
 		<property name="type" value="jewel" />
 		<property name="color" value="blue" />
 	</item>

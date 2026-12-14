@@ -42,6 +42,25 @@
       </Window>
     </Window>
 
+    <Window type="DefaultWindow" name="key_inventory">
+      <Property name="Area" value="{{0.56,0},{0.05,0},{0.69,0},{0.4,0}}"/>
+      <Property name="Visible" value="False"/>
+      <Property name="MousePassThroughEnabled" value="True"/>
+
+      <Window type="TSCLook256/StaticImage" name="icon">
+        <Property name="Image" value="hud_key"/>
+        <Property name="BackgroundEnabled" value="False"/>
+        <Property name="FrameEnabled" value="False"/>
+      </Window>
+
+      <Window type="TSCLook256/Label" name="count">
+        <Property name="Area" value="{{0,0},{0,0},{1,0},{1,0}}"/>
+        <Property name="HorzFormatting" value="Left"/>
+        <Property name="VertFormatting" value="Top"/>
+        <Property name="Font" value="Ubuntu-Bold"/>
+      </Window>
+    </Window>
+
     <Window type="TSCLook256/Label" name="world_waypoint">
       <Property name="Area" value="{{0,0},{0.05,0},{1,0},{1,0}}"/>
       <Property name="Text" value="lvl_1"/>

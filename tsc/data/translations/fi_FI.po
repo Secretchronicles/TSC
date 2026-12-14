@@ -8294,3 +8294,7 @@ msgstr "ei mitään"
 
 #~ msgid "Preferences Loading failed : "
 #~ msgstr "Asetusten lataaminen epäonnistui : "
+
+#: src/objects/level_key.cpp
+msgid "Level Key"
+msgstr "Tason avain"

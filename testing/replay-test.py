@@ -69,6 +69,52 @@ def check_video(path, expected_size=None):
         assert not stream.read(1), "Unexpected extra video data"
 
 
+def test_collectible_keys(run, directory):
+    level = directory / "collectible-keys.tsclvl"
+    keys = "".join(f"""
+      <item>
+        <property name="uid" value="{uid}"/>
+        <property name="type" value="key"/>
+        <property name="posx" value="{x}"/>
+        <property name="posy" value="-100"/>
+      </item>
+    """ for uid, x in ((91, 250), (92, 580), (93, 900)))
+    level.write_text(LEVEL_START + keys + """
+      <script>
+        Level.gravity_scale = 0
+        count = "collection:run:keys"
+        raise "new run starts with keys" unless Level.data(:level, count).nil?
+        actor = Level.spawn_player(240, -100, {left: 'j', right: 'k'})
+        move_onto = ->(player, item) do
+          x, y, w, h = item.collision_rect
+          px, py, pw, ph = player.collision_rect
+          player.x += x + (w - pw) / 2 - px
+          player.y += y + (h - ph) / 2 - py
+        end
+        move_onto.call(Player, UIDS[91])
+        move_onto.call(actor, UIDS[91])
+        tick = 0
+        Timer.every(31) do
+          tick += 1
+          if tick == 2
+            raise "shared contact must collect exactly one key" unless Level.data(:level, count) == 1
+            raise "collected key still active" if UIDS[91].active?
+            raise "distant key collected early" unless UIDS[92].active?
+            move_onto.call(actor, UIDS[92])
+          elsif tick == 4
+            raise "second player could not collect key" unless Level.data(:level, count) == 2
+            raise "distant key was collected" unless UIDS[93].active?
+            Level.finish(false)
+          end
+        end
+      </script>
+    </level>
+    """, encoding="utf-8")
+    replay = directory / "collectible-keys.replay"
+    run("UTC", "--record-replay", replay, level, summary="Recorded 4 frames (0:00.125)")
+    run("UTC", "--play-replay", replay, summary="Played 4 frames (0:00.125)")
+
+
 def test_furballs(run, directory):
     level = directory / "furballs.tsclvl"
     enemies = "".join(f"""
@@ -151,6 +197,7 @@ def test_replays(tsc, directory):
         assert [result.returncode for result in results] == [0, 1], [result.stdout for result in results]
         assert expected_error in results[1].stdout, results[1].stdout
 
+    test_collectible_keys(run, directory)
     test_furballs(run, directory)
 
     bad_level = directory / "bad.tsclvl"
