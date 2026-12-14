@@ -1031,7 +1031,7 @@ void ArmyBoss::Handle_Collision_Massive(ObjectCollision* collision)
     }
     else if (m_boss_state == ARMYBOSS_SHELL_RUN) {
         if (collision->m_direction == DIR_RIGHT || collision->m_direction == DIR_LEFT) {
-            Sprite* col_object = m_sprite_manager->Get_Pointer(collision->m_number);
+            const auto* col_object = collision->m_obj;
 
             // animation
             std::unique_ptr<ParticleEmitter> anim;
@@ -1067,13 +1067,10 @@ void ArmyBoss::Handle_Collision_Massive(ObjectCollision* collision)
         if (m_vely < -5.0f) {
             // active object box collision
             if (collision->m_array == ARRAY_ACTIVE) {
-                // get colliding object
-                Sprite* col_object = m_sprite_manager->Get_Pointer(collision->m_number);
-
                 // Only usable bonus and spin boxes react to a stationary shell.
-                BaseBox* box = dynamic_cast<BonusBox*>(col_object);
+                BaseBox* box = dynamic_cast<BonusBox*>(collision->m_obj);
                 if (!box) {
-                    box = dynamic_cast<SpinBox*>(col_object);
+                    box = dynamic_cast<SpinBox*>(collision->m_obj);
                 }
                 if (box && box->m_useable_count != 0) {
                     gp_hud->Add_Points(50, m_pos_x + m_image->m_w / 3, m_pos_y - 5.0f);

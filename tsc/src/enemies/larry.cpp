@@ -310,10 +310,7 @@ void Larry::Handle_Collision_Massive(ObjectCollision* p_collision)
 {
     Enemy::Handle_Collision_Massive(p_collision);
 
-    //Send_Collision(p_collision);
-
-    // get colliding object
-    Sprite* p_collidor = m_sprite_manager->Get_Pointer(p_collision->m_number);
+    auto* p_collidor = p_collision->m_obj;
 
     if (const auto* p_ball = dynamic_cast<const Ball*>(p_collidor)) {
         // Immediately explode if hit by a fireball

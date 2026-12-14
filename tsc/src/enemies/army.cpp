@@ -916,8 +916,7 @@ void Army::Handle_Collision_Massive(ObjectCollision* collision)
         return;
     }
 
-    // get colliding object
-    Sprite* col_object = m_sprite_manager->Get_Pointer(collision->m_number);
+    auto* col_object = collision->m_obj;
 
     if (m_army_state == ARMY_WALK) {
         Send_Collision(collision);
