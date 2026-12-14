@@ -270,6 +270,49 @@ def test_replays(tsc, directory):
         run("UTC", "--record-replay", replay, level, summary="Recorded 4 frames (0:00.125)")
         run("UTC", "--play-replay", replay, summary="Played 4 frames (0:00.125)")
 
+    for blocked in (False, True):
+        name = f"flying-book-dive-{blocked}"
+        level = directory / f"{name}.tsclvl"
+        level.write_text(LEVEL_START + f"""
+          <enemy>
+            <property name="uid" value="81"/>
+            <property name="type" value="flying_book"/>
+            <property name="posx" value="395"/>
+            <property name="posy" value="-270"/>
+          </enemy>
+          <slope>
+            <property name="uid" value="82"/>
+            <property name="rise" value="right"/>
+          </slope>
+          <script>
+            Level.gravity_scale = 0
+            book, slope = UIDS[81], UIDS[82]
+            x, y, width, height = book.collision_rect
+            cx = x + width / 2
+            cy = y + height / 2
+            px, py, pw, ph = Player.collision_rect
+            Player.x += cx + 145 - px - pw / 2
+            Player.y += cy + 120 - py - ph / 2
+            sx, sy, sw, sh = slope.collision_rect
+            slope.x += cx + 78 - sx - sw / 2
+            slope.y += cy + {70 if blocked else 200} - sy - sh / 2
+
+            frames = 0
+            dove = false
+            Timer.every(31) do
+              frames += 1
+              dove ||= book.velocity_x &gt; 1 &amp;&amp; book.velocity_y &gt; 1
+              if frames == 36 &amp;&amp; dove == {"false" if blocked else "true"}
+                Level.finish(false)
+              end
+              Level.finish(false) if frames == 44
+            end
+          </script>
+        </level>""", encoding="utf-8")
+        replay = directory / f"{name}.replay"
+        run("UTC", "--record-replay", replay, level, summary="Recorded 36 frames (0:01.125)")
+        run("UTC", "--play-replay", replay, summary="Played 36 frames (0:01.125)")
+
     boss_wall = directory / "army-boss-wall.tsclvl"
     boss_wall.write_text(LEVEL_START + """
       <enemy>

@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Verify clear and obstructed Flying Book dives in replay tests.
+		(by Lauri Ojansivu)
+
 	* Fix: Account for solid slope terrain in enemy sight and dive checks.
 		(by Lauri Ojansivu)
 
