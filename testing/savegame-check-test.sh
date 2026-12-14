@@ -29,6 +29,11 @@ cat > "$scratch/legacy.save" <<'XML'
     <Property Name="itembox_item" Value="0"/>
   </Player>
   <Overworld_Data><Property Name="current_waypoint" Value="0"/></Overworld_Data>
+  <Level>
+    <Property Name="level_name" Value="external legacy level"/>
+    <Property Name="player_posx" Value="40"/>
+    <Property Name="player_posy" Value="-100"/>
+  </Level>
 </Savegame>
 XML
 

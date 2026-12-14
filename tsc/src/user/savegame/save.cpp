@@ -122,13 +122,13 @@ std::string Save::Get_Active_Level(void)
     for (SaveLevelList::iterator itr = m_levels.begin(); itr != m_levels.end(); ++itr) {
         SaveLevel* save_level = (*itr);
 
-        if (save_level->m_authored_source.empty() && pLevel_Manager->Get_Path(save_level->m_name).empty()) {
+        if (!save_level->Get_Snapshot() && pLevel_Manager->Get_Path(save_level->Get_Name()).empty()) {
             continue;
         }
 
         // if active level
         if (save_level->m_player_position) {
-            return save_level->m_name;
+            return save_level->Get_Name();
         }
     }
 
@@ -404,7 +404,7 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
 
     // Resolve every scene before applying any saved state.
     const bool has_snapshots = std::any_of(savegame->m_levels.begin(), savegame->m_levels.end(),
-        [](const SaveLevel* level) { return !level->m_authored_source.empty(); });
+        [](const SaveLevel* level) { return level->Get_Snapshot().has_value(); });
     const bool reuse_legacy_levels = !has_snapshots && !reset_session;
     struct PreparedLevel {
         std::unique_ptr<Level> owned_level;
@@ -423,14 +423,15 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
         try {
             PreparedLevel prepared;
             fs::path filename;
-            if (saved_level->m_authored_source.empty()) {
-                filename = pLevel_Manager->Get_Path(saved_level->m_name);
+            const auto& snapshot = saved_level->Get_Snapshot();
+            if (!snapshot) {
+                filename = pLevel_Manager->Get_Path(saved_level->Get_Name());
             }
             else {
-                const auto directory = saved_level->m_source_user_level
+                const auto directory = snapshot->user_level
                     ? pResource_Manager->Get_User_Level_Directory()
                     : pResource_Manager->Get_Game_Level_Directory();
-                filename = directory / utf8_to_path(saved_level->m_source_filename).filename();
+                filename = directory / utf8_to_path(snapshot->filename).filename();
             }
 
             // A run has only one instance of each level file.
@@ -442,7 +443,8 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
                 prepared.scene = existing->second;
             }
             else {
-                prepared.owned_level.reset(Level::Load_From_File(filename, saved_level->m_authored_source));
+                prepared.owned_level.reset(snapshot ? Level::Load_From_File(filename, snapshot->xml)
+                                                    : Level::Load_From_File(filename));
                 if (!prepared.owned_level)
                     throw InvalidLevelError("Unsupported saved level file");
                 prepared.scene = prepared.owned_level.get();
@@ -458,13 +460,13 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
             prepared_levels.push_back(std::move(prepared));
         }
         catch (const std::exception& error) {
-            cerr << "Couldn't restore Savegame Level " << saved_level->m_name << ": " << error.what() << endl;
-            gp_hud->Set_Text(_("Loading Level failed : ") + saved_level->m_name);
+            cerr << "Couldn't restore Savegame Level " << saved_level->Get_Name() << ": " << error.what() << endl;
+            gp_hud->Set_Text(_("Loading Level failed : ") + saved_level->Get_Name());
             return 0;
         }
         catch (const Glib::Error& error) {
-            cerr << "Couldn't restore Savegame Level " << saved_level->m_name << ": " << error.what() << endl;
-            gp_hud->Set_Text(_("Loading Level failed : ") + saved_level->m_name);
+            cerr << "Couldn't restore Savegame Level " << saved_level->Get_Name() << ": " << error.what() << endl;
+            gp_hud->Set_Text(_("Loading Level failed : ") + saved_level->Get_Name());
             return 0;
         }
     }
@@ -643,7 +645,7 @@ int Save::Load_Game(unsigned int save_slot, bool reset_session)
             spawned.clear();
 
             std::optional<AuthoredObjectIndex> authored;
-            if (!save_level->m_authored_source.empty())
+            if (save_level->Get_Snapshot())
                 authored = Index_Authored_Objects(sprites);
 
             for (const auto& object : save_level->m_level_objects) {
@@ -881,14 +883,13 @@ bool Save::Save_Game(unsigned int save_slot, std::string description)
                 continue;
             }
 
-            SaveLevel* save_level = new SaveLevel();
-
-            // General info about the level
-            save_level->m_name = level->Get_Level_Name();
-            const auto& filename = level->Get_Filename();
-            save_level->m_source_filename = path_to_utf8(filename.filename());
-            save_level->m_source_user_level = filename.parent_path() == pResource_Manager->Get_User_Level_Directory();
-            save_level->m_authored_source = level->Get_Authored_Source();
+            std::optional<SaveLevel::Snapshot> snapshot;
+            if (!level->Get_Authored_Source().empty()) {
+                const auto& filename = level->Get_Filename();
+                snapshot = SaveLevel::Snapshot{path_to_utf8(filename.filename()), level->Get_Authored_Source(),
+                    filename.parent_path() == pResource_Manager->Get_User_Level_Directory()};
+            }
+            auto* save_level = new SaveLevel(level->Get_Level_Name(), std::move(snapshot));
 
             // Special treatment of the active level
             if (pActive_Level == level) {
@@ -1048,10 +1049,10 @@ Save* Save::Load(unsigned int save_slot)
     if (!savegame->m_levels.empty()) {
         for (SaveLevelList::iterator itr = savegame->m_levels.begin(); itr != savegame->m_levels.end(); ++itr) {
             SaveLevel* save_level = (*itr);
-            if (!save_level->m_authored_source.empty())
+            if (save_level->Get_Snapshot())
                 continue;
 
-            fs::path filename = pLevel_Manager->Get_Path(save_level->m_name);
+            fs::path filename = pLevel_Manager->Get_Path(save_level->Get_Name());
             if (filename.empty()) {
                 throw(InvalidLevelError("Empty level filename!"));
             }
@@ -1093,7 +1094,7 @@ std::string Save::Get_Description(unsigned int save_slot, bool only_description 
 
                 // if active level
                 if (level->m_player_position) {
-                    str_description += _(" -  Level ") + level->m_name;
+                    str_description += _(" -  Level ") + level->Get_Name();
                     found_active = true;
                     break;
                 }

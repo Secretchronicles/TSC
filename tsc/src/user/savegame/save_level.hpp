@@ -81,18 +81,23 @@ namespace TSC {
 
     class SaveLevel {
     public:
-        SaveLevel(void);
+        struct Snapshot {
+            std::string filename;
+            std::string xml;
+            bool user_level;
+        };
+
+        explicit SaveLevel(std::string name, std::optional<Snapshot> snapshot = std::nullopt);
         ~SaveLevel(void);
+
+        const std::string& Get_Name() const { return m_name; }
+        const std::optional<Snapshot>& Get_Snapshot() const { return m_snapshot; }
 
         void Save_To_Node(xmlpp::Element* p_parent_node);
         void Remove_Authored_Objects(SpriteManager& sprites) const;
         std::vector<PreparedSpawnedObject> Create_Spawned_Objects(SpriteManager& manager, int engine_version) const;
 
-        std::string m_name;
-        std::string m_source_filename;
-        std::string m_authored_source;
         std::set<std::pair<int, int>> m_removed_authored_objects;
-        bool m_source_user_level = false;
         // Only the active level stores the player position.
         std::optional<GLPoint> m_player_position;
         std::optional<Level::FlashlightConfig> m_flashlight_config;
@@ -109,6 +114,10 @@ namespace TSC {
         // Data a script writer wants to store
         // This is a list of key-value tables (one table per save event handler).
         std::vector<ScriptData> m_script_datas;
+
+    private:
+        std::string m_name;
+        std::optional<Snapshot> m_snapshot;
     };
 
     typedef vector<SaveLevel*> SaveLevelList;

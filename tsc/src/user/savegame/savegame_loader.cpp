@@ -440,23 +440,22 @@ void SavegameLoader::handle_information()
 
 void SavegameLoader::handle_level()
 {
-    auto p_savelevel = std::make_unique<SaveLevel>();
-
-    // Restore the general attributes.
-    p_savelevel->m_name         = m_current_properties["level_name"];
-    p_savelevel->m_source_filename = m_current_properties["source_filename"];
-    p_savelevel->m_source_user_level = SaveLevelObject::Read_Int(m_current_properties, "source_user_level") == 1;
+    const auto& name = m_current_properties["level_name"];
+    std::optional<SaveLevel::Snapshot> snapshot;
     const auto& encoded_source = m_current_properties["level_source"];
     if (!encoded_source.empty()) {
         auto source = Decode_Save_Base64(encoded_source);
         if (!source)
-            throw xmlpp::parse_error("Invalid embedded source for saved level '" + p_savelevel->m_name + "'");
-        const auto filename = utf8_to_path(p_savelevel->m_source_filename);
+            throw xmlpp::parse_error("Invalid embedded source for saved level '" + name + "'");
+        const auto& source_filename = m_current_properties["source_filename"];
+        const auto filename = utf8_to_path(source_filename);
         if (filename != filename.filename() ||
             (filename.extension() != ".tsclvl" && filename.extension() != ".smclvl"))
-            throw xmlpp::parse_error("Invalid level snapshot filename for saved level '" + p_savelevel->m_name + "'");
-        p_savelevel->m_authored_source = std::move(*source);
+            throw xmlpp::parse_error("Invalid level snapshot filename for saved level '" + name + "'");
+        const bool user_level = SaveLevelObject::Read_Int(m_current_properties, "source_user_level") == 1;
+        snapshot = SaveLevel::Snapshot{source_filename, std::move(*source), user_level};
     }
+    auto p_savelevel = std::make_unique<SaveLevel>(name, std::move(snapshot));
     if (m_current_properties.exists("removed_authored_objects")) {
         std::istringstream removed(m_current_properties["removed_authored_objects"]);
         removed.imbue(std::locale::classic());
@@ -481,7 +480,7 @@ void SavegameLoader::handle_level()
         const auto x = SaveLevelObject::Read_Float(m_current_properties, "player_posx");
         const auto y = SaveLevelObject::Read_Float(m_current_properties, "player_posy");
         if (!x || !y)
-            throw xmlpp::parse_error("Invalid active player position in saved level '" + p_savelevel->m_name + "'");
+            throw xmlpp::parse_error("Invalid active player position in saved level '" + p_savelevel->Get_Name() + "'");
 
         const bool has_active_level = std::any_of(mp_save->m_levels.begin(), mp_save->m_levels.end(),
             [](const SaveLevel* level) { return level->m_player_position.has_value(); });

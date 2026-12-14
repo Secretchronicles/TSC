@@ -182,7 +182,7 @@ bool SaveLevelObject::Matches_Type(const Sprite& sprite) const
 
 void SaveLevel::Remove_Authored_Objects(SpriteManager& sprites) const
 {
-    if (m_authored_source.empty() || m_removed_authored_objects.empty())
+    if (!m_snapshot || m_removed_authored_objects.empty())
         return;
 
     for (size_t index = sprites.objects.size(); index > 0; --index) {
@@ -322,7 +322,10 @@ bool Save_Sprite_State(const Sprite& sprite, xmlpp::Element* state)
 
 /* *** *** *** *** *** *** *** SaveLevel *** *** *** *** *** *** *** *** *** *** */
 
-SaveLevel::SaveLevel(void) = default;
+SaveLevel::SaveLevel(std::string name, std::optional<Snapshot> snapshot)
+    : m_name(std::move(name)), m_snapshot(std::move(snapshot))
+{
+}
 
 SaveLevel::~SaveLevel(void) = default;
 
@@ -391,16 +394,15 @@ void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
     // <level>
 #ifdef USE_LIBXMLPP3
     xmlpp::Element* p_node = p_parent_node->add_child_element("level");
-    Add_Property(p_node, "level_name", m_name);
 #else
     xmlpp::Element* p_node = p_parent_node->add_child("level");
-    Add_Property(p_node, "level_name", m_name);
 #endif
+    Add_Property(p_node, "level_name", Get_Name());
 
-    if (!m_authored_source.empty()) {
-        Add_Property(p_node, "source_filename", m_source_filename);
-        Add_Property(p_node, "source_user_level", m_source_user_level);
-        Add_Property(p_node, "level_source", Glib::Base64::encode(m_authored_source));
+    if (m_snapshot) {
+        Add_Property(p_node, "source_filename", m_snapshot->filename);
+        Add_Property(p_node, "source_user_level", m_snapshot->user_level);
+        Add_Property(p_node, "level_source", Glib::Base64::encode(m_snapshot->xml));
         if (!m_removed_authored_objects.empty()) {
             std::string removed;
             for (const auto& [tag, part] : m_removed_authored_objects)
@@ -480,7 +482,7 @@ void SaveLevel::Save_To_Node(xmlpp::Element* p_parent_node)
         if (sprite->m_authored_uid > 0)
             Add_Property(state, "authored_uid", sprite->m_authored_uid);
         // The exact authored source is embedded with the snapshot.
-        if (!m_authored_source.empty() && sprite->m_authored_tag > 0) {
+        if (m_snapshot && sprite->m_authored_tag > 0) {
             Add_Property(state, "authored_tag", sprite->m_authored_tag);
             Add_Property(state, "authored_part", sprite->m_authored_part);
         }

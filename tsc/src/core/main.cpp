@@ -237,8 +237,8 @@ int main(int argc, char** argv)
                 if (check_save) {
                     const std::unique_ptr<Save> save(Save::Load_From_File(filename));
                     for (const auto* level : save->m_levels) {
-                        if (!level->m_authored_source.empty())
-                            LevelLoader::Parse_Source(utf8_to_path(level->m_source_filename), level->m_authored_source);
+                        if (const auto& snapshot = level->Get_Snapshot())
+                            LevelLoader::Parse_Source(utf8_to_path(snapshot->filename), snapshot->xml);
                     }
                     cout << *iter << ": savegame version " << save->m_version << endl;
                 }
