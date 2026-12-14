@@ -68,6 +68,20 @@ grep -q 'name="engine_version" value="1000"' "$scratch/nested.tsclvl"
 grep -q 'name="posy" value="-200"' "$scratch/nested.tsclvl"
 grep -Fq '<![CDATA[$left = 1 < 2]]>' "$scratch/nested.tsclvl"
 
+cat > "$scratch/stray-properties.smclvl" <<'XML'
+<level>
+  <property><property name="engine_version" value="999"/></property>
+  <information><property name="engine_version" value="21"/></information>
+  <Property><property name="posx" value="999"/></Property>
+  <player><property name="posy" value="400"/></player>
+</level>
+XML
+"$tsc" --check-level "$scratch/stray-properties.smclvl" | grep -q 'engine version 21'
+"$tsc" --upgrade-level "$scratch/stray-properties.smclvl" > "$scratch/stray-properties.tsclvl"
+"$tsc" --check-level "$scratch/stray-properties.tsclvl" | grep -q 'engine version 48'
+grep -q '<property name="engine_version" value="999"' "$scratch/stray-properties.tsclvl"
+grep -q 'name="posy" value="-200"' "$scratch/stray-properties.tsclvl"
+
 artwork="$scratch/Custom Gold.png"
 if command -v cygpath >/dev/null 2>&1; then
     artwork="$(cygpath -m "$artwork")"

@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Keep ignored top-level properties from contaminating the
+		next section when loading or converting levels. (by Lauri Ojansivu)
+
 	* Fix: Detect missing menu layouts and core GUI resources in the
 		package smoke test. (by Lauri Ojansivu)
 

@@ -625,8 +625,14 @@ void LevelLoader::on_start_element(const Glib::ustring& name, const xmlpp::SaxPa
 void LevelLoader::on_end_element(const Glib::ustring& name)
 {
     // Only direct children can contribute top-level settings or objects.
-    if (m_xml_depth-- != 2 || name == "property" || name == "Property")
+    if (m_xml_depth-- != 2)
         return;
+
+    // Ignored top-level property tags must not carry metadata into the next section.
+    if (name == "property" || name == "Property") {
+        m_current_properties.clear();
+        return;
+    }
 
     if (name == "information") {
         if (m_seen_information)
