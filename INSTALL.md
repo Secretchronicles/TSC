@@ -92,7 +92,7 @@ install to.
   * This is not required if you have a precompiled mruby available
     that you want to use instead of TSC's included static mruby.
     Ruby is only used to build mruby.
-* The `pkg-config` program.
+* The `pkg-config` program (optional for CMake dependency discovery).
 * The `bison` program.
 * OpenGL.
 * GLEW OpenGL wrangler extension library.
@@ -100,9 +100,8 @@ install to.
 * The LibPNG library.
 * The DevIL library.
 * The Expat library.
-* The libxml++ library < 3.0.0. Versions >= 3.0.0 will not be
-  supported until the libxml++ developers provide a porting guide
-  from version 2.8 to version 3.0.
+* The libxml++ library with ABI 2.6 (default) or ABI 3.0
+  (configure with `-DUSE_LIBXMLPP3=ON`).
 * The Freetype library.
 * Boost >= 1.50.0 (to be exact: boost_system, boost_filesystem, boost_thread)
 * SFML >= 3.0.0
@@ -223,9 +222,12 @@ USE_SYSTEM_PODPARSER [OFF]
   scrdg statically.
 
 USE_LIBXMLPP3 [OFF]
-: Enabling this upgrades TSC's dependency from libxml++2.6 to
-  libxml++3.0. This is EXPERIMENTAL. If it breaks something,
-  file a bug. For now, TSC officially only supports libxml++2.6.
+: Selects the libxml++ 3.0 ABI. The Windows builds use this option.
+  Leave it OFF when building against the libxml++ 2.6 ABI.
+
+To check CMake's fallback library discovery, configure a fresh build directory
+with `-DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON`. CMake then locates the
+libxml++ headers and libraries directly and checks that they link.
 
 The following path options are available:
 

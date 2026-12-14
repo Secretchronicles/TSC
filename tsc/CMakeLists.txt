@@ -62,7 +62,7 @@ option(ENABLE_SCRIPT_DOCS "Build the scripting documentation" OFF)
 option(USE_SYSTEM_PODPARSER "Use the system's pod-cpp library" OFF)
 option(USE_SYSTEM_MRUBY "Use the system's mruby library" OFF)
 option(USE_SYSTEM_CEGUI "Use the system's CEGUI library" OFF)
-option(USE_LIBXMLPP3 "Use libxml++3.0 instead of libxml++2.6 (experimental)" OFF)
+option(USE_LIBXMLPP3 "Use the libxml++ 3.0 ABI instead of 2.6" OFF)
 
 ########################################
 # Compiler config
