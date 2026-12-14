@@ -225,7 +225,8 @@ USE_LIBXMLPP3 [OFF]
 : Selects the libxml++ 3.0 ABI. The Windows builds use this option.
   Leave it OFF when building against the libxml++ 2.6 ABI.
 
-To check CMake's fallback library discovery, configure a fresh build directory
+The native Windows release builds configure the entire game without pkg-config.
+To check the same fallback library discovery, configure a fresh build directory
 with `-DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON`. CMake then locates the
 libxml++ headers and libraries directly and checks that they link.
 

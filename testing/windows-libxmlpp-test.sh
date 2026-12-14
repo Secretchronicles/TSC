@@ -18,6 +18,9 @@ win32="$(matrix_entry win32)"
 grep -qF 'mingw-w64-ucrt-x86_64-libxml++' <<< "$win64"
 grep -qF 'msystem: MINGW32' <<< "$win32"
 grep -qF -- '-DUSE_LIBXMLPP3=ON' "$workflow"
+# Check the game build itself, not just the standalone finder probe.
+grep -A12 'name: Build TSC' "$workflow" |
+    grep -qF -- '-DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON'
 grep -qF 'bash testing/libxmlpp-link-test.sh 3.0 -G Ninja' "$workflow"
 grep -qF 'install-win32-dependencies.sh' "$workflow"
 grep -qF 'libxml++ libxml2 glibmm' "$root/.github/scripts/install-win32-dependencies.sh"

@@ -1,5 +1,8 @@
 2026-12-15  Lauri Ojansivu  <x@xet7.org>
 
+	* Exercise dependency discovery without pkg-config in the full native
+		Windows build. (by Lauri Ojansivu)
+
 	* Keep title and overworld screens independent of a gameplay scene.
 		Release level, camera, and editor bindings when a run ends.
 		(by Lauri Ojansivu)
