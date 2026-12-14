@@ -267,6 +267,12 @@ def test_replays(tsc, directory):
         <property name="posy" value="-96"/>
         <property name="type" value="massive"/>
       </sprite>
+      <sprite>
+        <property name="image" value="ground/castle_1/ground/top/1.png"/>
+        <property name="posx" value="230"/>
+        <property name="posy" value="-40"/>
+        <property name="type" value="massive"/>
+      </sprite>
       <script>
         crate, pip = UIDS[81], UIDS[82]
         died = false
@@ -285,7 +291,9 @@ def test_replays(tsc, directory):
       </script>
     </level>""", encoding="utf-8")
     crate_replay = directory / "crate-pip.replay"
-    run("UTC", "--record-replay", crate_replay, crate_pip)
+    output = run("UTC", "--record-replay", crate_replay, crate_pip)
+    frame_count = next(int(line.split()[1]) for line in output.splitlines() if line.startswith("Recorded "))
+    assert frame_count >= 80, output
     run("UTC", "--play-replay", crate_replay)
 
     platform_level = directory / "one-way-edge.tsclvl"
