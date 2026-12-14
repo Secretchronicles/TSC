@@ -46,33 +46,68 @@ namespace TSC {
 
 /* *** *** *** *** *** *** Furball *** *** *** *** *** *** *** *** *** *** *** */
 
-Furball::Furball(SpriteManager* sprite_manager)
-    : Enemy(sprite_manager)
+namespace {
+
+struct FurballSettings {
+    const char* artwork;
+    int points;
+    float ice_resistance;
+    float walk_speed;
+    float walk_gain;
+    float run_speed;
+    float run_gain;
+};
+
+const FurballSettings& Get_Settings(DefaultColor color)
 {
-    Furball::Init();
+    static constexpr FurballSettings brown{"brown", 10, 0.0f, 2.7f, 0.2f, 4.0f, 0.3f};
+    static constexpr FurballSettings blue{"blue", 50, 0.9f, 4.5f, 0.3f, 6.7f, 0.5f};
+    static constexpr FurballSettings boss{"boss", 2500, 1.0f, 4.0f, 0.6f, 6.0f, 0.8f};
+    switch (color) {
+    case COL_BLUE: return blue;
+    case COL_BLACK: return boss;
+    default: return brown;
+    }
 }
 
-Furball::Furball(XmlAttributes& attributes, SpriteManager* sprite_manager)
+} // namespace
+
+Furball::Furball(SpriteManager* sprite_manager, Coat coat)
+    : Furball(sprite_manager, coat == Coat::Blue ? COL_BLUE : COL_BROWN)
+{
+}
+
+Furball::Furball(SpriteManager* sprite_manager, DefaultColor color)
     : Enemy(sprite_manager)
 {
-    Furball::Init();
+    Init(color);
+}
 
-    // position
-    Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
+std::unique_ptr<Furball> Furball::Create_Authored(SpriteManager* manager, DefaultColor color)
+{
+    // Legacy level coordinates were set against the brown image before recoloring.
+    if (color == COL_BLACK)
+        return std::unique_ptr<Furball>(new FurballBoss(manager, COL_BROWN));
+    return std::make_unique<Furball>(manager);
+}
 
-    // color
-    Set_Color(static_cast<DefaultColor>(Get_Color_Id(attributes.fetch("color", Get_Color_Name(m_color_type)))));
+Furball* Furball::Create_From_XML(XmlAttributes& attributes, SpriteManager* sprite_manager)
+{
+    const auto color = static_cast<DefaultColor>(Get_Color_Id(attributes.fetch("color", Get_Color_Name(COL_BROWN))));
+    auto furball = Create_Authored(sprite_manager, color);
+    // Position and direction are shared by all authored variants.
+    furball->Set_Pos(string_to_float(attributes["posx"]), string_to_float(attributes["posy"]), true);
+    furball->Apply_Color(color);
+    furball->Set_Direction(Get_Direction_Id(attributes.fetch("direction", Get_Direction_Name(furball->m_start_direction))));
 
-    // direction
-    Set_Direction(Get_Direction_Id(attributes.fetch("direction", Get_Direction_Name(m_start_direction))));
+    if (furball->Is_Boss()) {
+        // Max downgrade count.
+        furball->Set_Max_Downgrade_Count(attributes.fetch<int>("max_downgrade_count", furball->m_max_downgrade_count));
 
-    if (m_type == TYPE_FURBALL_BOSS) {
-        // max downgrade count
-        Set_Max_Downgrade_Count(attributes.fetch<int>("max_downgrade_count", m_max_downgrade_count));
-
-        // level ends if killed
-        Set_Level_Ends_If_Killed(attributes.fetch<bool>("level_ends_if_killed", m_level_ends_if_killed));
+        // Level ends if killed.
+        furball->Set_Level_Ends_If_Killed(attributes.fetch<bool>("level_ends_if_killed", furball->m_level_ends_if_killed));
     }
+    return furball.release();
 }
 
 Furball::~Furball(void)
@@ -80,7 +115,7 @@ Furball::~Furball(void)
     //
 }
 
-void Furball::Init(void)
+void Furball::Init(DefaultColor color)
 {
     m_type = TYPE_FURBALL;
     m_name = "Furball";
@@ -95,7 +130,7 @@ void Furball::Init(void)
     m_level_ends_if_killed = true;
 
     m_color_type = COL_DEFAULT;
-    Set_Color(COL_BROWN);
+    Apply_Color(color);
     m_state = STA_FALL;
     Set_Moving_State(STA_WALK);
     Set_Direction(DIR_RIGHT);
@@ -103,15 +138,15 @@ void Furball::Init(void)
 
 Furball* Furball::Create_Copy() const
 {
-    Furball* furball = new Furball(m_sprite_manager);
+    auto furball = Create_Authored(m_sprite_manager, m_color_type);
     furball->Set_Pos(m_start_pos_x, m_start_pos_y, true);
-    furball->Set_Color(m_color_type);
+    furball->Apply_Color(m_color_type);
     furball->Set_Direction(m_start_direction);
-    if (m_type == TYPE_FURBALL_BOSS) {
+    if (Is_Boss()) {
         furball->Set_Max_Downgrade_Count(m_max_downgrade_count);
         furball->Set_Level_Ends_If_Killed(m_level_ends_if_killed);
     }
-    return furball;
+    return furball.release();
 }
 
 std::string Furball::Get_XML_Type_Name()
@@ -126,7 +161,7 @@ xmlpp::Element* Furball::Save_To_XML_Node(xmlpp::Element* p_element)
     Add_Property(p_node, "color", Get_Color_Name(m_color_type));
     Add_Property(p_node, "direction", Get_Direction_Name(m_start_direction));
 
-    if (m_type == TYPE_FURBALL_BOSS) {
+    if (Is_Boss()) {
         Add_Property(p_node, "max_downgrade_count", m_max_downgrade_count);
         Add_Property(p_node, "level_ends_if_killed", m_level_ends_if_killed);
     }
@@ -140,7 +175,7 @@ void Furball::Load_From_Savegame(SaveLevelObject* save_object)
     const auto color_name = save_object->Get_Value("furball_runtime_color");
     if (!color_name.empty()) {
         const auto color = Get_Color_Id(color_name);
-        if (color == COL_BROWN || color == COL_BLUE || color == COL_BLACK) {
+        if (!Is_Boss() && (color == COL_BROWN || color == COL_BLUE)) {
             const GLPoint saved_position(m_pos_x, m_pos_y);
             Set_Color(color);
             Set_Pos(saved_position.m_x, saved_position.m_y);
@@ -234,55 +269,41 @@ void Furball::Set_Direction(const ObjectDirection dir)
 
 void Furball::Set_Color(const DefaultColor& col)
 {
-    // already set
-    if (m_color_type == col) {
-        return;
-    }
+    if (!Is_Boss() && (col == COL_BROWN || col == COL_BLUE))
+        Apply_Color(col);
+}
 
-    if (col != COL_BROWN && col != COL_BLUE && col != COL_BLACK) {
-        cerr << "Error : Unknown Furball Color " << col << endl;
+void Furball::Apply_Color(DefaultColor col)
+{
+    if (m_color_type == col ||
+        (col != COL_BROWN && col != COL_BLUE && col != COL_BLACK))
         return;
-    }
 
     Clear_Images();
     m_color_type = col;
-    m_type = col == COL_BLACK ? TYPE_FURBALL_BOSS : TYPE_FURBALL;
-    std::string filename_dir;
-
-    if (m_color_type == COL_BROWN) {
-        filename_dir = "brown";
-
-        m_kill_points = 10;
-        m_fire_resistant = false;
-        m_ice_resistance = 0.0f;
-        m_can_be_hit_from_shell = true;
-    }
-    else if (m_color_type == COL_BLUE) {
-        filename_dir = "blue";
-
-        m_kill_points = 50;
-        m_fire_resistant = false;
-        m_ice_resistance = 0.9f;
-        m_can_be_hit_from_shell = true;
-    }
-    else if (m_color_type == COL_BLACK) {
-        filename_dir = "boss";
-        m_kill_points = 2500;
-        m_fire_resistant = true;
-        m_ice_resistance = 1.0f;
-        m_can_be_hit_from_shell = false;
-    }
+    const auto& settings = Get_Settings(col);
+    m_type = Is_Boss() ? TYPE_FURBALL_BOSS : TYPE_FURBALL;
+    const std::string filename_dir = settings.artwork;
+    m_kill_points = settings.points;
+    m_fire_resistant = Is_Boss();
+    m_ice_resistance = settings.ice_resistance;
+    m_can_be_hit_from_shell = !Is_Boss();
 
     Update_Velocity_Max();
 
     Add_Image_Set("walk", "enemy/furball/" + filename_dir + "/walk.imgset");
     Add_Image_Set("turn", "enemy/furball/" + filename_dir + "/turn.imgset", 0, &m_turn_start, &m_turn_end);
     Add_Image_Set("dead", "enemy/furball/" + filename_dir + "/dead.imgset");
-    if (m_type == TYPE_FURBALL_BOSS) {
+    if (Is_Boss()) {
         Add_Image_Set("hit", "enemy/furball/" + filename_dir + "/hit.imgset");
     }
 
     Set_Image_Set("walk", true);
+}
+
+bool Furball::Is_Boss() const
+{
+    return m_color_type == COL_BLACK;
 }
 
 bool Furball::Set_Gravity_Direction(ObjectDirection direction)
@@ -323,132 +344,127 @@ void Furball::Turn_Around(ObjectDirection col_dir /* = DIR_UNDEFINED */)
     }
 }
 
-void Furball::DownGrade(bool force /* = false */)
+void Furball::Stomp()
 {
-    if (!force && m_type != TYPE_FURBALL_BOSS && m_stomp_hits_left > 1) {
+    if (m_stomp_hits_left > 1) {
         --m_stomp_hits_left;
         Generate_Hit_Animation();
-        return;
     }
-
-    // boss
-    if (!force && m_type == TYPE_FURBALL_BOSS) {
-        // can not get hit if staying or running
-        if (m_state == STA_STAY || m_state == STA_RUN) {
-            return;
-        }
-
-        // Increment number of times hit
-        m_downgrade_count++;
-
-        // Issue the Downgrade event
-        Scripting::DowngradeEvent evt(m_downgrade_count, m_max_downgrade_count);
-        evt.Fire(*this);
-
-        // die
-        if (m_downgrade_count == m_max_downgrade_count) {
-            Set_Dead(true);
-        }
-        else {
-            Generate_Hit_Animation();
-            // set hit image
-            if(m_type == TYPE_FURBALL_BOSS) {
-                Set_Image_Set("hit");
-            }
-            Set_Moving_State(STA_STAY);
-        }
-    }
-    // normal
     else {
         Set_Dead(true);
     }
+}
 
-    if (m_dead) {
-        m_massive_type = MASS_PASSIVE;
-        m_counter = 0.0f;
-        m_velx = 0.0f;
-        m_vely = 0.0f;
-        // dead image
-        Set_Image_Set("dead");
+void FurballBoss::Stomp()
+{
+    // Do not take another hit while recovering or charging.
+    if (m_state == STA_STAY || m_state == STA_RUN)
+        return;
 
-        // default stomp death
-        if (!force || m_type == TYPE_FURBALL_BOSS) {
-            Generate_Hit_Animation();
+    // Increment the count before issuing the downgrade event.
+    ++m_downgrade_count;
+    Scripting::DowngradeEvent event(m_downgrade_count, m_max_downgrade_count);
+    event.Fire(*this);
 
-            if (m_type != TYPE_FURBALL_BOSS) {
-                Set_Scale_Directions(true, false, true, true);
-            }
-            else {
-                // set scaling for death animation
-                Set_Scale_Affects_Rect(true);
-
-                if (m_level_ends_if_killed) {
-                    // fade out music
-                    pAudio->Fadeout_Music(500);
-                    // play finish music
-                    pAudio->Play_Music("game/courseclear_A.ogg", false, false);
-                }
-            }
-        }
-        // falling death
-        else {
-            Set_Rotation_Z(180);
-            Set_Scale_Directions(true, true, true, true);
-        }
+    if (m_downgrade_count == m_max_downgrade_count) {
+        Set_Dead(true);
+    }
+    else {
+        Generate_Hit_Animation();
+        Set_Image_Set("hit");
+        Set_Moving_State(STA_STAY);
     }
 }
 
-void Furball::Update_Normal_Dying()
+void Furball::Start_Stomp_Death()
 {
-    // boss
-    if (m_type == TYPE_FURBALL_BOSS) {
-        if (m_scale_x > 0.1f) {
-            float speed_x = pFramerate->m_speed_factor * 10.0f;
+    Set_Scale_Directions(true, false, true, true);
+}
 
-            if (m_direction == DIR_LEFT) {
-                speed_x *= -1;
-            }
+void FurballBoss::Start_Stomp_Death()
+{
+    // Scaling the collision rectangle is part of the boss death animation.
+    Set_Scale_Affects_Rect(true);
+    if (m_level_ends_if_killed) {
+        pAudio->Fadeout_Music(500);
+        pAudio->Play_Music("game/courseclear_A.ogg", false, false);
+    }
+}
 
-            Add_Rotation_Z(speed_x);
-            Add_Scale(-pFramerate->m_speed_factor * 0.025f);
+void Furball::DownGrade(bool force /* = false */)
+{
+    if (force)
+        Set_Dead(true);
+    else
+        Stomp();
 
-            // star animation
-            if (m_dying_counter >= 1.0f) {
-                Generate_Smoke(static_cast<unsigned int>(m_dying_counter), 0.3f);
-                m_dying_counter -= static_cast<int>(m_dying_counter);
-            }
+    if (!m_dead)
+        return;
 
-            // finished scale out animation
-            if (m_scale_x <= 0.1f) {
-                // sound
-                pAudio->Play_Sound(m_kill_sound);
+    m_massive_type = MASS_PASSIVE;
+    m_counter = 0.0f;
+    m_velx = 0.0f;
+    m_vely = 0.0f;
+    // Dead image.
+    Set_Image_Set("dead");
 
-                // star explosion animation
-                Generate_Smoke(30);
+    // A stomp and every boss death use the variant's death animation.
+    if (!force || Is_Boss()) {
+        Generate_Hit_Animation();
+        Start_Stomp_Death();
+    }
+    else {
+        // Falling death.
+        Set_Rotation_Z(180);
+        Set_Scale_Directions(true, true, true, true);
+    }
+}
 
-                // set empty image
-                MovingSprite::Set_Image(NULL, false, false);
-                // reset counter
-                m_dying_counter = 0;
-            }
+void FurballBoss::Update_Normal_Dying()
+{
+    if (m_scale_x > 0.1f) {
+        float speed_x = pFramerate->m_speed_factor * 10.0f;
+
+        if (m_direction == DIR_LEFT) {
+            speed_x *= -1;
         }
-        // after scale animation
-        else {
-            // wait some time
-            if (m_dying_counter > 20.0f) {
-                if (m_level_ends_if_killed) {
-                    // exit level
-                    pLevel_Manager->Finish_Level();
-                }
 
-                // reset scaling
-                Set_Scale_Affects_Rect(false);
-            }
+        Add_Rotation_Z(speed_x);
+        Add_Scale(-pFramerate->m_speed_factor * 0.025f);
+
+        // star animation
+        if (m_dying_counter >= 1.0f) {
+            Generate_Smoke(static_cast<unsigned int>(m_dying_counter), 0.3f);
+            m_dying_counter -= static_cast<int>(m_dying_counter);
+        }
+
+        // finished scale out animation
+        if (m_scale_x <= 0.1f) {
+            // sound
+            pAudio->Play_Sound(m_kill_sound);
+
+            // star explosion animation
+            Generate_Smoke(30);
+
+            // set empty image
+            MovingSprite::Set_Image(NULL, false, false);
+            // reset counter
+            m_dying_counter = 0;
         }
     }
-    // normal
-    else
-        Enemy::Update_Normal_Dying();
+    // after scale animation
+    else {
+        // wait some time
+        if (m_dying_counter > 20.0f) {
+            if (m_level_ends_if_killed) {
+                // exit level
+                pLevel_Manager->Finish_Level();
+            }
+
+            // reset scaling
+            Set_Scale_Affects_Rect(false);
+        }
+    }
 }
 
 void Furball::Set_Moving_State(MovingSpriteState new_state)
@@ -495,6 +511,41 @@ void Furball::Update(void)
 
     Update_Animation();
 
+    Update_Special_Movement();
+
+    if (m_state != STA_STAY) {
+        // if turn around image
+        if (m_curr_img >= m_turn_start && m_curr_img <= m_turn_end) {
+            m_anim_counter += pFramerate->m_elapsed_ticks;
+
+            // back to normal animation
+            if (m_anim_counter >= 200) {
+                Set_Image_Set("walk");
+                Update_Rotation_Hor();
+            }
+            // rotate the turn image
+            else if (m_anim_counter >= 100) {
+                Update_Rotation_Hor();
+            }
+        }
+        else if (Get_Gravity_Direction() == DIR_DOWN) {
+            Update_Velocity();
+        }
+        else {
+            const auto gravity = Get_Gravity_Direction();
+            float& tangent_velocity = gravity == DIR_UP ? m_velx : m_vely;
+            const float tangent_sign = gravity == DIR_LEFT ? 1.0f : -1.0f;
+            const float desired_velocity = (m_direction == DIR_LEFT ? -1.0f : 1.0f) * tangent_sign * m_velx_max;
+            const float step = m_velx_gain * pFramerate->m_speed_factor;
+            tangent_velocity += std::clamp(desired_velocity - tangent_velocity, -step, step);
+            if (m_velx_max > 0.0f)
+                Set_Animation_Speed(std::abs(tangent_velocity) / m_velx_max);
+        }
+    }
+}
+
+void FurballBoss::Update_Special_Movement()
+{
     if (m_state == STA_STAY) {
         m_counter_hit += pFramerate->m_speed_factor;
 
@@ -546,8 +597,6 @@ void Furball::Update(void)
         // running particles
         m_running_particle_counter += pFramerate->m_speed_factor * 1.5f;
 
-
-
         // create particles
         if (m_running_particle_counter >= 1.0f) {
             auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
@@ -583,39 +632,9 @@ void Furball::Update(void)
             m_running_particle_counter -= static_cast<int>(m_running_particle_counter);
         }
     }
-
-    if (m_state != STA_STAY) {
-        // if turn around image
-        if (m_curr_img >= m_turn_start && m_curr_img <= m_turn_end) {
-            m_anim_counter += pFramerate->m_elapsed_ticks;
-
-            // back to normal animation
-            if (m_anim_counter >= 200) {
-                Set_Image_Set("walk");
-                Update_Rotation_Hor();
-            }
-            // rotate the turn image
-            else if (m_anim_counter >= 100) {
-                Update_Rotation_Hor();
-            }
-        }
-        else if (Get_Gravity_Direction() == DIR_DOWN) {
-            Update_Velocity();
-        }
-        else {
-            const auto gravity = Get_Gravity_Direction();
-            float& tangent_velocity = gravity == DIR_UP ? m_velx : m_vely;
-            const float tangent_sign = gravity == DIR_LEFT ? 1.0f : -1.0f;
-            const float desired_velocity = (m_direction == DIR_LEFT ? -1.0f : 1.0f) * tangent_sign * m_velx_max;
-            const float step = m_velx_gain * pFramerate->m_speed_factor;
-            tangent_velocity += std::clamp(desired_velocity - tangent_velocity, -step, step);
-            if (m_velx_max > 0.0f)
-                Set_Animation_Speed(std::abs(tangent_velocity) / m_velx_max);
-        }
-    }
 }
 
-void Furball::Generate_Smoke(unsigned int amount /* = 1 */, float particle_scale /* = 0.4f */) const
+void FurballBoss::Generate_Smoke(unsigned int amount /* = 1 */, float particle_scale /* = 0.4f */) const
 {
     // animation
     auto anim = std::make_unique<ParticleEmitter>(m_sprite_manager);
@@ -633,39 +652,36 @@ void Furball::Generate_Smoke(unsigned int amount /* = 1 */, float particle_scale
         m_sprite_manager->Add_Animation(std::move(anim));
 }
 
-void Furball::Update_Velocity_Max(void)
+void Furball::Update_Velocity_Max()
 {
-    if (m_state == STA_STAY) {
+    const auto& settings = Get_Settings(m_color_type);
+    switch (m_state) {
+    case STA_STAY:
         m_velx_max = 0.0f;
         m_velx_gain = 0.0f;
+        break;
+    case STA_WALK:
+        m_velx_max = settings.walk_speed;
+        m_velx_gain = settings.walk_gain;
+        break;
+    case STA_RUN:
+        m_velx_max = settings.run_speed;
+        m_velx_gain = settings.run_gain;
+        break;
+    default: break;
     }
-    else if (m_state == STA_WALK) {
-        if (m_color_type == COL_BROWN) {
-            m_velx_max = 2.7f;
-            m_velx_gain = 0.2f;
-        }
-        else if (m_color_type == COL_BLUE) {
-            m_velx_max = 4.5f;
-            m_velx_gain = 0.3f;
-        }
-        else if (m_color_type == COL_BLACK) {
-            m_velx_max = 4.0f + (m_downgrade_count * 1.0f);
-            m_velx_gain = 0.6f + (m_downgrade_count * 0.15f);
-        }
+}
+
+void FurballBoss::Update_Velocity_Max()
+{
+    Furball::Update_Velocity_Max();
+    if (m_state == STA_WALK) {
+        m_velx_max += m_downgrade_count;
+        m_velx_gain += m_downgrade_count * 0.15f;
     }
     else if (m_state == STA_RUN) {
-        if (m_color_type == COL_BROWN) {
-            m_velx_max = 4.0f;
-            m_velx_gain = 0.3f;
-        }
-        else if (m_color_type == COL_BLUE) {
-            m_velx_max = 6.7f;
-            m_velx_gain = 0.5f;
-        }
-        else if (m_color_type == COL_BLACK) {
-            m_velx_max = 6.0f + (m_downgrade_count * 1.4f);
-            m_velx_gain = 0.8f + (m_downgrade_count * 0.25f);
-        }
+        m_velx_max += m_downgrade_count * 1.4f;
+        m_velx_gain += m_downgrade_count * 0.25f;
     }
 }
 
@@ -825,7 +841,7 @@ void Furball::Editor_Activate(void)
     combobox->setText(UTF8_(Get_Direction_Name(m_start_direction).c_str()));
     combobox->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&Furball::Editor_Direction_Select, this));
 
-    if (m_type == TYPE_FURBALL_BOSS) {
+    if (Is_Boss()) {
         // max downgrades
         CEGUI::Editbox* editbox = static_cast<CEGUI::Editbox*>(wmgr.createWindow("TSCLook256/Editbox", "editor_furball_max_downgrade_count"));
         pLevel_Editor->Add_Config_Widget(UTF8_("Downgrades"), UTF8_("Downgrades until death"), editbox);
@@ -913,7 +929,10 @@ std::string Furball::Create_Name(void) const
 namespace TSC {
 namespace {
 
-const bool registered_furball = Register_Level_Object<Furball>("enemy", "furball");
+const bool registered_furball = Register_Level_Object("enemy", "furball",
+    [](XmlAttributes& attributes, int, SpriteManager* manager) -> std::vector<Sprite*> {
+        return {Furball::Create_From_XML(attributes, manager)};
+    });
 
 } // namespace
 } // namespace TSC

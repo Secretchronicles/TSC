@@ -4126,7 +4126,7 @@ bool LevelPlayer::Try_Lemon_Hit(Enemy& enemy, ObjectDirection direction)
         return false;
 
     if (dynamic_cast<const Rokko*>(&enemy) || dynamic_cast<const ArmyBoss*>(&enemy) ||
-        enemy.Get_Save_Type() == TYPE_FURBALL_BOSS)
+        dynamic_cast<const FurballBoss*>(&enemy))
         return false;
 
     if (direction == DIR_DOWN &&

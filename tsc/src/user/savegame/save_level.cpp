@@ -133,16 +133,7 @@ bool SaveLevelObject::Matches_Type(const Sprite& sprite) const
 {
     if (m_type == TYPE_FURBALL || m_type == TYPE_FURBALL_BOSS) {
         const auto* furball = dynamic_cast<const Furball*>(&sprite);
-        if (!furball)
-            return false;
-
-        const bool saved_boss = m_type == TYPE_FURBALL_BOSS;
-        if (furball->Is_Boss() == saved_boss)
-            return true;
-
-        // A saved color change can switch the variant of an authored Furball.
-        const auto color = Get_Value("furball_runtime_color");
-        return saved_boss ? color == "black" : color == "brown" || color == "blue";
+        return furball && furball->Is_Boss() == (m_type == TYPE_FURBALL_BOSS);
     }
 
     switch (m_type) {

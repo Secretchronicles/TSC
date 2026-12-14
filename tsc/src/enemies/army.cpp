@@ -540,7 +540,7 @@ namespace TSC {
                 gp_hud->Add_Points(enemy->m_kill_points, x, y);
         };
 
-        if (enemy->Get_Save_Type() == TYPE_FURBALL_BOSS && m_army_state == ARMY_SHELL_RUN) {
+        if (dynamic_cast<FurballBoss*>(enemy) && m_army_state == ARMY_SHELL_RUN) {
             if (enemy->m_state == STA_STAY || enemy->m_state == STA_RUN) {
                 pAudio->Play_Sound("enemy/boss/furball/hit_failed.wav");
                 return false;
@@ -669,7 +669,7 @@ namespace TSC {
             if (dynamic_cast<Gee*>(obj)) {
                 return in_shell ? COL_VTYPE_INTERNAL : COL_VTYPE_NOT_VALID;
             }
-            if (dynamic_cast<Ball*>(obj) || obj->Get_Save_Type() == TYPE_FURBALL_BOSS) {
+            if (dynamic_cast<Ball*>(obj) || dynamic_cast<FurballBoss*>(obj)) {
                 return COL_VTYPE_BLOCKING;
             }
 
@@ -863,7 +863,7 @@ void Army::Handle_Collision_Enemy(ObjectCollision* collision)
         }
 
         const bool hit = Hit_Enemy(enemy);
-        if (enemy->Get_Save_Type() == TYPE_FURBALL_BOSS && !enemy->m_dead) {
+        if (dynamic_cast<FurballBoss*>(enemy) && !enemy->m_dead) {
             if (collision->m_direction == DIR_RIGHT) {
                 Set_Direction(DIR_LEFT);
                 m_velx = -m_velx_max;

@@ -1,3 +1,9 @@
+2026-12-15  Lauri Ojansivu  <x@xet7.org>
+
+	* Separate Furball Boss behavior and share settings for brown and blue
+		Furballs. Deprecate Ruby recoloring and use IceFurball for the six
+		spawns in Sauer 2-15. (by Lauri Ojansivu)
+
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
 	* Revert the original Furball variant split. (by Lauri Ojansivu)

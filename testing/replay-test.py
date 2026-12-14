@@ -69,6 +69,61 @@ def check_video(path, expected_size=None):
         assert not stream.read(1), "Unexpected extra video data"
 
 
+def test_furballs(run, directory):
+    level = directory / "furballs.tsclvl"
+    enemies = "".join(f"""
+      <enemy>
+        <property name="uid" value="{uid}"/>
+        <property name="type" value="furball"/>
+        <property name="color" value="{color}"/>
+        <property name="posx" value="{x}"/>
+        <property name="posy" value="-200"/>
+        <property name="max_downgrade_count" value="3"/>
+        <property name="level_ends_if_killed" value="0"/>
+      </enemy>
+    """ for uid, color, x in ((91, "brown", 600), (92, "blue", 800), (93, "black", 1000)))
+    level.write_text(LEVEL_START + enemies + """
+      <script>
+        raise "authored brown Furball changed" unless UIDS[91].color == :brown
+        raise "authored ice Furball changed" unless UIDS[92].color == :blue
+        boss = UIDS[93]
+        raise "authored boss changed" unless boss.boss? &amp;&amp; boss.max_downgrade_count == 3
+        raise "scripted boss changed" unless FurballBoss.new.boss?
+
+        # Compare the old and new spawn used in sauer2_15.
+        old = Furball.new
+        old.start_at(4200, -200)
+        old.show
+        old.color = :blue
+        old.start_direction = :left
+        ice = IceFurball.new
+        ice.start_at(4200, -200)
+        ice.show
+        ice.start_direction = :left
+        raise "ice spawn changed" unless ice.color == :blue &amp;&amp;
+          ice.collision_rect == old.collision_rect &amp;&amp; ice.start_direction == old.start_direction
+
+        begin
+          ice.color = :black
+          raise "ordinary Furball turned into a boss"
+        rescue ArgumentError
+        end
+
+        hits = []
+        boss.on_downgrade { |count, limit| hits &lt;&lt; [count, limit] }
+        boss.downgrade
+        boss.downgrade
+        raise "boss hit or recovery changed" unless hits == [[1, 3]]
+        Timer.every(31) { Level.finish(false) }
+      </script>
+    </level>
+    """, encoding="utf-8")
+    replay = directory / "furballs.replay"
+    output = run("UTC", "--record-replay", replay, level, summary="Recorded 1 frames (0:00.031)")
+    assert "Furball#color= is deprecated" in output, output
+    run("UTC", "--play-replay", replay, summary="Played 1 frames (0:00.031)")
+
+
 def test_replays(tsc, directory):
     environment = dict(os.environ)
     environment.setdefault("TSC_DATA_DIR", str(Path(__file__).resolve().parents[1] / "tsc/data"))
@@ -95,6 +150,8 @@ def test_replays(tsc, directory):
             results = sorted((first.result(), second.result()), key=lambda result: result.returncode)
         assert [result.returncode for result in results] == [0, 1], [result.stdout for result in results]
         assert expected_error in results[1].stdout, results[1].stdout
+
+    test_furballs(run, directory)
 
     bad_level = directory / "bad.tsclvl"
     bad_level.write_text("<level><settings></level>\n", encoding="utf-8")

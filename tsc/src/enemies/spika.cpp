@@ -258,7 +258,7 @@ CollisionValidType Spika::Validate_Collision(Sprite* obj)
 
     if (obj->m_massive_type == MASS_MASSIVE) {
         if (dynamic_cast<const Rokko*>(obj) || dynamic_cast<const Gee*>(obj) ||
-            dynamic_cast<const ArmyBoss*>(obj) || obj->Get_Save_Type() == TYPE_FURBALL_BOSS ||
+            dynamic_cast<const ArmyBoss*>(obj) || dynamic_cast<const FurballBoss*>(obj) ||
             dynamic_cast<const StaticEnemy*>(obj)) {
             return COL_VTYPE_NOT_VALID;
         }
@@ -334,7 +334,7 @@ void Spika::Handle_Collision_Enemy(ObjectCollision* collision)
         DownGrade(true);
     }
     // state change for furball boss
-    else if (enemy->Get_Save_Type() == TYPE_FURBALL_BOSS) {
+    else if (dynamic_cast<FurballBoss*>(enemy)) {
         enemy->DownGrade();
         // also hits us
         DownGrade(true);

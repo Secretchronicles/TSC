@@ -384,7 +384,7 @@ CollisionValidType Spikeball::Validate_Collision(Sprite* obj)
         if (dynamic_cast<const Flyon*>(obj) || dynamic_cast<const Rokko*>(obj) ||
             dynamic_cast<const Gee*>(obj) || dynamic_cast<const Spika*>(obj) ||
             dynamic_cast<const StaticEnemy*>(obj) || dynamic_cast<const ArmyBoss*>(obj) ||
-            obj->Get_Save_Type() == TYPE_FURBALL_BOSS) {
+            dynamic_cast<const FurballBoss*>(obj)) {
             return COL_VTYPE_NOT_VALID;
         }
         return COL_VTYPE_BLOCKING;

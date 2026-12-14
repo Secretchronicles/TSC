@@ -256,7 +256,7 @@ CollisionValidType StaticEnemy::Validate_Collision(Sprite* obj)
 {
     if (obj->m_massive_type == MASS_MASSIVE) {
         if (dynamic_cast<const Rokko*>(obj) || dynamic_cast<const Gee*>(obj) ||
-            dynamic_cast<const ArmyBoss*>(obj) || obj->Get_Save_Type() == TYPE_FURBALL_BOSS ||
+            dynamic_cast<const ArmyBoss*>(obj) || dynamic_cast<const FurballBoss*>(obj) ||
             dynamic_cast<const Spikeball*>(obj)) {
             return COL_VTYPE_NOT_VALID;
         }

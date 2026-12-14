@@ -29,15 +29,14 @@ namespace TSC {
      */
     class Furball : public Enemy {
     public:
-        // constructor
-        Furball(SpriteManager* sprite_manager);
-        // create from stream
-        Furball(XmlAttributes& attributes, SpriteManager* sprite_manager);
+        enum class Coat { Brown, Blue };
+
+        explicit Furball(SpriteManager* sprite_manager, Coat coat = Coat::Brown);
+        // Read old level and editor records through the shared Furball XML format.
+        static Furball* Create_From_XML(XmlAttributes& attributes, SpriteManager* sprite_manager);
         // destructor
         virtual ~Furball(void);
 
-        // init defaults
-        void Init(void);
         bool Set_Gravity_Direction(ObjectDirection direction) override;
         // copy
         Furball* Create_Copy() const override;
@@ -79,11 +78,9 @@ namespace TSC {
 
         // Set Direction
         virtual void Set_Direction(const ObjectDirection dir);
-        /* set color
-         * brown = normal, blue = ice, black = boss
-        */
+        // Legacy recoloring for ordinary Furballs.
         void Set_Color(const DefaultColor& col);
-        bool Is_Boss() const { return m_type == TYPE_FURBALL_BOSS; }
+        bool Is_Boss() const;
 
         /* Move into the opposite Direction
          * if col_dir is given only turns around if the collision direction is in front
@@ -94,8 +91,6 @@ namespace TSC {
          * force : usually dies or a complete downgrade
         */
         virtual void DownGrade(bool force = false);
-        // Special normal dying for furball boss
-        virtual void Update_Normal_Dying(void);
 
         // set the moving state
         void Set_Moving_State(MovingSpriteState new_state);
@@ -103,11 +98,8 @@ namespace TSC {
         // update
         virtual void Update(void);
 
-        // Generates Star Particles (only used if boss)
-        void Generate_Smoke(unsigned int amount = 1, float particle_scale = 0.4f) const;
-
         // update maximum velocity values
-        void Update_Velocity_Max(void);
+        virtual void Update_Velocity_Max();
 
         /* Validate the given collision object
          * returns 0 if not valid
@@ -142,10 +134,22 @@ namespace TSC {
         virtual std::string Create_Name(void) const;
 
     protected:
+        Furball(SpriteManager* sprite_manager, DefaultColor color);
+        virtual void Stomp();
+        virtual void Start_Stomp_Death();
+        virtual void Update_Special_Movement() {}
 
         virtual std::string Get_XML_Type_Name();
 
     private:
+        // Initialize common state before applying the selected variant.
+        void Init(DefaultColor color);
+        static std::unique_ptr<Furball> Create_Authored(SpriteManager* manager, DefaultColor color);
+
+        void Apply_Color(DefaultColor color);
+
+    protected:
+
         // counter if hit (only used if boss)
         float m_counter_hit;
         // counter if running (only used if boss)
@@ -165,6 +169,24 @@ namespace TSC {
         // images offsets
         int m_turn_start;
         int m_turn_end;
+    };
+
+    class FurballBoss final : public Furball {
+    public:
+        explicit FurballBoss(SpriteManager* manager) : Furball(manager, COL_BLACK) {}
+
+    protected:
+        void Stomp() override;
+        void Start_Stomp_Death() override;
+        void Update_Normal_Dying() override;
+        void Update_Special_Movement() override;
+        void Update_Velocity_Max() override;
+
+        void Generate_Smoke(unsigned int amount = 1, float particle_scale = 0.4f) const;
+
+    private:
+        friend class Furball;
+        FurballBoss(SpriteManager* manager, DefaultColor initial_color) : Furball(manager, initial_color) {}
     };
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

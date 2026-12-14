@@ -5354,14 +5354,13 @@ UIDS[653].on_activate do
     ))
 
   timer = Timer.new(400, true) {
-      fb = Furball.new
+      fb = IceFurball.new
       fb.start_at(4200, -200)
       fb.show
-      fb.color = :blue
       fb.start_direction = :left
       furball_count = furball_count + 1
       if furball_count &gt; 5
-        timer.stop!
+        timer.stop
       end
       
   }
