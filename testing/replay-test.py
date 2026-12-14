@@ -214,6 +214,48 @@ def test_replays(tsc, directory):
         run("UTC", "--record-replay", replay_path, army_level, summary="Recorded 8 frames (0:00.250)")
         run("UTC", "--play-replay", replay_path, summary="Played 8 frames (0:00.250)")
 
+    for blocked in (False, True):
+        level = directory / f"bat-visible-target-{blocked}.tsclvl"
+        level.write_text(LEVEL_START + f"""
+          <enemy>
+            <property name="uid" value="81"/>
+            <property name="type" value="bat"/>
+            <property name="posx" value="500"/>
+            <property name="posy" value="-160"/>
+          </enemy>
+          <sprite>
+            <property name="uid" value="82"/>
+            <property name="image" value="ground/castle_1/ground/top/1.png"/>
+            <property name="posx" value="450"/>
+            <property name="posy" value="-160"/>
+            <property name="type" value="{"massive" if blocked else "passive"}"/>
+          </sprite>
+          <script>
+            Level.gravity_scale = 0
+            bat, wall = UIDS[81], UIDS[82]
+            actor = Level.spawn_player(660, -160, {{left: 'j', right: 'k'}})
+            bx, by, bw, bh = bat.collision_rect
+            [[Player, -120], [actor, 155], [wall, -65]].each do |target, offset|
+              x, y, w, h = target.collision_rect
+              target.x += bx + bw / 2 + offset - x - w / 2
+              target.y += by + bh / 2 - y - h / 2
+            end
+            frames = 0
+            Timer.every(31) do
+              frames += 1
+              if frames == 4
+                if bat.velocity_x * {1 if blocked else -1} &gt; 0
+                  Level.finish(false)
+                end
+              end
+              Level.finish(false) if frames == 12
+            end
+          </script>
+        </level>""", encoding="utf-8")
+        replay = directory / f"bat-visible-target-{blocked}.replay"
+        run("UTC", "--record-replay", replay, level, summary="Recorded 4 frames (0:00.125)")
+        run("UTC", "--play-replay", replay, summary="Played 4 frames (0:00.125)")
+
     boss_wall = directory / "army-boss-wall.tsclvl"
     boss_wall.write_text(LEVEL_START + """
       <enemy>
