@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Exercise the Army Boss shell rebound in replay tests.
+		(by Lauri Ojansivu)
+
 	* Exercise Larry’s falling crate collision in replay tests.
 		(by Lauri Ojansivu)
 

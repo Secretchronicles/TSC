@@ -214,6 +214,49 @@ def test_replays(tsc, directory):
         run("UTC", "--record-replay", replay_path, army_level, summary="Recorded 8 frames (0:00.250)")
         run("UTC", "--play-replay", replay_path, summary="Played 8 frames (0:00.250)")
 
+    boss_wall = directory / "army-boss-wall.tsclvl"
+    boss_wall.write_text(LEVEL_START + """
+      <enemy>
+        <property name="uid" value="81"/>
+        <property name="type" value="armyboss"/>
+        <property name="posx" value="420"/>
+        <property name="posy" value="-220"/>
+      </enemy>
+      <sprite>
+        <property name="uid" value="82"/>
+        <property name="image" value="ground/castle_1/ground/top/1.png"/>
+        <property name="posx" value="620"/>
+        <property name="posy" value="-220"/>
+        <property name="type" value="massive"/>
+      </sprite>
+      <script>
+        Level.gravity_scale = 0
+        boss, wall = UIDS[81], UIDS[82]
+        boss.max_hits = 1
+        boss.downgrade
+        attempted = false
+        Timer.every(31) do
+          if !attempted &amp;&amp; boss.shell_moving?
+            x, y, _, h = wall.collision_rect
+            bx, by, bw, bh = boss.collision_rect
+            boss.x += x - bx - bw - 2
+            boss.y += y + h / 2 - by - bh / 2
+            boss.direction = :right
+            boss.velocity_x = 12
+            boss.velocity_y = -1
+            attempted = true
+          elsif attempted &amp;&amp; boss.direction == :left
+            raise "Army Boss left shell mode before the rebound" unless boss.shell_moving?
+            Level.finish(false)
+          end
+        end
+        Timer.every(4000) { Level.finish(false) }
+      </script>
+    </level>""", encoding="utf-8")
+    boss_replay = directory / "army-boss-wall.replay"
+    run("UTC", "--record-replay", boss_replay, boss_wall, summary="Recorded 62 frames (0:01.937)")
+    run("UTC", "--play-replay", boss_replay, summary="Played 62 frames (0:01.937)")
+
     lemon_contact = directory / "lemon-contact.tsclvl"
     lemon_contact.write_text(LEVEL_START + """
       <enemy>
