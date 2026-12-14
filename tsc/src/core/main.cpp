@@ -223,17 +223,25 @@ int main(int argc, char** argv)
     // convert arguments to a vector string
     vector<std::string> arguments(argv, argv + argc);
 
-    // Validate level files without creating a graphics context or a player.
-    if (argc >= 2 && arguments[1] == "--check-level") {
+    // Check files without creating a graphics context or a player.
+    if (argc >= 2 && (arguments[1] == "--check-level" || arguments[1] == "--check-savegame")) {
+        const bool check_save = arguments[1] == "--check-savegame";
         if (argc < 3) {
-            cerr << "--check-level requires at least one level file" << endl;
+            cerr << arguments[1] << " requires at least one " << (check_save ? "savegame" : "level") << " file" << endl;
             return EXIT_FAILURE;
         }
         int status = EXIT_SUCCESS;
         for (auto iter = arguments.begin() + 2; iter != arguments.end(); ++iter) {
             try {
-                const auto source = LevelLoader::Read_Source(utf8_to_path(*iter));
-                cout << *iter << ": engine version " << source.engine_version << endl;
+                const auto filename = utf8_to_path(*iter);
+                if (check_save) {
+                    const std::unique_ptr<Save> save(Save::Load_From_File(filename));
+                    cout << *iter << ": savegame version " << save->m_version << endl;
+                }
+                else {
+                    const auto source = LevelLoader::Read_Source(filename);
+                    cout << *iter << ": engine version " << source.engine_version << endl;
+                }
             }
             catch (const std::exception& error) {
                 cerr << *iter << ": " << error.what() << endl;
@@ -366,6 +374,7 @@ int main(int argc, char** argv)
                 cout << "-d, --debug\tEnable debug modes with the options : game performance" << endl;
                 cout << "-l, --level\tLoad the given level" << endl;
                 cout << "    --check-level LEVEL...\tCheck engine compatibility of level files" << endl;
+                cout << "    --check-savegame FILE...\tCheck savegame files without starting the game" << endl;
                 cout << "    --upgrade-level LEVEL\tWrite upgraded level XML to standard output" << endl;
                 cout << "    --upgrade-levels DIRECTORY LEVEL...\tWrite upgraded level files to an existing directory" << endl;
                 cout << "-w, --world\tLoad the given world" << endl;
