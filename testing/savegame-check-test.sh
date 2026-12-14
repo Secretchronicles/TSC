@@ -239,6 +239,19 @@ add_player_motion 'partial-player-velocity.tscsav' '<property name="player_velx"
 add_player_motion 'bad-player-velocity.tscsav' '<property name="player_velx" value="nan"/><property name="player_vely" value="2"/>'
 add_player_motion 'bad-player-ground.tscsav' '<property name="player_on_ground" value="2"/>'
 add_player_motion 'bad-blocked-exits.tscsav' '<property name="blocked_warp_exits" value="20 21bad"/>'
+add_player_motion 'player-gravity.tscsav' '<property name="player_gravity" value="2"/><property name="player_direction" value="0"/><property name="player_gravity_tuning" value="0.5 12.25 1"/>'
+add_player_motion 'bad-player-gravity.tscsav' '<property name="player_gravity" value="4"/>'
+add_player_motion 'bad-player-direction.tscsav' '<property name="player_direction" value="2"/>'
+add_player_motion 'bad-gravity-tuning.tscsav' '<property name="player_gravity_tuning" value="1 5.51"/>'
+"$tsc" --check-savegame "$scratch/player-gravity.tscsav"
+if "$tsc" --check-savegame "$scratch/bad-player-gravity.tscsav" "$scratch/bad-player-direction.tscsav" \
+        "$scratch/bad-gravity-tuning.tscsav" > "$scratch/player-gravity.log" 2>&1; then
+    cat "$scratch/player-gravity.log"
+    exit 1
+fi
+grep -Fq 'bad-player-gravity.tscsav: Invalid saved player gravity direction' "$scratch/player-gravity.log"
+grep -Fq 'bad-player-direction.tscsav: Invalid saved player facing direction' "$scratch/player-gravity.log"
+grep -Fq 'bad-gravity-tuning.tscsav: Invalid saved player gravity tuning' "$scratch/player-gravity.log"
 "$tsc" --check-savegame "$scratch/player-motion.tscsav"
 if "$tsc" --check-savegame "$scratch/partial-player-velocity.tscsav" "$scratch/bad-player-velocity.tscsav" \
         "$scratch/bad-player-ground.tscsav" "$scratch/bad-blocked-exits.tscsav" > "$scratch/player-motion.log" 2>&1; then

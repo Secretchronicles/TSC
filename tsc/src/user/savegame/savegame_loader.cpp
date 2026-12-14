@@ -729,22 +729,29 @@ void SavegameLoader::handle_player()
             mp_save->m_blocked_warp_exits.push_back(uid);
         }
     }
-    const int gravity = SaveLevelObject::Read_Int(m_current_properties, "player_gravity").value_or(DIR_UNDEFINED);
-    if (gravity == DIR_DOWN || gravity == DIR_UP || gravity == DIR_LEFT || gravity == DIR_RIGHT)
-        mp_save->m_player_gravity = static_cast<ObjectDirection>(gravity);
+    if (m_current_properties.exists("player_gravity")) {
+        const auto gravity = SaveLevelObject::Read_Int(m_current_properties, "player_gravity");
+        if (gravity != DIR_DOWN && gravity != DIR_UP && gravity != DIR_LEFT && gravity != DIR_RIGHT)
+            throw xmlpp::parse_error("Invalid saved player gravity direction");
+        mp_save->m_player_gravity = static_cast<ObjectDirection>(*gravity);
+    }
     if (m_current_properties.exists("player_gravity_tuning")) {
         std::istringstream input(m_current_properties["player_gravity_tuning"]);
         input.imbue(std::locale::classic());
         float scale;
         float terminal_velocity;
         bool parachute;
-        if ((input >> scale >> terminal_velocity >> parachute) && (input >> std::ws).eof() &&
-            std::isfinite(scale) && scale >= 0.0f && std::isfinite(terminal_velocity))
-            mp_save->m_player_gravity_tuning = Save::PlayerGravityTuning{scale, terminal_velocity, parachute};
+        if (!Read_Settings_Fields(input, scale, terminal_velocity, parachute) || !(input >> std::ws).eof() ||
+            !std::isfinite(scale) || scale < 0.0f || !std::isfinite(terminal_velocity))
+            throw xmlpp::parse_error("Invalid saved player gravity tuning");
+        mp_save->m_player_gravity_tuning = Save::PlayerGravityTuning{scale, terminal_velocity, parachute};
     }
-    const int direction = SaveLevelObject::Read_Int(m_current_properties, "player_direction").value_or(DIR_UNDEFINED);
-    if (direction == DIR_LEFT || direction == DIR_RIGHT)
-        mp_save->m_player_direction = static_cast<ObjectDirection>(direction);
+    if (m_current_properties.exists("player_direction")) {
+        const auto direction = SaveLevelObject::Read_Int(m_current_properties, "player_direction");
+        if (direction != DIR_LEFT && direction != DIR_RIGHT)
+            throw xmlpp::parse_error("Invalid saved player facing direction");
+        mp_save->m_player_direction = static_cast<ObjectDirection>(*direction);
+    }
     if (!m_current_properties.exists("itembox_item"))
         throw xmlpp::parse_error("Missing item box type in savegame");
     mp_save->m_itembox_item = SaveLevelObject::Read_Int(m_current_properties, "itembox_item").value_or(-1);
