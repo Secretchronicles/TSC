@@ -319,6 +319,35 @@ def test_replays(tsc, directory):
                   if line.startswith("Recorded "))
     assert 1 < frames < 64, shell_output
 
+    fireball_combo = directory / "fireball-combo.tsclvl"
+    fireball_source = combo_level.read_text(encoding="utf-8").replace("stomp.call(actor, UIDS[92])", """
+            actor.type = :fire
+            actor.x = 420
+            actor.y = -95
+            actor.velocity_y = 0
+            target = UIDS[92]
+            target.x = 540
+            target.y = -100
+    """).replace("            second = points - first", """
+            # Exit codes distinguish the score assertion from the no-shot recording.
+            TSC.exit(points - first &gt; first ? 42 : 43)
+    """)
+    fireball_combo.write_text(fireball_source, encoding="utf-8")
+    fireball_recording = directory / "fireball-combo.replay"
+    run("UTC", "--record-replay", fireball_recording, fireball_combo,
+        summary="Recorded 64 frames (0:02.000)")
+    intro, *input_frames, footer, trailing = fireball_recording.read_bytes().rsplit(b"\n", 66)
+    assert len(input_frames) == 64 and footer == b"E 64" and trailing == b""
+    fire_input = input_frames[10].split()
+    assert fire_input[-3] == b"1" and fire_input[-1] == b"0", fire_input
+    # The last field is the secondary player’s held mask. Bit 6 is Shoot.
+    fire_input[-1] = b"64"
+    input_frames[10] = b" ".join(fire_input)
+    fireball_playback = directory / "fireball-combo-with-shot.replay"
+    fireball_playback.write_bytes(b"\n".join([intro, *input_frames, footer, trailing]))
+    scored = invoke("UTC", "--play-replay", fireball_playback)
+    assert scored.returncode == 42, (scored.returncode, scored.stdout)
+
     if os.name == "posix":
         import resource
         import signal

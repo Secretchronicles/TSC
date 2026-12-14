@@ -905,8 +905,10 @@ void Enemy::Handle_Ball_Hit(const Ball& ball, const ObjectCollision* p_collision
     pAudio->Play_Sound(m_kill_sound);
 
     if (ball.m_ball_type == FIREBALL_DEFAULT) {
-        // get points
-        gp_hud->Add_Points(m_kill_points, ball.m_pos_x, ball.m_pos_y, "", static_cast<uint8_t>(255), true);
+        if (const auto* player = ball.Get_Player_Origin())
+            gp_hud->Add_Combo_Points(*player, m_kill_points, ball.m_pos_x, ball.m_pos_y, white);
+        else
+            gp_hud->Add_Points(m_kill_points, ball.m_pos_x, ball.m_pos_y);
 
         // Generate jewel
         Ball_Generate_Jewel(p_collision);

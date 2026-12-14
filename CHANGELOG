@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Apply the firing player’s combo multiplier when a fireball
+		defeats an enemy. (by Lauri Ojansivu)
+
 	* Fix: Apply the kicker’s combo multiplier when a shell hits an
 		enemy. (by Lauri Ojansivu)
 
