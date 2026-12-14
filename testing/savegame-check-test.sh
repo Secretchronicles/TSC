@@ -210,6 +210,26 @@ if "$tsc" --check-savegame "$scratch/duplicate-spawned-state.tscsav" > "$scratch
 fi
 grep -Fq 'duplicate-spawned-state.tscsav: Duplicate runtime state for spawned object' "$scratch/spawned-state.log"
 
+make_snapshot "$scratch/authored-object.tscsav" 'snapshot.tsclvl' '<level><crate/></level>'
+state='<object><property name="type" value="71"/><property name="authored_tag" value="1"/><property name="authored_part" value="1"/></object>'
+add_authored_state() {
+    sed "/^  <\/level>$/i\\
+    $2" "$scratch/authored-object.tscsav" > "$scratch/$1"
+}
+add_authored_state 'snapshot-object-state.tscsav' "<objects_data>$state</objects_data>"
+add_authored_state 'partial-object-key.tscsav' '<objects_data><object><property name="type" value="71"/><property name="authored_tag" value="1"/></object></objects_data>'
+add_authored_state 'duplicate-object-key.tscsav' "<objects_data>$state$state</objects_data>"
+add_authored_state 'removed-object-state.tscsav' "<property name=\"removed_authored_objects\" value=\"1 1\"/><objects_data>$state</objects_data>"
+"$tsc" --check-savegame "$scratch/snapshot-object-state.tscsav"
+if "$tsc" --check-savegame "$scratch/partial-object-key.tscsav" "$scratch/duplicate-object-key.tscsav" \
+        "$scratch/removed-object-state.tscsav" > "$scratch/authored-state.log" 2>&1; then
+    cat "$scratch/authored-state.log"
+    exit 1
+fi
+grep -Fq 'partial-object-key.tscsav: Invalid authored object identity' "$scratch/authored-state.log"
+grep -Fq 'duplicate-object-key.tscsav: Conflicting authored object state' "$scratch/authored-state.log"
+grep -Fq 'removed-object-state.tscsav: Conflicting authored object state' "$scratch/authored-state.log"
+
 # Repeat the snapshot under a different saved name but the same source filename.
 {
     sed '$d' "$scratch/snapshot.tscsav"

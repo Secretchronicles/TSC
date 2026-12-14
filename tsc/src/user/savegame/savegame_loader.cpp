@@ -27,6 +27,7 @@
 #include <cmath>
 #include <limits>
 #include <locale>
+#include <set>
 #include <sstream>
 #include "save.hpp"
 #include "../../core/global_basic.hpp"
@@ -532,6 +533,20 @@ void SavegameLoader::handle_level()
             if (!read_index(tag) || !read_index(part))
                 throw xmlpp::parse_error("Invalid removed object list for saved level '" + name + "'");
             p_savelevel->m_removed_authored_objects.emplace(tag, part);
+        }
+    }
+    if (p_savelevel->Get_Snapshot()) {
+        std::set<std::pair<int, int>> state_keys;
+        for (const auto& state : m_level_objects) {
+            if (!state->exists("authored_tag") && !state->exists("authored_part"))
+                continue;
+            const auto tag = state->Read_Int("authored_tag");
+            const auto part = state->Read_Int("authored_part");
+            if (!tag || !part || *tag <= 0 || *part <= 0)
+                throw xmlpp::parse_error("Invalid authored object identity in saved level '" + name + "'");
+            const auto key = std::make_pair(*tag, *part);
+            if (p_savelevel->m_removed_authored_objects.count(key) || !state_keys.insert(key).second)
+                throw xmlpp::parse_error("Conflicting authored object state in saved level '" + name + "'");
         }
     }
     if (m_current_properties.exists("player_posx") || m_current_properties.exists("player_posy")) {
