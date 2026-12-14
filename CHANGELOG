@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Reject duplicate savegame version declarations.
+		(by Lauri Ojansivu)
+
 	* Test libxml++ fallback with a library outside CMake’s usual
 		search directories. (by Lauri Ojansivu)
 

@@ -283,6 +283,9 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
                 value = decode_sax_attribute(attr.value.raw());
         }
 
+        if (depth == 3 && (parent == "information" || parent == "Information") &&
+            key == "version" && m_current_properties.exists(key))
+            throw xmlpp::parse_error("Duplicate savegame version");
         m_current_properties[key] = value;
     }
     else if (name == "script_data_entry") {

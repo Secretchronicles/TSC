@@ -57,10 +57,12 @@ grep -Fq "XML key 'overworld_current_waypoint' does not exist" "$scratch/no-wayp
 
 sed 's/name="state" value="0"/name="state" value="999"/' "$scratch/current save.tscsav" > "$scratch/invalid.tscsav"
 sed 's/name="version" value="12"/name="version" value="13"/' "$scratch/current save.tscsav" > "$scratch/future.tscsav"
+sed 's|</information>|<Property Name="version" Value="12"/></information>|' "$scratch/future.tscsav" > "$scratch/duplicate-version.tscsav"
 printf '%s\n' '<savegame><player>' > "$scratch/truncated.tscsav"
 
 if "$tsc" --check-savegame "$scratch/invalid.tscsav" "$scratch/missing.tscsav" \
-        "$scratch/truncated.tscsav" "$scratch/future.tscsav" "$scratch/current save.tscsav" > "$scratch/mixed.log" 2>&1; then
+        "$scratch/truncated.tscsav" "$scratch/future.tscsav" "$scratch/duplicate-version.tscsav" \
+        "$scratch/current save.tscsav" > "$scratch/mixed.log" 2>&1; then
     cat "$scratch/mixed.log"
     exit 1
 fi
@@ -68,6 +70,7 @@ grep -Fq 'invalid.tscsav: Invalid player form or movement state' "$scratch/mixed
 grep -Fq 'missing.tscsav: Cannot read savegame' "$scratch/mixed.log"
 grep -Fq 'truncated.tscsav:' "$scratch/mixed.log"
 grep -Fq 'future.tscsav: Unsupported savegame version 13 (supported through 12)' "$scratch/mixed.log"
+grep -Fq 'duplicate-version.tscsav: Duplicate savegame version' "$scratch/mixed.log"
 grep -Fq 'current save.tscsav: savegame version 12' "$scratch/mixed.log"
 
 sed 's/name="lives" value="3"/name="lives" value="3extra"/' "$scratch/current save.tscsav" > "$scratch/bad-lives.tscsav"
