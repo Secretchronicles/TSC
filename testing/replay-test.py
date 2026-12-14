@@ -236,8 +236,8 @@ def test_replays(tsc, directory):
             near, far, obstacle_offset = -120, 155, -65
             obstacle_height = 0
 
-        level = directory / f"{name}.tsclvl"
-        level.write_text(LEVEL_START + f"""
+        bat_level = directory / f"{name}.tsclvl"
+        bat_level.write_text(LEVEL_START + f"""
           <enemy>
             <property name="uid" value="81"/>
             <property name="type" value="bat"/>
@@ -268,14 +268,14 @@ def test_replays(tsc, directory):
             end
           </script>
         </level>""", encoding="utf-8")
-        replay = directory / f"{name}.replay"
-        run("UTC", "--record-replay", replay, level, summary="Recorded 4 frames (0:00.125)")
-        run("UTC", "--play-replay", replay, summary="Played 4 frames (0:00.125)")
+        bat_replay = directory / f"{name}.replay"
+        run("UTC", "--record-replay", bat_replay, bat_level, summary="Recorded 4 frames (0:00.125)")
+        run("UTC", "--play-replay", bat_replay, summary="Played 4 frames (0:00.125)")
 
     for blocked in (False, True):
         name = f"flying-book-dive-{blocked}"
-        level = directory / f"{name}.tsclvl"
-        level.write_text(LEVEL_START + f"""
+        book_level = directory / f"{name}.tsclvl"
+        book_level.write_text(LEVEL_START + f"""
           <enemy>
             <property name="uid" value="81"/>
             <property name="type" value="flying_book"/>
@@ -311,9 +311,9 @@ def test_replays(tsc, directory):
             end
           </script>
         </level>""", encoding="utf-8")
-        replay = directory / f"{name}.replay"
-        run("UTC", "--record-replay", replay, level, summary="Recorded 36 frames (0:01.125)")
-        run("UTC", "--play-replay", replay, summary="Played 36 frames (0:01.125)")
+        book_replay = directory / f"{name}.replay"
+        run("UTC", "--record-replay", book_replay, book_level, summary="Recorded 36 frames (0:01.125)")
+        run("UTC", "--play-replay", book_replay, summary="Played 36 frames (0:01.125)")
 
     boss_wall = directory / "army-boss-wall.tsclvl"
     boss_wall.write_text(LEVEL_START + """
