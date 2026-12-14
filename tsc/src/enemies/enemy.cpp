@@ -46,10 +46,10 @@ namespace TSC {
 
 namespace {
 
-bool Intersects_Sight_Line(const GLRect& rect, const GLPoint& from, const GLPoint& to)
+std::optional<std::pair<float, float>> Clip_Sight_Line(const GLRect& rect, const GLPoint& from, const GLPoint& to)
 {
     if (rect.m_w <= 0.0f || rect.m_h <= 0.0f)
-        return false;
+        return std::nullopt;
 
     float first = 0.0f;
     float last = 1.0f;
@@ -62,8 +62,43 @@ bool Intersects_Sight_Line(const GLRect& rect, const GLPoint& from, const GLPoin
         last = std::min(last, std::max(low_fraction, high_fraction));
         return first <= last;
     };
-    return clip_axis(from.m_x, to.m_x - from.m_x, rect.m_x, rect.m_x + rect.m_w) &&
-        clip_axis(from.m_y, to.m_y - from.m_y, rect.m_y, rect.m_y + rect.m_h);
+    if (!clip_axis(from.m_x, to.m_x - from.m_x, rect.m_x, rect.m_x + rect.m_w) ||
+        !clip_axis(from.m_y, to.m_y - from.m_y, rect.m_y, rect.m_y + rect.m_h))
+        return std::nullopt;
+    return std::make_pair(first, last);
+}
+
+bool Slope_Blocks_Sight(const Slope& slope, const GLPoint& from, const GLPoint& to,
+                       float half_width, float half_height)
+{
+    const auto& rect = slope.m_col_rect;
+    const GLRect bounds(rect.m_x - half_width, rect.m_y - half_height,
+                        rect.m_w + 2.0f * half_width, rect.m_h + 2.0f * half_height);
+    const auto interval = Clip_Sight_Line(bounds, from, to);
+    if (!interval)
+        return false;
+
+    const float dx = to.m_x - from.m_x;
+    const float dy = to.m_y - from.m_y;
+    const auto intersects_at = [&](float t) {
+        const float x = from.m_x + t * dx;
+        const auto surface = slope.Support_Height(x - half_width, x + half_width);
+        return surface && from.m_y + t * dy + half_height >= *surface;
+    };
+    const auto [first, last] = *interval;
+    if (intersects_at(first) || intersects_at(last))
+        return true;
+
+    // The highest support under a moving footprint changes from the slope
+    // to the fixed crest once the footprint reaches a top corner.
+    if (dx != 0.0f && half_width > 0.0f) {
+        for (const float x : {rect.m_x + half_width, rect.m_x + rect.m_w - half_width}) {
+            const float t = (x - from.m_x) / dx;
+            if (t > first && t < last && intersects_at(t))
+                return true;
+        }
+    }
+    return false;
 }
 
 const LevelPlayer* Living_Player_In_Scene(const Sprite* sprite, const SpriteManager& scene)
@@ -188,16 +223,22 @@ std::optional<GLPoint> Enemy::Player_Target(float horizontal_range, float vertic
             objects.clear();
             m_sprite_manager->Get_Colliding_Objects(objects, bounds, false, this);
             for (const auto* object : objects) {
-                if (!object->m_active || dynamic_cast<const Slope*>(object) ||
+                if (!object->m_active ||
                     (object->m_sprite_array != ARRAY_MASSIVE && object->m_sprite_array != ARRAY_ACTIVE))
                     continue;
+                if (const auto* slope = dynamic_cast<const Slope*>(object)) {
+                    if (slope->m_massive_type == MASS_MASSIVE &&
+                        Slope_Blocks_Sight(*slope, from, to, half_dive_width, half_dive_height))
+                        return;
+                    continue;
+                }
 
                 const auto& obstacle = object->m_col_rect;
                 if (object->m_massive_type == MASS_MASSIVE) {
                     // Expand the obstacle by the diver's body to test its swept rectangle.
                     const GLRect solid(obstacle.m_x - half_dive_width, obstacle.m_y - half_dive_height,
                                        obstacle.m_w + 2.0f * half_dive_width, obstacle.m_h + 2.0f * half_dive_height);
-                    if (Intersects_Sight_Line(solid, from, to))
+                    if (Clip_Sight_Line(solid, from, to))
                         return;
                 }
 
