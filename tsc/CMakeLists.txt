@@ -211,7 +211,7 @@ file(GLOB_RECURSE scrdg_sources
   "scrdg/*.cpp"
   "scrdg/*.hpp")
 
-file(GLOB_RECURSE scriptdoc_sources
+file(GLOB_RECURSE scriptdoc_sources CONFIGURE_DEPENDS
   "src/scripting/*.cpp"
   "src/scripting/*.hpp"
   "data/scripting/*.rb"
@@ -398,7 +398,7 @@ if (ENABLE_SCRIPT_DOCS)
 
   add_custom_command(OUTPUT "${TSC_BINARY_DIR}/scriptdocs"
     COMMAND scrdg "${TSC_BINARY_DIR}/scriptdocs" "${TSC_SOURCE_DIR}" ${TSC_VERSION} ${TSC_VERSION_GIT}
-    DEPENDS ${scriptdoc_sources}
+    DEPENDS scrdg ${scriptdoc_sources}
     VERBATIM)
   add_custom_target(scriptdocumentation
     DEPENDS "${TSC_BINARY_DIR}/scriptdocs")

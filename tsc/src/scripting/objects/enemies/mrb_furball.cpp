@@ -69,6 +69,53 @@ MRUBY_IMPLEMENT_EVENT(downgrade);
  * Create a brown Furball. C<LandFurball.new>, C<IceFurball.new>, and
  * C<FurballBoss.new> create the corresponding variants.
  */
+/**
+ * Class: IceFurball
+ * Parent: L<Furball>
+ *
+ * A blue Furball with higher movement speed and ice resistance.
+ */
+
+/**
+ * Method: IceFurball::new
+ *
+ *   new() → an_ice_furball
+ *
+ * Create a blue Furball. Set its starting position with
+ * L<Sprite#start_at> and display it with L<Sprite#show>.
+ */
+
+/**
+ * Class: LandFurball
+ * Parent: L<Furball>
+ *
+ * The ordinary brown Furball, also available through L<Furball::new>.
+ */
+
+/**
+ * Method: LandFurball::new
+ *
+ *   new() → a_land_furball
+ *
+ * Create a brown Furball.
+ */
+
+/**
+ * Class: FurballBoss
+ * Parent: L<Furball>
+ *
+ * A black Furball with a multi-hit recovery and charge cycle.
+ * Configure its durability with L<Furball#max_downgrade_count=>.
+ */
+
+/**
+ * Method: FurballBoss::new
+ *
+ *   new() → a_furball_boss
+ *
+ * Create a boss. Use L<Furball#level_ends_if_killed=> to choose whether
+ * defeating it completes the level.
+ */
 template<class Variant, auto... args>
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {

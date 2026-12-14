@@ -397,9 +397,9 @@ static mrb_value Get_Return_Entry(mrb_state* p_state, mrb_value self)
 }
 
 /**
- * Method: LevelExit#entry=
+ * Method: LevelExit#return_entry=
  *
- *   entry=( str ) → str
+ *   return_entry=( str ) → str
  *
  * Specifies the name of the level entry that is associated with
  * the level pushed onto the return stack (see L<#return_level>). Set

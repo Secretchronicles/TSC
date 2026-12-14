@@ -208,7 +208,7 @@ static mrb_value Does_Rewind(mrb_state* p_state, mrb_value self)
  *
  * =item [segment]
  *
- * The L<Path::Segment> instance to add to the path.
+ * The C<Path::Segment> instance to add to the path.
  *
  * =back
  */
@@ -246,7 +246,7 @@ static mrb_value Add_Segment(mrb_state* p_state, mrb_value self)
  *
  * =item [segment (**block**)]
  *
- * The currently iterated path segment. A L<Path::Segment>
+ * The currently iterated path segment. A C<Path::Segment>
  * instance.
  *
  * =back
@@ -285,7 +285,7 @@ static mrb_value Each_Segment(mrb_state* p_state, mrb_value self)
  *
  * =head4 Return value
  *
- * An array of L<Path::Segment> instances.
+ * An array of C<Path::Segment> instances.
  */
 static mrb_value Segments(mrb_state* p_state, mrb_value self)
 {

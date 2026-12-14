@@ -132,13 +132,13 @@ event).
 =item 3.
 
 You register the handler by calling the object’s
-C<< on_E<lt>eventnameE<gt> >> method, e.g. C<on_touch>
+C<on_eventname> method, e.g. C<on_touch>
 for the C<touch> event, and passing it the function you wrote.
 
 =back
 
 The registering methods are always named
-C<< on_E<lt>downcased_eventnameE<gt> >>, so once you know which event to
+C<on_eventname> with the event name in lowercase, so once you know which event to
 listen for, registering it is quite simple. For example, if you want
 to kill the player when he collides with the object with UID 38, you’d
 do:
@@ -191,6 +191,26 @@ script-only trigger, play the second shot when the first ends.
 
     intro.on_complete { UIDS[790].play }
 
+=head2 Scripting in current TSC
+
+Use the C<Level> singleton for scene settings such as
+L<gravity|LevelClass#gravity_scale=>, L<camera zoom|LevelClass#camera_zoom=>,
+and L<lighting|LevelClass#set_light>. C<Player> is the primary player.
+L<LevelClass#spawn_player> creates an additional player with distinct
+keyboard bindings or a joystick slot. Recreate additional players in
+level setup when loading a saved game.
+
+Use L<IceFurball::new> for blue Furballs and L<FurballBoss::new> for
+bosses. The old L<Furball#color=> setter is deprecated and cannot
+change whether a Furball is a boss.
+
+Use L<LevelClass#set_data> for named integers and
+L<LevelClass#on_save_load> for custom save data. Give save/load
+handlers stable names. L<Timer::after> runs a callback once,
+L<Timer::every> repeats it, and L<Timer#stop> stops a timer. During
+deterministic replay, timers advance with simulation frames and
+C<Time.now> and argumentless C<Time.new> use the replay clock in UTC.
+
 =head2 Organisation of the documentation
 
 The documentation is created by a helper program called C<scrdg>
@@ -225,8 +245,8 @@ C<new()> method on the C<Furball> class.
 The instance methods. These are methods you can call on instances of
 the respective class. When referencing instance methods in the
 documentation, we will alawys use a hash symbol like this:
-L<MovingSprite#warp> refers to the C<warp()>
-method of objects of instances of class C<MovingSprite>.
+L<MovingSprite#turn_around> refers to the C<turn_around()>
+method of a C<MovingSprite> instance.
 
 =back
 

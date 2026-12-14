@@ -258,7 +258,7 @@ static mrb_value Get_Type(mrb_state* state, mrb_value self)
  *
  * =item [C<:dead>] Please use the L<#kill> method instead.
  *
- * =item [C<:small>] Please use the L<#downgrade> method instead.
+ * =item [C<:small>] Please use the L<MovingSprite#downgrade> method instead.
  *
  * =item [C<:big>] Apply the normal mushroom.
  *
@@ -307,7 +307,7 @@ static mrb_value Set_Type(mrb_state* p_state,  mrb_value self)
 }
 
 /**
- * Method: LevelPlayer#get_points
+ * Method: LevelPlayer#points
  *
  *   points() → an_integer
  *
@@ -319,7 +319,7 @@ static mrb_value Get_Points(mrb_state* p_state,  mrb_value self)
 }
 
 /**
- * Method: LevelPlayer#set_points
+ * Method: LevelPlayer#points=
  *
  *   points=(points)
  *
@@ -551,7 +551,15 @@ static mrb_value Add_Lives(mrb_state* p_state, mrb_value self)
 }
 
 /**
- *  Method: LevelPlayer#invincible?
+ * Method: LevelPlayer#swimming?
+ *
+ *   swimming?() → true or false
+ *
+ * Return whether this player is swimming.
+ */
+
+/**
+ * Method: LevelPlayer#invincible?
  *
  *   invincible?() → true or false
  *

@@ -149,7 +149,7 @@ static mrb_value Set_Kill_Points(mrb_state* p_state,  mrb_value self)
  *   kill_sound() → a_string
  *
  * Returns the filename of the sound to play when the enemy gets killed,
- * relative to the L<sounds/> directory.
+ * relative to the F<sounds/> directory.
  */
 static mrb_value Get_Kill_Sound(mrb_state* p_state,  mrb_value self)
 {
@@ -171,7 +171,7 @@ static mrb_value Get_Kill_Sound(mrb_state* p_state,  mrb_value self)
  *
  * =item [path]
  *
- * The path of the sound file to play. Relative to the L<sounds/>
+ * The path of the sound file to play. Relative to the F<sounds/>
  * directory.
  *
  * =back

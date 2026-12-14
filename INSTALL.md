@@ -508,3 +508,22 @@ The script writes the `.dmg` and its checksums to `tsc/build/`. Open the
 disk image, drag the TSC app into Applications, then launch it from there.
 To sign a build, set `TSC_MAC_SIGN_IDENTITY` to the name of a Developer ID
 Application identity in your keychain.
+
+### Refreshing the scripting reference on the website
+
+With scripting documentation enabled, build the existing generator and
+run the exporter from the TSC checkout. Supply the path to the sibling
+website checkout if it is in a different location.
+
+```sh
+cmake -S tsc -B tsc/build -DENABLE_SCRIPT_DOCS=ON
+cmake --build tsc/build --target scrdg
+python3 scripts/export-scripting-docs.py ../secretchronicles.github.io
+```
+
+The exporter regenerates the Core and SSL pages under the website's
+`en/documentation/reference/` directory and refreshes the API indexes on
+the English, Finnish, Spanish, and German documentation pages. The
+localized guides live in those pages outside the generated section. Add
+`--check` to verify the website against this TSC checkout without updating
+it. Pass `--generator` if you built `scrdg` in a different directory.

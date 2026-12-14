@@ -423,15 +423,18 @@ std::string Generator::MakeMethodId(bool cmethod, std::string str)
 {
     std::string result = cmethod ? "cm-" : "im-";
 
-    for (size_t i=0; i < str.length(); i++) {
-        if (str[i] >= '0' && str[i] <= '9')
-            result += str[i];
-        else if (str[i] >= 'A' && str[i] <= 'Z')
-            result += str[i];
-        else if (str[i] >= 'a' && str[i] <= 'z')
-            result += str[i];
-        else
+    for (unsigned char ch : str) {
+        if ((ch >= '0' && ch <= '9') || (ch >= 'A' && ch <= 'Z') ||
+            (ch >= 'a' && ch <= 'z') || ch == '_') {
+            result += ch;
+        }
+        else {
+            // Keep setters, predicates and bang methods at distinct anchors.
+            constexpr char hex[] = "0123456789abcdef";
             result += '-';
+            result += hex[ch >> 4];
+            result += hex[ch & 0x0f];
+        }
     }
     return result;
 }

@@ -6,7 +6,7 @@ module Std
   # Class: Std::ImmediateSprite
   #
   # More handy class than the core Sprite class. Instances of this class
-  # do not need to have L<#show> called on them to be displayed. As a downside,
+  # do not need to have C<show> called on them to be displayed. As a downside,
   # you have to specify all position-relevant parameters directly on
   # instanciation with L<::new>.
   class ImmediateSprite < Sprite
@@ -17,7 +17,7 @@ module Std
     #   new(path, opts) → an_immediate_sprite
     #
     # Quick’n’easy way to bring a static object into the game. Specifying
-    # position and massivity, this method also immediately L<#show>s
+    # position and massivity, this method also immediately C<show>s
     # the object in gameplay.
     #
     # =head4 Parameters

@@ -4,7 +4,7 @@ module Std
   ##
   # Module: Std::Enable
   #
-  # This module adds the methods L<Sprite#disable> and L<Sprite#enable> to
+  # This module adds the methods C<Sprite#disable> and C<Sprite#enable> to
   # the core Sprite class. By fiddling with a sprite’s position these
   # methods can take a sprite effectively out of game so that it
   # doesn’t even block as if it were just invisible.

@@ -17,6 +17,28 @@
 using namespace TSC;
 using namespace TSC::Scripting;
 
+/**
+ * Class: CinematicScene
+ *
+ * A Ruby block that can be run with the scene as its receiver.
+ * For built-in cinematic scenes, see L<Scene::play>.
+ */
+
+/**
+ * Method: CinematicScene::new
+ *
+ *   new() { ... } → a_cinematic_scene
+ *
+ * Store a block for later execution with L<#play>.
+ */
+
+/**
+ * Method: CinematicScene#play
+ *
+ *   play() → nil
+ *
+ * Evaluate the stored block in the scene's context and return nil.
+ */
 static mrb_value Initialize(mrb_state* p_state, mrb_value self)
 {
     mrb_value block;

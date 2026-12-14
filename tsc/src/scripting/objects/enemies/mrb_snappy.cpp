@@ -23,6 +23,21 @@ namespace Scripting {
  * A fish that patrols inside a water volume. Use C<Snappy.new(x, y)> to
  * place one by script and C<in_water?> to check whether it is swimming.
  */
+/**
+ * Method: Snappy::new
+ *
+ *   new(x, y) → a_snappy
+ *
+ * Create a fish at the supplied world coordinates.
+ */
+
+/**
+ * Method: Snappy#in_water?
+ *
+ *   in_water?() → true or false
+ *
+ * Return whether the fish is inside a water volume.
+ */
 void Init_Snappy(mrb_state* state)
 {
     auto* klass = mrb_define_class(state, "Snappy", mrb_class_get(state, "Enemy"));

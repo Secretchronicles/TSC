@@ -63,7 +63,7 @@ static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
  * Set this gee’s color. Note that changing color also resets some
  * attributes depending on the color (i.e. if you make a gee C<:red>,
  * it will automatically gain fire resistance, which you could then
- * undo by calling L<#fire_resistance=> on it afterwards).
+ * undo by calling L<Enemy#fire_resistant=> on it afterwards).
  *
  * =head4 Parameters
  *
@@ -72,7 +72,7 @@ static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
  * =item [color]
  *
  * One of the following, self-explanatory symbols:
- * C<:red>, C<:green>, C<:blue>.
+ * C<:red>, C<:green>, C<:yellow>.
  *
  * =back
  */
@@ -253,7 +253,7 @@ static mrb_value Does_Always_Fly(mrb_state* p_state, mrb_value self)
  *   wait_time=( seconds ) → seconds
  *
  * Specify how long to wait between movements. Note this value is
- * ignored if L<#always_flying> is C<true>.
+ * ignored if L<#always_flying?> is C<true>.
  *
  * =head4 Parameters
  *

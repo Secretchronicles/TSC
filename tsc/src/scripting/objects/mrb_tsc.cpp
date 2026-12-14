@@ -93,7 +93,7 @@ static mrb_value Quit(mrb_state* p_state, mrb_value self)
  * Immediately and forcibly terminates TSC without any
  * cleanup.
  *
- * C<< 0 E<lt>= exitcode E<lt> 255 >> is the range for C<exitcode>.
+ * Use an integer process exit status, such as 0 for success or 1 for failure.
  */
 static mrb_value Exit(mrb_state* p_state, mrb_value self)
 {

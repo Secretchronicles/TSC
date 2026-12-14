@@ -18,8 +18,14 @@ All modules in the SSL reside under the C<Std> module, so that e.g.
 the C<Switch> class has to be accessed as C<Std::Switch>. Alternatively,
 it is possible to include the C<Std> namespace with C<#include>.
 
-For the usage of each component of the SSL, refer to its respective
-documentation.
+Use C<Std::I18n.text> for player-facing messages. The lookup tries the
+full locale, its base language, and then English. For example:
+
+    Level.display_info_message(
+      Std::I18n.text({"en" => "Door open", "fi" => "Ovi on auki"})
+    )
+
+See the component pages below for the available methods.
 
 =head2 Contributing
 

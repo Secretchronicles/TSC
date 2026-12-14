@@ -93,15 +93,15 @@
  *     # the state of the global `switches' table on saving,
  *     # and restores it on loading. See below for why
  *     # strings are used as keys on the `store'.
- *     Level.on_save_load do |store, is_save|
+ *     Level.on_save_load("switches") do |store, is_save|
  *       if is_save
  *         store["blue"]  = switches[:blue]
  *         store["red"]   = switches[:red]
  *         store["green"] = switches[:green]
  *       else
- *         switches["blue"]  = store[:blue]
- *         switches["red"]   = store[:red]
- *         switches["green"] = store[:green]
+ *         switches[:blue]  = store["blue"]
+ *         switches[:red]   = store["red"]
+ *         switches[:green] = store["green"]
  *       end
  *     end
  *
@@ -183,6 +183,16 @@ using namespace TSC::Scripting;
  * Events
  ***************************************/
 
+/**
+ * Method: LevelClass#on_save_load
+ *
+ *   on_save_load([name]) { |store, saving| ... }
+ *
+ * Register a block that writes to the L<SaveSerializer> when C<saving>
+ * is true and reads from it when false. Give each handler a unique,
+ * nonempty name so its stored data survives changes in registration
+ * order. Unnamed handlers match older saves by registration order.
+ */
 static mrb_value On_Save_Load(mrb_state* state, mrb_value self)
 {
     const char* name = nullptr;
@@ -982,7 +992,7 @@ static mrb_value Set_Drawing(mrb_state* p_state, bool line)
  *   Level.draw_rectangle(0, 20, 60, 180, 8, "cc246c91")
  *   Level.draw_line(1, 20, 68, 200, 68, "ffffffff")
  *
- * For text, see L<#display_info_message> and L<Std::Message>.
+ * For text, see L<#display_info_message> and C<Std::Message>.
  */
 static mrb_value Draw_Rectangle(mrb_state* p_state, mrb_value self)
 {
@@ -1054,7 +1064,7 @@ static mrb_value Hide_Boss_Health(mrb_state* p_state, mrb_value self)
 }
 
 /**
- * Method: Level#camera_zoom=
+ * Method: LevelClass#camera_zoom=
  *
  *   camera_zoom=(scale)
  *
@@ -1074,7 +1084,7 @@ static mrb_value Set_Camera_Zoom(mrb_state* state, mrb_value)
 }
 
 /**
- * Method: Level#gravity_scale
+ * Method: LevelClass#gravity_scale
  *
  *   gravity_scale() → a_float
  *
@@ -1087,7 +1097,7 @@ static mrb_value Get_Gravity_Scale(mrb_state* state, mrb_value)
 }
 
 /**
- * Method: Level#gravity_scale=
+ * Method: LevelClass#gravity_scale=
  *
  *   gravity_scale=(scale)
  *
@@ -1106,7 +1116,7 @@ static mrb_value Set_Gravity_Scale(mrb_state* state, mrb_value)
 }
 
 /**
- * Method: Level#ambient_light=
+ * Method: LevelClass#ambient_light=
  *
  *   ambient_light=(brightness)
  *
@@ -1124,7 +1134,7 @@ static mrb_value Set_Ambient_Light(mrb_state* state, mrb_value)
 }
 
 /**
- * Method: Level#set_light
+ * Method: LevelClass#set_light
  *
  *   set_light(slot, x, y, radius, [strength])
  *
@@ -1152,7 +1162,7 @@ static mrb_value Set_Light(mrb_state* state, mrb_value self)
 }
 
 /**
- * Method: Level#enable_flashlight
+ * Method: LevelClass#enable_flashlight
  *
  *   enable_flashlight(seconds, [range])
  *
@@ -1174,7 +1184,7 @@ static mrb_value Enable_Flashlight(mrb_state* state, mrb_value self)
 }
 
 /**
- * Method: Level#set_sun_light
+ * Method: LevelClass#set_sun_light
  *
  *   set_sun_light(angle, strength)
  *

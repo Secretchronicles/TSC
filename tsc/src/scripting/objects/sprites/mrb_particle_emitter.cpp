@@ -146,7 +146,7 @@ static mrb_value Set_Time_to_Live(mrb_state* p_state,  mrb_value self)
  * Particle emitters can be used in two ways: The usual way, which means
  * periodically issueing a defined number of particles at a time. Such a
  * particle emitter can be created by setting the
- * L<emitter’s time to live|#emittertimetolive-1> on that particle emitter. If you want more
+ * L<the emitter’s lifetime|#emitter_time_to_live=> on that particle emitter. If you want more
  * finergrained control about what is going on, you can ignore that
  * setting and call the L<#emit> method directly. Each call to that
  * method will cause the particle emitter to exactly once emit particles
@@ -163,7 +163,7 @@ static mrb_value Set_Time_to_Live(mrb_state* p_state,  mrb_value self)
  * different.
  *
  * Note that, in contrast to all other objects in TSC, it is possible to
- * set a particle emitter’s L<Z coordinate|#z>, making it possible to
+ * set a particle emitter’s L<Z coordinate|#z=>, making it possible to
  * appear in front of Alex or other sprites.
  *
  * Also note that C<ParticleEmitter> is not a subclass of L<Sprite> (the
@@ -424,9 +424,9 @@ static mrb_value Get_Const_Rotation_Y(mrb_state* p_state,  mrb_value self)
 }
 
 /**
- * Method: ParticleEmitter#const_rotation_z
+ * Method: ParticleEmitter#const_rotation_Z
  *
- *   const_rotation_z() → a_range
+ *   const_rotation_Z() → a_range
  *
  * TODO: Docs.
  */

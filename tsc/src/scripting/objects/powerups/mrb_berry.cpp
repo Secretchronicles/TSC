@@ -117,7 +117,7 @@ static mrb_value Set_Type(mrb_state* p_state, mrb_value self)
  *
  *   type() → a_symbol
  *
- * Returns the berry’s current type as a symbol See L<type=>
+ * Returns the berry’s current type as a symbol See L<#type=>
  * for a list of possible symbols returned by this method.
  */
 static mrb_value Get_Type(mrb_state* p_state, mrb_value self)
