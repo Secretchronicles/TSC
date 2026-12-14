@@ -170,6 +170,50 @@ def test_replays(tsc, directory):
     run("UTC", "--record-replay", directory / "jump-downgrade.replay", downgrade_level,
         summary="Recorded 1 frames (0:00.031)")
 
+    for label, velocity in (("rising", -4), ("falling", 4)):
+        army_level = directory / f"army-downgrade-{label}.tsclvl"
+        army_level.write_text(LEVEL_START + f"""
+          <enemy>
+            <property name="uid" value="98"/>
+            <property name="type" value="army"/>
+            <property name="posx" value="330"/>
+            <property name="posy" value="-100"/>
+            <property name="direction" value="left"/>
+          </enemy>
+          <script>
+            Level.gravity_scale = 0
+            Player.type = :big
+            army = UIDS[98]
+            x, y, _, _ = army.collision_rect
+            px, py, pw, ph = Player.collision_rect
+            Player.x += x - px - pw - 2
+            Player.y += y + 10 - py - ph
+
+            downgrade_y = nil
+            Player.on_downgrade do
+              raise "Army did not shrink Alex" unless Player.type == :small
+              raise "Army contact cancelled vertical motion" unless Player.velocity_y * {velocity} &gt; 0
+              downgrade_y = Player.y
+            end
+            Player.velocity_x = 8
+            Player.velocity_y = {velocity}
+            frames = 0
+            Timer.every(31) do
+              frames += 1
+              if frames == 8
+                raise "Alex never took damage from the Army" unless downgrade_y
+                raise "Alex stopped moving after Army contact" unless (Player.y - downgrade_y) * {velocity} &gt; 0
+                Level.finish(false)
+              end
+              Level.finish(false) if frames == 12
+            end
+          </script>
+        </level>
+        """, encoding="utf-8")
+        replay_path = directory / f"army-downgrade-{label}.replay"
+        run("UTC", "--record-replay", replay_path, army_level, summary="Recorded 8 frames (0:00.250)")
+        run("UTC", "--play-replay", replay_path, summary="Played 8 frames (0:00.250)")
+
     lemon_contact = directory / "lemon-contact.tsclvl"
     lemon_contact.write_text(LEVEL_START + """
       <enemy>
