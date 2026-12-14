@@ -712,7 +712,12 @@ bool ArmyBoss::Hit_Enemy(Enemy* enemy) const
 
     // hit enemy
     pAudio->Play_Sound(enemy->m_kill_sound);
-    gp_hud->Add_Points(enemy->m_kill_points, m_pos_x + m_image->m_w / 3, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
+    const float x = m_pos_x + m_image->m_w / 3;
+    const float y = m_pos_y - 5.0f;
+    if (const auto* player = LevelPlayer::Find_Projectile_Player(m_sprite_manager, m_shell_player))
+        gp_hud->Add_Combo_Points(*player, enemy->m_kill_points, x, y, white);
+    else
+        gp_hud->Add_Points(enemy->m_kill_points, x, y);
     enemy->DownGrade(true);
     if (auto* player = LevelPlayer::Find_Projectile_Player(m_sprite_manager, m_shell_player))
         player->Add_Kill_Multiplier();

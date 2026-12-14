@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Apply the kicker’s combo multiplier when a shell hits an
+		enemy. (by Lauri Ojansivu)
+
 	* Fix: Use the scoring player’s combo multiplier for direct enemy
 		contacts. (by Lauri Ojansivu)
 

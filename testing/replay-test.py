@@ -295,6 +295,30 @@ def test_replays(tsc, directory):
                   if line.startswith("Recorded "))
     assert 1 < frames < 64, combo_output
 
+    shell_combo = directory / "shell-combo.tsclvl"
+    shell_combo.write_text(combo_level.read_text(encoding="utf-8").replace("<script>", """
+      <enemy>
+        <property name="uid" value="94"/>
+        <property name="type" value="army"/>
+        <property name="posx" value="460"/>
+        <property name="posy" value="-84"/>
+      </enemy>
+      <script>
+    """, 1).replace("stomp.call(actor, UIDS[92])", """
+            shell = UIDS[94]
+            shell.downgrade
+            x, y, _, h = shell.collision_rect
+            px, py, pw, ph = actor.collision_rect
+            actor.x += x - 2 - px - pw
+            actor.y += y + h / 2 - py - ph / 2
+            actor.velocity_y = 0
+            actor.velocity_x = 8
+    """), encoding="utf-8")
+    shell_output = run("UTC", "--record-replay", directory / "shell-combo.replay", shell_combo)
+    frames = next(int(line.split()[1]) for line in shell_output.splitlines()
+                  if line.startswith("Recorded "))
+    assert 1 < frames < 64, shell_output
+
     if os.name == "posix":
         import resource
         import signal
