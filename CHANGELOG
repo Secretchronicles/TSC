@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Use pkg-config library directories for direct libxml++ discovery
+		when the pkg-config link check fails. (by Lauri Ojansivu)
+
 	* Exercise the Army Boss shell rebound in replay tests.
 		(by Lauri Ojansivu)
 
