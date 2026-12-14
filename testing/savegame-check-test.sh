@@ -8,7 +8,7 @@ trap 'rm -rf "$scratch"' EXIT
 
 cat > "$scratch/current save.tscsav" <<'XML'
 <savegame>
-  <information><property name="version" value="11"/></information>
+  <information><property name="version" value="12"/></information>
   <player>
     <property name="lives" value="3"/>
     <property name="goldpieces" value="0"/>
@@ -34,21 +34,23 @@ XML
 
 "$tsc" --check-savegame "$scratch/current save.tscsav" "$scratch/legacy.save" > "$scratch/valid.log" 2>&1 ||
     { cat "$scratch/valid.log"; exit 1; }
-grep -Fq 'current save.tscsav: savegame version 11' "$scratch/valid.log"
+grep -Fq 'current save.tscsav: savegame version 12' "$scratch/valid.log"
 grep -Fq 'legacy.save: savegame version 7' "$scratch/valid.log"
 
 sed 's/name="state" value="0"/name="state" value="999"/' "$scratch/current save.tscsav" > "$scratch/invalid.tscsav"
+sed 's/name="version" value="12"/name="version" value="13"/' "$scratch/current save.tscsav" > "$scratch/future.tscsav"
 printf '%s\n' '<savegame><player>' > "$scratch/truncated.tscsav"
 
 if "$tsc" --check-savegame "$scratch/invalid.tscsav" "$scratch/missing.tscsav" \
-        "$scratch/truncated.tscsav" "$scratch/current save.tscsav" > "$scratch/mixed.log" 2>&1; then
+        "$scratch/truncated.tscsav" "$scratch/future.tscsav" "$scratch/current save.tscsav" > "$scratch/mixed.log" 2>&1; then
     cat "$scratch/mixed.log"
     exit 1
 fi
 grep -Fq 'invalid.tscsav: Invalid player form or movement state' "$scratch/mixed.log"
 grep -Fq 'missing.tscsav: Cannot read savegame' "$scratch/mixed.log"
 grep -Fq 'truncated.tscsav:' "$scratch/mixed.log"
-grep -Fq 'current save.tscsav: savegame version 11' "$scratch/mixed.log"
+grep -Fq 'future.tscsav: Unsupported savegame version 13 (supported through 12)' "$scratch/mixed.log"
+grep -Fq 'current save.tscsav: savegame version 12' "$scratch/mixed.log"
 
 if "$tsc" --check-savegame > "$scratch/usage.log" 2>&1; then
     exit 1

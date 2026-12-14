@@ -420,6 +420,9 @@ void SavegameLoader::handle_information()
     const auto version = SaveLevelObject::Read_Int(m_current_properties, "version");
     if (!version || *version < 0)
         throw xmlpp::parse_error("Invalid version in savegame");
+    if (*version > SAVEGAME_VERSION)
+        throw xmlpp::parse_error("Unsupported savegame version " + int_to_string(*version) +
+                                 " (supported through " + int_to_string(SAVEGAME_VERSION) + ")");
     mp_save->m_version              = *version;
     if (m_current_properties.exists("level_engine_version")) {
         const auto engine = SaveLevelObject::Read_Int(m_current_properties, "level_engine_version");
