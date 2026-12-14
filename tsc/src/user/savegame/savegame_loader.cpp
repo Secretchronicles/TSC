@@ -337,13 +337,13 @@ void SavegameLoader::on_start_element(const Glib::ustring& name, const xmlpp::Sa
         if (encoded_key) {
             auto decoded = Decode_Save_Base64(*encoded_key);
             if (!decoded)
-                return;
+                throw xmlpp::parse_error("Invalid encoded key in saved script state");
             key = std::move(*decoded);
         }
         if (encoded_value) {
             auto decoded = Decode_Save_Base64(*encoded_value);
             if (!decoded)
-                return;
+                throw xmlpp::parse_error("Invalid encoded value in saved script state");
             value = std::move(*decoded);
         }
         m_current_script_data[key] = std::make_pair(type, value);

@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Report corrupt encoded script state when reading savegames.
+		(by Lauri Ojansivu)
+
 	* Fix: Report saved object references to missing or non-object tags
 		when checking level snapshots. (by Lauri Ojansivu)
 

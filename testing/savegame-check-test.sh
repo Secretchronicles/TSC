@@ -244,6 +244,23 @@ grep -Fq 'missing-object-tag.tscsav: Unknown authored object tag 999' "$scratch/
 grep -Fq 'missing-removed-tag.tscsav: Unknown authored object tag 999' "$scratch/unknown-object-tags.log"
 grep -Fq 'non-object-tag.tscsav: Unknown authored object tag 2' "$scratch/unknown-object-tags.log"
 
+sed '/^  <\/level>$/i\
+    <mruby_data><script_data><script_data_entry type="string" name_base64="YQA=" value_base64="AGI="/></script_data></mruby_data>' \
+    "$scratch/snapshot.tscsav" > "$scratch/encoded-script-state.tscsav"
+"$tsc" --check-savegame "$scratch/encoded-script-state.tscsav"
+for attribute in name_base64 value_base64; do
+    sed "/^  <\/level>$/i\\
+    <mruby_data><script_data><script_data_entry type=\"string\" $attribute=\"!\"/></script_data></mruby_data>" \
+        "$scratch/snapshot.tscsav" > "$scratch/invalid-script-$attribute.tscsav"
+done
+if "$tsc" --check-savegame "$scratch/invalid-script-name_base64.tscsav" "$scratch/invalid-script-value_base64.tscsav" \
+        > "$scratch/script-state.log" 2>&1; then
+    cat "$scratch/script-state.log"
+    exit 1
+fi
+grep -Fq 'invalid-script-name_base64.tscsav: Invalid encoded key in saved script state' "$scratch/script-state.log"
+grep -Fq 'invalid-script-value_base64.tscsav: Invalid encoded value in saved script state' "$scratch/script-state.log"
+
 # Repeat the snapshot under a different saved name but the same source filename.
 {
     sed '$d' "$scratch/snapshot.tscsav"
