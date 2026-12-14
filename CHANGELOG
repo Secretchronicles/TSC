@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Fire the Ruby jewel threshold event on the player who earned
+		the extra life. (by Lauri Ojansivu)
+
 	* Fix: Use the player who bumped a box to score enemies defeated
 		by the hit. (by Lauri Ojansivu)
 

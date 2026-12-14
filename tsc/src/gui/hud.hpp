@@ -63,8 +63,8 @@ namespace TSC {
         void Reset_Points(void);
         long Get_Points(void);
 
-        void Set_Jewels(int jewels);
-        void Add_Jewels(int jewels);
+        void Set_Jewels(int jewels, LevelPlayer* player = nullptr);
+        void Add_Jewels(int jewels, LevelPlayer* player = nullptr);
         void Reset_Jewels(void);
         int Get_Jewels(void);
 

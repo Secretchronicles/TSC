@@ -435,7 +435,7 @@ static mrb_value Set_Gold(mrb_state* p_state,  mrb_value self)
     mrb_int jewels;
     mrb_get_args(p_state, "i", &jewels);
 
-    gp_hud->Set_Jewels(jewels);
+    gp_hud->Set_Jewels(jewels, Get_Data_Ptr<LevelPlayer>(p_state, self));
     return mrb_fixnum_value(jewels);
 }
 
@@ -471,7 +471,7 @@ static mrb_value Add_Jewels(mrb_state* p_state,  mrb_value self)
     mrb_int jewels;
     mrb_get_args(p_state, "i", &jewels);
 
-    gp_hud->Add_Jewels(jewels);
+    gp_hud->Add_Jewels(jewels, Get_Data_Ptr<LevelPlayer>(p_state, self));
     return mrb_fixnum_value(gp_hud->Get_Jewels());
 }
 

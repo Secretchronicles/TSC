@@ -245,6 +245,48 @@ def test_replays(tsc, directory):
     run("UTC", "--record-replay", directory / "one-way-edge.replay", platform_level,
         summary="Recorded 8 frames (0:00.250)")
 
+    jewel_level = directory / "actor-jewel-threshold.tsclvl"
+    jewel_level.write_text(LEVEL_START + """
+      <item>
+        <property name="uid" value="96"/>
+        <property name="type" value="jewel"/>
+        <property name="posx" value="400"/>
+        <property name="posy" value="-100"/>
+      </item>
+      <script>
+        Level.gravity_scale = 0
+        actor = Level.spawn_player(350, -100, {left: 'j', right: 'k'})
+        actor_events = 0
+        primary_events = 0
+        actor.on_jewel_100 { actor_events += 1 }
+        Player.on_jewel_100 { primary_events += 1 }
+        starting_lives = Player.lives
+        Player.jewels = 99
+        actor.add_jewels(1)
+        actor.jewels = 100
+        Player.jewels = 99
+
+        x, y, _, h = UIDS[96].collision_rect
+        px, py, pw, ph = actor.collision_rect
+        actor.x += x - px - pw - 1
+        actor.y += y + h / 2 - py - ph / 2
+        actor.velocity_x = 12
+        frames = 0
+        Timer.every(31) do
+          frames += 1
+          if frames == 8
+            raise "jewel rewards did not reach the shared HUD" unless Player.lives == starting_lives + 3 &amp;&amp; Player.jewels == 0
+            raise "wrong jewel event recipient" unless actor_events == 3 &amp;&amp; primary_events == 0
+            Level.finish(false)
+          end
+          Level.finish(false) if frames == 12
+        end
+      </script>
+    </level>
+    """, encoding="utf-8")
+    run("UTC", "--record-replay", directory / "actor-jewel-threshold.replay", jewel_level,
+        summary="Recorded 8 frames (0:00.250)")
+
     combo_level = directory / "actor-combo.tsclvl"
     enemies = "".join(f"""
       <enemy>

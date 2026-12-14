@@ -11,7 +11,7 @@
 #include "../level/level.hpp"
 #include "../level/level_player.hpp"
 #include "../objects/powerups/powerup.hpp"
-#include "../scripting/events/gold_100_event.hpp"
+#include "../scripting/events/jewel_100_event.hpp"
 #include "../core/property_helper.hpp"
 #include "../core/framerate.hpp"
 #include "../core/filesystem/resource_manager.hpp"
@@ -248,21 +248,22 @@ long Hud::Get_Points()
     return m_points;
 }
 
-void Hud::Set_Jewels(int jewels)
+void Hud::Set_Jewels(int jewels, LevelPlayer* player)
 {
     m_jewels = jewels;
+    if (!player)
+        player = pLevel_Player;
 
     while (m_jewels >= 100) {
         m_jewels -= 100;
         pAudio->Play_Sound("item/live_up_2.ogg", RID_1UP_MUSHROOM);
         Add_Lives(1);
 
-        // Display "1UP"
-        Add_Points(0, pLevel_Player->m_pos_x + pLevel_Player->m_image->m_w/3, pLevel_Player->m_pos_y + 5, "1UP", lightred);
-
-        // Fire the Gold100 event
-        Scripting::Gold100Event evt;
-        evt.Fire(*pLevel_Player);
+        if (player && !player->m_auto_destroy) {
+            Add_Points(0, player->m_pos_x + player->m_rect.m_w / 3, player->m_pos_y + 5, "1UP", lightred);
+            Scripting::Jewel100Event evt;
+            evt.Fire(*player);
+        }
     }
 
     mp_jewels_label->setText(string_format("%02d", m_jewels));
@@ -271,9 +272,9 @@ void Hud::Set_Jewels(int jewels)
     // OLD Color color = Color(static_cast<uint8_t>(255), 255, 255 - (gold * 2));
 }
 
-void Hud::Add_Jewels(int jewels)
+void Hud::Add_Jewels(int jewels, LevelPlayer* player)
 {
-    Set_Jewels(m_jewels + jewels);
+    Set_Jewels(m_jewels + jewels, player);
 }
 
 void Hud::Reset_Jewels()

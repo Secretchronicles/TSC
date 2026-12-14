@@ -144,7 +144,7 @@ void Jewel::Set_Jewel_Color(DefaultColor color)
     }
 }
 
-void Jewel::Activate(void)
+void Jewel::Activate(LevelPlayer* player)
 {
     if (!m_active) {
         return;
@@ -161,13 +161,13 @@ void Jewel::Activate(void)
         if (!m_spawned && typeid(*this) == typeid(Jewel) && pLevel_Manager &&
             pLevel_Manager->m_course_clear.entry_points)
             Collection::Add(pLevel_Manager->m_game_values.level, Collection::run_red_jewels, 1);
-        gp_hud->Add_Jewels(5);
+        gp_hud->Add_Jewels(5, player);
         points = 100;
 
         anim->Set_Scale(1.2f, true);
     }
     else {
-        gp_hud->Add_Jewels(1);
+        gp_hud->Add_Jewels(1, player);
         points = 5;
     }
 
@@ -242,7 +242,8 @@ void Jewel::Handle_Collision_Player(ObjectCollision* collision)
         return;
     }
 
-    Activate();
+    if (auto* player = dynamic_cast<LevelPlayer*>(collision->m_obj))
+        Activate(player);
 }
 
 void Jewel::Handle_Collision_Lava(ObjectCollision* collision)

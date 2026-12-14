@@ -1,5 +1,5 @@
 /***************************************************************************
- * gold_100_event.hpp
+ * jewel_100_event.hpp
  *
  * Copyright © 2012-2020 The TSC Contributors
  ***************************************************************************
@@ -12,19 +12,19 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef TSC_SCRIPTING_GOLD_100_EVENT_HPP
-#define TSC_SCRIPTING_GOLD_100_EVENT_HPP
+#ifndef TSC_SCRIPTING_JEWEL_100_EVENT_HPP
+#define TSC_SCRIPTING_JEWEL_100_EVENT_HPP
 #include "../scripting.hpp"
 #include "event.hpp"
 
 namespace TSC {
     namespace Scripting {
 
-        class Gold100Event: public Event {
+        class Jewel100Event: public Event {
         public:
             virtual std::string Event_Name()
             {
-                return "gold_100";
+                return "jewel_100";
             }
         };
     }

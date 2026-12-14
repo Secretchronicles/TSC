@@ -3910,7 +3910,7 @@ void LevelPlayer::Add_Kill_Multiplier(void)
         // only every fifth kill
         if (static_cast<int>(m_kill_multiplier * 10) % 5 == 0) {
             // add 1 live
-            gp_hud->Add_Jewels(100);
+            gp_hud->Add_Jewels(100, this);
         }
     }
 
