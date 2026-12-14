@@ -210,7 +210,7 @@ if "$tsc" --check-savegame "$scratch/duplicate-spawned-state.tscsav" > "$scratch
 fi
 grep -Fq 'duplicate-spawned-state.tscsav: Duplicate runtime state for spawned object' "$scratch/spawned-state.log"
 
-make_snapshot "$scratch/authored-object.tscsav" 'snapshot.tsclvl' '<level><crate/></level>'
+make_snapshot "$scratch/authored-object.tscsav" 'snapshot.tsclvl' '<level><crate/><settings/></level>'
 state='<object><property name="type" value="71"/><property name="authored_tag" value="1"/><property name="authored_part" value="1"/></object>'
 add_authored_state() {
     sed "/^  <\/level>$/i\\
@@ -229,6 +229,20 @@ fi
 grep -Fq 'partial-object-key.tscsav: Invalid authored object identity' "$scratch/authored-state.log"
 grep -Fq 'duplicate-object-key.tscsav: Conflicting authored object state' "$scratch/authored-state.log"
 grep -Fq 'removed-object-state.tscsav: Conflicting authored object state' "$scratch/authored-state.log"
+
+unmapped_state="${state/authored_tag\" value=\"1/authored_tag\" value=\"999}"
+add_authored_state 'missing-object-tag.tscsav' "<objects_data>$unmapped_state</objects_data>"
+non_object_state="${state/authored_tag\" value=\"1/authored_tag\" value=\"2}"
+add_authored_state 'non-object-tag.tscsav' "<objects_data>$non_object_state</objects_data>"
+add_authored_state 'missing-removed-tag.tscsav' '<property name="removed_authored_objects" value="999 1"/>'
+if "$tsc" --check-savegame "$scratch/missing-object-tag.tscsav" "$scratch/missing-removed-tag.tscsav" "$scratch/non-object-tag.tscsav" \
+        > "$scratch/unknown-object-tags.log" 2>&1; then
+    cat "$scratch/unknown-object-tags.log"
+    exit 1
+fi
+grep -Fq 'missing-object-tag.tscsav: Unknown authored object tag 999' "$scratch/unknown-object-tags.log"
+grep -Fq 'missing-removed-tag.tscsav: Unknown authored object tag 999' "$scratch/unknown-object-tags.log"
+grep -Fq 'non-object-tag.tscsav: Unknown authored object tag 2' "$scratch/unknown-object-tags.log"
 
 # Repeat the snapshot under a different saved name but the same source filename.
 {

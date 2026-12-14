@@ -131,6 +131,28 @@ void Update_Replay_Window_Title()
     pVideo->Set_Window_Title(title);
 }
 
+void Check_Saved_Level_Snapshot(const SaveLevel& level)
+{
+    const auto& snapshot = level.Get_Snapshot();
+    if (!snapshot)
+        return;
+
+    const auto source = LevelLoader::Parse_Source(utf8_to_path(snapshot->filename), snapshot->xml);
+    const auto check_tag = [&](int tag) {
+        // Authored keys count the parsed top-level tags from one.
+        if (tag <= 0 || static_cast<std::size_t>(tag) > source.tags.size() ||
+            !LevelLoader::Is_Object_Tag(source.tags[tag - 1].name))
+            throw InvalidLevelError("Unknown authored object tag " + int_to_string(tag) +
+                                    " in " + snapshot->filename);
+    };
+    for (const auto& key : level.m_removed_authored_objects)
+        check_tag(key.first);
+    for (const auto& state : level.m_level_objects) {
+        if (const auto tag = state->Read_Int("authored_tag"))
+            check_tag(*tag);
+    }
+}
+
 void Write_Upgraded_Level(const boost::filesystem::path& input, const boost::filesystem::path& directory)
 {
     const auto xml = LevelLoader::Upgrade_Level_XML(input);
@@ -236,10 +258,8 @@ int main(int argc, char** argv)
                 const auto filename = utf8_to_path(*iter);
                 if (check_save) {
                     const std::unique_ptr<Save> save(Save::Load_From_File(filename));
-                    for (const auto* level : save->m_levels) {
-                        if (const auto& snapshot = level->Get_Snapshot())
-                            LevelLoader::Parse_Source(utf8_to_path(snapshot->filename), snapshot->xml);
-                    }
+                    for (const auto* level : save->m_levels)
+                        Check_Saved_Level_Snapshot(*level);
                     cout << *iter << ": savegame version " << save->m_version << endl;
                 }
                 else {
