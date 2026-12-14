@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Reject malformed lists of removed level objects in saves.
+		(by Lauri Ojansivu)
+
 	* Restrict access to numeric sprite IDs to sprite classes.
 		(by Lauri Ojansivu)
 

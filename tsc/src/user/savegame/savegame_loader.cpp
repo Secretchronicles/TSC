@@ -483,10 +483,8 @@ void SavegameLoader::handle_level()
         };
         while (!(removed >> std::ws).eof()) {
             int tag, part;
-            if (!read_index(tag) || !read_index(part)) {
-                p_savelevel->m_removed_authored_objects.clear();
-                break;
-            }
+            if (!read_index(tag) || !read_index(part))
+                throw xmlpp::parse_error("Invalid removed object list for saved level '" + name + "'");
             p_savelevel->m_removed_authored_objects.emplace(tag, part);
         }
     }
