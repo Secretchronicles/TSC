@@ -170,6 +170,40 @@ def test_replays(tsc, directory):
     run("UTC", "--record-replay", directory / "jump-downgrade.replay", downgrade_level,
         summary="Recorded 1 frames (0:00.031)")
 
+    lemon_contact = directory / "lemon-contact.tsclvl"
+    lemon_contact.write_text(LEVEL_START + """
+      <enemy>
+        <property name="uid" value="84"/>
+        <property name="type" value="furball"/>
+        <property name="direction" value="left"/>
+        <property name="posx" value="330"/>
+        <property name="posy" value="-100"/>
+      </enemy>
+      <script>
+        Level.gravity_scale = 0
+        Lemon.new.activate!
+        raise "lemon inactive" unless Player.invincible?
+        player_x = Player.x
+
+        UIDS[84].on_die do
+          raise "player moved before contact" unless Player.x == player_x
+          Timer.every(31) { Level.finish(false) }
+        end
+        frames = 0
+        Timer.every(31) do
+          frames += 1
+          Level.finish(false) if frames == 120
+        end
+      </script>
+    </level>
+    """, encoding="utf-8")
+    lemon_replay = directory / "lemon-contact.replay"
+    lemon_output = run("UTC", "--record-replay", lemon_replay, lemon_contact)
+    frames = next(int(line.split()[1]) for line in lemon_output.splitlines()
+                  if line.startswith("Recorded "))
+    assert 1 < frames < 120, lemon_output
+    run("UTC", "--play-replay", lemon_replay)
+
     if os.name == "posix":
         import resource
         import signal
