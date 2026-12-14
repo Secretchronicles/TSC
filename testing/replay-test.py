@@ -248,6 +248,46 @@ def test_replays(tsc, directory):
     assert 1 < frames < 120, lemon_output
     run("UTC", "--play-replay", lemon_replay)
 
+    crate_pip = directory / "crate-pip.tsclvl"
+    crate_pip.write_text(LEVEL_START + """
+      <crate>
+        <property name="uid" value="81"/>
+        <property name="posx" value="520"/>
+        <property name="posy" value="-340"/>
+      </crate>
+      <enemy>
+        <property name="type" value="pip"/>
+        <property name="uid" value="82"/>
+        <property name="posx" value="520"/>
+        <property name="posy" value="-160"/>
+      </enemy>
+      <sprite>
+        <property name="image" value="ground/castle_1/ground/top/1.png"/>
+        <property name="posx" value="510"/>
+        <property name="posy" value="-96"/>
+        <property name="type" value="massive"/>
+      </sprite>
+      <script>
+        crate, pip = UIDS[81], UIDS[82]
+        died = false
+        pip.on_die { died = true }
+        frames = 0
+        Timer.every(31) do
+          frames += 1
+          # Keep the moving Pip in the falling crate's path.
+          pip.x = crate.x unless died
+          if frames == 80
+            raise "pip did not die" unless died
+            raise "crate stayed above the pip" unless crate.y > -170
+            Level.finish(false)
+          end
+        end
+      </script>
+    </level>""", encoding="utf-8")
+    crate_replay = directory / "crate-pip.replay"
+    run("UTC", "--record-replay", crate_replay, crate_pip)
+    run("UTC", "--play-replay", crate_replay)
+
     platform_level = directory / "one-way-edge.tsclvl"
     platform_level.write_text(LEVEL_START + """
       <sprite>
