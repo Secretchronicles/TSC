@@ -18,6 +18,7 @@
 #include <libxml/chvalid.h>
 
 #include "save_level.hpp"
+#include "../../core/errors.hpp"
 #include "../../core/game_core.hpp"
 #include "../../core/sprite_manager.hpp"
 #include "../../enemies/book.hpp"
@@ -355,7 +356,7 @@ std::vector<PreparedSpawnedObject> SaveLevel::Create_Spawned_Objects(SpriteManag
         const auto* nested_state = definition.state.get();
         if (nested_state && nested_state->exists("spawned_uid") &&
             (saved_uid <= 0 || nested_state->Read_Int("spawned_uid") != saved_uid))
-            nested_state = nullptr;
+            throw InvalidLevelError("Saved runtime state UID does not match spawned " + definition.tag);
 
         // Older saves used a plain jewel element with a nested or flat state.
         if (definition.tag == "item" && attributes.fetch<std::string>("type", "") == "jewel") {
@@ -376,14 +377,17 @@ std::vector<PreparedSpawnedObject> SaveLevel::Create_Spawned_Objects(SpriteManag
 
         // A saved UID identifies the one object described by this element.
         if (sprites.size() == 1) {
-            auto* sprite = sprites.front();
+            std::unique_ptr<Sprite> sprite(sprites.front());
+            if (nested_state && !nested_state->Matches_Type(*sprite))
+                throw InvalidLevelError("Saved runtime state type does not match spawned " + definition.tag);
             sprite->m_uid = saved_uid;
-            auto* state = nested_state && nested_state->Matches_Type(*sprite) ? definition.state.get() : nullptr;
-            spawned.push_back({std::unique_ptr<Sprite>(sprite), state});
+            spawned.push_back({std::move(sprite), definition.state.get()});
         }
         else {
             for (auto* sprite : sprites)
                 spawned.push_back({std::unique_ptr<Sprite>(sprite), nullptr});
+            if (nested_state)
+                throw InvalidLevelError("Saved runtime state does not identify a single spawned " + definition.tag);
         }
     }
     return spawned;

@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Reject saved runtime state that has the wrong UID or type
+		for a spawned object. (by Lauri Ojansivu)
+
 	* Fix: Reject saved runtime state that has the wrong type for the
 		reconstructed authored object. (by Lauri Ojansivu)
 
