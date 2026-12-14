@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Use the player who bumped a box to score enemies defeated
+		by the hit. (by Lauri Ojansivu)
+
 	* Fix: Apply the firing player’s combo multiplier when a fireball
 		defeats an enemy. (by Lauri Ojansivu)
 

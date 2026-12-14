@@ -348,6 +348,32 @@ def test_replays(tsc, directory):
     scored = invoke("UTC", "--play-replay", fireball_playback)
     assert scored.returncode == 42, (scored.returncode, scored.stdout)
 
+    box_combo = directory / "box-combo.tsclvl"
+    box_combo.write_text(combo_level.read_text(encoding="utf-8").replace("<script>", """
+      <box>
+        <property name="uid" value="95"/>
+        <property name="type" value="bonus"/>
+        <property name="item" value="0"/>
+        <property name="posx" value="520"/>
+        <property name="posy" value="-60"/>
+      </box>
+      <script>
+    """, 1).replace("stomp.call(actor, UIDS[92])", """
+            bx, by, bw, bh = UIDS[95].collision_rect
+            target = UIDS[92]
+            ex, ey, ew, eh = target.collision_rect
+            target.x += bx + bw / 2 - ex - ew / 2
+            target.y += by - ey - eh
+            px, py, pw, _ = actor.collision_rect
+            actor.x += bx + bw / 2 - px - pw / 2
+            actor.y += by + bh + 2 - py
+            actor.velocity_y = -8
+    """), encoding="utf-8")
+    box_output = run("UTC", "--record-replay", directory / "box-combo.replay", box_combo)
+    frames = next(int(line.split()[1]) for line in box_output.splitlines()
+                  if line.startswith("Recorded "))
+    assert 1 < frames < 64, box_output
+
     if os.name == "posix":
         import resource
         import signal

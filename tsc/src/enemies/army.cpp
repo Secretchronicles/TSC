@@ -1013,9 +1013,13 @@ void Army::Handle_Collision_Massive(ObjectCollision* collision)
 void Army::Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2, LevelPlayer* player)
 {
     pAudio->Play_Sound(m_kill_sound);
-    gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f, "", static_cast<uint8_t>(255), true);
-    if (player)
+    if (player) {
+        gp_hud->Add_Combo_Points(*player, m_kill_points, m_pos_x, m_pos_y - 5.0f, white);
         player->Add_Kill_Multiplier();
+    }
+    else {
+        gp_hud->Add_Points(m_kill_points, m_pos_x, m_pos_y - 5.0f);
+    }
     DownGrade(true);
 }
 
