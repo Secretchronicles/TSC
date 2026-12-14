@@ -18,6 +18,7 @@ win32="$(matrix_entry win32)"
 grep -qF 'mingw-w64-ucrt-x86_64-libxml++' <<< "$win64"
 grep -qF 'msystem: MINGW32' <<< "$win32"
 grep -qF -- '-DUSE_LIBXMLPP3=ON' "$workflow"
+grep -qF 'bash testing/libxmlpp-link-test.sh 3.0 -G Ninja' "$workflow"
 grep -qF 'install-win32-dependencies.sh' "$workflow"
 grep -qF 'libxml++ libxml2 glibmm' "$root/.github/scripts/install-win32-dependencies.sh"
 if grep -qF 'MINGW32_MIRROR' "$workflow" "$root/.github/workflows/release-all-missing.yml"; then

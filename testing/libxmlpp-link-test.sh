@@ -10,15 +10,22 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 scratch="$(mktemp -d "${TMPDIR:?Set TMPDIR to the workspace scratch directory}/tsc-xmlpp.XXXXXX")"
 trap 'rm -rf "$scratch"' EXIT
 
+module_path="$root/tsc/cmake/modules"
+source_path="$scratch"
+if command -v cygpath >/dev/null 2>&1; then
+    module_path="$(cygpath -am "$module_path")"
+    source_path="$(cygpath -am "$source_path")"
+fi
+
 cat > "$scratch/CMakeLists.txt" <<CMAKE
 cmake_minimum_required(VERSION 3.10)
 project(TestLibXmlPP LANGUAGES CXX)
-list(PREPEND CMAKE_MODULE_PATH "$root/tsc/cmake/modules")
 find_package(LibXmlPP $abi REQUIRED)
 CMAKE
 
 configure() {
-    cmake -S "$scratch" -B "$scratch/build" -DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON "$@"
+    cmake -S "$source_path" -B "$source_path/build" \
+        "-DCMAKE_MODULE_PATH=$module_path" -DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON "$@"
 }
 
 configure "$@" > "$scratch/good.log" 2>&1 || { cat "$scratch/good.log"; exit 1; }
@@ -26,7 +33,7 @@ grep -q 'LibXmlPP_LINKS - Success' "$scratch/good.log"
 
 # Reuse the same configuration to ensure the previous link result is invalidated.
 printf 'not a library\n' > "$scratch/invalid.a"
-if configure "$@" "-DLibXmlPP_${abi_key}_LIBRARY=$scratch/invalid.a" > "$scratch/bad.log" 2>&1; then
+if configure "$@" "-DLibXmlPP_${abi_key}_LIBRARY=$source_path/invalid.a" > "$scratch/bad.log" 2>&1; then
     cat "$scratch/bad.log"
     exit 1
 fi

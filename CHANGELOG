@@ -1,5 +1,8 @@
 2026-12-14  Lauri Ojansivu  <x@xet7.org>
 
+	* Check libxml++ discovery without pkg-config in both native
+		Windows build jobs. (by Lauri Ojansivu)
+
 	* Fix: Return an error if converted level XML cannot be written
 		to standard output. (by Lauri Ojansivu)
 

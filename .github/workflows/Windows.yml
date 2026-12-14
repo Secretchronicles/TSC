@@ -169,6 +169,12 @@ jobs:
         if: ${{ env.BUILD_THIS == 'true' && matrix.msystem == 'MINGW32' }}
         run: bash .github/scripts/install-win32-dependencies.sh
 
+      - name: Check libxml++ discovery without pkg-config
+        if: ${{ env.BUILD_THIS == 'true' }}
+        run: |
+          export TMPDIR="$(cygpath -u "$RUNNER_TEMP")"
+          bash testing/libxmlpp-link-test.sh 3.0 -G Ninja
+
       - name: Build TSC
         if: ${{ env.BUILD_THIS == 'true' }}
         run: |
