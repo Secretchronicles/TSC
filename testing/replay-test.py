@@ -53,7 +53,7 @@ def level_hash(path):
     return source_hash(path.read_bytes())
 
 
-def check_video(path, expected_size=None):
+def check_video(path, expected_size=None, expected_frames=4):
     with path.open("rb") as stream:
         header = stream.readline().split()
         assert header[0] == b"YUV4MPEG2" and b"F32:1" in header and b"C444" in header, header
@@ -63,7 +63,7 @@ def check_video(path, expected_size=None):
             assert (width, height) == expected_size, (width, height)
         size = width * height * 3
         assert size > 0
-        for _ in range(4):
+        for _ in range(expected_frames):
             assert stream.readline() == b"FRAME\n"
             assert len(stream.read(size)) == size
         assert not stream.read(1), "Unexpected extra video data"
@@ -158,6 +158,91 @@ def test_collectible_keys(run, directory):
     run("UTC", "--play-replay", replay, summary="Played 4 frames (0:00.125)")
 
 
+def test_local_coop(run, directory):
+    level = directory / "local-coop.tsclvl"
+    level.write_text(LEVEL_START + """
+      <coop_player>
+        <property name="uid" value="94"/>
+        <property name="posx" value="1300"/>
+        <property name="posy" value="-100"/>
+      </coop_player>
+      <item>
+        <property name="uid" value="95"/>
+        <property name="type" value="key"/>
+        <property name="posx" value="1300"/>
+        <property name="posy" value="-100"/>
+      </item>
+      <script>
+        Level.gravity_scale = 0
+        partner = UIDS[94]
+        key = UIDS[95]
+        x, y, w, h = key.collision_rect
+        px, py, pw, ph = partner.collision_rect
+        partner.x += x + (w - pw) / 2 - px
+        partner.y += y + (h - ph) / 2 - py
+        Level.draw_rectangle(0, 0, -1200, 900, 1200, "FFFF0000", true)
+        Level.draw_rectangle(1, 900, -1200, 900, 1200, "FF0000FF", true)
+        primary_keys = "collection:run:keys"
+        partner_keys = "collection:run:partner_keys"
+        tick = 0
+        Timer.every(31) do
+          tick += 1
+          if tick == 2
+            raise "partner did not collect its own key" unless Level.data(:level, partner_keys) == 1
+            raise "partner collection credited the keyboard player" unless Level.data(:level, primary_keys).nil?
+          elsif tick == 3
+            raise "key transferred from far away" unless Level.data(:level, partner_keys) == 1
+            x, y, w, h = Player.collision_rect
+            px, py, pw, ph = partner.collision_rect
+            partner.x += x + w + 10 - px
+            partner.y += y + h - ph - py
+          elsif tick == 5
+            color = if Level.data(:level, primary_keys) == 1 &amp;&amp; Level.data(:level, partner_keys) == 0
+                      "FFFF0000"
+                    else
+                      "FF0000FF"
+                    end
+            Level.draw_rectangle(127, 0, 0, 1800, 1200, color)
+            Level.finish(false)
+          end
+        end
+      </script>
+    </level>
+    """, encoding="utf-8")
+    recording = directory / "local-coop-recording.replay"
+    run("UTC", "--record-replay", recording, level, summary="Recorded 5 frames (0:00.156)")
+    replay = directory / "local-coop.replay"
+    data = recording.read_bytes()
+    frames = b"0 0 1 94 0\n" * 5
+    assert b"\n" + frames in data, data[-150:]
+    # Down and action are pressed while far away, released, then pressed nearby.
+    down_and_action = (1 << 2) | (1 << 7)
+    inputs = (0, down_and_action, 0, down_and_action, 0)
+    controlled_frames = "".join(f"0 0 1 94 {held}\n" for held in inputs).encode()
+    replay.write_bytes(data.replace(b"\n" + frames, b"\n" + controlled_frames, 1))
+    video = directory / "local-coop.y4m"
+    run("UTC", "--play-replay", replay, "--video", video,
+        summary="Played 5 frames (0:00.156)")
+    check_video(video, expected_frames=5)
+    with video.open("rb") as stream:
+        header = stream.readline().split()
+        width = int(next(token[1:] for token in header if token.startswith(b"W")))
+        height = int(next(token[1:] for token in header if token.startswith(b"H")))
+        size = width * height
+        frames = []
+        for _ in range(5):
+            stream.readline()
+            frames.append(stream.read(size * 3))
+        left = (height // 2) * width + width // 4
+        right = (height // 2) * width + 3 * width // 4
+
+        def is_red(frame, offset):
+            return frame[size * 2 + offset] > frame[size + offset]
+
+        assert is_red(frames[0], left) and not is_red(frames[0], right), "Views use the same camera"
+        assert all(is_red(frames[-1], point) for point in (left, right)), "Key transfer failed"
+
+
 def test_furballs(run, directory):
     level = directory / "furballs.tsclvl"
     enemies = "".join(f"""
@@ -242,6 +327,7 @@ def test_replays(tsc, directory):
 
     test_level_runtime_state(run, directory)
     test_collectible_keys(run, directory)
+    test_local_coop(run, directory)
     test_furballs(run, directory)
 
     bad_level = directory / "bad.tsclvl"

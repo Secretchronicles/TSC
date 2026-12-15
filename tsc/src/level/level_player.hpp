@@ -77,7 +77,15 @@ namespace TSC {
         SpriteType Get_Save_Type() const override { return TYPE_PLAYER; }
 
         // constructor
-        LevelPlayer(SpriteManager* sprite_manager);
+        LevelPlayer(SpriteManager* sprite_manager, std::string tag = "sprite");
+        virtual bool Is_Local_Partner() const { return false; }
+        bool Uses_Local_Controls() const;
+        std::int64_t Get_Keys() const;
+        void Collect_Key();
+        bool Give_Local_Key();
+        SpriteType Get_Local_Reserve() const { return m_local_reserve; }
+        void Set_Local_Reserve(SpriteType item) { m_local_reserve = item; }
+
         // destructor
         virtual ~LevelPlayer(void);
 
@@ -289,6 +297,7 @@ namespace TSC {
         std::optional<unsigned int> m_control_override;
         std::function<unsigned int()> m_actor_controls;
         std::optional<unsigned int> m_actor_joystick;
+        SpriteType m_local_reserve = TYPE_UNDEFINED;
         std::optional<ActorKeys> m_actor_keys;
         std::function<void(std::uint16_t, std::uint16_t, unsigned int)> m_actor_rumble;
         void Rumble_Controller(std::uint16_t low, std::uint16_t high, unsigned int milliseconds) const;

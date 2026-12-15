@@ -53,6 +53,7 @@ namespace TSC {
 
     class Video {
     public:
+        void Render_Split_View(bool right);
         Video(void);
         ~Video(void);
 

@@ -295,7 +295,7 @@ float Camera::Get_View_Zoom() const
 GLRect Camera::Get_View_Rect() const
 {
     const float zoom = Get_View_Zoom();
-    if (zoom == 1.0f)
+    if (zoom == 1.0f && !m_split_focus)
         return Get_Rect();
 
     const float width = game_res_w / zoom;
@@ -307,9 +307,12 @@ GLRect Camera::Get_View_Rect() const
     const float left = m_limit_rect.m_x;
     const float bottom = m_limit_rect.m_y;
     const float top = bottom + m_limit_rect.m_h;
-    return GLRect(
-        std::clamp(m_x + (game_res_w - width) * 0.5f, left,
-                   std::max(left, left + m_limit_rect.m_w - width)),
+    const float view_x = m_split_focus
+        ? std::clamp(*m_split_focus - width * 0.25f, left,
+                     std::max(left, left + m_limit_rect.m_w - width * 0.5f)) - width * 0.25f
+        : std::clamp(m_x + (game_res_w - width) * 0.5f, left,
+                     std::max(left, left + m_limit_rect.m_w - width));
+    return GLRect(view_x,
         std::clamp(m_y + (game_res_h - height) * 0.5f, top,
                    std::max(top, bottom - height)),
         width, height);

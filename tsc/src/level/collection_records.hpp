@@ -10,6 +10,7 @@ namespace TSC::Collection {
 
 inline constexpr const char* run_red_jewels = "collection:run:red_jewels";
 inline constexpr const char* run_keys = "collection:run:keys";
+inline constexpr const char* partner_keys = "collection:run:partner_keys";
 
 inline std::string Key_Name(const std::string& value)
 {

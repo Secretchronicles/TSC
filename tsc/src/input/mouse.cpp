@@ -27,6 +27,7 @@
 #include "../scene/scene.hpp"
 #include "../core/sprite_manager.hpp"
 #include "../level/level_editor.hpp"
+#include "../level/level_player.hpp"
 #include "../enemies/enemy.hpp"
 #include "../overworld/world_editor.hpp"
 #include "../overworld/overworld.hpp"
@@ -1404,6 +1405,10 @@ Sprite* MouseCursor::Copy(const Sprite* copy_object, float px, float py) const
         cerr << "Warning : MouseCursor copy : invalid object array : " << copy_object->m_sprite_array << endl;
         return NULL;
     }
+
+    if (const auto* player = dynamic_cast<const LevelPlayer*>(copy_object);
+        player && player->Is_Local_Partner() && m_editor_sprites->Get_Local_Partner())
+        return nullptr;
 
     // copy
     Sprite* new_sprite = copy_object->Copy();

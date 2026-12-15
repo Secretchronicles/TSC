@@ -121,7 +121,6 @@ Hud::~Hud()
 void Hud::Show()
 {
     mp_hud_root->show();
-    Update_Key_Inventory();
     Set_Boss_Health(Game_Mode == MODE_LEVEL && pActive_Level
                     ? pActive_Level->Get_Boss_Health() : std::nullopt);
 
@@ -138,6 +137,7 @@ void Hud::Show()
         mp_waypoint_label->show();
         mp_world_label->show();
     }
+    Update_Key_Inventory();
 }
 
 void Hud::Set_Boss_Health(std::optional<float> fraction)
@@ -155,7 +155,29 @@ void Hud::Hide()
 
 void Hud::Update_Key_Inventory()
 {
-    const auto count = Game_Mode == MODE_LEVEL && !editor_enabled && pLevel_Manager
+    auto* partner = Game_Mode == MODE_LEVEL && !editor_enabled && pActive_Level
+        ? pActive_Level->Get_Sprite_Manager()->Get_Local_Partner() : nullptr;
+    auto* first = mp_hud_root->getChild("coop_inventory_left");
+    auto* second = mp_hud_root->getChild("coop_inventory_right");
+    first->setVisible(partner != nullptr);
+    second->setVisible(partner != nullptr);
+    mp_hud_root->getChild("itembox_image")->setVisible(Game_Mode == MODE_LEVEL && !partner);
+    if (partner) {
+        const auto item_name = [](SpriteType item) -> const char* {
+            switch (item) {
+            case TYPE_BERRY_GROWTH: return _("Growth berry");
+            case TYPE_BERRY_ICE: return _("Ice berry");
+            case TYPE_FIREPLANT: return _("Fire berry");
+            case TYPE_BERRY_GHOST: return _("Ghost berry");
+            default: return _("Empty");
+            }
+        };
+        first->setText(string_format(_("P1 Keys: %s  Item: %s"),
+            std::to_string(pLevel_Player->Get_Keys()).c_str(), item_name(Get_Item())));
+        second->setText(string_format(_("P2 Keys: %s  Item: %s"),
+            std::to_string(partner->Get_Keys()).c_str(), item_name(partner->Get_Local_Reserve())));
+    }
+    const auto count = Game_Mode == MODE_LEVEL && !editor_enabled && pLevel_Manager && !partner
         ? Collection::Read(pLevel_Manager->m_game_values.level, Collection::run_keys) : 0;
     mp_key_inventory->setVisible(count > 0);
     if (count > 0)

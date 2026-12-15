@@ -1,5 +1,8 @@
 2026-12-15  Lauri Ojansivu  <x@xet7.org>
 
+	* Add per-level opt-in local co-op with a fixed split screen, independent
+		inventories, key handoffs, and saved partner state. (by Lauri Ojansivu)
+
 	* Forward the toolchain to bundled CEGUI and link its Windows SDK
 		dependencies for Visual Studio builds. (by Lauri Ojansivu)
 

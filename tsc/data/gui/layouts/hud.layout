@@ -61,6 +61,20 @@
       </Window>
     </Window>
 
+    <Window type="TSCLook256/Label" name="coop_inventory_left">
+      <Property name="Area" value="{{0.01,0},{0.18,0},{0.49,0},{0.36,0}}"/>
+      <Property name="Visible" value="False"/>
+      <Property name="MousePassThroughEnabled" value="True"/>
+      <Property name="Font" value="Ubuntu-Bold"/>
+    </Window>
+
+    <Window type="TSCLook256/Label" name="coop_inventory_right">
+      <Property name="Area" value="{{0.51,0},{0.18,0},{0.99,0},{0.36,0}}"/>
+      <Property name="Visible" value="False"/>
+      <Property name="MousePassThroughEnabled" value="True"/>
+      <Property name="Font" value="Ubuntu-Bold"/>
+    </Window>
+
     <Window type="TSCLook256/Label" name="world_waypoint">
       <Property name="Area" value="{{0,0},{0.05,0},{1,0},{1,0}}"/>
       <Property name="Text" value="lvl_1"/>

@@ -13,6 +13,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "collection_records.hpp"
 #include "../core/math/random.hpp"
 #include "../core/global_basic.hpp"
 #include "../level/level_player.hpp"
@@ -85,8 +86,8 @@ const float LevelPlayer::m_default_pos_y = -300.0f;
 
 /* *** *** *** *** *** *** *** *** LevelPlayer *** *** *** *** *** *** *** *** *** */
 
-LevelPlayer::LevelPlayer(SpriteManager* sprite_manager)
-    : MovingSprite(sprite_manager)
+LevelPlayer::LevelPlayer(SpriteManager* sprite_manager, std::string tag)
+    : MovingSprite(sprite_manager, std::move(tag))
 {
     m_sprite_array = ARRAY_PLAYER;
     m_blowable = true;
@@ -2145,10 +2146,50 @@ void LevelPlayer::Set_Actor_Controller(std::function<unsigned int()> read_contro
     m_actor_rumble = std::move(rumble);
 }
 
+bool LevelPlayer::Uses_Local_Controls() const
+{
+    return m_sprite_manager && m_sprite_manager->Get_Local_Partner();
+}
+
+std::int64_t LevelPlayer::Get_Keys() const
+{
+    return Collection::Read(pLevel_Manager->m_game_values.level,
+        Is_Local_Partner() ? Collection::partner_keys : Collection::run_keys);
+}
+
+void LevelPlayer::Collect_Key()
+{
+    Collection::Add(pLevel_Manager->m_game_values.level,
+        Is_Local_Partner() ? Collection::partner_keys : Collection::run_keys, 1);
+}
+
+bool LevelPlayer::Give_Local_Key()
+{
+    if (!m_sprite_manager || !m_active || m_auto_destroy || m_alex_type == ALEX_DEAD)
+        return false;
+    auto* partner = m_sprite_manager->Get_Local_Partner();
+    auto* primary = dynamic_cast<LevelPlayer*>(m_sprite_manager->Get_Scene_Player());
+    if (!partner || !primary || (this != partner && this != primary))
+        return false;
+    auto* recipient = this == partner ? primary : partner;
+    const GLRect reach(m_col_rect.m_x - 32, m_col_rect.m_y - 32,
+                       m_col_rect.m_w + 64, m_col_rect.m_h + 64);
+    if (!recipient->m_active || recipient->m_auto_destroy || recipient->m_alex_type == ALEX_DEAD ||
+        !reach.Intersects(recipient->m_col_rect) || Get_Keys() == 0 ||
+        recipient->Get_Keys() == std::numeric_limits<std::int64_t>::max())
+        return false;
+
+    pLevel_Manager->m_game_values.level[Is_Local_Partner()
+        ? Collection::partner_keys : Collection::run_keys] = Get_Keys() - 1;
+    recipient->Collect_Key();
+    pAudio->Play_Sound("item/jewel_1.ogg");
+    return true;
+}
+
 bool LevelPlayer::Set_Actor_Joystick(unsigned int index)
 {
     if (this == pLevel_Player || !m_sprite_manager || !pJoystick || index >= sf::Joystick::Count ||
-        index == pJoystick->m_current_joystick)
+        (!Is_Local_Partner() && index == pJoystick->m_current_joystick))
         return false;
 
     for (const auto* sprite : m_sprite_manager->objects) {
@@ -2157,7 +2198,7 @@ bool LevelPlayer::Set_Actor_Joystick(unsigned int index)
             return false;
     }
 
-    Set_Actor_Controller([index] { return pJoystick ? pJoystick->Read_Actor_Controls(index) : 0u; });
+    Set_Actor_Controller([this, index] { return pJoystick ? pJoystick->Read_Actor_Controls(index, Is_Local_Partner()) : 0u; });
     m_actor_joystick = index;
     return true;
 }
@@ -2241,10 +2282,10 @@ void LevelPlayer::Set_Actor_Controls(unsigned int held)
         return;
     }
 
-    held &= actor_controls;
+    held &= actor_controls | (Is_Local_Partner() ? (1u << INP_ITEM) : 0u);
     const unsigned int changed = m_control_override.value_or(0) ^ held;
     m_control_override = held;
-    for (int input = INP_UP; input <= INP_ACTION; ++input) {
+    for (int input = INP_UP; input <= INP_ITEM; ++input) {
         const auto bit = 1u << input;
         if (!(changed & bit))
             continue;
@@ -2267,16 +2308,17 @@ bool LevelPlayer::Is_Control_Held(InputIdentifier input) const
         return false;
 
     using sf::Keyboard::isKeyPressed;
+    const bool joystick = !Uses_Local_Controls();
     switch (input) {
-    case INP_UP: return isKeyPressed(pPreferences->m_key_up) || pJoystick->Up();
-    case INP_DOWN: return isKeyPressed(pPreferences->m_key_down) || pJoystick->Down();
-    case INP_LEFT: return isKeyPressed(pPreferences->m_key_left) || pJoystick->Left();
-    case INP_RIGHT: return isKeyPressed(pPreferences->m_key_right) || pJoystick->Right();
-    case INP_JUMP: return isKeyPressed(pPreferences->m_key_jump) || pJoystick->Button(pPreferences->m_joy_button_jump);
-    case INP_SHOOT: return isKeyPressed(pPreferences->m_key_shoot) || pJoystick->Button(pPreferences->m_joy_button_shoot);
-    case INP_ACTION: return isKeyPressed(pPreferences->m_key_action) || pJoystick->Button(pPreferences->m_joy_button_action);
-    case INP_ITEM: return isKeyPressed(pPreferences->m_key_item) || pJoystick->Button(pPreferences->m_joy_button_item);
-    case INP_EXIT: return isKeyPressed(sf::Keyboard::Key::Escape) || pJoystick->Button(pPreferences->m_joy_button_exit);
+    case INP_UP: return isKeyPressed(pPreferences->m_key_up) || (joystick && pJoystick->Up());
+    case INP_DOWN: return isKeyPressed(pPreferences->m_key_down) || (joystick && pJoystick->Down());
+    case INP_LEFT: return isKeyPressed(pPreferences->m_key_left) || (joystick && pJoystick->Left());
+    case INP_RIGHT: return isKeyPressed(pPreferences->m_key_right) || (joystick && pJoystick->Right());
+    case INP_JUMP: return isKeyPressed(pPreferences->m_key_jump) || (joystick && pJoystick->Button(pPreferences->m_joy_button_jump));
+    case INP_SHOOT: return isKeyPressed(pPreferences->m_key_shoot) || (joystick && pJoystick->Button(pPreferences->m_joy_button_shoot));
+    case INP_ACTION: return isKeyPressed(pPreferences->m_key_action) || (joystick && pJoystick->Button(pPreferences->m_joy_button_action));
+    case INP_ITEM: return isKeyPressed(pPreferences->m_key_item) || (joystick && pJoystick->Button(pPreferences->m_joy_button_item));
+    case INP_EXIT: return isKeyPressed(sf::Keyboard::Key::Escape) || (joystick && pJoystick->Button(pPreferences->m_joy_button_exit));
     default: return false;
     }
 }
@@ -3146,6 +3188,8 @@ void LevelPlayer::Get_Item(SpriteType item_type, bool force /* = false */)
     const auto store_item = [&](SpriteType type) {
         if (owns_reserve)
             gp_hud->Set_Item(type);
+        else if (Is_Local_Partner())
+            Set_Local_Reserve(type);
     };
 
     // use original type
@@ -3484,6 +3528,12 @@ bool LevelPlayer::Try_Activate_Level_Exit(ObjectDirection direction)
 
 void LevelPlayer::Request_Rescue_Item()
 {
+    if (Is_Local_Partner() && Game_Mode == MODE_LEVEL && Get_Local_Reserve() != TYPE_UNDEFINED) {
+        const auto item = Get_Local_Reserve();
+        Set_Local_Reserve(TYPE_UNDEFINED);
+        Get_Item(item, true);
+        return;
+    }
     // The reserve belongs to the primary player's HUD and drops into that player's scene.
     if (this != pLevel_Player || Game_Mode != MODE_LEVEL || !m_sprite_manager || !pActive_Camera)
         return;
@@ -3570,6 +3620,8 @@ void LevelPlayer::Action_Interact(InputIdentifier key_type)
         }
     }
     else if (key_type == INP_ACTION && m_active && m_alex_type != ALEX_DEAD && !Get_Warping()) {
+        if (Is_Control_Held(INP_DOWN) && Give_Local_Key())
+            return;
         constexpr float reach = 28.0f;
         const GLRect nearby(m_col_rect.m_x - reach, m_col_rect.m_y - reach,
             m_col_rect.m_w + 2.0f * reach, m_col_rect.m_h + 2.0f * reach);

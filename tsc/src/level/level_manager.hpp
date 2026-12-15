@@ -92,10 +92,13 @@ namespace TSC {
 
         // level camera
         Camera* m_camera;
+        const Camera* Get_Partner_Camera() const { return m_partner_camera.get(); }
 
     private:
         // Old scenes can still be referenced until the new level is entered.
         std::vector<std::unique_ptr<Level>> m_departing_levels;
+        std::unique_ptr<Camera> m_partner_camera;
+        void Update_Partner_Camera();
         bool Owns_Level(const Level* level) const;
         Level* Start_Fresh_Run(std::unique_ptr<Level> level);
         void Reset_Run_Level_State();

@@ -744,6 +744,25 @@ void Video::Render_From_Thread(void)
     Make_GL_Context_Inactive();
 }
 
+void Video::Render_Split_View(bool right)
+{
+    const auto size = mp_window->getSize();
+    const int left_width = size.x / 2;
+    const int width = right ? size.x - left_width : left_width;
+    if (width <= 0 || !size.y)
+        return;
+
+    const int x = right ? left_width : 0;
+    const int crop = (size.x - width) / 2;
+    glPushAttrib(GL_VIEWPORT_BIT | GL_SCISSOR_BIT);
+    // Keep the full-size projection, including shaders that write clip coordinates.
+    glViewport(x - crop, 0, size.x, size.y);
+    glEnable(GL_SCISSOR_TEST);
+    glScissor(x, 0, width, size.y);
+    pRenderer->Render();
+    glPopAttrib();
+}
+
 void Video::Render(bool threaded /* = false */)
 {
     Render_Finish();

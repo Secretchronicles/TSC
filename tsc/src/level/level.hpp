@@ -159,7 +159,7 @@ namespace TSC {
         // Draw Layer 1 ( Backgrounds, Level objects and Animations )
         void Draw_Layer_1(LevelDrawType type = LVL_DRAW);
         // Draw Layer 2 ( Global Effects )
-        void Draw_Layer_2(LevelDrawType type = LVL_DRAW);
+        void Draw_Layer_2(LevelDrawType type = LVL_DRAW, const LevelPlayer* viewer = nullptr);
         void Draw_Lighting() const;
 
         // Function : Process_Input

@@ -262,9 +262,9 @@ std::pair<int, int> Joystick::Read_Directions(const AxisPositions& positions)
     return {horizontal, vertical};
 }
 
-unsigned int Joystick::Read_Actor_Controls(unsigned int index) const
+unsigned int Joystick::Read_Actor_Controls(unsigned int index, bool local_partner) const
 {
-    if (!pPreferences->m_joy_enabled || index == m_current_joystick ||
+    if ((!local_partner && (!pPreferences->m_joy_enabled || index == m_current_joystick)) ||
         index >= sf::Joystick::Count || !sf::Joystick::isConnected(index))
         return 0;
 
@@ -283,6 +283,8 @@ unsigned int Joystick::Read_Actor_Controls(unsigned int index) const
     add_button(pPreferences->m_joy_button_jump, INP_JUMP);
     add_button(pPreferences->m_joy_button_shoot, INP_SHOOT);
     add_button(pPreferences->m_joy_button_action, INP_ACTION);
+    if (local_partner)
+        add_button(pPreferences->m_joy_button_item, INP_ITEM);
     return mask;
 }
 
@@ -317,7 +319,7 @@ void Joystick::Dispatch_Direction(InputIdentifier direction, bool pressed, sf::K
 {
     switch (Game_Mode) {
     case MODE_LEVEL:
-        if (pActive_Level && ((pressed && !gp_game_console->IsVisible()) ||
+        if (pActive_Level && !pLevel_Player->Uses_Local_Controls() && ((pressed && !gp_game_console->IsVisible()) ||
             (!pressed && !sf::Keyboard::isKeyPressed(binding)))) {
             pActive_Level->Handle_Gameplay_Input(direction, pressed);
         }
@@ -355,7 +357,7 @@ bool Joystick::Handle_Button_Down_Event(const sf::Event& evt)
     const auto button = joyButtonPressed->button;
     switch (Game_Mode) {
     case MODE_LEVEL:
-        return pActive_Level && pActive_Level->Joy_Button_Down(button);
+        return pActive_Level && !pLevel_Player->Uses_Local_Controls() && pActive_Level->Joy_Button_Down(button);
     case MODE_OVERWORLD:
         return pActive_Overworld->Joy_Button_Down(button);
     case MODE_MENU:
@@ -386,7 +388,7 @@ bool Joystick::Handle_Button_Up_Event(const sf::Event& evt)
     const auto button = joyButtonReleased->button;
     switch (Game_Mode) {
     case MODE_LEVEL:
-        return pActive_Level && pActive_Level->Joy_Button_Up(button);
+        return pActive_Level && !pLevel_Player->Uses_Local_Controls() && pActive_Level->Joy_Button_Up(button);
     case MODE_OVERWORLD:
         return pActive_Overworld->Joy_Button_Up(button);
     case MODE_MENU:

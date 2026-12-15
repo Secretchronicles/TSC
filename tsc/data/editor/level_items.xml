@@ -862,6 +862,10 @@ by selecting it from the editor's menu.
 		<property name="emitter_time_to_live" value="-1" />
 	</item>
 	<item>
+		<property name="object_name" value="coop_player" />
+		<property name="object_tags" value="level;special" />
+	</item>
+	<item>
 		<property name="object_name" value="path" />
 		<property name="object_tags" value="level;special" />
 		<property name="segment_0_x1" value="0" />

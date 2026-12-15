@@ -45,6 +45,7 @@ LevelManager::LevelManager(void)
     : ObjectManager<Level>()
 {
     m_camera = new Camera(NULL);
+    m_partner_camera = std::make_unique<Camera>(nullptr);
 
     // set the first camera available
     if (pActive_Camera == NULL) {
@@ -60,6 +61,7 @@ LevelManager::~LevelManager(void)
         pActive_Camera = nullptr;
 
     m_camera->Set_Sprite_Manager(nullptr);
+    m_partner_camera->Set_Sprite_Manager(nullptr);
     Delete_All();
     m_departing_levels.clear();
     delete m_camera;
@@ -96,6 +98,7 @@ void LevelManager::Unload(void)
             pMouseCursor->Set_Editor_Sprite_Manager(nullptr);
     }
     m_camera->Set_Sprite_Manager(nullptr);
+    m_partner_camera->Set_Sprite_Manager(nullptr);
 
     Delete_All();
     m_departing_levels.clear();
@@ -367,11 +370,27 @@ void LevelManager::Preload_Nearby_Exit()
         Level::Preload_Source(target);
 }
 
+void LevelManager::Update_Partner_Camera()
+{
+    auto* sprites = pActive_Level ? pActive_Level->Get_Sprite_Manager() : nullptr;
+    auto* partner = sprites ? sprites->Get_Local_Partner() : nullptr;
+    m_partner_camera->Set_Sprite_Manager(partner ? sprites : nullptr);
+    m_partner_camera->Set_Split_Focus(partner
+        ? std::optional<float>(partner->m_col_rect.m_x + partner->m_col_rect.m_w * 0.5f)
+        : std::nullopt);
+    if (!partner)
+        return;
+    m_partner_camera->Set_Limits(pActive_Level->Get_Camera_Limits());
+    m_partner_camera->Set_Pos(partner->m_col_rect.m_x + partner->m_col_rect.m_w * 0.5f - game_res_w * 0.5f,
+                              partner->m_col_rect.m_y + partner->m_col_rect.m_h - game_res_h * 0.70f);
+}
+
 void LevelManager::Update(void)
 {
     if (!pActive_Level)
         return;
 
+    Update_Partner_Camera();
     // input
     pActive_Level->Process_Input();
 
@@ -434,6 +453,30 @@ void LevelManager::Draw(void)
     pVideo->Clear_Screen();
     if (!pActive_Level)
         return;
+
+    Update_Partner_Camera();
+    if (!editor_enabled && m_partner_camera->m_sprite_manager && pActive_Camera == m_camera) {
+        auto* sprites = pActive_Level->Get_Sprite_Manager();
+        const auto draw_scene = [&](const LevelPlayer* viewer) {
+            sprites->Update_Items_Valid_Draw();
+            pLevel_Player->Update_Valid_Draw();
+            pActive_Level->Draw_Layer_1();
+            pLevel_Player->Draw();
+            pActive_Level->Draw_Layer_2(LVL_DRAW, viewer);
+        };
+        m_camera->Set_Split_Focus(pLevel_Player->m_col_rect.m_x + pLevel_Player->m_col_rect.m_w * 0.5f);
+        draw_scene(pLevel_Player);
+        pVideo->Render_Split_View(false);
+        m_camera->Set_Split_Focus(std::nullopt);
+        pActive_Camera = m_partner_camera.get();
+        pVideo->Clear_Screen();
+        draw_scene(sprites->Get_Local_Partner());
+        pVideo->Render_Split_View(true);
+        pActive_Camera = m_camera;
+        sprites->Update_Items_Valid_Draw();
+        pLevel_Player->Update_Valid_Draw();
+        return;
+    }
 
     // draw level layer 1
     pActive_Level->Draw_Layer_1();

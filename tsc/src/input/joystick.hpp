@@ -65,7 +65,7 @@ namespace TSC {
         // Handles the Joystick motion
         void Handle_Motion(const sf::Event& evt);
         void Poll_Directions();
-        unsigned int Read_Actor_Controls(unsigned int index) const;
+        unsigned int Read_Actor_Controls(unsigned int index, bool local_partner = false) const;
         void Rumble(std::uint16_t low, std::uint16_t high, unsigned int milliseconds);
         void Stop_Rumble();
         // Handle Joystick Button down event

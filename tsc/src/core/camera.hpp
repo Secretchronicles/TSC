@@ -104,6 +104,7 @@ namespace TSC {
         GLRect Get_Rect(void) const;
         float Get_View_Zoom() const;
         GLRect Get_View_Rect() const;
+        void Set_Split_Focus(std::optional<float> x) { m_split_focus = x; }
         GLPoint Screen_To_World(float x, float y) const;
         void Zoom_Editor(float wheel_delta, float screen_x, float screen_y);
 
@@ -164,6 +165,7 @@ namespace TSC {
         void Clear_Path_Playback();
         bool Has_Playable_Path() const;
 
+        std::optional<float> m_split_focus;
         float m_editor_zoom = 1.0f;
         std::optional<GLPoint> m_editor_preview_origin;
         float m_editor_preview_offset = 0.0f;

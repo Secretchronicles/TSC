@@ -138,6 +138,25 @@ cd ~/.vim/plugin
 wget https://raw.githubusercontent.com/embear/vim-localvimrc/master/plugin/localvimrc.vim
 ~~~
 
+Local co-op
+-----------
+
+To enable local co-op for a level, place one **Local co-op player** from the
+level editor's special objects at player two's starting position. The level
+opens with player one on the left using the keyboard and player two on the
+right using the first gamepad and the configured gamepad bindings. An authored
+`coop_player` can set the zero-based `gamepad` property to use another slot.
+
+Each player collects their own keys and has their own reserve item. To hand
+over one key, stand next to the other player, hold **Down**, and press
+**Action**. Each player's **Item** control uses their own reserve. Score,
+jewels, lives, and level progress are shared. Player one activates level exits.
+If player two dies, their slot stays inactive until the scene restarts or a
+save with a living partner is loaded.
+
+The regular Save and Load menus also save the partner's position, movement,
+form, active state, reserve, and key count.
+
 License
 -------
 

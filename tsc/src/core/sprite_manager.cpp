@@ -334,6 +334,16 @@ Sprite* SpriteManager::Get_by_UID(int uid) const
     return NULL;
 }
 
+LevelPlayer* SpriteManager::Get_Local_Partner() const
+{
+    for (auto* object : objects) {
+        auto* player = dynamic_cast<LevelPlayer*>(object);
+        if (player && player->Is_Local_Partner() && !player->m_auto_destroy)
+            return player;
+    }
+    return nullptr;
+}
+
 void SpriteManager::Set_Scene_Player(Sprite* player)
 {
     if (m_scene_player == player)

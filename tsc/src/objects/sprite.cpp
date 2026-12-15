@@ -1,3 +1,4 @@
+#include "../level/level_manager.hpp"
 /***************************************************************************
  * sprite.cpp  -  basic sprite class
  *
@@ -1581,22 +1582,25 @@ bool Sprite::Is_Visible_On_Screen(void) const
 
 bool Sprite::Is_In_Range(void) const
 {
-    // Screen-space sprites use the viewport. World sprites need a camera in their scene.
-    if (m_no_camera || !pActive_Camera || m_camera_range < 300 ||
-        (m_sprite_manager && pActive_Camera->m_sprite_manager != m_sprite_manager)) {
-        return Is_Visible_On_Screen();
+    const auto within_range = [&](const Camera* camera) {
+        if (!camera || (m_sprite_manager && camera->m_sprite_manager != m_sprite_manager))
+            return false;
+        if (m_camera_range < 300)
+            return camera->Get_View_Rect().Intersects(m_rect);
+        const float dx = m_rect.m_x + m_rect.m_w * 0.5f - camera->m_x - game_res_w * 0.5f;
+        const float dy = m_rect.m_y + m_rect.m_h * 0.5f - camera->m_y - game_res_h * 0.5f;
+        return std::abs(dx) <= m_camera_range && std::abs(dy) <= m_camera_range;
+    };
+    if (m_no_camera || !pActive_Camera || m_camera_range < 300) {
+        if (Is_Visible_On_Screen())
+            return true;
+    }
+    else if (within_range(pActive_Camera)) {
+        return true;
     }
 
-    // check if not in range
-    if (m_rect.m_x + (m_rect.m_w * 0.5f) < pActive_Camera->m_x + (game_res_w / 2) - m_camera_range ||
-            m_rect.m_y + (m_rect.m_h * 0.5f) < pActive_Camera->m_y + (game_res_h / 2) - m_camera_range ||
-            m_rect.m_x + (m_rect.m_w * 0.5f) > pActive_Camera->m_x + (game_res_w / 2) + m_camera_range ||
-            m_rect.m_y + (m_rect.m_h * 0.5f) > pActive_Camera->m_y + (game_res_h / 2) + m_camera_range) {
-        return false;
-    }
-
-    // is in range
-    return true;
+    return !m_no_camera && m_sprite_manager && pLevel_Manager && !editor_enabled &&
+        within_range(pLevel_Manager->Get_Partner_Camera());
 }
 
 bool Sprite::Can_Update_In_Range() const

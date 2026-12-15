@@ -41,12 +41,13 @@ public:
         SpriteList contacts;
         m_sprite_manager->Get_Colliding_Objects(contacts, m_col_rect, true, this);
         for (auto* object : contacts) {
-            const auto* player = dynamic_cast<const LevelPlayer*>(object);
+            auto* player = dynamic_cast<LevelPlayer*>(object);
             if (!player || !player->m_active || player->m_alex_type == ALEX_DEAD ||
-                player->m_sprite_manager != m_sprite_manager)
+                player->m_sprite_manager != m_sprite_manager ||
+                (player != pLevel_Player && !player->Is_Local_Partner() && player->Uses_Local_Controls()))
                 continue;
 
-            Collection::Add(pLevel_Manager->m_game_values.level, Collection::run_keys, 1);
+            player->Collect_Key();
             if (m_spawned)
                 Destroy();
             else

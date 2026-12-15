@@ -25,6 +25,8 @@
 
 namespace TSC {
 
+    class LevelPlayer;
+
     class Animation;
     class AnimationManager;
 
@@ -94,6 +96,7 @@ namespace TSC {
         // Set the scene player. Actors registered in another scene must be removed there first.
         void Set_Scene_Player(Sprite* player);
         Sprite* Get_Scene_Player() const;
+        LevelPlayer* Get_Local_Partner() const;
         // Test a region against living players managed by this scene.
         bool Has_Living_Player_In(const GLRect& region, bool include_ghosts = true) const;
         bool Has_Ghost_Player() const;

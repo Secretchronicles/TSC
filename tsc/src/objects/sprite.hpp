@@ -463,7 +463,7 @@ namespace TSC {
         // A plain Sprite is editable artwork. Specialized sprites own their appearance.
         bool Is_Basic_Sprite() const;
         // returns true if this is a sprite that is in the sprite manager
-        inline bool Is_Sprite_Managed(void) const
+        virtual bool Is_Sprite_Managed(void) const
         {
             if (m_sprite_array == ARRAY_MASSIVE || m_sprite_array == ARRAY_PASSIVE || m_sprite_array == ARRAY_ENEMY || m_sprite_array == ARRAY_ACTIVE || m_sprite_array == ARRAY_LAVA) {
                 return true;

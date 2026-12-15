@@ -1139,27 +1139,30 @@ void Level::Draw_Lighting() const
         Get_Flashlight_Beam()));
 }
 
-void Level::Draw_Layer_2(LevelDrawType type /* = LVL_DRAW */)
+void Level::Draw_Layer_2(LevelDrawType type, const LevelPlayer* viewer)
 {
     // only background
     if (type == LVL_DRAW_BG) {
         return;
     }
 
+    if (!viewer)
+        viewer = pLevel_Player;
+
     // ghost
-    if (pLevel_Player->m_alex_type == ALEX_GHOST) {
+    if (viewer->m_alex_type == ALEX_GHOST) {
         // create request
         RectRequest* request = new RectRequest();
 
         Color color = Color(0.5f, 0.5f, 0.5f, 0.3f);
 
         // fade alpha in
-        if (pLevel_Player->m_ghost_time > 220) {
-            color.alpha = static_cast<uint8_t>(color.alpha * ((-pLevel_Player->m_ghost_time + 320) * 0.01f));
+        if (viewer->m_ghost_time > 220) {
+            color.alpha = static_cast<uint8_t>(color.alpha * ((-viewer->m_ghost_time + 320) * 0.01f));
         }
         // fade alpha out
-        else if (pLevel_Player->m_ghost_time < 100) {
-            color.alpha = static_cast<uint8_t>(color.alpha * (pLevel_Player->m_ghost_time * 0.01f));
+        else if (viewer->m_ghost_time < 100) {
+            color.alpha = static_cast<uint8_t>(color.alpha * (viewer->m_ghost_time * 0.01f));
         }
 
         pVideo->Draw_Rect(0, 0, static_cast<float>(game_res_w), static_cast<float>(game_res_h), 0.12f, &color, request);
