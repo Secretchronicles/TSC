@@ -19,10 +19,12 @@ download() {
 download mingw32.db \
     https://github.com/msys2/msys2-archive/releases/download/2025-06-22/mingw32.db \
     5c00558ad995bf120b36c4864f97af01f72bb5068b577c6e898a4eb6bff6cf62
+download mingw32.db.sig \
+    https://github.com/msys2/msys2-archive/releases/download/2025-06-22/mingw32.db.sig \
+    cd44180b7a6fb5de41af211fc7248921f7f14265d022e44993d3dc3597db0266
 # Keep the official MSYS2 package URLs and signature checks. Installing without
 # -y uses this pinned database while the native MSYS tools keep their live DB.
-install -m 644 mingw32.db /var/lib/pacman/sync/mingw32.db
-rm -f /var/lib/pacman/sync/mingw32.db.sig
+install -m 644 mingw32.db mingw32.db.sig /var/lib/pacman/sync/
 packages=(gcc cmake ninja pkgconf ruby libxml++ libxml2 glibmm boost glew
           freetype flac libvorbis expat libpng openssl gettext-runtime gettext-tools nsis)
 pacman -S --needed --noconfirm "${packages[@]/#/mingw-w64-i686-}"

@@ -257,6 +257,7 @@ jobs:
             -e TSC_VERSION='${{ needs.version.outputs.version }}' \
             -e TSC_DISTRO='${{ matrix.distro }}' \
             -e TSC_ARCH='${{ matrix.arch }}' \
+            -e TSC_ARCH_ONLY=1 \
             -e DEBIAN_FRONTEND=noninteractive \
             ${{ matrix.image }} \
             bash -c '

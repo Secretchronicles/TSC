@@ -1,0 +1,73 @@
+#!/bin/bash
+# Exercise package selection without installing packages or contacting a release.
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+scratch="$(mktemp -d "${TMPDIR:-.}/tsc-packages.XXXXXX")"
+scratch="$(cd "$scratch" && pwd)"
+trap 'rm -rf "$scratch"' EXIT
+cd "$scratch"
+
+# The archived database must be installed with its matching detached signature.
+win="$root/.github/scripts/install-win32-dependencies.sh"
+grep -qF 'download mingw32.db.sig ' "$win"
+grep -qF 'install -m 644 mingw32.db mingw32.db.sig /var/lib/pacman/sync/' "$win"
+if grep -qF 'rm -f /var/lib/pacman/sync/mingw32.db.sig' "$win"; then exit 1; fi
+
+grep -qF -- '-e TSC_ARCH_ONLY=1' "$root/.github/workflows/Deb.yml"
+grep -qF -- '-e TSC_DATA_ONLY=1' "$root/.github/workflows/Deb.yml"
+mkdir -p .github/scripts stage/usr/share/tsc stage/usr/bin bin
+cp "$root/.github/scripts/build-deb.sh" .github/scripts/
+touch CHANGELOG stage/usr/share/tsc/level stage/usr/bin/tsc
+export PATH="$scratch/bin:$PATH" TSC_VERSION=1 TSC_DISTRO=forky TSC_ARCH=amd64
+# Keep git configuration isolated and inspect the actual package trees.
+cat > bin/git <<'SH'
+#!/bin/bash
+if [[ "$1" == -C ]]; then echo abc123; fi
+SH
+cat > bin/dpkg-deb <<'SH'
+#!/bin/bash
+set -eu
+case "$4" in
+    *-data-all.deb) test -f "$3/usr/share/tsc/level" && test ! -f "$3/usr/bin/tsc" || exit 1 ;;
+    *-forky-amd64.deb) test -f "$3/usr/bin/tsc" && test ! -d "$3/usr/share/tsc" || exit 1
+        grep -qF 'Depends: tsc-data (= 1)' "$3/DEBIAN/control" ;;
+    *) exit 1 ;;
+esac
+cp "$3/DEBIAN/control" "$4"
+SH
+chmod +x bin/*
+build() {
+    TSC_OUT="$scratch/$1" TSC_ARCH_ONLY="$2" TSC_DATA_ONLY="$3" bash .github/scripts/build-deb.sh
+}
+build arch 1 0
+build data 0 1
+build both 0 0
+if build conflict 1 1; then exit 1; fi
+for suffix in '' .md5sum .sha256sum; do
+    binary="TSC-1-forky-amd64.deb$suffix"
+    shared="TSC-1-data-all.deb$suffix"
+    test -s "arch/$binary" && test ! -e "arch/$shared" || exit 1
+    test -s "data/$shared" && test ! -e "data/$binary" || exit 1
+    test -s "both/$binary" && test -s "both/$shared" || exit 1
+done
+
+# macOS 15 can offer image creation without the --volumeName option.
+mkdir -p image/TSC.app/Contents
+cat > bin/diskutil <<'SH'
+#!/bin/bash
+[[ "$*" == 'image create from --help' ]] || exit 64
+echo 'Usage: image create from --format'
+SH
+cat > bin/hdiutil <<'SH'
+#!/bin/bash
+set -eu
+if [[ "$1" == verify ]]; then test -s "$2"; exit; fi
+[[ "$*" == "create -volname TSC test -srcfolder image -format UDZO ./test.dmg" ]]
+echo fixture > ./test.dmg
+SH
+printf '#!/bin/bash\nexit 0\n' > bin/codesign
+printf '#!/bin/bash\nmd5sum "$2" | cut -d" " -f1\n' > bin/md5
+chmod +x bin/*
+TSC_MAC_SIGN_IDENTITY=- bash "$root/.github/scripts/make-macos-dmg.sh" image/TSC.app ./test.dmg 'TSC test'
+md5sum -c test.dmg.md5sum
+sha256sum -c test.dmg.sha256sum

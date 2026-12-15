@@ -1,5 +1,9 @@
 2026-12-15  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Install the matching MSYS2 database signature for Win32 and
+		build the shared Debian data package only in its dedicated job.
+		(by Lauri Ojansivu)
+
 	* Add optional encrypted IPv4 and IPv6 multiplayer with peer approval,
 		player rosters, in-game chat, and remote avatars in solo and local
 		co-op levels. (by Lauri Ojansivu)

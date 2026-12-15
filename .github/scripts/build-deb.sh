@@ -40,7 +40,8 @@
 # same version, so installing the one you want pulls the other in.
 #
 # TSC_DATA_ONLY=1 builds only the data package. The workflow uses it to build
-# that package ONCE rather than six identical times.
+# that package once. TSC_ARCH_ONLY=1 keeps matrix jobs from publishing competing
+# copies of the shared package and its checksums. Local builds default to both.
 #
 # Produces, in $TSC_OUT. The checksum files KEEP the full asset name and append
 # .md5sum/.sha256sum - so every asset has its own pair, and two assets that share
@@ -76,6 +77,11 @@ out="${TSC_OUT:-$repo_root/dist}"
 # lives at <prefix>/share/tsc, which is what the split below is drawn on.
 prefix="${TSC_PREFIX:-/usr}"
 
+if [[ "${TSC_ARCH_ONLY:-0}" == 1 && "${TSC_DATA_ONLY:-0}" == 1 ]]; then
+    echo "TSC_ARCH_ONLY and TSC_DATA_ONLY are mutually exclusive." >&2
+    exit 1
+fi
+
 # git refuses to touch a repository owned by somebody else - "detected dubious
 # ownership in repository at '/src'" - and inside the build container that is
 # every command, because the container runs as root while the checkout on the
@@ -107,69 +113,70 @@ datadir_rel="${prefix#/}/share/tsc"
 pkgdir="$repo_root/deb/tsc_${version}"
 datadir="$repo_root/deb/tsc-data_${version}"
 
-mkdir -p "$pkgdir" "$datadir"
+mkdir -p "$out"
 
 if [ "${TSC_DATA_ONLY:-0}" != "1" ]; then
+    mkdir -p "$pkgdir"
     cp -a "$stage"/. "$pkgdir"/
     rm -rf "${pkgdir:?}/${datadir_rel}"
     mkdir -p "$pkgdir/DEBIAN"
     cp "$repo_root/CHANGELOG" "$pkgdir/DEBIAN/CHANGELOG"
 fi
 
-mkdir -p "$datadir/$(dirname "$datadir_rel")" "$datadir/DEBIAN"
-if [ -d "$stage/$datadir_rel" ]; then
-    cp -a "$stage/$datadir_rel" "$datadir/$datadir_rel"
-else
-    echo "build-deb.sh: no $datadir_rel in the staged tree - the data package" >&2
-    echo "  would be empty. Did build-tsc.sh install with this prefix?" >&2
-    exit 1
+if [ "${TSC_ARCH_ONLY:-0}" != "1" ]; then
+    mkdir -p "$datadir/$(dirname "$datadir_rel")" "$datadir/DEBIAN"
+    if [ -d "$stage/$datadir_rel" ]; then
+        cp -a "$stage/$datadir_rel" "$datadir/$datadir_rel"
+    else
+        echo "build-deb.sh: no $datadir_rel in the staged tree - the data package" >&2
+        echo "  would be empty. Did build-tsc.sh install with this prefix?" >&2
+        exit 1
+    fi
+    cp "$repo_root/CHANGELOG" "$datadir/DEBIAN/CHANGELOG"
+
+    # ── The data package: Architecture: all, the same file on every CPU ──────────
+    # du can fail in a 32-bit userland: "cannot read directory ...: Value too large
+    # for defined data type" is EOVERFLOW, a 32-bit process meeting a 64-bit inode
+    # number on the host filesystem, and it happened building armhf under emulation.
+    # Installed-Size is informational - dpkg-deb builds a perfectly good package
+    # without it - so a package that cannot be measured is still worth shipping.
+    #
+    # `|| var=""` is what makes that true, and it was missing. 2>/dev/null hid du's
+    # MESSAGE but not its exit status: under `set -euo pipefail` the failing command
+    # substitution ended the script, so the resolute armhf build died here with exit
+    # 1 and no output at all, having just reported a successful staging. The forky
+    # armhf build beside it, on a different base image, measured fine - which is why
+    # it read as random rather than as this line.
+    data_installed_size="$(du -ks --exclude=DEBIAN "$datadir" 2>/dev/null | cut -f1)" || data_installed_size=""
+    {
+        echo "Package: tsc-data"
+        echo "Version: $version"
+        echo "Architecture: all"
+        echo "Maintainer: Lauri Ojansivu <x@xet7.org>"
+        [ -n "$data_installed_size" ] && echo "Installed-Size: $data_installed_size"
+        echo "Section: games"
+        echo "Priority: optional"
+        echo "Homepage: https://secretchronicles.org"
+        echo "Description: Data files for TSC - Jump and Run game like Super Mario World"
+        echo " The levels, worlds, music, sounds, graphics and scripting documentation"
+        echo " for The Secret Chronicles of Dr. M. (TSC)."
+        echo " ."
+        echo " None of it depends on the CPU, so it is one package for every"
+        echo " architecture rather than the same 280 MB repeated in each of them."
+        echo " ."
+        echo " Install the tsc package; this comes with it."
+    } > "$datadir/DEBIAN/control"
+
+    data_name="TSC-${version}-data-all"
+    dpkg-deb -Zxz --build "$datadir" "$out/${data_name}.deb"
+    (
+        cd "$out"
+        md5sum    "${data_name}.deb" > "${data_name}.deb.md5sum"
+        sha256sum "${data_name}.deb" > "${data_name}.deb.sha256sum"
+    )
+    echo "Built $out/${data_name}.deb"
+    ls -l "$out/${data_name}.deb"
 fi
-cp "$repo_root/CHANGELOG" "$datadir/DEBIAN/CHANGELOG"
-
-mkdir -p "$out"
-
-# ── The data package: Architecture: all, the same file on every CPU ──────────
-# du can fail in a 32-bit userland: "cannot read directory ...: Value too large
-# for defined data type" is EOVERFLOW, a 32-bit process meeting a 64-bit inode
-# number on the host filesystem, and it happened building armhf under emulation.
-# Installed-Size is informational - dpkg-deb builds a perfectly good package
-# without it - so a package that cannot be measured is still worth shipping.
-#
-# `|| var=""` is what makes that true, and it was missing. 2>/dev/null hid du's
-# MESSAGE but not its exit status: under `set -euo pipefail` the failing command
-# substitution ended the script, so the resolute armhf build died here with exit
-# 1 and no output at all, having just reported a successful staging. The forky
-# armhf build beside it, on a different base image, measured fine - which is why
-# it read as random rather than as this line.
-data_installed_size="$(du -ks --exclude=DEBIAN "$datadir" 2>/dev/null | cut -f1)" || data_installed_size=""
-{
-    echo "Package: tsc-data"
-    echo "Version: $version"
-    echo "Architecture: all"
-    echo "Maintainer: Lauri Ojansivu <x@xet7.org>"
-    [ -n "$data_installed_size" ] && echo "Installed-Size: $data_installed_size"
-    echo "Section: games"
-    echo "Priority: optional"
-    echo "Homepage: https://secretchronicles.org"
-    echo "Description: Data files for TSC - Jump and Run game like Super Mario World"
-    echo " The levels, worlds, music, sounds, graphics and scripting documentation"
-    echo " for The Secret Chronicles of Dr. M. (TSC)."
-    echo " ."
-    echo " None of it depends on the CPU, so it is one package for every"
-    echo " architecture rather than the same 280 MB repeated in each of them."
-    echo " ."
-    echo " Install the tsc package; this comes with it."
-} > "$datadir/DEBIAN/control"
-
-data_name="TSC-${version}-data-all"
-dpkg-deb -Zxz --build "$datadir" "$out/${data_name}.deb"
-(
-    cd "$out"
-    md5sum    "${data_name}.deb" > "${data_name}.deb.md5sum"
-    sha256sum "${data_name}.deb" > "${data_name}.deb.sha256sum"
-)
-echo "Built $out/${data_name}.deb"
-ls -l "$out/${data_name}.deb"
 
 if [ "${TSC_DATA_ONLY:-0}" = "1" ]; then
     echo "TSC_DATA_ONLY=1: the architecture package was not built."
