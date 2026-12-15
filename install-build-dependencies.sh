@@ -8,7 +8,7 @@
 # so PCRE 1 - which is end-of-life, gone from MSYS2's mingw repositories and
 # deprecated in Homebrew - is not needed on any platform any more.
 sudo apt-get -y install ruby-full rake gperf pkg-config bison libglew-dev \
-  freeglut3-dev gettext libpng-dev libxml++2.6-dev \
+  freeglut3-dev gettext libssl-dev libpng-dev libxml++2.6-dev \
   libfreetype6-dev libdevil-dev libboost-all-dev libsfml-dev \
   cmake build-essential git git-core libglm-dev
 

@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../gui/network_window.hpp"
 #include <cerrno>
 #include <charconv>
 
@@ -759,6 +760,7 @@ void Init_Game(void)
 // global try/catch construct's catch{} clause.
 void Exit_Game(void)
 {
+    Close_Network();
     if (pPreferences) {
         pPreferences->Save();
     }
@@ -981,6 +983,8 @@ void Update_Game(void)
     if (game_exit) {
         return;
     }
+
+    Update_Network();
 
     // if in menu and vsync is disabled then limit the fps to reduce the load for CPU/GPU
     if (Game_Mode == MODE_MENU && !pPreferences->m_video_vsync) {

@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../gui/network_window.hpp"
 #include "../core/game_core.hpp"
 #include "../gui/generic.hpp"
 #include "../input/keyboard.hpp"
@@ -124,10 +125,16 @@ bool Keyboard::Key_Down(const sf::Event& evt)
     }
 #endif
 
+    if (keyPressed->code == sf::Keyboard::Key::F8 && Toggle_Network_Chat())
+        return true;
+
     // input was processed by the gui system
     if (CEGUI_Handle_Key_Down(keyPressed->code)) {
         return true;
     }
+
+    if (Network_Text_Focused())
+        return true;
 
     /* Do not forward keyboard input if the game console is open
      * so that user input does not accidentally cause gameplay

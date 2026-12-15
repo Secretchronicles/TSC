@@ -126,6 +126,7 @@ jobs:
               mingw-w64-ucrt-x86_64-freetype
               mingw-w64-ucrt-x86_64-expat
               mingw-w64-ucrt-x86_64-libpng
+              mingw-w64-ucrt-x86_64-openssl
               mingw-w64-ucrt-x86_64-gettext-runtime
               mingw-w64-ucrt-x86_64-gettext-tools
               mingw-w64-ucrt-x86_64-nsis

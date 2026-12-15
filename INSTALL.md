@@ -103,7 +103,8 @@ install to.
 * The libxml++ library with ABI 2.6 (default) or ABI 3.0
   (configure with `-DUSE_LIBXMLPP3=ON`).
 * The Freetype library.
-* Boost >= 1.50.0 (to be exact: boost_system, boost_filesystem, boost_thread)
+* Boost >= 1.66 (Asio, Filesystem, Chrono, and Thread)
+* OpenSSL >= 1.1.1 with TLS 1.3 support
 * SFML >= 3.0.0
 * X11 development headers, namely for libx11 and libxt
 * gperf
@@ -125,7 +126,7 @@ under **Options → Joystick → Controller vibration**. Set
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 sudo dnf install ruby rubygem-rake gperf pkgconf bison libGLEW \
-freeglut-devel gettext libpng-devel libxml++-devel \
+freeglut-devel gettext openssl-devel libpng-devel libxml++-devel \
 freetype-devel DevIL-devel boost SFML-devel gcc-c++ \
 cegui-devel cmake @development-tools git libXt-devel
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -139,7 +140,7 @@ Install core dependencies:
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 sudo apt install ruby-full rake gperf pkg-config bison libglew-dev \
-  freeglut3-dev gettext libpng-dev libxml++2.6-dev \
+  freeglut3-dev gettext libssl-dev libpng-dev libxml++2.6-dev \
   libfreetype6-dev libdevil-dev libboost1.58-all-dev libsfml-dev \
   libxt-dev libexpat1-dev cmake build-essential git git-core
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -482,7 +483,7 @@ Use the x64 Native Tools Command Prompt for Visual Studio 2022. Install
 Ruby with the Rake gem, Bison, gperf, and patch. Build or install all
 libraries with the same MSVC architecture and runtime as the game.
 The required C++ dependencies are SFML 3, Boost, GLEW, GLM, and
-libxml++ and its GLib dependencies. The build also needs libxml2, libpng,
+libxml++ and its GLib dependencies. The build also needs OpenSSL, libxml2, libpng,
 FreeType, Expat, gettext, and iconv.
 
 For a Release build with the libraries in an MSVC dependency prefix:

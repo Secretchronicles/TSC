@@ -157,6 +157,37 @@ save with a living partner is loaded.
 The regular Save and Load menus also save the partner's position, movement,
 form, active state, reserve, and key count.
 
+Network multiplayer
+-------------------
+
+Open **Multiplayer** from the title or pause menu and select **Enable / Disable**
+to enable it for this run. To accept connections, enter a local TCP port and
+select **Listen**. On the other computer, enter the listener's IPv4 or IPv6
+address and port, then select **Connect**. Outside a local network, the person
+listening may need to allow the port in their firewall or forward it on their
+router. The game never changes firewall or router settings.
+
+Compare the displayed SHA-256 fingerprints with each other over a trusted
+channel. Each player then enters the other player's peer ID and selects
+**Approve**. Approved peers exchange their connected-player lists, including
+addresses, fingerprints, and any advertised listening ports. For a group,
+connect to and approve each peer you want to play or chat with. Select
+**Disconnect** to remove a peer or disable multiplayer to close all connections.
+
+TSC generates a private key and self-signed certificate the first time you
+enable multiplayer. The identity is kept in `multiplayer-identity.pem` in your
+TSC user data directory. Each connection exchanges certificates and uses TLS 1.3.
+Keep the identity file private.
+
+Open **Chat** or press **F8**. Drag the translucent window by its title bar,
+resize it from its edges, or double-click the title bar to collapse or expand
+it. Leave the IDs field blank to send to every approved peer, or enter one or
+more peer IDs separated by spaces. Press **Enter** or select **Send**.
+
+Remote players appear in the same version of a level in both solo and local
+split-screen play. Remote avatars show player positions. Level objects,
+physics, inventories, and progress run independently on each computer.
+
 License
 -------
 

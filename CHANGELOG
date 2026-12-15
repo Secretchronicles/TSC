@@ -1,5 +1,9 @@
 2026-12-15  Lauri Ojansivu  <x@xet7.org>
 
+	* Add optional encrypted IPv4 and IPv6 multiplayer with peer approval,
+		player rosters, in-game chat, and remote avatars in solo and local
+		co-op levels. (by Lauri Ojansivu)
+
 	* Add per-level opt-in local co-op with a fixed split screen, independent
 		inventories, key handoffs, and saved partner state. (by Lauri Ojansivu)
 

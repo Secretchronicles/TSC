@@ -161,7 +161,7 @@ else()
   find_package(LibXmlPP 2.6 REQUIRED)
 endif()
 
-find_package(Boost 1.50.0 COMPONENTS filesystem chrono thread REQUIRED)
+find_package(Boost 1.66.0 COMPONENTS filesystem chrono thread REQUIRED)
 set(Boost_COMPONENTS Boost::filesystem Boost::chrono Boost::thread)
 
 # Libraries we can build ourselves under certain cirumstances if missing
@@ -232,6 +232,8 @@ endif()
 ########################################
 # Main targets
 
+find_package(OpenSSL 1.1.1 REQUIRED)
+
 add_executable(tsc ${tsc_sources} ${TSC_BINARY_DIR}/credits.cpp)
 
 if (USE_SYSTEM_CEGUI AND CEGUI_DEFINITIONS)
@@ -240,6 +242,8 @@ endif()
 
 target_link_libraries(tsc
   ${CEGUI_LIBRARIES}
+  OpenSSL::SSL
+  OpenSSL::Crypto
   SFML::Audio
   SFML::Graphics
   ${Boost_COMPONENTS}

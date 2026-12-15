@@ -94,7 +94,7 @@ namespace TSC {
         void Show_Replay_Result(const std::string& result);
 
     private:
-        enum class Action { Resume, Start, Options, Load, Replay, Save, Leave, Credits, Quit };
+        enum class Action { Resume, Start, Options, Load, Replay, Network, Save, Leave, Credits, Quit };
 
         struct Entry {
             CEGUI::Window* button;

@@ -13,6 +13,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../gui/network_window.hpp"
 #include "collection_records.hpp"
 #include "../core/math/random.hpp"
 #include "../core/global_basic.hpp"
@@ -2307,7 +2308,9 @@ bool LevelPlayer::Is_Control_Held(InputIdentifier input) const
     if (this != pLevel_Player)
         return false;
 
-    using sf::Keyboard::isKeyPressed;
+    const auto isKeyPressed = [](sf::Keyboard::Key key) {
+        return !Network_Text_Focused() && sf::Keyboard::isKeyPressed(key);
+    };
     const bool joystick = !Uses_Local_Controls();
     switch (input) {
     case INP_UP: return isKeyPressed(pPreferences->m_key_up) || (joystick && pJoystick->Up());

@@ -120,7 +120,7 @@ mkdir "$log_dir"
 
     # CEGUI and mruby are built from the submodules. libxml++@2 supplies
     # the libxml++-2.6 API used by TSC, while unversioned libxml++ is 5.x.
-    formulas=(sfml libxml++@2 boost glew glm freetype expat libpng gettext)
+    formulas=(sfml libxml++@2 boost glew glm freetype expat libpng gettext openssl)
     tools=(cmake pkgconf bison gperf ruby)
     tool_brew_bin="$brew_bin"
     # These tools run on the build host and are never linked into the game.

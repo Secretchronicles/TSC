@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../gui/network_window.hpp"
 #include "collection_records.hpp"
 #include "../level/level_manager.hpp"
 #include "../core/main.hpp"
@@ -462,6 +463,7 @@ void LevelManager::Draw(void)
             pLevel_Player->Update_Valid_Draw();
             pActive_Level->Draw_Layer_1();
             pLevel_Player->Draw();
+            Draw_Network_Players();
             pActive_Level->Draw_Layer_2(LVL_DRAW, viewer);
         };
         m_camera->Set_Split_Focus(pLevel_Player->m_col_rect.m_x + pLevel_Player->m_col_rect.m_w * 0.5f);
@@ -491,6 +493,7 @@ void LevelManager::Draw(void)
     pFramerate->m_perf_timer[PERF_DRAW_LEVEL_PLAYER]->Update();
 
     // draw level layer 2
+    Draw_Network_Players();
     pActive_Level->Draw_Layer_2();
 
     // update performance timer

@@ -84,6 +84,7 @@ packages=(
     libglm-dev
     libglu1-mesa-dev
     libpng-dev
+    libssl-dev
     libx11-dev
     libxml++2.6-dev
 )

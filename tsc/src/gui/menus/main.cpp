@@ -19,6 +19,7 @@
 #include "../../level/level.hpp"
 #include "../../level/level_manager.hpp"
 #include "../generic.hpp"
+#include "../network_window.hpp"
 #include "../../core/game_core.hpp"
 #include "../../core/main.hpp"
 #include "../../core/i18n.hpp"
@@ -80,6 +81,7 @@ void MenuMain::Init_GUI()
     add("start", UTF8_("Start"), Action::Start);
     add("options", UTF8_("Options"), Action::Options);
     add("load", UTF8_("Load"), Action::Load);
+    add("network", UTF8_("Multiplayer"), Action::Network);
     if (title)
         add("replay", UTF8_("Open replay"), Action::Replay);
     if (!title)
@@ -164,6 +166,9 @@ void MenuMain::Update()
         }
         return;
     }
+    case Action::Network:
+        Show_Network_Setup();
+        return;
     case Action::Save:
         next_menu = MENU_SAVE;
         break;

@@ -24,7 +24,7 @@ download mingw32.db \
 install -m 644 mingw32.db /var/lib/pacman/sync/mingw32.db
 rm -f /var/lib/pacman/sync/mingw32.db.sig
 packages=(gcc cmake ninja pkgconf ruby libxml++ libxml2 glibmm boost glew
-          freetype flac libvorbis expat libpng gettext-runtime gettext-tools nsis)
+          freetype flac libvorbis expat libpng openssl gettext-runtime gettext-tools nsis)
 pacman -S --needed --noconfirm "${packages[@]/#/mingw-w64-i686-}"
 test "$(gcc -dumpmachine)" = i686-w64-mingw32
 
