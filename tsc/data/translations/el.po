@@ -7707,6 +7707,10 @@ msgstr "κανένα"
 msgid "Level Key"
 msgstr "Κλειδί πίστας"
 
+#: ../../src/gui/menus/main.cpp:89 ../../src/gui/menus/start.cpp:75
+msgid "Two players"
+msgstr "Δύο παίκτες"
+
 #: ../../src/gui/menus/main.cpp:84
 msgid "Multiplayer"
 msgstr "Πολλοί παίκτες"

@@ -4,7 +4,7 @@ Use a temporary player profile so changed settings do not affect your game.
 Keep the pointer still while testing.
 
 1. From Start, press Up to reach Quit, then Down to return to Start.
-   Press Down and Enter to open Options.
+   Press Down twice and Enter to open Options.
 2. Press Right to open Video and Left to return to Game. Press Left again
    to wrap to Editor and Right to return to Game.
 3. Press Down to highlight Always Run. Press Enter to change the marker
@@ -32,3 +32,15 @@ Keep the pointer still while testing.
    should stay unchanged.
 4. Restart and check that the choice persists. Reset joystick settings
    and verify the platform default is restored.
+
+## Two players
+
+1. Choose Two players, select Levels and open basic_cave. Check that the
+   left camera follows the keyboard player and the right follows the pad.
+2. Hold right on both devices, then release the keyboard key. Only the
+   second player should keep moving. Pause and resume without adding a
+   third player or moving either player back to the start.
+3. Save and reload. Both views and the partner's position should return.
+4. Choose Start on the title screen and open basic_cave again. Check that
+   there is just one view. A level with its own co-op start should still
+   use that start exactly once in either mode.

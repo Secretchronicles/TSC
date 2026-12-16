@@ -82,6 +82,7 @@ namespace TSC {
         void Set_Sprite_Manager(void);
         // Enter level mode (not the level itself, see Init())
         void Enter(const GameMode old_mode = MODE_NOTHING);
+        void Add_Local_Partner();
         // Leave level mode (e.g. for showing the menu), level not necessarily unloaded
         void Leave(const GameMode next_mode = MODE_NOTHING);
 

@@ -7720,6 +7720,10 @@ msgstr "brak"
 msgid "Level Key"
 msgstr "Klucz poziomu"
 
+#: ../../src/gui/menus/main.cpp:89 ../../src/gui/menus/start.cpp:75
+msgid "Two players"
+msgstr "Dwóch graczy"
+
 #: ../../src/gui/menus/main.cpp:84
 msgid "Multiplayer"
 msgstr "Gra wieloosobowa"

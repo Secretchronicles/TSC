@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 #include "level_player.hpp"
+#include "level.hpp"
+#include "../input/joystick.hpp"
 #include "object_factory.hpp"
 #include "../core/i18n.hpp"
 #include "../core/game_core.hpp"
@@ -112,4 +114,29 @@ const bool registered_local_partner = Register_Level_Object("coop_player", "",
     });
 
 } // namespace
+
+void Level::Add_Local_Partner()
+{
+    // Keep an authored start or the partner restored from a saved game.
+    if (m_sprite_manager->Get_Local_Partner())
+        return;
+
+    unsigned int slot = pJoystick->m_current_joystick;
+    if (slot >= sf::Joystick::Count || !sf::Joystick::isConnected(slot)) {
+        slot = 0;
+        while (slot < sf::Joystick::Count && !sf::Joystick::isConnected(slot))
+            ++slot;
+        if (slot == sf::Joystick::Count)
+            slot = 0; // A gamepad may be plugged in after the level starts.
+    }
+    XmlAttributes attributes;
+    attributes["gamepad"] = std::to_string(slot);
+    auto partner = std::make_unique<LocalPartner>(attributes, m_sprite_manager);
+    partner->Set_Spawned(true);
+    partner->Set_Pos(pLevel_Player->m_pos_x, pLevel_Player->m_pos_y, true);
+    partner->Set_Direction(pLevel_Player->m_direction, true);
+    m_sprite_manager->Add(partner.get());
+    partner.release();
+}
+
 } // namespace TSC

@@ -7748,6 +7748,10 @@ msgstr "nincs"
 msgid "Level Key"
 msgstr "Pályakulcs"
 
+#: ../../src/gui/menus/main.cpp:89 ../../src/gui/menus/start.cpp:75
+msgid "Two players"
+msgstr "Két játékos"
+
 #: ../../src/gui/menus/main.cpp:84
 msgid "Multiplayer"
 msgstr "Többjátékos mód"

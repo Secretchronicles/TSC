@@ -141,10 +141,14 @@ wget https://raw.githubusercontent.com/embear/vim-localvimrc/master/plugin/local
 Local co-op
 -----------
 
-To enable local co-op for a level, place one **Local co-op player** from the
-level editor's special objects at player two's starting position. The level
-opens with player one on the left using the keyboard and player two on the
-right using the first gamepad and the configured gamepad bindings. An authored
+Choose **Two players** on the title screen, then select a campaign, world
+or level. In levels the keyboard controls the left view and the gamepad
+controls the right view. The game uses the selected gamepad or the first
+connected one. The world map is shared.
+
+The second player starts with the first player unless the level already
+has a **Local co-op player**. Place one in the level editor to set a
+separate starting point and enable co-op even from **Start**. An authored
 `coop_player` can set the zero-based `gamepad` property to use another slot.
 
 Each player collects their own keys and has their own reserve item. To hand

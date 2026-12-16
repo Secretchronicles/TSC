@@ -7703,6 +7703,10 @@ msgstr "нет"
 msgid "Level Key"
 msgstr "Ключ уровня"
 
+#: ../../src/gui/menus/main.cpp:89 ../../src/gui/menus/start.cpp:75
+msgid "Two players"
+msgstr "Два игрока"
+
 #: ../../src/gui/menus/main.cpp:84
 msgid "Multiplayer"
 msgstr "Сетевая игра"

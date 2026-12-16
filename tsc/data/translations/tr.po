@@ -7714,6 +7714,10 @@ msgstr "yok"
 msgid "Level Key"
 msgstr "Bölüm anahtarı"
 
+#: ../../src/gui/menus/main.cpp:89 ../../src/gui/menus/start.cpp:75
+msgid "Two players"
+msgstr "İki oyuncu"
+
 #: ../../src/gui/menus/main.cpp:84
 msgid "Multiplayer"
 msgstr "Çok oyunculu"

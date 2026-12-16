@@ -7883,6 +7883,10 @@ msgstr "Sí"
 msgid "none"
 msgstr "ninguno"
 
+#: ../../src/gui/menus/main.cpp:89 ../../src/gui/menus/start.cpp:75
+msgid "Two players"
+msgstr "Dos jugadores"
+
 #: ../../src/gui/menus/main.cpp:84
 msgid "Multiplayer"
 msgstr "Multijugador"

@@ -7889,6 +7889,10 @@ msgstr "Ja"
 msgid "none"
 msgstr "keine"
 
+#: ../../src/gui/menus/main.cpp:89 ../../src/gui/menus/start.cpp:75
+msgid "Two players"
+msgstr "Zwei Spieler"
+
 #: ../../src/gui/menus/main.cpp:84
 msgid "Multiplayer"
 msgstr "Mehrspieler"

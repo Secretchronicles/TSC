@@ -7718,6 +7718,10 @@ msgstr "ingen"
 msgid "Level Key"
 msgstr "Brettnøkkel"
 
+#: ../../src/gui/menus/main.cpp:89 ../../src/gui/menus/start.cpp:75
+msgid "Two players"
+msgstr "To spelarar"
+
 #: ../../src/gui/menus/main.cpp:84
 msgid "Multiplayer"
 msgstr "Fleirspelar"

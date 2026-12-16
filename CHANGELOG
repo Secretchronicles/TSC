@@ -1,5 +1,8 @@
 2026-12-16  Lauri Ojansivu  <x@xet7.org>
 
+	* Add Two players to the title menu. Start a split-screen game
+		with keyboard controls on the left and a gamepad on the right,
+		including levels without a partner start. (by Lauri Ojansivu)
 	* Give chat recipients a separate row so translated instructions
 		fit above the message field. (by Lauri Ojansivu)
 	* Mark the active main menu button with an arrow. Add a joystick

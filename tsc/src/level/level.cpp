@@ -807,6 +807,9 @@ void Level::Enter(const GameMode old_mode /* = MODE_NOTHING */)
         pMouseCursor->Set_Active(true);
     }
 
+    if (!editor_enabled && pLevel_Manager->m_game_values.global.count(GameValues::two_players))
+        Add_Local_Partner();
+
     // Keep the camera where it was when the level was paused.
     if (pLevel_Editor->m_enabled) {
         pActive_Camera->Update_Position();
@@ -1396,32 +1399,32 @@ bool Level::Key_Up(const sf::Event& evt)
 
     // Interaction keys
     if (keyReleased->code == pPreferences->m_key_right) {
-        if (!pJoystick->Right()) {
+        if (pLevel_Player->Uses_Local_Controls() || !pJoystick->Right()) {
             Handle_Gameplay_Input(INP_RIGHT, false);
         }
     }
     else if (keyReleased->code == pPreferences->m_key_left) {
-        if (!pJoystick->Left()) {
+        if (pLevel_Player->Uses_Local_Controls() || !pJoystick->Left()) {
             Handle_Gameplay_Input(INP_LEFT, false);
         }
     }
     else if (keyReleased->code == pPreferences->m_key_down) {
-        if (!pJoystick->Down()) {
+        if (pLevel_Player->Uses_Local_Controls() || !pJoystick->Down()) {
             Handle_Gameplay_Input(INP_DOWN, false);
         }
     }
     else if (keyReleased->code == pPreferences->m_key_jump) {
-        if (!pJoystick->Button(pPreferences->m_joy_button_jump)) {
+        if (pLevel_Player->Uses_Local_Controls() || !pJoystick->Button(pPreferences->m_joy_button_jump)) {
             Handle_Gameplay_Input(INP_JUMP, false);
         }
     }
     else if (keyReleased->code == pPreferences->m_key_shoot) {
-        if (!pJoystick->Button(pPreferences->m_joy_button_shoot)) {
+        if (pLevel_Player->Uses_Local_Controls() || !pJoystick->Button(pPreferences->m_joy_button_shoot)) {
             Handle_Gameplay_Input(INP_SHOOT, false);
         }
     }
     else if (keyReleased->code == pPreferences->m_key_action) {
-        if (!pJoystick->Button(pPreferences->m_joy_button_action)) {
+        if (pLevel_Player->Uses_Local_Controls() || !pJoystick->Button(pPreferences->m_joy_button_action)) {
             Handle_Gameplay_Input(INP_ACTION, false);
         }
     }

@@ -72,7 +72,7 @@ void MenuStart::Init_GUI(void)
 
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
 
-    m_gui_window->getChild("window_start")->setText(UTF8_("Start"));
+    m_gui_window->getChild("window_start")->setText(pMenuCore->m_two_player_start ? UTF8_("Two players") : UTF8_("Start"));
 
     // Tab Control
     CEGUI::TabControl* tabcontrol = static_cast<CEGUI::TabControl*>(p_root->getChild("menu_overworld/window_start/tabcontrol_main"));
@@ -322,6 +322,13 @@ void MenuStart::Load_Selected(void)
     }
 }
 
+static void Begin_Menu_Game()
+{
+    Game_Action_Data_Middle.add("reset_save", "1");
+    if (pMenuCore->m_two_player_start)
+        Game_Action_Data_Middle.add("two_players", "1");
+}
+
 void MenuStart::Load_Campaign(std::string name)
 {
     if (gp_hud->Get_Points() > 0 && !Box_Question(_("This will reset your current progress.\nContinue ?"))) {
@@ -358,7 +365,7 @@ void MenuStart::Load_Campaign(std::string name)
         Game_Action_Data_Start.add("screen_fadeout", int_to_string(EFFECT_OUT_BLACK));
         Game_Action_Data_Start.add("screen_fadeout_speed", "3");
         Game_Action_Data_Middle.add("unload_menu", "1");
-        Game_Action_Data_Middle.add("reset_save", "1");
+        Begin_Menu_Game();
         Game_Action_Data_End.add("screen_fadein", int_to_string(EFFECT_IN_RANDOM));
         Game_Action_Data_End.add("screen_fadein_speed", "3");
     }
@@ -384,7 +391,7 @@ void MenuStart::Load_World(std::string name)
         Game_Action_Data_Start.add("screen_fadeout_speed", "3");
         Game_Action_Data_Middle.add("enter_world", name.c_str());
         Game_Action_Data_Middle.add("unload_menu", "1");
-        Game_Action_Data_Middle.add("reset_save", "1");
+        Begin_Menu_Game();
         Game_Action_Data_End.add("screen_fadein", int_to_string(EFFECT_IN_RANDOM));
         Game_Action_Data_End.add("screen_fadein_speed", "3");
     }
@@ -414,7 +421,7 @@ bool MenuStart::Load_Level(const fs::path& level_path)
     Game_Action_Data_Start.add("screen_fadeout_speed", "3");
     Game_Action_Data_Middle.add("load_level", path_to_utf8(level_path));
     Game_Action_Data_Middle.add("unload_menu", "1");
-    Game_Action_Data_Middle.add("reset_save", "1");
+    Begin_Menu_Game();
     Game_Action_Data_End.add("screen_fadein", int_to_string(EFFECT_IN_RANDOM));
     Game_Action_Data_End.add("screen_fadein_speed", "3");
 
@@ -906,6 +913,7 @@ bool MenuStart::Button_Level_Edit_Clicked(const CEGUI::EventArgs& event)
 
     // load level
     if (item && Load_Level(static_cast<const LevelListItem*>(item)->path)) {
+        Game_Action_Data_Middle.add("two_players", "0");
         Game_Action_Data_End.add("activate_editor", "1");
     }
 

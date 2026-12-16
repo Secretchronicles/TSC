@@ -273,6 +273,8 @@ void Handle_Generic_Game_Events(const GameActionData& action_data)
     }
     if (action_data.getValueAsBool("reset_save")) {
         pLevel_Player->Reset_Save();
+        if (action_data.getValueAsBool("two_players"))
+            pLevel_Manager->m_game_values.global[GameValues::two_players] = 1;
     }
     if (action_data.getValueAsBool("unload_levels")) {
         pLevel_Manager->Unload();

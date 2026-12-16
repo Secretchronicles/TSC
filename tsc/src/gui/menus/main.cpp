@@ -84,6 +84,8 @@ void MenuMain::Init_GUI()
     if (!title)
         add("resume", UTF8_("Resume"), Action::Resume);
     add("start", UTF8_("Start"), Action::Start);
+    if (title)
+        add("two_players", UTF8_("Two players"), Action::TwoPlayers);
     add("options", UTF8_("Options"), Action::Options);
     add("load", UTF8_("Load"), Action::Load);
     add("network", UTF8_("Multiplayer"), Action::Network);
@@ -97,7 +99,8 @@ void MenuMain::Init_GUI()
         add("credits", UTF8_("Credits"), Action::Credits);
     add("quit", UTF8_("Quit"), Action::Quit);
     const float row_height = 0.94f / static_cast<float>(m_entries.size());
-    panel->setHeight(CEGUI::UDim(0.072f + static_cast<float>(m_entries.size()) * 0.083f, 0));
+    const float height = 0.072f + static_cast<float>(m_entries.size()) * 0.083f;
+    panel->setHeight(CEGUI::UDim(std::min(height, 0.68f), 0));
     for (std::size_t row = 0; row < m_entries.size(); ++row) {
         auto* button = m_entries[row].button;
         auto* marker = m_entries[row].marker;
@@ -155,6 +158,8 @@ void MenuMain::Update()
         Exit();
         return;
     case Action::Start:
+    case Action::TwoPlayers:
+        pMenuCore->m_two_player_start = m_entries[selected].action == Action::TwoPlayers;
         next_menu = MENU_START;
         break;
     case Action::Options:

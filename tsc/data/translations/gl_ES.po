@@ -7748,6 +7748,10 @@ msgstr "ningún"
 msgid "Level Key"
 msgstr "Chave do nivel"
 
+#: ../../src/gui/menus/main.cpp:89 ../../src/gui/menus/start.cpp:75
+msgid "Two players"
+msgstr "Dous xogadores"
+
 #: ../../src/gui/menus/main.cpp:84
 msgid "Multiplayer"
 msgstr "Multixogador"

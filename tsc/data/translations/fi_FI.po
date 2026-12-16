@@ -7875,6 +7875,10 @@ msgstr "Kyllä"
 msgid "none"
 msgstr "ei mitään"
 
+#: ../../src/gui/menus/main.cpp:89 ../../src/gui/menus/start.cpp:75
+msgid "Two players"
+msgstr "Kaksinpeli"
+
 #: ../../src/gui/menus/main.cpp:84
 msgid "Multiplayer"
 msgstr "Moninpeli"

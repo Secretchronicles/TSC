@@ -150,6 +150,7 @@ namespace TSC {
 
         // current menu id
         MenuID m_menu_id;
+        bool m_two_player_start = false;
 
         // Menu class
         MenuBase* m_menu_data;
