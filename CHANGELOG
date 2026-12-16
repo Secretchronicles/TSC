@@ -1,5 +1,7 @@
 2026-12-16  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Recover missing left mouse button events in focused macOS
+		menus. (by Lauri Ojansivu)
 	* Fix: Rebuild all packages and checksums for the selected release
 		tag and check that each was replaced. Include Windows archives
 		when checking for missing packages. (by Lauri Ojansivu)

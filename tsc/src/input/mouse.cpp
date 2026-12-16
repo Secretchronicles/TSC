@@ -206,10 +206,18 @@ bool MouseCursor::Handle_Event(const sf::Event& ev)
         return Handle_Mouse_Move(ev);
     }
     else if (const auto* mouseButtonReleased = ev.getIf<sf::Event::MouseButtonReleased>()) {
+#ifdef __APPLE__
+        if (Game_Mode == MODE_MENU && mouseButtonReleased->button == sf::Mouse::Button::Left)
+            m_menu_left.Received(false);
+#endif
         update_event_position(mouseButtonReleased->position);
         return Handle_Mouse_Up(mouseButtonReleased->button);
     }
     else if (const auto* mouseButtonPressed = ev.getIf<sf::Event::MouseButtonPressed>()) {
+#ifdef __APPLE__
+        if (Game_Mode == MODE_MENU && mouseButtonPressed->button == sf::Mouse::Button::Left)
+            m_menu_left.Received(true);
+#endif
         update_event_position(mouseButtonPressed->position);
         return Handle_Mouse_Down(mouseButtonPressed->button);
     }
@@ -321,6 +329,9 @@ bool MouseCursor::Finish_Left_Button_Action()
 
 void MouseCursor::Lose_Focus()
 {
+#ifdef __APPLE__
+    m_menu_left.Reset();
+#endif
     auto& context = CEGUI::System::getSingleton().getDefaultGUIContext();
     // Cancel widget capture first so a synthetic release cannot click the button.
     while (auto* capture = context.getInputCaptureWindow())
@@ -482,6 +493,27 @@ Sprite* MouseCursor::Find_Editor_Sprite(const GLRect& mouse_rect)
 
 void MouseCursor::Update(void)
 {
+#ifdef __APPLE__
+    // A macOS window can receive movement without the corresponding button
+    // events. After draining SFML, recover only transitions it missed.
+    auto& window = *pVideo->mp_window;
+    if (Game_Mode != MODE_MENU || !window.hasFocus()) {
+        m_menu_left.Reset();
+    }
+    else {
+        const auto left = sf::Mouse::Button::Left;
+        const bool down = sf::Mouse::isButtonPressed(left);
+        if (m_menu_left.Missed_Transition(down)) {
+            const auto position = sf::Mouse::getPosition(window);
+            const auto bounds = sf::IntRect({0, 0}, sf::Vector2i(window.getSize()));
+            if (down && bounds.contains(position))
+                Handle_Event(sf::Event::MouseButtonPressed{left, position});
+            else if (!down)
+                Handle_Event(sf::Event::MouseButtonReleased{left, position});
+        }
+    }
+#endif
+
     // only if editor is enabled
     if (!editor_enabled) {
         return;

@@ -18,6 +18,7 @@
 #define TSC_MOUSE_HPP
 
 #include "../core/global_basic.hpp"
+#include "menu_button.hpp"
 #include "../objects/movingsprite.hpp"
 #include "../core/math/rect.hpp"
 #include "../core/math/vector.hpp"
@@ -313,6 +314,9 @@ namespace TSC {
     private:
         void Update_Position(sf::Vector2i window_position);
         sf::Vector2i m_last_window_position;
+#ifdef __APPLE__
+        MenuButton m_menu_left;
+#endif
         Sprite* Find_Editor_Sprite(const GLRect& mouse_rect);
         SpriteManager* m_editor_sprites;
 
