@@ -1,5 +1,8 @@
 2026-12-16  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Test full Xcode under Rosetta, select it for Intel Homebrew
+		when needed and verify clang++ before building both Mac
+		images. (by Lauri Ojansivu)
 	* Fix: Build the native Mac image alone by default when Intel
 		Homebrew cannot run the selected developer tools. Explicit
 		Intel requests still report failures. (by Lauri Ojansivu)

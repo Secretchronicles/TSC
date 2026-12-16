@@ -22,13 +22,6 @@ apple_silicon="$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null || true)"
 arch_target="${TSC_MAC_ARCH:-$host_arch}"
 if [[ -z "${TSC_MAC_ARCH:-}" && "$apple_silicon" == 1 ]]; then
     arch_target=both
-    # Homebrew clears DEVELOPER_DIR when building dependencies. Check the
-    # system selection under Rosetta, even if full Xcode works in this shell.
-    if ! intel_brew_compiler; then
-        echo "Intel Homebrew cannot use the system developer tools. Building arm64 only." >&2
-        echo "Select Intel-compatible Xcode tools and use TSC_MAC_ARCH=both for both images." >&2
-        arch_target=arm64
-    fi
 fi
 case "$arch_target" in
     amd64) arch_target=x86_64 ;;
@@ -47,6 +40,25 @@ if [[ "$apple_silicon" == 1 && ( "$arch_target" == both || "$arch_target" == x86
             exit 1
         fi
         rosetta_available=false
+    fi
+    # Homebrew clears DEVELOPER_DIR when building dependencies. Verify
+    # full Xcode under Rosetta before changing the system selection.
+    if [[ "$rosetta_available" == true ]] && ! intel_brew_compiler; then
+        xcode_dir=/Applications/Xcode.app/Contents/Developer
+        if [[ -z "${GITHUB_ACTIONS:-}" ]] &&
+           DEVELOPER_DIR="$xcode_dir" /usr/bin/arch -x86_64 /usr/bin/xcrun --find clang++ >/dev/null 2>&1; then
+            echo "Selecting full Xcode system-wide for Intel Homebrew (sudo may ask for your password)."
+            if /usr/bin/sudo /usr/bin/xcode-select --switch "$xcode_dir" && intel_brew_compiler; then
+                unset DEVELOPER_DIR
+                echo "Verified Intel clang++ under Rosetta."
+            else
+                echo "Could not activate Intel-compatible Xcode tools." >&2
+                exit 1
+            fi
+        elif [[ -z "${TSC_MAC_ARCH:-}" ]]; then
+            echo "Intel tools unavailable. Building arm64 only." >&2
+            arch_target=arm64
+        fi
     fi
 fi
 if [[ "$arch_target" == both ]]; then

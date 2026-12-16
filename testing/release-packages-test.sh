@@ -110,17 +110,30 @@ TSC_MAC_SIGN_IDENTITY=- bash "$root/.github/scripts/make-macos-dmg.sh" image/TSC
 md5sum -c test.dmg.md5sum
 sha256sum -c test.dmg.sha256sum
 
-# Homebrew sanitizes DEVELOPER_DIR. Only automatic architecture selection
-# may fall back to arm64 when the system tools cannot run under Rosetta.
-sed -n '/^arch_target=/,/^esac/p' "$root/build-mac.sh" > choose-arch.sh
+# Exercise architecture selection without changing the host developer tools.
+sed -n '/^arch_target=/,/^if \[\[ "\$arch_target" == both \]\]; then$/p' "$root/build-mac.sh" |
+    sed '$d; s|/usr/bin/arch |mock_arch |g; s|/usr/bin/sudo |mock_sudo |g' > choose-arch.sh
+mock_arch() {
+    [[ "$2" == /usr/bin/true ]] && return 0
+    [[ "$*" == "-x86_64 /usr/bin/xcrun --find clang++" &&
+       "$DEVELOPER_DIR" == /Applications/Xcode.app/Contents/Developer && "$available" == yes ]]
+}
+mock_sudo() {
+    [[ "$*" == "/usr/bin/xcode-select --switch /Applications/Xcode.app/Contents/Developer" ]] || return 1
+    switched=yes
+}
+intel_brew_compiler() { [[ "$working" == yes || "$switched" == yes ]]; }
 check_arch() {
     local host_arch=arm64 apple_silicon=1 TSC_MAC_ARCH="$1" arch_target
+    local available="$3" working="$4" switched=no GITHUB_ACTIONS="${6:-}" DEVELOPER_DIR=
     source ./choose-arch.sh
-    [[ "$arch_target" == "$2" ]]
+    [[ "$arch_target" == "$2" && "$switched" == "$5" ]]
 }
-intel_brew_compiler() { return 1; }
-check_arch '' arm64
-check_arch both both
-check_arch amd64 x86_64
-intel_brew_compiler() { return 0; }
-check_arch '' both
+check_arch '' arm64 no no no
+check_arch both both no no no
+check_arch amd64 x86_64 yes no yes
+check_arch '' both yes yes no
+check_arch '' both yes no yes
+check_arch both both yes no yes
+check_arch arm64 arm64 yes no no
+check_arch x86_64 x86_64 yes no no true
