@@ -1,5 +1,8 @@
 2026-12-16  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Match macOS D-pad directions to Linux for both players and
+		menus. Retire the old Mac menu reversal and keep manual
+		reversal available in Joystick options. (by Lauri Ojansivu)
 	* Fix: Keep editing control characters out of multiplayer fields.
 		Select ports on first click, handle repeated button presses
 		and return focus to chat after sending. (by Lauri Ojansivu)

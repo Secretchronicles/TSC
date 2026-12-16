@@ -176,7 +176,7 @@ void Preferences::Save(void)
     // Joystick/Gamepad
     Add_Property(p_root, "joy_enabled", m_joy_enabled);
     Add_Property(p_root, "joy_rumble", m_joy_rumble);
-    Add_Property(p_root, "joy_reverse_menu", m_joy_reverse_menu);
+    Add_Property(p_root, "joy_reverse_menu_normalized", m_joy_reverse_menu);
     Add_Property(p_root, "joy_name", m_joy_name);
     Add_Property(p_root, "joy_axis_hor", m_joy_axis_hor[0]);
     Add_Property(p_root, "joy_axis_ver", m_joy_axis_ver[0]);
@@ -277,11 +277,7 @@ void Preferences::Reset_Joystick(void)
 {
     m_joy_enabled = m_joy_enabled_default;
     m_joy_rumble = false;
-#ifdef __APPLE__
-    m_joy_reverse_menu = true;
-#else
     m_joy_reverse_menu = false;
-#endif
     m_joy_name.clear();
     // axes
     for (int i = 0; i < Preferences::NUM_JOYSTICK_AXIS_TYPES; i++)

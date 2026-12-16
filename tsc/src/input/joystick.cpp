@@ -232,7 +232,8 @@ std::pair<int, int> Joystick::Read_Directions(const AxisPositions& positions)
         }
 
         float position = positions[index];
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__APPLE__)
+        // SFML reports hat Up as positive on these platforms. Stick Up is negative.
         if (vertical && axis == sf::Joystick::Axis::PovY) {
             position = -position;
         }
