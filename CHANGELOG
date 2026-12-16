@@ -1,5 +1,7 @@
 2026-12-16  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Accept the legacy joy_reverse_menu setting on macOS without
+		warning or restoring the old reversal. (by Lauri Ojansivu)
 	* Fix: Match macOS D-pad directions to Linux for both players and
 		menus. Retire the old Mac menu reversal and keep manual
 		reversal available in Joystick options. (by Lauri Ojansivu)

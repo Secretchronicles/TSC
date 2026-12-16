@@ -27,7 +27,9 @@ Keep the pointer still while testing.
 1. Start with a fresh profile. Check that the arrow follows the highlighted
    main menu button when using a gamepad, mouse or keyboard.
 2. Open Options → Joystick. Reverse menu up/down should be unchecked,
-   including when upgrading an old Mac profile. Check that Up and Down
+   including when upgrading an old Mac profile with `joy_reverse_menu` enabled.
+   Verify startup prints no unknown-option warning for that key.
+   Check that Up and Down
    on both the stick and D-pad move the selection in the same direction.
    Repeat on the world map and check crouching with each player's pad.
 3. Toggle it. Verify the vertical direction changes immediately in Options
