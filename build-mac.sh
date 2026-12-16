@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Build and install TSC on macOS, then package the release in tsc/build.
-# Apple Silicon builds both architectures by default; TSC_MAC_ARCH selects one.
+# Set TSC_MAC_ARCH to bypass the architecture menu.
 # TSC_MAC_BUILD_TYPE overrides Release, for example with Debug.
 # TSC_MAC_SIGN_IDENTITY selects a codesign identity from the macOS keychain.
 set -euo pipefail
@@ -17,6 +17,8 @@ intel_brew_compiler() {
     /usr/bin/env -u DEVELOPER_DIR /usr/bin/arch -x86_64 /usr/bin/xcrun --find clang++ >/dev/null 2>&1
 }
 
+source "$repo_dir/mac-architecture.sh"
+choose_mac_architecture Build
 host_arch="$(uname -m)"
 apple_silicon="$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null || true)"
 arch_target="${TSC_MAC_ARCH:-$host_arch}"

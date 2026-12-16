@@ -526,7 +526,12 @@ cd TSC
 ./build-mac.sh
 ```
 
-The script uses Homebrew for dependencies. On Apple Silicon it builds
+Run `./build-mac.sh` in a terminal and choose 1 for amd64, 2 for arm64,
+3 for both on Apple Silicon, or q to quit. Run `./run-mac-tsc.sh` and
+choose 1 or 2 to launch the corresponding installation, or q to quit.
+Set `TSC_MAC_ARCH` to skip either menu.
+
+The script uses Homebrew for dependencies. Without a terminal, on Apple Silicon it builds
 both disk images by default. If Intel Homebrew cannot use the selected
 tools, the script tests full Xcode under Rosetta. When that succeeds,
 it runs `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`
