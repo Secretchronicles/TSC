@@ -330,7 +330,12 @@ bool Keyboard::Text_Entered(const sf::Event& evt)
 {
     const sf::Event::TextEntered* textEntered = evt.getIf<sf::Event::TextEntered>();
     assert(textEntered); // Caller in Handle_Input_Global() ensures this is a TextEntered event
-    if (CEGUI_Handle_Text_Entered(textEntered->unicode)) {
+    // SFML also sends text events for editing keys. CEGUI has already
+    // handled them on KeyPressed and may otherwise insert invisible bytes.
+    const auto code = textEntered->unicode;
+    if (Network_Text_Focused() && (code < 0x20 || (code >= 0x7f && code <= 0x9f)))
+        return true;
+    if (CEGUI_Handle_Text_Entered(code)) {
         // input got processed by the gui system
         return true;
     }

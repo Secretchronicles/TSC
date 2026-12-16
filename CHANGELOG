@@ -1,5 +1,8 @@
 2026-12-16  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Keep editing control characters out of multiplayer fields.
+		Select ports on first click, handle repeated button presses
+		and return focus to chat after sending. (by Lauri Ojansivu)
 	* Give the local partner yellow clothing and each remote player
 		a distinct colour. Recolour Alex at draw time and tint ghost
 		forms without changing their opacity. (by Lauri Ojansivu)

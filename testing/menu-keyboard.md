@@ -46,3 +46,17 @@ Keep the pointer still while testing.
 4. Choose Start on the title screen and open basic_cave again. Check that
    there is just one view. A level with its own co-op start should still
    use that start exactly once in either mode.
+
+## Multiplayer input
+
+1. Open Multiplayer. Click each port once and type 42476. Press Backspace
+   twice and type 12. Verify that the result is 42412. Click inside the
+   active field to place the caret and edit just one digit.
+2. In the address field, type 127.0.0.2, press Backspace and type 1.
+   Check that the result is 127.0.0.1. Repeat the last edit several times.
+3. Enable multiplayer and open Chat. Type two player IDs separated by a
+   space. In the message field try digits, spaces, accented letters and
+   repeated Backspace. Check that the caret follows the visible text.
+4. With no peers connected, click Send twice quickly. Both clicks should
+   report a connection error. Type more text without clicking the message
+   field again. The unsent message should still be editable.

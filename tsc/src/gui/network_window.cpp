@@ -32,6 +32,7 @@ struct Windows {
     CEGUI::FrameWindow* setup = nullptr;
     CEGUI::FrameWindow* chat = nullptr;
     CEGUI::Editbox* port = nullptr;
+    CEGUI::Editbox* newly_focused_port = nullptr;
     CEGUI::Editbox* address = nullptr;
     CEGUI::Editbox* remote_port = nullptr;
     CEGUI::Editbox* peer_id = nullptr;
@@ -106,11 +107,36 @@ CEGUI::Editbox* Entry(CEGUI::Window* parent, const char* name, const char* value
     return entry;
 }
 
+CEGUI::Editbox* Port_Entry(CEGUI::Window* parent, const char* name, float x, float y, float width)
+{
+    auto* entry = Entry(parent, name, "42476", x, y, width, 0.08f, 5);
+    // The default fills all five places. Select it on the first click,
+    // after CEGUI has positioned the caret, but preserve drag selections.
+    entry->subscribeEvent(CEGUI::Window::EventActivated, [entry](const CEGUI::EventArgs&) {
+        windows.newly_focused_port = entry;
+        return false;
+    });
+    entry->subscribeEvent(CEGUI::Window::EventMouseButtonUp, [entry](const CEGUI::EventArgs& event) {
+        if (static_cast<const CEGUI::MouseEventArgs&>(event).button == CEGUI::LeftButton &&
+            windows.newly_focused_port == entry) {
+            windows.newly_focused_port = nullptr;
+            if (!entry->getSelectionLength()) {
+                entry->setCaretIndex(entry->getText().length());
+                entry->setSelection(0, entry->getText().length());
+            }
+        }
+        return false;
+    });
+    return entry;
+}
+
 template<class Callback>
 void Button(CEGUI::Window* parent, const char* name, const char* label, Callback callback,
             float x, float y, float width, float height)
 {
     auto* button = Child(parent, "TSCLook256/Button", name, x, y, width, height);
+    // PushButton needs a down event for every press, even on a double click.
+    button->setWantsMultiClickEvents(false);
     Set_Text(button, label);
     button->subscribeEvent(CEGUI::PushButton::EventClicked, [callback](const CEGUI::EventArgs&) {
         try {
@@ -196,6 +222,7 @@ void Create_Chat()
     Button(chat, "send", _("Send"), [] {
         try { Send_Chat(); }
         catch (const std::exception& error) { Add_Chat(error.what()); }
+        windows.message->activate();
     }, 0.78f, 0.82f, 0.20f, 0.15f);
     windows.message->subscribeEvent(CEGUI::Editbox::EventTextAccepted, [](const CEGUI::EventArgs&) {
         try { Send_Chat(); }
@@ -209,7 +236,7 @@ void Create_Setup()
     auto* setup = Frame("network_setup", _("Network multiplayer"), 0.15f, 0.10f, 0.70f, 0.78f);
     windows.setup = setup;
     Set_Text(Child(setup, "TSCLook256/Label", "listen_label", 0.02f, 0.02f, 0.25f, 0.08f), _("Listening port"));
-    windows.port = Entry(setup, "port", "42476", 0.28f, 0.02f, 0.15f, 0.08f, 5);
+    windows.port = Port_Entry(setup, "port", 0.28f, 0.02f, 0.15f);
     Button(setup, "listen", _("Listen"), [] {
         Require_Session();
         windows.session->Listen(Number(Text(windows.port), 65535));
@@ -234,7 +261,7 @@ void Create_Setup()
     }, 0.66f, 0.02f, 0.32f, 0.08f);
     Set_Text(Child(setup, "TSCLook256/Label", "address_label", 0.02f, 0.12f, 0.25f, 0.08f), _("Peer IPv4 / IPv6"));
     windows.address = Entry(setup, "address", "", 0.28f, 0.12f, 0.35f, 0.08f, 64);
-    windows.remote_port = Entry(setup, "peer_port", "42476", 0.64f, 0.12f, 0.13f, 0.08f, 5);
+    windows.remote_port = Port_Entry(setup, "peer_port", 0.64f, 0.12f, 0.13f);
     Button(setup, "connect", _("Connect"), [] {
         Require_Session();
         windows.session->Connect(Text(windows.address), Number(Text(windows.remote_port), 65535));
