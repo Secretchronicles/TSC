@@ -99,10 +99,25 @@ else
     fail "the workflow does not use the build script's formula-specific prefixes"
 fi
 
-if grep -q 'formulas=' "$buildmac" && grep -q 'gettext)' "$buildmac"; then
+# Match a formula, regardless of its position. Adding OpenSSL after
+# gettext used to fail every Linux packaging job running this test.
+has_gettext() {
+    grep -Eq '^[[:space:]]*formulas=\([[:space:]]*([^[:space:]()]+[[:space:]]+)*gettext([[:space:]]|\))'
+}
+if has_gettext < "$buildmac"; then
     ok "gettext is in the build script's dependency list"
 else
     fail "the macOS build script does not install gettext"
+fi
+
+if has_gettext <<< 'formulas=(gettext openssl)' &&
+   has_gettext <<< 'formulas=(sfml gettext openssl)' &&
+   has_gettext <<< 'formulas=(sfml gettext)' &&
+   ! has_gettext <<< 'formulas=(sfml gettext-tools openssl)' &&
+   ! has_gettext <<< '# formulas=(gettext)'; then
+    ok "gettext detection accepts any position and rejects lookalikes"
+else
+    fail "gettext detection did not match a whole formula"
 fi
 
 if grep -qi 'keg-only' "$cmakelists" && grep -qi 'keg-only' "$buildmac"; then

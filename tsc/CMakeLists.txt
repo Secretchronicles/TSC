@@ -334,7 +334,8 @@ endif()
 if (WIN32)
   find_package(Iconv REQUIRED)
   find_package(LibIntl REQUIRED)
-  target_link_libraries(tsc LibIntl::LibIntl Iconv::Iconv ws2_32)
+  # Boost.Asio uses AcceptEx and GetAcceptExSockaddrs for asynchronous accepts.
+  target_link_libraries(tsc LibIntl::LibIntl Iconv::Iconv ws2_32 mswsock)
 else()
   target_link_libraries(tsc
     ${X11_LIBRARIES}

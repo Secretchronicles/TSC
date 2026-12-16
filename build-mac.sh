@@ -121,7 +121,15 @@ mkdir "$log_dir"
     # CEGUI and mruby are built from the submodules. libxml++@2 supplies
     # the libxml++-2.6 API used by TSC, while unversioned libxml++ is 5.x.
     formulas=(sfml libxml++@2 boost glew glm freetype expat libpng gettext openssl)
-    tools=(cmake pkgconf bison gperf ruby)
+    # mruby needs only a host interpreter with Rake. On Intel runners,
+    # building Homebrew Ruby also builds LLVM and Rust from source.
+    tools=(cmake pkgconf bison gperf)
+    ruby_exe="$(command -v ruby || true)"
+    if [[ ! -x "$ruby_exe" ]] || ! "$ruby_exe" -rrubygems -e \
+        "exit File.file?(Gem.bin_path('rake', 'rake'))" >/dev/null 2>&1; then
+        ruby_exe=""
+        tools+=(ruby)
+    fi
     tool_brew_bin="$brew_bin"
     # These tools run on the build host and are never linked into the game.
     # Reuse an existing native toolchain for translated Intel builds.
@@ -170,8 +178,10 @@ mkdir "$log_dir"
     export PKG_CONFIG="$("$tool_brew_bin" --prefix pkgconf)/bin/pkgconf"
     bison_bin="$("$tool_brew_bin" --prefix bison)/bin"
     gperf_bin="$("$tool_brew_bin" --prefix gperf)/bin"
-    ruby_bin="$("$tool_brew_bin" --prefix ruby)/bin"
-    export PATH="$bison_bin:$gperf_bin:$ruby_bin:$PATH"
+    if [[ -z "$ruby_exe" ]]; then
+        ruby_exe="$("$tool_brew_bin" --prefix ruby)/bin/ruby"
+    fi
+    export PATH="$bison_bin:$gperf_bin:$(dirname "$ruby_exe"):$PATH"
 
     echo "Building TSC for macOS $(sw_vers -productVersion) ($(uname -m))"
     git -C "$repo_dir" submodule update --init --recursive -- cegui mruby/mruby pod-parser
@@ -182,7 +192,7 @@ mkdir "$log_dir"
         -DCMAKE_OSX_ARCHITECTURES="$arch_target" \
         -DBISON_EXECUTABLE="$bison_bin/bison" \
         -DGPERF="$gperf_bin/gperf" \
-        -DRuby_EXECUTABLE="$ruby_bin/ruby" \
+        -DRuby_EXECUTABLE="$ruby_exe" \
         -DPKG_CONFIG_EXECUTABLE="$PKG_CONFIG" \
         -DCMAKE_PREFIX_PATH="$prefixes" \
         -DCMAKE_IGNORE_PREFIX_PATH="$ignored_prefixes" \

@@ -51,6 +51,23 @@ for suffix in '' .md5sum .sha256sum; do
     test -s "both/$binary" && test -s "both/$shared" || exit 1
 done
 
+# Run the macOS host-tool selection without invoking Homebrew or packaging.
+# A usable Ruby avoids a source build on Intel. A missing Rake needs the fallback.
+sed -n '/^    tools=(cmake /,/^    tool_brew_bin=/p' "$root/build-mac.sh" > choose-tools.sh
+cat > bin/ruby <<'SH'
+#!/bin/bash
+[[ "$1" == -rrubygems && "$2" == -e && "$3" == *"Gem.bin_path('rake', 'rake')"* ]] || exit 64
+exit "$RAKE_STATUS"
+SH
+chmod +x bin/ruby
+brew_bin=unused
+export RAKE_STATUS=0
+source ./choose-tools.sh
+[[ "$ruby_exe" == "$scratch/bin/ruby" && " ${tools[*]} " != *" ruby "* ]]
+export RAKE_STATUS=1
+source ./choose-tools.sh
+[[ -z "$ruby_exe" && " ${tools[*]} " == *" ruby "* ]]
+
 # macOS 15 can offer image creation without the --volumeName option.
 mkdir -p image/TSC.app/Contents
 cat > bin/diskutil <<'SH'

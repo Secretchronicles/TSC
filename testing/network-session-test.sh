@@ -18,7 +18,7 @@ target_compile_features(network-test PRIVATE cxx_std_17)
 target_include_directories(network-test PRIVATE "${TSC_SOURCE}/tsc/src/network")
 target_link_libraries(network-test PRIVATE Boost::boost OpenSSL::SSL OpenSSL::Crypto Threads::Threads)
 if(WIN32)
-  target_link_libraries(network-test PRIVATE ws2_32)
+  target_link_libraries(network-test PRIVATE ws2_32 mswsock)
 endif()
 CMAKE
 cmake -S "$scratch" -B "$scratch/build" "-DTSC_SOURCE=$src" "$@"

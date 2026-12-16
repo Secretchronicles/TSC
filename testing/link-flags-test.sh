@@ -50,6 +50,15 @@ if [ ! -f "$cmakelists" ]; then
     exit 1
 fi
 
+# Both the game and the standalone network test compile session.cpp.
+for target in "$cmakelists" "$here/network-session-test.sh"; do
+    if grep -Eq '^[[:space:]]*target_link_libraries\((tsc|network-test) .*ws2_32 mswsock\)' "$target"; then
+        ok "Windows links the Winsock extension library in $target"
+    else
+        fail "missing Windows AcceptEx linkage in $target"
+    fi
+done
+
 # ---------------------------------------------------------------- 1. the source
 
 # Every line that puts a -Wl, flag on the target. Comments do not count: the

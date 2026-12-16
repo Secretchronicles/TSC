@@ -1,3 +1,15 @@
+2026-12-16  Lauri Ojansivu  <x@xet7.org>
+
+	* Fix: Link the Windows socket extension library for asynchronous
+		network connections in the game and its test. (by Lauri Ojansivu)
+
+	* Fix: Check for gettext anywhere in the macOS dependency list so
+		adding OpenSSL no longer stops Debian and AppImage builds.
+		(by Lauri Ojansivu)
+
+	* Fix: Reuse an installed Ruby with Rake for macOS builds and allow
+		more time for Intel Homebrew source builds. (by Lauri Ojansivu)
+
 2026-12-15  Lauri Ojansivu  <x@xet7.org>
 
 	* Fix: Install the matching MSYS2 database signature for Win32 and

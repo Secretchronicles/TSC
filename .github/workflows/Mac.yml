@@ -112,7 +112,8 @@ jobs:
     runs-on: ${{ matrix.runs_on }}
     # Report any selected build failure. With fail-fast disabled, the other
     # architectures can finish and the publish job can collect their packages.
-    timeout-minutes: 180
+    # Intel Homebrew builds dependencies from source when bottles are unavailable.
+    timeout-minutes: ${{ matrix.arch == 'x86_64' && 330 || 180 }}
     strategy:
       fail-fast: false
       matrix:
