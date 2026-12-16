@@ -1,5 +1,8 @@
 2026-12-16  Lauri Ojansivu  <x@xet7.org>
 
+	* Navigate menus, tabs and option controls with the arrow keys
+		and Enter. Highlight the selected option and ignore the opening
+		key release when assigning shortcuts. (by Lauri Ojansivu)
 	* Add architecture menus to build-mac.sh and run-mac-tsc.sh.
 		Use --arch for automation and launch the selected installation. (by Lauri Ojansivu)
 	* Fix: Test full Xcode under Rosetta, select it for Intel Homebrew

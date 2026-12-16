@@ -541,8 +541,9 @@ bool MenuStart::Navigate_Tab(int direction)
         return true;
     auto* tabs = static_cast<CEGUI::TabControl*>(m_gui_window->getChild("window_start/tabcontrol_main"));
     const int next = static_cast<int>(tabs->getSelectedTabIndex()) + direction;
-    if (next >= 0 && static_cast<size_t>(next) < tabs->getTabCount()) {
-        tabs->setSelectedTabAtIndex(next);
+    const int count = static_cast<int>(tabs->getTabCount());
+    if (count) {
+        tabs->setSelectedTabAtIndex((next + count) % count);
     }
     return true;
 }

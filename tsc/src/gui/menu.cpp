@@ -321,6 +321,17 @@ bool MenuCore::Key_Down(const sf::Event& evt)
     const sf::Event::KeyPressed* keyPressed = evt.getIf<sf::Event::KeyPressed>();
     assert(keyPressed); // Caller in Handle_Input_Global() ensures this is a KeyPressed event
 
+    using Key = sf::Keyboard::Key;
+    if (keyPressed->code == Key::Left || keyPressed->code == Key::Right) {
+        const int direction = keyPressed->code == Key::Left ? -1 : 1;
+        if (Navigate_Tab(direction))
+            return true;
+        if (m_menu_id == MENU_MAIN) {
+            Move_Selection(direction);
+            return true;
+        }
+    }
+
     if (keyPressed->code == sf::Keyboard::Key::PageUp && Navigate_Tab(-1)) {
         return true;
     }
@@ -335,7 +346,7 @@ bool MenuCore::Key_Down(const sf::Event& evt)
         Move_Selection(-1);
     }
     // Activate Button
-    else if (keyPressed->code == sf::Keyboard::Key::Enter) {
+    else if (keyPressed->code == Key::Enter || keyPressed->scancode == sf::Keyboard::Scancode::NumpadEnter) {
         if (m_menu_data) {
             m_menu_data->Item_Activated(m_handler->m_active);
         }

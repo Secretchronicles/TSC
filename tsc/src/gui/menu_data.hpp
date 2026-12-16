@@ -211,13 +211,12 @@ namespace TSC {
         void Init_GUI_Joystick(void);
         void Init_GUI_Editor(void);
         virtual void Exit(void);
-        virtual void Update(void);
-        void Change_Game_Setting(int setting);
-        void Change_Video_Setting(int setting);
-        void Change_Audio_Setting(int setting);
-        void Change_Keyboard_Setting(int setting);
-        void Change_Joystick_Setting(int setting);
-        void Change_Editor_Setting(int setting);
+        bool Navigate_List(int direction) override;
+        void Item_Activated(int activated_item) override;
+        void Focus_Control(CEGUI::Window* control);
+        CEGUI::Window* m_control = nullptr;
+        CEGUI::Window* m_marker = nullptr;
+        bool m_adjusting = false;
         virtual void Draw(void);
 
         /* Build the shortcut list

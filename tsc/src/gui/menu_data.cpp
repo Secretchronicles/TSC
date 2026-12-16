@@ -178,7 +178,7 @@ bool Listbox_Move_Selection(CEGUI::Listbox& listbox, int direction)
     }
 
     auto* selected = listbox.getFirstSelectedItem();
-    const int last = selected ? static_cast<int>(listbox.getItemIndex(selected)) : 0;
+    const int last = selected ? static_cast<int>(listbox.getItemIndex(selected)) : (direction > 0 ? -1 : 0);
     const int next = (last + direction + size) % size;
     listbox.setItemSelectState(next, true);
     listbox.ensureItemIsVisible(next);

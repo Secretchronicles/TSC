@@ -130,9 +130,14 @@ void MenuOptions::Build_Shortcut_List(bool joystick /* = false */)
 void MenuOptions::Set_Shortcut(std::string name, void* data, bool joystick /* = false */)
 {
     const std::string info_text = joystick ? _("Press a button") : _("Press a key");
-    const auto capture = [data, joystick](const sf::Event& event) {
-        if (const auto* pressed = event.getIf<sf::Event::KeyPressed>())
-            return pressed->code == sf::Keyboard::Key::Escape || pressed->code == sf::Keyboard::Key::Backspace;
+    // A keyboard activation can still have its Enter release queued.
+    // Accept a release only after its press in the capture dialog.
+    auto pending = sf::Keyboard::Key::Unknown;
+    const auto capture = [data, joystick, &pending](const sf::Event& event) {
+        if (const auto* pressed = event.getIf<sf::Event::KeyPressed>()) {
+            pending = pressed->code;
+            return pending == sf::Keyboard::Key::Escape || pending == sf::Keyboard::Key::Backspace;
+        }
 
         if (joystick) {
             if (const auto* pressed = event.getIf<sf::Event::JoystickButtonPressed>()) {
@@ -141,6 +146,8 @@ void MenuOptions::Set_Shortcut(std::string name, void* data, bool joystick /* = 
             }
         }
         else if (const auto* released = event.getIf<sf::Event::KeyReleased>()) {
+            if (pending == sf::Keyboard::Key::Unknown || released->code != pending)
+                return false;
             *static_cast<sf::Keyboard::Key*>(data) = released->code;
             return true;
         }
