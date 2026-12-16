@@ -75,12 +75,7 @@ jobs:
           TSC_MAC_SIGN_IDENTITY: ${{ secrets.TSC_MAC_SIGN_IDENTITY }}
         run: |
           set -euo pipefail
-          version="${IN_TAG#v}"
-          [ -n "$IN_TAG" ] || version="$(bash .github/scripts/changelog-version.sh)"
-          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
-            echo "::error::Release tag must contain a valid TSC version."
-            exit 1
-          fi
+          version="$(bash .github/scripts/release-version.sh "$IN_TAG")"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Building release $version"
           if [[ "$PUBLISH" == "true" && ( -z "$TSC_MAC_SIGN_IDENTITY" || "$TSC_MAC_SIGN_IDENTITY" == "-" ) ]]; then

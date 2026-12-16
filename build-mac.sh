@@ -195,6 +195,7 @@ mkdir "$log_dir"
     # Match build-tsc.sh's generator for this shared build directory.
     "$cmake_bin" --fresh -S "$source_dir" -B "$build_dir" -G 'Unix Makefiles' \
         -DCMAKE_BUILD_TYPE="${TSC_MAC_BUILD_TYPE:-Release}" \
+        -DTSC_RELEASE_VERSION="${TSC_MAC_RELEASE_VERSION:-}" \
         -DCMAKE_OSX_ARCHITECTURES="$arch_target" \
         -DBISON_EXECUTABLE="$bison_bin/bison" \
         -DGPERF="$gperf_bin/gperf" \

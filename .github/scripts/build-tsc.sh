@@ -60,6 +60,7 @@ mkdir build
 cd build
 
 cmake -DCMAKE_BUILD_TYPE=Release \
+      -DTSC_RELEASE_VERSION="${TSC_VERSION:-}" \
       -DCMAKE_INSTALL_PREFIX="$prefix" \
       ..
 make -j"$jobs"

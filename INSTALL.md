@@ -69,7 +69,12 @@ TSC repository's `devel` branch as it exists on GitHub:
 
 Release All uses the version in the changelog. Release All Missing checks
 the newest published release, including prereleases. Either command accepts
-an explicit release tag. A new release run replaces earlier runs for the
+an explicit release tag. The tag sets the version in the binaries and package
+names on all platforms, even if the changelog has no entry for it. To rebuild
+an existing release, pass its tag to either command. Release All replaces each package and both
+checksums as soon as the build finishes. It reports a failure if an old file
+remains in place of an expected replacement. Release All Missing
+checks packages and both checksum files before selecting builds. A new release run replaces earlier runs for the
 same tag. Individual hosted package commands produce workflow artifacts.
 Stop Builds requests cancellation of active TSC build and release workflows.
 

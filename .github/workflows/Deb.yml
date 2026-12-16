@@ -101,19 +101,20 @@ jobs:
 
       # The package's Version field is the version, not the tag: the tag is
       # v2.2.0-beta2 and the package is 2.2.0-beta2, exactly as in beta1.
-      - name: Read the version from CHANGELOG
+      - name: Resolve the package version
         id: read
         env:
           # Through the environment, not interpolated into the script: an input
           # pasted straight into a shell line is a value that can end the quote
           # it sits in and keep going.
           # Nightly runs use native runners. Release runs still cover the full matrix.
+          IN_TAG: ${{ inputs.tag }}
           IN_ONLY: ${{ github.event_name == 'schedule' && 'resolute-amd64,resolute-arm64,forky-amd64,forky-arm64' || inputs.only }}
         run: |
           set -euo pipefail
-          version="$(bash .github/scripts/changelog-version.sh)"
+          version="$(bash .github/scripts/release-version.sh "$IN_TAG")"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "CHANGELOG says TSC is at $version"
+          echo "Building TSC $version"
 
           # WHICH matrix entries this run wants, decided HERE rather than in a
           # template expression on the build job, where `fromJSON` on a raw

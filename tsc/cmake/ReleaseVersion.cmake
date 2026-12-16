@@ -1,0 +1,10 @@
+# A recovery build can target an existing tag even after devel has moved on.
+if(NOT "${TSC_RELEASE_VERSION}" STREQUAL "")
+  if(NOT TSC_RELEASE_VERSION MATCHES "^([0-9]+)[.]([0-9]+)[.]([0-9]+)(-([0-9A-Za-z.]+))?$")
+    message(FATAL_ERROR "Invalid TSC release version: ${TSC_RELEASE_VERSION}")
+  endif()
+  set(TSC_VERSION_MAJOR "${CMAKE_MATCH_1}")
+  set(TSC_VERSION_MINOR "${CMAKE_MATCH_2}")
+  set(TSC_VERSION_PATCH "${CMAKE_MATCH_3}")
+  set(TSC_VERSION_POSTFIX "${CMAKE_MATCH_5}")
+endif()

@@ -42,7 +42,7 @@ on:
         required: false
         type: string
       publish:
-        description: 'Attach the binaries to the release'
+        description: 'Replace all packages and checksums on the selected release'
         required: false
         default: true
         type: boolean
@@ -69,6 +69,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       tag: ${{ steps.ensure.outputs.tag }}
+      previous_ids: ${{ steps.ensure.outputs.previous_ids }}
       version: ${{ steps.ensure.outputs.version }}
     steps:
       - uses: actions/checkout@v4
@@ -82,14 +83,13 @@ jobs:
           # Through the environment, not interpolated into the script: a value
           # pasted straight into a shell line can end the quote it sits in and
           # keep going, and this one is typed into a dispatch box.
-          tag="$IN_TAG"
-          if [ -z "$tag" ]; then
-            tag="v$(bash .github/scripts/changelog-version.sh)"
-            echo "No release given; CHANGELOG says $tag."
-          fi
+          version="$(bash .github/scripts/release-version.sh "$IN_TAG")"
+          tag="v$version"
           bash .github/scripts/ensure-release.sh "$tag"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+          previous="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '[.assets[].id] | join(",")')"
+          echo "previous_ids=$previous" >> "$GITHUB_OUTPUT"
           echo "Building everything for $tag."
 
   deb:
@@ -189,57 +189,20 @@ jobs:
   summary:
     name: what ended up on the release
     needs: [release, deb, appimage, flatpak, windows, mac, repos, website]
-    if: ${{ always() }}
+    if: ${{ always() && needs.release.result == 'success' && inputs.publish != false }}
     runs-on: ubuntu-24.04
     steps:
-      - name: List the release, and say what is missing
+      - uses: actions/checkout@v4
+      - name: Verify every package and checksum was replaced
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.release.outputs.tag }}
           V: ${{ needs.release.outputs.version }}
+          PREVIOUS_IDS: ${{ needs.release.outputs.previous_ids }}
         run: |
           set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" \
+            --jq '.assets[] | select(.state == "uploaded") | [.name,.id] | @tsv' > assets.tsv
           echo "### $TAG" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-
-          # --repo, because this job has no checkout: gh works out which
-          # repository to talk to from the git remote, and without one it fails
-          # with "failed to run git: fatal: not a git repository". Naming the
-          # repository is lighter than checking the whole thing out to run one
-          # query.
-          assets="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" \
-            --json assets --jq '.assets[].name' | sort)"
-          if [ -z "$assets" ]; then
-            echo "::error::$TAG has no assets at all - every build failed. Each job's log says why."
-            echo "No assets. Every build failed." >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-
-          echo "\`\`\`" >> "$GITHUB_STEP_SUMMARY"
-          printf '%s\n' "$assets" >> "$GITHUB_STEP_SUMMARY"
-          echo "\`\`\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-
-          # Which KINDS of package are there. A release missing every .deb is a
-          # different thing from one missing a single architecture, and the
-          # summary should say which happened without anyone opening six logs.
-          missing=""
-          for kind in ".deb:Debian and Ubuntu packages" \
-                      ".AppImage:AppImages" \
-                      ".flatpak:Flatpaks" \
-                      ".exe:Windows installers" \
-                      ".dmg:macOS disk image"; do
-            ext="${kind%%:*}"; what="${kind#*:}"
-            if printf '%s\n' "$assets" | grep -q -- "${ext}$"; then
-              n="$(printf '%s\n' "$assets" | grep -c -- "${ext}$")"
-              echo "- $what: $n" >> "$GITHUB_STEP_SUMMARY"
-            else
-              echo "- $what: NONE" >> "$GITHUB_STEP_SUMMARY"
-              missing="${missing} ${what}"
-            fi
-          done
-
-          if [ -n "$missing" ]; then
-            echo "::warning::$TAG has no:${missing}. The job for each says why in its log."
-          fi
-          echo "$TAG: $(printf '%s\n' "$assets" | wc -l) assets."
+          cut -f1 assets.tsv | sort | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
+          bash .github/scripts/check-release-replacements.sh "$V" "$PREVIOUS_IDS" < assets.tsv

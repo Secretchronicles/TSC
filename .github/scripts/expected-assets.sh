@@ -79,6 +79,7 @@ done
 # is only made when both exist.
 for name in win64 win32; do
     echo "windows ${name} TSC-${v}-${name}.exe sums"
+    echo "windows ${name} TSC-${v}-${name}.7z sums"
 done
 echo "windows combined TSC-${v}-windows.exe sums"
 

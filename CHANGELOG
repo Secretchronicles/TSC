@@ -1,5 +1,11 @@
 2026-12-16  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Rebuild all packages and checksums for the selected release
+		tag and check that each was replaced. Include Windows archives
+		when checking for missing packages. (by Lauri Ojansivu)
+
+2026-12-16  Lauri Ojansivu  <x@xet7.org>
+
 	* Version 2.2.0-beta4.
 	* Local co-op lets two players share a split screen in
 		levels that support it. Each player has a reserve item and

@@ -1,7 +1,7 @@
 name: AppImage
 
 # Build an AppImage of TSC for every CPU architecture it can be built for, and
-# attach them to the release of the version CHANGELOG names.
+# attach them to the selected release.
 #
 # An AppImage is one executable file that runs on any Linux distribution with no
 # installation and no package manager, which is the thing the .deb packages from
@@ -10,12 +10,6 @@ name: AppImage
 # SFML 3, which only Ubuntu 26.04 and Debian 14 ship, so on anything older there
 # can be no TSC package at all. The AppImage carries its own SFML and runs there
 # anyway.
-#
-# THE VERSION COMES FROM CHANGELOG. `* Version 2.2.0-beta2.` in the topmost
-# entry that has a number is what names the tag (v2.2.0-beta2) and every file
-# uploaded - see .github/scripts/changelog-version.sh. CHANGELOG is already the
-# file the .deb carries as DEBIAN/CHANGELOG, so this adds no second place where
-# a version is written down and could disagree.
 #
 # WHY IT IS BUILT ON UBUNTU 22.04. glibc is backward compatible but not forward
 # compatible: a binary built against glibc 2.41 will not start on a system with
@@ -127,7 +121,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Read the version from CHANGELOG
+      - name: Resolve the package version
         id: read
         env:
           # Through the environment, not interpolated into the script: an input
@@ -137,16 +131,11 @@ jobs:
           IN_ONLY: ${{ inputs.only }}
         run: |
           set -euo pipefail
-          # The version names the FILES; the tag names the RELEASE. They are the
-          # same thing unless a caller asked for a particular release - which
-          # release-all.yml does, so every workflow in one run publishes to the
-          # same place even if CHANGELOG has moved on since.
-          version="$(bash .github/scripts/changelog-version.sh)"
-          tag="$IN_TAG"
-          [ -n "$tag" ] || tag="v$version"
+          version="$(bash .github/scripts/release-version.sh "$IN_TAG")"
+          tag="v$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "CHANGELOG says TSC is at $version; publishing to $tag"
+          echo "Building TSC $version; publishing to $tag"
 
           # WHICH matrix entries this run wants, decided HERE rather than in a
           # template expression on the build job. The entries below are this

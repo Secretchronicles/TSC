@@ -2,19 +2,7 @@ name: Release all missing
 
 # Build only the packages a release does not already carry.
 #
-# WHY: release-all.yml runs five build workflows over 27 assets - twelve .deb
-# architectures across two distributions, three AppImages, two Flatpaks, two
-# Windows installers plus a combined one, three macOS images plus a universal
-# one - and the emulated ones take hours. When a run ends with some of them
-# missing, as every run so far has, the only way to fill the gap was to run all
-# 27 again. The v2.2.0-beta2 release is the case in point: 44 assets published,
-# eleven packages absent, and re-running would have rebuilt the 16 that were
-# already correct.
-#
-# HOW: work out which of the 27 are absent, then call the SAME five workflows
-# release-all.yml calls, each with an `only` filter naming just its share. A
-# workflow with nothing to do is not called at all.
-#
+# Check every package and its checksums before filtering each platform.
 # The naming lives in .github/scripts/expected-assets.sh, in one place, because
 # knowing what a complete release looks like is the whole job here. That script
 # prints `<kind> <selector> <asset> <sums|nosums>`, and the selector is exactly
@@ -29,9 +17,6 @@ name: Release all missing
 # are the exception - they are published without checksums, so expected-assets.sh
 # marks them `nosums`.
 #
-# The report includes packages unavailable in that run, such as Win32 without
-# the i686 package mirror and release DMGs without a Developer ID certificate.
-#
 # Usage:
 #   gh workflow run release-all-missing.yml
 #   gh workflow run release-all-missing.yml -f release=v2.2.0-beta2
@@ -40,7 +25,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: 'Release to complete, e.g. v2.2.0-beta2 (empty = the version CHANGELOG names)'
+        description: 'Release to complete, e.g. v2.2.0-beta2 (empty = newest published release, including prereleases)'
         required: false
         type: string
       build_repos:
@@ -84,12 +69,12 @@ jobs:
           # Through the environment, not interpolated into the script: a value
           # pasted straight into a shell line can end the quote it sits in and
           # keep going, and this one is typed into a dispatch box.
-          tag="$IN_TAG"
-          if [ -z "$tag" ]; then
-            tag="v$(bash .github/scripts/changelog-version.sh)"
-            echo "No release given; CHANGELOG says $tag."
+          if [[ -z "$IN_TAG" ]]; then
+            IN_TAG="$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // empty')"
+            test -n "$IN_TAG" || { echo "::error::No published release to repair."; exit 1; }
           fi
-          version="${tag#v}"
+          version="$(bash .github/scripts/release-version.sh "$IN_TAG")"
+          tag="v$version"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 

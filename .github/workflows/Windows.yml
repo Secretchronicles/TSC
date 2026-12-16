@@ -70,12 +70,13 @@ jobs:
           # Through the environment, not interpolated into the script: an input
           # pasted straight into a shell line is a value that can end the quote
           # it sits in and keep going.
+          IN_TAG: ${{ inputs.tag }}
           IN_ONLY: ${{ inputs.only }}
         run: |
           set -euo pipefail
-          version="$(bash .github/scripts/changelog-version.sh)"
+          version="$(bash .github/scripts/release-version.sh "$IN_TAG")"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "CHANGELOG says TSC is at $version"
+          echo "Building TSC $version"
 
           # WHICH matrix entries this run wants, decided HERE rather than in a
           # template expression on the build job, where `fromJSON` on a raw
@@ -182,6 +183,7 @@ jobs:
           set -euo pipefail
           cd tsc
           cmake -B build -G Ninja \
+            -DTSC_RELEASE_VERSION='${{ needs.version.outputs.version }}' \
             -DUSE_LIBXMLPP3=ON \
             -DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON \
             -DCMAKE_BUILD_TYPE=Release \

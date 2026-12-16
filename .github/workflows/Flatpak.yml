@@ -87,12 +87,13 @@ jobs:
           # Through the environment, not interpolated into the script: an input
           # pasted straight into a shell line is a value that can end the quote
           # it sits in and keep going.
+          IN_TAG: ${{ inputs.tag }}
           IN_ONLY: ${{ inputs.only }}
         run: |
           set -euo pipefail
-          version="$(bash .github/scripts/changelog-version.sh)"
+          version="$(bash .github/scripts/release-version.sh "$IN_TAG")"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "CHANGELOG says TSC is at $version"
+          echo "Building TSC $version"
 
           # WHICH matrix entries this run wants, decided HERE rather than in a
           # template expression on the build job, where `fromJSON` on a raw
@@ -167,9 +168,13 @@ jobs:
         if: ${{ env.BUILD_THIS == 'true' }}
         run: |
           set -euo pipefail
+          jq --arg version '${{ needs.version.outputs.version }}' '
+            (.modules[] | select(type == "object") | select(.name == "tsc") | .["config-opts"])
+              += ["-DTSC_RELEASE_VERSION=" + $version]
+          ' org.secretchronicles.TSC.json > release.json
           flatpak-builder --user --force-clean --disable-rofiles-fuse \
             --repo=repo --arch='${{ matrix.arch }}' \
-            build org.secretchronicles.TSC.json
+            build release.json
 
       - name: Make the single-file bundle
         if: ${{ env.BUILD_THIS == 'true' }}
