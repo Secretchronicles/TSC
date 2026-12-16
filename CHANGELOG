@@ -1,5 +1,56 @@
 2026-12-16  Lauri Ojansivu  <x@xet7.org>
 
+	* Version 2.2.0-beta4.
+	* Local co-op lets two players share a split screen in
+		levels that support it. Each player has a reserve item and
+		can collect keys, see the count on the HUD and hand keys to
+		a partner. Both share score, jewels, lives and progress.
+		Saves now include the partner’s state. (by Lauri Ojansivu)
+	* Network multiplayer adds encrypted IPv4 and IPv6
+		connections, peer approval, a player list and in-game chat.
+		See remote players in the same level during solo or
+		split-screen play. Each computer runs its own physics,
+		level objects, inventories and progress. (by Lauri
+		Ojansivu)
+	* Scoring now uses the combo multiplier of the player who
+		hit an enemy, kicked a shell, fired a fireball or bumped a
+		box. Delayed jewel rewards and extra-life events credit the
+		player who earned them. (by Lauri Ojansivu)
+	* Bats and Flying Books now account for the solid part of
+		slopes when targeting players. Players can land on one-way
+		platforms from the exact top edge. Replay tests cover enemy
+		sight, dives, collisions and power-downs. (by Lauri
+		Ojansivu)
+	* Check save files without starting the game with `tsc
+		--check-savegame FILE...`. Loading now catches unsupported
+		formats, corrupt level snapshots, invalid player state and
+		inconsistent overworld progress. Restoring Alex’s form
+		preserves the saved position. (by Lauri Ojansivu)
+	* Menus have translucent windows and translated headings.
+		The Settings window keeps its lower controls visible.
+		German, Finnish and Spanish translations now cover campaign
+		and world names, level messages and editor controls. (by
+		Lauri Ojansivu)
+	* Level authors can use IceFurball in place of Ruby
+		recoloring, as in Sauer 2-15. The Furball Boss has separate
+		behavior. Updated the scripting reference and added an
+		exporter for the website. (by Lauri Ojansivu)
+	* Fixed level conversion errors and separated menu and
+		overworld screens from active gameplay. The game now
+		creates the cache directory before opening its log. (by
+		Lauri Ojansivu)
+	* Build improvements include Win32 installers from the MSYS2
+		archive, native Windows dependency checks, more reliable
+		libxml++ detection, macOS disk image and Homebrew fixes,
+		and a single shared Debian data package. (by Lauri
+		Ojansivu)
+	* New build.sh and build.bat menus manage builds and
+		cancellations. Release workflows upload packages and
+		checksums as builds finish. Localized download pages link
+		to checksums and build status. (by Lauri Ojansivu)
+
+2026-12-16  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Install Homebrew Python before libxml++ on hosted Intel Macs
 		to resolve conflicting Python links. (by Lauri Ojansivu)
 
@@ -274,7 +325,6 @@
 
 2026-12-09  Lauri Ojansivu  <x@xet7.org>
 
-	* Version unreleased.
 	* Releases: Upload each finished package and its checksums immediately
 		in Release all and Release all missing. (by Lauri Ojansivu)
 	* Fix: Match the macOS gettext fixture to the CMake link probe so
