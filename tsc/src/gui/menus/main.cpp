@@ -86,9 +86,9 @@ void MenuMain::Init_GUI()
     add("start", UTF8_("Start"), Action::Start);
     if (title)
         add("two_players", UTF8_("Two players"), Action::TwoPlayers);
+    add("network", UTF8_("Multiplayer"), Action::Network);
     add("options", UTF8_("Options"), Action::Options);
     add("load", UTF8_("Load"), Action::Load);
-    add("network", UTF8_("Multiplayer"), Action::Network);
     if (title)
         add("replay", UTF8_("Open replay"), Action::Replay);
     if (!title)

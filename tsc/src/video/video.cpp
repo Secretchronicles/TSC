@@ -755,12 +755,22 @@ void Video::Render_Split_View(bool right)
 
     const int x = right ? left_width : 0;
     const int crop = (size.x - width) / 2;
-    glPushAttrib(GL_VIEWPORT_BIT | GL_SCISSOR_BIT);
+    glPushAttrib(GL_VIEWPORT_BIT | GL_SCISSOR_BIT | GL_COLOR_BUFFER_BIT);
     // Keep the full-size projection, including shaders that write clip coordinates.
     glViewport(x - crop, 0, size.x, size.y);
     glEnable(GL_SCISSOR_TEST);
     glScissor(x, 0, width, size.y);
     pRenderer->Render();
+
+    // Draw over both finished views, before the shared HUD and menus.
+    if (right && left_width > 0) {
+        const int half_line = std::min(left_width, std::max(2, left_width / 400));
+        glEnable(GL_SCISSOR_TEST);
+        glScissor(left_width - half_line, 0, 2 * half_line, size.y);
+        glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+        glClearColor(0, 0, 0, 1);
+        glClear(GL_COLOR_BUFFER_BIT);
+    }
     glPopAttrib();
 }
 

@@ -1,5 +1,8 @@
 2026-12-16  Lauri Ojansivu  <x@xet7.org>
 
+	* Draw a black line between the two player views and place
+		Multiplayer just below Two players on the title menu.
+		(by Lauri Ojansivu)
 	* Add Two players to the title menu. Start a split-screen game
 		with keyboard controls on the left and a gamepad on the right,
 		including levels without a partner start. (by Lauri Ojansivu)
