@@ -109,3 +109,18 @@ chmod +x bin/*
 TSC_MAC_SIGN_IDENTITY=- bash "$root/.github/scripts/make-macos-dmg.sh" image/TSC.app ./test.dmg 'TSC test'
 md5sum -c test.dmg.md5sum
 sha256sum -c test.dmg.sha256sum
+
+# Homebrew sanitizes DEVELOPER_DIR. Only automatic architecture selection
+# may fall back to arm64 when the system tools cannot run under Rosetta.
+sed -n '/^arch_target=/,/^esac/p' "$root/build-mac.sh" > choose-arch.sh
+check_arch() {
+    local host_arch=arm64 apple_silicon=1 TSC_MAC_ARCH="$1" arch_target
+    source ./choose-arch.sh
+    [[ "$arch_target" == "$2" ]]
+}
+intel_brew_compiler() { return 1; }
+check_arch '' arm64
+check_arch both both
+check_arch amd64 x86_64
+intel_brew_compiler() { return 0; }
+check_arch '' both

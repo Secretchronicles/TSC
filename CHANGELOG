@@ -1,5 +1,8 @@
 2026-12-16  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Build the native Mac image alone by default when Intel
+		Homebrew cannot run the selected developer tools. Explicit
+		Intel requests still report failures. (by Lauri Ojansivu)
 	* Complete all 15 translation catalogs, including Multiplayer,
 		editor help, image names and game data. Check coverage and
 		colour tags with make check-translations. (by Lauri Ojansivu)

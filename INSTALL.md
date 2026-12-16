@@ -527,7 +527,14 @@ cd TSC
 ```
 
 The script uses Homebrew for dependencies. On Apple Silicon it builds
-both Apple Silicon and Intel disk images by default. The Intel build on
+both disk images by default when Intel Homebrew can run the system
+developer tools under Rosetta. Otherwise it builds only the native arm64
+image. Homebrew clears `DEVELOPER_DIR` during dependency builds, so
+check the system selection with
+`env -u DEVELOPER_DIR arch -x86_64 /usr/bin/xcrun --find clang++`.
+If this fails, select a compatible Xcode installation in Xcode Settings
+under Locations → Command Line Tools before requesting
+`TSC_MAC_ARCH=both ./build-mac.sh`. The Intel build on
 Apple Silicon requires Rosetta 2 and a working Intel Homebrew toolchain.
 On an Intel Mac the script defaults to the Intel build. Use
 `TSC_MAC_ARCH=arm64 ./build-mac.sh` or

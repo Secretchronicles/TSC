@@ -13,11 +13,22 @@ if [[ "$(uname -s)" != Darwin ]]; then
     exit 1
 fi
 
+intel_brew_compiler() {
+    /usr/bin/env -u DEVELOPER_DIR /usr/bin/arch -x86_64 /usr/bin/xcrun --find clang++ >/dev/null 2>&1
+}
+
 host_arch="$(uname -m)"
 apple_silicon="$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null || true)"
 arch_target="${TSC_MAC_ARCH:-$host_arch}"
 if [[ -z "${TSC_MAC_ARCH:-}" && "$apple_silicon" == 1 ]]; then
     arch_target=both
+    # Homebrew clears DEVELOPER_DIR when building dependencies. Check the
+    # system selection under Rosetta, even if full Xcode works in this shell.
+    if ! intel_brew_compiler; then
+        echo "Intel Homebrew cannot use the system developer tools. Building arm64 only." >&2
+        echo "Select Intel-compatible Xcode tools and use TSC_MAC_ARCH=both for both images." >&2
+        arch_target=arm64
+    fi
 fi
 case "$arch_target" in
     amd64) arch_target=x86_64 ;;
@@ -157,6 +168,12 @@ mkdir "$log_dir"
             missing+=("$formula")
         fi
     done
+    if (( ${#missing[@]} )) && [[ "$arch_target" == x86_64 && "$apple_silicon" == 1 ]] &&
+       ! intel_brew_compiler; then
+        echo "Intel Homebrew needs x86_64 developer tools selected system-wide with xcode-select." >&2
+        echo "DEVELOPER_DIR alone does not apply to Homebrew dependency builds." >&2
+        exit 1
+    fi
     if (( ${#missing[@]} )); then
         # Intel hosted images have python.org links in /usr/local/bin.
         # Install Python directly so only it can replace conflicting links
