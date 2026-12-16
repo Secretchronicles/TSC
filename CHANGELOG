@@ -1,5 +1,8 @@
 2026-12-16  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Install Homebrew Python before libxml++ on hosted Intel Macs
+		to resolve conflicting Python links. (by Lauri Ojansivu)
+
 	* Fix: Link the Windows socket extension library for asynchronous
 		network connections in the game and its test. (by Lauri Ojansivu)
 

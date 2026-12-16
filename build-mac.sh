@@ -158,6 +158,12 @@ mkdir "$log_dir"
         fi
     done
     if (( ${#missing[@]} )); then
+        # Intel hosted images have python.org links in /usr/local/bin.
+        # Install Python directly so only it can replace conflicting links
+        # before libxml++@2 pulls it in through Meson.
+        if [[ "$arch_target" == x86_64 && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]; then
+            "$brew_bin" install --formula --overwrite python
+        fi
         "$brew_bin" install --formula "${missing[@]}"
     fi
 

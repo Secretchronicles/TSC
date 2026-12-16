@@ -68,6 +68,27 @@ export RAKE_STATUS=1
 source ./choose-tools.sh
 [[ -z "$ruby_exe" && " ${tools[*]} " == *" ruby "* ]]
 
+# Only Python on the hosted Intel runner may overwrite existing links.
+sed -n '/^    if (( \${#missing\[@\]} )); then/,/^    fi$/p' "$root/build-mac.sh" > install-tools.sh
+cat > bin/brew <<'SH'
+#!/bin/bash
+echo "$*" >> brew.log
+SH
+chmod +x bin/brew
+brew_bin="$scratch/bin/brew"
+missing=(libxml++@2 gettext)
+check_install() {
+    : > brew.log
+    arch_target="$1" RUNNER_ENVIRONMENT="$2" source ./install-tools.sh
+    diff -u expected.log brew.log
+}
+echo 'install --formula libxml++@2 gettext' > expected.log
+check_install x86_64 ''
+check_install x86_64 self-hosted
+check_install arm64 github-hosted
+printf '%s\n' 'install --formula --overwrite python' 'install --formula libxml++@2 gettext' > expected.log
+check_install x86_64 github-hosted
+
 # macOS 15 can offer image creation without the --volumeName option.
 mkdir -p image/TSC.app/Contents
 cat > bin/diskutil <<'SH'
