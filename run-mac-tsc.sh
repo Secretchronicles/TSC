@@ -3,10 +3,11 @@ set -euo pipefail
 
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$repo_dir/mac-architecture.sh"
-choose_mac_architecture Run
+choose_mac_architecture Run "$@"
+shift "$arch_args"
 
 game_dir="$repo_dir/tsc/tsc"
-case "${TSC_MAC_ARCH:-$(uname -m)}" in
+case "$TSC_MAC_ARCH" in
     amd64|x86_64)
         target=x86_64
         if [[ "$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null || true)" == 1 ]]; then
@@ -18,7 +19,7 @@ case "${TSC_MAC_ARCH:-$(uname -m)}" in
 esac
 
 if [[ ! -x "$game_dir/bin/tsc" ]] || ! /usr/bin/lipo "$game_dir/bin/tsc" -verify_arch "$target"; then
-    echo "Missing $target game. Build it with TSC_MAC_ARCH=$target ./build-mac.sh first." >&2
+    echo "Missing $target game. Build it with ./build-mac.sh --arch $target first." >&2
     exit 1
 fi
 

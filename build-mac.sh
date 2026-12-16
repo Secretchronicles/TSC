@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Build and install TSC on macOS, then package the release in tsc/build.
-# Set TSC_MAC_ARCH to bypass the architecture menu.
+# Use --arch to bypass the architecture menu.
 # TSC_MAC_BUILD_TYPE overrides Release, for example with Debug.
 # TSC_MAC_SIGN_IDENTITY selects a codesign identity from the macOS keychain.
 set -euo pipefail
@@ -18,13 +18,11 @@ intel_brew_compiler() {
 }
 
 source "$repo_dir/mac-architecture.sh"
-choose_mac_architecture Build
+choose_mac_architecture Build "$@"
+shift "$arch_args"
 host_arch="$(uname -m)"
 apple_silicon="$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null || true)"
-arch_target="${TSC_MAC_ARCH:-$host_arch}"
-if [[ -z "${TSC_MAC_ARCH:-}" && "$apple_silicon" == 1 ]]; then
-    arch_target=both
-fi
+arch_target="$TSC_MAC_ARCH"
 case "$arch_target" in
     amd64) arch_target=x86_64 ;;
     x86_64|arm64|both) ;;
@@ -57,9 +55,6 @@ if [[ "$apple_silicon" == 1 && ( "$arch_target" == both || "$arch_target" == x86
                 echo "Could not activate Intel-compatible Xcode tools." >&2
                 exit 1
             fi
-        elif [[ -z "${TSC_MAC_ARCH:-}" ]]; then
-            echo "Intel tools unavailable. Building arm64 only." >&2
-            arch_target=arm64
         fi
     fi
 fi
@@ -76,9 +71,8 @@ if [[ "$arch_target" == both ]]; then
             failed=1
             continue
         fi
-        if ! TSC_MAC_ARCH="$target" \
-            TSC_MAC_RELEASE_NAME="${TSC_MAC_RELEASE_NAME:+$TSC_MAC_RELEASE_NAME-$target}" \
-            /usr/bin/arch "-$target" /bin/bash "$repo_dir/build-mac.sh" "$@"; then
+        if ! TSC_MAC_RELEASE_NAME="${TSC_MAC_RELEASE_NAME:+$TSC_MAC_RELEASE_NAME-$target}" \
+            /usr/bin/arch "-$target" /bin/bash "$repo_dir/build-mac.sh" --arch "$target" "$@"; then
             echo "TSC build failed for $target." >&2
             failed=1
         fi
@@ -86,7 +80,7 @@ if [[ "$arch_target" == both ]]; then
     exit "$failed"
 fi
 if [[ "$host_arch" != "$arch_target" ]]; then
-    exec /usr/bin/arch "-$arch_target" /bin/bash "$repo_dir/build-mac.sh" "$@"
+    exec /usr/bin/arch "-$arch_target" /bin/bash "$repo_dir/build-mac.sh" --arch "$arch_target" "$@"
 fi
 # Keep build tools and packaging scratch files on the workspace filesystem.
 if [[ -z "${TSC_MAC_TMPDIR:-}" && "$repo_dir" == */.tools/Secretchronicles/TSC ]]; then

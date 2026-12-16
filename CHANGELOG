@@ -1,7 +1,7 @@
 2026-12-16  Lauri Ojansivu  <x@xet7.org>
 
 	* Add architecture menus to build-mac.sh and run-mac-tsc.sh.
-		Launch the selected local installation. (by Lauri Ojansivu)
+		Use --arch for automation and launch the selected installation. (by Lauri Ojansivu)
 	* Fix: Test full Xcode under Rosetta, select it for Intel Homebrew
 		when needed and verify clang++ before building both Mac
 		images. (by Lauri Ojansivu)

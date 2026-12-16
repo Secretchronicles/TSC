@@ -1,9 +1,27 @@
-# Shared by build-mac.sh and run-mac-tsc.sh. Keep explicit and automated
-# invocations non-interactive, including the two child builds for "both".
+# Both scripts shift the architecture option before forwarding arguments.
 choose_mac_architecture() {
     local action="$1" choice
-    if [[ -n "${TSC_MAC_ARCH:-}" || -n "${GITHUB_ACTIONS:-}" || ! -t 0 ]]; then
-        return 0
+    shift
+    arch_args=0
+    if (( $# )); then
+        case "$1" in
+            --arch) TSC_MAC_ARCH="${2:-}"; arch_args=2 ;;
+            --arch=*) TSC_MAC_ARCH="${1#*=}"; arch_args=1 ;;
+            --amd64|--arm64|--both) TSC_MAC_ARCH="${1#--}"; arch_args=1 ;;
+            *)
+                if [[ "$action" == Run ]]; then
+                    TSC_MAC_ARCH="$(uname -m)"
+                    return
+                fi
+                echo "Usage: ./build-mac.sh --arch amd64|arm64|both" >&2
+                exit 2 ;;
+        esac
+        case "$TSC_MAC_ARCH" in
+            amd64|x86_64|arm64) return ;;
+            both) if [[ "$action" == Build ]]; then return; fi ;;
+        esac
+        echo "Invalid $action architecture: $TSC_MAC_ARCH" >&2
+        exit 2
     fi
     while true; do
         printf '\n%s TSC for macOS\n  1) amd64 (Intel)\n  2) arm64 (Apple Silicon)\n' "$action"
@@ -11,7 +29,7 @@ choose_mac_architecture() {
             echo '  3) Both'
         fi
         printf '  q) Quit\nChoose an option: '
-        IFS= read -r choice || exit 0
+        IFS= read -r choice || exit 1
         case "$choice" in
             1|amd64|x86_64) TSC_MAC_ARCH=amd64; return ;;
             2|arm64) TSC_MAC_ARCH=arm64; return ;;

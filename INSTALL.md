@@ -529,22 +529,24 @@ cd TSC
 Run `./build-mac.sh` in a terminal and choose 1 for amd64, 2 for arm64,
 3 for both on Apple Silicon, or q to quit. Run `./run-mac-tsc.sh` and
 choose 1 or 2 to launch the corresponding installation, or q to quit.
-Set `TSC_MAC_ARCH` to skip either menu.
+For automation, pass the architecture explicitly. With no arguments
+both scripts show their menus.
 
-The script uses Homebrew for dependencies. Without a terminal, on Apple Silicon it builds
-both disk images by default. If Intel Homebrew cannot use the selected
+```sh
+./build-mac.sh --arch amd64
+./build-mac.sh --arch arm64
+./build-mac.sh --arch both
+./run-mac-tsc.sh --arch amd64
+./run-mac-tsc.sh --arch arm64 --version
+```
+
+The script uses Homebrew for dependencies. If Intel Homebrew cannot use the selected
 tools, the script tests full Xcode under Rosetta. When that succeeds,
 it runs `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`
 and verifies Intel clang++ again. This changes the system-wide selection
 until you switch it back. Run the script as your normal user. Use
-`TSC_MAC_ARCH=arm64 ./build-mac.sh` to skip Intel setup entirely.
-If no compatible Xcode is found, the default build falls back to arm64.
-Use `TSC_MAC_ARCH=both ./build-mac.sh` to require both images.
-The Intel build on
-Apple Silicon requires Rosetta 2 and a working Intel Homebrew toolchain.
-On an Intel Mac the script defaults to the Intel build. Use
-`TSC_MAC_ARCH=arm64 ./build-mac.sh` or
-`TSC_MAC_ARCH=amd64 ./build-mac.sh` to select one architecture.
+`./build-mac.sh --arch arm64` to skip Intel setup entirely.
+The Intel build on Apple Silicon requires Rosetta 2 and a working Intel Homebrew toolchain.
 
 The script writes the `.dmg` and its checksums to `tsc/build/`. Open the
 disk image, drag the TSC app into Applications, then launch it from there.

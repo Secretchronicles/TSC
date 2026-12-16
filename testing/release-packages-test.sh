@@ -129,11 +129,11 @@ check_arch() {
     source ./choose-arch.sh
     [[ "$arch_target" == "$2" && "$switched" == "$5" ]]
 }
-check_arch '' arm64 no no no
+check_arch arm64 arm64 no no no
 check_arch both both no no no
 check_arch amd64 x86_64 yes no yes
-check_arch '' both yes yes no
-check_arch '' both yes no yes
+check_arch both both yes yes no
+check_arch both both yes no yes
 check_arch both both yes no yes
 check_arch arm64 arm64 yes no no
 check_arch x86_64 x86_64 yes no no true
