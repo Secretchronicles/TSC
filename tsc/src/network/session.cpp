@@ -31,7 +31,6 @@ namespace asio = boost::asio;
 namespace ssl = asio::ssl;
 using asio::ip::tcp;
 using Error = boost::system::error_code;
-constexpr std::size_t max_peers = 8;
 constexpr std::size_t max_record = 4096;
 constexpr std::size_t max_message = 384;
 

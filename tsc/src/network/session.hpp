@@ -1,12 +1,15 @@
 #ifndef TSC_NETWORK_SESSION_HPP
 #define TSC_NETWORK_SESSION_HPP
 
+#include <cstddef>
 #include <filesystem>
 #include <memory>
 #include <string>
 #include <vector>
 
 namespace TSC::Network {
+
+inline constexpr std::size_t max_peers = 8;
 
 struct Actor {
     unsigned int slot;

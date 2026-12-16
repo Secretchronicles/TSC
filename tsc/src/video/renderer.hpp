@@ -263,6 +263,9 @@ namespace TSC {
         float m_texture_bottom = 1.0f;
         bool m_mirror_texture_vertically = false;
         SunLight m_sun{};
+        // Zero keeps the original texture. Only Alex sprites opt into a palette.
+        unsigned int m_alex_palette = 0;
+        bool m_alex_ghost = false;
 
         // color
         Color m_color;

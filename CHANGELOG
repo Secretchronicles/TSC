@@ -1,5 +1,8 @@
 2026-12-16  Lauri Ojansivu  <x@xet7.org>
 
+	* Give the local partner yellow clothing and each remote player
+		a distinct colour. Recolour Alex at draw time and tint ghost
+		forms without changing their opacity. (by Lauri Ojansivu)
 	* Draw a black line between the two player views and place
 		Multiplayer just below Two players on the title menu.
 		(by Lauri Ojansivu)

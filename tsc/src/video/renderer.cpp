@@ -19,6 +19,7 @@
 #include "../core/game_core.hpp"
 #include <SFML/Graphics/Shader.hpp>
 #include <cmath>
+#include "../network/session.hpp"
 #include <optional>
 #include "../core/global_basic.hpp"
 
@@ -590,6 +591,16 @@ SurfaceRequest::~SurfaceRequest(void)
 
 namespace {
 
+// Local partner first, then two distinct accents for each network peer.
+constexpr float alex_colours[][3] = {
+    {1, .91f, .02f}, {0, 1, .30f}, {.08f, .42f, 1}, {1, .06f, .86f},
+    {0, 1, 1}, {.64f, .14f, 1}, {1, .56f, .02f}, {.63f, 1, .03f},
+    {1, .48f, .68f}, {.02f, .62f, .48f}, {.53f, .67f, 1}, {1, .97f, .9f},
+    {.47f, .08f, .28f}, {.06f, .65f, .96f}, {.29f, .24f, .65f},
+    {.1f, .52f, .07f}, {.76f, .54f, .97f}
+};
+static_assert(std::size(alex_colours) == 1 + 2 * Network::max_peers);
+
 sf::Shader* Sun_Shader()
 {
     return Get_Cached_Shader(renderer_shaders.sun, []() -> std::unique_ptr<sf::Shader> {
@@ -608,10 +619,25 @@ sf::Shader* Sun_Shader()
             uniform sampler2D image;
             uniform vec2 sun_direction;
             uniform float sun_strength;
+            uniform vec4 alex_colour;
+            uniform vec3 additive;
             varying vec2 uv;
             varying vec4 tint;
             void main() {
-                vec4 base = texture2D(image, uv) * tint;
+                vec4 base = texture2D(image, uv);
+                if (alex_colour.a > 0.0) {
+                    // Mask saturated red cloth, leaving skin, boots and outlines intact.
+                    float red = base.r - max(base.g, base.b);
+                    float mask = smoothstep(0.49, 0.55, red / max(base.r, 0.35));
+                    vec3 cloth = alex_colour.rgb * base.r;
+                    // Ghost artwork has no red. Tint its greys without changing opacity.
+                    if (alex_colour.a > 1.0)
+                        base.rgb *= mix(vec3(1.0), alex_colour.rgb, 0.55);
+                    else
+                        base.rgb = mix(base.rgb, cloth, mask);
+                }
+                base *= tint;
+                base.rgb += additive;
                 vec2 dx = dFdx(uv) * 3.0;
                 vec2 dy = dFdy(uv) * 3.0;
                 // The alpha silhouette supplies an outward normal at the edge.
@@ -718,12 +744,26 @@ void SurfaceRequest::Draw(void)
         last_bind_texture = m_texture_id;
     }
 
-    auto* sun = m_sun.strength > 0.0f && m_combine_type == 0 ? Sun_Shader() : nullptr;
+    const bool recolour = m_alex_palette && m_alex_palette <= std::size(alex_colours) &&
+                          (m_combine_type == 0 || m_combine_type == GL_ADD);
+    const bool lit = m_sun.strength > 0.0f && m_combine_type == 0;
+    const auto* rgb = alex_colours[recolour ? m_alex_palette - 1 : 0];
+    auto* sun = (lit || recolour) ? Sun_Shader() : nullptr;
     if (sun) {
         const float radians = m_sun.angle * static_cast<float>(M_PI / 180.0);
         sun->setUniform("sun_direction", sf::Glsl::Vec2(std::cos(radians), std::sin(radians)));
-        sun->setUniform("sun_strength", m_sun.strength);
+        sun->setUniform("sun_strength", lit ? m_sun.strength : 0.0f);
+        sun->setUniform("alex_colour", sf::Glsl::Vec4(rgb[0], rgb[1], rgb[2],
+            recolour ? (m_alex_ghost ? 2.0f : 1.0f) : 0.0f));
+        sun->setUniform("additive", m_combine_type == GL_ADD
+            ? sf::Glsl::Vec3(m_combine_color[0], m_combine_color[1], m_combine_color[2])
+            : sf::Glsl::Vec3(0, 0, 0));
         sf::Shader::bind(sun);
+    }
+    else if (recolour) {
+        // Fixed-function hardware can still distinguish players by a full tint.
+        glColor4f(0.3f + 0.7f * rgb[0], 0.3f + 0.7f * rgb[1], 0.3f + 0.7f * rgb[2],
+                  m_color.alpha / 255.0f);
     }
 
     /* vertex arrays should not be used to draw simple primitives as it
@@ -751,6 +791,8 @@ void SurfaceRequest::Draw(void)
     glEnd();
     if (sun)
         sf::Shader::bind(nullptr);
+    else if (recolour)
+        glColor4f(1, 1, 1, 1);
 
     // clear color
     if (m_color.red != 255 || m_color.green != 255 || m_color.blue != 255 || m_color.alpha != 255) {

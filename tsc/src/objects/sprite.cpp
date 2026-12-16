@@ -1311,6 +1311,13 @@ void Sprite::Draw_Image_Normal(SurfaceRequest* request /* = NULL */) const
 
     // texture id
     request->m_texture_id = m_image->m_image;
+    if (m_sprite_array == ARRAY_PLAYER) {
+        const auto* player = dynamic_cast<const LevelPlayer*>(this);
+        if (player && player->Is_Local_Partner()) {
+            request->m_alex_palette = 1;
+            request->m_alex_ghost = player->m_alex_type == ALEX_GHOST;
+        }
+    }
 
     // size
     request->m_w = m_image->m_start_w;

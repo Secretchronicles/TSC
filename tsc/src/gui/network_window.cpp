@@ -17,6 +17,7 @@
 
 #include <CEGUI/CEGUI.h>
 #include <algorithm>
+#include <array>
 #include <charconv>
 #include <chrono>
 #include <sstream>
@@ -42,6 +43,7 @@ struct Windows {
     Clock::time_point next_publish{};
     const Level* level = nullptr;
     std::string level_hash;
+    std::array<unsigned int, Network::max_peers> colour_owners{};
     std::string log;
 };
 
@@ -366,9 +368,25 @@ void Draw_Network_Players()
         Game_Mode != MODE_LEVEL || !pActive_Level || windows.level != pActive_Level ||
         pActive_Level->Get_Authored_Source().empty())
         return;
-    for (const auto& peer : windows.session->Peers()) {
+    // Reserve two colours per connection, even when one actor is offscreen.
+    // Recycle disconnected peers' slots without changing the others.
+    const auto peers = windows.session->Peers();
+    auto& owners = windows.colour_owners;
+    for (auto& id : owners) {
+        if (id && std::none_of(peers.begin(), peers.end(), [id](const auto& peer) { return peer.id == id; }))
+            id = 0;
+    }
+    for (const auto& peer : peers) {
         if (!peer.ready || peer.level != windows.level_hash)
             continue;
+        auto owner = std::find(owners.begin(), owners.end(), peer.id);
+        if (owner == owners.end()) {
+            owner = std::find(owners.begin(), owners.end(), 0u);
+            if (owner == owners.end())
+                continue;
+            *owner = peer.id;
+        }
+        const unsigned int first_colour = 2 + 2 * static_cast<unsigned int>(owner - owners.begin());
         for (const auto& actor : peer.actors) {
             auto* image = pVideo->Get_Surface(actor.left ? "alex/small/stand_left.png" : "alex/small/stand_right.png");
             if (!image)
@@ -381,7 +399,8 @@ void Draw_Network_Players()
             request->m_pos_z = Sprite::m_pos_z_player + 0.00005f;
             request->m_w = image->m_start_w;
             request->m_h = image->m_start_h;
-            request->m_color = Color(static_cast<std::uint8_t>(170), 225, 255, 195);
+            request->m_alex_palette = first_colour + actor.slot;
+            request->m_color.alpha = 195;
             pRenderer->Add(request);
         }
     }
