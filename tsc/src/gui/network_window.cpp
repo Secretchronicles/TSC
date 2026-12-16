@@ -178,22 +178,23 @@ void Send_Chat()
 
 void Create_Chat()
 {
-    auto* chat = Frame("network_chat", _("Multiplayer chat"), 0.02f, 0.06f, 0.55f, 0.38f);
+    auto* chat = Frame("network_chat", _("Multiplayer chat"), 0.02f, 0.06f, 0.62f, 0.48f);
     windows.chat = chat;
     chat->setAlpha(0.75f);
     windows.transcript = static_cast<CEGUI::MultiLineEditbox*>(Child(chat, "TSCLook256/MultiLineEditbox",
-        "transcript", 0.02f, 0.03f, 0.96f, 0.70f));
+        "transcript", 0.02f, 0.03f, 0.96f, 0.60f));
     windows.transcript->setReadOnly(true);
     windows.transcript->setWordWrapping(true);
     Set_Text(windows.transcript, windows.log);
-    Set_Text(Child(chat, "TSCLook256/Label", "target_label", 0.02f, 0.76f, 0.23f, 0.21f),
+    // Give translated recipient instructions their own row above the message.
+    Set_Text(Child(chat, "TSCLook256/Label", "target_label", 0.02f, 0.65f, 0.60f, 0.15f),
         _("IDs (blank: all)"));
-    windows.target = Entry(chat, "target", "", 0.25f, 0.77f, 0.14f, 0.18f, 40);
-    windows.message = Entry(chat, "message", "", 0.40f, 0.77f, 0.43f, 0.18f, 384);
+    windows.target = Entry(chat, "target", "", 0.63f, 0.65f, 0.35f, 0.15f, 40);
+    windows.message = Entry(chat, "message", "", 0.02f, 0.82f, 0.75f, 0.15f, 384);
     Button(chat, "send", _("Send"), [] {
         try { Send_Chat(); }
         catch (const std::exception& error) { Add_Chat(error.what()); }
-    }, 0.84f, 0.77f, 0.14f, 0.18f);
+    }, 0.78f, 0.82f, 0.20f, 0.15f);
     windows.message->subscribeEvent(CEGUI::Editbox::EventTextAccepted, [](const CEGUI::EventArgs&) {
         try { Send_Chat(); }
         catch (const std::exception& error) { Add_Chat(error.what()); }

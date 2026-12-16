@@ -1,5 +1,7 @@
 2026-12-16  Lauri Ojansivu  <x@xet7.org>
 
+	* Give chat recipients a separate row so translated instructions
+		fit above the message field. (by Lauri Ojansivu)
 	* Mark the active main menu button with an arrow. Add a joystick
 		option to reverse up and down in menus only. Enable it by default
 		on macOS. (by Lauri Ojansivu)
