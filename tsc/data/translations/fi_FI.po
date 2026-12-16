@@ -1534,6 +1534,10 @@ msgstr "Kuollut alue"
 msgid "Joystick"
 msgstr "Joystick"
 
+#: ../../src/gui/menus/options.cpp:530
+msgid "Reverse menu up/down"
+msgstr "Vaihda ylös/alas valikoissa"
+
 #: ../../src/gui/menus/options.cpp:563
 msgid "Controller vibration"
 msgstr "Ohjaimen värinä"

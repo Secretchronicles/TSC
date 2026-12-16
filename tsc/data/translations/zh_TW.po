@@ -1452,6 +1452,10 @@ msgstr "死區"
 msgid "Joystick"
 msgstr "搖桿"
 
+#: ../../src/gui/menus/options.cpp:530
+msgid "Reverse menu up/down"
+msgstr "反轉選單上下方向"
+
 #: ../../src/gui/menus/options.cpp:563
 msgid "Controller vibration"
 msgstr "控制器震動"

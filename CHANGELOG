@@ -1,5 +1,8 @@
 2026-12-16  Lauri Ojansivu  <x@xet7.org>
 
+	* Mark the active main menu button with an arrow. Add a joystick
+		option to reverse up and down in menus only. Enable it by default
+		on macOS. (by Lauri Ojansivu)
 	* Navigate menus, tabs and option controls with the arrow keys
 		and Enter. Highlight the selected option and ignore the opening
 		key release when assigning shortcuts. (by Lauri Ojansivu)

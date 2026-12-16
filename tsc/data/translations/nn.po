@@ -1455,6 +1455,10 @@ msgstr "Dødsone"
 msgid "Joystick"
 msgstr "Styrespak"
 
+#: ../../src/gui/menus/options.cpp:530
+msgid "Reverse menu up/down"
+msgstr "Snu opp/ned i menyar"
+
 #: ../../src/gui/menus/options.cpp:563
 msgid "Controller vibration"
 msgstr "Vibrasjon i handkontroll"

@@ -525,6 +525,16 @@ void MenuOptions::Init_GUI_Joystick(void)
 {
     CEGUI::Window* p_root = CEGUI::System::getSingleton().getDefaultGUIContext().getRootWindow();
 
+    auto* reverse = static_cast<CEGUI::ToggleButton*>(p_root->getChild(
+        "options/window_options/tabcontrol_main/tab_joystick/joystick_reverse_menu"));
+    reverse->setText(UTF8_("Reverse menu up/down"));
+    reverse->setSelected(pPreferences->m_joy_reverse_menu);
+    reverse->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged,
+        [reverse](const CEGUI::EventArgs&) {
+            pPreferences->m_joy_reverse_menu = reverse->isSelected();
+            return true;
+        });
+
     // Joystick dead zone
     CEGUI::Window* text_joystick_sensitivity = p_root->getChild("options/window_options/tabcontrol_main/tab_joystick/joystick_text_sensitivity");
     text_joystick_sensitivity->setText(UTF8_("Dead zone"));

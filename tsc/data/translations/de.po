@@ -1528,6 +1528,10 @@ msgstr "Totzone"
 msgid "Joystick"
 msgstr "Joystick"
 
+#: ../../src/gui/menus/options.cpp:530
+msgid "Reverse menu up/down"
+msgstr "Menü hoch/runter umkehren"
+
 #: ../../src/gui/menus/options.cpp:563
 msgid "Controller vibration"
 msgstr "Controllervibration"

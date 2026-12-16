@@ -113,6 +113,7 @@ namespace TSC {
         // Joystick
         bool m_joy_enabled;
         bool m_joy_rumble;
+        bool m_joy_reverse_menu;
         // active joy name
         std::string m_joy_name;
         // hor/ver axes used

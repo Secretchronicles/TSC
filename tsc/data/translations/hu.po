@@ -1462,6 +1462,10 @@ msgstr "Holtjáték"
 msgid "Joystick"
 msgstr "Botkormány"
 
+#: ../../src/gui/menus/options.cpp:530
+msgid "Reverse menu up/down"
+msgstr "Menü fel/le megfordítása"
+
 #: ../../src/gui/menus/options.cpp:563
 msgid "Controller vibration"
 msgstr "Kontroller rezgése"

@@ -1464,6 +1464,10 @@ msgstr "Zone morte"
 msgid "Joystick"
 msgstr "Manette De Jeu"
 
+#: ../../src/gui/menus/options.cpp:530
+msgid "Reverse menu up/down"
+msgstr "Inverser haut/bas dans les menus"
+
 #: ../../src/gui/menus/options.cpp:563
 msgid "Controller vibration"
 msgstr "Vibration de la manette"

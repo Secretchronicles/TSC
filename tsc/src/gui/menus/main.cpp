@@ -62,7 +62,12 @@ void MenuMain::Init_GUI()
         button->setProperty("HoverTextColour", "FF271A13");
         page->addChild(button);
 
-        m_entries.push_back({button, action});
+        auto* marker = windows.createWindow("TSCLook256/StaticText");
+        marker->setText(">");
+        marker->setMousePassThroughEnabled(true);
+        marker->hide();
+        page->addChild(marker);
+        m_entries.push_back({button, marker, action});
         auto* handler = pMenuCore->m_handler;
         const int index = handler->Add_Menu_Item(sf::FloatRect(), nullptr);
         button->subscribeEvent(CEGUI::Window::EventMouseEntersArea, [handler, index](const CEGUI::EventArgs&) {
@@ -95,6 +100,9 @@ void MenuMain::Init_GUI()
     panel->setHeight(CEGUI::UDim(0.072f + static_cast<float>(m_entries.size()) * 0.083f, 0));
     for (std::size_t row = 0; row < m_entries.size(); ++row) {
         auto* button = m_entries[row].button;
+        auto* marker = m_entries[row].marker;
+        marker->setPosition(CEGUI::UVector2(CEGUI::UDim(0, 0), CEGUI::UDim(0.03f + row * row_height, 0)));
+        marker->setSize(CEGUI::USize(CEGUI::UDim(0.10f, 0), CEGUI::UDim(row_height * 0.87f, 0)));
         button->setPosition(CEGUI::UVector2(CEGUI::UDim(0.10f, 0), CEGUI::UDim(0.03f + row * row_height, 0)));
         button->setSize(CEGUI::USize(CEGUI::UDim(0.80f, 0), CEGUI::UDim(row_height * 0.87f, 0)));
     }
@@ -124,6 +132,7 @@ void MenuMain::Selected_Item_Changed(int selected)
     for (unsigned int row = 0; row < m_entries.size(); ++row) {
         auto* button = m_entries[row].button;
         const bool active = static_cast<int>(row) == selected;
+        m_entries[row].marker->setVisible(active);
         button->setAlpha(active ? 1.0f : 0.82f);
         button->setProperty("NormalTextColour", active ? "FF271A13" : "FF49352B");
     }

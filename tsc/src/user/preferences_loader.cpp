@@ -257,6 +257,8 @@ void PreferencesLoader::handle_property(const std::string& name, const std::stri
         mp_preferences->m_joy_enabled = string_to_bool(value);
     else if (name == "joy_rumble")
         mp_preferences->m_joy_rumble = string_to_bool(value);
+    else if (name == "joy_reverse_menu")
+        mp_preferences->m_joy_reverse_menu = string_to_bool(value);
     else if (name == "joy_name")
         mp_preferences->m_joy_name = value;
     else if (name == "joy_axis_hor") {

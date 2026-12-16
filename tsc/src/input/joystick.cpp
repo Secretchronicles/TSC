@@ -332,7 +332,8 @@ void Joystick::Dispatch_Direction(InputIdentifier direction, bool pressed, sf::K
     case MODE_MENU:
         if (pressed) {
             if (direction == INP_UP || direction == INP_DOWN) {
-                pMenuCore->Move_Selection(direction == INP_UP ? -1 : 1);
+                const int step = direction == INP_UP ? -1 : 1;
+                pMenuCore->Move_Selection(pPreferences->m_joy_reverse_menu ? -step : step);
             }
             else {
                 pMenuCore->Navigate_Tab(direction == INP_LEFT ? -1 : 1);

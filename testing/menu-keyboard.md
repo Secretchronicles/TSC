@@ -20,3 +20,15 @@ Keep the pointer still while testing.
    Use Up and Down to choose a level and Enter to start it.
 6. Repeat with the keypad Enter key. Check that clicking tabs clears
    the previous marker and that mouse controls still work.
+
+## Gamepad menu direction
+
+1. Start with a fresh profile. Check that the arrow follows the highlighted
+   main menu button when using a gamepad, mouse or keyboard.
+2. Open Options → Joystick. Reverse menu up/down should be checked on
+   macOS and unchecked elsewhere, regardless of controller name.
+3. Toggle it. Verify the vertical direction changes immediately in Options
+   and the main menu. Left and right, keyboard arrows and gameplay controls
+   should stay unchanged.
+4. Restart and check that the choice persists. Reset joystick settings
+   and verify the platform default is restored.

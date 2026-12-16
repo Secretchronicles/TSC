@@ -1453,6 +1453,10 @@ msgstr "Мёртвая зона"
 msgid "Joystick"
 msgstr "Джойстик"
 
+#: ../../src/gui/menus/options.cpp:530
+msgid "Reverse menu up/down"
+msgstr "Инверсия вверх/вниз в меню"
+
 #: ../../src/gui/menus/options.cpp:563
 msgid "Controller vibration"
 msgstr "Вибрация геймпада"

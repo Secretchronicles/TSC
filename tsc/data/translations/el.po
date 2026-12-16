@@ -1455,6 +1455,10 @@ msgstr "Νεκρή ζώνη"
 msgid "Joystick"
 msgstr "Χειριστήριο"
 
+#: ../../src/gui/menus/options.cpp:530
+msgid "Reverse menu up/down"
+msgstr "Αντιστροφή πάνω/κάτω στο μενού"
+
 #: ../../src/gui/menus/options.cpp:563
 msgid "Controller vibration"
 msgstr "Δόνηση χειριστηρίου"

@@ -1457,6 +1457,10 @@ msgstr "Dode zone"
 msgid "Joystick"
 msgstr "Joystick"
 
+#: ../../src/gui/menus/options.cpp:530
+msgid "Reverse menu up/down"
+msgstr "Omhoog/omlaag in menu’s omkeren"
+
 #: ../../src/gui/menus/options.cpp:563
 msgid "Controller vibration"
 msgstr "Controllertrilling"

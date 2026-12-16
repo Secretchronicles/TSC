@@ -1530,6 +1530,10 @@ msgstr "Zona muerta"
 msgid "Joystick"
 msgstr "Mando"
 
+#: ../../src/gui/menus/options.cpp:530
+msgid "Reverse menu up/down"
+msgstr "Invertir arriba/abajo en menús"
+
 #: ../../src/gui/menus/options.cpp:563
 msgid "Controller vibration"
 msgstr "Vibración del mando"

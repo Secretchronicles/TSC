@@ -98,6 +98,7 @@ namespace TSC {
 
         struct Entry {
             CEGUI::Window* button;
+            CEGUI::Window* marker;
             Action action;
         };
         std::vector<Entry> m_entries;
