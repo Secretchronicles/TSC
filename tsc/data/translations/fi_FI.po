@@ -7871,6 +7871,205 @@ msgstr "Kyllä"
 msgid "none"
 msgstr "ei mitään"
 
+#: ../../src/gui/menus/main.cpp:84
+msgid "Multiplayer"
+msgstr "Moninpeli"
+
+#: ../../src/gui/network_window.cpp:129
+msgid "Enter a valid number"
+msgstr "Anna kelvollinen luku"
+
+#: ../../src/gui/network_window.cpp:147
+msgid "Enable multiplayer first"
+msgstr "Ota ensin moninpeli käyttöön"
+
+#: ../../src/gui/network_window.cpp:172
+msgid "The selected players must be connected and approved"
+msgstr "Valittujen pelaajien on oltava yhteydessä ja hyväksyttyjä"
+
+#: ../../src/gui/network_window.cpp:175
+msgid "You"
+msgstr "Sinä"
+
+#: ../../src/gui/network_window.cpp:181
+msgid "Multiplayer chat"
+msgstr "Moninpelin keskustelu"
+
+#: ../../src/gui/network_window.cpp:190
+msgid "IDs (blank: all)"
+msgstr "Tunnukset (tyhjä: kaikki)"
+
+#: ../../src/gui/network_window.cpp:193
+msgid "Send"
+msgstr "Lähetä"
+
+#: ../../src/gui/network_window.cpp:206
+msgid "Network multiplayer"
+msgstr "Verkkopeli"
+
+#: ../../src/gui/network_window.cpp:208
+msgid "Listening port"
+msgstr "Kuunteluportti"
+
+#: ../../src/gui/network_window.cpp:210
+msgid "Listen"
+msgstr "Kuuntele"
+
+#: ../../src/gui/network_window.cpp:213
+msgid "Listening for connections"
+msgstr "Odotetaan yhteyksiä"
+
+#: ../../src/gui/network_window.cpp:215
+msgid "Enable / Disable"
+msgstr "Päälle / pois"
+
+#: ../../src/gui/network_window.cpp:223 ../../src/gui/network_window.cpp:241 ../../src/gui/network_window.cpp:320
+msgid "Multiplayer disabled"
+msgstr "Moninpeli pois käytöstä"
+
+#: ../../src/gui/network_window.cpp:229
+msgid "Multiplayer enabled"
+msgstr "Moninpeli käytössä"
+
+#: ../../src/gui/network_window.cpp:232
+msgid "Peer IPv4 / IPv6"
+msgstr "Pelaajan IPv4 / IPv6"
+
+#: ../../src/gui/network_window.cpp:235
+msgid "Connect"
+msgstr "Yhdistä"
+
+#: ../../src/gui/network_window.cpp:238
+msgid "Connecting"
+msgstr "Yhdistetään"
+
+#: ../../src/gui/network_window.cpp:246
+msgid "Peer ID"
+msgstr "Pelaajan tunnus"
+
+#: ../../src/gui/network_window.cpp:248
+msgid "Approve"
+msgstr "Hyväksy"
+
+#: ../../src/gui/network_window.cpp:252
+msgid "Disconnect"
+msgstr "Katkaise yhteys"
+
+#: ../../src/gui/network_window.cpp:256
+msgid "Chat"
+msgstr "Keskustelu"
+
+#: ../../src/gui/network_window.cpp:266
+msgid "Your SHA-256 fingerprint"
+msgstr "Oma SHA-256-sormenjälkesi"
+
+#: ../../src/gui/network_window.cpp:267
+msgid "Compare fingerprints before approving each connection."
+msgstr "Vertaa sormenjälkiä ennen kunkin yhteyden hyväksymistä."
+
+#: ../../src/gui/network_window.cpp:270
+msgid "Connected"
+msgstr "Yhdistetty"
+
+#: ../../src/gui/network_window.cpp:270
+msgid "Waiting for peer"
+msgstr "Odotetaan pelaajaa"
+
+#: ../../src/gui/network_window.cpp:270
+msgid "Awaiting approval"
+msgstr "Odotetaan hyväksyntää"
+
+#: ../../src/gui/network_window.cpp:333
+msgid "Private"
+msgstr "Yksityinen"
+
+#: ../../src/gui/hud.cpp:168
+msgid "Growth berry"
+msgstr "Kasvumarja"
+
+#: ../../src/gui/hud.cpp:175
+#, c-format
+msgid "P1 Keys: %s  Item: %s"
+msgstr "P1 Avaimet: %s  Esine: %s"
+
+#: ../../src/gui/hud.cpp:177
+#, c-format
+msgid "P2 Keys: %s  Item: %s"
+msgstr "P2 Avaimet: %s  Esine: %s"
+
+#: ../../src/level/local_partner.cpp:23
+msgid "Local co-op player"
+msgstr "Paikallisen kaksinpelin pelaaja"
+
+#: ../../src/video/video.cpp:1588
+#, c-format
+msgid "Screenshot %s saved"
+msgstr "Kuvakaappaus %s tallennettu"
+
+#: ../../src/network/session.cpp:52
+msgid "Cannot read peer certificate fingerprint"
+msgstr "Pelaajan varmenteen sormenjälkeä ei voi lukea"
+
+#: ../../src/network/session.cpp:61 ../../src/network/session.cpp:68
+msgid "Cannot create network identity file"
+msgstr "Verkkotunnuksen tiedostoa ei voi luoda"
+
+#: ../../src/network/session.cpp:74
+msgid "Cannot save network identity"
+msgstr "Verkkotunnusta ei voi tallentaa"
+
+#: ../../src/network/session.cpp:85
+msgid "Cannot generate network identity key"
+msgstr "Verkkotunnuksen avainta ei voi luoda"
+
+#: ../../src/network/session.cpp:91
+msgid "Cannot create network certificate"
+msgstr "Verkkovarmennetta ei voi luoda"
+
+#: ../../src/network/session.cpp:106
+msgid "Cannot sign network certificate"
+msgstr "Verkkovarmennetta ei voi allekirjoittaa"
+
+#: ../../src/network/session.cpp:194
+msgid "Cannot require TLS 1.3"
+msgstr "TLS 1.3:a ei voi asettaa pakolliseksi"
+
+#: ../../src/network/session.cpp:230
+msgid "Connection timed out"
+msgstr "Yhteys aikakatkaistiin"
+
+#: ../../src/network/session.cpp:252
+msgid "Peer is not receiving messages"
+msgstr "Toinen pelaaja ei vastaanota viestejä"
+
+#: ../../src/network/session.cpp:363
+msgid "Invalid multiplayer message"
+msgstr "Virheellinen moninpeliviesti"
+
+#: ../../src/network/session.cpp:374
+msgid "TLS handshake failed"
+msgstr "TLS-kättely epäonnistui"
+
+#: ../../src/network/session.cpp:386
+msgid "Peer has the same network identity"
+msgstr "Toisella pelaajalla on sama verkkotunnus"
+
+#: ../../src/network/session.cpp:423
+msgid "Invalid port or already listening"
+msgstr "Virheellinen portti tai kuuntelu on jo käynnissä"
+
+#: ../../src/network/session.cpp:452
+msgid "Invalid port or too many peers"
+msgstr "Virheellinen portti tai liikaa pelaajia"
+
+#: ../../src/network/session.cpp:537
+msgid "Enter 1 to 384 bytes of chat text"
+msgstr "Kirjoita 1–384 tavun pituinen viesti"
+
+#: ../../src/network/session.cpp:549
+msgid "Cannot identify the active level"
+msgstr "Aktiivista kenttää ei voi tunnistaa"
+
 #~ msgid ""
 #~ " \n"
 #~ "----- [colour='FFFFCF5F']General[colour='FFFFFFFF'] -----\n"

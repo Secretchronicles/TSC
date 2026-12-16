@@ -172,10 +172,12 @@ void Hud::Update_Key_Inventory()
             default: return _("Empty");
             }
         };
-        first->setText(string_format(_("P1 Keys: %s  Item: %s"),
-            std::to_string(pLevel_Player->Get_Keys()).c_str(), item_name(Get_Item())));
-        second->setText(string_format(_("P2 Keys: %s  Item: %s"),
-            std::to_string(partner->Get_Keys()).c_str(), item_name(partner->Get_Local_Reserve())));
+        const auto first_text = string_format(_("P1 Keys: %s  Item: %s"),
+            std::to_string(pLevel_Player->Get_Keys()).c_str(), item_name(Get_Item()));
+        const auto second_text = string_format(_("P2 Keys: %s  Item: %s"),
+            std::to_string(partner->Get_Keys()).c_str(), item_name(partner->Get_Local_Reserve()));
+        first->setText(reinterpret_cast<const CEGUI::utf8*>(first_text.c_str()));
+        second->setText(reinterpret_cast<const CEGUI::utf8*>(second_text.c_str()));
     }
     const auto count = Game_Mode == MODE_LEVEL && !editor_enabled && pLevel_Manager && !partner
         ? Collection::Read(pLevel_Manager->m_game_values.level, Collection::run_keys) : 0;

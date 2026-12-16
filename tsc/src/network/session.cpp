@@ -22,6 +22,9 @@
 #include <windows.h>
 #endif
 
+#include "config.hpp"
+#include "../core/gettext.h"
+
 namespace TSC::Network {
 namespace {
 namespace asio = boost::asio;
@@ -46,7 +49,7 @@ std::string Fingerprint(X509* cert)
     unsigned char hash[EVP_MAX_MD_SIZE];
     unsigned int length = 0;
     if (!cert || X509_digest(cert, EVP_sha256(), hash, &length) != 1)
-        throw std::runtime_error("Cannot read peer certificate fingerprint");
+        throw std::runtime_error(gettext("Cannot read peer certificate fingerprint"));
     return Hex(hash, length);
 }
 
@@ -55,20 +58,20 @@ void Write_Identity(const std::filesystem::path& path, const char* data, std::si
 #ifdef _WIN32
     const auto file = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (file == INVALID_HANDLE_VALUE)
-        throw std::runtime_error("Cannot create network identity file");
+        throw std::runtime_error(gettext("Cannot create network identity file"));
     DWORD written = 0;
     const bool success = WriteFile(file, data, static_cast<DWORD>(size), &written, nullptr) && written == size;
     CloseHandle(file);
 #else
     const int file = open(path.c_str(), O_WRONLY | O_CREAT | O_EXCL, 0600);
     if (file < 0)
-        throw std::runtime_error("Cannot create network identity file");
+        throw std::runtime_error(gettext("Cannot create network identity file"));
     const bool success = write(file, data, size) == static_cast<ssize_t>(size);
     close(file);
 #endif
     if (!success) {
         std::filesystem::remove(path);
-        throw std::runtime_error("Cannot save network identity");
+        throw std::runtime_error(gettext("Cannot save network identity"));
     }
 }
 
@@ -79,13 +82,13 @@ void Create_Identity(const std::filesystem::path& path)
     if (!generator || EVP_PKEY_keygen_init(generator.get()) != 1 ||
         EVP_PKEY_CTX_set_ec_paramgen_curve_nid(generator.get(), NID_X9_62_prime256v1) != 1 ||
         EVP_PKEY_keygen(generator.get(), &raw_key) != 1)
-        throw std::runtime_error("Cannot generate network identity key");
+        throw std::runtime_error(gettext("Cannot generate network identity key"));
     std::unique_ptr<EVP_PKEY, decltype(&EVP_PKEY_free)> key(raw_key, EVP_PKEY_free);
     std::unique_ptr<X509, decltype(&X509_free)> cert(X509_new(), X509_free);
     std::unique_ptr<BIO, decltype(&BIO_free)> output(BIO_new(BIO_s_mem()), BIO_free);
     unsigned char serial[16];
     if (!cert || !output || RAND_bytes(serial, sizeof(serial)) != 1)
-        throw std::runtime_error("Cannot create network certificate");
+        throw std::runtime_error(gettext("Cannot create network certificate"));
     serial[0] &= 0x7f;
     std::unique_ptr<BIGNUM, decltype(&BN_free)> number(BN_bin2bn(serial, sizeof(serial), nullptr), BN_free);
     std::unique_ptr<X509_NAME, decltype(&X509_NAME_free)> name(X509_NAME_new(), X509_NAME_free);
@@ -100,7 +103,7 @@ void Create_Identity(const std::filesystem::path& path)
         X509_set_pubkey(cert.get(), key.get()) != 1 || X509_sign(cert.get(), key.get(), EVP_sha256()) <= 0 ||
         PEM_write_bio_PrivateKey(output.get(), key.get(), nullptr, nullptr, 0, nullptr, nullptr) != 1 ||
         PEM_write_bio_X509(output.get(), cert.get()) != 1)
-        throw std::runtime_error("Cannot sign network certificate");
+        throw std::runtime_error(gettext("Cannot sign network certificate"));
     char* data = nullptr;
     const auto size = BIO_get_mem_data(output.get(), &data);
     Write_Identity(path, data, size);
@@ -188,7 +191,7 @@ struct Session::Impl {
         std::ifstream file(identity, std::ios::binary);
         const std::string pem((std::istreambuf_iterator<char>(file)), {});
         if (SSL_CTX_set_min_proto_version(tls.native_handle(), TLS1_3_VERSION) != 1)
-            throw std::runtime_error("Cannot require TLS 1.3");
+            throw std::runtime_error(gettext("Cannot require TLS 1.3"));
         tls.use_certificate_chain(asio::buffer(pem));
         tls.use_private_key(asio::buffer(pem), ssl::context::pem);
         fingerprint = Network::Fingerprint(SSL_CTX_get0_certificate(tls.native_handle()));
@@ -224,7 +227,7 @@ struct Session::Impl {
         link->deadline.expires_after(duration);
         link->deadline.async_wait([this, link](Error error) {
             if (!error)
-                Close(link, "Connection timed out");
+                Close(link, gettext("Connection timed out"));
         });
     }
 
@@ -246,7 +249,7 @@ struct Session::Impl {
         if (link->closed)
             return;
         if (link->output.size() >= 32) {
-            Close(link, "Peer is not receiving messages");
+            Close(link, gettext("Peer is not receiving messages"));
             return;
         }
         const bool idle = link->output.empty();
@@ -357,7 +360,7 @@ struct Session::Impl {
             std::string data;
             std::getline(input, data);
             if (!Handle(link, data)) {
-                Close(link, "Invalid multiplayer message");
+                Close(link, gettext("Invalid multiplayer message"));
                 return;
             }
             Read(link);
@@ -368,7 +371,7 @@ struct Session::Impl {
     {
         link->socket.async_handshake(type, [this, link](Error error) {
             if (error || link->closed) {
-                Close(link, "TLS handshake failed");
+                Close(link, gettext("TLS handshake failed"));
                 return;
             }
             std::unique_ptr<X509, decltype(&X509_free)> cert(SSL_get_peer_certificate(link->socket.native_handle()), X509_free);
@@ -380,7 +383,7 @@ struct Session::Impl {
                 return;
             }
             if (link->peer.fingerprint == fingerprint) {
-                Close(link, "Peer has the same network identity");
+                Close(link, gettext("Peer has the same network identity"));
                 return;
             }
             Set_Deadline(link, std::chrono::seconds(90));
@@ -417,7 +420,7 @@ unsigned short Session::Listen(unsigned short port)
 {
     auto& acceptor = m_impl->listener;
     if (acceptor.is_open())
-        throw std::invalid_argument("Invalid port or already listening");
+        throw std::invalid_argument(gettext("Invalid port or already listening"));
     try {
         Error error;
         auto protocol = tcp::v6();
@@ -446,7 +449,7 @@ void Session::Connect(const std::string& address, unsigned short port)
 {
     auto& network = *m_impl;
     if (!port || network.links.size() >= max_peers)
-        throw std::invalid_argument("Invalid port or too many peers");
+        throw std::invalid_argument(gettext("Invalid port or too many peers"));
     const auto endpoint = tcp::endpoint(asio::ip::make_address(address), port);
     auto link = std::make_shared<Connection>(network.io, network.tls, network.next_id++);
     link->peer.address = address;
@@ -531,7 +534,7 @@ void Session::Publish(const std::string& level, const std::vector<Actor>& actors
 void Session::Send_Chat(unsigned int id, const std::string& message)
 {
     if (!Safe_Text(message, max_message))
-        throw std::invalid_argument("Enter 1 to 384 bytes of chat text");
+        throw std::invalid_argument(gettext("Enter 1 to 384 bytes of chat text"));
     for (const auto& link : m_impl->links) {
         if (link->peer.ready && (!id || link->peer.id == id))
             m_impl->Send(link, (id ? "WHISPER " : "CHAT ") + message + "\n");
@@ -543,7 +546,7 @@ std::string Level_Identity(const std::string& source)
     unsigned char hash[EVP_MAX_MD_SIZE];
     unsigned int length = 0;
     if (EVP_Digest(source.data(), source.size(), hash, &length, EVP_sha256(), nullptr) != 1)
-        throw std::runtime_error("Cannot identify the active level");
+        throw std::runtime_error(gettext("Cannot identify the active level"));
     return Hex(hash, length);
 }
 

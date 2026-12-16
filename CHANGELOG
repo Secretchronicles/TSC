@@ -1,5 +1,11 @@
 2026-12-16  Lauri Ojansivu  <x@xet7.org>
 
+	* Complete all 15 translation catalogs, including Multiplayer,
+		editor help, image names and game data. Check coverage and
+		colour tags with make check-translations. (by Lauri Ojansivu)
+	* Fix: Honour the selected language on macOS with a C locale.
+		Display translated co-op inventories as UTF-8 and translate
+		network errors and screenshot messages. (by Lauri Ojansivu)
 	* Fix: Recover missing left mouse button events in focused macOS
 		menus. (by Lauri Ojansivu)
 	* Fix: Rebuild all packages and checksums for the selected release

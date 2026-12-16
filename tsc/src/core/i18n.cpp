@@ -40,6 +40,20 @@ void I18N_Init(void)
         TSC_DEBUG_LOG("Translation locale is " << sys_locale << "\n");
     }
 
+#ifdef __APPLE__
+    // gettext ignores LANGUAGE under the C locale (including C.UTF-8).
+    // Only override the message locale when the player chose a language.
+    if (!selected_language.empty()) {
+        const std::string messages = setlocale(LC_MESSAGES, nullptr);
+        if (messages == "C" || messages == "POSIX" || messages.rfind("C.", 0) == 0) {
+            // macOS libintl also checks LC_ALL in the environment.
+            unsetenv("LC_ALL");
+            setenv("LC_MESSAGES", "en_US.UTF-8", 1);
+            setlocale(LC_MESSAGES, "");
+        }
+    }
+#endif
+
     // CEGUI layouts and game data use a decimal point regardless of locale.
     setlocale(LC_NUMERIC, "C");
 

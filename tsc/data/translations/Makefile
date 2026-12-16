@@ -15,9 +15,25 @@
 
 TSC_SOURCE_FILES = $(shell find ../../src \( -name '*.cpp' -o -name '*.hpp' \) | LC_ALL=C sort)
 PO_FILES = $(wildcard *.po)
+POT_FILE ?= Secretchronicles.pot
 
 checkpo:
-	for pofile in $(PO_FILES); do echo -n "$$pofile: " &&  msgfmt -o /dev/null -c --statistics $$pofile; done
+	@set -e; for pofile in $(PO_FILES); do \
+		printf '%s: ' "$$pofile"; \
+		msgfmt -o /dev/null -c --statistics "$$pofile"; \
+	done
+
+# Compare with fresh source and game data without updating the translator template.
+check-translations:
+	@set -e; scratch=$$(mktemp -d "$${TMPDIR:?}/tsc-translations.XXXXXX"); \
+	trap 'rm -rf "$$scratch"' EXIT; \
+	$(MAKE) potfile POT_FILE="$$scratch/current.pot"; \
+	msgcmp --use-untranslated --no-fuzzy-matching Secretchronicles.pot "$$scratch/current.pot"; \
+	for pofile in $(PO_FILES); do \
+		msgfmt -o "$$scratch/current.mo" -c --statistics "$$pofile"; \
+		python3 check-markup.py "$$scratch/current.mo" "$$pofile"; \
+		msgcmp --no-fuzzy-matching "$$pofile" "$$scratch/current.pot"; \
+	done
 
 # Note that strictly the .po files depend on the .pot file, but the
 # .pot file should only ever be updated on purpose and not as part of
@@ -41,13 +57,13 @@ potfile:
 		--keyword=C_:1c,2 \
 		--copyright-holder='The TSC Contributors' \
 		--package-name='Secretchronicles' \
-		$(TSC_SOURCE_FILES) -o Secretchronicles.pot.tmp
-	python3 extract-image-names.py >> Secretchronicles.pot.tmp
-	python3 extract-game-data.py >> Secretchronicles.pot.tmp
-	msguniq Secretchronicles.pot.tmp -o Secretchronicles.pot
-	rm Secretchronicles.pot.tmp
+		$(TSC_SOURCE_FILES) -o "$(POT_FILE).tmp"
+	python3 extract-image-names.py >> "$(POT_FILE).tmp"
+	python3 extract-game-data.py >> "$(POT_FILE).tmp"
+	msguniq "$(POT_FILE).tmp" -o "$(POT_FILE)"
+	rm "$(POT_FILE).tmp"
 
 %.po: Secretchronicles.pot
 	msgmerge -U $@ $<
 
-.PHONY: potfile checkpo
+.PHONY: potfile checkpo check-translations

@@ -14,6 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../core/string_format.hpp"
 #include "../input/replay.hpp"
 #include "../core/math/random.hpp"
 #include "../core/global_basic.hpp"
@@ -1584,7 +1585,7 @@ void Video::Save_Screenshot(void)
             delete[] data;
 
             // show info
-            gp_hud->Set_Text("Screenshot " + int_to_string(i) + _(" saved"));
+            gp_hud->Set_Text(string_format(_("Screenshot %s saved"), int_to_string(i).c_str()));
 
             // finished
             return;
