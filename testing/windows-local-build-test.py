@@ -48,6 +48,7 @@ if [ "${0##*/}" = nproc ]; then echo 2; fi
         subprocess.run(["bash", root / "scripts/windows-packages.sh", target],
                        cwd=work, env=env, check=True)
         packages = log.read_text().splitlines()[0].split()
+        assert "mingw-w64-ucrt-x86_64-pkgconf" in packages
         assert "mingw-w64-ucrt-x86_64-nsis" not in packages
         assert ("mingw-w64-ucrt-x86_64-sfml" in packages) == (target == "msys2")
         log.unlink()
@@ -70,6 +71,29 @@ if [ "${0##*/}" = nproc ]; then echo 2; fi
         def record(*args, **kwargs):
             calls.append(args)
 
+        ports = vs.__globals__["install_ports"]
+        pkgdir = work / "ucrt64/bin"
+        pkgdir.mkdir(parents=True)
+        (work / "vcpkg.exe").touch()
+        with patch.dict(os.environ, VSINSTALLDIR=tmp, VCPKG_KEEP_ENV_VARS="EXISTING"), \
+                patch.dict(vs.__globals__, VCPKG=work, run=lambda *a, **kw: calls.append((a, kw))):
+            try:
+                ports()
+            except SystemExit as error:
+                assert "pkgconf" in str(error)
+            else:
+                raise AssertionError("Missing pkgconf should stop before vcpkg runs")
+            assert not calls
+            for name in ("pkgconf.exe", "pkg-config.exe"):
+                tool = pkgdir / name
+                tool.touch()
+                ports()
+                assert calls[-2][0] == (tool, "--version")
+                args, options = calls[-1]
+                assert args[:2] == (work / "vcpkg.exe", "install")
+                assert options["env"]["PKG_CONFIG"] == tool.as_posix()
+                assert options["env"]["VCPKG_KEEP_ENV_VARS"] == "EXISTING;PKG_CONFIG"
+        calls.clear()
         with patch.dict(vs.__globals__, BUILD=build, run=record,
                         install_ports=lambda: None, install_xml=lambda: None):
             vs()

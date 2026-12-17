@@ -27,18 +27,36 @@ def run(*args, cwd=BUILD, **kwargs):
 
 
 def install_ports():
+    # The pinned vcpkg otherwise downloads a separate, version-specific
+    # MSYS2 pkgconf archive. Pass just the tool through its clean build
+    # environment so MSVC does not pick up MinGW libraries from PATH.
+    tools = Path(os.environ["MSYS2_ROOT"]) / "ucrt64/bin"
+    for name in ("pkg-config.exe", "pkgconf.exe"):
+        tool = tools / name
+        if tool.is_file():
+            break
+    else:
+        raise SystemExit(f"Missing pkg-config in {tools}. Install mingw-w64-ucrt-x86_64-pkgconf.")
+    run(tool, "--version")
+    env = os.environ.copy()
+    env["PKG_CONFIG"] = tool.as_posix()
+    keep = env.get("VCPKG_KEEP_ENV_VARS", "").split(";")
+    if "PKG_CONFIG" not in keep:
+        keep.append("PKG_CONFIG")
+    env["VCPKG_KEEP_ENV_VARS"] = ";".join(filter(None, keep))
+
     if not VCPKG.exists():
         VCPKG.parent.mkdir(parents=True, exist_ok=True)
         run("git", "clone", "--depth", "1", "--branch", "2025.04.09",
             "https://github.com/microsoft/vcpkg.git", VCPKG)
-    os.environ["VCPKG_ROOT"] = str(VCPKG)
-    os.environ["VCPKG_VISUAL_STUDIO_PATH"] = os.environ["VSINSTALLDIR"].rstrip("\\")
+    os.environ["VCPKG_ROOT"] = env["VCPKG_ROOT"] = str(VCPKG)
+    env["VCPKG_VISUAL_STUDIO_PATH"] = os.environ["VSINSTALLDIR"].rstrip("\\")
     if not (VCPKG / "vcpkg.exe").exists():
         run("cmd", "/c", "bootstrap-vcpkg.bat", "-disableMetrics", cwd=VCPKG)
     run(VCPKG / "vcpkg.exe", "install", "--triplet", TRIPLET, "sfml",
         "boost-algorithm", "boost-pool", "boost-filesystem", "boost-chrono", "boost-thread", "boost-asio",
         "glew", "glm", "freetype", "expat", "libpng", "openssl", "libxml2",
-        "glib", "gettext-libintl", "libiconv", cwd=VCPKG)
+        "glib", "gettext-libintl", "libiconv", cwd=VCPKG, env=env)
 
 
 def install_xml():

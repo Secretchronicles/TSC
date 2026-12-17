@@ -1,5 +1,8 @@
 2026-12-17  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Reuse the installed MSYS2 pkgconf tool for Visual Studio
+		builds so vcpkg can prepare Brotli without downloading a
+		second copy of pkgconf. (by Lauri Ojansivu)
 	* Fix: Normalize Windows DLL paths before filtering system
 		libraries during installation and packaging. (by Lauri Ojansivu)
 	* Separate building and running TSC from local AppImage, Debian,
