@@ -19,6 +19,10 @@ function(_xmlpp_check_link result)
   set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
   set(CMAKE_REQUIRED_INCLUDES ${LibXmlPP_INCLUDE_DIRS})
   set(CMAKE_REQUIRED_LIBRARIES ${LibXmlPP_LIBRARIES})
+  # Match the game's C++17 compatibility setting for the SAX header.
+  if (MSVC AND LibXmlPP_FIND_VERSION VERSION_LESS 3)
+    list(APPEND CMAKE_REQUIRED_DEFINITIONS -D_HAS_AUTO_PTR_ETC=1)
+  endif()
   unset(${result} CACHE)
   check_cxx_source_compiles([=[
     #include <libxml++/parsers/saxparser.h>

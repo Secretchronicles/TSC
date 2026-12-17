@@ -100,7 +100,7 @@ namespace TSC {
         virtual xmlpp::Element* Save_To_XML_Node(xmlpp::Element* p_element);
 
     private:
-        void Set_Start_Small(bool small);
+        void Set_Start_Small(bool start_small);
         bool m_start_small = false;
 
     protected:

@@ -1,5 +1,8 @@
 2026-12-17  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Enable std::auto_ptr for libxml++ 2.6 with MSVC and
+		avoid the Windows small macro in Krush's starting size
+		setter. (by Lauri Ojansivu)
 	* Fix: Use the FreeType include directories supplied by vcpkg
 		so both CEGUI libraries find ft2build.h on Visual Studio.
 		(by Lauri Ojansivu)

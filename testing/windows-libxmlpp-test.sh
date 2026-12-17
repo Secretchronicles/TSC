@@ -37,3 +37,42 @@ fi
 grep -qF 'libxml++-3.0' "$install"
 grep -qF -- '-DUSE_LIBXMLPP3=ON' "$install"
 echo "UCRT64 and archived MinGW32 use the libxml++ 3.0 ABI."
+
+# Compile the actual setter with the Windows RPC macro and exercise the
+# game's MSVC compatibility switch for both libxml++ ABIs.
+scratch="$(mktemp -d "${TMPDIR:?}/tsc-msvc-xml.XXXXXX")"
+trap 'rm -rf "$scratch"' EXIT
+cd "$scratch"
+cat > probe.cpp <<'CPP'
+#define small char
+#if EXPECT_COMPAT
+#if !defined(_HAS_AUTO_PTR_ETC) || !_HAS_AUTO_PTR_ETC
+#error Missing MSVC auto_ptr compatibility
+#endif
+#elif defined(_HAS_AUTO_PTR_ETC)
+#error Unexpected compatibility override
+#endif
+struct Krush {
+    bool m_start_small = false;
+    float m_pos_x = 0, m_pos_y = 0;
+    enum { STA_RUN, STA_WALK };
+    void Set_Moving_State(int, bool) {}
+    void Set_Pos(float, float) {}
+CPP
+sed -n '/void Set_Start_Small(/p' "$root/tsc/src/enemies/krush.hpp" >> probe.cpp
+echo '};' >> probe.cpp
+sed -n '/^void Krush::Set_Start_Small(/,/^}/p' "$root/tsc/src/enemies/krush.cpp" >> probe.cpp
+cat > CMakeLists.txt <<'CMAKE'
+cmake_minimum_required(VERSION 3.15)
+project(WindowsHeaders LANGUAGES CXX)
+add_library(tsc STATIC probe.cpp)
+target_compile_features(tsc PRIVATE cxx_std_17)
+target_compile_definitions(tsc PRIVATE EXPECT_COMPAT=${EXPECT_COMPAT})
+set(MSVC ${SIMULATE_MSVC})
+CMAKE
+sed -n '/^if (MSVC AND NOT USE_LIBXMLPP3)/,/^endif()/p' "$root/tsc/CMakeLists.txt" >> CMakeLists.txt
+for mode in 'ON OFF 1' 'ON ON 0' 'OFF OFF 0'; do
+    read -r msvc xml3 expect <<< "$mode"
+    cmake -S . -B "build-$msvc-$xml3" -DSIMULATE_MSVC="$msvc" -DUSE_LIBXMLPP3="$xml3" -DEXPECT_COMPAT="$expect" >/dev/null
+    cmake --build "build-$msvc-$xml3"
+done

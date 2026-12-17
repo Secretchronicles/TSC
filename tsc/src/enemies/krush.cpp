@@ -195,16 +195,16 @@ void Krush::DownGrade(bool force /* = false */)
     }
 }
 
-void Krush::Set_Start_Small(bool small)
+void Krush::Set_Start_Small(bool start_small)
 {
-    if (m_start_small == small) {
+    if (m_start_small == start_small) {
         return;
     }
 
-    m_start_small = small;
+    m_start_small = start_small;
     const float x = m_pos_x;
     const float y = m_pos_y;
-    Set_Moving_State(small ? STA_RUN : STA_WALK, true);
+    Set_Moving_State(start_small ? STA_RUN : STA_WALK, true);
     // Keep the placement when swapping between images with different collision offsets.
     Set_Pos(x, y);
 }

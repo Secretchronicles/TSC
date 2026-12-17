@@ -237,6 +237,12 @@ find_package(OpenSSL 1.1.1 REQUIRED)
 
 add_executable(tsc ${tsc_sources} ${TSC_BINARY_DIR}/credits.cpp)
 
+# libxml++ 2.6 exposes std::auto_ptr in its public headers. Opt in to
+# the Microsoft STL compatibility definitions before any header is read.
+if (MSVC AND NOT USE_LIBXMLPP3)
+  target_compile_definitions(tsc PRIVATE _HAS_AUTO_PTR_ETC=1)
+endif()
+
 if (USE_SYSTEM_CEGUI AND CEGUI_DEFINITIONS)
   target_compile_options(tsc PRIVATE ${CEGUI_DEFINITIONS})
 endif()
