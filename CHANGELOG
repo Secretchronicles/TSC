@@ -1,5 +1,8 @@
 2026-12-17  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Check for static CEGUI targets before linking so Visual
+		Studio builds use the Windows SDK libraries winmm and
+		DbgHelp by their original names. (by Lauri Ojansivu)
 	* Fix: Build glibmm 2.66.10 with Visual Studio 2022 to avoid
 		conflicting GEmblemClass and GDBusActionGroupClass declarations
 		with GLib 2.90. (by Lauri Ojansivu)

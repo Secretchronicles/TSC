@@ -28,3 +28,16 @@
 +            pkg_check_modules(PC_${_PREFIX} QUIET ${_PC_MOD})
 +        endif()
      endif()
+--- a/cmake/CEGUIMacros.cmake
++++ b/cmake/CEGUIMacros.cmake
+@@ -54,2 +54 @@
+-    get_target_property(_TARGET_EXISTS ${_TARGET_NAME}_Static TYPE)
+-    if (_TARGET_EXISTS)
++    if (TARGET "${_TARGET_NAME}_Static")
+@@ -59,5 +58,3 @@
+             else()
+-                get_target_property(_LIB_IS_IN_PROJECT ${_LIB}_Static TYPE)
+-
+-                if (_LIB_IS_IN_PROJECT)
++                if (TARGET "${_LIB}_Static")
+                     target_link_libraries(${_TARGET_NAME}_Static ${_BUILD} ${_LIB}_Static)

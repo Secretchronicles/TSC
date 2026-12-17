@@ -7,6 +7,12 @@ scratch="$(mktemp -d "${TMPDIR:?Set TMPDIR to the workspace scratch directory}/t
 scratch="$(cd "$scratch" && pwd -P)"
 trap 'rm -rf "$scratch"' EXIT
 
+# Apply the same patch as the bundled build to a disposable source subset.
+mkdir -p "$scratch/cmake"
+cp "$root/cegui/CMakeLists.txt" "$scratch/"
+cp "$root/cegui/cmake/"{CEGUIFindHelpers,CEGUIMacros}.cmake "$scratch/cmake/"
+patch -d "$scratch" -f -p1 < "$root/cegui-cmake-policy.patch"
+
 mkdir -p "$scratch/modules" "$scratch/include/GL" "$scratch/tool chain"
 touch "$scratch/include/GL/glew.h" "$scratch/tool chain/example.cmake"
 cat > "$scratch/modules/FindGLEW.cmake" <<'CMAKE'
@@ -22,6 +28,15 @@ cat > "$scratch/CMakeLists.txt" <<'CMAKE'
 cmake_minimum_required(VERSION 3.15)
 project(CEGUIToolchainProbe LANGUAGES C CXX)
 include(ExternalProject)
+include(cmake/CEGUIMacros.cmake)
+file(WRITE "${CMAKE_BINARY_DIR}/probe.cpp" "void probe() {}")
+foreach(lib base base_Static internal internal_Static)
+  add_library(${lib} STATIC "${CMAKE_BINARY_DIR}/probe.cpp")
+endforeach()
+cegui_target_link_libraries(base internal winmm debug DbgHelp)
+file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/static-$<CONFIG>.txt"
+  CONTENT "$<TARGET_GENEX_EVAL:base_Static,$<TARGET_PROPERTY:base_Static,LINK_LIBRARIES>>")
+
 list(PREPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/modules")
 set(TSC_SOURCE_DIR "${CMAKE_SOURCE_DIR}")
 set(TSC_BINARY_DIR "${CMAKE_BINARY_DIR}")
@@ -38,12 +53,15 @@ for config in Debug Release; do
         "-DCMAKE_BUILD_TYPE=$config" \
         -DVCPKG_TARGET_TRIPLET=x64-windows -DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON \
         > "$scratch/$config.log" 2>&1 || { cat "$scratch/$config.log"; exit 1; }
+    grep -Fq 'internal_Static;winmm' "$scratch/$config/static-$config.txt"
     command_file="$scratch/$config/cegui-prefix/tmp/cegui-cfgcmd.txt"
     grep -Fq -- "-DCMAKE_TOOLCHAIN_FILE:FILEPATH=$scratch/tool chain/example.cmake" "$command_file"
     grep -Fq -- '-DVCPKG_TARGET_TRIPLET=x64-windows' "$command_file"
     grep -Fq -- '-DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig:BOOL=ON' "$command_file"
     grep -Fq 'winmm' "$scratch/$config/links-$config.txt"
 done
+grep -Fq 'DbgHelp' "$scratch/Debug/static-Debug.txt"
+if grep -Fq 'DbgHelp' "$scratch/Release/static-Release.txt"; then exit 1; fi
 grep -Fq 'DbgHelp' "$scratch/Debug/links-Debug.txt"
 if grep -Fq 'DbgHelp' "$scratch/Release/links-Release.txt"; then
     echo "Release unexpectedly links DbgHelp." >&2
