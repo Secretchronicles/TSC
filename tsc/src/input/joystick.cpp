@@ -269,7 +269,12 @@ unsigned int Joystick::Read_Actor_Controls(unsigned int index, bool local_partne
         index >= sf::Joystick::Count || !sf::Joystick::isConnected(index))
         return 0;
 
-    const auto [horizontal, vertical] = Read_Directions(Read_Axes(index));
+    auto [horizontal, vertical] = Read_Directions(Read_Axes(index));
+#ifdef __APPLE__
+    // Correct the local partner after stick and D-pad priority is resolved.
+    if (local_partner)
+        vertical = -vertical;
+#endif
     unsigned int mask = 0;
     if (horizontal != 0)
         mask |= 1u << (horizontal < 0 ? INP_LEFT : INP_RIGHT);
