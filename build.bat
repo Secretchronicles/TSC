@@ -80,7 +80,16 @@ goto launch
 
 :playvs
 setlocal
-set "PATH=%CD%\tsc\build\xml\bin;%PATH%"
+rem windows-vs.py configures CMAKE_PREFIX_PATH with XML first, then vcpkg.
+rem glibmm imports additional GLib DLLs that vcpkg did not copy beside tsc.exe.
+set "vcpkg_bin="
+for /f "tokens=2,* delims==;" %%A in ('findstr /b /c:"CMAKE_PREFIX_PATH:" tsc\build\CMakeCache.txt') do set "vcpkg_bin=%%B/bin"
+if not defined vcpkg_bin (
+    echo Missing Visual Studio dependency paths. Rebuild with option 2. 1>&2
+    endlocal
+    goto failed
+)
+set "PATH=%CD%\tsc\build\xml\bin;%vcpkg_bin:/=\%;%PATH%"
 set "game_dir=tsc\build\Release"
 :launch
 set "TSC_DATA_DIR=%CD%\tsc\data"

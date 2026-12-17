@@ -130,6 +130,11 @@ if [ "${0##*/}" = nproc ]; then echo 2; fi
             vs()
         assert "Visual Studio 17 2022" in calls[0]
         assert f"-DCMAKE_INSTALL_PREFIX={build.as_posix()}/stage" in calls[0]
+        # The launcher reads the second prefix from the existing CMake cache.
+        prefix_arg, = [a for a in calls[0] if a.startswith("-DCMAKE_PREFIX_PATH=")]
+        xml, vcpkg = prefix_arg.split("=", 1)[1].split(";")
+        assert Path(vcpkg) == vs.__globals__["PREFIX"]
+        assert Path(xml) == vs.__globals__["XML"]
         assert calls[-1] == ("cmake", "--build", ".", "--config", "Release", "--parallel")
         assert all("--install" not in c for c in calls)
         assert all(c[0] != "cpack" for c in calls)
@@ -143,6 +148,10 @@ play = menu.split("\n:play\n")[1].split("\n:vs2022\n")[0]
 assert r"Release\tsc.exe" in play and "stage" not in play
 assert r'set "game_dir=tsc\build\Release"' in play and r'.\tsc.exe' in play
 assert r'TSC_DATA_DIR=%CD%\tsc\data' in play and r'tsc\build\xml\bin' in play
+assert 'findstr /b /c:"CMAKE_PREFIX_PATH:"' in play
+assert 'tokens=2,* delims==;' in play and 'vcpkg_bin=%%B/bin' in play
+assert r'xml\bin;%vcpkg_bin:/=\%;%PATH%' in play
+assert "debug/bin" not in play
 assert "cpack -C Release -G %~2" in package
 assert "check-windows-package.sh" in package
 for command in ("package-nsis", "package-7z"):

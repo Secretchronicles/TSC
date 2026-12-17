@@ -1,5 +1,8 @@
 2026-12-17  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Use the Visual Studio build's vcpkg DLL directory when
+		running TSC so glibmm can load GObject and GModule without
+		installing the game. (by Lauri Ojansivu)
 	* Change: Separate building, running, installing and packaging
 		in the Linux, macOS and Windows menus. Run directly from
 		the build tree, including for Flatpak. (by Lauri Ojansivu)
