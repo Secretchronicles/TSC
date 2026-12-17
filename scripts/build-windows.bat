@@ -1,0 +1,92 @@
+@echo off
+setlocal EnableExtensions DisableDelayedExpansion
+if not exist "tsc\CMakeLists.txt" exit /b 1
+if /i not "%~1"=="msys2" if /i not "%~1"=="vs2022" exit /b 1
+if not defined MSYS2_ROOT set "MSYS2_ROOT=C:\msys64"
+if exist "%MSYS2_ROOT%\usr\bin\bash.exe" goto ready
+where choco >nul 2>nul
+if errorlevel 1 (
+    winget install --id MSYS2.MSYS2 --exact --location "%MSYS2_ROOT%" --accept-source-agreements --accept-package-agreements || exit /b 1
+) else (
+    choco install msys2 -y --params "/InstallDir:%MSYS2_ROOT%" || exit /b 1
+)
+:ready
+set "bash=%MSYS2_ROOT%\usr\bin\bash.exe"
+if not exist "%bash%" (
+    echo Set MSYS2_ROOT to the MSYS2 installation directory. 1>&2
+    exit /b 1
+)
+set "MSYSTEM=UCRT64"
+set "CHERE_INVOKING=1"
+set "MSYS2_PATH_TYPE=minimal"
+rem A core update can close the first shell. Finish in a fresh session.
+"%bash%" -lc "pacman -Syu --noconfirm"
+"%bash%" -lc "pacman -Syu --noconfirm" || exit /b 1
+"%bash%" -lc "bash scripts/windows-packages.sh %~1" || exit /b 1
+if /i "%~1"=="vs2022" goto visual
+call :clean || exit /b 1
+"%bash%" -lc "bash scripts/windows-msys2.sh"
+exit /b %errorlevel%
+
+:visual
+set "PATH=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer;%PATH%"
+set "use_choco="
+where choco >nul 2>nul && set "use_choco=1"
+call :findvs
+if defined vs goto tools
+if defined use_choco (
+    choco install visualstudio2022buildtools -y || exit /b 1
+    choco install visualstudio2022-workload-vctools -y --package-parameters "--includeRecommended" || exit /b 1
+) else (
+    call :winget Microsoft.VisualStudio.2022.BuildTools --override "--wait --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended" || exit /b 1
+)
+call :findvs
+if not defined vs (
+    echo VS 2022 C++ tools missing. Restart Windows if requested by the installer. 1>&2
+    exit /b 1
+)
+:tools
+if defined use_choco (
+    choco install cmake.install git.install python312 -y || exit /b 1
+) else (
+    call :winget Kitware.CMake || exit /b 1
+    call :winget Git.Git || exit /b 1
+    call :winget Python.Python.3.12 || exit /b 1
+)
+call :clean || exit /b 1
+call "%vs%\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 || exit /b 1
+set "PATH=%ProgramFiles%\CMake\bin;%ProgramFiles%\Git\cmd;%PATH%"
+set "MSYS2_PATH_TYPE="
+cd /d "%~dp0.." || exit /b 1
+set "MSYSTEM="
+set "PYTHON=%SystemDrive%\Python312\python.exe"
+if not exist "%PYTHON%" set "PYTHON=%LocalAppData%\Programs\Python\Python312\python.exe"
+if not exist "%PYTHON%" set "PYTHON=py"
+if "%PYTHON%"=="py" (
+    py -3.12 scripts\windows-vs.py
+) else (
+    "%PYTHON%" scripts\windows-vs.py
+)
+exit /b %errorlevel%
+
+:findvs
+set "vs="
+where vswhere.exe >nul 2>nul || exit /b 0
+for /f "usebackq delims=" %%i in (`vswhere.exe -latest -products * -version "[17.0,18.0)" -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "vs=%%i"
+exit /b 0
+
+:winget
+winget list --exact --id %1 --accept-source-agreements >nul 2>nul && exit /b 0
+winget install --exact --accept-source-agreements --accept-package-agreements --id %*
+exit /b %errorlevel%
+
+:clean
+rem Never follow a junction or symlink when replacing local output.
+powershell.exe -NoProfile -Command ^
+    "$ErrorActionPreference='Stop';" ^
+    "foreach($p in 'tsc','tsc/build') {" ^
+    "  if((Get-Item -Force -LiteralPath $p -ErrorAction SilentlyContinue).Attributes -band [IO.FileAttributes]::ReparsePoint) {throw ('Refusing linked directory '+$p)}" ^
+    "};" ^
+    "if(Test-Path -LiteralPath tsc/build) {Remove-Item -LiteralPath tsc/build -Recurse -Force};" ^
+    "New-Item -ItemType Directory -Path tsc/build | Out-Null"
+exit /b %errorlevel%

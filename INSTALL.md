@@ -49,11 +49,26 @@ VII. Building on macOS
 Build and release menu
 ----------------------
 
-Run `./build.sh` on macOS and Linux, or `build.bat` on Windows with Git Bash
-or MSYS2 installed. The same commands are available directly from either
-launcher. Use `--list` to see them. For a local Windows build, run
-`./build.sh build-tsc` in the MSYS2 UCRT64 shell after installing the
-dependencies below.
+On Windows 11 x64, run `build.bat` from the repository root. Use an
+Administrator command prompt for first-time system tool installation.
+Close the game and other MSYS2 shells before building. The build updates
+MSYS2 using pacman and installs missing tools with Chocolatey or WinGet.
+Set `MSYS2_ROOT` if MSYS2 is installed outside `C:\msys64`.
+
+1. `build.bat msys2` builds with UCRT64 and Ninja.
+2. `build.bat vs2022` builds with Visual Studio 2022 and the x64 C++
+   workload. MSYS2 supplies build utilities. The script uses vcpkg under
+   `%LOCALAPPDATA%\TSC` for MSVC libraries and builds compatible versions
+   of libsigc++, glibmm and libxml++ from verified GNOME archives.
+3. `build.bat play` runs `tsc\build\stage\bin\tsc.exe` without rebuilding.
+
+**Both build choices delete and recreate `tsc\build`.** Copy any packages
+you want to keep elsewhere before rebuilding. Each build makes a Release
+game, an NSIS installer (`.exe`) and a portable archive (`.7z`) in that
+directory. The archive is checked with `tsc.exe --print-paths`.
+
+Run `./build.sh` on macOS and Linux. Its commands are also available
+through `build.bat --list` and `build.bat <command>` with Git Bash or MSYS2.
 
 The hosted commands require an authenticated GitHub CLI. Builds use the
 TSC repository's `devel` branch as it exists on GitHub:

@@ -1,5 +1,8 @@
 2026-12-17  Lauri Ojansivu  <x@xet7.org>
 
+	* Add clean local Windows x64 builds with MSYS2 or Visual Studio
+		2022 to build.bat. Install dependencies, package the game
+		and run the staged build from the menu. (by Lauri Ojansivu)
 	* Fix: Reverse vertical gamepad input for the local second player
 		on macOS after choosing between the stick and D-pad.
 		(by Lauri Ojansivu)
