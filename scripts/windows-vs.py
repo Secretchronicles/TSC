@@ -19,7 +19,9 @@ XML = BUILD / "xml"
 # TSC needs the Glib::ustring API. Current vcpkg libxmlpp uses the 5.x ABI.
 SOURCES = [
     ("libsigc++", "2.12.1", "a9dbee323351d109b7aee074a9cb89ca3e7bcf8ad8edef1851f4cf359bd50843"),
-    ("glibmm", "2.66.8", "64f11d3b95a24e2a8d4166ecff518730f79ecc27222ef41faf7c7e0340fc9329"),
+    # GLib 2.89.2 made GEmblem and GDBusActionGroup final. Earlier
+    # glibmm 2.66 releases redeclare their class types (MSVC C2371).
+    ("glibmm", "2.66.10", "2b61780203aed98e701d3ea57c8f353e7c8ada9706a79be782f6c5153dd035c0"),
     ("libxml++", "2.42.3", "74b95302e24dbebc56e97048e86ad0a4121fc82a43e58d381fbe1d380e8eba04"),
 ]
 

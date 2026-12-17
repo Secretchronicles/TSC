@@ -67,6 +67,11 @@ if [ "${0##*/}" = nproc ]; then echo 2; fi
 
     with patch.dict(os.environ, LOCALAPPDATA=tmp, MSYS2_ROOT=tmp, SystemRoot=tmp):
         vs = runpy.run_path(str(root / "scripts/windows-vs.py"))["main"]
+        # glibmm 2.66.10 fixes the two Gio class conflicts with GLib 2.90
+        # while retaining the glibmm-2.4 ABI required by libxml++.
+        version, = [v for name, v, _ in vs.__globals__["SOURCES"] if name == "glibmm"]
+        major, minor, patchlevel = map(int, version.split("."))
+        assert (major, minor) == (2, 66) and patchlevel >= 10
         # Reproduce a dependency failure before CMake writes its cache.
         with patch.dict(vs.__globals__, BUILD=build):
             try:

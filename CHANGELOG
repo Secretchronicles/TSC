@@ -1,5 +1,11 @@
 2026-12-17  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Build glibmm 2.66.10 with Visual Studio 2022 to avoid
+		conflicting GEmblemClass and GDBusActionGroupClass declarations
+		with GLib 2.90. (by Lauri Ojansivu)
+
+2026-12-17  Lauri Ojansivu  <x@xet7.org>
+
 	* Version 2.2.0-beta5.
 	* Choose Two players on the title screen to play split-screen
 		even in levels without a second starting point. The keyboard
