@@ -11,6 +11,13 @@ endforeach()
 # Run at install time, when the executable and its DLLs are available.
 file(TO_CMAKE_PATH "$ENV{PATH}" _tsc_runtime_path)
 list(APPEND TSC_RUNTIME_SEARCH_PATHS ${_tsc_runtime_path})
+# vcpkg can add its debug prefix directly to CMAKE_PREFIX_PATH even for
+# Release. Use the same app-local DLLs for imports from external modules.
+get_filename_component(_tsc_app_dir "${TSC_RUNTIME_EXECUTABLE}" DIRECTORY)
+list(PREPEND TSC_RUNTIME_SEARCH_PATHS "${_tsc_app_dir}")
+if(NOT TSC_RUNTIME_DEBUG)
+  list(FILTER TSC_RUNTIME_SEARCH_PATHS EXCLUDE REGEX "/[Dd][Ee][Bb][Uu][Gg]/[Bb][Ii][Nn]/?$")
+endif()
 list(REMOVE_DUPLICATES TSC_RUNTIME_SEARCH_PATHS)
 
 set(_tsc_modules)

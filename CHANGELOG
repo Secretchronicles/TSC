@@ -1,5 +1,8 @@
 2026-12-17  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Prefer DLLs beside tsc.exe and exclude debug/bin when
+		staging Windows Release builds to avoid conflicting GLib
+		libraries. (by Lauri Ojansivu)
 	* Fix: Apply the formatting patch in the bundled CEGUI build
 		to keep all eight XML writers available
 		when linking the game with Visual Studio 2022 and static
