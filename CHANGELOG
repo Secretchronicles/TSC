@@ -1,5 +1,7 @@
 2026-12-17  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Use && in the game loop so Visual Studio 2022 can
+		compile it with its default language settings. (by Lauri Ojansivu)
 	* Fix: Keep CEGUI's Windows snprintf macro out of the console
 		and savegame string formatter. (by Lauri Ojansivu)
 	* Fix: Enable std::auto_ptr for libxml++ 2.6 with MSVC and

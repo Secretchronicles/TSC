@@ -566,7 +566,7 @@ int main(int argc, char** argv)
 
         // game loop
         try {
-            while (!game_exit and !game_reset) {
+            while (!game_exit && !game_reset) {
                 try {
                     // update
                     Update_Game();
