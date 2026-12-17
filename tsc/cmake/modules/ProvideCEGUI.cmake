@@ -226,6 +226,7 @@ ExternalProject_Add(
   # have fixed these 38 files only; this fixes any greyscale PNG, including one
   # in somebody's own level.
   # cegui-std-regex.patch: CEGUI's editbox validation is PCRE-only, and
+  # cegui-formatting.patch: CEGUI's editbox validation is PCRE-only, and
   # System::createRegexMatcher() returns 0 when CEGUI is built without PCRE. An
   # Editbox with no validator THROWS from setValidationString - which every
   # Spinner calls - so a PCRE-less build could not show a spinner at all: the

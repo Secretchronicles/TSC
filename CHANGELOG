@@ -1,5 +1,8 @@
 2026-12-17  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Keep all eight CEGUI formatting XML writers available
+		when linking the game with Visual Studio 2022 and static
+		CEGUI. (by Lauri Ojansivu)
 	* Fix: Use && in the game loop so Visual Studio 2022 can
 		compile it with its default language settings. (by Lauri Ojansivu)
 	* Fix: Keep CEGUI's Windows snprintf macro out of the console

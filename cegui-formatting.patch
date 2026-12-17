@@ -1,0 +1,31 @@
+--- a/cegui/include/CEGUI/falagard/FormattingSetting.h
++++ b/cegui/include/CEGUI/falagard/FormattingSetting.h
+@@ -105,12 +105,6 @@
+     //------------------------------------------------------------------------//
+-    virtual void writeXMLTagToStream(XMLSerializer& /*xml_stream*/) const
+-    {
+-        // This does nothing and needs to be specialised or overridden
+-    }
++    virtual void writeXMLTagToStream(XMLSerializer& /*xml_stream*/) const;
+
+     //------------------------------------------------------------------------//
+-    virtual void writeXMLAttributesToStream(XMLSerializer& /*xml_stream*/) const
+-    {
+-        // This does nothing and needs to be specialised or overridden
+-    }
++    virtual void writeXMLAttributesToStream(XMLSerializer& /*xml_stream*/) const;
+
+@@ -150,2 +144,13 @@
+                                             XMLSerializer& xml_stream) const;
++// Keep the default implementations out of the class. MSVC can discard
++// the specialised writers as unused inline functions in static builds.
++template<typename T>
++void FormattingSetting<T>::writeXMLTagToStream(XMLSerializer&) const
++{
++}
++
++template<typename T>
++void FormattingSetting<T>::writeXMLAttributesToStream(XMLSerializer&) const
++{
++}
+ }
