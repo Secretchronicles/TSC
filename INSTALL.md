@@ -52,8 +52,9 @@ Build and release menu
 **Every local game build deletes and recreates `tsc/build`.** Save packages
 and logs you want to keep before starting another build. Building both Mac
 architectures cleans once and keeps Intel output under `tsc/build/x86_64`.
-Native builds install the playable copy under `stage` inside the build
-directory. Run and package commands reuse that build without cleaning it.
+Run launches the executable directly from the build tree with data from
+`tsc/data`. Install optionally creates a copy under `stage` inside the build
+directory. Packaging reuses the compiled game without requiring that copy.
 
 On Windows 11 x64, run `build.bat` from the repository root. Use an
 Administrator command prompt for first-time system tool installation.
@@ -67,13 +68,18 @@ and `C:\tools\msys64`. Set `MSYS2_ROOT` to override detection.
    workload. MSYS2 supplies build utilities. The script uses vcpkg under
    `%LOCALAPPDATA%\TSC` for MSVC libraries and builds compatible versions
    of libsigc++, glibmm and libxml++ from verified GNOME archives.
-3. `build.bat play` runs `tsc\build\stage\bin\tsc.exe` without rebuilding.
+   The build stops after producing `tsc\build\Release\tsc.exe`.
+3. `build.bat play` runs the Visual Studio executable directly with data
+   from `tsc\data`. For MSYS2 it runs `tsc\build\tsc.exe`.
 4. Run standalone tests with a C++ compiler on PATH.
 5. Choose a hosted package build.
 6. List or cancel workflows.
 7. Choose a release workflow.
 8. `build.bat package-nsis` makes the NSIS installer from the last build.
 9. `build.bat package-7z` makes and checks a portable archive from that build.
+
+Choose **I** or run `build.bat install` to install the last build into
+`tsc\build\stage`. Both Windows builds can run or package before this step.
 
 Windows options 8 and 9 write to `tsc/build` without rebuilding the game.
 For Visual Studio failures, check `tsc/build/build.log`. It includes vcpkg
@@ -87,7 +93,8 @@ The launchers call helpers under `scripts/`. Bash commands are also available
 through `build.bat --list` and `build.bat <command>` with Git Bash or MSYS2.
 
 In the Linux menu, option 1 installs Debian or Ubuntu build dependencies.
-Options 2 and 3 build and run TSC.
+Options 2 and 3 build and run TSC. Option 4 (`./build.sh install-tsc`)
+installs the game under `tsc/build/stage`.
 To package that build, choose Linux, then Package TSC to
 AppImage or Package TSC to Debian packages. The direct commands are
 `./build.sh package-appimage` and `./build.sh package-deb`. Both write
@@ -95,10 +102,11 @@ to `dist/`. AppImage packaging uses wget, patchelf and squashfs-tools.
 Debian packaging uses dpkg and dpkg-dev. The existing `build-appimage`
 and `build-deb` commands still select hosted builds.
 
-For Flatpak, option 6 installs the build dependencies. Option 7
-(`./build.sh build-flatpak`) creates `tsc/build/TSC.flatpak`. Option 8
-(`./build.sh install-flatpak`) installs that bundle for the current user
-without rebuilding. Run it before another local build clears the bundle.
+For Flatpak, option 7 installs the build dependencies. Option 8
+(`build-flatpak`) creates the app and repository. Option 9 (`run-flatpak`)
+launches the app directly. Option 10 (`package-flatpak`) creates
+`tsc/build/TSC.flatpak`. Option 11 (`install-flatpak`) installs the bundle
+for the current user.
 
 The hosted commands require an authenticated GitHub CLI. Builds use the
 TSC repository's `devel` branch as it exists on GitHub:
@@ -508,7 +516,7 @@ cd TSC
 ./build.sh run-tsc
 ```
 
-The Debug build runs from `tsc/build/stage`. For a Release build, use
+The Debug build runs from `tsc/build`. For a Release build, use
 `build.bat msys2` from a Windows command prompt, then optionally run
 `build.bat package-nsis` or `build.bat package-7z`.
 
@@ -563,7 +571,7 @@ cd TSC
 
 Run `./build.sh build-mac` in a terminal and choose 1 for amd64, 2 for arm64,
 3 for both on Apple Silicon, or q to quit. Run `./build.sh run-mac-tsc` and
-choose 1 or 2 to launch the corresponding installation, or q to quit.
+choose 1 or 2 to launch the corresponding build, or q to quit.
 For automation, pass the architecture explicitly. With no arguments
 both scripts show their menus.
 
@@ -573,6 +581,7 @@ both scripts show their menus.
 ./build.sh build-mac --arch both
 ./build.sh run-mac-tsc --arch amd64
 ./build.sh run-mac-tsc --arch arm64 --version
+./build.sh install-mac --arch arm64
 ./build.sh package-mac --arch arm64
 ```
 

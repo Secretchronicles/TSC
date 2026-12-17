@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Build and install TSC on macOS.
+# Build TSC on macOS.
 # Use --arch to bypass the architecture menu.
 # TSC_MAC_BUILD_TYPE overrides Release, for example with Debug.
 set -euo pipefail
@@ -229,9 +229,6 @@ mkdir "$log_dir"
         -DCMAKE_IGNORE_PREFIX_PATH="$ignored_prefixes" \
         -DCMAKE_INSTALL_PREFIX="$install_dir"
     "$cmake_bin" --build "$build_dir" --parallel "$(sysctl -n hw.logicalcpu)"
-    # Install the playable game.
-    "$cmake_bin" --install "$build_dir"
-    "$install_dir/bin/tsc" --print-paths
-    lipo "$install_dir/bin/tsc" -verify_arch "$arch_target"
-    printf 'Run TSC with: %q\n' "$install_dir/bin/tsc"
+    lipo "$build_dir/tsc" -verify_arch "$arch_target"
+    echo "Run TSC with ./build.sh run-mac-tsc --arch $arch_target"
 ) 2>&1 | tee "$log_dir/build.log"

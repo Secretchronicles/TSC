@@ -176,41 +176,51 @@ MSYSTEM=UCRT64 bash ./build.sh build-tsc
 test ! -e tsc/build/stale
 grep -Fq -- "$PWD/tsc/build -S .. -B . -G Ninja" "$CMAKE_CALLS"
 grep -Fq -- "-DCMAKE_BUILD_TYPE=Debug -DCMAKE_INSTALL_PREFIX=$PWD/tsc/build/stage" "$CMAKE_CALLS"
-grep -Fxq -- "$PWD/tsc/build --install ." "$CMAKE_CALLS"
+if grep -q -- '--install' "$CMAKE_CALLS"; then exit 1; fi
+cp bin/git tsc/build/tsc.exe
+MSYSTEM=UCRT64 bash ./build.sh run-tsc
 touch tsc/build/stale
 TEST_SYSTEM=Linux bash ./build.sh build-tsc
 test ! -e tsc/build/stale
 grep -Fq -- "-S tsc -B tsc/build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_INSTALL_PREFIX=$PWD/tsc/build/stage" "$CMAKE_CALLS"
-mkdir -p tsc/build/stage/bin
-cp bin/git tsc/build/stage/bin/tsc
+if grep -q -- '--install' "$CMAKE_CALLS"; then exit 1; fi
+printf '%s\n' '#!/bin/sh' 'test "$TSC_DATA_DIR" = "${PWD%/build}/data"' > tsc/build/tsc
+chmod +x tsc/build/tsc
 touch tsc/build/stale
 TEST_SYSTEM=Linux bash ./build.sh run-tsc
 test -f tsc/build/stale
+bash ./build.sh install-tsc
+grep -Fq -- "--install tsc/build --prefix $PWD/tsc/build/stage" "$CMAKE_CALLS"
 if bash ./build.sh install-flatpak; then exit 1; fi
 test -f tsc/build/stale
 : > "$CMAKE_CALLS"
-printf '1\n7\n' | bash ./build.sh > linux-menu
+printf '1\n8\n' | bash ./build.sh > linux-menu
 grep -Fxq '  1) Install Debian or Ubuntu build dependencies' linux-menu
 grep -Fxq '  2) Build TSC' linux-menu
-grep -Fxq '  7) Build Flatpak' linux-menu
-grep -Fxq '  8) Install Flatpak' linux-menu
+grep -Fxq '  8) Build Flatpak' linux-menu
+grep -Fxq '  11) Install Flatpak' linux-menu
 test ! -e tsc/build/stale
 grep -Fq -- '--repo=tsc/build/repo' "$CMAKE_CALLS"
+test ! -e tsc/build/TSC.flatpak
+bash ./build.sh run-flatpak
+grep -Fq -- '--run tsc/build/app' "$CMAKE_CALLS"
+bash ./build.sh package-flatpak
 test -s tsc/build/TSC.flatpak
 if grep -q 'install' "$CMAKE_CALLS"; then exit 1; fi
 : > "$CMAKE_CALLS"
-printf '1\n8\n' | bash ./build.sh >/dev/null
+printf '1\n11\n' | bash ./build.sh >/dev/null
 test -s tsc/build/TSC.flatpak
 test "$(cat "$CMAKE_CALLS")" = 'install --user --bundle tsc/build/TSC.flatpak'
 # Simulate the Mac architecture handoff, stopping before Homebrew setup.
-cp "$root/scripts/mac-architecture.sh" scripts/
+cp "$root/scripts/"{mac-architecture,install-mac}.sh scripts/
+if grep -q -- '--install ' "$root/scripts/build-mac.sh"; then exit 1; fi
 sed -e '/^log_dir=/,$d' -e 's|/usr/bin/arch |fake-arch |g' \
     -e 's/^apple_silicon=.*/apple_silicon=1/' \
     -e 's/^host_arch=.*/host_arch="${FAKE_ARCH:-arm64}"/' \
     -e '/^intel_brew_compiler() {/a\
     return 0
 ' "$root/scripts/build-mac.sh" > scripts/build-mac.sh
-printf '%s\n' 'mkdir -p "$install_dir"' 'touch "$install_dir/$arch_target"' >> scripts/build-mac.sh
+printf '%s\n' 'mkdir -p "$build_dir"' 'touch "$build_dir/$arch_target-marker"' >> scripts/build-mac.sh
 cat > bin/fake-arch <<'STUB'
 #!/usr/bin/env bash
 export FAKE_ARCH="${1#-}"
@@ -221,12 +231,17 @@ chmod +x bin/fake-arch
 touch tsc/build/stale
 TEST_SYSTEM=Darwin bash ./build.sh build-mac --arch both
 test ! -e tsc/build/stale
-test -f tsc/build/stage/arm64
-test -f tsc/build/x86_64/stage/x86_64
+test -f tsc/build/arm64-marker
+test -f tsc/build/x86_64/x86_64-marker
+cp bin/git bin/lipo
+cp bin/git tsc/build/x86_64/tsc
+touch tsc/build/x86_64/{cmake_install.cmake,CMakeCache.txt}
+bash ./build.sh install-mac --arch amd64
+grep -Fq -- "--install $PWD/tsc/build/x86_64 --prefix $PWD/tsc/build/x86_64/stage" "$CMAKE_CALLS"
 TEST_SYSTEM=Darwin bash ./build.sh build-mac --arch amd64
-test -f tsc/build/stage/x86_64
+test -f tsc/build/x86_64-marker
 test ! -e tsc/build/x86_64
-test ! -e tsc/build/stage/arm64
+test ! -e tsc/build/arm64-marker
 bash scripts/clean-build.sh
 rmdir tsc/build
 ln -s ../build tsc/build

@@ -1,6 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 if not exist "tsc\CMakeLists.txt" exit /b 1
+if /i "%~1"=="install" goto package
 if /i "%~1"=="package" goto package
 if /i not "%~1"=="msys2" if /i not "%~1"=="vs2022" exit /b 1
 call :findmsys
@@ -114,9 +115,11 @@ exit /b 0
 
 :package
 rem Package only a completed local build. Never run :clean or the compiler here.
-if not exist "tsc\build\stage\bin\tsc.exe" goto nobuild
+if not exist "tsc\build\Release\tsc.exe" if not exist "tsc\build\tsc.exe" goto nobuild
+if /i "%~1"=="install" goto runtime
 if not exist "tsc\build\CPackConfig.cmake" goto nobuild
 if not "%~2"=="7Z" if not "%~2"=="NSIS" exit /b 1
+:runtime
 call :findmsys
 if not defined MSYS2_ROOT goto missing
 set "PATH=%MSYS2_ROOT%\ucrt64\bin;%MSYS2_ROOT%\usr\bin;%PATH%"
@@ -135,11 +138,17 @@ call "%vs%\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 || exit /b 1
 set "PATH=%ProgramFiles%\CMake\bin;%PATH%"
 :pack
 pushd "%~dp0..\tsc\build" || exit /b 1
+if /i "%~1"=="install" goto install
 cpack -C Release -G %~2
 set "rc=%errorlevel%"
 if not "%rc%"=="0" goto packed
 if "%~2"=="NSIS" goto packed
 "%MSYS2_ROOT%\usr\bin\bash.exe" -c "bash ../../.github/scripts/check-windows-package.sh ./*.7z"
+set "rc=%errorlevel%"
+goto packed
+
+:install
+cmake --install . --config Release
 set "rc=%errorlevel%"
 :packed
 popd

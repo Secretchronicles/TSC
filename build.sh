@@ -14,13 +14,17 @@ entries=(
     '1|install-build-dependencies|Install Debian or Ubuntu build dependencies'
     '1|build-tsc|Build TSC'
     '1|run-tsc|Run TSC'
+    '1|install-tsc|Install TSC to the local stage directory'
     '1|package-appimage|Package TSC to AppImage'
     '1|package-deb|Package TSC to Debian packages'
     '1|install-flatpak-dependencies|Install Flatpak build dependencies'
     '1|build-flatpak|Build Flatpak'
+    '1|run-flatpak|Run Flatpak from the build directory'
+    '1|package-flatpak|Package TSC to a Flatpak bundle'
     '1|install-flatpak|Install Flatpak'
     '2|build-mac|Build TSC for macOS'
     '2|run-mac-tsc|Run TSC for macOS'
+    '2|install-mac|Install TSC to the local stage directory'
     '2|package-mac|Package TSC to DMG and ZIP'
     '3|test|Run the standalone tests'
     '4|build-windows|Build Windows installers|Hosted packages'
@@ -112,7 +116,7 @@ Usage: ./build.sh [command [arguments]]    (build.bat on Windows)
 Run without arguments for the menu. Use --list to list the commands.
 Release commands take an optional tag, e.g. release-all-missing v2.2.0-beta3.
 Hosted package builds take an optional selector, e.g. build-windows win64.
-build-mac, package-mac and run-mac-tsc accept --arch amd64 or --arch arm64. build-mac also accepts --arch both.
+build-mac, install-mac, package-mac and run-mac-tsc accept --arch amd64 or --arch arm64. build-mac also accepts --arch both.
 run-tsc forwards arguments to the game.
 HELP
         ;;
@@ -136,12 +140,24 @@ HELP
         require_no_args "$@"
         exec bash ./scripts/package-linux.sh "${command#package-}"
         ;;
-    run-tsc|build-mac|run-mac-tsc|package-mac)
+    install-tsc)
+        require_no_args "$@"
+        exec cmake --install tsc/build --prefix "$PWD/tsc/build/stage"
+        ;;
+    run-tsc|build-mac|run-mac-tsc|install-mac|package-mac)
         exec bash "./scripts/$command.sh" "$@"
         ;;
     test)
         require_no_args "$@"
         exec bash ./tsc/testing/run-tests.sh
+        ;;
+    run-flatpak)
+        require_no_args "$@"
+        exec flatpak-builder --run tsc/build/app org.secretchronicles.TSC.json tsc
+        ;;
+    package-flatpak)
+        require_no_args "$@"
+        exec flatpak build-bundle tsc/build/repo tsc/build/TSC.flatpak org.secretchronicles.TSC
         ;;
     build-flatpak|install-flatpak|install-build-dependencies|install-flatpak-dependencies)
         require_no_args "$@"

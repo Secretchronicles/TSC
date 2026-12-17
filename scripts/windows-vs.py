@@ -118,7 +118,6 @@ def main():
         "-DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON", "-DUSE_LIBXMLPP3=OFF",
         f"-DCMAKE_INSTALL_PREFIX={BUILD.as_posix()}/stage")
     run("cmake", "--build", ".", "--config", "Release", "--parallel")
-    run("cmake", "--install", ".", "--config", "Release")
 
 
 if __name__ == "__main__":

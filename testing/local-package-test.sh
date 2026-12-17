@@ -44,9 +44,10 @@ cat > tsc/build/config.hpp <<'H'
 #define TSC_VERSION_PATCH 0
 #define TSC_VERSION_POSTFIX "beta4"
 H
-printf '1\n4\n' | bash build.sh >/dev/null
+printf '1\n5\n' | bash build.sh >/dev/null
 bash build.sh package-deb
-printf '2\n3\n2\n' | bash build.sh >/dev/null
+printf '2\n4\n2\n' | bash build.sh >/dev/null
+test ! -e tsc/build/stage
 test "$(wc -l < calls)" -eq 3
 grep -q build-appimage.sh calls
 grep -q build-deb.sh calls

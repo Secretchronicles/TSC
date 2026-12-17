@@ -4,6 +4,7 @@ pushd "%~dp0" || exit /b 1
 if /i "%~1"=="msys2" goto msys2
 if /i "%~1"=="vs2022" goto vs2022
 if /i "%~1"=="play" goto play
+if /i "%~1"=="install" goto install
 if /i "%~1"=="package-nsis" goto nsis
 if /i "%~1"=="package-7z" goto archive
 if "%~1"=="" goto menu
@@ -12,6 +13,7 @@ if /i "%~1"=="--list" (
     echo   msys2   Build TSC with MSYS2 UCRT64
     echo   vs2022  Build TSC with Visual Studio 2022
     echo   play    Run TSC
+    echo   install Install TSC to tsc\build\stage
     echo   package-nsis   Package TSC to an NSIS installer
     echo   package-7z     Package TSC to a portable archive
 )
@@ -38,13 +40,15 @@ echo   5. Hosted packages
 echo   6. Workflow management
 echo   7. Releases
 echo.
-echo Local packages from the last build
+echo Install and package the last build
+echo   I. Install TSC to tsc\build\stage
 echo   8. Package TSC to an NSIS installer
 echo   9. Package TSC to a portable 7-Zip archive
 echo.
 echo   Q. Quit
-choice /c 123456789Q /n /m "Select: "
-if errorlevel 10 goto quit
+choice /c 123456789IQ /n /m "Select: "
+if errorlevel 11 goto quit
+if errorlevel 10 goto install
 if errorlevel 9 goto archive
 if errorlevel 8 goto nsis
 if errorlevel 7 goto releases
@@ -56,16 +60,35 @@ if errorlevel 2 goto vs2022
 if errorlevel 1 goto msys2
 goto quit
 
+:install
+call scripts\build-windows.bat install
+if errorlevel 1 goto failed
+echo Installed TSC to tsc\build\stage.
+set "result=0"
+goto done
+
 :play
-if not exist "tsc\build\stage\bin\tsc.exe" (
-    echo No staged game. Build with option 1 or 2 first.
+if exist "tsc\build\Release\tsc.exe" goto playvs
+if not exist "tsc\build\tsc.exe" (
+    echo No game found. Build with option 1 or 2 first.
     goto failed
 )
-pushd "tsc\build\stage" || goto failed
-set "TSC_DATA_DIR="
-bin\tsc.exe
+setlocal
+call :findbash
+set "game_dir=tsc\build"
+goto launch
+
+:playvs
+setlocal
+set "PATH=%CD%\tsc\build\xml\bin;%PATH%"
+set "game_dir=tsc\build\Release"
+:launch
+set "TSC_DATA_DIR=%CD%\tsc\data"
+pushd "%game_dir%" || (endlocal & goto failed)
+.\tsc.exe
 set "result=%errorlevel%"
 popd
+endlocal & set "result=%result%"
 goto done
 
 :vs2022
@@ -76,7 +99,7 @@ set "target=msys2"
 :build
 call scripts\build-windows.bat %target%
 if errorlevel 1 goto failed
-echo TSC ready. Choose 3 to run or 8 or 9 to package.
+echo TSC ready. Choose 3 to run, I to install, or 8 or 9 to package.
 set "result=0"
 goto done
 

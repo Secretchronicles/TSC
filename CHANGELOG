@@ -1,5 +1,8 @@
 2026-12-17  Lauri Ojansivu  <x@xet7.org>
 
+	* Change: Separate building, running, installing and packaging
+		in the Linux, macOS and Windows menus. Run directly from
+		the build tree, including for Flatpak. (by Lauri Ojansivu)
 	* Fix: Prefer DLLs beside tsc.exe and exclude debug/bin when
 		staging Windows Release builds to avoid conflicting GLib
 		libraries. (by Lauri Ojansivu)

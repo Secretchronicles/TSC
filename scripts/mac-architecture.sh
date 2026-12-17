@@ -39,3 +39,19 @@ choose_mac_architecture() {
         echo 'Please choose one of the listed options.' >&2
     done
 }
+
+select_mac_build() {
+    arch="$TSC_MAC_ARCH"
+    [[ "$arch" != amd64 ]] || arch=x86_64
+    output="$root/tsc/build"
+    build="$output"
+    if [[ "$arch" == x86_64 && -d "$output/x86_64" ]]; then
+        build="$output/x86_64"
+    fi
+    if [[ ! -x "$build/tsc" || ! -f "$build/cmake_install.cmake" ]]; then
+        echo "Build TSC first with ./build.sh build-mac --arch $arch" >&2
+        exit 1
+    fi
+    lipo "$build/tsc" -verify_arch "$arch"
+    cmake_bin="$(sed -n 's/^CMAKE_COMMAND:INTERNAL=//p' "$build/CMakeCache.txt")"
+}

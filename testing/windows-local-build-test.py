@@ -24,7 +24,7 @@ menu = (root / "build.bat").read_text()
 for section in ("Hosted packages", "Workflow management", "Releases"):
     assert f'call :bash --menu "{section}"' in menu
 assert "call :bash test" in menu
-assert r'bin\tsc.exe' in menu.split(':play\n')[1].split(':vs2022\n')[0]
+assert r'build\tsc.exe' in menu.split(':play\n')[1].split(':vs2022\n')[0]
 assert 'call scripts\\build-windows.bat %target%' in menu
 for target in ("msys2", "vs2022"):
     assert f'set "target={target}"' in menu
@@ -62,7 +62,7 @@ if [ "${0##*/}" = nproc ]; then echo 2; fi
         if failure:
             assert "cpack" not in commands
         else:
-            assert commands.endswith("cmake --install .\n") and "cpack" not in commands
+            assert "cmake --install" not in commands and "cpack" not in commands
         log.unlink()
 
     with patch.dict(os.environ, LOCALAPPDATA=tmp, MSYS2_ROOT=tmp, SystemRoot=tmp):
@@ -130,10 +130,19 @@ if [ "${0##*/}" = nproc ]; then echo 2; fi
             vs()
         assert "Visual Studio 17 2022" in calls[0]
         assert f"-DCMAKE_INSTALL_PREFIX={build.as_posix()}/stage" in calls[0]
-        assert calls[-1] == ("cmake", "--install", ".", "--config", "Release")
+        assert calls[-1] == ("cmake", "--build", ".", "--config", "Release", "--parallel")
+        assert all("--install" not in c for c in calls)
         assert all(c[0] != "cpack" for c in calls)
 package = launcher.split("\n:package\n")[1]
 assert "call :clean" not in package and "--build" not in package
+assert r"stage\bin" not in package
+assert r"tsc\build\Release\tsc.exe" in package
+assert "cmake --install . --config Release" in package.split("\n:install\n")[1]
+assert r"call scripts\build-windows.bat install" in menu
+play = menu.split("\n:play\n")[1].split("\n:vs2022\n")[0]
+assert r"Release\tsc.exe" in play and "stage" not in play
+assert r'set "game_dir=tsc\build\Release"' in play and r'.\tsc.exe' in play
+assert r'TSC_DATA_DIR=%CD%\tsc\data' in play and r'tsc\build\xml\bin' in play
 assert "cpack -C Release -G %~2" in package
 assert "check-windows-package.sh" in package
 for command in ("package-nsis", "package-7z"):
