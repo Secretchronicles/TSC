@@ -1,5 +1,8 @@
 2026-12-17  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Use vcpkg 2026.10.16 for Visual Studio builds. The old
+		version requested retired MSYS2 archives, blocking libiconv.
+		(by Lauri Ojansivu)
 	* Fix: Start each local build with a clean tsc/build directory.
 		Keep both architectures in a combined Mac build and log
 		Visual Studio dependency failures there. (by Lauri Ojansivu)

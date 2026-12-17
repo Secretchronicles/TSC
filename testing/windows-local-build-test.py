@@ -105,6 +105,20 @@ if [ "${0##*/}" = nproc ]; then echo 2; fi
                 assert args[:2] == (work / "vcpkg.exe", "install")
                 assert options["env"]["PKG_CONFIG"] == tool.as_posix()
                 assert options["env"]["VCPKG_KEEP_ENV_VARS"] == "EXISTING;PKG_CONFIG"
+        # An existing checkout with retired MSYS2 archives must not be reused.
+        old = work / "TSC/vcpkg-2025.04.09"
+        old.mkdir(parents=True)
+        old.joinpath("vcpkg.exe").touch()
+        calls.clear()
+        with patch.dict(os.environ, VSINSTALLDIR=tmp), patch.dict(vs.__globals__, run=record):
+            ports()
+        clone = calls[1]
+        assert clone[:2] == ("git", "clone")
+        tag = clone[clone.index("--branch") + 1]
+        checkout = work / "TSC" / f"vcpkg-{tag}"
+        assert clone[-1] == checkout and checkout != old
+        assert calls[-1][0] == checkout / "vcpkg.exe"
+        assert old.joinpath("vcpkg.exe").is_file()
         calls.clear()
         with patch.dict(vs.__globals__, BUILD=build, run=record,
                         install_ports=lambda: None, install_xml=lambda: None):

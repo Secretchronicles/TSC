@@ -10,7 +10,9 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "tsc/build"
 # Keep the package manager outside the clean build. Its binary cache is reusable.
-VCPKG = Path(os.environ["LOCALAPPDATA"]) / "TSC/vcpkg-2025.04.09"
+# Upgrade the checkout and its cached ports together when MSYS2 retires archives.
+VCPKG_TAG = "2026.10.16"
+VCPKG = Path(os.environ["LOCALAPPDATA"]) / "TSC" / f"vcpkg-{VCPKG_TAG}"
 TRIPLET = "x64-windows"
 PREFIX = VCPKG / "installed" / TRIPLET
 XML = BUILD / "xml"
@@ -58,7 +60,7 @@ def install_ports():
 
     if not VCPKG.exists():
         VCPKG.parent.mkdir(parents=True, exist_ok=True)
-        run("git", "clone", "--depth", "1", "--branch", "2025.04.09",
+        run("git", "clone", "--depth", "1", "--branch", VCPKG_TAG,
             "https://github.com/microsoft/vcpkg.git", VCPKG)
     os.environ["VCPKG_ROOT"] = env["VCPKG_ROOT"] = str(VCPKG)
     env["VCPKG_VISUAL_STUDIO_PATH"] = os.environ["VSINSTALLDIR"].rstrip("\\")
