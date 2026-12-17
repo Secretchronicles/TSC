@@ -20,6 +20,9 @@ for program in ("bash", "pacman"):
     assert rf'if exist "%%~D\usr\bin\{program}.exe"' in lookup
 
 menu = (root / "build.bat").read_text()
+for section in (5, 6, 7):
+    assert f"call :bash --menu {section}" in menu
+assert "call :bash test" in menu
 assert r'bin\tsc.exe' in menu.split(':play\n')[1].split(':vs2022\n')[0]
 assert 'call scripts\\build-windows.bat %target%' in menu
 for target in ("msys2", "vs2022"):

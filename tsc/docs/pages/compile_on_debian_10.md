@@ -3,11 +3,11 @@
 Debian 10 does not have libcegui-mk2-dev,
 so it can be installed from Debian testing this way:
 
-1) Edit install-build-dependencies.sh and remove from it `libcegui-mk2-dev`.
+1) Edit scripts/install-build-dependencies.sh and remove from it `libcegui-mk2-dev`.
    Then run it:
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-./install-build-dependencies.sh
+./build.sh install-build-dependencies
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 2) Edit apt repos:
@@ -45,12 +45,12 @@ sudo apt update
 6) Restore install dependencies script to original:
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-git checkout -- install-build-dependencies.sh
+git checkout -- scripts/install-build-dependencies.sh
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 7) Build and run TSC:
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-./build-tsc.sh
-./run-tsc.sh
+./build.sh build-tsc
+./build.sh run-tsc
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

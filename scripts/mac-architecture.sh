@@ -13,7 +13,7 @@ choose_mac_architecture() {
                     TSC_MAC_ARCH="$(uname -m)"
                     return
                 fi
-                echo "Usage: ./build-mac.sh --arch amd64|arm64|both" >&2
+                echo "Usage: ./build.sh build-mac --arch amd64|arm64|both" >&2
                 exit 2 ;;
         esac
         case "$TSC_MAC_ARCH" in

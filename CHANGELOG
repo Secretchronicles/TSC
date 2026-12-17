@@ -1,5 +1,8 @@
 2026-12-17  Lauri Ojansivu  <x@xet7.org>
 
+	* Group build.sh and build.bat actions by topic. Move the local
+		build and run helpers into scripts/ and expose both macOS
+		architecture menus through build.sh. (by Lauri Ojansivu)
 	* Fix: Detect Chocolatey MSYS2 installations before installing
 		build tools on Windows. (by Lauri Ojansivu)
 	* Add clean local Windows x64 builds with MSYS2 or Visual Studio

@@ -229,7 +229,7 @@ int main()
                     "/var/lib/tscdata/tsc");
     }
 
-    // The developer build (../build-tsc.sh) installs into a RELATIVE prefix,
+    // The developer build (../scripts/build-tsc.sh) installs into a RELATIVE prefix,
     // so the compiled-in path is relative too and used to depend on the
     // working directory - which is why run-tsc.sh has to cd into the install
     // tree first. From the executable's location it is absolute and works

@@ -2,7 +2,7 @@
 #
 # build-tsc.sh - compile TSC for a RELEASE build and stage it for packaging.
 #
-# The same shape as ../../build-tsc.sh in the repository root, with the two
+# The same shape as ../../scripts/build-tsc.sh, with the two
 # differences a package needs:
 #
 #   * CMAKE_BUILD_TYPE=Release, not Debug. The root script builds Debug because

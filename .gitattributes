@@ -1,5 +1,6 @@
+/build.sh text eol=lf
 # Bash and patch run under MSYS2 even when Git for Windows uses autocrlf.
-scripts/windows-*.sh text eol=lf
+scripts/*.sh text eol=lf
 .github/scripts/check-windows-package.sh text eol=lf
 /*.patch text eol=lf
 /build.bat text eol=crlf

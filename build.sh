@@ -8,52 +8,80 @@ repo=Secretchronicles/TSC
 remote_repo="github.com/$repo"
 release_branch=devel
 
+topics=('Local build and run' 'macOS' 'Linux and Flatpak' 'Tests' 'Hosted packages' 'Workflow management' 'Releases')
 entries=(
-    'Local|build-tsc|Build and install TSC'
-    'Local|run-tsc|Run the installed game'
-    'Local|test|Run the standalone tests'
-    'Local|build-mac|Build and package the macOS app'
-    'Local|build-flatpak|Build and install the Flatpak'
-    'Local|install-build-dependencies|Install Debian or Ubuntu build dependencies'
-    'Local|install-flatpak-dependencies|Install Flatpak build dependencies'
-    'GitHub Actions|release-all|Release All for the version in CHANGELOG'
-    'GitHub Actions|release-all-missing|Release All Missing for the newest published release'
-    'GitHub Actions|build-windows|Build Windows installers as workflow artifacts'
-    'GitHub Actions|build-macos|Build macOS disk images as workflow artifacts'
-    'GitHub Actions|build-deb|Build Debian packages as workflow artifacts'
-    'GitHub Actions|build-appimage|Build AppImages as workflow artifacts'
-    'GitHub Actions|build-flatpak-ci|Build Flatpaks as workflow artifacts'
-    'GitHub Actions|build-status|List recent workflow runs'
-    'GitHub Actions|stop-builds|Cancel all active TSC build and release workflows'
+    '1|build-tsc|Build and install TSC'
+    '1|run-tsc|Run the installed game'
+    '2|build-mac|Build and package for Intel, Apple Silicon or both'
+    '2|run-mac-tsc|Run the Intel or Apple Silicon game'
+    '3|install-build-dependencies|Install Debian or Ubuntu build dependencies'
+    '3|install-flatpak-dependencies|Install Flatpak build dependencies'
+    '3|build-flatpak|Build and install the Flatpak'
+    '4|test|Run the standalone tests'
+    '5|build-windows|Build Windows installers'
+    '5|build-macos|Build macOS disk images'
+    '5|build-deb|Build Debian packages'
+    '5|build-appimage|Build AppImages'
+    '5|build-flatpak-ci|Build Flatpaks'
+    '6|build-status|List recent workflow runs'
+    '6|stop-builds|Cancel all active TSC build and release workflows'
+    '7|release-all|Release All for the version in CHANGELOG'
+    '7|release-all-missing|Release All Missing for the newest published release'
 )
 
 show_entries() {
-    local numbered="$1" entry group previous='' key label index=0
+    local filter="$1" entry group previous='' key label
+    commands=()
     for entry in "${entries[@]}"; do
         IFS='|' read -r group key label <<< "$entry"
+        [[ -z "$filter" || "$group" == "$filter" ]] || continue
         if [[ "$group" != "$previous" ]]; then
-            printf '\n%s\n' "$group"
+            printf '\n== %s ==\n' "${topics[group - 1]}"
             previous="$group"
         fi
-        index=$((index + 1))
-        if [[ "$numbered" == yes ]]; then
-            printf '  %2d) %s\n' "$index" "$label"
+        if [[ -n "$filter" ]]; then
+            commands+=("$key")
+            printf '  %d) %s\n' "${#commands[@]}" "$label"
         else
             printf '  %-29s %s\n' "$key" "$label"
         fi
     done
 }
 
-if [[ "$#" -eq 0 ]]; then
-    show_entries yes
-    printf '\n   0) Exit\nSelect: '
+select_number() {
+    printf '  0) %s\nSelect: ' "$2"
     read -r choice || exit 0
-    [[ "$choice" != 0 ]] || exit 0
-    if [[ ! "$choice" =~ ^[1-9][0-9]?$ ]] || (( choice > ${#entries[@]} )); then
+    case "$choice" in 0|q|Q) choice=0; return ;; esac
+    if [[ ! "$choice" =~ ^[1-9][0-9]?$ ]] || (( choice > $1 )); then
         echo 'Invalid selection.' >&2
         exit 2
     fi
-    IFS='|' read -r _ command _ <<< "${entries[choice - 1]}"
+}
+
+if [[ $# == 0 || "$1" == --menu ]]; then
+    # The Windows launcher enters shared sections directly.
+    section="${2:-}"
+    while true; do
+        if [[ -z "$section" ]]; then
+            printf '\n== TSC ==\n'
+            for i in "${!topics[@]}"; do
+                printf '  %d) %s\n' "$((i + 1))" "${topics[i]}"
+            done
+            select_number "${#topics[@]}" Exit
+            (( choice )) || exit 0
+            section="$choice"
+        fi
+        show_entries "$section"
+        [[ -n "${commands[0]:-}" ]] || exit 2
+        select_number "${#commands[@]}" Back
+        if (( choice )); then
+            command="${commands[choice - 1]}"
+            set --
+            break
+        fi
+        [[ $# == 0 ]] || exit 0
+        section=''
+    done
 else
     command="$1"
     shift
@@ -77,14 +105,15 @@ Usage: ./build.sh [command [arguments]]    (build.bat on Windows)
 Run without arguments for the menu. Use --list to list the commands.
 Release commands take an optional tag, e.g. release-all-missing v2.2.0-beta3.
 Hosted package builds take an optional selector, e.g. build-windows win64.
+build-mac and run-mac-tsc accept --arch amd64 or --arch arm64. build-mac also accepts --arch both.
 run-tsc forwards arguments to the game.
 HELP
         ;;
-    --list|-l) show_entries no ;;
+    --list|-l) show_entries '' ;;
     build-tsc)
         require_no_args "$@"
         case "$(uname -s)" in
-            Darwin) exec bash ./build-mac.sh ;;
+            Darwin) exec bash ./scripts/build-mac.sh ;;
             MINGW*|MSYS*|CYGWIN*)
                 if [[ "${MSYSTEM:-}" != UCRT64 ]]; then
                     echo 'Run ./build.sh build-tsc in the MSYS2 UCRT64 shell after installing the dependencies in INSTALL.md.' >&2
@@ -94,28 +123,19 @@ HELP
                 cmake --build build --parallel
                 exec cmake --install build --prefix "$root/stage"
                 ;;
-            *) exec bash ./build-tsc.sh ;;
+            *) exec bash ./scripts/build-tsc.sh ;;
         esac
         ;;
-    run-tsc)
-        case "$(uname -s)" in
-            MINGW*|MSYS*|CYGWIN*) game_dir="$root/stage"; executable=tsc.exe ;;
-            *) game_dir="$root/tsc/tsc"; executable=tsc ;;
-        esac
-        if [[ ! -x "$game_dir/bin/$executable" ]]; then
-            echo 'Build the local game first with ./build.sh build-tsc.' >&2
-            exit 1
-        fi
-        cd "$game_dir"
-        exec "./bin/$executable" "$@"
+    run-tsc|build-mac|run-mac-tsc)
+        exec bash "./scripts/$command.sh" "$@"
         ;;
     test)
         require_no_args "$@"
         exec bash ./tsc/testing/run-tests.sh
         ;;
-    build-mac|build-flatpak|install-build-dependencies|install-flatpak-dependencies)
+    build-flatpak|install-build-dependencies|install-flatpak-dependencies)
         require_no_args "$@"
-        exec bash "./$command.sh"
+        exec bash "./scripts/$command.sh"
         ;;
     release-all|release-all-missing)
         if [[ "$#" -gt 1 ]]; then

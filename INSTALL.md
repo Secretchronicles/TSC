@@ -62,13 +62,19 @@ and `C:\tools\msys64`. Set `MSYS2_ROOT` to override detection.
    `%LOCALAPPDATA%\TSC` for MSVC libraries and builds compatible versions
    of libsigc++, glibmm and libxml++ from verified GNOME archives.
 3. `build.bat play` runs `tsc\build\stage\bin\tsc.exe` without rebuilding.
+4. Run standalone tests with a C++ compiler on PATH.
+5. Choose a hosted package build.
+6. List or cancel workflows.
+7. Choose a release workflow.
 
 **Both build choices delete and recreate `tsc\build`.** Copy any packages
 you want to keep elsewhere before rebuilding. Each build makes a Release
 game, an NSIS installer (`.exe`) and a portable archive (`.7z`) in that
 directory. The archive is checked with `tsc.exe --print-paths`.
 
-Run `./build.sh` on macOS and Linux. Its commands are also available
+On macOS and Linux, run `./build.sh` and choose a topic, then an action.
+Enter 0 to go back or exit. Use `./build.sh --list` for direct commands.
+The launchers call helpers under `scripts/`. Bash commands are also available
 through `build.bat --list` and `build.bat <command>` with Git Bash or MSYS2.
 
 The hosted commands require an authenticated GitHub CLI. Builds use the
@@ -539,21 +545,21 @@ repository and run the build script from its root.
 ```sh
 git clone --recurse-submodules https://github.com/Secretchronicles/TSC.git
 cd TSC
-./build-mac.sh
+./build.sh build-mac
 ```
 
-Run `./build-mac.sh` in a terminal and choose 1 for amd64, 2 for arm64,
-3 for both on Apple Silicon, or q to quit. Run `./run-mac-tsc.sh` and
+Run `./build.sh build-mac` in a terminal and choose 1 for amd64, 2 for arm64,
+3 for both on Apple Silicon, or q to quit. Run `./build.sh run-mac-tsc` and
 choose 1 or 2 to launch the corresponding installation, or q to quit.
 For automation, pass the architecture explicitly. With no arguments
 both scripts show their menus.
 
 ```sh
-./build-mac.sh --arch amd64
-./build-mac.sh --arch arm64
-./build-mac.sh --arch both
-./run-mac-tsc.sh --arch amd64
-./run-mac-tsc.sh --arch arm64 --version
+./build.sh build-mac --arch amd64
+./build.sh build-mac --arch arm64
+./build.sh build-mac --arch both
+./build.sh run-mac-tsc --arch amd64
+./build.sh run-mac-tsc --arch arm64 --version
 ```
 
 The script uses Homebrew for dependencies. If Intel Homebrew cannot use the selected
@@ -561,7 +567,7 @@ tools, the script tests full Xcode under Rosetta. When that succeeds,
 it runs `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`
 and verifies Intel clang++ again. This changes the system-wide selection
 until you switch it back. Run the script as your normal user. Use
-`./build-mac.sh --arch arm64` to skip Intel setup entirely.
+`./build.sh build-mac --arch arm64` to skip Intel setup entirely.
 The Intel build on Apple Silicon requires Rosetta 2 and a working Intel Homebrew toolchain.
 
 The script writes the `.dmg` and its checksums to `tsc/build/`. Open the

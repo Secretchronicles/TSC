@@ -15,7 +15,7 @@ def select(action, keys, *args):
     try:
         os.write(master, (keys + "\n").encode())
         return subprocess.check_output(
-            ["bash", "-c", 'source ./mac-architecture.sh; choose_mac_architecture "$@"; echo "result=$TSC_MAC_ARCH"', "test", action, *args],
+            ["bash", "-c", 'source ./scripts/mac-architecture.sh; choose_mac_architecture "$@"; echo "result=$TSC_MAC_ARCH"', "test", action, *args],
             cwd=root, env=dict(env, GITHUB_ACTIONS="true", TSC_MAC_ARCH="both"), stdin=slave, stderr=subprocess.STDOUT,
             timeout=5, text=True)
     finally:

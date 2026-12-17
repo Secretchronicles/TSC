@@ -1,5 +1,8 @@
 #!/bin/bash
 
+set -e
+cd "$(dirname "$0")/.."
+
 # Get latest git submodules
 git submodule init
 git submodule update
@@ -28,4 +31,4 @@ make install
 # Changing back to TSC repo directory
 cd ../..
 
-echo "You can now run TSC with ./run-tsc.sh"
+echo "You can now run TSC with ./build.sh run-tsc"

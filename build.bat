@@ -4,18 +4,43 @@ pushd "%~dp0" || exit /b 1
 if /i "%~1"=="msys2" goto msys2
 if /i "%~1"=="vs2022" goto vs2022
 if /i "%~1"=="play" goto play
-if not "%~1"=="" goto legacy
+if "%~1"=="" goto menu
+if /i "%~1"=="--list" (
+    echo == Local Windows builds ==
+    echo   msys2   Clean build and package with MSYS2 UCRT64
+    echo   vs2022  Clean build and package with Visual Studio 2022
+    echo   play    Run the staged game
+)
+call :findbash
+if not defined TSC_BASH goto failed
+"%TSC_BASH%" "%~dp0build.sh" %*
+set "result=%errorlevel%"
+goto done
 
 :menu
 echo.
-echo TSC - Windows 11 x64
-echo Builds replace tsc\build including previous packages.
-echo 1. Clean build and package with MSYS2 UCRT64
-echo 2. Clean build and package with Visual Studio 2022
-echo 3. Run the last local build
-echo Q. Quit
-choice /c 123Q /n /m "Choose 1, 2, 3 or Q: "
-if errorlevel 4 goto quit
+echo == TSC - Windows 11 x64 ==
+echo.
+echo Local builds - replace tsc\build including previous packages
+echo   1. Build and package with MSYS2 UCRT64
+echo   2. Build and package with Visual Studio 2022
+echo.
+echo Game and tests
+echo   3. Run the last local build
+echo   4. Run standalone tests
+echo.
+echo GitHub Actions
+echo   5. Hosted packages
+echo   6. Workflow management
+echo   7. Releases
+echo.
+echo   Q. Quit
+choice /c 1234567Q /n /m "Select: "
+if errorlevel 8 goto quit
+if errorlevel 7 goto releases
+if errorlevel 6 goto workflows
+if errorlevel 5 goto packages
+if errorlevel 4 goto tests
 if errorlevel 3 goto play
 if errorlevel 2 goto vs2022
 if errorlevel 1 goto msys2
@@ -57,19 +82,43 @@ exit /b %result%
 popd
 exit /b 0
 
-:legacy
+:tests
+call :bash test
+goto done
+:packages
+call :bash --menu 5
+goto done
+:workflows
+call :bash --menu 6
+goto done
+:releases
+call :bash --menu 7
+goto done
+
+:bash
+setlocal
+call :findbash
+if not defined TSC_BASH exit /b 1
+"%TSC_BASH%" "%~dp0build.sh" %*
+exit /b %errorlevel%
+
+:findbash
 set "TSC_BASH="
-if exist "%ProgramFiles%\Git\bin\bash.exe" set "TSC_BASH=%ProgramFiles%\Git\bin\bash.exe"
+if not defined MSYS2_ROOT if defined ChocolateyToolsLocation set "MSYS2_ROOT=%ChocolateyToolsLocation%\msys64"
+for %%D in ("%MSYS2_ROOT%" "%SystemDrive%\msys64" "%SystemDrive%\tools\msys64") do (
+    if not defined TSC_BASH if exist "%%~D\usr\bin\pacman.exe" if exist "%%~D\usr\bin\bash.exe" (
+        set "TSC_BASH=%%~D\usr\bin\bash.exe"
+        set "PATH=%%~D\ucrt64\bin;%%~D\usr\bin;%PATH%"
+        set "MSYSTEM=UCRT64"
+    )
+)
+if not defined TSC_BASH if exist "%ProgramFiles%\Git\bin\bash.exe" set "TSC_BASH=%ProgramFiles%\Git\bin\bash.exe"
 if not defined TSC_BASH if exist "%LocalAppData%\Programs\Git\bin\bash.exe" set "TSC_BASH=%LocalAppData%\Programs\Git\bin\bash.exe"
 if not defined TSC_BASH for /f "delims=" %%B in ('where bash.exe 2^>nul') do (
     if not defined TSC_BASH if /I not "%%B"=="%SystemRoot%\System32\bash.exe" set "TSC_BASH=%%B"
 )
 if not defined TSC_BASH (
     echo Git Bash or MSYS2 Bash is required. 1>&2
-    popd
     exit /b 1
 )
-"%TSC_BASH%" "%~dp0build.sh" %*
-set "result=%errorlevel%"
-popd
-exit /b %result%
+exit /b 0

@@ -6,7 +6,7 @@
 # TSC_MAC_SIGN_IDENTITY selects a codesign identity from the macOS keychain.
 set -euo pipefail
 
-repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source_dir="$repo_dir/tsc"
 if [[ "$(uname -s)" != Darwin ]]; then
     echo "This script requires macOS." >&2
@@ -17,7 +17,7 @@ intel_brew_compiler() {
     /usr/bin/env -u DEVELOPER_DIR /usr/bin/arch -x86_64 /usr/bin/xcrun --find clang++ >/dev/null 2>&1
 }
 
-source "$repo_dir/mac-architecture.sh"
+source "$repo_dir/scripts/mac-architecture.sh"
 choose_mac_architecture Build "$@"
 shift "$arch_args"
 host_arch="$(uname -m)"
@@ -72,7 +72,7 @@ if [[ "$arch_target" == both ]]; then
             continue
         fi
         if ! TSC_MAC_RELEASE_NAME="${TSC_MAC_RELEASE_NAME:+$TSC_MAC_RELEASE_NAME-$target}" \
-            /usr/bin/arch "-$target" /bin/bash "$repo_dir/build-mac.sh" --arch "$target" "$@"; then
+            /usr/bin/arch "-$target" /bin/bash "$repo_dir/scripts/build-mac.sh" --arch "$target" "$@"; then
             echo "TSC build failed for $target." >&2
             failed=1
         fi
@@ -80,7 +80,7 @@ if [[ "$arch_target" == both ]]; then
     exit "$failed"
 fi
 if [[ "$host_arch" != "$arch_target" ]]; then
-    exec /usr/bin/arch "-$arch_target" /bin/bash "$repo_dir/build-mac.sh" --arch "$arch_target" "$@"
+    exec /usr/bin/arch "-$arch_target" /bin/bash "$repo_dir/scripts/build-mac.sh" --arch "$arch_target" "$@"
 fi
 # Keep build tools and packaging scratch files on the workspace filesystem.
 if [[ -z "${TSC_MAC_TMPDIR:-}" && "$repo_dir" == */.tools/Secretchronicles/TSC ]]; then

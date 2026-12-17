@@ -2,7 +2,7 @@
 #
 # install-build-dependencies.sh - the build dependencies, for a RELEASE build.
 #
-# The same job as ../../install-build-dependencies.sh in the repository root,
+# The same job as ../../scripts/install-build-dependencies.sh,
 # which is the one to use on a development machine. This one differs in the
 # three ways an automated build needs:
 #

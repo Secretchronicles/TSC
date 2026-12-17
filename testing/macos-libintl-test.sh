@@ -37,7 +37,7 @@ set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cmakelists="$here/../tsc/CMakeLists.txt"
 macyml="$here/../.github/workflows/Mac.yml"
-buildmac="$here/../build-mac.sh"
+buildmac="$here/../scripts/build-mac.sh"
 findmod="$here/../tsc/cmake/modules/FindLibIntl.cmake"
 
 passed=0
@@ -91,7 +91,7 @@ else
     fail "nothing tells cmake where a keg-only gettext lives"
 fi
 
-if grep -Fq './build-mac.sh' "$macyml" &&
+if grep -Fq './build.sh build-mac' "$macyml" &&
    grep -Fq -- '--prefix "$formula"' "$buildmac" &&
    grep -Fq 'CMAKE_PREFIX_PATH="$prefixes"' "$buildmac"; then
     ok "the workflow uses the build script and its formula-specific prefixes"

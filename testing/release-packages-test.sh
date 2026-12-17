@@ -53,7 +53,7 @@ done
 
 # Run the macOS host-tool selection without invoking Homebrew or packaging.
 # A usable Ruby avoids a source build on Intel. A missing Rake needs the fallback.
-sed -n '/^    tools=(cmake /,/^    tool_brew_bin=/p' "$root/build-mac.sh" > choose-tools.sh
+sed -n '/^    tools=(cmake /,/^    tool_brew_bin=/p' "$root/scripts/build-mac.sh" > choose-tools.sh
 cat > bin/ruby <<'SH'
 #!/bin/bash
 [[ "$1" == -rrubygems && "$2" == -e && "$3" == *"Gem.bin_path('rake', 'rake')"* ]] || exit 64
@@ -69,7 +69,7 @@ source ./choose-tools.sh
 [[ -z "$ruby_exe" && " ${tools[*]} " == *" ruby "* ]]
 
 # Only Python on the hosted Intel runner may overwrite existing links.
-sed -n '/^    if (( \${#missing\[@\]} )); then/,/^    fi$/p' "$root/build-mac.sh" > install-tools.sh
+sed -n '/^    if (( \${#missing\[@\]} )); then/,/^    fi$/p' "$root/scripts/build-mac.sh" > install-tools.sh
 cat > bin/brew <<'SH'
 #!/bin/bash
 echo "$*" >> brew.log
@@ -111,7 +111,7 @@ md5sum -c test.dmg.md5sum
 sha256sum -c test.dmg.sha256sum
 
 # Exercise architecture selection without changing the host developer tools.
-sed -n '/^arch_target=/,/^if \[\[ "\$arch_target" == both \]\]; then$/p' "$root/build-mac.sh" |
+sed -n '/^arch_target=/,/^if \[\[ "\$arch_target" == both \]\]; then$/p' "$root/scripts/build-mac.sh" |
     sed '$d; s|/usr/bin/arch |mock_arch |g; s|/usr/bin/sudo |mock_sudo |g' > choose-arch.sh
 mock_arch() {
     [[ "$2" == /usr/bin/true ]] && return 0
