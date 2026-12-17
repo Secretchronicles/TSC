@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+game_dir=tsc/build/stage
 case "$(uname -s)" in
-    MINGW*|MSYS*|CYGWIN*) game_dir=stage; executable=tsc.exe ;;
-    *) game_dir=tsc/tsc; executable=tsc ;;
+    MINGW*|MSYS*|CYGWIN*) executable=tsc.exe ;;
+    *) executable=tsc ;;
 esac
 if [[ ! -x "$game_dir/bin/$executable" ]]; then
     echo 'Build the local game first with ./build.sh build-tsc.' >&2

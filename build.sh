@@ -66,7 +66,7 @@ if [[ $# == 0 || "$1" == --menu ]]; then
     section="${2:-}"
     while true; do
         if [[ -z "$section" ]]; then
-            printf '\n== TSC ==\n'
+            printf '\n== TSC ==\nLocal builds replace tsc/build, including previous packages.\n'
             for i in "${!topics[@]}"; do
                 printf '  %d) %s\n' "$((i + 1))" "${topics[i]}"
             done
@@ -122,9 +122,8 @@ HELP
                     echo 'Run ./build.sh build-tsc in the MSYS2 UCRT64 shell after installing the dependencies in INSTALL.md.' >&2
                     exit 1
                 fi
-                cmake -S tsc -B build -G Ninja -DUSE_LIBXMLPP3=ON -DCMAKE_BUILD_TYPE=Debug
-                cmake --build build --parallel
-                exec cmake --install build --prefix "$root/stage"
+                bash scripts/clean-build.sh
+                exec bash scripts/windows-msys2.sh Debug
                 ;;
             *) exec bash ./scripts/build-tsc.sh ;;
         esac

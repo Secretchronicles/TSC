@@ -23,7 +23,18 @@ SOURCES = [
 
 
 def run(*args, cwd=BUILD, **kwargs):
-    subprocess.run(args, cwd=cwd, check=True, **kwargs)
+    # Keep diagnostics even if vcpkg fails before CMake creates its cache.
+    with (BUILD / "build.log").open("ab") as log:
+        log.write(("\n> " + subprocess.list2cmdline(args) + "\n").encode())
+        log.flush()
+        with subprocess.Popen(args, cwd=cwd, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, **kwargs) as process:
+            for line in process.stdout:
+                log.write(line)
+                sys.stdout.buffer.write(line)
+                sys.stdout.buffer.flush()
+            if process.wait():
+                raise subprocess.CalledProcessError(process.returncode, args)
 
 
 def install_ports():
@@ -88,6 +99,9 @@ def install_xml():
 
 
 def main():
+    message = f"Preparing Visual Studio dependencies. Build directory: {BUILD}"
+    print(message, flush=True)
+    (BUILD / "build.log").write_text(message + "\n", encoding="utf-8")
     install_ports()
     msys = Path(os.environ["MSYS2_ROOT"])
     os.environ["PATH"] = os.pathsep.join(map(str, [

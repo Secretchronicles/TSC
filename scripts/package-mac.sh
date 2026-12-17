@@ -8,7 +8,7 @@ arch="$TSC_MAC_ARCH"
 [[ "$arch" != amd64 ]] || arch=x86_64
 output="$root/tsc/build"
 build="$output"
-if [[ "$arch" == x86_64 && "$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null || true)" == 1 ]]; then
+if [[ "$arch" == x86_64 && -d "$output/x86_64" ]]; then
     build="$output/x86_64"
 fi
 if [[ ! -x "$build/tsc" || ! -f "$build/cmake_install.cmake" ]]; then

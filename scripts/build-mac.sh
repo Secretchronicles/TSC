@@ -62,7 +62,8 @@ if [[ "$arch_target" == both ]]; then
         echo "Building both macOS architectures on one host requires Apple Silicon." >&2
         exit 1
     fi
-    # Attempt each independent release and report any failure after both builds.
+    # Clean once for the pair. The Intel pass must keep the ARM build.
+    bash "$repo_dir/scripts/clean-build.sh"
     failed=0
     for target in arm64 x86_64; do
         if [[ "$target" == x86_64 && "$rosetta_available" == false ]]; then
@@ -70,7 +71,7 @@ if [[ "$arch_target" == both ]]; then
             failed=1
             continue
         fi
-        if ! /usr/bin/arch "-$target" /bin/bash "$repo_dir/scripts/build-mac.sh" --arch "$target" "$@"; then
+        if ! TSC_MAC_BUILD_PAIR=1 /usr/bin/arch "-$target" /bin/bash "$repo_dir/scripts/build-mac.sh" --arch "$target" "$@"; then
             echo "TSC build failed for $target." >&2
             failed=1
         fi
@@ -80,6 +81,9 @@ fi
 if [[ "$host_arch" != "$arch_target" ]]; then
     exec /usr/bin/arch "-$arch_target" /bin/bash "$repo_dir/scripts/build-mac.sh" --arch "$arch_target" "$@"
 fi
+if [[ "${TSC_MAC_BUILD_PAIR:-}" != 1 ]]; then
+    bash "$repo_dir/scripts/clean-build.sh"
+fi
 # Keep build tools and packaging scratch files on the workspace filesystem.
 if [[ -z "${TSC_MAC_TMPDIR:-}" && "$repo_dir" == */.tools/Secretchronicles/TSC ]]; then
     TSC_MAC_TMPDIR="$repo_dir/../../tmp"
@@ -87,13 +91,11 @@ fi
 export TMPDIR="${TSC_MAC_TMPDIR:-$repo_dir/tsc/build/tmp}"
 mkdir -p "$TMPDIR"
 TMPDIR="$(cd "$TMPDIR" && pwd)"
-release_dir="$source_dir/build"
-build_dir="$release_dir"
-install_dir="$source_dir/tsc"
-if [[ "$arch_target" == x86_64 && "$apple_silicon" == 1 ]]; then
-    build_dir="$release_dir/x86_64"
-    install_dir="$build_dir/install"
+build_dir="$source_dir/build"
+if [[ "$arch_target" == x86_64 && "${TSC_MAC_BUILD_PAIR:-}" == 1 ]]; then
+    build_dir="$build_dir/x86_64"
 fi
+install_dir="$build_dir/stage"
 log_dir="$build_dir/log/$(date '+%Y-%m-%d_%H-%M-%S')"
 mkdir -p "$build_dir/log"
 mkdir "$log_dir"
@@ -215,7 +217,6 @@ mkdir "$log_dir"
     echo "Building TSC for macOS $(sw_vers -productVersion) ($(uname -m))"
     git -C "$repo_dir" submodule update --init --recursive -- cegui mruby/mruby pod-parser
 
-    # Match build-tsc.sh's generator for this shared build directory.
     "$cmake_bin" --fresh -S "$source_dir" -B "$build_dir" -G 'Unix Makefiles' \
         -DCMAKE_BUILD_TYPE="${TSC_MAC_BUILD_TYPE:-Release}" \
         -DTSC_RELEASE_VERSION="${TSC_MAC_RELEASE_VERSION:-}" \

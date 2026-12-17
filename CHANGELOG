@@ -1,5 +1,8 @@
 2026-12-17  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Start each local build with a clean tsc/build directory.
+		Keep both architectures in a combined Mac build and log
+		Visual Studio dependency failures there. (by Lauri Ojansivu)
 	* Fix: Reuse the installed MSYS2 pkgconf tool for Visual Studio
 		builds so vcpkg can prepare Brotli without downloading a
 		second copy of pkgconf. (by Lauri Ojansivu)

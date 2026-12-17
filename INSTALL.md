@@ -49,6 +49,12 @@ VII. Building on macOS
 Build and release menu
 ----------------------
 
+**Every local game build deletes and recreates `tsc/build`.** Save packages
+and logs you want to keep before starting another build. Building both Mac
+architectures cleans once and keeps Intel output under `tsc/build/x86_64`.
+Native builds install the playable copy under `stage` inside the build
+directory. Run and package commands reuse that build without cleaning it.
+
 On Windows 11 x64, run `build.bat` from the repository root. Use an
 Administrator command prompt for first-time system tool installation.
 Close the game and other MSYS2 shells before building. The build updates
@@ -69,10 +75,10 @@ and `C:\tools\msys64`. Set `MSYS2_ROOT` to override detection.
 8. `build.bat package-nsis` makes the NSIS installer from the last build.
 9. `build.bat package-7z` makes and checks a portable archive from that build.
 
-**Both build choices delete and recreate `tsc\build`.** Copy any packages
-you want to keep elsewhere before rebuilding. Builds install the playable game in
-`tsc\build\stage`. Packaging is optional. Options 8 and 9 write to
-`tsc\build` without rebuilding the game.
+Windows options 8 and 9 write to `tsc/build` without rebuilding the game.
+For Visual Studio failures, check `tsc/build/build.log`. It includes vcpkg
+output even if dependency installation fails before CMake starts. The
+vcpkg checkout and dependency cache stay outside the clean build.
 
 On macOS and Linux, run `./build.sh` and choose a topic, then an action.
 Enter 0 to go back or exit. Use `./build.sh --list` for direct commands.
@@ -490,26 +496,16 @@ libxml++ 3.0 ABI from UCRT64 with `-DUSE_LIBXMLPP3=ON`. TSC requires SFML 3.
 ```sh
 git clone --recurse-submodules --branch devel https://github.com/Secretchronicles/TSC.git
 cd TSC
-cmake -S tsc -B tsc/build -G Ninja -DUSE_LIBXMLPP3=ON -DCMAKE_BUILD_TYPE=Debug
-cmake --build tsc/build --parallel
-cmake --install tsc/build --prefix "$PWD/tsc/stage"
-./tsc/stage/bin/tsc.exe --print-paths
-./tsc/stage/bin/tsc.exe
+./build.sh build-tsc
+./build.sh run-tsc --print-paths
+./build.sh run-tsc
 ```
 
-Run the installed copy from `tsc/stage`, where the game can find its data
-and runtime libraries. The `--print-paths` check reports the resolved data
-and user directories before the graphical launch. For a release installer,
-configure a separate
-build directory and use CPack:
+The Debug build runs from `tsc/build/stage`. For a Release build, use
+`build.bat msys2` from a Windows command prompt, then optionally run
+`build.bat package-nsis` or `build.bat package-7z`.
 
-```sh
-cmake -S tsc -B tsc/build-release -G Ninja -DUSE_LIBXMLPP3=ON -DCMAKE_BUILD_TYPE=Release
-cmake --build tsc/build-release --parallel
-(cd tsc/build-release && cpack -G NSIS)
-```
-
-The installer is written to `tsc/build-release`. The [Windows CI
+The [Windows CI
 workflow](.github/workflows/Windows.yml) also documents the separate
 32-bit MinGW build, which requires a mirror for MSYS2's retired i686
 library packages.
@@ -526,15 +522,15 @@ FreeType, Expat, gettext, and iconv.
 For a Release build with the libraries in an MSVC dependency prefix:
 
 ```bat
-cmake -S tsc -B tsc/build-vs -G "Visual Studio 17 2022" -A x64 ^
+cmake -S tsc -B tsc/build -G "Visual Studio 17 2022" -A x64 ^
   -DCMAKE_PREFIX_PATH=C:/tsc-deps -DUSE_LIBXMLPP3=ON ^
   -DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON
-cmake --build tsc/build-vs --config Release --parallel
-cmake --install tsc/build-vs --config Release --prefix tsc/stage-vs
-tsc\stage-vs\bin\tsc.exe --print-paths
+cmake --build tsc/build --config Release --parallel
+cmake --install tsc/build --config Release --prefix tsc/build/stage
+tsc\build\stage\bin\tsc.exe --print-paths
 ```
 
-Open `tsc/build-vs/TSC.sln` to build or debug from Visual Studio.
+Open `tsc/build/TSC.sln` to build or debug from Visual Studio.
 Select the configuration that matches your dependency libraries. TSC
 supports libxml++ 2.6 and 3.0. Omit `-DUSE_LIBXMLPP3=ON` for 2.6.
 If your dependencies use a CMake toolchain, pass its

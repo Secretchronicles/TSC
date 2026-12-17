@@ -74,7 +74,9 @@ if "%PYTHON%"=="py" (
 ) else (
     "%PYTHON%" scripts\windows-vs.py
 )
-exit /b %errorlevel%
+set "rc=%errorlevel%"
+if not "%rc%"=="0" if exist "tsc\build\build.log" echo Build log: "%CD%\tsc\build\build.log" 1>&2
+exit /b %rc%
 
 :findvs
 set "vs="

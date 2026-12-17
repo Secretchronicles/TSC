@@ -138,22 +138,74 @@ for scenario in normal empty lookup-error cancel-error; do
     esac
 done
 
-cat > "$scratch/bin/uname" <<'STUB'
+# Exercise destructive build dispatch only inside the scratch checkout.
+mkdir -p scripts tsc/build tsc/testing build
+cp "$launcher" ./build.sh
+cp "$root/scripts/"{clean-build,windows-msys2,build-tsc,build-flatpak,run-tsc}.sh scripts/
+touch tsc/CMakeLists.txt tsc/build/stale build/keep tsc/testing/run-tests.sh
+cat > bin/uname <<'STUB'
 #!/usr/bin/env bash
-echo MINGW64_NT-10.0
+echo "${TEST_SYSTEM:-MINGW64_NT-10.0}"
 STUB
-cat > "$scratch/bin/cmake" <<'STUB'
+cat > bin/cmake <<'STUB'
 #!/usr/bin/env bash
-printf '%s\n' "$*" >> "$CMAKE_CALLS"
+printf '%s %s\n' "$PWD" "$*" >> "$CMAKE_CALLS"
 STUB
-chmod +x "$scratch/bin/uname" "$scratch/bin/cmake"
+cp bin/cmake bin/flatpak-builder
+printf '#!/bin/sh\necho 2\n' > bin/nproc
+printf '#!/bin/sh\nexit 0\n' > bin/git
+chmod +x bin/*
 export CMAKE_CALLS="$scratch/cmake-calls"
-if MSYSTEM=MINGW64 bash "$launcher" build-tsc; then exit 1; fi
+if MSYSTEM=MINGW64 bash ./build.sh build-tsc; then exit 1; fi
 test ! -e "$CMAKE_CALLS"
-MSYSTEM=UCRT64 bash "$launcher" build-tsc
-grep -Fxq -- '-S tsc -B build -G Ninja -DUSE_LIBXMLPP3=ON -DCMAKE_BUILD_TYPE=Debug' "$CMAKE_CALLS"
-grep -Fxq -- '--build build --parallel' "$CMAKE_CALLS"
-grep -Fxq -- "--install build --prefix $root/stage" "$CMAKE_CALLS"
+test -f tsc/build/stale
+MSYSTEM=UCRT64 bash ./build.sh build-tsc
+test ! -e tsc/build/stale
+grep -Fq -- "$PWD/tsc/build -S .. -B . -G Ninja" "$CMAKE_CALLS"
+grep -Fq -- "-DCMAKE_BUILD_TYPE=Debug -DCMAKE_INSTALL_PREFIX=$PWD/tsc/build/stage" "$CMAKE_CALLS"
+grep -Fxq -- "$PWD/tsc/build --install ." "$CMAKE_CALLS"
+touch tsc/build/stale
+TEST_SYSTEM=Linux bash ./build.sh build-tsc
+test ! -e tsc/build/stale
+grep -Fq -- "-S tsc -B tsc/build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_INSTALL_PREFIX=$PWD/tsc/build/stage" "$CMAKE_CALLS"
+mkdir -p tsc/build/stage/bin
+cp bin/git tsc/build/stage/bin/tsc
+touch tsc/build/stale
+TEST_SYSTEM=Linux bash ./build.sh run-tsc
+test -f tsc/build/stale
+bash ./build.sh build-flatpak
+test ! -e tsc/build/stale
+grep -Fq -- '--force-clean tsc/build org.secretchronicles.TSC.json' "$CMAKE_CALLS"
+# Simulate the Mac architecture handoff, stopping before Homebrew setup.
+cp "$root/scripts/mac-architecture.sh" scripts/
+sed -e '/^log_dir=/,$d' -e 's|/usr/bin/arch |fake-arch |g' \
+    -e 's/^apple_silicon=.*/apple_silicon=1/' \
+    -e 's/^host_arch=.*/host_arch="${FAKE_ARCH:-arm64}"/' \
+    -e '/^intel_brew_compiler() {/a\
+    return 0
+' "$root/scripts/build-mac.sh" > scripts/build-mac.sh
+printf '%s\n' 'mkdir -p "$install_dir"' 'touch "$install_dir/$arch_target"' >> scripts/build-mac.sh
+cat > bin/fake-arch <<'STUB'
+#!/usr/bin/env bash
+export FAKE_ARCH="${1#-}"
+shift
+exec "$@"
+STUB
+chmod +x bin/fake-arch
+touch tsc/build/stale
+TEST_SYSTEM=Darwin bash ./build.sh build-mac --arch both
+test ! -e tsc/build/stale
+test -f tsc/build/stage/arm64
+test -f tsc/build/x86_64/stage/x86_64
+TEST_SYSTEM=Darwin bash ./build.sh build-mac --arch amd64
+test -f tsc/build/stage/x86_64
+test ! -e tsc/build/x86_64
+test ! -e tsc/build/stage/arm64
+bash scripts/clean-build.sh
+rmdir tsc/build
+ln -s ../build tsc/build
+if bash scripts/clean-build.sh; then exit 1; fi
+test -f build/keep
 
 for workflow in release-all release-all-missing; do
     grep -Fq 'group: tsc-release-all-${{ inputs.release || github.ref }}' "$root/.github/workflows/$workflow.yml"

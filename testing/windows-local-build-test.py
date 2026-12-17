@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import runpy
 import subprocess
+import sys
 import tempfile
 from unittest.mock import patch
 
@@ -66,6 +67,17 @@ if [ "${0##*/}" = nproc ]; then echo 2; fi
 
     with patch.dict(os.environ, LOCALAPPDATA=tmp, MSYS2_ROOT=tmp, SystemRoot=tmp):
         vs = runpy.run_path(str(root / "scripts/windows-vs.py"))["main"]
+        # Reproduce a dependency failure before CMake writes its cache.
+        with patch.dict(vs.__globals__, BUILD=build):
+            try:
+                vs.__globals__["run"](sys.executable, "-c",
+                                      "import sys; print('port failed', file=sys.stderr); sys.exit(17)",
+                                      cwd=work)
+            except subprocess.CalledProcessError as error:
+                assert error.returncode == 17
+            else:
+                raise AssertionError("Expected failed dependency to stop the build")
+            assert (build / "build.log").read_text().endswith("port failed\n")
         calls = []
 
         def record(*args, **kwargs):

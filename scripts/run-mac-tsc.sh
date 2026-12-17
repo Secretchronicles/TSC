@@ -6,12 +6,12 @@ source "$repo_dir/scripts/mac-architecture.sh"
 choose_mac_architecture Run "$@"
 shift "$arch_args"
 
-game_dir="$repo_dir/tsc/tsc"
+game_dir="$repo_dir/tsc/build/stage"
 case "$TSC_MAC_ARCH" in
     amd64|x86_64)
         target=x86_64
-        if [[ "$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null || true)" == 1 ]]; then
-            game_dir="$repo_dir/tsc/build/x86_64/install"
+        if [[ -d "$repo_dir/tsc/build/x86_64/stage" ]]; then
+            game_dir="$repo_dir/tsc/build/x86_64/stage"
         fi
         ;;
     arm64) target=arm64 ;;
