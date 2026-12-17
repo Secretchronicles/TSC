@@ -8,38 +8,41 @@ repo=Secretchronicles/TSC
 remote_repo="github.com/$repo"
 release_branch=devel
 
-topics=('Local build and run' 'macOS' 'Linux and Flatpak' 'Tests' 'Hosted packages' 'Workflow management' 'Releases')
+topics=('Linux' 'macOS' 'Tests' 'Releases')
+# Topic number, command, label and optional Windows submenu.
 entries=(
     '1|build-tsc|Build TSC'
     '1|run-tsc|Run TSC'
+    '1|package-appimage|Package TSC to AppImage'
+    '1|package-deb|Package TSC to Debian packages'
+    '1|install-build-dependencies|Install Debian or Ubuntu build dependencies'
+    '1|install-flatpak-dependencies|Install Flatpak build dependencies'
+    '1|build-flatpak|Build and install the Flatpak'
     '2|build-mac|Build TSC for macOS'
     '2|run-mac-tsc|Run TSC for macOS'
     '2|package-mac|Package TSC to DMG and ZIP'
-    '3|package-appimage|Package TSC to AppImage'
-    '3|package-deb|Package TSC to Debian packages'
-    '3|install-build-dependencies|Install Debian or Ubuntu build dependencies'
-    '3|install-flatpak-dependencies|Install Flatpak build dependencies'
-    '3|build-flatpak|Build and install the Flatpak'
-    '4|test|Run the standalone tests'
-    '5|build-windows|Build Windows installers'
-    '5|build-macos|Build macOS disk images'
-    '5|build-deb|Build Debian packages'
-    '5|build-appimage|Build AppImages'
-    '5|build-flatpak-ci|Build Flatpaks'
-    '6|build-status|List recent workflow runs'
-    '6|stop-builds|Cancel all active TSC build and release workflows'
-    '7|release-all|Release All for the version in CHANGELOG'
-    '7|release-all-missing|Release All Missing for the newest published release'
+    '3|test|Run the standalone tests'
+    '4|build-windows|Build Windows installers|Hosted packages'
+    '4|build-macos|Build macOS disk images|Hosted packages'
+    '4|build-deb|Build Debian packages|Hosted packages'
+    '4|build-appimage|Build AppImages|Hosted packages'
+    '4|build-flatpak-ci|Build Flatpaks|Hosted packages'
+    '4|build-status|List recent workflow runs|Workflow management'
+    '4|stop-builds|Cancel all active TSC build and release workflows|Workflow management'
+    '4|release-all|Release All for the version in CHANGELOG|Releases'
+    '4|release-all-missing|Release All Missing for the newest published release|Releases'
 )
 
 show_entries() {
-    local filter="$1" entry group previous='' key label
+    local filter="$1" entry group previous='' key label submenu
     commands=()
     for entry in "${entries[@]}"; do
-        IFS='|' read -r group key label <<< "$entry"
-        [[ -z "$filter" || "$group" == "$filter" ]] || continue
+        IFS='|' read -r group key label submenu <<< "$entry"
+        [[ -z "$filter" || "$group" == "$filter" || "$submenu" == "$filter" ]] || continue
         if [[ "$group" != "$previous" ]]; then
-            printf '\n== %s ==\n' "${topics[group - 1]}"
+            local title="${topics[group - 1]}"
+            if [[ -n "$filter" && "$filter" == "$submenu" ]]; then title="$submenu"; fi
+            printf '\n== %s ==\n' "$title"
             previous="$group"
         fi
         if [[ -n "$filter" ]]; then

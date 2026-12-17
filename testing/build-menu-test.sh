@@ -65,17 +65,25 @@ grep -Fq '"%TSC_BASH%" "%~dp0build.sh" %*' "$root/build.bat"
 for file in "$root"/*.sh "$root"/*.bat; do
     case "${file##*/}" in build.sh|build.bat) ;; *) exit 1 ;; esac
 done
-printf '2\n0\n3\n0\n0\n' | bash "$launcher" > menu
+printf '2\n0\n1\n0\n3\n0\n0\n' | bash "$launcher" > menu
 grep -q 'Run TSC for macOS' menu
+grep -q 'Run the standalone tests' menu
+printf '0\n' | bash "$launcher" > main-menu
+grep '^  [1-9])' main-menu > topics
+printf '  1) Linux\n  2) macOS\n  3) Tests\n  4) Releases\n' | diff - topics
+printf '4\n0\n0\n' | bash "$launcher" > releases
+grep -q 'Build Windows installers' releases
+grep -q 'List recent workflow runs' releases
+grep -q 'Release All Missing' releases
 grep -q 'Install Flatpak build dependencies' menu
 printf '2\n2\nq\n' | bash "$launcher" | grep 'Run TSC for macOS' >/dev/null
-printf '0\n' | bash "$launcher" --menu 5 > menu
+printf '0\n' | bash "$launcher" --menu "Hosted packages" > menu
 grep -q 'Build Windows installers' menu
 if grep -q 'Release All' menu; then exit 1; fi
 if printf '5\n99\n' | bash "$launcher" >/dev/null; then exit 1; fi
 
 : > "$GH_CALLS"
-printf '7\n2\n' | bash "$launcher" > menu
+printf '4\n9\n' | bash "$launcher" > menu
 grep -q 'Release All Missing' menu
 grep -Fxq "release list --repo github.com/Secretchronicles/TSC --exclude-drafts --limit 1 --json tagName --jq .[0].tagName // empty" "$GH_CALLS"
 grep -Fxq 'workflow run release-all-missing.yml --repo github.com/Secretchronicles/TSC --ref devel -f release=v2.9.0-beta1' "$GH_CALLS"
@@ -94,15 +102,15 @@ touch "$GH_CALLS.waited"
 STUB
 chmod +x "$scratch/bin/sleep"
 
-for choice in 1 2; do
+for choice in 8 9; do
     : > "$GH_CALLS"
     rm -f "$GH_CALLS.waited"
-    printf '7\n%s\n' "$choice" | SCENARIO=delayed bash "$launcher" > menu
+    printf '4\n%s\n' "$choice" | SCENARIO=delayed bash "$launcher" > menu
     grep -q '^sleep$' "$GH_CALLS"
     test "$(grep -c -- '--method POST' "$GH_CALLS")" -eq 2
     tail -1 "$GH_CALLS" | grep -q '^workflow run release-all'
     : > "$GH_CALLS"
-    if printf '7\n%s\n' "$choice" | SCENARIO=cancel-error bash "$launcher" > menu; then
+    if printf '4\n%s\n' "$choice" | SCENARIO=cancel-error bash "$launcher" > menu; then
         exit 1
     fi
     if grep -q '^workflow run' "$GH_CALLS"; then exit 1; fi

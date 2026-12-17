@@ -81,12 +81,13 @@ output even if dependency installation fails before CMake starts. The
 vcpkg checkout and dependency cache stay outside the clean build.
 
 On macOS and Linux, run `./build.sh` and choose a topic, then an action.
+Releases includes hosted packages, workflow management and release actions.
 Enter 0 to go back or exit. Use `./build.sh --list` for direct commands.
 The launchers call helpers under `scripts/`. Bash commands are also available
 through `build.bat --list` and `build.bat <command>` with Git Bash or MSYS2.
 
-On Linux, choose **Build TSC** and **Run TSC** under Local build and run.
-To package that build, choose Linux and Flatpak, then Package TSC to
+On Linux, choose **Build TSC** and **Run TSC** under Linux.
+To package that build, choose Linux, then Package TSC to
 AppImage or Package TSC to Debian packages. The direct commands are
 `./build.sh package-appimage` and `./build.sh package-deb`. Both write
 to `dist/`. AppImage packaging uses wget, patchelf and squashfs-tools.

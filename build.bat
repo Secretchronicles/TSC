@@ -108,13 +108,13 @@ exit /b 0
 call :bash test
 goto done
 :packages
-call :bash --menu 5
+call :bash --menu "Hosted packages"
 goto done
 :workflows
-call :bash --menu 6
+call :bash --menu "Workflow management"
 goto done
 :releases
-call :bash --menu 7
+call :bash --menu "Releases"
 goto done
 
 :bash

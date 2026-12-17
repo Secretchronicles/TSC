@@ -1,5 +1,8 @@
 2026-12-17  Lauri Ojansivu  <x@xet7.org>
 
+	* Group build.sh commands under Linux, macOS, Tests and
+		Releases. Keep Windows shortcuts to individual workflow
+		groups. (by Lauri Ojansivu)
 	* Fix: Use vcpkg 2026.10.16 for Visual Studio builds. The old
 		version requested retired MSYS2 archives, blocking libiconv.
 		(by Lauri Ojansivu)
