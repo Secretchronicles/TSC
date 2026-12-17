@@ -1,6 +1,11 @@
 #ifndef TSC_STRING_FORMAT_HPP
 #define TSC_STRING_FORMAT_HPP
 
+// CEGUI's PropertyHelper.h maps snprintf to _snprintf on MSVC.
+// The formatter needs the standard function for its zero-size length query.
+#pragma push_macro("snprintf")
+#undef snprintf
+
 #include <cstdio>
 #include <string>
 
@@ -25,5 +30,7 @@ namespace TSC {
     }
 
 }
+
+#pragma pop_macro("snprintf")
 
 #endif

@@ -45,6 +45,8 @@ run_test() {
     echo
 }
 
+run_test string_format_test "$here/string_format_test.cpp"
+
 run_test data_dir_test \
     "$here/data_dir_test.cpp" \
     "$src/core/filesystem/data_dir.cpp"
