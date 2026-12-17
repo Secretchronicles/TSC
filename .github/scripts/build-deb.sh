@@ -82,16 +82,6 @@ if [[ "${TSC_ARCH_ONLY:-0}" == 1 && "${TSC_DATA_ONLY:-0}" == 1 ]]; then
     exit 1
 fi
 
-# git refuses to touch a repository owned by somebody else - "detected dubious
-# ownership in repository at '/src'" - and inside the build container that is
-# every command, because the container runs as root while the checkout on the
-# host belongs to the runner user. The check is for a shared machine where
-# another user's repo might run hooks against you; here the "other user" is the
-# same person one UID away, and the repository is the one this script was
-# handed. Mark it safe.
-git config --global --add safe.directory "$repo_root" 2>/dev/null || true
-git config --global --add safe.directory '*' 2>/dev/null || true
-
 if [ ! -d "$stage" ]; then
     echo "build-deb.sh: no staged build at $stage - run build-tsc.sh first" >&2
     exit 1
@@ -253,7 +243,7 @@ fi
     echo " ."
     echo " The game's data is in the tsc-data package, which this one depends on."
     echo " ."
-    echo " Built for $distro on $arch from commit $(git -C "$repo_root" rev-parse --short HEAD)."
+    echo " Built for $distro on $arch from commit $(git -c safe.directory="$repo_root" -C "$repo_root" rev-parse --short HEAD)."
 } > "$pkgdir/DEBIAN/control"
 
 name="TSC-${version}-${distro}-${arch}"

@@ -83,17 +83,6 @@ def main():
         f"-DCMAKE_INSTALL_PREFIX={BUILD.as_posix()}/stage")
     run("cmake", "--build", ".", "--config", "Release", "--parallel")
     run("cmake", "--install", ".", "--config", "Release")
-    for generator in ("NSIS", "7Z"):
-        run("cpack", "-C", "Release", "-G", generator)
-    archive, = BUILD.glob("*.7z")
-    smoke = BUILD / "package-check"
-    smoke.mkdir()
-    run("cmake", "-E", "tar", "xf", archive, cwd=smoke)
-    game, = smoke.rglob("tsc.exe")
-    env = os.environ.copy()
-    env.pop("TSC_DATA_DIR", None)
-    env["PATH"] = str(Path(env["SystemRoot"]) / "System32")
-    run(game, "--print-paths", env=env)
 
 
 if __name__ == "__main__":

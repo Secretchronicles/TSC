@@ -1,5 +1,10 @@
 2026-12-17  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Normalize Windows DLL paths before filtering system
+		libraries during installation and packaging. (by Lauri Ojansivu)
+	* Separate building and running TSC from local AppImage, Debian,
+		macOS DMG and ZIP, Windows NSIS and 7-Zip packaging.
+		(by Lauri Ojansivu)
 	* Group build.sh and build.bat actions by topic. Move the local
 		build and run helpers into scripts/ and expose both macOS
 		architecture menus through build.sh. (by Lauri Ojansivu)

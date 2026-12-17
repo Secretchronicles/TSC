@@ -1,0 +1,25 @@
+# Exercise the install script's policy and filters without a Windows executable.
+cmake_minimum_required(VERSION 3.18)
+file(READ "${CMAKE_CURRENT_LIST_DIR}/../tsc/cmake/InstallWindowsRuntime.cmake" script)
+string(REPLACE "file(GET_RUNTIME_DEPENDENCIES" [=[
+if(POLICY CMP0207)
+  cmake_policy(GET CMP0207 mode)
+  if(NOT mode STREQUAL "NEW")
+    message(FATAL_ERROR "Windows dependency path normalization is disabled")
+  endif()
+endif()
+check_filters(]=] script "${script}")
+
+function(check_filters)
+  cmake_parse_arguments(args "" "" "POST_EXCLUDE_REGEXES;RESOLVED_DEPENDENCIES_VAR" ${ARGN})
+  foreach(path IN ITEMS "C:/WINDOWS/system32/kernel32.dll" "C:/Windows/SysWOW64/bcrypt.dll"
+                        [=[C:\WINDOWS\system32/bcrypt.dll]=])
+    if(NOT path MATCHES "${args_POST_EXCLUDE_REGEXES}")
+      message(FATAL_ERROR "System DLL not excluded: ${path}")
+    endif()
+  endforeach()
+  if("C:/msys64/ucrt64/bin/libpng16-16.dll" MATCHES "${args_POST_EXCLUDE_REGEXES}")
+    message(FATAL_ERROR "Game dependency excluded")
+  endif()
+endfunction()
+cmake_language(EVAL CODE "${script}")

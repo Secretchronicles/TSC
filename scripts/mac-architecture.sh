@@ -1,4 +1,4 @@
-# Both scripts shift the architecture option before forwarding arguments.
+# The build, package and run scripts shift the architecture option before forwarding arguments.
 choose_mac_architecture() {
     local action="$1" choice
     shift
@@ -13,7 +13,7 @@ choose_mac_architecture() {
                     TSC_MAC_ARCH="$(uname -m)"
                     return
                 fi
-                echo "Usage: ./build.sh build-mac --arch amd64|arm64|both" >&2
+                echo "Unknown $action option: $1" >&2
                 exit 2 ;;
         esac
         case "$TSC_MAC_ARCH" in

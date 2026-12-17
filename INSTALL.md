@@ -66,16 +66,26 @@ and `C:\tools\msys64`. Set `MSYS2_ROOT` to override detection.
 5. Choose a hosted package build.
 6. List or cancel workflows.
 7. Choose a release workflow.
+8. `build.bat package-nsis` makes the NSIS installer from the last build.
+9. `build.bat package-7z` makes and checks a portable archive from that build.
 
 **Both build choices delete and recreate `tsc\build`.** Copy any packages
-you want to keep elsewhere before rebuilding. Each build makes a Release
-game, an NSIS installer (`.exe`) and a portable archive (`.7z`) in that
-directory. The archive is checked with `tsc.exe --print-paths`.
+you want to keep elsewhere before rebuilding. Builds install the playable game in
+`tsc\build\stage`. Packaging is optional. Options 8 and 9 write to
+`tsc\build` without rebuilding the game.
 
 On macOS and Linux, run `./build.sh` and choose a topic, then an action.
 Enter 0 to go back or exit. Use `./build.sh --list` for direct commands.
 The launchers call helpers under `scripts/`. Bash commands are also available
 through `build.bat --list` and `build.bat <command>` with Git Bash or MSYS2.
+
+On Linux, choose **Build TSC** and **Run TSC** under Local build and run.
+To package that build, choose Linux and Flatpak, then Package TSC to
+AppImage or Package TSC to Debian packages. The direct commands are
+`./build.sh package-appimage` and `./build.sh package-deb`. Both write
+to `dist/`. AppImage packaging uses wget, patchelf and squashfs-tools.
+Debian packaging uses dpkg and dpkg-dev. The existing `build-appimage`
+and `build-deb` commands still select hosted builds.
 
 The hosted commands require an authenticated GitHub CLI. Builds use the
 TSC repository's `devel` branch as it exists on GitHub:
@@ -560,6 +570,7 @@ both scripts show their menus.
 ./build.sh build-mac --arch both
 ./build.sh run-mac-tsc --arch amd64
 ./build.sh run-mac-tsc --arch arm64 --version
+./build.sh package-mac --arch arm64
 ```
 
 The script uses Homebrew for dependencies. If Intel Homebrew cannot use the selected
@@ -570,7 +581,8 @@ until you switch it back. Run the script as your normal user. Use
 `./build.sh build-mac --arch arm64` to skip Intel setup entirely.
 The Intel build on Apple Silicon requires Rosetta 2 and a working Intel Homebrew toolchain.
 
-The script writes the `.dmg` and its checksums to `tsc/build/`. Open the
+Packaging is optional. Run `./build.sh package-mac` and select a built
+architecture to write the ZIP, DMG and disk image checksums to `tsc/build/`. Open the
 disk image, drag the TSC app into Applications, then launch it from there.
 To sign a build, set `TSC_MAC_SIGN_IDENTITY` to the name of a Developer ID
 Application identity in your keychain.

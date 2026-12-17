@@ -22,6 +22,11 @@ if (TSC_RUNTIME_MODULE)
   list(APPEND _tsc_modules "${_tsc_module_path}")
 endif()
 
+# Normalize Windows DLL paths before filtering them on CMake 4.3 and newer.
+# Keep both separators in the regex for earlier CMake versions.
+if(POLICY CMP0207)
+  cmake_policy(SET CMP0207 NEW)
+endif()
 file(GET_RUNTIME_DEPENDENCIES
   EXECUTABLES "${TSC_RUNTIME_EXECUTABLE}"
   MODULES ${_tsc_modules}

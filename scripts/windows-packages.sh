@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-packages=(ruby nsis gettext-tools ninja pkgconf)
+packages=(ruby gettext-tools ninja pkgconf)
 if [[ $1 == msys2 ]]; then
     packages+=(toolchain cmake sfml libxml++ libxml2 glibmm boost glew glm
                freetype expat libpng openssl gettext-runtime)

@@ -4,12 +4,16 @@ pushd "%~dp0" || exit /b 1
 if /i "%~1"=="msys2" goto msys2
 if /i "%~1"=="vs2022" goto vs2022
 if /i "%~1"=="play" goto play
+if /i "%~1"=="package-nsis" goto nsis
+if /i "%~1"=="package-7z" goto archive
 if "%~1"=="" goto menu
 if /i "%~1"=="--list" (
     echo == Local Windows builds ==
-    echo   msys2   Clean build and package with MSYS2 UCRT64
-    echo   vs2022  Clean build and package with Visual Studio 2022
-    echo   play    Run the staged game
+    echo   msys2   Build TSC with MSYS2 UCRT64
+    echo   vs2022  Build TSC with Visual Studio 2022
+    echo   play    Run TSC
+    echo   package-nsis   Package TSC to an NSIS installer
+    echo   package-7z     Package TSC to a portable archive
 )
 call :findbash
 if not defined TSC_BASH goto failed
@@ -22,11 +26,11 @@ echo.
 echo == TSC - Windows 11 x64 ==
 echo.
 echo Local builds - replace tsc\build including previous packages
-echo   1. Build and package with MSYS2 UCRT64
-echo   2. Build and package with Visual Studio 2022
+echo   1. Build TSC with MSYS2 UCRT64
+echo   2. Build TSC with Visual Studio 2022
 echo.
 echo Game and tests
-echo   3. Run the last local build
+echo   3. Run TSC
 echo   4. Run standalone tests
 echo.
 echo GitHub Actions
@@ -34,9 +38,15 @@ echo   5. Hosted packages
 echo   6. Workflow management
 echo   7. Releases
 echo.
+echo Local packages from the last build
+echo   8. Package TSC to an NSIS installer
+echo   9. Package TSC to a portable 7-Zip archive
+echo.
 echo   Q. Quit
-choice /c 1234567Q /n /m "Select: "
-if errorlevel 8 goto quit
+choice /c 123456789Q /n /m "Select: "
+if errorlevel 10 goto quit
+if errorlevel 9 goto archive
+if errorlevel 8 goto nsis
 if errorlevel 7 goto releases
 if errorlevel 6 goto workflows
 if errorlevel 5 goto packages
@@ -66,7 +76,19 @@ set "target=msys2"
 :build
 call scripts\build-windows.bat %target%
 if errorlevel 1 goto failed
-echo Game, NSIS installer and 7-Zip archive ready in tsc\build.
+echo TSC ready. Choose 3 to run or 8 or 9 to package.
+set "result=0"
+goto done
+
+:nsis
+set "format=NSIS"
+goto package
+:archive
+set "format=7Z"
+:package
+call scripts\build-windows.bat package %format%
+if errorlevel 1 goto failed
+echo Package ready in tsc\build.
 set "result=0"
 goto done
 

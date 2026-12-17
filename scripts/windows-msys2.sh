@@ -7,6 +7,3 @@ cmake -S .. -B . -G Ninja -DUSE_LIBXMLPP3=ON \
     -DCMAKE_INSTALL_PREFIX="$PWD/stage"
 cmake --build . --parallel "$(nproc)"
 cmake --install .
-cpack -G NSIS
-cpack -G 7Z
-bash ../../.github/scripts/check-windows-package.sh ./*.7z

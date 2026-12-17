@@ -10,10 +10,13 @@ release_branch=devel
 
 topics=('Local build and run' 'macOS' 'Linux and Flatpak' 'Tests' 'Hosted packages' 'Workflow management' 'Releases')
 entries=(
-    '1|build-tsc|Build and install TSC'
-    '1|run-tsc|Run the installed game'
-    '2|build-mac|Build and package for Intel, Apple Silicon or both'
-    '2|run-mac-tsc|Run the Intel or Apple Silicon game'
+    '1|build-tsc|Build TSC'
+    '1|run-tsc|Run TSC'
+    '2|build-mac|Build TSC for macOS'
+    '2|run-mac-tsc|Run TSC for macOS'
+    '2|package-mac|Package TSC to DMG and ZIP'
+    '3|package-appimage|Package TSC to AppImage'
+    '3|package-deb|Package TSC to Debian packages'
     '3|install-build-dependencies|Install Debian or Ubuntu build dependencies'
     '3|install-flatpak-dependencies|Install Flatpak build dependencies'
     '3|build-flatpak|Build and install the Flatpak'
@@ -105,7 +108,7 @@ Usage: ./build.sh [command [arguments]]    (build.bat on Windows)
 Run without arguments for the menu. Use --list to list the commands.
 Release commands take an optional tag, e.g. release-all-missing v2.2.0-beta3.
 Hosted package builds take an optional selector, e.g. build-windows win64.
-build-mac and run-mac-tsc accept --arch amd64 or --arch arm64. build-mac also accepts --arch both.
+build-mac, package-mac and run-mac-tsc accept --arch amd64 or --arch arm64. build-mac also accepts --arch both.
 run-tsc forwards arguments to the game.
 HELP
         ;;
@@ -126,7 +129,11 @@ HELP
             *) exec bash ./scripts/build-tsc.sh ;;
         esac
         ;;
-    run-tsc|build-mac|run-mac-tsc)
+    package-appimage|package-deb)
+        require_no_args "$@"
+        exec bash ./scripts/package-linux.sh "${command#package-}"
+        ;;
+    run-tsc|build-mac|run-mac-tsc|package-mac)
         exec bash "./scripts/$command.sh" "$@"
         ;;
     test)

@@ -66,7 +66,7 @@ for file in "$root"/*.sh "$root"/*.bat; do
     case "${file##*/}" in build.sh|build.bat) ;; *) exit 1 ;; esac
 done
 printf '2\n0\n3\n0\n0\n' | bash "$launcher" > menu
-grep -q 'Run the Intel or Apple Silicon game' menu
+grep -q 'Run TSC for macOS' menu
 grep -q 'Install Flatpak build dependencies' menu
 printf '2\n2\nq\n' | bash "$launcher" | grep 'Run TSC for macOS' >/dev/null
 printf '0\n' | bash "$launcher" --menu 5 > menu

@@ -1,6 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 if not exist "tsc\CMakeLists.txt" exit /b 1
+if /i "%~1"=="package" goto package
 if /i not "%~1"=="msys2" if /i not "%~1"=="vs2022" exit /b 1
 call :findmsys
 if defined MSYS2_ROOT goto ready
@@ -108,3 +109,40 @@ for %%D in ("%SystemDrive%\msys64" "%ChocolateyToolsLocation%\msys64" "%SystemDr
     )
 )
 exit /b 0
+
+:package
+rem Package only a completed local build. Never run :clean or the compiler here.
+if not exist "tsc\build\stage\bin\tsc.exe" goto nobuild
+if not exist "tsc\build\CPackConfig.cmake" goto nobuild
+if not "%~2"=="7Z" if not "%~2"=="NSIS" exit /b 1
+call :findmsys
+if not defined MSYS2_ROOT goto missing
+set "PATH=%MSYS2_ROOT%\ucrt64\bin;%MSYS2_ROOT%\usr\bin;%PATH%"
+if "%~2"=="NSIS" (
+    if not exist "%MSYS2_ROOT%\ucrt64\bin\makensis.exe" (
+        set "MSYSTEM=UCRT64"
+        "%MSYS2_ROOT%\usr\bin\bash.exe" -lc "pacman -S --needed --noconfirm mingw-w64-ucrt-x86_64-nsis" || exit /b 1
+    )
+)
+findstr /b /c:"CMAKE_GENERATOR:INTERNAL=Visual Studio 17 2022" tsc\build\CMakeCache.txt >nul
+if errorlevel 1 goto pack
+set "PATH=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer;%PATH%"
+call :findvs
+if not defined vs goto nobuild
+call "%vs%\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 || exit /b 1
+set "PATH=%ProgramFiles%\CMake\bin;%PATH%"
+:pack
+pushd "%~dp0..\tsc\build" || exit /b 1
+cpack -C Release -G %~2
+set "rc=%errorlevel%"
+if not "%rc%"=="0" goto packed
+if "%~2"=="NSIS" goto packed
+"%MSYS2_ROOT%\usr\bin\bash.exe" -c "bash ../../.github/scripts/check-windows-package.sh ./*.7z"
+set "rc=%errorlevel%"
+:packed
+popd
+exit /b %rc%
+
+:nobuild
+echo Build TSC with option 1 or 2 first. 1>&2
+exit /b 1

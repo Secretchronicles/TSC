@@ -43,15 +43,12 @@ if [ "${0##*/} $1" = "$FAIL" ]; then exit 17; fi
 if [ "${0##*/}" = nproc ]; then echo 2; fi
 """)
         stub.chmod(0o755)
-    smoke = work / ".github/scripts/check-windows-package.sh"
-    smoke.parent.mkdir(parents=True)
-    smoke.write_text('echo checked >> "$LOG"\n')
     env = dict(os.environ, PATH=str(tools) + os.pathsep + os.environ["PATH"], LOG=str(log))
     for target in ("msys2", "vs2022"):
         subprocess.run(["bash", root / "scripts/windows-packages.sh", target],
                        cwd=work, env=env, check=True)
         packages = log.read_text().splitlines()[0].split()
-        assert "mingw-w64-ucrt-x86_64-nsis" in packages
+        assert "mingw-w64-ucrt-x86_64-nsis" not in packages
         assert ("mingw-w64-ucrt-x86_64-sfml" in packages) == (target == "msys2")
         log.unlink()
     for failure in ("cmake --build", ""):
@@ -63,7 +60,7 @@ if [ "${0##*/}" = nproc ]; then echo 2; fi
         if failure:
             assert "cpack" not in commands
         else:
-            assert commands.endswith("cmake --install .\ncpack -G NSIS\ncpack -G 7Z\nchecked\n")
+            assert commands.endswith("cmake --install .\n") and "cpack" not in commands
         log.unlink()
 
     with patch.dict(os.environ, LOCALAPPDATA=tmp, MSYS2_ROOT=tmp, SystemRoot=tmp):
@@ -72,15 +69,18 @@ if [ "${0##*/}" = nproc ]; then echo 2; fi
 
         def record(*args, **kwargs):
             calls.append(args)
-            if args[:3] == ("cmake", "-E", "tar"):
-                (kwargs["cwd"] / "tsc.exe").touch()
 
-        (build / "package.7z").touch()
         with patch.dict(vs.__globals__, BUILD=build, run=record,
                         install_ports=lambda: None, install_xml=lambda: None):
             vs()
         assert "Visual Studio 17 2022" in calls[0]
         assert f"-DCMAKE_INSTALL_PREFIX={build.as_posix()}/stage" in calls[0]
-        assert [c[-1] for c in calls if c[0] == "cpack"] == ["NSIS", "7Z"]
-        assert calls[-1][-1] == "--print-paths"
+        assert calls[-1] == ("cmake", "--install", ".", "--config", "Release")
+        assert all(c[0] != "cpack" for c in calls)
+package = launcher.split("\n:package\n")[1]
+assert "call :clean" not in package and "--build" not in package
+assert "cpack -C Release -G %~2" in package
+assert "check-windows-package.sh" in package
+for command in ("package-nsis", "package-7z"):
+    assert command in menu
 print("Windows local build command checks passed")

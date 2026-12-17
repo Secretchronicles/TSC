@@ -1,9 +1,8 @@
 #!/bin/bash
 
-# Build and install TSC on macOS, then package the release in tsc/build.
+# Build and install TSC on macOS.
 # Use --arch to bypass the architecture menu.
 # TSC_MAC_BUILD_TYPE overrides Release, for example with Debug.
-# TSC_MAC_SIGN_IDENTITY selects a codesign identity from the macOS keychain.
 set -euo pipefail
 
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -71,8 +70,7 @@ if [[ "$arch_target" == both ]]; then
             failed=1
             continue
         fi
-        if ! TSC_MAC_RELEASE_NAME="${TSC_MAC_RELEASE_NAME:+$TSC_MAC_RELEASE_NAME-$target}" \
-            /usr/bin/arch "-$target" /bin/bash "$repo_dir/scripts/build-mac.sh" --arch "$target" "$@"; then
+        if ! /usr/bin/arch "-$target" /bin/bash "$repo_dir/scripts/build-mac.sh" --arch "$target" "$@"; then
             echo "TSC build failed for $target." >&2
             failed=1
         fi
@@ -230,15 +228,9 @@ mkdir "$log_dir"
         -DCMAKE_IGNORE_PREFIX_PATH="$ignored_prefixes" \
         -DCMAKE_INSTALL_PREFIX="$install_dir"
     "$cmake_bin" --build "$build_dir" --parallel "$(sysctl -n hw.logicalcpu)"
-    # Stage a clean install so files left by earlier builds cannot ship.
-    package_install_dir="$(mktemp -d "$TMPDIR/tsc-mac-install.XXXXXX")"
-    trap 'rm -rf -- "$package_install_dir"' EXIT
-    "$cmake_bin" --install "$build_dir" --prefix "$package_install_dir"
-
-    # Keep the normal local install and its CMake install manifest.
+    # Install the playable game.
     "$cmake_bin" --install "$build_dir"
     "$install_dir/bin/tsc" --print-paths
-    lipo "$package_install_dir/bin/tsc" -verify_arch "$arch_target"
-    bash "$repo_dir/.github/scripts/package-macos.sh" "$package_install_dir" "$build_dir" "$release_dir"
+    lipo "$install_dir/bin/tsc" -verify_arch "$arch_target"
     printf 'Run TSC with: %q\n' "$install_dir/bin/tsc"
 ) 2>&1 | tee "$log_dir/build.log"

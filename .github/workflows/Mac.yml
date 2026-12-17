@@ -165,6 +165,7 @@ jobs:
           set -euo pipefail
           test "$(uname -m)" = "$EXPECTED_ARCH"
           ./build.sh build-mac --arch "$EXPECTED_ARCH"
+          ./build.sh package-mac --arch "$EXPECTED_ARCH"
           mkdir -p dist
           for suffix in dmg dmg.md5sum dmg.sha256sum zip; do
             cp "tsc/build/$TSC_MAC_RELEASE_NAME.$suffix" dist/
