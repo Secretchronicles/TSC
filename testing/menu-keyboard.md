@@ -38,6 +38,9 @@ as a visible menu.
    Check that Up and Down
    on both the stick and D-pad move the selection in the same direction.
    Repeat on the world map and check crouching with each player's pad.
+   On Mac in Two players, press keyboard Down to crouch the red player.
+   Press D-pad Down to crouch the yellow player. Release to stand up,
+   then verify D-pad Up does not crouch. Repeat with the analog stick.
 3. Toggle it. Verify the vertical direction changes immediately in Options
    and the main menu. Left and right, keyboard arrows and gameplay controls
    should stay unchanged.

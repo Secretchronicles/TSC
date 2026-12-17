@@ -63,9 +63,12 @@ PY
 bad="$(check $(find "$src" -name '*.cpp' -print0 | xargs -0 grep -l 'pKeyboard->Key_' ))"
 if [ -z "$bad" ]; then ok "every key event built here has the type its call reads, in all of src/"; else echo "$bad"; fail "a key event has the wrong type"; fi
 
-# the four directions of Handle_Motion are the ones that were wrong
-n_rel="$(grep -c 'sf::Event::KeyReleased{pPreferences->m_key_\(right\|left\|up\|down\),' "$src/input/joystick.cpp")"
-[ "$n_rel" -eq 4 ] && ok "right, left, up and down each release with a KeyReleased" || fail "expected 4 direction releases, found $n_rel"
+# Directions now pass the current pressed/released state directly to gameplay.
+for direction in RIGHT LEFT UP DOWN; do
+    key=$(echo "$direction" | tr 'A-Z' 'a-z')
+    grep -Fq "Dispatch_Direction(INP_$direction, m_$key, pPreferences->m_key_$key);" "$src/input/joystick.cpp"         && ok "$direction dispatches both states" || fail "$direction state missing"
+done
+grep -Fq 'Handle_Gameplay_Input(direction, pressed)' "$src/input/joystick.cpp"     && ok "gameplay receives the direction state" || fail "missing gameplay state"
 
 # negative: the checker does catch the old shape, so the check above can fail
 tmp="$(mktemp -d)"

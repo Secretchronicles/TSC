@@ -1,5 +1,7 @@
 2026-12-17  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Stop reversing the macOS D-pad Y axis so Down crouches
+		the second player and Up does not. (by Lauri Ojansivu)
 	* Fix: Isolate menu rendering from the scene's OpenGL depth and
 		alpha tests to prevent hidden menus on Windows.
 		(by Lauri Ojansivu)
