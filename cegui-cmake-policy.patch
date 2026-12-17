@@ -41,3 +41,11 @@
 -                if (_LIB_IS_IN_PROJECT)
 +                if (TARGET "${_LIB}_Static")
                      target_link_libraries(${_TARGET_NAME}_Static ${_BUILD} ${_LIB}_Static)
+@@ -138,3 +135,7 @@
+ macro (cegui_add_dependency _TARGET_NAME _DEP_NAME)
++    # vcpkg's FreeType wrapper provides only the plural include variable.
++    if (NOT ${_DEP_NAME}_INCLUDE_DIR AND ${_DEP_NAME}_INCLUDE_DIRS)
++        set(${_DEP_NAME}_INCLUDE_DIR "${${_DEP_NAME}_INCLUDE_DIRS}")
++    endif()
+ # Optional additional arguments: "SCOPE" "IS_SYSTEM"
+     get_target_property(_DYNAMIC_EXISTS ${_TARGET_NAME} TYPE)

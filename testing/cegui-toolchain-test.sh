@@ -34,6 +34,20 @@ foreach(lib base base_Static internal internal_Static)
   add_library(${lib} STATIC "${CMAKE_BINARY_DIR}/probe.cpp")
 endforeach()
 cegui_target_link_libraries(base internal winmm debug DbgHelp)
+
+# vcpkg's FreeType wrapper supplies the plural include variable only.
+set(FREETYPE_INCLUDE_DIRS "${CMAKE_BINARY_DIR}/FreeType headers")
+file(WRITE "${FREETYPE_INCLUDE_DIRS}/ft2build.h" "#define TSC_FREETYPE_PROBE 1\n")
+file(WRITE "${CMAKE_BINARY_DIR}/font.cpp" [=[
+#include <ft2build.h>
+#ifndef TSC_FREETYPE_PROBE
+#error CEGUI picked up a system header instead of the selected FreeType
+#endif
+]=])
+foreach(lib font font_Static)
+  add_library(${lib} STATIC "${CMAKE_BINARY_DIR}/font.cpp")
+endforeach()
+cegui_add_dependency(font FREETYPE)
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/static-$<CONFIG>.txt"
   CONTENT "$<TARGET_GENEX_EVAL:base_Static,$<TARGET_PROPERTY:base_Static,LINK_LIBRARIES>>")
 
@@ -54,6 +68,7 @@ for config in Debug Release; do
         -DVCPKG_TARGET_TRIPLET=x64-windows -DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON \
         > "$scratch/$config.log" 2>&1 || { cat "$scratch/$config.log"; exit 1; }
     grep -Fq 'internal_Static;winmm' "$scratch/$config/static-$config.txt"
+    cmake --build "$scratch/$config" --config "$config" --target font font_Static
     command_file="$scratch/$config/cegui-prefix/tmp/cegui-cfgcmd.txt"
     grep -Fq -- "-DCMAKE_TOOLCHAIN_FILE:FILEPATH=$scratch/tool chain/example.cmake" "$command_file"
     grep -Fq -- '-DVCPKG_TARGET_TRIPLET=x64-windows' "$command_file"

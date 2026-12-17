@@ -1,5 +1,8 @@
 2026-12-17  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Use the FreeType include directories supplied by vcpkg
+		so both CEGUI libraries find ft2build.h on Visual Studio.
+		(by Lauri Ojansivu)
 	* Fix: Check for static CEGUI targets before linking so Visual
 		Studio builds use the Windows SDK libraries winmm and
 		DbgHelp by their original names. (by Lauri Ojansivu)
