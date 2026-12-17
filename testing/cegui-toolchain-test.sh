@@ -56,6 +56,10 @@ set(TSC_SOURCE_DIR "${CMAKE_SOURCE_DIR}")
 set(TSC_BINARY_DIR "${CMAKE_BINARY_DIR}")
 set(MSVC TRUE)
 include("${TSC_MODULE_DIR}/ProvideCEGUI.cmake")
+get_target_property(patch_commands cegui _EP_PATCH_COMMAND)
+if(NOT "${TSC_SOURCE_DIR}/../cegui-formatting.patch" IN_LIST patch_commands)
+  message(FATAL_ERROR "The CEGUI build skips the formatting writer patch")
+endif()
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/links-$<CONFIG>.txt"
   CONTENT "${CEGUI_LIBRARIES}")
 CMAKE

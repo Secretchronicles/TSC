@@ -1,6 +1,7 @@
 2026-12-17  Lauri Ojansivu  <x@xet7.org>
 
-	* Fix: Keep all eight CEGUI formatting XML writers available
+	* Fix: Apply the formatting patch in the bundled CEGUI build
+		to keep all eight XML writers available
 		when linking the game with Visual Studio 2022 and static
 		CEGUI. (by Lauri Ojansivu)
 	* Fix: Use && in the game loop so Visual Studio 2022 can
