@@ -1,5 +1,37 @@
 2026-12-17  Lauri Ojansivu  <x@xet7.org>
 
+	* Version 2.2.0-beta5.
+	* Choose Two players on the title screen to play split-screen
+		even in levels without a second starting point. The keyboard
+		controls the red player on the left and a gamepad controls
+		the yellow player on the right. A black line separates the
+		views. Remote players also have distinct colours.
+		(by Lauri Ojansivu)
+	* Use the arrow keys and Enter to navigate menus, tabs and
+		options. An arrow marks the selected title menu button.
+		Adjust gamepad menu direction independently of gameplay.
+		(by Lauri Ojansivu)
+	* Fix: Keep Windows menus visible over the title scene. Recover
+		missed clicks on macOS and correct vertical gamepad input
+		for the second local player. (by Lauri Ojansivu)
+	* Fix: Select multiplayer ports with one click. Give chat
+		recipients their own row and return focus to the message
+		field after sending. (by Lauri Ojansivu)
+	* Complete all 15 translation catalogs and add checks for
+		missing strings and colour tags. Honour the selected
+		language on macOS and display translated co-op inventories
+		in UTF-8. (by Lauri Ojansivu)
+	* Build, run and package TSC separately with build.sh or
+		build.bat. Choose Intel or Apple Silicon on macOS, and
+		MSYS2 or Visual Studio 2022 on Windows. Local builds
+		replace tsc/build. Visual Studio dependency output goes
+		to tsc/build/build.log. (by Lauri Ojansivu)
+	* Check that release builds replace each package and checksum.
+		Include Windows archives in missing-package checks.
+		(by Lauri Ojansivu)
+
+2026-12-17  Lauri Ojansivu  <x@xet7.org>
+
 	* Put Debian and Ubuntu dependencies first in the Linux menu.
 		Build and install the Flatpak in separate steps.
 		(by Lauri Ojansivu)
