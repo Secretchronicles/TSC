@@ -149,7 +149,7 @@ done
 # Exercise destructive build dispatch only inside the scratch checkout.
 mkdir -p scripts tsc/build tsc/testing build
 cp "$launcher" ./build.sh
-cp "$root/scripts/"{clean-build,windows-msys2,build-tsc,build-flatpak,run-tsc}.sh scripts/
+cp "$root/scripts/"{clean-build,windows-msys2,build-tsc,build-flatpak,install-flatpak,run-tsc}.sh scripts/
 touch tsc/CMakeLists.txt tsc/build/stale build/keep tsc/testing/run-tests.sh
 cat > bin/uname <<'STUB'
 #!/usr/bin/env bash
@@ -160,6 +160,11 @@ cat > bin/cmake <<'STUB'
 printf '%s %s\n' "$PWD" "$*" >> "$CMAKE_CALLS"
 STUB
 cp bin/cmake bin/flatpak-builder
+cat > bin/flatpak <<'STUB'
+#!/usr/bin/env bash
+echo "$*" >> "$CMAKE_CALLS"
+if [[ $1 == build-bundle ]]; then echo bundle > "$3"; fi
+STUB
 printf '#!/bin/sh\necho 2\n' > bin/nproc
 printf '#!/bin/sh\nexit 0\n' > bin/git
 chmod +x bin/*
@@ -181,9 +186,22 @@ cp bin/git tsc/build/stage/bin/tsc
 touch tsc/build/stale
 TEST_SYSTEM=Linux bash ./build.sh run-tsc
 test -f tsc/build/stale
-bash ./build.sh build-flatpak
+if bash ./build.sh install-flatpak; then exit 1; fi
+test -f tsc/build/stale
+: > "$CMAKE_CALLS"
+printf '1\n7\n' | bash ./build.sh > linux-menu
+grep -Fxq '  1) Install Debian or Ubuntu build dependencies' linux-menu
+grep -Fxq '  2) Build TSC' linux-menu
+grep -Fxq '  7) Build Flatpak' linux-menu
+grep -Fxq '  8) Install Flatpak' linux-menu
 test ! -e tsc/build/stale
-grep -Fq -- '--force-clean tsc/build org.secretchronicles.TSC.json' "$CMAKE_CALLS"
+grep -Fq -- '--repo=tsc/build/repo' "$CMAKE_CALLS"
+test -s tsc/build/TSC.flatpak
+if grep -q 'install' "$CMAKE_CALLS"; then exit 1; fi
+: > "$CMAKE_CALLS"
+printf '1\n8\n' | bash ./build.sh >/dev/null
+test -s tsc/build/TSC.flatpak
+test "$(cat "$CMAKE_CALLS")" = 'install --user --bundle tsc/build/TSC.flatpak'
 # Simulate the Mac architecture handoff, stopping before Homebrew setup.
 cp "$root/scripts/mac-architecture.sh" scripts/
 sed -e '/^log_dir=/,$d' -e 's|/usr/bin/arch |fake-arch |g' \

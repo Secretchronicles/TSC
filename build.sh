@@ -11,13 +11,14 @@ release_branch=devel
 topics=('Linux' 'macOS' 'Tests' 'Releases')
 # Topic number, command, label and optional Windows submenu.
 entries=(
+    '1|install-build-dependencies|Install Debian or Ubuntu build dependencies'
     '1|build-tsc|Build TSC'
     '1|run-tsc|Run TSC'
     '1|package-appimage|Package TSC to AppImage'
     '1|package-deb|Package TSC to Debian packages'
-    '1|install-build-dependencies|Install Debian or Ubuntu build dependencies'
     '1|install-flatpak-dependencies|Install Flatpak build dependencies'
-    '1|build-flatpak|Build and install the Flatpak'
+    '1|build-flatpak|Build Flatpak'
+    '1|install-flatpak|Install Flatpak'
     '2|build-mac|Build TSC for macOS'
     '2|run-mac-tsc|Run TSC for macOS'
     '2|package-mac|Package TSC to DMG and ZIP'
@@ -142,7 +143,7 @@ HELP
         require_no_args "$@"
         exec bash ./tsc/testing/run-tests.sh
         ;;
-    build-flatpak|install-build-dependencies|install-flatpak-dependencies)
+    build-flatpak|install-flatpak|install-build-dependencies|install-flatpak-dependencies)
         require_no_args "$@"
         exec bash "./scripts/$command.sh"
         ;;

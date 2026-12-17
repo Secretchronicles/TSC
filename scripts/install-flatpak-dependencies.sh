@@ -1,21 +1,8 @@
-#!/bin/bash
-
-# Debian 9
-
-git submodule init
-
-git submodule update
-
-sudo echo "deb http://ftp.debian.org/debian stretch-backports main" > /etc/apt/sources.list.d/backports.list
-
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+git submodule update --init --recursive
 sudo apt-get update
-
-sudo apt-get install -t stretch-backports flatpak flatpak-builder -y
-
-flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-
-flatpak install flathub org.gnome.Builder -y
-
-flatpak install flathub org.freedesktop.Sdk//18.08 -y
-
-flatpak install flathub org.freedesktop.Platform/x86_64/18.08 -y
+sudo apt-get install -y flatpak flatpak-builder ostree elfutils
+flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo
+flatpak install --user -y flathub org.freedesktop.Sdk//24.08 org.freedesktop.Platform//24.08

@@ -1,5 +1,8 @@
 2026-12-17  Lauri Ojansivu  <x@xet7.org>
 
+	* Put Debian and Ubuntu dependencies first in the Linux menu.
+		Build and install the Flatpak in separate steps.
+		(by Lauri Ojansivu)
 	* Group build.sh commands under Linux, macOS, Tests and
 		Releases. Keep Windows shortcuts to individual workflow
 		groups. (by Lauri Ojansivu)

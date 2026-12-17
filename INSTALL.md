@@ -86,13 +86,19 @@ Enter 0 to go back or exit. Use `./build.sh --list` for direct commands.
 The launchers call helpers under `scripts/`. Bash commands are also available
 through `build.bat --list` and `build.bat <command>` with Git Bash or MSYS2.
 
-On Linux, choose **Build TSC** and **Run TSC** under Linux.
+In the Linux menu, option 1 installs Debian or Ubuntu build dependencies.
+Options 2 and 3 build and run TSC.
 To package that build, choose Linux, then Package TSC to
 AppImage or Package TSC to Debian packages. The direct commands are
 `./build.sh package-appimage` and `./build.sh package-deb`. Both write
 to `dist/`. AppImage packaging uses wget, patchelf and squashfs-tools.
 Debian packaging uses dpkg and dpkg-dev. The existing `build-appimage`
 and `build-deb` commands still select hosted builds.
+
+For Flatpak, option 6 installs the build dependencies. Option 7
+(`./build.sh build-flatpak`) creates `tsc/build/TSC.flatpak`. Option 8
+(`./build.sh install-flatpak`) installs that bundle for the current user
+without rebuilding. Run it before another local build clears the bundle.
 
 The hosted commands require an authenticated GitHub CLI. Builds use the
 TSC repository's `devel` branch as it exists on GitHub:
