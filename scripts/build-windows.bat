@@ -2,20 +2,26 @@
 setlocal EnableExtensions DisableDelayedExpansion
 if not exist "tsc\CMakeLists.txt" exit /b 1
 if /i not "%~1"=="msys2" if /i not "%~1"=="vs2022" exit /b 1
-if not defined MSYS2_ROOT set "MSYS2_ROOT=C:\msys64"
-if exist "%MSYS2_ROOT%\usr\bin\bash.exe" goto ready
+call :findmsys
+if defined MSYS2_ROOT goto ready
 where choco >nul 2>nul
 if errorlevel 1 (
-    winget install --id MSYS2.MSYS2 --exact --location "%MSYS2_ROOT%" --accept-source-agreements --accept-package-agreements || exit /b 1
+    winget install --id MSYS2.MSYS2 --exact --location "%SystemDrive%\msys64" --accept-source-agreements --accept-package-agreements || exit /b 1
 ) else (
-    choco install msys2 -y --params "/InstallDir:%MSYS2_ROOT%" || exit /b 1
+    choco install msys2 -y || exit /b 1
 )
+call :findmsys
 :ready
 set "bash=%MSYS2_ROOT%\usr\bin\bash.exe"
-if not exist "%bash%" (
-    echo Set MSYS2_ROOT to the MSYS2 installation directory. 1>&2
-    exit /b 1
-)
+if not defined MSYS2_ROOT goto missing
+if not exist "%bash%" goto missing
+if not exist "%MSYS2_ROOT%\usr\bin\pacman.exe" goto missing
+echo Using MSYS2 at "%MSYS2_ROOT%"
+goto startmsys
+:missing
+echo Set MSYS2_ROOT to the MSYS2 installation directory. 1>&2
+exit /b 1
+:startmsys
 set "MSYSTEM=UCRT64"
 set "CHERE_INVOKING=1"
 set "MSYS2_PATH_TYPE=minimal"
@@ -90,3 +96,15 @@ powershell.exe -NoProfile -Command ^
     "if(Test-Path -LiteralPath tsc/build) {Remove-Item -LiteralPath tsc/build -Recurse -Force};" ^
     "New-Item -ItemType Directory -Path tsc/build | Out-Null"
 exit /b %errorlevel%
+
+:findmsys
+rem Respect an explicit root, even if it needs correcting.
+if defined MSYS2_ROOT exit /b 0
+if not defined ChocolateyToolsLocation set "ChocolateyToolsLocation=%SystemDrive%\tools"
+for %%D in ("%SystemDrive%\msys64" "%ChocolateyToolsLocation%\msys64" "%SystemDrive%\tools\msys64") do (
+    if exist "%%~D\usr\bin\bash.exe" if exist "%%~D\usr\bin\pacman.exe" (
+        set "MSYS2_ROOT=%%~D"
+        exit /b 0
+    )
+)
+exit /b 0

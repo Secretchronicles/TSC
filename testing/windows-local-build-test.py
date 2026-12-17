@@ -7,6 +7,18 @@ import tempfile
 from unittest.mock import patch
 
 root = Path(__file__).resolve().parents[1]
+launcher = (root / "scripts/build-windows.bat").read_text()
+before, after = launcher.split("choco install msys2 -y")
+assert "call :findmsys\nif defined MSYS2_ROOT goto ready" in before
+assert "call :findmsys\n:ready" in after
+lookup = launcher.split("\n:findmsys\n")[1]
+assert lookup.index("if defined MSYS2_ROOT exit /b 0") < lookup.index("for %%D")
+for directory in (r"%SystemDrive%\msys64", r"%SystemDrive%\tools\msys64",
+                  r"%ChocolateyToolsLocation%\msys64"):
+    assert f'"{directory}"' in lookup
+for program in ("bash", "pacman"):
+    assert rf'if exist "%%~D\usr\bin\{program}.exe"' in lookup
+
 menu = (root / "build.bat").read_text()
 assert r'bin\tsc.exe' in menu.split(':play\n')[1].split(':vs2022\n')[0]
 assert 'call scripts\\build-windows.bat %target%' in menu

@@ -53,7 +53,8 @@ On Windows 11 x64, run `build.bat` from the repository root. Use an
 Administrator command prompt for first-time system tool installation.
 Close the game and other MSYS2 shells before building. The build updates
 MSYS2 using pacman and installs missing tools with Chocolatey or WinGet.
-Set `MSYS2_ROOT` if MSYS2 is installed outside `C:\msys64`.
+The launcher checks `C:\msys64`, Chocolatey's configured tools directory
+and `C:\tools\msys64`. Set `MSYS2_ROOT` to override detection.
 
 1. `build.bat msys2` builds with UCRT64 and Ninja.
 2. `build.bat vs2022` builds with Visual Studio 2022 and the x64 C++
