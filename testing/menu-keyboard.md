@@ -3,6 +3,12 @@
 Use a temporary player profile so changed settings do not affect your game.
 Keep the pointer still while testing.
 
+On Windows 11, launch in a 1024 × 768 window. Check that the Menu panel,
+all eight buttons, the selection arrow, version and website stay visible
+over the moving title scene. Repeat after switching to full screen and
+back. The parchment logo alone is part of the scene and does not count
+as a visible menu.
+
 1. From Start, press Up to reach Quit, then Down to return to Start.
    Press Down to select Two players, Down again for Multiplayer, then
    Down and Enter to open Options.

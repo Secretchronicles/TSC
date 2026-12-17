@@ -161,6 +161,9 @@ void Video::Init_CEGUI(void)
 
     // create CEGUI renderer and system objects
     mp_cegui_renderer = &CEGUI::OpenGLRenderer::create();
+    // The title scene can leave depth and alpha tests enabled. Let CEGUI
+    // disable them for the overlay and restore the scene state afterwards.
+    mp_cegui_renderer->enableExtraStateSettings(true);
 #ifdef CEGUI_USE_EXPAT
     mp_cegui_xmlparser = new CEGUI::ExpatParser();
 #else
