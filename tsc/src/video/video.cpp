@@ -107,7 +107,6 @@ Video::Video(void)
     m_default_buffer = GL_BACK;
     m_max_texture_size = 512;
 
-    m_audio_init_failed = false;
     m_joy_init_failed = false;
     m_geometry_quality = Preferences::m_geometry_quality_default;
     m_texture_quality = Preferences::m_texture_quality_default;

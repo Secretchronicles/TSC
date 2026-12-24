@@ -219,8 +219,6 @@ namespace TSC {
         // max texture size
         GLint m_max_texture_size;
 
-        // if audio initialization failed
-        bool m_audio_init_failed;
         // if joystick initialization failed
         bool m_joy_init_failed;
 

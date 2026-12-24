@@ -308,9 +308,6 @@ void Preferences::Update(void)
     m_camera_hor_speed = pLevel_Manager->m_camera->m_hor_offset_speed;
     m_camera_ver_speed = pLevel_Manager->m_camera->m_ver_offset_speed;
 
-    m_audio_music = pAudio->m_music_enabled;
-    m_audio_sound = pAudio->m_sound_enabled;
-
     // if not default joy used
     if (m_joy_enabled && pJoystick->m_current_joystick != 999) {
         m_joy_name = pJoystick->Get_Name();
@@ -371,13 +368,6 @@ void Preferences::Apply_Video(uint16_t screen_w, uint16_t screen_h, uint8_t scre
 
 void Preferences::Apply_Audio(bool sound, bool music)
 {
-    // disable sound and music if the audio initialization failed
-    if (pVideo->m_audio_init_failed) {
-        m_audio_sound = false;
-        m_audio_music = false;
-        return;
-    }
-
     m_audio_sound = sound;
     m_audio_music = music;
 

@@ -196,7 +196,7 @@ namespace TSC {
         // current playing music filename
         boost::filesystem::path m_music_filename;
         // current playing music
-        sf::Music m_music;
+        std::optional<sf::Music> m_music;
 
         enum class FadeDirection { NONE, IN, OUT };
         FadeDirection m_fade_direction;

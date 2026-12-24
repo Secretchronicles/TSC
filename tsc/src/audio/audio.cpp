@@ -146,6 +146,27 @@ bool Audio::Init(void)
         return true;
     }
 
+    // Constructing sf::Music opens the shared SFML device, even before
+    // playback. Keep it alive for sound-only sessions too.
+    if (!m_music) {
+        try {
+            if (sf::PlaybackDevice::getDefaultDevice()) {
+                m_music.emplace();
+                if (!sf::PlaybackDevice::getDevice())
+                    m_music.reset();
+            }
+        }
+        catch (const std::exception& error) {
+            cerr << "Audio initialization failed: " << error.what() << endl;
+            m_music.reset();
+        }
+
+        if (!m_music) {
+            TSC_DEBUG_LOG("No playback device available, continuing without audio.\n");
+            return false;
+        }
+    }
+
     m_initialised = true;
 
     // music initialization
@@ -205,7 +226,9 @@ void Audio::Close(bool close_sound/*=true*/, bool close_music/*=true*/)
             m_music_enabled = false;
         }
 
-        m_initialised = false;
+        m_initialised = m_sound_enabled || m_music_enabled;
+        if (!m_initialised)
+            m_music.reset();
     }
 
     m_fade_direction = FadeDirection::NONE;
@@ -313,7 +336,7 @@ void Audio::Apply_Music_Cue_Points(const fs::path& filename, bool loops)
     std::string extra;
     if (!(input >> start_ms >> end_ms >> loop_start_ms >> loop_end_ms) || (input >> extra)
         || start_ms < 0 || start_ms > loop_start_ms || loop_start_ms >= loop_end_ms
-        || loop_end_ms > end_ms || sf::milliseconds(end_ms) > m_music.getDuration()) {
+        || loop_end_ms > end_ms || sf::milliseconds(end_ms) > m_music->getDuration()) {
         Report_Audio_File_Error(cue_file, _("Invalid music cue points. Playing the full track."));
         return;
     }
@@ -323,12 +346,12 @@ void Audio::Apply_Music_Cue_Points(const fs::path& filename, bool loops)
     if (loops) {
         const sf::Time loop_start = sf::milliseconds(loop_start_ms);
         const sf::Time loop_length = sf::milliseconds(loop_end_ms) - loop_start;
-        m_music.setLoopPoints({loop_start, loop_length});
+        m_music->setLoopPoints({loop_start, loop_length});
     }
     else {
         m_music_end_offset = end;
     }
-    m_music.setPlayingOffset(start);
+    m_music->setPlayingOffset(start);
 }
 
 bool Audio::Play_Music(fs::path filename, bool loops /* = false */, bool force /* = true */, unsigned int fadein_ms /* = 0 */, int volume_percent /* = 100 */)
@@ -360,7 +383,7 @@ bool Audio::Play_Music(fs::path filename, bool loops /* = false */, bool force /
         Halt_Music();
 
         // load the given music
-        if (!m_music.openFromFile(path_to_utf8(filename).c_str())) {
+        if (!m_music->openFromFile(path_to_utf8(filename).c_str())) {
             Report_Audio_File_Error(filename, _("Music file could not be loaded."));
 
             // failed to play
@@ -369,18 +392,18 @@ bool Audio::Play_Music(fs::path filename, bool loops /* = false */, bool force /
 
         m_music_track_volume_percent = volume_percent;
         Apply_Music_Cue_Points(filename, loops);
-        m_music.setLooping(loops);
+        m_music->setLooping(loops);
         // set up fade in
         if (fadein_ms) {
-            m_music.setVolume(0);
+            m_music->setVolume(0);
             m_fade_direction = FadeDirection::IN;
             m_fade_time_start = std::chrono::high_resolution_clock::now();
             m_fade_time_total = fadein_ms;
         }
         else {
-            m_music.setVolume(Effective_Music_Volume());
+            m_music->setVolume(Effective_Music_Volume());
         }
-        m_music.play();
+        m_music->play();
     }
     // music is playing and is not forced
     else {
@@ -484,7 +507,7 @@ void Audio::Pause_Music(void)
     }
 
     // if music is playing
-    m_music.pause();
+    m_music->pause();
 }
 
 void Audio::Resume_Music(void)
@@ -494,7 +517,7 @@ void Audio::Resume_Music(void)
     }
 
     if (Is_Music_Paused()) {
-        m_music.play();
+        m_music->play();
     }
 }
 
@@ -520,7 +543,7 @@ void Audio::Set_Music_Position(float position)
         return;
     }
 
-    m_music.setPlayingOffset(sf::seconds(position));
+    m_music->setPlayingOffset(sf::seconds(position));
 }
 
 bool Audio::Is_Music_Paused(void) const
@@ -529,7 +552,7 @@ bool Audio::Is_Music_Paused(void) const
         return false;
     }
 
-    return m_music.getStatus() == sf::SoundSource::Status::Paused;
+    return m_music->getStatus() == sf::SoundSource::Status::Paused;
 }
 
 bool Audio::Is_Music_Playing(void) const
@@ -538,7 +561,7 @@ bool Audio::Is_Music_Playing(void) const
         return false;
     }
 
-    return m_music.getStatus() == sf::SoundSource::Status::Playing;
+    return m_music->getStatus() == sf::SoundSource::Status::Playing;
 }
 
 void Audio::Halt_Music(void)
@@ -547,7 +570,7 @@ void Audio::Halt_Music(void)
         return;
     }
 
-    m_music.stop();
+    m_music->stop();
     m_fade_direction = FadeDirection::NONE;
 }
 
@@ -665,7 +688,7 @@ void Audio::Update(void)
     }
 
     if (m_music_end_offset != sf::Time::Zero && Is_Music_Playing()
-        && m_music.getPlayingOffset() >= m_music_end_offset) {
+        && m_music->getPlayingOffset() >= m_music_end_offset) {
         Halt_Music();
     }
 
@@ -685,17 +708,17 @@ void Audio::Update(void)
             if (m_fade_direction == FadeDirection::OUT) {
                 Halt_Music();
             }
-            m_music.setVolume(Effective_Music_Volume());
+            m_music->setVolume(Effective_Music_Volume());
             m_fade_direction = FadeDirection::NONE;
         } else {
             // update volume
             const float progress = static_cast<float>(passed_ms) / m_fade_time_total;
             const float gain = m_fade_direction == FadeDirection::OUT ? 1.0f - progress : progress;
-            m_music.setVolume(Effective_Music_Volume() * gain);
+            m_music->setVolume(Effective_Music_Volume() * gain);
         }
     } else {
         // make sure current volume is up-to-date
-        m_music.setVolume(Effective_Music_Volume());
+        m_music->setVolume(Effective_Music_Volume());
     }
 }
 

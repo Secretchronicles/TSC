@@ -438,7 +438,7 @@ void MenuOptions::Init_GUI_Audio(void)
     item->setTextColours(CEGUI::Colour(0, 0, 1));
     m_audio_combo_music->addItem(item);
 
-    if (pAudio->m_music_enabled) {
+    if (pPreferences->m_audio_music) {
         m_audio_combo_music->setText(UTF8_("On"));
     }
     else {
@@ -469,7 +469,7 @@ void MenuOptions::Init_GUI_Audio(void)
     item->setTextColours(CEGUI::Colour(1, 0.6f, 0.3f));
     m_audio_combo_sounds->addItem(item);
 
-    if (pAudio->m_sound_enabled) {
+    if (pPreferences->m_audio_sound) {
         m_audio_combo_sounds->setText(UTF8_("On"));
     }
     else {

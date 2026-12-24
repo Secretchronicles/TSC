@@ -121,6 +121,7 @@ run_script download_checksums_test "$here/../../testing/download-checksums-test.
 # An ordinary start is quiet. A first run has no preferences file and most
 # machines have no joystick, and both facts were reported as though something
 # had gone wrong - one of them on stderr, calling itself a Warning.
+run_script audio_device_test "$here/../../testing/audio-device-test.sh"
 run_script startup_messages_test "$here/../../testing/startup-messages-test.sh"
 
 if [ "$failures" -ne 0 ]; then

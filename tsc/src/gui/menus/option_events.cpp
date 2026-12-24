@@ -363,7 +363,7 @@ bool MenuOptions::Audio_Music_Select(const CEGUI::EventArgs& event)
         music_enabled = true;
     }
 
-    if (pAudio->m_music_enabled != music_enabled) {
+    if (pPreferences->m_audio_music != music_enabled) {
         pAudio->Toggle_Music();
     }
 
@@ -393,7 +393,7 @@ bool MenuOptions::Audio_Sound_Select(const CEGUI::EventArgs& event)
         sound_enabled = true;
     }
 
-    if (pAudio->m_sound_enabled != sound_enabled) {
+    if (pPreferences->m_audio_sound != sound_enabled) {
         pAudio->Toggle_Sounds();
     }
 
@@ -415,6 +415,7 @@ bool MenuOptions::Audio_Sound_Volume_Changed(const CEGUI::EventArgs& event)
 bool MenuOptions::Audio_Button_Reset_Clicked(const CEGUI::EventArgs& event)
 {
     pPreferences->Reset_Audio();
+    pAudio->Init();
     pAudio->m_music_volume = pPreferences->m_music_volume;
     pAudio->m_sound_volume = pPreferences->m_sound_volume;
     pAudio->Set_Music_Volume(pPreferences->m_music_volume);
