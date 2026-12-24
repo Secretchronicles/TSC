@@ -16,6 +16,7 @@
 
 #if defined(_WIN32)
 #include <windows.h>
+#include <cstdlib>
 #elif defined(__unix__)
 #include <limits.h>
 #endif
@@ -331,15 +332,18 @@ void ResourceManager::init_directories()
 {
     ////////// The (usually unwritable) game data directory //////////
 #ifdef _WIN32
-    // Windows has no standard pathes like Unix systems do. So
-    // instead determine the resource path relative to the running
-    // executable and force the user to use this directory layout.
-    wchar_t path_data[MAX_PATH];
-    if (GetModuleFileNameW(NULL, path_data, MAX_PATH) == 0)
-        throw(ConfigurationError("Failed to retrieve the executable's path from the Win32API!"));
-    std::string utf8_path = ucs2_to_utf8(path_data);
-
-    m_paths.game_data_dir = utf8_to_path(utf8_path).parent_path().parent_path() / utf8_to_path("share") / utf8_to_path("tsc");
+    // build.bat runs from the build tree with the source data directory.
+    const wchar_t* data_dir = _wgetenv(L"TSC_DATA_DIR");
+    if (data_dir && *data_dir) {
+        m_paths.game_data_dir = fs::path(data_dir);
+    }
+    else {
+        wchar_t path_data[MAX_PATH];
+        const auto length = GetModuleFileNameW(NULL, path_data, MAX_PATH);
+        if (!length || length >= MAX_PATH)
+            throw ConfigurationError("Failed to retrieve the executable's path from the Win32API!");
+        m_paths.game_data_dir = fs::path(path_data).parent_path().parent_path() / L"share" / L"tsc";
+    }
 
 #else
     // The path configured at build time is the normal answer, but it is not

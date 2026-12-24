@@ -1,5 +1,7 @@
 2026-12-24  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Honor TSC_DATA_DIR on Windows so build.bat can load
+		the GUI and game data without installing TSC. (by Lauri Ojansivu)
 	* Fix: Skip textures that fail to copy, ignore unknown main
 		menu actions and respect the Windows SDK's _WIN32_IE
 		definition on Visual Studio 2022. (by Lauri Ojansivu)

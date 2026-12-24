@@ -38,8 +38,8 @@ namespace TSC {
      * and the files created by the user. The game files directory is usually
      * not writeable; it is determined
      *
-     * a) on Windows by looking at the path of the running
-     * executable and applying "../../share/tsc" to it, or
+     * a) on Windows by $TSC_DATA_DIR when set and nonempty, otherwise
+     * by looking for ../share/tsc relative to the executable directory, or
      *
      * b) on any other system by Determine_Game_Data_Dir() in data_dir.hpp,
      * which prefers, in order, the $TSC_DATA_DIR environment variable, the
