@@ -1417,6 +1417,11 @@ msgstr "Kamera pystynopeus"
 msgid "Camera Ver Speed"
 msgstr "Kamera vaakanopeus"
 
+#: ../../src/gui/language_menu.hpp
+#, c-format
+msgid "Currently selected language: %s"
+msgstr "Valittu kieli: %s"
+
 #: ../../src/gui/menus/options.cpp:178 ../../src/objects/text_box.cpp:341
 msgid "Language"
 msgstr "Kieli"

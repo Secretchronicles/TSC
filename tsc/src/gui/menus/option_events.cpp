@@ -78,20 +78,6 @@ bool MenuOptions::Game_Camera_Ver_Select(const CEGUI::EventArgs& event)
     return true;
 }
 
-bool MenuOptions::Game_Language_Select(const CEGUI::EventArgs& event)
-{
-    const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
-    CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
-
-    if (!item || item->getID() >= m_language_codes.size())
-        return false;
-
-    // The closed combo box has its own editbox and does not inherit the item's font.
-    m_game_combo_language->getEditbox()->setFont(static_cast<CEGUI::ListboxTextItem*>(item)->getFont());
-    pPreferences->m_language = m_language_codes[item->getID()];
-    return true;
-}
-
 bool MenuOptions::Game_Menu_Level_Select(const CEGUI::EventArgs& event)
 {
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);

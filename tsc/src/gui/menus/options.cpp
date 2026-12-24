@@ -15,9 +15,7 @@
 */
 
 #include <algorithm>
-#include <map>
 #include "../../core/global_basic.hpp"
-#include "../chinese_font.hpp"
 #include "../../gui/menu_data.hpp"
 #include "../../audio/audio.hpp"
 #include "../../audio/text_speech.hpp"
@@ -28,6 +26,7 @@
 #include "../../core/framerate.hpp"
 #include "../../level/level.hpp"
 #include "../../core/i18n.hpp"
+#include "../language_menu.hpp"
 #include "../../core/math/size.hpp"
 #include "../../core/filesystem/filesystem.hpp"
 #include "../../core/filesystem/resource_manager.hpp"
@@ -37,24 +36,6 @@ using namespace std;
 namespace TSC {
 
 /* *** *** *** *** *** *** *** *** MenuOptions *** *** *** *** *** *** *** *** *** */
-
-static std::string Language_Label(const std::string& code)
-{
-    if (code.empty())
-        return _("default");
-
-    // Show each name in its own language regardless of the interface language.
-    static const std::map<std::string, std::string> names = {
-        {"de", "Deutsch"}, {"el", "Ελληνικά"}, {"en", "English"},
-        {"es", "Español"}, {"fi_FI", "Suomi"}, {"fr", "Français"},
-        {"gl_ES", "Galego"}, {"hu", "Magyar"}, {"it", "Italiano"},
-        {"nl", "Nederlands"}, {"nn", "Norsk nynorsk"}, {"pl", "Polski"},
-        {"pt_BR", "Português (Brasil)"}, {"ru", "Русский"},
-        {"tr", "Türkçe"}, {"zh_TW", "繁體中文"}
-    };
-    const auto name = names.find(code);
-    return name == names.end() ? code : name->second + " (" + code + ")";
-}
 
 MenuOptions::MenuOptions(void)
     : MenuBase()
@@ -100,6 +81,15 @@ void MenuOptions::Init_GUI(void)
     // tab game
     CEGUI::Window* tabwindow = Load_Translated_Layout("menu/tab_game.layout");
     m_tabcontrol->addTab(tabwindow);
+    auto* language_page = Load_Translated_Layout("menu/tab_language.layout");
+    m_tabcontrol->addTab(language_page);
+    std::vector<std::string> languages{"en"};
+    for (const auto& path : Get_Directory_Files(pResource_Manager->Get_Game_Translation_Directory(), ".none", true, false)) {
+        const auto code = path_to_utf8(path.filename());
+        if (code != "en" && File_Exists(path / "LC_MESSAGES" / TSC_GETTEXT_DOMAIN ".mo"))
+            languages.push_back(code);
+    }
+    LanguageMenu::Populate(*language_page, languages, I18N_Default_Locale(), pPreferences->m_language);
     // tab video
     tabwindow = Load_Translated_Layout("menu/tab_video.layout");
     m_tabcontrol->addTab(tabwindow);
@@ -201,41 +191,6 @@ void MenuOptions::Init_GUI_Game(void)
     m_game_spinner_camera_ver_speed->setCurrentValue(pLevel_Manager->m_camera->m_ver_offset_speed);
 
     m_game_spinner_camera_ver_speed->subscribeEvent(CEGUI::Spinner::EventValueChanged, CEGUI::Event::Subscriber(&MenuOptions::Game_Camera_Ver_Select, this));
-
-    // language
-    CEGUI::Window* text_language = static_cast<CEGUI::Window*>(p_root->getChild("options/window_options/tabcontrol_main/tab_game/game_text_language"));
-    text_language->setText(UTF8_("Language"));
-    CEGUI::Window* text_language_restart = p_root->getChild("options/window_options/tabcontrol_main/tab_game/game_text_language_restart");
-    text_language_restart->setText(UTF8_("Restart the game after changing the language."));
-
-    m_game_combo_language = static_cast<CEGUI::Combobox*>(p_root->getChild("options/window_options/tabcontrol_main/tab_game/game_combo_language"));
-
-    // Item IDs index the saved codes, independent of labels and list sorting.
-    m_language_codes = {"", "en"};
-    for (const auto& path : Get_Directory_Files(pResource_Manager->Get_Game_Translation_Directory(), ".none", true, false)) {
-        const auto code = path_to_utf8(path.filename());
-        if (code != "en")
-            m_language_codes.push_back(code);
-    }
-    std::sort(m_language_codes.begin() + 1, m_language_codes.end());
-
-    const auto& saved = pPreferences->m_language;
-    for (size_t i = 0; i < m_language_codes.size(); ++i) {
-        const auto& code = m_language_codes[i];
-        auto* chinese = code == "zh_TW" ? Traditional_Chinese_Font() : nullptr;
-        const auto label = code == "zh_TW" && !chinese ? "Traditional Chinese (zh_TW)" : Language_Label(code);
-        item = new CEGUI::ListboxTextItem(reinterpret_cast<const CEGUI::utf8*>(label.c_str()), static_cast<unsigned int>(i));
-        if (chinese)
-            item->setFont(chinese);
-        item->setTextColours(code.empty() ? CEGUI::Colour(0, 1, 0) : CEGUI::Colour(1, 1, 1));
-        m_game_combo_language->addItem(item);
-        if (code == saved || (saved == "fi" && code == "fi_FI")) {
-            m_game_combo_language->getEditbox()->setFont(item->getFont());
-            m_game_combo_language->setText(item->getText());
-        }
-    }
-
-    m_game_combo_language->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MenuOptions::Game_Language_Select, this));
 
     // menu level
     CEGUI::Window* text_menu_level = static_cast<CEGUI::Window*>(p_root->getChild("options/window_options/tabcontrol_main/tab_game/game_text_menu_level"));
@@ -757,6 +712,8 @@ void MenuOptions::Focus_Control(CEGUI::Window* control)
     if (!control)
         return;
 
+    if (dynamic_cast<CEGUI::RadioButton*>(control))
+        LanguageMenu::Reveal(*control);
     const auto rect = control->getUnclippedOuterRect().get();
     const auto origin = m_gui_window->getUnclippedOuterRect().get();
     const float x = std::max(0.0f, rect.left() - origin.left() - 26);
@@ -791,9 +748,12 @@ bool MenuOptions::Navigate_List(int direction)
 
     // Follow screen order, including each binding as an individual row.
     auto* page = m_tabcontrol->getTabContentsAtIndex(m_tabcontrol->getSelectedTabIndex());
+    const CEGUI::Window* container = page;
+    if (page->getName() == "tab_language")
+        container = static_cast<CEGUI::ScrollablePane*>(page->getChild("languages"))->getContentPane();
     std::vector<CEGUI::Window*> controls;
-    for (size_t i = 0; i < page->getChildCount(); ++i) {
-        auto* child = page->getChildAtIdx(i);
+    for (size_t i = 0; i < container->getChildCount(); ++i) {
+        auto* child = container->getChildAtIdx(i);
         if (!child->isVisible() || child->isEffectiveDisabled())
             continue;
         if (dynamic_cast<CEGUI::PushButton*>(child) || dynamic_cast<CEGUI::ToggleButton*>(child) ||
@@ -836,7 +796,9 @@ void MenuOptions::Item_Activated(int)
         return;
     }
     CEGUI::WindowEventArgs args(m_control);
-    if (auto* toggle = dynamic_cast<CEGUI::ToggleButton*>(m_control))
+    if (auto* radio = dynamic_cast<CEGUI::RadioButton*>(m_control))
+        radio->setSelected(true);
+    else if (auto* toggle = dynamic_cast<CEGUI::ToggleButton*>(m_control))
         toggle->setSelected(!toggle->isSelected());
     else if (dynamic_cast<CEGUI::PushButton*>(m_control))
         m_control->fireEvent(CEGUI::PushButton::EventClicked, args);

@@ -466,6 +466,7 @@ int main(int argc, char** argv)
                          layouts / "menu/savegame.layout",
                          layouts / "menu/options_main.layout",
                          layouts / "menu/tab_game.layout",
+                         layouts / "menu/tab_language.layout",
                          layouts / "menu/tab_video.layout",
                          layouts / "menu/tab_audio.layout",
                          layouts / "menu/tab_keyboard.layout",

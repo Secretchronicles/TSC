@@ -1,62 +1,87 @@
 #!/usr/bin/env bash
-# Check the menu labels and saved codes without opening a game window.
+# Exercise the Options language tab with the bundled CEGUI null renderer.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-scratch="$(mktemp -d "${TMPDIR:?}/tsc-language-menu.XXXXXX")"
+scratch="$(mktemp -d "${TMPDIR:?}/tsc-language.XXXXXX")"
 trap 'rm -rf "$scratch"' EXIT
-{
-cat <<'CPP'
+build="${1:-$PWD/tsc/build}"
+cegui="$build/cegui-install"
+cat > "$scratch/test.cpp" <<'CPP'
+#include <CEGUI/CEGUI.h>
+#include <CEGUI/RendererModules/Null/Renderer.h>
+#include <CEGUI/XMLParserModules/Expat/XMLParser.h>
+#include <CEGUI/ImageCodecModules/STB/ImageCodec.h>
+#define _(x) x
+#include "gui/language_menu.hpp"
 #include <cassert>
-#include <map>
-#include <string>
-#include <vector>
-#define _(text) text
-CPP
-sed -n '/^static std::string Language_Label(/,/^}/p' tsc/src/gui/menus/options.cpp
-cat <<'CPP'
-struct Item {
-    unsigned id;
-    unsigned getID() const { return id; }
-    unsigned getFont() const { return id; }
-};
-namespace CEGUI { using ListboxTextItem = Item; }
-struct Combo {
-    unsigned font = 0;
-    Combo* getEditbox() { return this; }
-    void setFont(unsigned value) { font = value; }
-};
-Combo combo, *m_game_combo_language = &combo;
-struct Preferences { std::string m_language; } prefs, *pPreferences = &prefs;
-std::vector<std::string> m_language_codes = {"", "en", "fi_FI", "zh_TW"};
-bool select_language(Item* item) {
-CPP
-sed -n '/^bool MenuOptions::Game_Language_Select(/,/^}/p' tsc/src/gui/menus/option_events.cpp |
-    sed -n '/if (!item/,$p'
-cat <<'CPP'
+#include <iostream>
+
 int main(int argc, char** argv) {
-    assert(Language_Label("") == "default");
-    assert(Language_Label("en") == "English (en)");
-    assert(Language_Label("fi_FI") == "Suomi (fi_FI)");
-    assert(Language_Label("el") == "Ελληνικά (el)");
-    assert(Language_Label("unknown") == "unknown");
-    for (int i = 1; i < argc; ++i) {
-        const std::string code = argv[i];
-        assert(Language_Label(code).find(" (" + code + ")") != std::string::npos);
-    }
-    Item english{1}, finnish{2}, automatic{0}, invalid{99};
-    Item chinese{3};
-    assert(select_language(&chinese) && prefs.m_language == "zh_TW" && combo.font == 3);
-    assert(select_language(&finnish) && combo.font == 2 && prefs.m_language == "fi_FI");
-    assert(!select_language(nullptr) && !select_language(&invalid));
-    assert(prefs.m_language == "fi_FI");
-    assert(select_language(&english) && prefs.m_language == "en");
-    assert(select_language(&automatic) && prefs.m_language.empty());
+    auto& renderer = CEGUI::NullRenderer::create();
+    renderer.setDisplaySize(CEGUI::Sizef(1024, 768));
+    CEGUI::ExpatParser parser;
+    CEGUI::STBImageCodec codec;
+    auto& system = CEGUI::System::create(renderer, nullptr, &parser, &codec);
+    auto* provider = static_cast<CEGUI::DefaultResourceProvider*>(system.getResourceProvider());
+    for (const char* group : {"fonts", "schemes", "looknfeels", "imagesets", "layouts"})
+        provider->setResourceGroupDirectory(group, std::string(argv[1]) + "/" + group);
+    CEGUI::Font::setDefaultResourceGroup("fonts");
+    CEGUI::ImageManager::setImagesetDefaultResourceGroup("imagesets");
+    CEGUI::WidgetLookManager::setDefaultResourceGroup("looknfeels");
+    CEGUI::SchemeManager::getSingleton().createFromFile("TSCLook256.scheme", "schemes");
+    auto& context = system.getDefaultGUIContext();
+    context.setDefaultFont("Ubuntu");
+    using namespace TSC::LanguageMenu;
+    auto& wm = CEGUI::WindowManager::getSingleton();
+    auto* root = wm.loadLayoutFromFile("menu/options_main.layout", "layouts");
+    context.setRootWindow(root);
+    auto* tabs = static_cast<CEGUI::TabControl*>(root->getChild("window_options/tabcontrol_main"));
+    tabs->addTab(wm.loadLayoutFromFile("menu/tab_game.layout", "layouts"));
+    auto* page = wm.loadLayoutFromFile("menu/tab_language.layout", "layouts");
+    tabs->addTab(page);
+    std::vector<std::string> codes(argv + 2, argv + argc);
+    assert(Resolve("fi", codes) == "fi_FI");
+    assert(Resolve("de_DE.UTF-8", codes) == "de");
+    assert(Resolve("unknown", codes) == "en");
+    assert(Name("unknown") == "unknown");
+    std::string saved;
+    Populate(*page, codes, "fi-FI", saved);
+    tabs->setSelectedTabAtIndex(1);
+    auto* summary = page->getChild("current_language");
+    assert(summary->getText() == "Currently selected language: Suomi");
+    auto* pane = static_cast<CEGUI::ScrollablePane*>(page->getChild("languages"));
+    auto* content = pane->getContentPane();
+    assert(content->getChildCount() == codes.size() + 1);
+    assert(content->getChildAtIdx(1)->getXPosition().d_offset > 0);
+    auto* first = static_cast<CEGUI::RadioButton*>(content->getChildAtIdx(0));
+    assert(first->isSelected() && saved.empty());
+    auto* english = static_cast<CEGUI::RadioButton*>(content->getChild("language_en"));
+    english->setSelected(true);
+    assert(saved == "en" && !first->isSelected());
+    assert(summary->getText() == "Currently selected language: English");
+    first->setSelected(true);
+    assert(saved.empty() && summary->getText() == "Currently selected language: Suomi");
+    auto* last = content->getChildAtIdx(codes.size());
+    std::cout << content->getChildCount() << " choices, last row bottom "
+              << last->getYPosition().d_offset + last->getPixelSize().d_height
+              << ", viewport " << pane->getPixelSize().d_height << std::endl;
+    pane->setSize(CEGUI::USize(CEGUI::UDim(0,480), CEGUI::UDim(0,110)));
+    Reveal(*last);
+    assert(pane->getVertScrollbar()->getScrollPosition() > 0);
+    Reveal(*first);
+    assert(pane->getVertScrollbar()->getScrollPosition() == 0);
+    CEGUI::System::destroy();
+    CEGUI::NullRenderer::destroy(renderer);
 }
 CPP
-} > "$scratch/test.cpp"
-"${CXX:-c++}" -std=c++17 "$scratch/test.cpp" -o "$scratch/test"
-codes=()
-for po in tsc/data/translations/*.po; do
-    codes+=("$(basename "$po" .po)")
+c++ -std=c++17 -DCEGUI_STATIC -Itsc/src -isystem "$cegui/include/cegui-0" \
+    "$scratch/test.cpp" -L"$cegui/lib" -lCEGUINullRenderer-0_Static \
+    -lCEGUIExpatParser_Static -lCEGUISTBImageCodec_Static -lCEGUIBase-0_Static -lCEGUICoreWindowRendererSet_Static \
+    $(pkg-config --libs freetype2 expat) -liconv -o "$scratch/test"
+gui="$PWD/tsc/data/gui"
+codes=(en)
+for file in tsc/data/translations/*.po; do
+    codes+=("$(basename "$file" .po)")
 done
-"$scratch/test" "${codes[@]}"
+cd "$scratch"
+./test "$gui" "${codes[@]}"

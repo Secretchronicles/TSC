@@ -1,5 +1,9 @@
 2026-12-25  Lauri Ojansivu  <x@xet7.org>
 
+	* Change: Move language selection to a separate Options tab.
+		Show the current language and a scrollable grid of native
+		language names. (by Lauri Ojansivu)
+
 	* Fix: Use an installed font for Traditional Chinese menus,
 		dialogs and the language picker. Fall back to English if
 		no suitable font is found. (by Lauri Ojansivu)

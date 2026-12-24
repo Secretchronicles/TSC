@@ -1412,6 +1412,11 @@ msgstr "Velocidad de cámara X"
 msgid "Camera Ver Speed"
 msgstr "Velocidad de cámara Y"
 
+#: ../../src/gui/language_menu.hpp
+#, c-format
+msgid "Currently selected language: %s"
+msgstr "Idioma seleccionado: %s"
+
 #: ../../src/gui/menus/options.cpp:178 ../../src/objects/text_box.cpp:341
 msgid "Language"
 msgstr "Idioma"

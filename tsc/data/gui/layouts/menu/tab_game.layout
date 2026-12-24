@@ -56,44 +56,22 @@
       <Property name="Area" value="{{0.01,0},{0.21,0},{0.3,0},{0.28,0}}"/>
       <Property name="BackgroundEnabled" value="False"/>
     </Window>
-    <Window type="TSCLook256/StaticText" name="game_text_language">
-      <Property name="Text" value="_Language"/>
-      <Property name="FrameEnabled" value="False"/>
-      <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-      <Property name="Area" value="{{0.01,0},{0.29,0},{0.3,0},{0.36,0}}"/>
-      <Property name="BackgroundEnabled" value="False"/>
-    </Window>
-    <Window type="TSCLook256/Combobox" name="game_combo_language">
-      <Property name="TooltipText" value="Select the game Language."/>
-      <Property name="ReadOnly" value="True"/>
-      <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-      <Property name="ClippedByParent" value="False"/>
-      <Property name="Area" value="{{0.3,0},{0.29,0},{0.65,0},{0.88,0}}"/>
-      <Property name="MaxTextLength" value="1073741823"/>
-    </Window>
-    <Window type="TSCLook256/StaticText" name="game_text_language_restart">
-      <Property name="FrameEnabled" value="False"/>
-      <Property name="BackgroundEnabled" value="False"/>
-      <Property name="HorzFormatting" value="WordWrapLeftAligned"/>
-      <Property name="Area" value="{{0.67,0},{0.29,0},{0.99,0},{0.51,0}}"/>
-      <Property name="MousePassThroughEnabled" value="True"/>
-    </Window>
     <Window type="TSCLook256/StaticText" name="game_text_menu_level">
       <Property name="Text" value="_Menu Level"/>
       <Property name="FrameEnabled" value="False"/>
       <Property name="MaxSize" value="{{1,0},{1,0}}"/>
-      <Property name="Area" value="{{0.01,0},{0.37,0},{0.3,0},{0.44,0}}"/>
+      <Property name="Area" value="{{0.01,0},{0.29,0},{0.3,0},{0.36,0}}"/>
       <Property name="BackgroundEnabled" value="False"/>
     </Window>
     <Window type="TSCLook256/Combobox" name="game_combo_menu_level">
       <Property name="TooltipText" value="Select the menu level."/>
       <Property name="MaxSize" value="{{1,0},{1,0}}"/>
       <Property name="ClippedByParent" value="False"/>
-      <Property name="Area" value="{{0.3,0},{0.37,0},{0.5,0},{0.68,0}}"/>
+      <Property name="Area" value="{{0.3,0},{0.29,0},{0.5,0},{0.6,0}}"/>
       <Property name="MaxTextLength" value="1073741823"/>
     </Window>
     <Window type="TSCLook256/Checkbox" name="game_read_text_boxes">
-      <Property name="Area" value="{{0.02,0},{0.48,0},{0.78,0},{0.55,0}}"/>
+      <Property name="Area" value="{{0.02,0},{0.40,0},{0.78,0},{0.47,0}}"/>
     </Window>
     <Window type="TSCLook256/Button" name="game_button_reset">
       <Property name="Text" value="_Reset"/>

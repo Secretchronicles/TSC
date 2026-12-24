@@ -40,6 +40,7 @@ namespace TSC {
 // set language
     void I18N_Set_Language(const std::string& default_language);
     std::string I18N_Get_Locale();
+    std::string I18N_Default_Locale();
     CEGUI::Window* Load_Translated_Layout(const CEGUI::String& filename);
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

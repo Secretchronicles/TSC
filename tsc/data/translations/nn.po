@@ -1339,6 +1339,11 @@ msgstr "Kamerafart vassrett"
 msgid "Camera Ver Speed"
 msgstr "Kamerafart loddrett"
 
+#: ../../src/gui/language_menu.hpp
+#, c-format
+msgid "Currently selected language: %s"
+msgstr "Valt språk: %s"
+
 #: ../../src/gui/menus/options.cpp:178 ../../src/objects/text_box.cpp:341
 msgid "Language"
 msgstr "Språk"

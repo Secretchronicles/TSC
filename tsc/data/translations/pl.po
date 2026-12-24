@@ -1339,6 +1339,11 @@ msgstr "Prędkość kamery w poziomie"
 msgid "Camera Ver Speed"
 msgstr "Prędkość kamery w pionie"
 
+#: ../../src/gui/language_menu.hpp
+#, c-format
+msgid "Currently selected language: %s"
+msgstr "Wybrany język: %s"
+
 #: ../../src/gui/menus/options.cpp:178 ../../src/objects/text_box.cpp:341
 msgid "Language"
 msgstr "Język"

@@ -1410,6 +1410,11 @@ msgstr "Kamera Hor Geschw."
 msgid "Camera Ver Speed"
 msgstr "Kamera Ver Geschw."
 
+#: ../../src/gui/language_menu.hpp
+#, c-format
+msgid "Currently selected language: %s"
+msgstr "Aktuell ausgewählte Sprache: %s"
+
 #: ../../src/gui/menus/options.cpp:178 ../../src/objects/text_box.cpp:341
 msgid "Language"
 msgstr "Sprache"

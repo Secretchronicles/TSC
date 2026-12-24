@@ -229,6 +229,18 @@ void I18N_Set_Language(const std::string& language)
 #endif
 }
 
+std::string I18N_Default_Locale()
+{
+#ifdef _WIN32
+    return Windows_Language("");
+#elif defined(__APPLE__)
+    return Mac_Display_Language();
+#else
+    const char* locale = setlocale(LC_MESSAGES, nullptr);
+    return locale ? locale : "";
+#endif
+}
+
 std::string I18N_Get_Locale()
 {
     std::string locale = selected_language;

@@ -206,6 +206,7 @@ void Preferences::Reset_All(void)
     // Game
     m_game_version = tsc_version;
 
+    m_language.clear();
     Reset_Game();
     Reset_Video();
     Reset_Audio();
@@ -220,7 +221,6 @@ void Preferences::Reset_All(void)
 
 void Preferences::Reset_Game(void)
 {
-    m_language = "";
     m_always_run = m_always_run_default;
     m_read_text_boxes = false;
     m_menu_level = "auto";

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GUILayout version="4">
+  <Window type="DefaultWindow" name="tab_language">
+    <Property name="Text" value="Language"/>
+    <Property name="InheritsAlpha" value="False"/>
+    <Property name="Area" value="{{0,0},{0,0},{1,0},{1,0}}"/>
+    <Window type="TSCLook256/StaticText" name="current_language">
+      <Property name="FrameEnabled" value="False"/>
+      <Property name="BackgroundEnabled" value="False"/>
+      <Property name="TextColours" value="FFFFE594"/>
+      <Property name="Area" value="{{0.025,0},{0,0},{0.98,0},{0.13,0}}"/>
+    </Window>
+    <Window type="TSCLook256/ScrollablePane" name="languages">
+      <Property name="Area" value="{{0.02,0},{0.13,0},{0.98,0},{0.87,0}}"/>
+    </Window>
+    <Window type="TSCLook256/StaticText" name="restart">
+      <Property name="Text" value="Restart the game after changing the language."/>
+      <Property name="FrameEnabled" value="False"/>
+      <Property name="BackgroundEnabled" value="False"/>
+      <Property name="HorzFormatting" value="WordWrapLeftAligned"/>
+      <Property name="Area" value="{{0.025,0},{0.87,0},{0.98,0},{1,0}}"/>
+    </Window>
+  </Window>
+</GUILayout>

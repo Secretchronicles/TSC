@@ -1336,6 +1336,11 @@ msgstr "鏡頭水平速度"
 msgid "Camera Ver Speed"
 msgstr "鏡頭垂直速度"
 
+#: ../../src/gui/language_menu.hpp
+#, c-format
+msgid "Currently selected language: %s"
+msgstr "目前選取的語言：%s"
+
 #: ../../src/gui/menus/options.cpp:178 ../../src/objects/text_box.cpp:341
 msgid "Language"
 msgstr "語言"

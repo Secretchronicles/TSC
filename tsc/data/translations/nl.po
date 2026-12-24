@@ -1339,6 +1339,11 @@ msgstr "Camera Hor Snelheid"
 msgid "Camera Ver Speed"
 msgstr "Camera Ver Snelheid"
 
+#: ../../src/gui/language_menu.hpp
+#, c-format
+msgid "Currently selected language: %s"
+msgstr "Geselecteerde taal: %s"
+
 #: ../../src/gui/menus/options.cpp:178 ../../src/objects/text_box.cpp:341
 msgid "Language"
 msgstr "Taal"

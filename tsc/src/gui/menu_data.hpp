@@ -240,7 +240,6 @@ namespace TSC {
         bool Game_Always_Run_Select(const CEGUI::EventArgs& event);
         bool Game_Camera_Hor_Select(const CEGUI::EventArgs& event);
         bool Game_Camera_Ver_Select(const CEGUI::EventArgs& event);
-        bool Game_Language_Select(const CEGUI::EventArgs& event);
         bool Game_Menu_Level_Select(const CEGUI::EventArgs& event);
         bool Game_Menu_Level_Text_Changed(const CEGUI::EventArgs& event);
         bool Game_Button_Reset_Game_Clicked(const CEGUI::EventArgs& event);
@@ -288,8 +287,6 @@ namespace TSC {
         CEGUI::Combobox* m_game_combo_always_run;
         CEGUI::Spinner* m_game_spinner_camera_hor_speed;
         CEGUI::Spinner* m_game_spinner_camera_ver_speed;
-        CEGUI::Combobox* m_game_combo_language;
-        std::vector<std::string> m_language_codes;
         CEGUI::Combobox* m_game_combo_menu_level;
         // game editor
         CEGUI::Combobox* m_game_combo_editor_show_item_images;
