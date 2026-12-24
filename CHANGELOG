@@ -3,8 +3,8 @@
 	* Fix: Load translations from the selected local build on
 		macOS and Linux. Follow the macOS display language when
 		the player has not selected a language. (by Lauri Ojansivu)
-	* Change: Suggest closing apps to free up RAM after a trace
-		trap in the macOS run menu. (by Lauri Ojansivu)
+	* Change: Suggest closing apps to free up RAM and rebooting
+		if needed after a trace trap in the macOS run menu. (by Lauri Ojansivu)
 	* Fix: Check config.xml by its file attributes on Windows so
 		View and Delete accept existing files. Report the full path
 		when the file is missing. (by Lauri Ojansivu)

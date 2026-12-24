@@ -27,7 +27,7 @@ choose_mac_architecture() {
         printf '\n%s TSC for macOS\n' "$action"
         if [[ "$action" == Run ]]; then
             echo 'If you see "trace trap" at startup, try closing some apps to free up RAM,'
-            echo 'then start TSC again.'
+            echo 'then start TSC again. If that does not help, reboot and start TSC.'
         fi
         printf '  1) amd64 (Intel)\n  2) arm64 (Apple Silicon)\n'
         if [[ "$action" == Build ]]; then

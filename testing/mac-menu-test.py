@@ -36,4 +36,5 @@ assert select("Run", "q", "--amd64") == "result=amd64\n"
 
 run_menu = select("Run", "q")
 assert '"trace trap"' in run_menu and "closing some apps to free up RAM" in run_menu
+assert "If that does not help, reboot and start TSC." in run_menu
 assert "trace trap" not in select("Build", "q")
