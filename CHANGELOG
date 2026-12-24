@@ -1,5 +1,8 @@
 2026-12-25  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Keep the Windows speech check outside the linker
+		flag regression test. (by Lauri Ojansivu)
+
 	* Fix: Release partially parsed campaigns, preferences and
 		image settings on failure. Free texture backups after
 		interrupted video resets. (by Lauri Ojansivu)

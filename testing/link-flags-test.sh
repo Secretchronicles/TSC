@@ -101,9 +101,11 @@ fi
 # Read the detection BLOCK, not a window of N lines around a match: the
 # `if (WIN32)` that links iconv/intl/ws2_32 sits a few lines below and has
 # nothing to do with this, and a -A20 window swept it up.
-block="$(awk '/include\(CheckCXXSourceCompiles\)/ { inside = 1 }
-              inside { print }
-              inside && /LINK_FLAGS/ { exit }' "$cmakelists")"
+# Other checks (including Windows speech) also use CheckCXXSourceCompiles.
+# Start at the include belonging to the linker probe.
+block="$(awk '/include\(CheckCXXSourceCompiles\)/ { section = ""; inside = 1 }
+              inside { section = section $0 "\n" }
+              inside && /LINK_FLAGS/ && /TSC_LINK_TRIM_FLAG/ { printf "%s", section; exit }' "$cmakelists")"
 
 if [ -z "$block" ]; then
     fail "could not find the detection block at all"
