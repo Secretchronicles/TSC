@@ -34,7 +34,9 @@ assert '%%~aF' in config and 'if /i "%config_attrs:~0,1%"=="d" goto config_inval
 assert config.index("choice /c YN") < config.index('del "%config_file%"')
 assert "if errorlevel 2 goto menu_or_done" in config
 
-assert 'echo Building TSC took %minutes%min %seconds%sec' in menu
+assert 'set "build_label=MSYS2 Windows"' in menu
+assert 'set "build_label=Visual Studio 2022"' in menu
+assert 'echo Building TSC %build_label% version took %minutes%min %seconds%sec' in menu
 if os.name == "nt":
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
@@ -45,7 +47,8 @@ if os.name == "nt":
             result = subprocess.run(["cmd", "/d", "/c", "build.bat", target],
                                     cwd=folder, capture_output=True, text=True)
             assert result.returncode == status
-            assert "Building TSC took 0min " in result.stdout
+            label = "Visual Studio 2022" if target == "vs2022" else "MSYS2 Windows"
+            assert f"Building TSC {label} version took 0min " in result.stdout
 
 # On Windows also exercise the actual cmd.exe path checks and pager.
 if os.name == "nt":

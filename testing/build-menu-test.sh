@@ -210,7 +210,7 @@ if MSYSTEM=MINGW64 bash ./build.sh build-tsc; then exit 1; fi
 test ! -e "$CMAKE_CALLS"
 test -f tsc/build/stale
 MSYSTEM=UCRT64 bash ./build.sh build-tsc > timing
-grep -Exq 'Building TSC took [0-9]+min [0-9]+sec' timing
+grep -Exq 'Building TSC MSYS2 Windows version took [0-9]+min [0-9]+sec' timing
 test ! -e tsc/build/stale
 grep -Fq -- "$PWD/tsc/build -S .. -B . -G Ninja" "$CMAKE_CALLS"
 grep -Fq -- "-DCMAKE_BUILD_TYPE=Debug -DCMAKE_INSTALL_PREFIX=$PWD/tsc/build/stage" "$CMAKE_CALLS"
@@ -219,7 +219,7 @@ cp bin/git tsc/build/tsc.exe
 MSYSTEM=UCRT64 bash ./build.sh run-tsc
 touch tsc/build/stale
 TEST_SYSTEM=Linux bash ./build.sh build-tsc > timing
-grep -Exq 'Building TSC took [0-9]+min [0-9]+sec' timing
+grep -Exq 'Building TSC Linux version took [0-9]+min [0-9]+sec' timing
 test ! -e tsc/build/stale
 grep -Fq -- "-S tsc -B tsc/build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_INSTALL_PREFIX=$PWD/tsc/build/stage" "$CMAKE_CALLS"
 if grep -q -- '--install' "$CMAKE_CALLS"; then exit 1; fi
@@ -269,7 +269,7 @@ STUB
 chmod +x bin/fake-arch
 touch tsc/build/stale
 TEST_SYSTEM=Darwin bash ./build.sh build-mac --arch both > timing
-grep -Exq 'Building TSC took [0-9]+min [0-9]+sec' timing
+grep -Exq 'Building TSC macOS arm64 and amd64 versions took [0-9]+min [0-9]+sec' timing
 test ! -e tsc/build/stale
 test -f tsc/build/arm64-marker
 test -f tsc/build/x86_64/x86_64-marker
@@ -278,7 +278,10 @@ cp bin/git tsc/build/x86_64/tsc
 touch tsc/build/x86_64/{cmake_install.cmake,CMakeCache.txt}
 bash ./build.sh install-mac --arch amd64
 grep -Fq -- "--install $PWD/tsc/build/x86_64 --prefix $PWD/tsc/build/x86_64/stage" "$CMAKE_CALLS"
-TEST_SYSTEM=Darwin bash ./build.sh build-mac --arch amd64
+printf '2\n' | TEST_SYSTEM=Darwin bash ./build.sh build-tsc > timing
+grep -Eq 'Building TSC macOS arm64 version took [0-9]+min [0-9]+sec' timing
+TEST_SYSTEM=Darwin bash ./build.sh build-mac --arch amd64 > timing
+grep -Exq 'Building TSC macOS amd64 version took [0-9]+min [0-9]+sec' timing
 test -f tsc/build/x86_64-marker
 test ! -e tsc/build/x86_64
 test ! -e tsc/build/arm64-marker
@@ -296,8 +299,8 @@ done
 # Timing must not turn a failed build into a success.
 echo 'exit 17' > scripts/build-mac.sh
 status=0
-bash ./build.sh build-mac > timing || status=$?
+TEST_SYSTEM=Darwin bash ./build.sh build-mac --arch arm64 > timing || status=$?
 test "$status" = 17
-grep -Exq 'Building TSC took [0-9]+min [0-9]+sec' timing
+grep -Exq 'Building TSC macOS arm64 version took [0-9]+min [0-9]+sec' timing
 
 echo 'build menu: dispatch, selectors, scoped cancellation, and failure handling passed'

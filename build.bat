@@ -158,9 +158,11 @@ goto done
 
 :vs2022
 set "target=vs2022"
+set "build_label=Visual Studio 2022"
 goto build
 :msys2
 set "target=msys2"
+set "build_label=MSYS2 Windows"
 :build
 call :clock_centiseconds started
 call scripts\build-windows.bat %target%
@@ -169,7 +171,7 @@ call :clock_centiseconds finished
 rem Allow for a build crossing midnight.
 set /a "elapsed=(finished-started+8640000) %% 8640000 / 100"
 set /a "minutes=elapsed / 60, seconds=elapsed %% 60"
-echo Building TSC took %minutes%min %seconds%sec
+echo Building TSC %build_label% version took %minutes%min %seconds%sec
 if not "%build_status%"=="0" goto failed
 echo TSC ready. Choose 3 to run, I to install, or 8 or 9 to package.
 set "result=0"

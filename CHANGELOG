@@ -1,5 +1,9 @@
 2026-12-25  Lauri Ojansivu  <x@xet7.org>
 
+	* Change: Name the build target in elapsed time messages,
+		including the selected macOS architecture and Windows
+		toolchain. (by Lauri Ojansivu)
+
 	* Fix: Keep the Windows speech check outside the linker
 		flag regression test. (by Lauri Ojansivu)
 

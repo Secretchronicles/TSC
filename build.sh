@@ -181,8 +181,25 @@ require_no_args() {
 }
 
 start_build_timer() {
+    build_label="$1"
     SECONDS=0
-    trap 'elapsed=$SECONDS; printf "Building TSC took %dmin %dsec\n" "$((elapsed / 60))" "$((elapsed % 60))"' EXIT
+    trap 'elapsed=$SECONDS; printf "Building TSC %s took %dmin %dsec\n" "$build_label" "$((elapsed / 60))" "$((elapsed % 60))"' EXIT
+}
+
+build_mac() {
+    if [[ "$(uname -s)" != Darwin ]]; then
+        echo "This script requires macOS." >&2
+        exit 1
+    fi
+    source ./scripts/mac-architecture.sh
+    choose_mac_architecture Build "$@"
+    shift "$arch_args"
+    case "$TSC_MAC_ARCH" in
+        both) start_build_timer "macOS arm64 and amd64 versions" ;;
+        x86_64|amd64) start_build_timer "macOS amd64 version" ;;
+        arm64) start_build_timer "macOS arm64 version" ;;
+    esac
+    bash ./scripts/build-mac.sh --arch "$TSC_MAC_ARCH" "$@"
 }
 
 case "$command" in
@@ -203,18 +220,19 @@ HELP
         ;;
     build-tsc)
         require_no_args "$@"
-        start_build_timer
-        case "$(uname -s)" in
-            Darwin) bash ./scripts/build-mac.sh ;;
+        system="$(uname -s)"
+        case "$system" in
+            Darwin) build_mac ;;
             MINGW*|MSYS*|CYGWIN*)
                 if [[ "${MSYSTEM:-}" != UCRT64 ]]; then
                     echo 'Run ./build.sh build-tsc in the MSYS2 UCRT64 shell after installing the dependencies in INSTALL.md.' >&2
                     exit 1
                 fi
+                start_build_timer "MSYS2 Windows version"
                 bash scripts/clean-build.sh
                 bash scripts/windows-msys2.sh Debug
                 ;;
-            *) bash ./scripts/build-tsc.sh ;;
+            *) start_build_timer "$system version"; bash ./scripts/build-tsc.sh ;;
         esac
         ;;
     package-appimage|package-deb)
@@ -226,8 +244,7 @@ HELP
         exec cmake --install tsc/build --prefix "$PWD/tsc/build/stage"
         ;;
     build-mac)
-        start_build_timer
-        bash ./scripts/build-mac.sh "$@"
+        build_mac "$@"
         ;;
     run-tsc|run-mac-tsc|install-mac|package-mac)
         exec bash "./scripts/$command.sh" "$@"
