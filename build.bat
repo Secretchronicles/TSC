@@ -72,24 +72,45 @@ goto config
 :delete_config
 set "config_action=delete"
 :config
-if not defined APPDATA goto failed
-set "config_file=%APPDATA%\tsc\config.xml"
-if exist "%config_file%\." goto failed
-if not exist "%config_file%" (
-    echo No TSC config file at "%config_file%".
-    goto menu_or_done
+if not defined APPDATA (
+    echo Error: APPDATA is not set. Cannot locate the TSC config file. 1>&2
+    goto config_error
 )
+set "config_file=%APPDATA%\tsc\config.xml"
+if not exist "%config_file%" (
+    echo Error: TSC config file "%config_file%" does not exist. 1>&2
+    goto config_error
+)
+rem Check the actual attributes. A trailing backslash and dot can resolve to the file itself.
+for %%F in ("%config_file%") do set "config_attrs=%%~aF"
+if not defined config_attrs goto config_invalid
+if /i "%config_attrs:~0,1%"=="d" goto config_invalid
 if "%config_action%"=="view" (
-    more < "%config_file%"
+    more "%config_file%"
+    if errorlevel 1 (
+        echo Error: Could not view "%config_file%". 1>&2
+        goto config_error
+    )
     goto menu_or_done
 )
 echo Close TSC first. This resets all settings in "%config_file%".
 choice /c YN /n /m "Delete this file? [Y/N] "
 if errorlevel 2 goto menu_or_done
 if not errorlevel 1 goto menu_or_done
-del /q "%config_file%"
-if exist "%config_file%" goto failed
+del "%config_file%"
+if exist "%config_file%" (
+    echo Error: Could not delete "%config_file%". 1>&2
+    goto config_error
+)
 echo Deleted "%config_file%".
+goto menu_or_done
+
+:config_invalid
+echo Error: "%config_file%" is not a regular file. 1>&2
+:config_error
+set "result=1"
+goto done
+
 :menu_or_done
 set "result=0"
 goto done

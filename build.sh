@@ -77,8 +77,12 @@ config_action() {
         return 1
     fi
     if [[ ! -f "$config_file" ]]; then
-        printf 'No TSC config file at %s.\n' "$config_file"
-        return 0
+        if [[ -e "$config_file" ]]; then
+            printf 'Error: %s is not a regular file.\n' "$config_file" >&2
+        else
+            printf 'Error: TSC config file "%s" does not exist.\n' "$config_file" >&2
+        fi
+        return 1
     fi
     if [[ "$1" == view-* ]]; then
         more "$config_file"
@@ -151,7 +155,7 @@ if [[ $# == 0 || "$1" == --menu ]]; then
         if (( choice )); then
             command="${commands[choice - 1]}"
             if [[ "$command" == view-* ]]; then
-                config_action "$command" || echo 'Could not view TSC settings.' >&2
+                config_action "$command" || true
                 continue
             fi
             set --

@@ -25,11 +25,43 @@ assert r'D. Delete TSC config file at "%APPDATA%\tsc\config.xml"' in menu
 assert menu.index(r'V. View TSC config file at "%APPDATA%\tsc\config.xml"') < menu.index("D. Delete TSC")
 assert "choice /c 123456789IVDQ" in menu and "if errorlevel 12 goto delete_config" in menu
 assert "if errorlevel 11 goto view_config" in menu
-assert 'more < "%config_file%"\n    goto menu_or_done' in menu
-delete_config = menu.split("\n:delete_config\n")[1].split("\n:install\n")[0]
-assert r'set "config_file=%APPDATA%\tsc\config.xml"' in delete_config
-assert delete_config.index("choice /c YN") < delete_config.index('del /q "%config_file%"')
-assert "if errorlevel 2 goto menu_or_done" in delete_config
+config = menu.split("\n:config\n")[1].split("\n:install\n")[0]
+assert r'set "config_file=%APPDATA%\tsc\config.xml"' in config
+assert r'%config_file%\.' not in config
+assert config.index('if not exist "%config_file%"') < config.index('more "%config_file%"')
+assert 'does not exist. 1>&2' in config
+assert '%%~aF' in config and 'if /i "%config_attrs:~0,1%"=="d" goto config_invalid' in config
+assert config.index("choice /c YN") < config.index('del "%config_file%"')
+assert "if errorlevel 2 goto menu_or_done" in config
+
+# On Windows also exercise the actual cmd.exe path checks and pager.
+if os.name == "nt":
+    with tempfile.TemporaryDirectory() as tmp:
+        appdata = Path(tmp) / "Player & Settings"
+        xml = appdata / "tsc" / "config.xml"
+        xml.parent.mkdir(parents=True)
+
+        def config_command(action, answer="", expected=0):
+            result = subprocess.run(
+                ["cmd.exe", "/d", "/c", "build.bat", action], cwd=root,
+                env=dict(os.environ, APPDATA=str(appdata)), input=answer,
+                text=True, capture_output=True, timeout=15, errors="replace")
+            assert result.returncode == expected, result
+            return result.stdout + result.stderr
+
+        for action in ("view-config", "delete-config"):
+            assert "does not exist" in config_command(action, expected=1)
+        xml.write_text("<settings/>\n")
+        assert "<settings/>" in config_command("view-config")
+        config_command("delete-config", "N\n")
+        assert xml.is_file()
+        config_command("delete-config", "Y\n")
+        assert not xml.exists()
+        xml.mkdir()
+        (xml / "keep").touch()
+        assert "not a regular file" in config_command("delete-config", "Y\n", expected=1)
+        assert (xml / "keep").exists()
+
 for section in ("Hosted packages", "Workflow management", "Releases"):
     assert f'call :bash --menu "{section}"' in menu
 assert "call :bash test" in menu

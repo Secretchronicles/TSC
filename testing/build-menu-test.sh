@@ -109,7 +109,10 @@ if printf '5\n99\n' | bash "$launcher" >/dev/null; then exit 1; fi
     check_config "$HOME/Library/Preferences/TSC/config.xml" 2 6
     export TSC_TEST_OS=Linux
     check_config "$HOME/.config/tsc/config.xml" 1 13
-    bash "$launcher" delete-config </dev/null | grep -F 'No TSC config file' >/dev/null
+    for action in view-config delete-config; do
+        if bash "$launcher" "$action" </dev/null 2> config-error; then exit 1; fi
+        grep -Fq "TSC config file \"$HOME/.config/tsc/config.xml\" does not exist" config-error
+    done
     export XDG_CONFIG_HOME="$HOME/custom & config"
     check_config "$XDG_CONFIG_HOME/tsc/config.xml" 1 13
     check_config "$HOME/.var/app/org.secretchronicles.TSC/config/tsc/config.xml" 1 15
