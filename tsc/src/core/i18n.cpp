@@ -87,6 +87,23 @@ CEGUI::Window* Load_Translated_Layout(const CEGUI::String& filename)
 }
 
 #ifdef _WIN32
+static std::string Windows_Language(const std::string& saved)
+{
+    if (!saved.empty())
+        return saved == "fi" ? "fi_FI" : saved;
+
+    // The display language can differ from the regional date/number format.
+    wchar_t name[LOCALE_NAME_MAX_LENGTH];
+    const LCID ui = MAKELCID(GetUserDefaultUILanguage(), SORT_DEFAULT);
+    const int length = LCIDToLocaleName(ui, name, LOCALE_NAME_MAX_LENGTH, 0);
+    if (length <= 1)
+        return {};
+
+    std::string locale(name, name + length - 1);
+    std::replace(locale.begin(), locale.end(), '-', '_');
+    return locale;
+}
+
 int Get_Windows_Primary_Language(const std::string& language)
 {
     if (language.compare("en") == 0) {
@@ -150,11 +167,14 @@ int Get_Windows_Sub_Language(const std::string& language)
 
 void I18N_Set_Language(const std::string& language)
 {
-    selected_language = language;
 #ifdef _WIN32
-    _putenv_s("LANGUAGE", language.c_str());
-    int primary_language = Get_Windows_Primary_Language(language);
-    int sub_language = Get_Windows_Sub_Language(language);
+    selected_language = Windows_Language(language);
+    _putenv_s("LANGUAGE", selected_language.c_str());
+    if (language.empty())
+        return;
+
+    int primary_language = Get_Windows_Primary_Language(selected_language);
+    int sub_language = Get_Windows_Sub_Language(selected_language);
     if (primary_language == LANG_FINNISH)
         sub_language = SUBLANG_DEFAULT;
 
@@ -167,8 +187,8 @@ void I18N_Set_Language(const std::string& language)
     else {
         TSC_DEBUG_LOG("Translation locale set to " << primary_language << " " << sub_language << "\n");
     }
-    //putenv(("LANG=" + std::string(_nl_locale_name_default())).c_str());
 #else
+    selected_language = language;
     setenv("LANGUAGE", language.c_str(), 1);
 #endif
 }
