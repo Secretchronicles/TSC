@@ -105,11 +105,6 @@ namespace TSC {
 // Clear the complete input event queue
     void Clear_Input_Events(void);
 
-    /* Preload the common sounds into the sound manager
-     * draw_gui : if set use the loading screen gui for drawing
-     */
-    void Preload_Sounds(bool draw_gui = false);
-
 /// Add a <property> node below the given XML node.
     void Add_Property(xmlpp::Element* p_element, const Glib::ustring& name, const Glib::ustring& value);
 

@@ -21,22 +21,12 @@
 using namespace TSC;
 using namespace std;
 
-PreferencesLoader::PreferencesLoader()
-    : xmlpp::SaxParser()
-{
-    mp_preferences = NULL;
-}
+PreferencesLoader::PreferencesLoader() = default;
+PreferencesLoader::~PreferencesLoader() = default;
 
-PreferencesLoader::~PreferencesLoader()
+Preferences* PreferencesLoader::Release_Preferences()
 {
-    // Do not delete the Preferences instance — it is
-    // used by the caller and deleted by him.
-    mp_preferences = NULL;
-}
-
-TSC::Preferences* PreferencesLoader::Get_Preferences()
-{
-    return mp_preferences;
+    return mp_preferences.release();
 }
 
 /***************************************
@@ -55,7 +45,7 @@ void PreferencesLoader::on_start_document()
     if (mp_preferences)
         throw RestartedXmlParserError();
 
-    mp_preferences = new Preferences();
+    mp_preferences = std::make_unique<Preferences>();
     mp_preferences->m_config_filename = m_preferences_file;
 }
 

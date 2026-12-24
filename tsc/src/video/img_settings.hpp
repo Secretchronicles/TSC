@@ -21,6 +21,7 @@
 #include "../core/file_parser.hpp"
 #include "../video/gl_surface.hpp"
 #include "../core/math/rect.hpp"
+#include <memory>
 #include <vector>
 
 namespace TSC {
@@ -93,7 +94,7 @@ namespace TSC {
         virtual bool HandleMessage(const std::string* parts, unsigned int count, unsigned int line);
 
         // temp settings used for loading
-        ImageSettingsData* m_settings_temp;
+        std::unique_ptr<ImageSettingsData> m_settings_temp;
         // load base settings
         bool m_load_base;
 

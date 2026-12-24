@@ -271,7 +271,6 @@ void ImageSettingsData::Apply_Base(const ImageSettingsData* base_settings_data)
 ImageSettingsParser::ImageSettingsParser(void)
     : Fileparser()
 {
-    m_settings_temp = NULL;
     m_load_base = true;
 }
 
@@ -289,13 +288,11 @@ ImageSettingsData* ImageSettingsParser::Get(const boost::filesystem::path& filen
 ImageSettingsData* ImageSettingsParser::Read(const fs::path& filename, bool load_base_settings)
 {
     m_load_base = load_base_settings;
-    m_settings_temp = new ImageSettingsData();
+    m_settings_temp = std::make_unique<ImageSettingsData>();
     m_settings_temp->m_dependencies.push_back(fs::absolute(filename));
 
     Parse(filename);
-    ImageSettingsData* settings = m_settings_temp;
-    m_settings_temp = NULL;
-    return settings;
+    return m_settings_temp.release();
 }
 
 bool ImageSettingsParser::HandleMessage(const std::string* parts, unsigned int count, unsigned int line)

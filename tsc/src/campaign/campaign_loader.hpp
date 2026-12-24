@@ -15,6 +15,7 @@
 
 #ifndef TSC_CAMPAIGN_LOADER_HPP
 #define TSC_CAMPAIGN_LOADER_HPP
+#include <memory>
 #include "../core/global_game.hpp"
 #include "../core/xml_attributes.hpp"
 #include "campaign_manager.hpp"
@@ -30,10 +31,8 @@ namespace TSC {
         // bare xmlpp’s parse_file() that accepts a Glib::ustring —
         // this function sets some internal members.
         virtual void parse_file(boost::filesystem::path filename);
-        // After finishing parsing, contains a pointer to a Campaign
-        // instance. This pointer must be freed by you. Returns NULL
-        // before parsing.
-        Campaign* Get_Campaign();
+        // Transfer ownership only after parsing succeeds.
+        Campaign* Release_Campaign();
 
     protected: // SAX parser callbacks
         virtual void on_start_document();
@@ -44,7 +43,7 @@ namespace TSC {
         void Handle_Information();
         void Handle_Target();
 
-        Campaign* mp_campaign;
+        std::unique_ptr<Campaign> mp_campaign;
         boost::filesystem::path m_campaignfile;
         XmlAttributes m_current_properties;
     };

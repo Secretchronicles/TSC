@@ -20,22 +20,12 @@ using namespace TSC;
 
 using namespace std;
 
-CampaignLoader::CampaignLoader()
-    : xmlpp::SaxParser()
-{
-    mp_campaign = NULL;
-}
+CampaignLoader::CampaignLoader() = default;
+CampaignLoader::~CampaignLoader() = default;
 
-CampaignLoader::~CampaignLoader()
+Campaign* CampaignLoader::Release_Campaign()
 {
-    // Do not delete the Campaign instance — it is used by the
-    // caller and deleted by him.
-    mp_campaign = NULL;
-}
-
-Campaign* CampaignLoader::Get_Campaign()
-{
-    return mp_campaign;
+    return mp_campaign.release();
 }
 
 /***************************************
@@ -53,7 +43,7 @@ void CampaignLoader::on_start_document()
     if (mp_campaign)
         throw(RestartedXmlParserError());
 
-    mp_campaign = new Campaign();
+    mp_campaign = std::make_unique<Campaign>();
 }
 
 void CampaignLoader::on_end_document()

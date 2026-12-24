@@ -54,7 +54,7 @@ namespace TSC {
         /* Return a software texture copy
          * only_filename: if set doesn't save the software texture but only the filename
         */
-        SavedTexture* Get_Software_Texture(bool only_filename = false);
+        std::unique_ptr<SavedTexture> Get_Software_Texture(bool only_filename = false);
         // Load a software texture
         void Load_Software_Texture(SavedTexture* soft_tex);
 

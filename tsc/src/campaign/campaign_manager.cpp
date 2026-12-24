@@ -158,7 +158,7 @@ Campaign* CampaignManager::Load_Campaign(const fs::path& filename)
     parser.parse_file(filename);
 
     TSC_DEBUG_LOG("Loaded campaign file: " << path_to_utf8(filename) << "\n");
-    auto* campaign = parser.Get_Campaign();
+    auto* campaign = parser.Release_Campaign();
     campaign->m_filename = filename;
     return campaign;
 }

@@ -120,7 +120,7 @@ Preferences* Preferences::Load_From_File(fs::path filename)
     PreferencesLoader loader;
     loader.parse_file(filename);
 
-    return loader.Get_Preferences();
+    return loader.Release_Preferences();
 }
 
 void Preferences::Save(void)

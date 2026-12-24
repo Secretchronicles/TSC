@@ -18,6 +18,7 @@
 #define TSC_IMG_MANAGER_HPP
 
 #include <array>
+#include <memory>
 
 #include "../core/global_basic.hpp"
 #include "../video/video.hpp"
@@ -53,7 +54,7 @@ namespace TSC {
         GLint m_wrap_t;
     };
 
-    typedef vector<SavedTexture*> SavedTextureList;
+    typedef vector<std::unique_ptr<SavedTexture>> SavedTextureList;
     typedef vector<GLSurface*> GLSurfaceList;
 
     /* *** *** *** *** *** *** ImageManager *** *** *** *** *** *** *** *** *** *** *** */

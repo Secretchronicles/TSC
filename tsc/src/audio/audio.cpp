@@ -215,6 +215,11 @@ void Audio::Close(bool close_sound/*=true*/, bool close_music/*=true*/)
             }
 
             m_active_sounds.clear();
+            m_level_sounds_loaded = false;
+            // The channels no longer reference these decoded samples. Reload
+            // effects on demand if the player switches sound back on.
+            if (pSound_Manager)
+                pSound_Manager->Delete_All();
 
             m_max_sounds = 0;
             m_sound_enabled = false;
@@ -240,6 +245,76 @@ static fs::path Resolve_Sound_Path(const fs::path& filename)
     if (filename.is_absolute() || File_Exists(filename))
         return filename;
     return pResource_Manager->Get_Game_Sounds_Directory() / filename;
+}
+
+void Audio::Preload_Level_Sounds()
+{
+    if (!m_sound_enabled || m_level_sounds_loaded)
+        return;
+
+    // Warm up frequent effects before gameplay. Menu, map and save sounds
+    // are cached on first use by Play_Sound.
+    static constexpr const char* effects[] = {
+        "wall_hit.wav",
+        "player/dead.ogg",
+        "itembox_get.ogg",
+        "itembox_set.ogg",
+        "player/pickup_item.wav",
+        "player/jump_small.ogg",
+        "player/jump_small_power.ogg",
+        "player/jump_big.ogg",
+        "player/jump_big_power.ogg",
+        "player/jump_ghost.ogg",
+        "player/powerdown.ogg",
+        "player/ghost_end.ogg",
+        "player/run_stop.ogg",
+        "enter_pipe.ogg",
+        "leave_pipe.ogg",
+        "item/star_kill.ogg",
+        "item/fireball.ogg",
+        "item/iceball.wav",
+        "item/ice_kill.wav",
+        "item/fireball_explode.wav",
+        "item/fireball_repelled.wav",
+        "item/fireball_explosion.wav",
+        "item/iceball_explosion.wav",
+        "item/fireplant.ogg",
+        "item/jewel_1.ogg",
+        "item/jewel_2.ogg",
+        "item/live_up.ogg",
+        "item/live_up_2.ogg",
+        "item/mushroom.ogg",
+        "item/mushroom_ghost.ogg",
+        "item/mushroom_blue.wav",
+        "item/moon.ogg",
+        "item/empty_box.wav",
+        "enemy/eato/die.ogg",
+        "enemy/gee/die.ogg",
+        "enemy/furball/die.ogg",
+        "enemy/boss/furball/hit.wav",
+        "enemy/boss/furball/hit_failed.wav",
+        "enemy/flyon/die.ogg",
+        "enemy/krush/die.ogg",
+        "ambient/thunder_1.ogg",
+        "enemy/larry/red/die.ogg",
+        "enemy/rokko/activate.wav",
+        "enemy/rokko/hit.wav",
+        "enemy/spika/move.ogg",
+        "enemy/thromp/hit.ogg",
+        "enemy/thromp/die.ogg",
+        "enemy/army/hit.ogg",
+        "enemy/army/shell/hit.ogg",
+        "enemy/army/stand_up.wav",
+        "enemy/boss/turtle/big_hit.ogg",
+        "enemy/boss/turtle/shell_attack.ogg",
+        "enemy/boss/turtle/power_up.ogg",
+        "sprout_1.ogg",
+        "stomp_1.ogg",
+        "stomp_4.ogg",
+    };
+    for (const auto* effect : effects)
+        Get_Sound_File(utf8_to_path(effect));
+    m_level_sounds_loaded = true;
 }
 
 Sound* Audio::Get_Sound_File(fs::path filename) const

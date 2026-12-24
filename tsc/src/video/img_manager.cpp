@@ -175,17 +175,15 @@ void ImageManager::Restore_Textures(bool draw_gui /* = false */)
     }
 
     unsigned int loaded_files = 0;
-    unsigned int file_count = m_saved_textures.size();
+    // If restoration throws, discard the remaining backups with this call.
+    SavedTextureList backups;
+    backups.swap(m_saved_textures);
+    unsigned int file_count = backups.size();
 
     // load back into hardware textures
-    for (SavedTextureList::iterator itr = m_saved_textures.begin(); itr != m_saved_textures.end(); ++itr) {
-        // get saved texture
-        SavedTexture* soft_tex = (*itr);
-
-        // load it
-        soft_tex->m_base->Load_Software_Texture(soft_tex);
-        // delete
-        delete soft_tex;
+    for (auto& backup : backups) {
+        backup->m_base->Load_Software_Texture(backup.get());
+        backup.reset();
 
         // count files
         loaded_files++;
@@ -198,8 +196,6 @@ void ImageManager::Restore_Textures(bool draw_gui /* = false */)
             Loading_Screen_Draw();
         }
     }
-
-    m_saved_textures.clear();
 }
 
 void ImageManager::Delete_Image_Textures(void)
@@ -220,6 +216,9 @@ bool ImageManager::Delete(size_t array_num, bool delete_data)
         return false;
 
     auto* surface = objects[array_num];
+    // A pending restore must never write through a removed surface.
+    m_saved_textures.erase(std::remove_if(m_saved_textures.begin(), m_saved_textures.end(),
+        [surface](const auto& backup) { return backup->m_base == surface; }), m_saved_textures.end());
     auto image = m_images_by_path.find(path_to_utf8(surface->m_path));
     objects.erase(objects.begin() + array_num);
     if (image != m_images_by_path.end() && image->second == surface) {
@@ -259,6 +258,7 @@ void ImageManager::Delete_Hardware_Textures(void)
 
 void ImageManager::Delete_All(void)
 {
+    m_saved_textures.clear();
     // stops GLSurface destructor from checking if GL texture id still in use
     Delete_Image_Textures();
     ObjectManager<GLSurface>::Delete_All();

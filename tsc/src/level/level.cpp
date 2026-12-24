@@ -785,6 +785,8 @@ void Level::Enter(const GameMode old_mode /* = MODE_NOTHING */)
         return;
     }
 
+    pAudio->Preload_Level_Sounds();
+
     const bool resuming = old_mode == MODE_MENU && pActive_Camera == pLevel_Manager->m_camera &&
                           pActive_Camera->m_sprite_manager == m_sprite_manager;
     Set_Sprite_Manager();

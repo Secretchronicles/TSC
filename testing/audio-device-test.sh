@@ -38,7 +38,16 @@ struct Preferences {
     bool m_audio_sound = true, m_audio_music = true;
     static constexpr int m_music_volume_default = 50, m_sound_volume_default = 50;
 } preferences, *pPreferences = &preferences;
+struct SoundManager {
+    int clears = 0;
+    void Delete_All() { ++clears; }
+} sounds, *pSound_Manager = &sounds;
+const char* utf8_to_path(const char* path) { return path; }
 struct Audio {
+    bool m_level_sounds_loaded = false;
+    int requests = 0;
+    void Preload_Level_Sounds();
+    void Get_Sound_File(const char*) { ++requests; }
     using AudioSoundList = vector<int*>;
     AudioSoundList m_active_sounds;
     enum class FadeDirection { NONE };
@@ -61,6 +70,7 @@ cat <<'CPP'
 CPP
 sed -n '/^Audio::Audio(void)/,/^}/p; /^Audio::~Audio(void)/,/^}/p;
         /^bool Audio::Init(/,/^}/p; /^void Audio::Close(/,/^}/p;
+        /^void Audio::Preload_Level_Sounds(/,/^}/p;
         /^void Audio::Halt_Music(/,/^}/p' tsc/src/audio/audio.cpp
 cat <<'CPP'
 int main() {
@@ -94,8 +104,21 @@ int main() {
     assert(audio.m_sound_enabled && !audio.m_music_enabled);
     preferences.m_audio_music = true;
     assert(audio.Init() && audio.m_music_enabled && audio.m_sound_enabled);
+    assert(sounds.clears == 0 && audio.requests == 0);
+    audio.Preload_Level_Sounds();
+    const int count = audio.requests;
+    audio.Preload_Level_Sounds();
+    assert(count > 0 && audio.requests == count);
+    audio.m_active_sounds.push_back(new int(1));
     preferences.m_audio_sound = false;
     assert(audio.Init() && audio.m_music_enabled && !audio.m_sound_enabled);
+    assert(audio.m_active_sounds.empty() && sounds.clears == 1);
+    audio.Preload_Level_Sounds();
+    assert(audio.requests == count);
+    preferences.m_audio_sound = true;
+    assert(audio.Init());
+    audio.Preload_Level_Sounds();
+    assert(audio.requests == 2 * count);
     audio.Close();
     assert(!audio.m_music && !audio.m_initialised);
 }

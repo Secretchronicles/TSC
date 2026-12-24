@@ -1,5 +1,14 @@
 2026-12-25  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Release partially parsed campaigns, preferences and
+		image settings on failure. Free texture backups after
+		interrupted video resets. (by Lauri Ojansivu)
+
+	* Change: Upload resized pixels directly and use the same
+		buffer for the PNG cache. Defer sound preloading until
+		level entry and release samples when sound effects are
+		disabled. (by Lauri Ojansivu)
+
 	* Fix: Check speech support with the MinGW compiler instead
 		of linking a host SDK library of the wrong architecture.
 		Keep the toolchain DLL path for packaging. (by Lauri Ojansivu)

@@ -752,9 +752,6 @@ void Init_Game(void)
     // Upload fire particles while loading so the first impact can reuse them.
     pImage_Manager->Fireball_Frames();
 
-    TSC_DEBUG_LOG("Preloading sounds...\n");
-    Preload_Sounds(true);
-    TSC_DEBUG_LOG("Done preloading sounds.\n");
     Loading_Screen_Exit();
 }
 

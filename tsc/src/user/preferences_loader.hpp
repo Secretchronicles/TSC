@@ -15,6 +15,7 @@
 
 #ifndef TSC_PREFERENCES_LOADER_HPP
 #define TSC_PREFERENCES_LOADER_HPP
+#include <memory>
 #include "../core/global_game.hpp"
 #include "../core/xml_attributes.hpp"
 #include "preferences.hpp"
@@ -33,7 +34,8 @@ namespace TSC {
         // Parse the file given by path.
         virtual void parse_file(boost::filesystem::path filename);
 
-        Preferences* Get_Preferences();
+        // Transfer ownership only after parsing succeeds.
+        Preferences* Release_Preferences();
 
     protected:
         // SAX parser callbacks
@@ -45,7 +47,7 @@ namespace TSC {
         void handle_property(const std::string& name, const std::string& value);
 
         // The preferences we’re building
-        Preferences* mp_preferences;
+        std::unique_ptr<Preferences> mp_preferences;
         // The file we’re parsing
         boost::filesystem::path m_preferences_file;
         // The <property> results we found before the current tag

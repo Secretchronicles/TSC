@@ -109,16 +109,9 @@ namespace TSC {
         GLSurface* Get_Surface(boost::filesystem::path filename, bool print_errors = true);
 
         // Software image
-        class SoftwareImage {
-        public:
-            SoftwareImage(void)
-            {
-                m_sf_image = NULL;
-                m_settings = NULL;
-            };
-
-            sf::Image* m_sf_image;
-            ImageSettingsData* m_settings;
+        struct SoftwareImage {
+            std::unique_ptr<sf::Image> m_sf_image;
+            std::unique_ptr<ImageSettingsData> m_settings;
             bool m_used_fallback = false; /// The sprite's own PNG replaced an unreadable base.
             bool m_from_cache = false;
             boost::filesystem::path m_cache_png_path; /// The cache path for the sprite’s resolved PNG name.
@@ -126,7 +119,6 @@ namespace TSC {
         };
 
         /* Load and return the software image with the settings data
-         * The returned image should be deleted if not used anymore but not the settings data which is managed
          * load_settings : enable file settings if set to 1
          * print_errors : print errors if image couldn't be created or loaded
         */
@@ -146,14 +138,14 @@ namespace TSC {
          * use the result instead (nullptr on copy failure).
          * This function takes ownership of p_sf_image.
         */
-        sf::Image* Convert_To_Final_Software_Image(sf::Image* p_sf_image) const;
+        std::unique_ptr<sf::Image> Convert_To_Final_Software_Image(std::unique_ptr<sf::Image> p_sf_image) const;
 
         /* Convert an SFML image to a GL image
          * surface : the source SFML image which will be auto-deleted.
          * mipmap : create texture mipmaps
          * force_width/height : force the given width and height
         */
-        GLSurface* Create_Texture(sf::Image* p_sf_image, bool mipmap = false, unsigned int force_width = 0, unsigned int force_height = 0, const boost::filesystem::path& cache_path = {}, bool from_cache = false) const;
+        GLSurface* Create_Texture(std::unique_ptr<sf::Image> p_sf_image, bool mipmap = false, unsigned int force_width = 0, unsigned int force_height = 0, const boost::filesystem::path& cache_path = {}, bool from_cache = false) const;
 
         /* Copy pixels to the bound GL texture
          * mipmap : create texture mipmaps

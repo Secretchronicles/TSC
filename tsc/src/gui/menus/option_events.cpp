@@ -327,10 +327,7 @@ bool MenuOptions::Audio_Hz_Select(const CEGUI::EventArgs& event)
     Draw_Static_Text(_("Reloading"), &green, NULL, false);
     // reload
     pAudio->Close();
-    pSound_Manager->Delete_All();
     pAudio->Init();
-    // todo : add sound manager function to reload sounds and music when needed
-    Preload_Sounds();
 
     return true;
 }

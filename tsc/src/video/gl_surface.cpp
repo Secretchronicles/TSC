@@ -230,9 +230,9 @@ std::shared_ptr<const sf::Texture> GLSurface::Get_Particle_Texture()
     return m_particle_texture;
 }
 
-SavedTexture* GLSurface::Get_Software_Texture(bool only_filename /* = false */)
+std::unique_ptr<SavedTexture> GLSurface::Get_Software_Texture(bool only_filename /* = false */)
 {
-    SavedTexture* soft_tex = new SavedTexture();
+    auto soft_tex = std::make_unique<SavedTexture>();
 
     // hardware texture to software texture
     if (!only_filename) {

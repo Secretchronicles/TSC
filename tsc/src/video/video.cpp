@@ -616,8 +616,8 @@ void Video::Init_Image_Cache(bool recreate /* = false */)
 
         // load software image
         SoftwareImage software_image = Load_Image(filename);
-        sf::Image* p_sf_image = software_image.m_sf_image;
-        const std::unique_ptr<ImageSettingsData> settings(software_image.m_settings);
+        auto& p_sf_image = software_image.m_sf_image;
+        const auto& settings = software_image.m_settings;
 
         // failed to load image
         if (!p_sf_image) {
@@ -637,17 +637,16 @@ void Video::Init_Image_Cache(bool recreate /* = false */)
                 TSC_DEBUG_LOG("Info : " << cache_filename
                               << " has no image settings and will not get cached\n");
             }
-            delete p_sf_image;
             continue;
         }
 
         // create final image
-        p_sf_image = Convert_To_Final_Software_Image(p_sf_image);
+        p_sf_image = Convert_To_Final_Software_Image(std::move(p_sf_image));
         if (!p_sf_image)
             continue;
 
         // get final size for this resolution
-        SizeInt size = settings->Get_Surface_Size(p_sf_image);
+        SizeInt size = settings->Get_Surface_Size(p_sf_image.get());
         int new_width = size.m_width;
         int new_height = size.m_height;
 
@@ -656,8 +655,6 @@ void Video::Init_Image_Cache(bool recreate /* = false */)
 
         // does not need to be downsampled
         if (new_width >= p_sf_image->getSize().x && new_height >= p_sf_image->getSize().y) {
-            delete p_sf_image;
-            p_sf_image = NULL;
             continue;
         }
 
@@ -668,7 +665,7 @@ void Video::Init_Image_Cache(bool recreate /* = false */)
                                         p_sf_image->getSize().y, image_downsampled.data(),
                                         new_width, new_height);
 
-        delete p_sf_image;
+        p_sf_image.reset();
 
         if (downsampled && !software_image.m_used_fallback) {
             fs::create_directories(cache_filename.parent_path(), error);
@@ -948,9 +945,9 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
     }
 
     SoftwareImage software_image = SoftwareImage();
-    sf::Image* p_sf_image = new sf::Image();
+    auto p_sf_image = std::make_unique<sf::Image>();
     bool successfully_loaded = false;
-    ImageSettingsData* settings = NULL;
+    std::unique_ptr<ImageSettingsData> settings;
     const bool explicit_settings = Lowercase_File_Extension(filename) == ".settings";
     auto settings_file = filename;
     fs::path final_png_path;
@@ -977,7 +974,7 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
         settings_file = Find_File_With_Extension(settings_file, ".settings");
 
         if (is_regular_candidate(settings_file)) {
-            settings = pSettingsParser->Get(settings_file);
+            settings.reset(pSettingsParser->Get(settings_file));
             if (!settings->m_base.empty()) {
                 source_png = png_for_path(fs::absolute(settings->m_base, settings->m_base_dir));
                 if (!settings->m_base.is_absolute()) {
@@ -1040,21 +1037,15 @@ Video::SoftwareImage Video::Load_Image(boost::filesystem::path filename, bool lo
     }
 
     if (!successfully_loaded) {
-        if (settings) {
-            delete settings;
-            settings = NULL;
-        }
-
         if (print_errors) {
             cerr << "Error loading image : " << path_to_utf8(filename) << endl << endl;
         }
 
-        delete p_sf_image;
         return software_image;
     }
 
-    software_image.m_sf_image = p_sf_image;
-    software_image.m_settings = settings;
+    software_image.m_sf_image = std::move(p_sf_image);
+    software_image.m_settings = std::move(settings);
     software_image.m_real_png_path = final_png_path;
     return software_image;
 }
@@ -1068,8 +1059,8 @@ GLSurface* Video::Load_GL_Surface(boost::filesystem::path filename, bool use_set
 
     // load software image
     SoftwareImage software_image = Load_Image(filename, use_settings, print_errors);
-    sf::Image* p_sf_image = software_image.m_sf_image;
-    ImageSettingsData* settings = software_image.m_settings;
+    auto& p_sf_image = software_image.m_sf_image;
+    const auto& settings = software_image.m_settings;
 
     // final surface
     GLSurface* image = NULL;
@@ -1077,7 +1068,7 @@ GLSurface* Video::Load_GL_Surface(boost::filesystem::path filename, bool use_set
     // with settings
     if (settings) {
         // get the size
-        SizeInt size = settings->Get_Surface_Size(p_sf_image);
+        SizeInt size = settings->Get_Surface_Size(p_sf_image.get());
         Apply_Max_Texture_Size(size.m_width, size.m_height);
         // get basic settings surface
         fs::path cache_path;
@@ -1089,14 +1080,13 @@ GLSurface* Video::Load_GL_Surface(boost::filesystem::path filename, bool use_set
             if (software_image.m_real_png_path == cache_path)
                 cache_path.clear();
         }
-        image = Create_Texture(p_sf_image, settings->m_mipmap, size.m_width, size.m_height, cache_path, software_image.m_from_cache);
+        image = Create_Texture(std::move(p_sf_image), settings->m_mipmap, size.m_width, size.m_height, cache_path, software_image.m_from_cache);
         // apply settings
         settings->Apply(image);
-        delete settings;
     }
     // without settings
     else {
-        image = Create_Texture(p_sf_image);
+        image = Create_Texture(std::move(p_sf_image));
     }
     // set filenames
     if (image) {
@@ -1118,7 +1108,7 @@ GLSurface* Video::Load_GL_Surface(boost::filesystem::path filename, bool use_set
  * is expanded to a size that fits the power-of-2 rule; the newly created
  * pixels are set to transparency.
  */
-sf::Image* Video::Convert_To_Final_Software_Image(sf::Image* p_sf_image) const
+std::unique_ptr<sf::Image> Video::Convert_To_Final_Software_Image(std::unique_ptr<sf::Image> p_sf_image) const
 {
     // get power of two size
     sf::Vector2u cursize = p_sf_image->getSize();
@@ -1128,25 +1118,20 @@ sf::Image* Video::Convert_To_Final_Software_Image(sf::Image* p_sf_image) const
     // if it needs to be changed
     if (width != cursize.x || height != cursize.y) {
         // create power of 2 surface
-        sf::Image* new_image = new sf::Image();
+        auto new_image = std::make_unique<sf::Image>();
         new_image->resize(sf::Vector2u(width, height), sf::Color::Transparent);
         // copy over the old image into the new one (i.e., blit it onto it)
         if (!new_image->copy(*p_sf_image, {0, 0})) {
             cerr << "Error copying image into padded texture" << endl;
-            delete new_image;
-            delete p_sf_image;
             return nullptr;
         }
-        // delete original surface
-        delete p_sf_image;
-        // set new surface
-        p_sf_image = new_image;
+        return new_image;
     }
 
     return p_sf_image;
 }
 
-GLSurface* Video::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = false */, unsigned int force_width /* = 0 */, unsigned int force_height /* = 0 */, const fs::path& cache_path, bool from_cache) const
+GLSurface* Video::Create_Texture(std::unique_ptr<sf::Image> p_sf_image, bool mipmap /* = false */, unsigned int force_width /* = 0 */, unsigned int force_height /* = 0 */, const fs::path& cache_path, bool from_cache) const
 {
     if (!p_sf_image) {
         return NULL;
@@ -1154,7 +1139,7 @@ GLSurface* Video::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = false *
 
     // Cache entries have already been padded and resized for upload.
     if (!from_cache) {
-        p_sf_image = Convert_To_Final_Software_Image(p_sf_image);
+        p_sf_image = Convert_To_Final_Software_Image(std::move(p_sf_image));
         if (!p_sf_image)
             return nullptr;
     }
@@ -1163,22 +1148,6 @@ GLSurface* Video::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = false *
      * Reduces performance if the render thread is on. It's usually called from the text rendering in cTimeDisplay::Update.
     */
     pVideo->Render_Finish();
-
-    // create one texture
-    GLuint image_num = 0;
-    glGenTextures(1, &image_num);
-
-    // if image id is 0 it failed
-    if (!image_num) {
-        cerr << "Error : GL image generation failed" << endl;
-        delete p_sf_image;
-        return NULL;
-    }
-
-    // set highest texture id
-    if (pImage_Manager->m_high_texture_id < image_num) {
-        pImage_Manager->m_high_texture_id = image_num;
-    }
 
     int width = p_sf_image->getSize().x;
     int height = p_sf_image->getSize().y;
@@ -1202,19 +1171,18 @@ GLSurface* Video::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = false *
     // check if the image size is greater than the maximum texture size
     Apply_Max_Texture_Size(texture_width, texture_height);
 
-    // scale to new size
-    if (texture_width != p_sf_image->getSize().x || texture_height != p_sf_image->getSize().y) {
-        // SFML stores four one-byte channels per pixel.
-        constexpr std::size_t rgba_channels = 4;
-        std::vector<unsigned char> new_pixels(static_cast<std::size_t>(texture_width) * texture_height * rgba_channels);
-        Resize_Image(p_sf_image->getPixelsPtr(), p_sf_image->getSize().x, p_sf_image->getSize().y,
-                     new_pixels.data(), texture_width, texture_height);
-
-        sf::Image* p_new_image = new sf::Image();
-        p_new_image->resize(sf::Vector2u(texture_width, texture_height), new_pixels.data());
-
-        delete p_sf_image;
-        p_sf_image = p_new_image;
+    // Upload the resized RGBA buffer directly. SFML would copy all of it
+    // into a second image, even though neither the PNG writer nor GL needs one.
+    std::vector<unsigned char> resized;
+    const unsigned char* pixels = p_sf_image->getPixelsPtr();
+    const auto source_size = p_sf_image->getSize();
+    if (texture_width != static_cast<int>(source_size.x) || texture_height != static_cast<int>(source_size.y)) {
+        resized.resize(static_cast<std::size_t>(texture_width) * texture_height * 4);
+        if (!Resize_Image(pixels, source_size.x, source_size.y,
+                          resized.data(), texture_width, texture_height))
+            return nullptr;
+        p_sf_image.reset();
+        pixels = resized.data();
 
         if (!cache_path.empty()) {
             boost::system::error_code error;
@@ -1224,12 +1192,27 @@ GLSurface* Video::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = false *
                 // partially written entry.
                 const auto temporary = cache_path.parent_path() / fs::unique_path("texture-%%%%%%%%.png", error);
                 if (!error) {
-                    if (p_sf_image->saveToFile(std::filesystem::path(temporary.native())))
+                    if (Save_Surface(temporary, pixels, texture_width, texture_height))
                         fs::rename(temporary, cache_path, error);
                     fs::remove(temporary, error);
                 }
             }
         }
+    }
+
+    // create one texture
+    GLuint image_num = 0;
+    glGenTextures(1, &image_num);
+
+    // if image id is 0 it failed
+    if (!image_num) {
+        cerr << "Error : GL image generation failed" << endl;
+        return NULL;
+    }
+
+    // set highest texture id
+    if (pImage_Manager->m_high_texture_id < image_num) {
+        pImage_Manager->m_high_texture_id = image_num;
     }
 
     // use the generated texture
@@ -1241,12 +1224,10 @@ GLSurface* Video::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = false *
     // set texture magnification function
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     // upload to OpenGL texture
-    Create_GL_Texture(texture_width, texture_height, p_sf_image->getPixelsPtr(), mipmap);
+    Create_GL_Texture(texture_width, texture_height, pixels, mipmap);
 
     // unset pixel store mode
     // OLD (see corresponding call further above) glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-
-    delete p_sf_image;
 
     // create OpenGL surface class
     GLSurface* image = new GLSurface();

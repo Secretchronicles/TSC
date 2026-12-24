@@ -121,9 +121,9 @@ namespace TSC {
             return mrb_obj_value(Data_Wrap_Struct(p_state, mrb_class_get(p_state, "AudioClass"), &Scripting::rtTSC_Scriptable, this));
         }
 
-        /* Check if the sound was already loaded and returns a pointer to it else it will be loaded.
-         * The returned sound should not be deleted or modified.
-         */
+        // Cache common effects once when entering a playable level.
+        void Preload_Level_Sounds();
+        // Return a borrowed buffer, loading it on first use.
         Sound* Get_Sound_File(boost::filesystem::path filename) const;
 
         // Play the given sound. `filename' should be relative to the sounds/ directory.
@@ -215,6 +215,7 @@ namespace TSC {
         unsigned int m_max_sounds;
 
     private:
+        bool m_level_sounds_loaded = false;
         Sound* Load_Sound_File(const fs::path& filename) const;
         float Effective_Music_Volume() const;
         std::unique_ptr<sf::Music> m_music_preview;
