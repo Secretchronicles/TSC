@@ -17,9 +17,17 @@ cat <<'CPP'
 struct Item {
     unsigned id;
     unsigned getID() const { return id; }
+    unsigned getFont() const { return id; }
 };
+namespace CEGUI { using ListboxTextItem = Item; }
+struct Combo {
+    unsigned font = 0;
+    Combo* getEditbox() { return this; }
+    void setFont(unsigned value) { font = value; }
+};
+Combo combo, *m_game_combo_language = &combo;
 struct Preferences { std::string m_language; } prefs, *pPreferences = &prefs;
-std::vector<std::string> m_language_codes = {"", "en", "fi_FI"};
+std::vector<std::string> m_language_codes = {"", "en", "fi_FI", "zh_TW"};
 bool select_language(Item* item) {
 CPP
 sed -n '/^bool MenuOptions::Game_Language_Select(/,/^}/p' tsc/src/gui/menus/option_events.cpp |
@@ -36,7 +44,9 @@ int main(int argc, char** argv) {
         assert(Language_Label(code).find(" (" + code + ")") != std::string::npos);
     }
     Item english{1}, finnish{2}, automatic{0}, invalid{99};
-    assert(select_language(&finnish) && prefs.m_language == "fi_FI");
+    Item chinese{3};
+    assert(select_language(&chinese) && prefs.m_language == "zh_TW" && combo.font == 3);
+    assert(select_language(&finnish) && combo.font == 2 && prefs.m_language == "fi_FI");
     assert(!select_language(nullptr) && !select_language(&invalid));
     assert(prefs.m_language == "fi_FI");
     assert(select_language(&english) && prefs.m_language == "en");

@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <charconv>
 #include "ruby_syntax.hpp"
+#include "../gui/chinese_font.hpp"
 
 #include "../core/global_basic.hpp"
 #include <cassert>
@@ -365,8 +366,8 @@ void LevelSettings::Init(void)
     CEGUI::MultiLineEditbox* multieditbox_script = static_cast<CEGUI::MultiLineEditbox*>(m_tabcontrol->getChild("level_settings_tab_script/multieditbox_script"));
     multieditbox_script->setText(reinterpret_cast<const CEGUI::utf8*>(m_level->Get_Script().c_str()));
 
-    CEGUI::Font& monofont = CEGUI::FontManager::getSingleton().get("DejaVuSansMono");
-    multieditbox_script->setFont(&monofont);
+    if (!Using_Chinese_Font())
+        multieditbox_script->setFont("DejaVuSansMono");
     multieditbox_script->subscribeEvent(CEGUI::Window::EventRenderingEnded,
         [multieditbox_script](const CEGUI::EventArgs&) {
             return Render_Ruby_Syntax(*multieditbox_script);

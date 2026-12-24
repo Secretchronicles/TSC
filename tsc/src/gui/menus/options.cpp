@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <map>
 #include "../../core/global_basic.hpp"
+#include "../chinese_font.hpp"
 #include "../../gui/menu_data.hpp"
 #include "../../audio/audio.hpp"
 #include "../../audio/text_speech.hpp"
@@ -218,17 +219,21 @@ void MenuOptions::Init_GUI_Game(void)
     }
     std::sort(m_language_codes.begin() + 1, m_language_codes.end());
 
+    const auto& saved = pPreferences->m_language;
     for (size_t i = 0; i < m_language_codes.size(); ++i) {
         const auto& code = m_language_codes[i];
-        const auto label = Language_Label(code);
+        auto* chinese = code == "zh_TW" ? Traditional_Chinese_Font() : nullptr;
+        const auto label = code == "zh_TW" && !chinese ? "Traditional Chinese (zh_TW)" : Language_Label(code);
         item = new CEGUI::ListboxTextItem(reinterpret_cast<const CEGUI::utf8*>(label.c_str()), static_cast<unsigned int>(i));
+        if (chinese)
+            item->setFont(chinese);
         item->setTextColours(code.empty() ? CEGUI::Colour(0, 1, 0) : CEGUI::Colour(1, 1, 1));
         m_game_combo_language->addItem(item);
+        if (code == saved || (saved == "fi" && code == "fi_FI")) {
+            m_game_combo_language->getEditbox()->setFont(item->getFont());
+            m_game_combo_language->setText(item->getText());
+        }
     }
-
-    const auto& saved = pPreferences->m_language;
-    const auto current = Language_Label(saved == "fi" ? "fi_FI" : saved);
-    m_game_combo_language->setText(reinterpret_cast<const CEGUI::utf8*>(current.c_str()));
 
     m_game_combo_language->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MenuOptions::Game_Language_Select, this));
 

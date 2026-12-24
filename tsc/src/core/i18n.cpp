@@ -19,6 +19,7 @@
 #endif
 
 #include "../core/global_basic.hpp"
+#include "../gui/chinese_font.hpp"
 #include "../core/property_helper.hpp"
 #include "../core/filesystem/resource_manager.hpp"
 #include "../core/i18n.hpp"
@@ -104,6 +105,9 @@ CEGUI::Window* Load_Translated_Layout(const CEGUI::String& filename)
 {
     return CEGUI::WindowManager::getSingleton().loadLayoutFromFile(
         filename, "", [](CEGUI::Window*, CEGUI::String& property, CEGUI::String& value, void*) {
+            // Let the widget inherit the system font instead of a Latin-only style.
+            if ((property == "Font" || property == "TitlebarFont") && Using_Chinese_Font())
+                return false;
             if ((property == "Text" || property == "TooltipText") && !value.empty()) {
                 const char* original = value.c_str();
                 const char* translated = gettext(original);
