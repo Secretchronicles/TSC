@@ -296,10 +296,30 @@ if (APPLE)
   find_library(TSC_FOUNDATION_FRAMEWORK Foundation)
   target_link_libraries(tsc ${TSC_AVFOUNDATION_FRAMEWORK} ${TSC_FOUNDATION_FRAMEWORK} objc)
 elseif (WIN32)
-  find_library(TSC_SAPI_LIBRARY sapi)
-  if (TSC_SAPI_LIBRARY)
-    set_source_files_properties(src/audio/text_speech.cpp PROPERTIES COMPILE_DEFINITIONS TSC_SPEECH_WINDOWS)
-    target_link_libraries(tsc ${TSC_SAPI_LIBRARY} ole32)
+  if (MINGW)
+    # MinGW provides the SAPI interfaces in its headers. The backend calls
+    # COM via ole32. Searching the host SDK for sapi can pick an x86 .lib
+    # even with a UCRT64 compiler, or miss speech on SDK-free installations.
+    include(CheckCXXSourceCompiles)
+    include(CMakePushCheckState)
+    cmake_push_check_state(RESET)
+    set(CMAKE_REQUIRED_LIBRARIES ole32)
+    check_cxx_source_compiles("
+      #define TSC_SPEECH_WINDOWS
+      #include \"${CMAKE_CURRENT_SOURCE_DIR}/src/audio/text_speech.cpp\"
+      int main() { TSC::TextSpeech speech; return speech.Is_Available() ? 0 : 1; }
+    " TSC_MINGW_HAS_SPEECH)
+    cmake_pop_check_state()
+    if (TSC_MINGW_HAS_SPEECH)
+      set_source_files_properties(src/audio/text_speech.cpp PROPERTIES COMPILE_DEFINITIONS TSC_SPEECH_WINDOWS)
+      target_link_libraries(tsc ole32)
+    endif()
+  else()
+    find_library(TSC_SAPI_LIBRARY sapi)
+    if (TSC_SAPI_LIBRARY)
+      set_source_files_properties(src/audio/text_speech.cpp PROPERTIES COMPILE_DEFINITIONS TSC_SPEECH_WINDOWS)
+      target_link_libraries(tsc ${TSC_SAPI_LIBRARY} ole32)
+    endif()
   endif()
 elseif (CMAKE_SYSTEM_NAME STREQUAL "Linux")
   find_package(SpeechDispatcher QUIET)
@@ -471,6 +491,13 @@ if(WIN32)
   # Packages found through a private prefix may keep their DLLs off PATH.
   file(TO_CMAKE_PATH "$ENV{CMAKE_PREFIX_PATH}" _tsc_runtime_env_prefixes)
   set(TSC_RUNTIME_PREFIXES ${CMAKE_PREFIX_PATH} ${_tsc_runtime_env_prefixes})
+
+  if (MINGW)
+    # CPack may run outside the MSYS2 shell or with another MSYS2 on PATH.
+    get_filename_component(_tsc_compiler_bin "${CMAKE_CXX_COMPILER}" DIRECTORY)
+    get_filename_component(_tsc_toolchain_prefix "${_tsc_compiler_bin}" DIRECTORY)
+    list(APPEND TSC_RUNTIME_PREFIXES "${_tsc_toolchain_prefix}")
+  endif()
 
   # Expand the target path and configuration before CPack reads this script.
   file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/InstallWindowsRuntime-$<CONFIG>.cmake"
