@@ -119,7 +119,7 @@ namespace TSC {
         void Function_Exit(void);
         virtual bool Function_New(void) { return false; };
         virtual void Function_Load(void) {};
-        virtual void Function_Save(bool with_dialog = false) {};
+        virtual void Function_Save(bool /*with_dialog*/ = false) {};
         virtual void Function_Save_as(void) {};
         virtual void Function_Delete(void) {};
         virtual void Function_Settings(void) {};

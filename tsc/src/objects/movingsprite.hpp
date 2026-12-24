@@ -246,7 +246,7 @@ namespace TSC {
         /* downgrade state ( if already at weakest state it dies )
          * force : usually dies or a complete downgrade
         */
-        virtual void DownGrade(bool force = false) {};
+        virtual void DownGrade(bool /*force*/ = false) {};
 
         /* set the horizontal sprite rotation based on the current direction
          * if start_rotation is set also set the start/editor rotation
@@ -280,7 +280,7 @@ namespace TSC {
         // default collision handler
         virtual void Handle_Collision(ObjectCollision* collision);
         // handle moved out of Level event
-        virtual void Handle_out_of_Level(ObjectDirection dir) {};
+        virtual void Handle_out_of_Level(ObjectDirection /*dir*/) {};
 
         // velocity
         float m_velx;

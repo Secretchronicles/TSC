@@ -71,7 +71,7 @@ namespace TSC {
         void Set_Pos_Z(const float val);
         // Set the Background image
         void Set_Image(const boost::filesystem::path& img_file_1);
-        virtual void Set_Image_Set_Image(GLSurface* new_image, bool new_imagestart = false) {
+        virtual void Set_Image_Set_Image(GLSurface* new_image, bool /*new_imagestart*/ = false) {
             m_image_1 = new_image;
         }
         // Set the Background Image scrolling speed

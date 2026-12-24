@@ -889,12 +889,12 @@ void Sprite::Set_Active(bool enabled)
  * 1.0 is the maximum and the given color has maximum value
  * 0.0 is the minimum and the given color has minimum value
  */
-void Sprite::Set_Color_Combine(const float red, const float green, const float blue, const GLint com_type)
+void Sprite::Set_Color_Combine(const float red_value, const float green_value, const float blue_value, const GLint com_type)
 {
     m_combine_type = com_type;
-    m_combine_color[0] = Clamp(red, 0.000001f, 1.0f);
-    m_combine_color[1] = Clamp(green, 0.000001f, 1.0f);
-    m_combine_color[2] = Clamp(blue, 0.000001f, 1.0f);
+    m_combine_color[0] = Clamp(red_value, 0.000001f, 1.0f);
+    m_combine_color[1] = Clamp(green_value, 0.000001f, 1.0f);
+    m_combine_color[2] = Clamp(blue_value, 0.000001f, 1.0f);
 }
 
 void Sprite::Update_Rect_Rotation_Z(void)

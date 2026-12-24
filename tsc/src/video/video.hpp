@@ -196,7 +196,7 @@ namespace TSC {
         // Save an image of the current screen
         void Save_Screenshot(void);
         // Save data as png image
-        void Save_Surface(const boost::filesystem::path& filename, const unsigned char* data, unsigned int width, unsigned int height, unsigned int bpp = 4, bool reverse_data = false) const;
+        bool Save_Surface(const boost::filesystem::path& filename, const unsigned char* data, unsigned int width, unsigned int height, unsigned int bpp = 4, bool reverse_data = false) const;
 
         void Set_Window_Title(const std::string& title);
         void Window_Resized(sf::Vector2u size);

@@ -1,5 +1,9 @@
 2026-12-24  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Report a saved screenshot only after the PNG write and
+		file close succeed. Isolate libpng error handling and clean
+		up repeated Visual Studio warnings in shared headers.
+		(by Lauri Ojansivu)
 	* Change: Show the full path to config.xml in the build
 		menus. View it with more or delete it after confirmation.
 		(by Lauri Ojansivu)

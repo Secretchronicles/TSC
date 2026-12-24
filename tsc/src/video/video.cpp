@@ -1602,12 +1602,11 @@ void Video::Save_Screenshot(void)
             glReadPixels(0, 0, width, height, GL_RGB, GL_UNSIGNED_BYTE, static_cast<GLvoid*>(data));
             glPixelStorei(GL_PACK_ALIGNMENT, old_pack_alignment);
             // save
-            Save_Surface(filename, data, width, height, 3, true);
-            // clear data
+            const bool saved = Save_Surface(filename, data, width, height, 3, true);
             delete[] data;
 
-            // show info
-            gp_hud->Set_Text(string_format(_("Screenshot %s saved"), int_to_string(i).c_str()));
+            if (saved)
+                gp_hud->Set_Text(string_format(_("Screenshot %s saved"), int_to_string(i).c_str()));
 
             // finished
             return;
@@ -1615,11 +1614,38 @@ void Video::Save_Screenshot(void)
     }
 }
 
-void Video::Save_Surface(const fs::path& filename, const unsigned char* data, unsigned int width, unsigned int height, unsigned int bpp /* = 4 */, bool reverse_data /* = false */) const
+// Keep libpng's longjmp inside a function with no C++ objects to unwind.
+// The caller owns the file and both libpng handles, including on failure.
+static bool Write_PNG_Rows(FILE* fp, png_structp png_ptr, png_infop info_ptr,
+                           const unsigned char* data, unsigned int width, unsigned int height,
+                           unsigned int bpp, bool reverse_data)
+{
+    if (setjmp(png_jmpbuf(png_ptr)))
+        return false;
+
+    const int png_color_type = bpp == 4 ? PNG_COLOR_TYPE_RGBA : PNG_COLOR_TYPE_RGB;
+
+    png_init_io(png_ptr, fp);
+    png_set_IHDR(png_ptr, info_ptr, width, height, 8, png_color_type,
+                 PNG_INTERLACE_NONE, PNG_COMPRESSION_TYPE_DEFAULT, PNG_FILTER_TYPE_DEFAULT);
+    png_write_info(png_ptr, info_ptr);
+
+    const auto row_bytes = static_cast<std::size_t>(width) * bpp;
+    for (unsigned int row = 0; row < height; ++row) {
+        // OpenGL screenshots are supplied in bottom-up order.
+        const auto source_row = reverse_data ? height - 1 - row : row;
+        png_write_row(png_ptr, data + source_row * row_bytes);
+    }
+
+    png_write_end(png_ptr, info_ptr);
+    return true;
+}
+
+bool Video::Save_Surface(const fs::path& filename, const unsigned char* data, unsigned int width, unsigned int height, unsigned int bpp /* = 4 */, bool reverse_data /* = false */) const
 {
     if (!data || width == 0 || height == 0 || (bpp != 3 && bpp != 4)) {
         cerr << "Warning: Invalid PNG image data for " << path_to_utf8(filename) << endl;
-        return;
+        return false;
     }
 
     FILE* fp = NULL;
@@ -1638,10 +1664,8 @@ void Video::Save_Surface(const fs::path& filename, const unsigned char* data, un
 
     if (!fp) {
         cerr << "Warning: Video :: Save_Surface : Could not create file " << path_to_utf8(filename) << " for writing" << endl;
-        return;
+        return false;
     }
-
-    const int png_color_type = bpp == 4 ? PNG_COLOR_TYPE_RGBA : PNG_COLOR_TYPE_RGB;
 
     png_structp png_ptr = png_create_write_struct(PNG_LIBPNG_VER_STRING, nullptr, nullptr, nullptr);
     png_infop info_ptr = png_ptr ? png_create_info_struct(png_ptr) : nullptr;
@@ -1649,34 +1673,16 @@ void Video::Save_Surface(const fs::path& filename, const unsigned char* data, un
         png_destroy_write_struct(&png_ptr, nullptr);
         fclose(fp);
         cerr << "Warning: Could not initialize PNG writer for " << path_to_utf8(filename) << endl;
-        return;
+        return false;
     }
 
-    // libpng reports write errors through longjmp. Keep the write loop free of
-    // objects that need destructors so the error path can release both handles.
-    if (setjmp(png_jmpbuf(png_ptr))) {
-        png_destroy_write_struct(&png_ptr, &info_ptr);
-        fclose(fp);
-        cerr << "Warning: Could not write PNG " << path_to_utf8(filename) << endl;
-        return;
-    }
-
-    png_init_io(png_ptr, fp);
-    png_set_IHDR(png_ptr, info_ptr, width, height, 8, png_color_type,
-                 PNG_INTERLACE_NONE, PNG_COMPRESSION_TYPE_DEFAULT, PNG_FILTER_TYPE_DEFAULT);
-    png_write_info(png_ptr, info_ptr);
-
-    const auto row_bytes = static_cast<std::size_t>(width) * bpp;
-    for (unsigned int row = 0; row < height; ++row) {
-        // OpenGL screenshots are supplied in bottom-up order.
-        const auto source_row = reverse_data ? height - 1 - row : row;
-        png_write_row(png_ptr, data + source_row * row_bytes);
-    }
-
-    png_write_end(png_ptr, info_ptr);
+    const bool written = Write_PNG_Rows(fp, png_ptr, info_ptr, data, width, height, bpp, reverse_data);
     png_destroy_write_struct(&png_ptr, &info_ptr);
-    if (fclose(fp) != 0)
-        cerr << "Warning: Could not finish writing PNG " << path_to_utf8(filename) << endl;
+    if (fclose(fp) != 0 || !written) {
+        cerr << "Warning: Could not write PNG " << path_to_utf8(filename) << endl;
+        return false;
+    }
+    return true;
 }
 
 static void Handle_Important_Events(Video& video, const sf::Event& event)

@@ -94,15 +94,15 @@ namespace TSC {
         virtual void Handle_Collision(ObjectCollision* collision);
     protected:
         // collision from player
-        virtual void Handle_Collision_Player(ObjectCollision* collision) {};
+        virtual void Handle_Collision_Player(ObjectCollision* /*collision*/) {};
         // collision from an enemy
-        virtual void Handle_Collision_Enemy(ObjectCollision* collision) {};
+        virtual void Handle_Collision_Enemy(ObjectCollision* /*collision*/) {};
         // collision with massive
-        virtual void Handle_Collision_Massive(ObjectCollision* collision) {};
+        virtual void Handle_Collision_Massive(ObjectCollision* /*collision*/) {};
         // collision with passive
-        virtual void Handle_Collision_Passive(ObjectCollision* collision) {};
+        virtual void Handle_Collision_Passive(ObjectCollision* /*collision*/) {};
         // collision with lava
-        virtual void Handle_Collision_Lava(ObjectCollision* collision) {};
+        virtual void Handle_Collision_Lava(ObjectCollision* /*collision*/) {};
         /**
          * \brief collision from a box below.
          *
@@ -113,7 +113,7 @@ namespace TSC {
          * another direction. The player argument names the actor receiving
          * credit for the hit and can be null.
          */
-        virtual void Handle_Collision_Box(ObjectDirection cdirection, GLRect* r2, LevelPlayer* player) {};
+        virtual void Handle_Collision_Box(ObjectDirection /*cdirection*/, GLRect* /*r2*/, LevelPlayer* /*player*/) {};
 
         // A box dispatches this collision to the sprite it moves against.
         static void Dispatch_Box_Collision(CollidingSprite& target, ObjectDirection direction, GLRect* bounds, LevelPlayer* player)
@@ -240,11 +240,11 @@ namespace TSC {
             m_shadow_color = shadow;
         };
         // Set image color
-        inline void Set_Color(const uint8_t red, const uint8_t green, const uint8_t blue, const uint8_t alpha = 255)
+        inline void Set_Color(const uint8_t red_value, const uint8_t green_value, const uint8_t blue_value, const uint8_t alpha = 255)
         {
-            m_color.red = red;
-            m_color.green = green;
-            m_color.blue = blue;
+            m_color.red = red_value;
+            m_color.green = green_value;
+            m_color.blue = blue_value;
             m_color.alpha = alpha;
         };
         inline void Set_Color(const Color& col)
@@ -253,7 +253,7 @@ namespace TSC {
         };
 
         /// Set a Color Combination ( GL_ADD, GL_MODULATE or GL_REPLACE )
-        void Set_Color_Combine(const float red, const float green, const float blue, const GLint com_type);
+        void Set_Color_Combine(const float red_value, const float green_value, const float blue_value, const GLint com_type);
 
         /** Set if rotation affects the collision rect
          * only supports 90° steps currently
