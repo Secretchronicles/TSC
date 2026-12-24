@@ -4,6 +4,8 @@ pushd "%~dp0" || exit /b 1
 if /i "%~1"=="msys2" goto msys2
 if /i "%~1"=="vs2022" goto vs2022
 if /i "%~1"=="play" goto play
+if /i "%~1"=="view-config" goto view_config
+if /i "%~1"=="delete-config" goto delete_config
 if /i "%~1"=="install" goto install
 if /i "%~1"=="package-nsis" goto nsis
 if /i "%~1"=="package-7z" goto archive
@@ -34,6 +36,8 @@ echo.
 echo Game and tests
 echo   3. Run TSC
 echo   4. Run standalone tests
+if defined APPDATA echo   V. View TSC config file at "%APPDATA%\tsc\config.xml"
+if defined APPDATA echo   D. Delete TSC config file at "%APPDATA%\tsc\config.xml"
 echo.
 echo GitHub Actions
 echo   5. Hosted packages
@@ -46,8 +50,10 @@ echo   8. Package TSC to an NSIS installer
 echo   9. Package TSC to a portable 7-Zip archive
 echo.
 echo   Q. Quit
-choice /c 123456789IQ /n /m "Select: "
-if errorlevel 11 goto quit
+choice /c 123456789IVDQ /n /m "Select: "
+if errorlevel 13 goto quit
+if errorlevel 12 goto delete_config
+if errorlevel 11 goto view_config
 if errorlevel 10 goto install
 if errorlevel 9 goto archive
 if errorlevel 8 goto nsis
@@ -59,6 +65,34 @@ if errorlevel 3 goto play
 if errorlevel 2 goto vs2022
 if errorlevel 1 goto msys2
 goto quit
+
+:view_config
+set "config_action=view"
+goto config
+:delete_config
+set "config_action=delete"
+:config
+if not defined APPDATA goto failed
+set "config_file=%APPDATA%\tsc\config.xml"
+if exist "%config_file%\." goto failed
+if not exist "%config_file%" (
+    echo No TSC config file at "%config_file%".
+    goto menu_or_done
+)
+if "%config_action%"=="view" (
+    more < "%config_file%"
+    goto menu_or_done
+)
+echo Close TSC first. This resets all settings in "%config_file%".
+choice /c YN /n /m "Delete this file? [Y/N] "
+if errorlevel 2 goto menu_or_done
+if not errorlevel 1 goto menu_or_done
+del /q "%config_file%"
+if exist "%config_file%" goto failed
+echo Deleted "%config_file%".
+:menu_or_done
+set "result=0"
+goto done
 
 :install
 call scripts\build-windows.bat install

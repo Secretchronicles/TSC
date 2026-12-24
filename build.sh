@@ -22,10 +22,16 @@ entries=(
     '1|run-flatpak|Run Flatpak from the build directory'
     '1|package-flatpak|Package TSC to a Flatpak bundle'
     '1|install-flatpak|Install Flatpak'
+    '1|view-config|View TSC config file'
+    '1|delete-config|Delete TSC config file'
+    '1|view-flatpak-config|View TSC config file'
+    '1|delete-flatpak-config|Delete TSC config file'
     '2|build-mac|Build TSC for macOS'
     '2|run-mac-tsc|Run TSC for macOS'
     '2|install-mac|Install TSC to the local stage directory'
     '2|package-mac|Package TSC to DMG and ZIP'
+    '2|view-config|View TSC config file'
+    '2|delete-config|Delete TSC config file'
     '3|test|Run the standalone tests'
     '4|build-windows|Build Windows installers|Hosted packages'
     '4|build-macos|Build macOS disk images|Hosted packages'
@@ -38,12 +44,69 @@ entries=(
     '4|release-all-missing|Release All Missing for the newest published release|Releases'
 )
 
+# Match ResourceManager::init_directories. The Windows launcher uses
+# APPDATA directly, while MSYS and Cygwin need a shell path for rm.
+config_file=''
+config_topic=1
+case "$(uname -s)" in
+    Darwin)
+        config_topic=2
+        if [[ -n ${HOME:-} ]]; then config_file="$HOME/Library/Preferences/TSC/config.xml"; fi
+        ;;
+    MINGW*|MSYS*|CYGWIN*)
+        if [[ -n ${APPDATA:-} ]]; then config_file="$(cygpath -u "$APPDATA")/tsc/config.xml"; fi
+        ;;
+    *)
+        if [[ -n ${XDG_CONFIG_HOME:-} ]]; then
+            config_file="$XDG_CONFIG_HOME/tsc/config.xml"
+        elif [[ -n ${HOME:-} ]]; then
+            config_file="$HOME/.config/tsc/config.xml"
+        fi
+        ;;
+esac
+flatpak_config="${HOME:-}/.var/app/org.secretchronicles.TSC/config/tsc/config.xml"
+
+config_action() {
+    local config_file="$config_file" answer
+    if [[ "$1" == *-flatpak-config ]]; then
+        [[ -n ${HOME:-} ]] || return 1
+        config_file="$flatpak_config"
+    fi
+    if [[ "$config_file" != /* ]]; then
+        echo 'Cannot determine the full TSC config path.' >&2
+        return 1
+    fi
+    if [[ ! -f "$config_file" ]]; then
+        printf 'No TSC config file at %s.\n' "$config_file"
+        return 0
+    fi
+    if [[ "$1" == view-* ]]; then
+        more "$config_file"
+        return
+    fi
+    printf 'Close TSC first. This resets all settings in %s.\nDelete this file? [y/N] ' "$config_file"
+    if read -r answer && [[ "$answer" == [Yy] ]]; then
+        rm -- "$config_file"
+        printf 'Deleted %s.\n' "$config_file"
+    fi
+}
+
 show_entries() {
     local filter="$1" entry group previous='' key label submenu
     commands=()
     for entry in "${entries[@]}"; do
         IFS='|' read -r group key label submenu <<< "$entry"
         [[ -z "$filter" || "$group" == "$filter" || "$submenu" == "$filter" ]] || continue
+        case "$key" in
+            view-config|delete-config)
+                [[ "$group" == "$config_topic" && "$config_file" == /* ]] || continue
+                label+=" at $config_file"
+                ;;
+            view-flatpak-config|delete-flatpak-config)
+                [[ -n ${HOME:-} && -f "$flatpak_config" ]] || continue
+                label+=" at $flatpak_config (Flatpak)"
+                ;;
+        esac
         if [[ "$group" != "$previous" ]]; then
             local title="${topics[group - 1]}"
             if [[ -n "$filter" && "$filter" == "$submenu" ]]; then title="$submenu"; fi
@@ -87,6 +150,10 @@ if [[ $# == 0 || "$1" == --menu ]]; then
         select_number "${#commands[@]}" Back
         if (( choice )); then
             command="${commands[choice - 1]}"
+            if [[ "$command" == view-* ]]; then
+                config_action "$command" || echo 'Could not view TSC settings.' >&2
+                continue
+            fi
             set --
             break
         fi
@@ -121,6 +188,10 @@ run-tsc forwards arguments to the game.
 HELP
         ;;
     --list|-l) show_entries '' ;;
+    view-config|delete-config|view-flatpak-config|delete-flatpak-config)
+        require_no_args "$@"
+        config_action "$command"
+        ;;
     build-tsc)
         require_no_args "$@"
         case "$(uname -s)" in

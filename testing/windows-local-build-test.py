@@ -21,6 +21,15 @@ for program in ("bash", "pacman"):
     assert rf'if exist "%%~D\usr\bin\{program}.exe"' in lookup
 
 menu = (root / "build.bat").read_text()
+assert r'D. Delete TSC config file at "%APPDATA%\tsc\config.xml"' in menu
+assert menu.index(r'V. View TSC config file at "%APPDATA%\tsc\config.xml"') < menu.index("D. Delete TSC")
+assert "choice /c 123456789IVDQ" in menu and "if errorlevel 12 goto delete_config" in menu
+assert "if errorlevel 11 goto view_config" in menu
+assert 'more < "%config_file%"\n    goto menu_or_done' in menu
+delete_config = menu.split("\n:delete_config\n")[1].split("\n:install\n")[0]
+assert r'set "config_file=%APPDATA%\tsc\config.xml"' in delete_config
+assert delete_config.index("choice /c YN") < delete_config.index('del /q "%config_file%"')
+assert "if errorlevel 2 goto menu_or_done" in delete_config
 for section in ("Hosted packages", "Workflow management", "Releases"):
     assert f'call :bash --menu "{section}"' in menu
 assert "call :bash test" in menu

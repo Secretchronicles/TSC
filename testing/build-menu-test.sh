@@ -82,6 +82,40 @@ grep -q 'Build Windows installers' menu
 if grep -q 'Release All' menu; then exit 1; fi
 if printf '5\n99\n' | bash "$launcher" >/dev/null; then exit 1; fi
 
+# Exercise actual menu choices against isolated settings and save files.
+(
+    export HOME="$scratch/player home"
+    unset XDG_CONFIG_HOME
+    printf '#!/bin/sh\necho "$TSC_TEST_OS"\n' > "$scratch/bin/uname"
+    printf '#!/bin/sh\necho pager\ncat "$1"\n' > "$scratch/bin/more"
+    chmod +x "$scratch/bin/uname" "$scratch/bin/more"
+    check_config() {
+        local file="$1" section="$2" number="$3"
+        mkdir -p "${file%/*}"
+        echo settings > "$file"
+        echo game > "${file%/*}/keep.tscsav"
+        printf '%s\n%s\n%s\nn\n' "$section" "$((number - 1))" "$number" | bash "$launcher" > config-menu
+        test "$(grep -Fc "View TSC config file at $file" config-menu)" -eq 2
+        grep -Fq 'pager' config-menu
+        grep -Fxq settings config-menu
+        grep -Fq 'Delete this file?' config-menu
+        grep -Fq "Delete TSC config file at $file" config-menu
+        grep -Fxq settings "$file"
+        printf '%s\n%s\ny\n' "$section" "$number" | bash "$launcher" > config-menu
+        test ! -e "$file"
+        grep -Fxq game "${file%/*}/keep.tscsav"
+    }
+    export TSC_TEST_OS=Darwin
+    check_config "$HOME/Library/Preferences/TSC/config.xml" 2 6
+    export TSC_TEST_OS=Linux
+    check_config "$HOME/.config/tsc/config.xml" 1 13
+    bash "$launcher" delete-config </dev/null | grep -F 'No TSC config file' >/dev/null
+    export XDG_CONFIG_HOME="$HOME/custom & config"
+    check_config "$XDG_CONFIG_HOME/tsc/config.xml" 1 13
+    check_config "$HOME/.var/app/org.secretchronicles.TSC/config/tsc/config.xml" 1 15
+    rm "$scratch/bin/uname" "$scratch/bin/more"
+)
+
 : > "$GH_CALLS"
 printf '4\n9\n' | bash "$launcher" > menu
 grep -q 'Release All Missing' menu
