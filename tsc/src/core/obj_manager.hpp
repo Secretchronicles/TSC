@@ -37,13 +37,14 @@ namespace TSC {
         // Delete the object from given array number
         virtual bool Delete(size_t array_num, bool delete_data = true)
         {
-            // if in vector
-            if (array_num < objects.size()) {
-                objects.erase(objects.begin() + array_num);
+            if (array_num >= objects.size()) {
+                return false;
             }
 
+            T* obj = objects[array_num];
+            objects.erase(objects.begin() + array_num);
             if (delete_data) {
-                delete objects[array_num];
+                delete obj;
             }
 
             return true;

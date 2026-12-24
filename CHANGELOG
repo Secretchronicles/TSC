@@ -1,3 +1,11 @@
+2026-12-24  Lauri Ojansivu  <x@xet7.org>
+
+	* Fix: Keep the selected pointer across vector erasure and
+		reject invalid indices when deleting objects. Avoid
+		instantiating the overworld manager with an incomplete
+		world type in the savegame loader on Visual Studio 2022.
+		(by Lauri Ojansivu)
+
 2026-12-17  Lauri Ojansivu  <x@xet7.org>
 
 	* Fix: Use the Visual Studio build's vcpkg DLL directory when

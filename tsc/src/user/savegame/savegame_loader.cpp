@@ -22,7 +22,6 @@
 #include "../../core/i18n.hpp"
 #include "../../core/property_helper.hpp"
 #include "../../level/level_loader.hpp"
-#include "../../overworld/world_manager.hpp"
 #include "savegame_loader.hpp"
 #include <cmath>
 #include <limits>
@@ -656,7 +655,7 @@ void SavegameLoader::handle_player()
             return value;
 
         // Older versions wrote negative HUD counters through unsigned save fields.
-        unsigned int wrapped;
+        unsigned int wrapped = 0;
         if (m_current_properties[key].find('-') == std::string::npos && read_counter(key, wrapped) &&
             wrapped > static_cast<unsigned int>(std::numeric_limits<int>::max()))
             return -1 - static_cast<int>(std::numeric_limits<unsigned int>::max() - wrapped);
