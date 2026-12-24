@@ -442,7 +442,7 @@ void MenuStart::Update_Lists(void)
 
         const char* name = campaign->m_name.c_str();
         if (campaign->m_user == 0)
-            name = pgettext_expr("campaign name", name);
+            name = C_("campaign name", name);
         CEGUI::ListboxTextItem* item = new CEGUI::ListboxTextItem(reinterpret_cast<const CEGUI::utf8*>(name));
         item->setUserData(campaign);
         // is in game dir
@@ -765,7 +765,7 @@ bool MenuStart::Campaign_Select(const CEGUI::EventArgs& event)
         const auto* campaign = static_cast<const Campaign*>(item->getUserData());
         const char* description = campaign->m_description.c_str();
         if (campaign->m_user == 0 && *description)
-            description = pgettext_expr("campaign description", description);
+            description = C_("campaign description", description);
         editbox_campaign_description->setText(reinterpret_cast<const CEGUI::utf8*>(description));
     }
     // clear

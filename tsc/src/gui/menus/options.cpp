@@ -25,6 +25,10 @@
 #include "../../input/mouse.hpp"
 #include "../../core/framerate.hpp"
 #include "../../level/level.hpp"
+#include "../../core/sprite_manager.hpp"
+#include "../../level/level_settings.hpp"
+#include "../../level/level_editor.hpp"
+#include "../../overworld/world_editor.hpp"
 #include "../../core/i18n.hpp"
 #include "../language_menu.hpp"
 #include "../../core/math/size.hpp"
@@ -89,7 +93,12 @@ void MenuOptions::Init_GUI(void)
         if (code != "en" && File_Exists(path / "LC_MESSAGES" / TSC_GETTEXT_DOMAIN ".mo"))
             languages.push_back(code);
     }
-    LanguageMenu::Populate(*language_page, languages, I18N_Default_Locale(), pPreferences->m_language);
+    LanguageMenu::Populate(*language_page, languages, I18N_Default_Locale(), pPreferences->m_language, [this] {
+        I18N_Set_Language(pPreferences->m_language);
+        I18N_Apply_Font();
+        pPreferences->Save();
+        m_refresh_language = true;
+    });
     // tab video
     tabwindow = Load_Translated_Layout("menu/tab_video.layout");
     m_tabcontrol->addTab(tabwindow);
@@ -123,6 +132,34 @@ void MenuOptions::Init_GUI(void)
         Focus_Control(nullptr);
         return true;
     });
+}
+
+void MenuOptions::Update()
+{
+    // Do not destroy the radio button while CEGUI is dispatching its event.
+    if (m_refresh_language) {
+        m_refresh_language = false;
+        const bool keyboard = m_control != nullptr;
+        Focus_Control(nullptr);
+        auto& windows = CEGUI::WindowManager::getSingleton();
+        m_gui_window->getParent()->removeChild(m_gui_window);
+        windows.destroyWindow(m_gui_window);
+        m_gui_window = nullptr;
+        Init_GUI();
+        m_tabcontrol->setSelectedTab("tab_language");
+        auto* page = m_tabcontrol->getTabContents("tab_language");
+        auto* pane = static_cast<CEGUI::ScrollablePane*>(page->getChild("languages"));
+        auto* first = static_cast<CEGUI::RadioButton*>(pane->getContentPane()->getChildAtIdx(0));
+        if (auto* selected = first->getSelectedButtonInGroup()) {
+            if (keyboard)
+                Focus_Control(selected);
+            else
+                LanguageMenu::Reveal(*selected);
+        }
+        pLevel_Editor->Refresh_Language();
+        pWorld_Editor->Refresh_Language();
+    }
+    MenuBase::Update();
 }
 
 bool MenuOptions::Navigate_Tab(int direction)
@@ -265,7 +302,7 @@ void MenuOptions::Init_GUI_Video(void)
         m_video_combo_resolution->addItem(item);
     }
 
-    std::string temp = int_to_string(pPreferences->m_video_screen_w) + "x" + int_to_string(pPreferences->m_video_screen_h);
+    std::string temp = int_to_string(m_vid_w) + "x" + int_to_string(m_vid_h);
     m_video_combo_resolution->setText(temp.c_str());
 
     m_video_combo_resolution->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MenuOptions::Video_Resolution_Select, this));
@@ -283,7 +320,7 @@ void MenuOptions::Init_GUI_Video(void)
     item->setTextColours(CEGUI::Colour(0, 1, 0));
     m_video_combo_bpp->addItem(item);
 
-    m_video_combo_bpp->setText(int_to_string(pPreferences->m_video_screen_bpp));
+    m_video_combo_bpp->setText(int_to_string(m_vid_bpp));
 
     m_video_combo_bpp->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MenuOptions::Video_Bpp_Select, this));
 
@@ -300,7 +337,7 @@ void MenuOptions::Init_GUI_Video(void)
     item->setTextColours(CEGUI::Colour(0, 0, 1));
     m_video_combo_fullscreen->addItem(item);
 
-    if (pPreferences->m_video_fullscreen) {
+    if (m_vid_fullscreen) {
         m_video_combo_fullscreen->setText(UTF8_("On"));
     }
     else {
@@ -322,7 +359,7 @@ void MenuOptions::Init_GUI_Video(void)
     item->setTextColours(CEGUI::Colour(0, 0, 1));
     m_video_combo_vsync->addItem(item);
 
-    if (pPreferences->m_video_vsync) {
+    if (m_vid_vsync) {
         m_video_combo_vsync->setText(UTF8_("On"));
     }
     else {
@@ -345,7 +382,7 @@ void MenuOptions::Init_GUI_Video(void)
     text_geometry_quality->setText(UTF8_("Geometry Quality"));
 
     m_video_slider_geometry_quality = static_cast<CEGUI::Slider*>(p_root->getChild("options/window_options/tabcontrol_main/tab_video/video_slider_geometry_quality"));
-    m_video_slider_geometry_quality->setCurrentValue(pPreferences->m_geometry_quality);
+    m_video_slider_geometry_quality->setCurrentValue(m_vid_geometry_detail);
     m_video_slider_geometry_quality->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&MenuOptions::Video_Slider_Geometry_Quality_Changed, this));
 
     // Texture quality
@@ -353,7 +390,7 @@ void MenuOptions::Init_GUI_Video(void)
     text_texture_quality->setText(UTF8_("Texture Quality"));
 
     m_video_slider_texture_quality = static_cast<CEGUI::Slider*>(p_root->getChild("options/window_options/tabcontrol_main/tab_video/video_slider_texture_quality"));
-    m_video_slider_texture_quality->setCurrentValue(pPreferences->m_texture_quality);
+    m_video_slider_texture_quality->setCurrentValue(m_vid_texture_detail);
     m_video_slider_texture_quality->subscribeEvent(CEGUI::Slider::EventValueChanged, CEGUI::Event::Subscriber(&MenuOptions::Video_Slider_Texture_Quality_Changed, this));
 
     // Reset

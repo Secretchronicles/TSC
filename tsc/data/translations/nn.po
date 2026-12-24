@@ -1348,10 +1348,6 @@ msgstr "Valt språk: %s"
 msgid "Language"
 msgstr "Språk"
 
-#: ../../src/gui/menus/options.cpp:180
-msgid "Restart the game after changing the language."
-msgstr "Start spelet på nytt etter språkbyte."
-
 #: ../../src/gui/menus/options.cpp:213
 msgid "Menu Level"
 msgstr "Menybrett"
@@ -8250,3 +8246,6 @@ msgstr "Kan ikkje kjenna att det aktive brettet"
 
 #~ msgid "Clear World ?"
 #~ msgstr "Vil du tømma verda?"
+
+#~ msgid "Restart the game after changing the language."
+#~ msgstr "Start spelet på nytt etter språkbyte."

@@ -1349,10 +1349,6 @@ msgstr "Idioma selecionado: %s"
 msgid "Language"
 msgstr "Idioma"
 
-#: ../../src/gui/menus/options.cpp:180
-msgid "Restart the game after changing the language."
-msgstr "Reinicie o jogo após trocar o idioma."
-
 #: ../../src/gui/menus/options.cpp:213
 msgid "Menu Level"
 msgstr "Menu do Nível"
@@ -8384,3 +8380,6 @@ msgstr "Não foi possível identificar o nível ativo"
 
 #~ msgid "Campaign Loading failed : "
 #~ msgstr "Carregamento da Campanha falhou : "
+
+#~ msgid "Restart the game after changing the language."
+#~ msgstr "Reinicie o jogo após trocar o idioma."

@@ -1421,10 +1421,6 @@ msgstr "Idioma seleccionado: %s"
 msgid "Language"
 msgstr "Idioma"
 
-#: ../../src/gui/menus/options.cpp:180
-msgid "Restart the game after changing the language."
-msgstr "Reinicia el juego después de cambiar el idioma."
-
 #: ../../src/gui/menus/options.cpp:213
 msgid "Menu Level"
 msgstr "Nivel del menú principal"
@@ -8553,3 +8549,6 @@ msgstr "No se puede identificar el nivel activo"
 #: src/objects/level_key.cpp
 msgid "Level Key"
 msgstr "Llave del nivel"
+
+#~ msgid "Restart the game after changing the language."
+#~ msgstr "Reinicia el juego después de cambiar el idioma."

@@ -1426,10 +1426,6 @@ msgstr "Valittu kieli: %s"
 msgid "Language"
 msgstr "Kieli"
 
-#: ../../src/gui/menus/options.cpp:180
-msgid "Restart the game after changing the language."
-msgstr "Käynnistä peli uudelleen kielen vaihtamisen jälkeen."
-
 #: ../../src/gui/menus/options.cpp:213
 msgid "Menu Level"
 msgstr "Valikko taso"
@@ -8510,3 +8506,6 @@ msgstr "Aktiivista kenttää ei voi tunnistaa"
 #: src/objects/level_key.cpp
 msgid "Level Key"
 msgstr "Tason avain"
+
+#~ msgid "Restart the game after changing the language."
+#~ msgstr "Käynnistä peli uudelleen kielen vaihtamisen jälkeen."

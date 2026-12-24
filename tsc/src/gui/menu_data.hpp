@@ -205,6 +205,8 @@ namespace TSC {
         virtual void Init(void);
         virtual void Init_GUI(void);
         bool Navigate_Tab(int direction) override;
+        void Update() override;
+        bool m_refresh_language = false;
         void Init_GUI_Game(void);
         void Init_GUI_Video(void);
         void Init_GUI_Audio(void);

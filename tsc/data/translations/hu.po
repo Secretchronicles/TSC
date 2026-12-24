@@ -1355,10 +1355,6 @@ msgstr "Kiválasztott nyelv: %s"
 msgid "Language"
 msgstr "Nyelv"
 
-#: ../../src/gui/menus/options.cpp:180
-msgid "Restart the game after changing the language."
-msgstr "Nyelvváltás után indítsd újra a játékot."
-
 #: ../../src/gui/menus/options.cpp:213
 msgid "Menu Level"
 msgstr "Menüszint"
@@ -8147,3 +8143,6 @@ msgstr "Az aktív pálya nem azonosítható"
 
 #~ msgid "Reload World ?"
 #~ msgstr "Újratöltöd a világot?"
+
+#~ msgid "Restart the game after changing the language."
+#~ msgstr "Nyelvváltás után indítsd újra a játékot."

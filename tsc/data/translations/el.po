@@ -1348,10 +1348,6 @@ msgstr "Επιλεγμένη γλώσσα: %s"
 msgid "Language"
 msgstr "Γλώσσα"
 
-#: ../../src/gui/menus/options.cpp:180
-msgid "Restart the game after changing the language."
-msgstr "Μετά την αλλαγή γλώσσας επανεκκίνησε το παιχνίδι."
-
 #: ../../src/gui/menus/options.cpp:213
 msgid "Menu Level"
 msgstr "Πίστα μενού"
@@ -8065,3 +8061,6 @@ msgstr "Αδυναμία αναγνώρισης ενεργής πίστας"
 
 #~ msgid "Clear World ?"
 #~ msgstr "Εκκαθάριση Κόσμου ?"
+
+#~ msgid "Restart the game after changing the language."
+#~ msgstr "Μετά την αλλαγή γλώσσας επανεκκίνησε το παιχνίδι."

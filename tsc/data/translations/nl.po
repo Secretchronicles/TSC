@@ -1348,10 +1348,6 @@ msgstr "Geselecteerde taal: %s"
 msgid "Language"
 msgstr "Taal"
 
-#: ../../src/gui/menus/options.cpp:180
-msgid "Restart the game after changing the language."
-msgstr "Herstart het spel na het wijzigen van de taal."
-
 #: ../../src/gui/menus/options.cpp:213
 msgid "Menu Level"
 msgstr "Menu Level"
@@ -8266,3 +8262,6 @@ msgstr "Kan het actieve level niet herkennen"
 
 #~ msgid "Vertical gravity random"
 #~ msgstr "Verticale zwaartekracht willekeurig"
+
+#~ msgid "Restart the game after changing the language."
+#~ msgstr "Herstart het spel na het wijzigen van de taal."

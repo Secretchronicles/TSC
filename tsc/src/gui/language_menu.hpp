@@ -6,6 +6,7 @@
 #include <CEGUI/widgets/ScrolledContainer.h>
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <map>
 #include <vector>
 
@@ -73,7 +74,8 @@ inline void Arrange(CEGUI::ScrollablePane& pane)
 }
 
 inline void Populate(CEGUI::Window& page, std::vector<std::string> codes,
-                     const std::string& system_locale, std::string& saved)
+                     const std::string& system_locale, std::string& saved,
+                     std::function<void()> changed)
 {
     auto* summary = page.getChild("current_language");
     auto* pane = static_cast<CEGUI::ScrollablePane*>(page.getChild("languages"));
@@ -104,9 +106,10 @@ inline void Populate(CEGUI::Window& page, std::vector<std::string> codes,
             update();
         }
         button->subscribeEvent(CEGUI::ToggleButton::EventSelectStateChanged,
-            [button, code, update, &saved](const CEGUI::EventArgs&) {
-                if (button->isSelected()) {
+            [button, code, update, &saved, changed](const CEGUI::EventArgs&) {
+                if (button->isSelected() && saved != code) {
                     saved = code;
+                    changed();
                     update();
                 }
                 return true;

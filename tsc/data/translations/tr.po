@@ -1345,10 +1345,6 @@ msgstr "Seçili dil: %s"
 msgid "Language"
 msgstr "Dil"
 
-#: ../../src/gui/menus/options.cpp:180
-msgid "Restart the game after changing the language."
-msgstr "Dili değiştirdikten sonra oyunu yeniden başlatın."
-
 #: ../../src/gui/menus/options.cpp:213
 msgid "Menu Level"
 msgstr "Menü Bölümü"
@@ -8221,3 +8217,6 @@ msgstr "Etkin bölüm belirlenemedi"
 
 #~ msgid "Vertical gravity random"
 #~ msgstr "Rastgele düşey yerçekimi"
+
+#~ msgid "Restart the game after changing the language."
+#~ msgstr "Dili değiştirdikten sonra oyunu yeniden başlatın."

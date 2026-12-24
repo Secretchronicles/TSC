@@ -1355,10 +1355,6 @@ msgstr "Langue sélectionnée : %s"
 msgid "Language"
 msgstr "Langue"
 
-#: ../../src/gui/menus/options.cpp:180
-msgid "Restart the game after changing the language."
-msgstr "Redémarrez le jeu après le changement de langue."
-
 #: ../../src/gui/menus/options.cpp:213
 msgid "Menu Level"
 msgstr "Menu Niveau"
@@ -8246,3 +8242,6 @@ msgstr "Impossible d’identifier le niveau actif"
 
 #~ msgid "World Editor disabled"
 #~ msgstr "Éditeur de monde désactivé"
+
+#~ msgid "Restart the game after changing the language."
+#~ msgstr "Redémarrez le jeu après le changement de langue."

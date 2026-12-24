@@ -70,7 +70,7 @@ void Overworlddescription::Note_Source(bool user_dir)
 const char* Overworld::Get_Display_Name() const
 {
     const char* name = Get_Name().c_str();
-    return Get_Source() == 0 && *name ? pgettext_expr("world name", name) : name;
+    return Get_Source() == 0 && *name ? C_("world name", name) : name;
 }
 
 Overworld::Overworld(const std::string& name)

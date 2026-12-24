@@ -207,16 +207,7 @@ void Video::Init_CEGUI(void)
 
     // Have CEGUI draw a mouse cursor
     CEGUI::GUIContext& gui_context = CEGUI::System::getSingleton().getDefaultGUIContext();
-    gui_context.setDefaultFont("Ubuntu");
-    if (I18N_Get_Locale() == "zh_TW") {
-        if (auto* font = Traditional_Chinese_Font())
-            gui_context.setDefaultFont(font);
-        else {
-            cerr << "No Traditional Chinese font available. Using English for this session." << endl;
-            I18N_Set_Language("en");
-            I18N_Init();
-        }
-    }
+    I18N_Apply_Font();
     gui_context.getMouseCursor().setDefaultImage("TSCLook256/MouseArrow");
 
     // set initial mouse position

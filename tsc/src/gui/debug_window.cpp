@@ -54,6 +54,7 @@ DebugWindow::~DebugWindow()
 
 void DebugWindow::Show()
 {
+    mp_debugwin_root->setText(UTF8_("Debugging Information"));
     mp_debugwin_root->show();
 }
 

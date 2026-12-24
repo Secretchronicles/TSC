@@ -63,6 +63,7 @@ namespace TSC {
 
         virtual void Init(void);
         virtual void Unload(void);
+        void Refresh_Language();
 
         void Toggle(SpriteManager* p_sprite_manager);
         virtual void Enable(SpriteManager* p_edited_sprite_manager);

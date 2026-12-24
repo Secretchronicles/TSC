@@ -1419,10 +1419,6 @@ msgstr "Aktuell ausgewählte Sprache: %s"
 msgid "Language"
 msgstr "Sprache"
 
-#: ../../src/gui/menus/options.cpp:180
-msgid "Restart the game after changing the language."
-msgstr "Starte das Spiel nach dem Sprachwechsel neu."
-
 #: ../../src/gui/menus/options.cpp:213
 msgid "Menu Level"
 msgstr "Menü Level"
@@ -8561,3 +8557,6 @@ msgstr "Aktuelles Level konnte nicht erkannt werden"
 #: src/objects/level_key.cpp
 msgid "Level Key"
 msgstr "Levelschlüssel"
+
+#~ msgid "Restart the game after changing the language."
+#~ msgstr "Starte das Spiel nach dem Sprachwechsel neu."

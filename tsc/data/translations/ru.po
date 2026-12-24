@@ -1346,10 +1346,6 @@ msgstr "Выбранный язык: %s"
 msgid "Language"
 msgstr "Язык"
 
-#: ../../src/gui/menus/options.cpp:180
-msgid "Restart the game after changing the language."
-msgstr "После смены языка перезапустите игру."
-
 #: ../../src/gui/menus/options.cpp:213
 msgid "Menu Level"
 msgstr "Уровень меню"
@@ -7948,3 +7944,6 @@ msgstr "Не удалось определить текущий уровень"
 
 #~ msgid "Clear World ?"
 #~ msgstr "Удалить мир ?"
+
+#~ msgid "Restart the game after changing the language."
+#~ msgstr "После смены языка перезапустите игру."

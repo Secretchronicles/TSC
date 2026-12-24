@@ -1345,10 +1345,6 @@ msgstr "目前選取的語言：%s"
 msgid "Language"
 msgstr "語言"
 
-#: ../../src/gui/menus/options.cpp:180
-msgid "Restart the game after changing the language."
-msgstr "變更語言後請重新啟動遊戲。"
-
 #: ../../src/gui/menus/options.cpp:213
 msgid "Menu Level"
 msgstr "選單關卡"
@@ -8182,3 +8178,6 @@ msgstr "無法辨識目前關卡"
 
 #~ msgid "Vertical gravity random"
 #~ msgstr "垂直引力隨機數值"
+
+#~ msgid "Restart the game after changing the language."
+#~ msgstr "變更語言後請重新啟動遊戲。"

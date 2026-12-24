@@ -1348,10 +1348,6 @@ msgstr "Wybrany język: %s"
 msgid "Language"
 msgstr "Język"
 
-#: ../../src/gui/menus/options.cpp:180
-msgid "Restart the game after changing the language."
-msgstr "Po zmianie języka uruchom grę ponownie."
-
 #: ../../src/gui/menus/options.cpp:213
 msgid "Menu Level"
 msgstr "Poziom menu"
@@ -8209,3 +8205,6 @@ msgstr "Nie można rozpoznać bieżącego poziomu"
 
 #~ msgid "Vertical gravity random"
 #~ msgstr "Losowa grawitacja pionowa"
+
+#~ msgid "Restart the game after changing the language."
+#~ msgstr "Po zmianie języka uruchom grę ponownie."

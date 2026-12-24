@@ -21,6 +21,8 @@
 #include <charconv>
 #include <chrono>
 #include <sstream>
+#include <utility>
+#include <vector>
 
 namespace TSC {
 namespace {
@@ -46,6 +48,7 @@ struct Windows {
     std::string level_hash;
     std::array<unsigned int, Network::max_peers> colour_owners{};
     std::string log;
+    std::vector<std::pair<CEGUI::Window*, const char*>> captions;
 };
 
 Windows windows;
@@ -75,6 +78,9 @@ CEGUI::Window* Child(CEGUI::Window* parent, const char* type, const char* name,
 
 void Show(CEGUI::FrameWindow* frame)
 {
+    // These dialogs survive language changes. Preserve chat and input fields.
+    for (const auto& [widget, key] : windows.captions)
+        Set_Text(widget, _(key));
     frame->show();
     frame->activate();
     pMouseCursor->Set_Active(true);
@@ -86,7 +92,7 @@ CEGUI::FrameWindow* Frame(const char* name, const char* title,
     auto& context = CEGUI::System::getSingleton().getDefaultGUIContext();
     auto* frame = static_cast<CEGUI::FrameWindow*>(Child(context.getRootWindow(), "TSCLook256/FrameWindow",
         name, x, y, width, height));
-    Set_Text(frame, title);
+    windows.captions.emplace_back(frame, title);
     frame->setAlwaysOnTop(true);
     frame->setRollupEnabled(true);
     frame->subscribeEvent(CEGUI::FrameWindow::EventCloseClicked, [frame](const CEGUI::EventArgs&) {
@@ -137,7 +143,7 @@ void Button(CEGUI::Window* parent, const char* name, const char* label, Callback
     auto* button = Child(parent, "TSCLook256/Button", name, x, y, width, height);
     // PushButton needs a down event for every press, even on a double click.
     button->setWantsMultiClickEvents(false);
-    Set_Text(button, label);
+    windows.captions.emplace_back(button, label);
     button->subscribeEvent(CEGUI::PushButton::EventClicked, [callback](const CEGUI::EventArgs&) {
         try {
             callback();
@@ -206,7 +212,7 @@ void Send_Chat()
 
 void Create_Chat()
 {
-    auto* chat = Frame("network_chat", _("Multiplayer chat"), 0.02f, 0.06f, 0.62f, 0.48f);
+    auto* chat = Frame("network_chat", N_("Multiplayer chat"), 0.02f, 0.06f, 0.62f, 0.48f);
     windows.chat = chat;
     chat->setAlpha(0.75f);
     windows.transcript = static_cast<CEGUI::MultiLineEditbox*>(Child(chat, "TSCLook256/MultiLineEditbox",
@@ -215,11 +221,11 @@ void Create_Chat()
     windows.transcript->setWordWrapping(true);
     Set_Text(windows.transcript, windows.log);
     // Give translated recipient instructions their own row above the message.
-    Set_Text(Child(chat, "TSCLook256/Label", "target_label", 0.02f, 0.65f, 0.60f, 0.15f),
-        _("IDs (blank: all)"));
+    windows.captions.emplace_back(Child(chat, "TSCLook256/Label", "target_label", 0.02f, 0.65f, 0.60f, 0.15f),
+        N_("IDs (blank: all)"));
     windows.target = Entry(chat, "target", "", 0.63f, 0.65f, 0.35f, 0.15f, 40);
     windows.message = Entry(chat, "message", "", 0.02f, 0.82f, 0.75f, 0.15f, 384);
-    Button(chat, "send", _("Send"), [] {
+    Button(chat, "send", N_("Send"), [] {
         try { Send_Chat(); }
         catch (const std::exception& error) { Add_Chat(error.what()); }
         windows.message->activate();
@@ -233,16 +239,16 @@ void Create_Chat()
 
 void Create_Setup()
 {
-    auto* setup = Frame("network_setup", _("Network multiplayer"), 0.15f, 0.10f, 0.70f, 0.78f);
+    auto* setup = Frame("network_setup", N_("Network multiplayer"), 0.15f, 0.10f, 0.70f, 0.78f);
     windows.setup = setup;
-    Set_Text(Child(setup, "TSCLook256/Label", "listen_label", 0.02f, 0.02f, 0.25f, 0.08f), _("Listening port"));
+    windows.captions.emplace_back(Child(setup, "TSCLook256/Label", "listen_label", 0.02f, 0.02f, 0.25f, 0.08f), N_("Listening port"));
     windows.port = Port_Entry(setup, "port", 0.28f, 0.02f, 0.15f);
-    Button(setup, "listen", _("Listen"), [] {
+    Button(setup, "listen", N_("Listen"), [] {
         Require_Session();
         windows.session->Listen(Number(Text(windows.port), 65535));
         Set_Text(windows.status, _("Listening for connections"));
     }, 0.44f, 0.02f, 0.20f, 0.08f);
-    Button(setup, "enable", _("Enable / Disable"), [] {
+    Button(setup, "enable", N_("Enable / Disable"), [] {
         if (windows.session) {
             windows.session.reset();
             windows.log.clear();
@@ -259,10 +265,10 @@ void Create_Setup()
             Set_Text(windows.status, _("Multiplayer enabled"));
         }
     }, 0.66f, 0.02f, 0.32f, 0.08f);
-    Set_Text(Child(setup, "TSCLook256/Label", "address_label", 0.02f, 0.12f, 0.25f, 0.08f), _("Peer IPv4 / IPv6"));
+    windows.captions.emplace_back(Child(setup, "TSCLook256/Label", "address_label", 0.02f, 0.12f, 0.25f, 0.08f), N_("Peer IPv4 / IPv6"));
     windows.address = Entry(setup, "address", "", 0.28f, 0.12f, 0.35f, 0.08f, 64);
     windows.remote_port = Port_Entry(setup, "peer_port", 0.64f, 0.12f, 0.13f);
-    Button(setup, "connect", _("Connect"), [] {
+    Button(setup, "connect", N_("Connect"), [] {
         Require_Session();
         windows.session->Connect(Text(windows.address), Number(Text(windows.remote_port), 65535));
         Set_Text(windows.status, _("Connecting"));
@@ -273,17 +279,17 @@ void Create_Setup()
         "roster", 0.02f, 0.32f, 0.96f, 0.51f));
     windows.roster->setReadOnly(true);
     windows.roster->setWordWrapping(true);
-    Set_Text(Child(setup, "TSCLook256/Label", "id_label", 0.02f, 0.86f, 0.18f, 0.10f), _("Peer ID"));
+    windows.captions.emplace_back(Child(setup, "TSCLook256/Label", "id_label", 0.02f, 0.86f, 0.18f, 0.10f), N_("Peer ID"));
     windows.peer_id = Entry(setup, "peer_id", "", 0.21f, 0.86f, 0.11f, 0.10f, 10);
-    Button(setup, "approve", _("Approve"), [] {
+    Button(setup, "approve", N_("Approve"), [] {
         Require_Session();
         windows.session->Approve(Number(Text(windows.peer_id), 0xffffffffu));
     }, 0.34f, 0.86f, 0.20f, 0.10f);
-    Button(setup, "disconnect", _("Disconnect"), [] {
+    Button(setup, "disconnect", N_("Disconnect"), [] {
         Require_Session();
         windows.session->Disconnect(Number(Text(windows.peer_id), 0xffffffffu));
     }, 0.55f, 0.86f, 0.21f, 0.10f);
-    Button(setup, "chat", _("Chat"), [] {
+    Button(setup, "chat", N_("Chat"), [] {
         Require_Session();
         Toggle_Network_Chat();
     }, 0.78f, 0.86f, 0.20f, 0.10f);

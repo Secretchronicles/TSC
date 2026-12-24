@@ -11,7 +11,8 @@ cat > "$scratch/test.cpp" <<'CPP'
 #include <CEGUI/RendererModules/Null/Renderer.h>
 #include <CEGUI/XMLParserModules/Expat/XMLParser.h>
 #include <CEGUI/ImageCodecModules/STB/ImageCodec.h>
-#define _(x) x
+#include "core/translation_catalog.hpp"
+#define _(x) TSC::Translate(x)
 #include "gui/language_menu.hpp"
 #include <cassert>
 #include <iostream>
@@ -39,16 +40,29 @@ int main(int argc, char** argv) {
     tabs->addTab(wm.loadLayoutFromFile("menu/tab_game.layout", "layouts"));
     auto* page = wm.loadLayoutFromFile("menu/tab_language.layout", "layouts");
     tabs->addTab(page);
-    std::vector<std::string> codes(argv + 2, argv + argc);
+    std::vector<std::string> codes(argv + 3, argv + argc);
     assert(Resolve("fi", codes) == "fi_FI");
     assert(Resolve("de_DE.UTF-8", codes) == "de");
     assert(Resolve("unknown", codes) == "en");
     assert(Name("unknown") == "unknown");
     std::string saved;
-    Populate(*page, codes, "fi-FI", saved);
+    int changes = 0;
+    auto& catalog = TSC::Active_Catalog();
+    auto change = [&]() {
+        ++changes;
+        auto code = saved.empty() ? "fi_FI" : saved;
+        if (code == "en")
+            catalog.Clear();
+        else
+            assert(catalog.Load(std::filesystem::path(argv[2]) / code / "LC_MESSAGES/Secretchronicles.mo", code));
+    };
+    change();
+    Populate(*page, codes, "fi-FI", saved, change);
+    assert(changes == 1 && !page->isChild("restart"));
+    assert(std::string(_("Options")) == "Asetukset");
     tabs->setSelectedTabAtIndex(1);
     auto* summary = page->getChild("current_language");
-    assert(summary->getText() == "Currently selected language: Suomi");
+    assert(summary->getText() == "Valittu kieli: Suomi");
     auto* pane = static_cast<CEGUI::ScrollablePane*>(page->getChild("languages"));
     auto* content = pane->getContentPane();
     assert(content->getChildCount() == codes.size() + 1);
@@ -59,8 +73,14 @@ int main(int argc, char** argv) {
     english->setSelected(true);
     assert(saved == "en" && !first->isSelected());
     assert(summary->getText() == "Currently selected language: English");
+    assert(changes == 2 && std::string(_("Options")) == "Options");
+    assert(first->getSelectedButtonInGroup() == english);
+    auto* german = static_cast<CEGUI::RadioButton*>(content->getChild("language_de"));
+    german->setSelected(true);
+    assert(changes == 3 && saved == "de" && std::string(_("Options")) == "Optionen");
     first->setSelected(true);
-    assert(saved.empty() && summary->getText() == "Currently selected language: Suomi");
+    assert(changes == 4 && std::string(_("Options")) == "Asetukset");
+    assert(saved.empty() && summary->getText() == "Valittu kieli: Suomi");
     auto* last = content->getChildAtIdx(codes.size());
     std::cout << content->getChildCount() << " choices, last row bottom "
               << last->getYPosition().d_offset + last->getPixelSize().d_height
@@ -84,4 +104,4 @@ for file in tsc/data/translations/*.po; do
     codes+=("$(basename "$file" .po)")
 done
 cd "$scratch"
-./test "$gui" "${codes[@]}"
+./test "$gui" "$build/translations" "${codes[@]}"

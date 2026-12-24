@@ -153,13 +153,6 @@ void Editor::Init(void)
     m_tabpane_target_x_position = mp_editor_tabpane->getXPosition();
     m_object_config_pane_target_x_position = mp_object_config_pane->getXPosition();
 
-    // TRANS: Editor left menu 1st tab heading. Keep this short.
-    mp_editor_tabpane->getChild("editor_tab_menu")->setText(UTF8_("Menu"));
-    // TRANS: Editor left menu 2nd tab heading. Keep this short.
-    mp_editor_tabpane->getChild("editor_tab_items")->setText(UTF8_("Items"));
-    // TRANS: Editor left menu 3rd tab heading. Keep this short.
-    mp_editor_tabpane->getChild("editor_tab_selector")->setText(UTF8_("Selector"));
-
     mp_editor_root->hide(); // Do not show for now
 
     // Object settings window only pops up when selecting an object.
@@ -182,12 +175,10 @@ void Editor::Init(void)
     mp_selector_radio_secretarea = static_cast<CEGUI::RadioButton*>(mp_editor_tabpane->getChild("editor_tab_selector/secretarea"));
     mp_selector_radio_selection->setSelected(true);
 
-    mp_selector_radio_selection->setText(UTF8_("Selection"));
-    mp_selector_radio_secretarea->setText(UTF8_("Secret Area"));
-
     // Create the menu hierarchy
     parse_menu_file();
     populate_menu();
+    Refresh_Language();
 
     mp_editor_tabpane->subscribeEvent(CEGUI::Window::EventMouseEntersArea, CEGUI::Event::Subscriber(&Editor::on_mouse_enter, this));
     mp_editor_tabpane->subscribeEvent(CEGUI::Window::EventMouseLeavesArea, CEGUI::Event::Subscriber(&Editor::on_mouse_leave, this));
@@ -195,6 +186,26 @@ void Editor::Init(void)
     mp_menu_listbox->subscribeEvent(CEGUI::Listbox::EventSelectionChanged, CEGUI::Event::Subscriber(&Editor::on_menu_selection_changed, this));
     mp_selector_radio_selection->subscribeEvent(CEGUI::RadioButton::EventSelectStateChanged, CEGUI::Event::Subscriber(&Editor::on_selector_radio_changed, this));
     mp_selector_radio_secretarea->subscribeEvent(CEGUI::RadioButton::EventSelectStateChanged, CEGUI::Event::Subscriber(&Editor::on_selector_radio_changed, this));
+}
+
+void Editor::Refresh_Language()
+{
+    // TRANS: Editor left menu 1st tab heading. Keep this short.
+    mp_editor_tabpane->getChild("editor_tab_menu")->setText(UTF8_("Menu"));
+    // TRANS: Editor left menu 2nd tab heading. Keep this short.
+    mp_editor_tabpane->getChild("editor_tab_items")->setText(UTF8_("Items"));
+    // TRANS: Editor left menu 3rd tab heading. Keep this short.
+    mp_editor_tabpane->getChild("editor_tab_selector")->setText(UTF8_("Selector"));
+
+    mp_selector_radio_selection->setText(UTF8_("Selection"));
+    mp_selector_radio_secretarea->setText(UTF8_("Secret Area"));
+
+    for (size_t i = 0; i < mp_menu_listbox->getItemCount(); ++i) {
+        auto* item = mp_menu_listbox->getListboxItemFromIndex(i);
+        auto* entry = static_cast<EditorMenuEntry*>(item->getUserData());
+        item->setText(UTF8_(entry->Get_Name().c_str()));
+    }
+    mp_menu_listbox->handleUpdatedItemData();
 }
 
 /**
@@ -1012,9 +1023,6 @@ void Editor::parse_menu_file()
 
         // Burst the tag list into its elements
         std::vector<std::string> tags = string_split(tagstr, ";");
-
-        // Translate label (translation lists are in the respective editor's cpp file)
-        name = gettext(name.c_str());
 
         // Prepare informational menu object
         EditorMenuEntry* p_entry = new EditorMenuEntry(name);

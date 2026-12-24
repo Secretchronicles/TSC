@@ -69,36 +69,8 @@ void I18N_Init(void)
         TSC_DEBUG_LOG("Translation locale is " << sys_locale << "\n");
     }
 
-#ifdef __APPLE__
-    // gettext ignores LANGUAGE under the C locale (including C.UTF-8).
-    // Terminal launches may use C even when macOS has a display language.
-    if (!selected_language.empty()) {
-        const std::string messages = setlocale(LC_MESSAGES, nullptr);
-        if (messages == "C" || messages == "POSIX" || messages.rfind("C.", 0) == 0) {
-            // macOS libintl also checks LC_ALL in the environment.
-            unsetenv("LC_ALL");
-            setenv("LC_MESSAGES", "en_US.UTF-8", 1);
-            setlocale(LC_MESSAGES, "");
-        }
-    }
-#endif
-
     // CEGUI layouts and game data use a decimal point regardless of locale.
     setlocale(LC_NUMERIC, "C");
-
-    const char* textdomain_directory = bindtextdomain(TSC_GETTEXT_DOMAIN, path_to_utf8(pResource_Manager->Get_Game_Translation_Directory()).c_str());
-
-    if (!textdomain_directory) {
-        cerr << "Warning: bindtextdomain() failed for '" << path_to_utf8(pResource_Manager->Get_Game_Translation_Directory()) << "'" << endl;
-    }
-
-    [[maybe_unused]] const char* textdomain_codeset = bind_textdomain_codeset(TSC_GETTEXT_DOMAIN, "UTF-8");
-    [[maybe_unused]] const char* textdomain_default = textdomain(TSC_GETTEXT_DOMAIN);
-
-    TSC_DEBUG_LOG("Translation support with gettext set to:\n\tDirectory "
-                  << (textdomain_directory ? textdomain_directory : "(unavailable)") << "\n\tCodeset: "
-                  << (textdomain_codeset ? textdomain_codeset : "(unavailable)") << "\n\tText domain: "
-                  << (textdomain_default ? textdomain_default : "(unavailable)") << "\n");
 }
 
 CEGUI::Window* Load_Translated_Layout(const CEGUI::String& filename)
@@ -110,7 +82,7 @@ CEGUI::Window* Load_Translated_Layout(const CEGUI::String& filename)
                 return false;
             if ((property == "Text" || property == "TooltipText") && !value.empty()) {
                 const char* original = value.c_str();
-                const char* translated = gettext(original);
+                const char* translated = Translate(original);
                 if (translated != original)
                     value = reinterpret_cast<const CEGUI::utf8*>(translated);
             }
@@ -136,98 +108,7 @@ static std::string Windows_Language(const std::string& saved)
     return locale;
 }
 
-int Get_Windows_Primary_Language(const std::string& language)
-{
-    if (language.compare("en") == 0) {
-        return LANG_ENGLISH;
-    }
-    else if (language.compare("de") == 0) {
-        return LANG_GERMAN;
-    }
-    else if (language.compare("el") == 0) {
-        return LANG_GREEK;
-    }
-    else if (language.compare("es") == 0) {
-        return LANG_SPANISH;
-    }
-    else if (language == "fi" || language == "fi_FI") {
-        return LANG_FINNISH;
-    }
-    else if (language.compare("fr") == 0) {
-        return LANG_FRENCH;
-    }
-    else if (language.compare("it") == 0) {
-        return LANG_ITALIAN;
-    }
-    else if (language.compare("nb") == 0) {
-        return LANG_NORWEGIAN;
-    }
-    else if (language.compare("nl") == 0) {
-        return LANG_DUTCH;
-    }
-    else if (language.compare("nn") == 0) {
-        return LANG_NORWEGIAN;
-    }
-    else if (language.compare("pl") == 0) {
-        return LANG_POLISH;
-    }
-    else if (language.compare("ru") == 0) {
-        return LANG_RUSSIAN;
-    }
-    else if (language.compare("sv") == 0) {
-        return LANG_SWEDISH;
-    }
-    else if (language.compare("zh_TW") == 0) {
-        return LANG_CHINESE;
-    }
-
-    return LANG_NEUTRAL;
-}
-
-int Get_Windows_Sub_Language(const std::string& language)
-{
-    if (language.compare("nn") == 0) {
-        return SUBLANG_NORWEGIAN_NYNORSK;
-    }
-    else if (language.compare("zh_TW") == 0) {
-        return SUBLANG_CHINESE_TRADITIONAL;
-    }
-
-    return SUBLANG_NEUTRAL;
-}
 #endif
-
-void I18N_Set_Language(const std::string& language)
-{
-#ifdef _WIN32
-    selected_language = Windows_Language(language);
-    _putenv_s("LANGUAGE", selected_language.c_str());
-    if (language.empty())
-        return;
-
-    int primary_language = Get_Windows_Primary_Language(selected_language);
-    int sub_language = Get_Windows_Sub_Language(selected_language);
-    if (primary_language == LANG_FINNISH)
-        sub_language = SUBLANG_DEFAULT;
-
-    bool success = SetThreadLocale(MAKELCID(MAKELANGID(primary_language, sub_language), SORT_DEFAULT)) != FALSE;
-
-    if (!success) {
-        TSC_DEBUG_LOG("Failed to set translation locale to " << primary_language << " " << sub_language
-                      << "\n");
-    }
-    else {
-        TSC_DEBUG_LOG("Translation locale set to " << primary_language << " " << sub_language << "\n");
-    }
-#else
-    selected_language = language;
-#ifdef __APPLE__
-    if (selected_language.empty())
-        selected_language = Mac_Display_Language();
-#endif
-    setenv("LANGUAGE", selected_language.c_str(), 1);
-#endif
-}
 
 std::string I18N_Default_Locale()
 {
@@ -241,32 +122,54 @@ std::string I18N_Default_Locale()
 #endif
 }
 
+void I18N_Set_Language(const std::string& language)
+{
+    std::string locale = language.empty() ? I18N_Default_Locale() : language;
+    locale = locale.substr(0, locale.find_first_of(".@"));
+    std::replace(locale.begin(), locale.end(), '-', '_');
+    if (locale == "fi")
+        locale = "fi_FI";
+
+    auto& catalog = Active_Catalog();
+    catalog.Clear();
+    selected_language = "en";
+#if ENABLE_NLS
+    // The preference comes from an editable file. Only accept locale names.
+    if (locale.empty() || locale == "en" || locale == "C" || locale == "POSIX" ||
+        locale.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_") != std::string::npos)
+        return;
+
+    const std::filesystem::path root(pResource_Manager->Get_Game_Translation_Directory().native());
+    const auto load = [&](const std::string& code) {
+        return catalog.Load(root / code / "LC_MESSAGES" / TSC_GETTEXT_DOMAIN ".mo", code);
+    };
+    if (load(locale)) {
+        selected_language = locale;
+        return;
+    }
+    const auto base = locale.substr(0, locale.find('_'));
+    if (base != locale && load(base))
+        selected_language = base;
+#endif
+}
+
+void I18N_Apply_Font()
+{
+    auto& context = CEGUI::System::getSingleton().getDefaultGUIContext();
+    if (selected_language == "zh_TW") {
+        if (auto* font = Traditional_Chinese_Font()) {
+            context.setDefaultFont(font);
+            return;
+        }
+        cerr << "No Traditional Chinese font available. Using English for this session." << endl;
+        I18N_Set_Language("en");
+    }
+    context.setDefaultFont("Ubuntu");
+}
+
 std::string I18N_Get_Locale()
 {
-    std::string locale = selected_language;
-    if (locale.empty()) {
-#ifdef _WIN32
-        wchar_t name[LOCALE_NAME_MAX_LENGTH];
-        const int length = GetUserDefaultLocaleName(name, LOCALE_NAME_MAX_LENGTH);
-        if (length > 1) {
-            locale.assign(name, name + length - 1);
-        }
-#else
-        if (const char* name = setlocale(LC_MESSAGES, nullptr)) {
-            locale = name;
-        }
-#endif
-    }
-
-    const size_t suffix = locale.find_first_of(".@");
-    if (suffix != std::string::npos) {
-        locale.erase(suffix);
-    }
-    std::replace(locale.begin(), locale.end(), '-', '_');
-    if (locale.empty() || locale == "C" || locale == "POSIX") {
-        return "en";
-    }
-    return locale;
+    return selected_language.empty() ? "en" : selected_language;
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */

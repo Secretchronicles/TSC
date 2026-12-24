@@ -688,10 +688,8 @@ void Init_Game(void)
     pAudio->m_sound_volume = pPreferences->m_sound_volume;
     TSC_DEBUG_LOG("Configuration file is '" << path_to_utf8(pPreferences->m_config_filename) << "'.\n");
 
-    // set game language
-    I18N_Set_Language(pPreferences->m_language);
-    // init translation support
     I18N_Init();
+    I18N_Set_Language(pPreferences->m_language);
     // init user dir directory
     pResource_Manager->Init_User_Directory();
     // framerate init

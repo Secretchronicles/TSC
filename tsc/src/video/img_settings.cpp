@@ -105,7 +105,7 @@ std::string ImageSettingsData::Get_Display_Name() const
 
     auto name = m_name;
     string_replace_all(name, "_", " ");
-    return pgettext_expr("image name", name.c_str());
+    return C_("image name", name.c_str());
 }
 
 void ImageSettingsData::Apply(GLSurface* image) const

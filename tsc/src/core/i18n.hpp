@@ -18,27 +18,29 @@
 #define TSC_I18N_HPP
 
 #include "../core/global_game.hpp"
+#include "translation_catalog.hpp"
 
 namespace TSC {
 
     /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
 
 // translates the string with gettext
-#define _(String) gettext(String)
+#define _(String) ::TSC::Translate(String)
 // Like _(), but also tells CEGUI this is UTF-8.
-#define UTF8_(String) reinterpret_cast<const CEGUI::utf8*>(gettext(String))
+#define UTF8_(String) reinterpret_cast<const CEGUI::utf8*>(::TSC::Translate(String))
 // not translated and only for gettext detection
 #define N_(String) String
 // translates with singular and plural
-#define PL_(Singular, Plural, Num) ngettext((Singular), (Plural), (Num))
+#define PL_(Singular, Many, Num) ::TSC::Active_Catalog().Plural((Singular), (Many), (Num))
 // translates with context where ambigous (see section 11.2.5 of
 // the Gettext manual).
-#define C_(Context, String) pgettext(Context, String)
+#define C_(Context, String) ::TSC::Translate_Context(Context, String)
 
 // init internationalization
     void I18N_Init(void);
 // set language
-    void I18N_Set_Language(const std::string& default_language);
+    void I18N_Set_Language(const std::string& language);
+    void I18N_Apply_Font();
     std::string I18N_Get_Locale();
     std::string I18N_Default_Locale();
     CEGUI::Window* Load_Translated_Layout(const CEGUI::String& filename);

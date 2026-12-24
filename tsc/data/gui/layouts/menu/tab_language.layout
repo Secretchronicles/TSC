@@ -11,14 +11,7 @@
       <Property name="Area" value="{{0.025,0},{0,0},{0.98,0},{0.13,0}}"/>
     </Window>
     <Window type="TSCLook256/ScrollablePane" name="languages">
-      <Property name="Area" value="{{0.02,0},{0.13,0},{0.98,0},{0.87,0}}"/>
-    </Window>
-    <Window type="TSCLook256/StaticText" name="restart">
-      <Property name="Text" value="Restart the game after changing the language."/>
-      <Property name="FrameEnabled" value="False"/>
-      <Property name="BackgroundEnabled" value="False"/>
-      <Property name="HorzFormatting" value="WordWrapLeftAligned"/>
-      <Property name="Area" value="{{0.025,0},{0.87,0},{0.98,0},{1,0}}"/>
+      <Property name="Area" value="{{0.02,0},{0.13,0},{0.98,0},{0.98,0}}"/>
     </Window>
   </Window>
 </GUILayout>
