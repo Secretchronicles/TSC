@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-game_dir=tsc/build
+game_dir="$PWD/tsc/build"
+export TSC_TRANSLATION_DIR="$game_dir/translations"
 export TSC_DATA_DIR="$PWD/tsc/data"
 case "$(uname -s)" in
     MINGW*|MSYS*|CYGWIN*) executable=tsc.exe ;;

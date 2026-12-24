@@ -214,11 +214,15 @@ fs::path ResourceManager::Get_Game_Level(std::string level)
 
 fs::path ResourceManager::Get_Game_Translation_Directory()
 {
+    // Local launchers use source assets and catalogs from the selected build.
 #ifdef _WIN32
-    // build.bat uses source assets and separately compiled gettext catalogs.
     const wchar_t* directory = _wgetenv(L"TSC_TRANSLATION_DIR");
     if (directory && *directory)
         return fs::path(directory);
+#else
+    const char* directory = getenv("TSC_TRANSLATION_DIR");
+    if (directory && *directory)
+        return utf8_to_path(directory);
 #endif
     return m_paths.game_data_dir / utf8_to_path(GAME_TRANSLATION_DIR);
 }

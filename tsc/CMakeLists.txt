@@ -288,6 +288,8 @@ endif()
 # Text-to-speech is local to the platform. Linux builds without the optional
 # Speech Dispatcher development package still support on-screen text boxes.
 if (APPLE)
+  find_library(TSC_COREFOUNDATION CoreFoundation REQUIRED)
+  target_link_libraries(tsc ${TSC_COREFOUNDATION})
   set_source_files_properties(src/audio/text_speech.cpp PROPERTIES COMPILE_FLAGS "-x objective-c++ -fobjc-arc")
   set_source_files_properties(src/audio/text_speech.cpp PROPERTIES COMPILE_DEFINITIONS TSC_SPEECH_MAC)
   find_library(TSC_AVFOUNDATION_FRAMEWORK AVFoundation)

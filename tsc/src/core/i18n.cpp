@@ -14,6 +14,10 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#ifdef __APPLE__
+#include <CoreFoundation/CoreFoundation.h>
+#endif
+
 #include "../core/global_basic.hpp"
 #include "../core/property_helper.hpp"
 #include "../core/filesystem/resource_manager.hpp"
@@ -25,6 +29,30 @@ namespace TSC {
 
 namespace {
 std::string selected_language;
+
+#ifdef __APPLE__
+std::string Mac_Display_Language()
+{
+    CFArrayRef languages = CFLocaleCopyPreferredLanguages();
+    if (!languages)
+        return {};
+
+    std::string locale;
+    if (CFArrayGetCount(languages) > 0) {
+        auto first = static_cast<CFStringRef>(CFArrayGetValueAtIndex(languages, 0));
+        char tag[128];
+        if (CFStringGetCString(first, tag, sizeof(tag), kCFStringEncodingUTF8))
+            locale = tag;
+    }
+    CFRelease(languages);
+    std::replace(locale.begin(), locale.end(), '-', '_');
+    if (locale == "fi" || locale.rfind("fi_", 0) == 0)
+        return "fi_FI";
+    if (locale.rfind("zh_Hant", 0) == 0)
+        return "zh_TW";
+    return locale;
+}
+#endif
 }
 
 /* *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** */
@@ -42,7 +70,7 @@ void I18N_Init(void)
 
 #ifdef __APPLE__
     // gettext ignores LANGUAGE under the C locale (including C.UTF-8).
-    // Only override the message locale when the player chose a language.
+    // Terminal launches may use C even when macOS has a display language.
     if (!selected_language.empty()) {
         const std::string messages = setlocale(LC_MESSAGES, nullptr);
         if (messages == "C" || messages == "POSIX" || messages.rfind("C.", 0) == 0) {
@@ -189,7 +217,11 @@ void I18N_Set_Language(const std::string& language)
     }
 #else
     selected_language = language;
-    setenv("LANGUAGE", language.c_str(), 1);
+#ifdef __APPLE__
+    if (selected_language.empty())
+        selected_language = Mac_Display_Language();
+#endif
+    setenv("LANGUAGE", selected_language.c_str(), 1);
 #endif
 }
 

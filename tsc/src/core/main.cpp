@@ -442,6 +442,7 @@ int main(int argc, char** argv)
                 boost::filesystem::path datadir = paths.Get_Game_Data_Directory();
 
                 cout << "Game data directory: " << path_to_utf8(datadir) << endl;
+                cout << "Translation directory: " << path_to_utf8(paths.Get_Game_Translation_Directory()) << endl;
                 cout << "User data directory: " << path_to_utf8(paths.Get_User_Data_Directory()) << endl;
                 cout << "Preferences file:    " << path_to_utf8(paths.Get_Preferences_File()) << endl;
 

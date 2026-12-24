@@ -188,8 +188,8 @@ assert r"call scripts\build-windows.bat install" in menu
 play = menu.split("\n:play\n")[1].split("\n:vs2022\n")[0]
 assert r"Release\tsc.exe" in play and "stage" not in play
 assert r'set "game_dir=tsc\build\Release"' in play and r'.\tsc.exe' in play
-assert r'TSC_DATA_DIR=%CD%\tsc\data' in play and r'tsc\build\xml\bin' in play
-assert r'TSC_TRANSLATION_DIR=%CD%\tsc\build\translations' in play.split(':launch\n')[1]
+assert r'TSC_DATA_DIR=%~dp0tsc\data' in play and r'tsc\build\xml\bin' in play
+assert r'TSC_TRANSLATION_DIR=%~dp0tsc\build\translations' in play.split(':launch\n')[1]
 assert 'findstr /b /c:"CMAKE_PREFIX_PATH:"' in play
 assert 'tokens=2,* delims==;' in play and 'vcpkg_bin=%%B/bin' in play
 assert r'xml\bin;%vcpkg_bin:/=\%;%PATH%' in play

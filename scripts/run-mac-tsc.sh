@@ -24,5 +24,6 @@ if [[ ! -x "$game_dir/tsc" ]] || ! /usr/bin/lipo "$game_dir/tsc" -verify_arch "$
 fi
 
 export TSC_DATA_DIR="$repo_dir/tsc/data"
+export TSC_TRANSLATION_DIR="$game_dir/translations"
 cd "$game_dir"
 exec /usr/bin/arch "-$target" ./tsc "$@"

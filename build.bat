@@ -147,8 +147,8 @@ if not defined vcpkg_bin (
 set "PATH=%CD%\tsc\build\xml\bin;%vcpkg_bin:/=\%;%PATH%"
 set "game_dir=tsc\build\Release"
 :launch
-set "TSC_DATA_DIR=%CD%\tsc\data"
-set "TSC_TRANSLATION_DIR=%CD%\tsc\build\translations"
+set "TSC_DATA_DIR=%~dp0tsc\data"
+set "TSC_TRANSLATION_DIR=%~dp0tsc\build\translations"
 pushd "%game_dir%" || (endlocal & goto failed)
 .\tsc.exe
 set "result=%errorlevel%"
