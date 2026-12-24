@@ -33,3 +33,7 @@ retry = select("Run", "3\n2")
 assert "Both" not in retry and retry.endswith("result=arm64\n")
 assert select("Build", "q", "--arch", "both") == "result=both\n"
 assert select("Run", "q", "--amd64") == "result=amd64\n"
+
+run_menu = select("Run", "q")
+assert '"trace trap"' in run_menu and "closing some apps to free up RAM" in run_menu
+assert "trace trap" not in select("Build", "q")

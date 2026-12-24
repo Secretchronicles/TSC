@@ -24,7 +24,12 @@ choose_mac_architecture() {
         exit 2
     fi
     while true; do
-        printf '\n%s TSC for macOS\n  1) amd64 (Intel)\n  2) arm64 (Apple Silicon)\n' "$action"
+        printf '\n%s TSC for macOS\n' "$action"
+        if [[ "$action" == Run ]]; then
+            echo 'If you see "trace trap" at startup, try closing some apps to free up RAM,'
+            echo 'then start TSC again.'
+        fi
+        printf '  1) amd64 (Intel)\n  2) arm64 (Apple Silicon)\n'
         if [[ "$action" == Build ]]; then
             echo '  3) Both'
         fi
