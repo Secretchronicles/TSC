@@ -83,15 +83,10 @@ bool MenuOptions::Game_Language_Select(const CEGUI::EventArgs& event)
     const CEGUI::WindowEventArgs& windowEventArgs = static_cast<const CEGUI::WindowEventArgs&>(event);
     CEGUI::ListboxItem* item = static_cast<CEGUI::Combobox*>(windowEventArgs.window)->getSelectedItem();
 
-    // default
-    if (item->getText().compare(UTF8_("default")) == 0) {
-        pPreferences->m_language = "";
-    }
-    // force
-    else {
-        pPreferences->m_language = item->getText().c_str();
-    }
+    if (!item || item->getID() >= m_language_codes.size())
+        return false;
 
+    pPreferences->m_language = m_language_codes[item->getID()];
     return true;
 }
 

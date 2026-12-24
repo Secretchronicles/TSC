@@ -289,6 +289,7 @@ namespace TSC {
         CEGUI::Spinner* m_game_spinner_camera_hor_speed;
         CEGUI::Spinner* m_game_spinner_camera_ver_speed;
         CEGUI::Combobox* m_game_combo_language;
+        std::vector<std::string> m_language_codes;
         CEGUI::Combobox* m_game_combo_menu_level;
         // game editor
         CEGUI::Combobox* m_game_combo_editor_show_item_images;

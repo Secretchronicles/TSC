@@ -1,5 +1,7 @@
 2026-12-24  Lauri Ojansivu  <x@xet7.org>
 
+	* Change: Show each language's native name alongside its code
+		in the game options. (by Lauri Ojansivu)
 	* Fix: Make compiled translations available when running from
 		build.bat. Use the Windows display language by default and
 		keep saved language choices. (by Lauri Ojansivu)

@@ -15,6 +15,7 @@
 */
 
 #include <algorithm>
+#include <map>
 #include "../../core/global_basic.hpp"
 #include "../../gui/menu_data.hpp"
 #include "../../audio/audio.hpp"
@@ -35,6 +36,24 @@ using namespace std;
 namespace TSC {
 
 /* *** *** *** *** *** *** *** *** MenuOptions *** *** *** *** *** *** *** *** *** */
+
+static std::string Language_Label(const std::string& code)
+{
+    if (code.empty())
+        return _("default");
+
+    // Show each name in its own language regardless of the interface language.
+    static const std::map<std::string, std::string> names = {
+        {"de", "Deutsch"}, {"el", "Ελληνικά"}, {"en", "English"},
+        {"es", "Español"}, {"fi_FI", "Suomi"}, {"fr", "Français"},
+        {"gl_ES", "Galego"}, {"hu", "Magyar"}, {"it", "Italiano"},
+        {"nl", "Nederlands"}, {"nn", "Norsk nynorsk"}, {"pl", "Polski"},
+        {"pt_BR", "Português (Brasil)"}, {"ru", "Русский"},
+        {"tr", "Türkçe"}, {"zh_TW", "繁體中文"}
+    };
+    const auto name = names.find(code);
+    return name == names.end() ? code : name->second + " (" + code + ")";
+}
 
 MenuOptions::MenuOptions(void)
     : MenuBase()
@@ -190,30 +209,26 @@ void MenuOptions::Init_GUI_Game(void)
 
     m_game_combo_language = static_cast<CEGUI::Combobox*>(p_root->getChild("options/window_options/tabcontrol_main/tab_game/game_combo_language"));
 
-    item = new CEGUI::ListboxTextItem(UTF8_("default"));
-    item->setTextColours(CEGUI::Colour(0, 1, 0));
-    m_game_combo_language->addItem(item);
+    // Item IDs index the saved codes, independent of labels and list sorting.
+    m_language_codes = {"", "en"};
+    for (const auto& path : Get_Directory_Files(pResource_Manager->Get_Game_Translation_Directory(), ".none", true, false)) {
+        const auto code = path_to_utf8(path.filename());
+        if (code != "en")
+            m_language_codes.push_back(code);
+    }
+    std::sort(m_language_codes.begin() + 1, m_language_codes.end());
 
-    // get available languages
-    vector<fs::path> language_files = Get_Directory_Files(pResource_Manager->Get_Game_Translation_Directory(), ".none", true, false);
-    // add english as it is the base language and not in the translation directory
-    language_files.push_back(pResource_Manager->Get_Game_Translation("en"));
-
-    for (vector<fs::path>::iterator itr = language_files.begin(); itr != language_files.end(); ++itr) {
-        // get filename
-        fs::path this_path = (*itr);
-
-        item = new CEGUI::ListboxTextItem(path_to_utf8(this_path.filename()));
-        item->setTextColours(CEGUI::Colour(0, 0, 1));
+    for (size_t i = 0; i < m_language_codes.size(); ++i) {
+        const auto& code = m_language_codes[i];
+        const auto label = Language_Label(code);
+        item = new CEGUI::ListboxTextItem(reinterpret_cast<const CEGUI::utf8*>(label.c_str()), static_cast<unsigned int>(i));
+        item->setTextColours(code.empty() ? CEGUI::Colour(0, 1, 0) : CEGUI::Colour(1, 1, 1));
         m_game_combo_language->addItem(item);
     }
 
-    if (pPreferences->m_language.empty()) {
-        m_game_combo_language->setText(UTF8_("default"));
-    }
-    else {
-        m_game_combo_language->setText(pPreferences->m_language);
-    }
+    const auto& saved = pPreferences->m_language;
+    const auto current = Language_Label(saved == "fi" ? "fi_FI" : saved);
+    m_game_combo_language->setText(reinterpret_cast<const CEGUI::utf8*>(current.c_str()));
 
     m_game_combo_language->subscribeEvent(CEGUI::Combobox::EventListSelectionAccepted, CEGUI::Event::Subscriber(&MenuOptions::Game_Language_Select, this));
 
