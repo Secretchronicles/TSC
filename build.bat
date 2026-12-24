@@ -162,11 +162,24 @@ goto build
 :msys2
 set "target=msys2"
 :build
+call :clock_centiseconds started
 call scripts\build-windows.bat %target%
-if errorlevel 1 goto failed
+set "build_status=%errorlevel%"
+call :clock_centiseconds finished
+rem Allow for a build crossing midnight.
+set /a "elapsed=(finished-started+8640000) %% 8640000 / 100"
+set /a "minutes=elapsed / 60, seconds=elapsed %% 60"
+echo Building TSC took %minutes%min %seconds%sec
+if not "%build_status%"=="0" goto failed
 echo TSC ready. Choose 3 to run, I to install, or 8 or 9 to package.
 set "result=0"
 goto done
+
+:clock_centiseconds
+rem Pad single-digit hours and prefix each field to avoid octal 08 and 09.
+set "stamp=%time: =0%"
+set /a "%~1=(1%stamp:~0,2%-100)*360000+(1%stamp:~3,2%-100)*6000+(1%stamp:~6,2%-100)*100+1%stamp:~9,2%-100"
+exit /b 0
 
 :nsis
 set "format=NSIS"

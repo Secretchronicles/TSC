@@ -180,6 +180,11 @@ require_no_args() {
     fi
 }
 
+start_build_timer() {
+    SECONDS=0
+    trap 'elapsed=$SECONDS; printf "Building TSC took %dmin %dsec\n" "$((elapsed / 60))" "$((elapsed % 60))"' EXIT
+}
+
 case "$command" in
     --help|-h|help)
         cat <<'HELP'
@@ -198,17 +203,18 @@ HELP
         ;;
     build-tsc)
         require_no_args "$@"
+        start_build_timer
         case "$(uname -s)" in
-            Darwin) exec bash ./scripts/build-mac.sh ;;
+            Darwin) bash ./scripts/build-mac.sh ;;
             MINGW*|MSYS*|CYGWIN*)
                 if [[ "${MSYSTEM:-}" != UCRT64 ]]; then
                     echo 'Run ./build.sh build-tsc in the MSYS2 UCRT64 shell after installing the dependencies in INSTALL.md.' >&2
                     exit 1
                 fi
                 bash scripts/clean-build.sh
-                exec bash scripts/windows-msys2.sh Debug
+                bash scripts/windows-msys2.sh Debug
                 ;;
-            *) exec bash ./scripts/build-tsc.sh ;;
+            *) bash ./scripts/build-tsc.sh ;;
         esac
         ;;
     package-appimage|package-deb)
@@ -219,7 +225,11 @@ HELP
         require_no_args "$@"
         exec cmake --install tsc/build --prefix "$PWD/tsc/build/stage"
         ;;
-    run-tsc|build-mac|run-mac-tsc|install-mac|package-mac)
+    build-mac)
+        start_build_timer
+        bash ./scripts/build-mac.sh "$@"
+        ;;
+    run-tsc|run-mac-tsc|install-mac|package-mac)
         exec bash "./scripts/$command.sh" "$@"
         ;;
     test)

@@ -1,5 +1,8 @@
 2026-12-25  Lauri Ojansivu  <x@xet7.org>
 
+	* Change: Show elapsed minutes and seconds after local TSC
+		builds in build.sh and build.bat. (by Lauri Ojansivu)
+
 	* Change: Move language selection to a separate Options tab.
 		Show the current language and a scrollable grid of native
 		language names. (by Lauri Ojansivu)

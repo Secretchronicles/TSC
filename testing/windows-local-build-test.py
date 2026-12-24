@@ -34,6 +34,19 @@ assert '%%~aF' in config and 'if /i "%config_attrs:~0,1%"=="d" goto config_inval
 assert config.index("choice /c YN") < config.index('del "%config_file%"')
 assert "if errorlevel 2 goto menu_or_done" in config
 
+assert 'echo Building TSC took %minutes%min %seconds%sec' in menu
+if os.name == "nt":
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        (folder / "scripts").mkdir()
+        (folder / "build.bat").write_text(menu)
+        for target, status in (("vs2022", 0), ("msys2", 1)):
+            (folder / "scripts/build-windows.bat").write_text(f"@exit /b {status}\n")
+            result = subprocess.run(["cmd", "/d", "/c", "build.bat", target],
+                                    cwd=folder, capture_output=True, text=True)
+            assert result.returncode == status
+            assert "Building TSC took 0min " in result.stdout
+
 # On Windows also exercise the actual cmd.exe path checks and pager.
 if os.name == "nt":
     with tempfile.TemporaryDirectory() as tmp:
