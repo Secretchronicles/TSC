@@ -4,6 +4,9 @@
 		including the selected macOS architecture and Windows
 		toolchain. (by Lauri Ojansivu)
 
+	* Fix: Install SDL3 for controller vibration in MSYS2 UCRT64
+		builds. (by Lauri Ojansivu)
+
 	* Fix: Keep the Windows speech check outside the linker
 		flag regression test. (by Lauri Ojansivu)
 

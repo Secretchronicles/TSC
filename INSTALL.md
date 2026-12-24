@@ -498,7 +498,7 @@ UCRT64 builds 64-bit Windows executables with the MinGW-w64 compiler.
 
 ```sh
 pacman -S --needed git patch bison gperf \
-  mingw-w64-ucrt-x86_64-{toolchain,cmake,ninja,pkgconf,ruby,sfml,libxml++,libxml2,glibmm,boost,glew,glm,freetype,expat,libpng,gettext-runtime,gettext-tools,nsis}
+  mingw-w64-ucrt-x86_64-{toolchain,cmake,ninja,pkgconf,ruby,sfml,sdl3,libxml++,libxml2,glibmm,boost,glew,glm,freetype,expat,libpng,gettext-runtime,gettext-tools,nsis}
 
 pkg-config --modversion sfml-graphics libxml++-3.0
 ```

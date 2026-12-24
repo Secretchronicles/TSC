@@ -105,6 +105,7 @@ if [ "${0##*/}" = nproc ]; then echo 2; fi
     for target in ("msys2", "vs2022"):
         subprocess.run(["bash", root / "scripts/windows-packages.sh", target],
                        cwd=work, env=env, check=True)
+        assert ("mingw-w64-ucrt-x86_64-sdl3" in log.read_text()) == (target == "msys2")
         packages = log.read_text().splitlines()[0].split()
         assert "mingw-w64-ucrt-x86_64-pkgconf" in packages
         assert "mingw-w64-ucrt-x86_64-nsis" not in packages

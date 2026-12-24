@@ -118,6 +118,7 @@ jobs:
               mingw-w64-ucrt-x86_64-pkgconf
               mingw-w64-ucrt-x86_64-ruby
               mingw-w64-ucrt-x86_64-sfml
+              mingw-w64-ucrt-x86_64-sdl3
               mingw-w64-ucrt-x86_64-libxml++
               mingw-w64-ucrt-x86_64-libxml2
               mingw-w64-ucrt-x86_64-glibmm
