@@ -634,6 +634,8 @@ void Video::Init_Image_Cache(bool recreate /* = false */)
 
         // create final image
         p_sf_image = Convert_To_Final_Software_Image(p_sf_image);
+        if (!p_sf_image)
+            continue;
 
         // get final size for this resolution
         SizeInt size = settings->Get_Surface_Size(p_sf_image);
@@ -1121,7 +1123,12 @@ sf::Image* Video::Convert_To_Final_Software_Image(sf::Image* p_sf_image) const
         sf::Image* new_image = new sf::Image();
         new_image->resize(sf::Vector2u(width, height), sf::Color::Transparent);
         // copy over the old image into the new one (i.e., blit it onto it)
-        new_image->copy(*p_sf_image, {0, 0});
+        if (!new_image->copy(*p_sf_image, {0, 0})) {
+            cerr << "Error copying image into padded texture" << endl;
+            delete new_image;
+            delete p_sf_image;
+            return nullptr;
+        }
         // delete original surface
         delete p_sf_image;
         // set new surface
@@ -1138,8 +1145,11 @@ GLSurface* Video::Create_Texture(sf::Image* p_sf_image, bool mipmap /* = false *
     }
 
     // Cache entries have already been padded and resized for upload.
-    if (!from_cache)
+    if (!from_cache) {
         p_sf_image = Convert_To_Final_Software_Image(p_sf_image);
+        if (!p_sf_image)
+            return nullptr;
+    }
 
     /* todo : Make this a render request because it forces an early thread render finish as opengl commands are used directly.
      * Reduces performance if the render thread is on. It's usually called from the text rendering in cTimeDisplay::Update.

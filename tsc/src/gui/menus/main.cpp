@@ -197,6 +197,8 @@ void MenuMain::Update()
     case Action::Quit:
         game_exit = true;
         return;
+    default:
+        return;
     }
 
     Game_Action = GA_ENTER_MENU;

@@ -1,5 +1,8 @@
 2026-12-24  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Skip textures that fail to copy, ignore unknown main
+		menu actions and respect the Windows SDK's _WIN32_IE
+		definition on Visual Studio 2022. (by Lauri Ojansivu)
 	* Update Dr. M. with a taller, slimmer design and redraw the
 		scene portrait from the same artwork. (by Lauri Ojansivu)
 	* Fix: Keep the selected pointer across vector erasure and

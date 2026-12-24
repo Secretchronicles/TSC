@@ -17,7 +17,7 @@
 #ifndef TSC_GLOBAL_BASIC_HPP
 #define TSC_GLOBAL_BASIC_HPP
 
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(_WIN32_IE)
 // We use some features from IE 5, sadly.
 #define _WIN32_IE 0x0500
 #endif

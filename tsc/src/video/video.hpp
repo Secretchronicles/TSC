@@ -143,8 +143,8 @@ namespace TSC {
          * Conversion only happens if needed.
          * surface : the source image which gets converted if needed
          * Do not use p_sf_image after calling this function anymore,
-         * use the returned new image instead. p_sf_image is freed by
-         * this function automatically.
+         * use the result instead (nullptr on copy failure).
+         * This function takes ownership of p_sf_image.
         */
         sf::Image* Convert_To_Final_Software_Image(sf::Image* p_sf_image) const;
 
