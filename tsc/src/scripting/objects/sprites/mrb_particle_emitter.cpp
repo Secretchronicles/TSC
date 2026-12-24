@@ -38,7 +38,6 @@ static mrb_float mrbnum2float(mrb_state* p_state, mrb_value obj)
         return mrb_float(obj);
     default:
         mrb_raisef(p_state, MRB_TYPE_ERROR(p_state), "Expected Fixnum or Float, got %s", mrb_obj_class(p_state, obj));
-        return 0.0; // Not reached
     }
 }
 

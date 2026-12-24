@@ -56,7 +56,6 @@ namespace TSC {
             T* p_result = static_cast<T*>(mrb_data_get_ptr(p_state, obj, &rtTSC_Scriptable));
             if (!p_result) {
                 mrb_raise(p_state, MRB_TYPE_ERROR(p_state), "Unexpected NULL pointer. This is most likely an TSC bug.");
-                return NULL; // Not reached
             }
 
             return p_result;

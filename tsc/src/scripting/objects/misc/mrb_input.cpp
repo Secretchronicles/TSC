@@ -59,10 +59,9 @@ MRUBY_IMPLEMENT_EVENT(key_down);
  * Methods
  ***************************************/
 
-static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
+static mrb_value Initialize(mrb_state* p_state, mrb_value)
 {
     mrb_raise(p_state, MRB_NOTIMP_ERROR(p_state), "Cannot create instances of this class.");
-    return self; // Not reached
 }
 
 /**
@@ -103,7 +102,6 @@ static mrb_value Control_Hint(mrb_state* p_state, mrb_value self)
     }
     else {
         mrb_raisef(p_state, MRB_ARGUMENT_ERROR(p_state), "Unknown control action %s", name.c_str());
-        return mrb_nil_value();
     }
 
     std::string hint = Get_SFML_Key_Name(key);

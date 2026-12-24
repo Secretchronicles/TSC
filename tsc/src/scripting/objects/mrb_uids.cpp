@@ -165,7 +165,6 @@ static mrb_value Index(mrb_state* p_state, mrb_value self)
 
     if (count == 0) { // No arguments, error
         mrb_raise(p_state, MRB_ARGUMENT_ERROR(p_state), "Wrong number of arguments, expected 1..n, got 0.");
-        return mrb_nil_value(); // Not reached
     }
     else if (count == 1) { // One argument
         mrb_value arg = args[0];
@@ -185,7 +184,6 @@ static mrb_value Index(mrb_state* p_state, mrb_value self)
             // Ensure we get an integer range, and not string or so
             if (mrb_type(start) != MRB_TT_FIXNUM || mrb_type(end) != MRB_TT_FIXNUM) {
                 mrb_raise(p_state, MRB_TYPE_ERROR(p_state), "Invalid UID range type.");
-                return mrb_nil_value(); // Not reached
             }
 
             ary = mrb_ary_new(p_state);
@@ -198,7 +196,6 @@ static mrb_value Index(mrb_state* p_state, mrb_value self)
             return ary;
         default:
             mrb_raise(p_state, MRB_TYPE_ERROR(p_state), "Invalid UID type.");
-            return mrb_nil_value(); // Not reached
         }
     }
     else { // n arguments -- list of UIDs requested

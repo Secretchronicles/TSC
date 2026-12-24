@@ -858,15 +858,14 @@ void Video::Render(bool threaded /* = false */)
 
 void Video::Render_Finish(void)
 {
-#ifndef TSC_RENDER_THREAD_TEST
-    return;
-#endif
+#ifdef TSC_RENDER_THREAD_TEST
     if (m_render_thread.joinable()) {
         m_render_thread.join();
     }
 
     // todo : use opengl in only one thread
     Make_GL_Context_Current();
+#endif
 }
 
 void Video::Toggle_Fullscreen(void)

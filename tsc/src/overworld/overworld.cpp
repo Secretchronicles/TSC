@@ -564,34 +564,12 @@ bool Overworld::Key_Up(const sf::Event& evt)
 
 bool Overworld::Mouse_Down(sf::Mouse::Button button)
 {
-    // ## editor
-    if (pWorld_Editor->Mouse_Down(button)) {
-        // processed by the editor
-        return true;
-    }
-    else {
-        // not processed
-        return false;
-    }
-
-    // button got processed
-    return true;
+    return pWorld_Editor->Mouse_Down(button);
 }
 
 bool Overworld::Mouse_Up(sf::Mouse::Button button)
 {
-    // ## editor
-    if (pWorld_Editor->Mouse_Up(button)) {
-        // processed by the editor
-        return true;
-    }
-    else {
-        // not processed
-        return false;
-    }
-
-    // button got processed
-    return true;
+    return pWorld_Editor->Mouse_Up(button);
 }
 
 bool Overworld::Joy_Button_Down(unsigned int button)

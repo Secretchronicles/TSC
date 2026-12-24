@@ -55,10 +55,9 @@
 using namespace TSC;
 using namespace TSC::Scripting;
 
-static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
+static mrb_value Initialize(mrb_state* p_state, mrb_value)
 {
     mrb_raise(p_state, MRB_NOTIMP_ERROR(p_state), "Cannot create instances of this class.");
-    return self; // Not reached
 }
 
 /**

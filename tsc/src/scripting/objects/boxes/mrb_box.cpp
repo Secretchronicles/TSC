@@ -44,10 +44,9 @@ using namespace TSC::Scripting;
 
 MRUBY_IMPLEMENT_EVENT(activate);
 
-static mrb_value Initialize(mrb_state* p_state, mrb_value self)
+static mrb_value Initialize(mrb_state* p_state, mrb_value)
 {
     mrb_raise(p_state, MRB_NOTIMP_ERROR(p_state), "Cannot create instances of Box.");
-    return self;
 }
 
 /**
@@ -96,7 +95,6 @@ static mrb_value Set_Animation_Type(mrb_state* p_state, mrb_value self)
         anitype = "Spain";
     else {
         mrb_raisef(p_state, MRB_ARGUMENT_ERROR(p_state), "Invalid box animation type %s", typestr.c_str());
-        return mrb_nil_value(); // Not reached
     }
 
     BaseBox* p_box = Get_Data_Ptr<BaseBox>(p_state, self);
@@ -237,7 +235,6 @@ static mrb_value Set_Invisible(mrb_state* p_state, mrb_value self)
         invis = BOX_INVISIBLE_SEMI_MASSIVE;
     else {
         mrb_raisef(p_state, MRB_ARGUMENT_ERROR(p_state), "Invalid box invisible type %s", typestr.c_str());
-        return mrb_nil_value(); // Not reached
     }
 
     BaseBox* p_box = Get_Data_Ptr<BaseBox>(p_state, self);

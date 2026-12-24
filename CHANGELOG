@@ -1,5 +1,8 @@
 2026-12-25  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Remove unreachable code reported by Visual Studio
+		in scripting, mouse handling and rendering. (by Lauri Ojansivu)
+
 	* Change: Show elapsed minutes and seconds after local TSC
 		builds in build.sh and build.bat. (by Lauri Ojansivu)
 

@@ -1439,34 +1439,12 @@ bool Level::Key_Up(const sf::Event& evt)
 
 bool Level::Mouse_Down(sf::Mouse::Button button)
 {
-    // ## editor
-    if (pLevel_Editor->Mouse_Down(button)) {
-        // processed by the editor
-        return true;
-    }
-    else {
-        // not processed
-        return false;
-    }
-
-    // button got processed
-    return true;
+    return pLevel_Editor->Mouse_Down(button);
 }
 
 bool Level::Mouse_Up(sf::Mouse::Button button)
 {
-    // ## editor
-    if (pLevel_Editor->Mouse_Up(button)) {
-        // processed by the editor
-        return true;
-    }
-    else {
-        // not processed
-        return false;
-    }
-
-    // button got processed
-    return true;
+    return pLevel_Editor->Mouse_Up(button);
 }
 
 bool Level::Joy_Button_Down(unsigned int button)

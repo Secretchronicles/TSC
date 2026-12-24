@@ -106,10 +106,9 @@ using namespace TSC;
 using namespace TSC::Scripting;
 using namespace std;
 
-static mrb_value Initialize(mrb_state* p_state,  mrb_value self)
+static mrb_value Initialize(mrb_state* p_state, mrb_value)
 {
     mrb_raise(p_state, MRB_NOTIMP_ERROR(p_state), "Cannot create instances of this class.");
-    return self; // Not reached
 }
 
 
@@ -303,7 +302,6 @@ static mrb_value Set_Direction(mrb_state* p_state,  mrb_value self)
         dir = DIR_LAST;
     else {
         mrb_raisef(p_state, MRB_ARGUMENT_ERROR(p_state), "Invalid direction '%s'.", dirstr.c_str());
-        return mrb_nil_value(); // Not reached
     }
     // A world for a consecutive enum!
 
@@ -363,7 +361,6 @@ static mrb_value Set_Start_Direction(mrb_state* p_state, mrb_value self)
         dir = DIR_LAST;
     else {
         mrb_raisef(p_state, MRB_ARGUMENT_ERROR(p_state), "Invalid direction '%s'.", dirstr.c_str());
-        return mrb_nil_value(); // Not reached
     }
     // A world for a consecutive enum!
 
