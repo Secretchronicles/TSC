@@ -1,5 +1,31 @@
 2026-12-25  Lauri Ojansivu  <x@xet7.org>
 
+	* Version 2.2.0-beta6.
+	* Choose a language by its native name on the new Language
+		tab in Options. Apply and save the choice immediately.
+		Use the Windows or macOS display language by default.
+		Use an installed font for Traditional Chinese or fall
+		back to English. (by Lauri Ojansivu)
+	* Redraw Dr. M. and the matching scene portrait.
+		(by Lauri Ojansivu)
+	* Fix: Start without audio if no playback device is available.
+		Keep sound and music settings for the next launch. Report
+		screenshot success only after saving the PNG and closing
+		the file. (by Lauri Ojansivu)
+	* Reduce memory use by loading only the selected translation,
+		reusing resized pixels and delaying sound loading until
+		level entry. Release resources after failed loads and
+		interrupted video resets. (by Lauri Ojansivu)
+	* Run local builds without installing the game. Show build
+		times and offer to view or delete config.xml from the
+		build menus. (by Lauri Ojansivu)
+	* Fix: Resolve Visual Studio 2022 build and DLL loading
+		problems. Check speech support with MinGW and install
+		SDL3 for vibration in MSYS2 UCRT64 builds. Retry failed
+		GNU downloads on hosted Intel Macs. (by Lauri Ojansivu)
+
+2026-12-25  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Keep image list cleanup free of virtual calls during
 		destruction. Reset Doom Larry's sprite explicitly when
 		replacing Larry's images. (by Lauri Ojansivu)
