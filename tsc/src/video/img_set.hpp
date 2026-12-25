@@ -106,8 +106,8 @@ namespace TSC {
         void Set_Image_Num(const int num, bool new_startimage = false);
         // Get an array image
         GLSurface* Get_Image(const unsigned int num) const;
-        // Clear the image list
-        void Clear_Images(bool reset_image=false, bool reset_startimage=false);
+        // Clear animation data without calling into the sprite during teardown.
+        void Clear_Images();
 
         /* Set if the animation is enabled
          * default : disabled

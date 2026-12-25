@@ -323,15 +323,11 @@ GLSurface* ImageSet::Get_Image(const unsigned int num) const
     return m_images[num].m_image;
 }
 
-void ImageSet::Clear_Images(bool reset_image/*=false*/, bool reset_startimage/*=false*/)
+void ImageSet::Clear_Images()
 {
     m_curr_img = -1;
     m_images.clear();
     m_named_ranges.clear();
-
-    if(reset_image) {
-        Set_Image_Set_Image(NULL, reset_startimage);
-    }
 }
 
 void ImageSet::Update_Animation(void)

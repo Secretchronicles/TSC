@@ -187,9 +187,13 @@ mkdir "$log_dir"
         # Install Python directly so only it can replace conflicting links
         # before libxml++@2 pulls it in through Meson.
         if [[ "$arch_target" == x86_64 && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]; then
-            "$brew_bin" install --formula --overwrite python
+            source "$repo_dir/scripts/mac-brew-install.sh"
+            mkdir -p "$("$brew_bin" --prefix)/var/homebrew/locks"
+            install_intel_formulae --overwrite python
+            install_intel_formulae "${missing[@]}"
+        else
+            "$brew_bin" install --formula "${missing[@]}"
         fi
-        "$brew_bin" install --formula "${missing[@]}"
     fi
 
     brew_prefix="$("$brew_bin" --prefix)"

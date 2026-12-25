@@ -27,7 +27,31 @@ with tempfile.TemporaryDirectory(dir=os.environ["TMPDIR"], prefix="tsc-loaders-"
 #undef main
 #include "campaign/campaign_loader.hpp"
 #include "user/preferences_loader.hpp"
+#include "video/img_set.hpp"
 #include <cassert>
+
+// Cleanup must be safe even when the sprite implementation is gone.
+struct TestImages : TSC::ImageSet {
+    ~TestImages() override {
+        Clear_Images();
+        assert(m_curr_img == -1 && m_images.empty() && m_named_ranges.empty());
+    }
+    void Set_Image_Set_Image(TSC::GLSurface*, bool) override {
+        assert(false && "Unexpected image callback during cleanup");
+    }
+};
+
+void test_image_cleanup() {
+    TSC::Framerate timer;
+    TSC::pFramerate = &timer;
+    {
+        TestImages images;
+        images.Add_Image(nullptr);
+        images.m_curr_img = 0;
+        images.m_named_ranges["walk"] = {0, 0};
+    }
+    TSC::pFramerate = nullptr;
+}
 
 template<class Loader>
 void reject_incomplete_xml() {
@@ -41,6 +65,7 @@ void reject_incomplete_xml() {
 }
 
 int main() {
+    test_image_cleanup();
     for (int i = 0; i < 100; ++i) {
         reject_incomplete_xml<TSC::CampaignLoader>();
         reject_incomplete_xml<TSC::PreferencesLoader>();

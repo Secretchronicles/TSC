@@ -59,7 +59,8 @@ void DoomLarry::Init()
     //images that we do not want
     //Remove them so that they can be replaced with Doom Larry images.  If Init() is called again, this clear will
     //also be needed again.
-    Clear_Images(true, true);
+    Clear_Images();
+    Set_Image(NULL, true);
 
     m_name = "Doom Larry";
     m_pos_z = 0.09f;

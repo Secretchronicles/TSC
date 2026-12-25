@@ -1,5 +1,13 @@
 2026-12-25  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Keep image list cleanup free of virtual calls during
+		destruction. Reset Doom Larry's sprite explicitly when
+		replacing Larry's images. (by Lauri Ojansivu)
+
+	* Fix: Retry Homebrew lock directory failures on hosted
+		Intel macOS builds and use a mirror for failed GNU
+		downloads. (by Lauri Ojansivu)
+
 	* Change: Apply and save language selections immediately in
 		Options. Keep only the active translation catalog in
 		memory. (by Lauri Ojansivu)

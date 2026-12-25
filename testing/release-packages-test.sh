@@ -72,9 +72,20 @@ source ./choose-tools.sh
 sed -n '/^    if (( \${#missing\[@\]} )); then/,/^    fi$/p' "$root/scripts/build-mac.sh" > install-tools.sh
 cat > bin/brew <<'SH'
 #!/bin/bash
+case "$1" in
+    --prefix) echo "$PWD/prefix"; exit ;;
+    --cache) echo "$PWD/cache"; exit ;;
+esac
 echo "$*" >> brew.log
+if [[ -f failure ]]; then
+    cat failure >&2
+    mv failure previous
+    exit 1
+fi
 SH
 chmod +x bin/brew
+repo_dir="$root"
+log_dir="$scratch"
 brew_bin="$scratch/bin/brew"
 missing=(libxml++@2 gettext)
 check_install() {
@@ -88,6 +99,25 @@ check_install x86_64 self-hosted
 check_install arm64 github-hosted
 printf '%s\n' 'install --formula --overwrite python' 'install --formula libxml++@2 gettext' > expected.log
 check_install x86_64 github-hosted
+
+test -d prefix/var/homebrew/locks
+cat > bin/curl <<'SH'
+#!/bin/bash
+[[ "$*" == *"https://mirrors.kernel.org/gnu/readline/readline83-006 -o "* ]] || exit 1
+echo patch > "${!#}"
+SH
+chmod +x bin/curl
+url=https://ftp.gnu.org/gnu/readline/readline83-006
+echo "Download failed: $url" > failure
+: > brew.log
+install_intel_formulae --overwrite python
+digest="$(printf %s "$url" | shasum -a 256 | cut -d' ' -f1)"
+grep -qx patch "cache/downloads/$digest--readline83-006"
+[[ "$(grep -cx 'install --formula --overwrite python' brew.log)" == 2 ]]
+echo 'Errno::EEXIST: File exists @ dir_s_mkdir - /usr/local/var/homebrew/locks' > failure
+install_intel_formulae gettext
+echo 'unrelated build failure' > failure
+if install_intel_formulae gettext; then exit 1; fi
 
 # macOS 15 can offer image creation without the --volumeName option.
 mkdir -p image/TSC.app/Contents
