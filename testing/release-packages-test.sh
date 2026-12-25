@@ -51,6 +51,47 @@ for suffix in '' .md5sum .sha256sum; do
     test -s "both/$binary" && test -s "both/$shared" || exit 1
 done
 
+# Exercise the release build script in a disposable tree. Simulate the
+# intermittent riscv64 CMake crash, permanent failure and unrelated errors.
+(
+    cp "$root/.github/scripts/build-tsc.sh" .github/scripts/
+    mkdir -p tsc/testing
+    touch tsc/testing/run-tests.sh
+    export TSC_JOBS=1 TSC_STAGE="$scratch/mock-stage"
+    cat > bin/cmake <<'SH'
+#!/bin/bash
+echo "$*" >> ../../configure.log
+if (( $(wc -l < ../../configure.log) <= FAIL_COUNT )); then exit "$FAIL_STATUS"; fi
+SH
+    cat > bin/make <<'SH'
+#!/bin/bash
+echo "$*" >> ../../make.log
+SH
+    chmod +x bin/cmake bin/make
+    check_configure() {
+        local status=0
+        : > configure.log
+        : > make.log
+        TSC_DISTRO="$1" TSC_ARCH="$2" FAIL_STATUS="$3" FAIL_COUNT="$4" \
+            bash .github/scripts/build-tsc.sh || status=$?
+        [[ $status == "$5" && $(wc -l < configure.log) -eq "$6" ]]
+        [[ $(head -1 configure.log) == '-DCMAKE_BUILD_TYPE=Release -DTSC_RELEASE_VERSION=1 -DCMAKE_INSTALL_PREFIX=/usr ..' ]]
+        if (( $6 > 1 )); then
+            [[ $(grep -c -- ' --fresh \.\.$' configure.log) -eq $(($6 - 1)) ]]
+        fi
+        if (( status )); then test ! -s make.log; else test -s make.log; fi
+    }
+    check_configure resolute riscv64 132 2 0 3
+    check_configure resolute riscv64 132 5 132 4
+    check_configure resolute riscv64 1 1 1 1
+    check_configure resolute amd64 132 1 132 1
+    check_configure forky riscv64 132 1 132 1
+)
+
+mac="$root/.github/workflows/Mac.yml"
+sed -n '/^  universal:/,/^  publish:/p' "$mac" | grep -q '^    runs-on: macos-15-intel$'
+grep -qF "&& matrix.runs_on || 'ubuntu-24.04'" "$mac"
+
 # Run the macOS host-tool selection without invoking Homebrew or packaging.
 # A usable Ruby avoids a source build on Intel. A missing Rake needs the fallback.
 sed -n '/^    tools=(cmake /,/^    tool_brew_bin=/p' "$root/scripts/build-mac.sh" > choose-tools.sh

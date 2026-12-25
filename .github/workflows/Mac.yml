@@ -104,7 +104,11 @@ jobs:
   build:
     name: macOS ${{ matrix.macos }} ${{ matrix.arch }}
     needs: version
-    runs-on: ${{ matrix.runs_on }}
+    # Filtered entries only skip steps. Keep them out of the macOS queues.
+    runs-on: >-
+      ${{ (needs.version.outputs.only == '[]' ||
+           contains(fromJSON(needs.version.outputs.only), format('{0}-{1}', matrix.macos, matrix.arch)))
+          && matrix.runs_on || 'ubuntu-24.04' }}
     # Report any selected build failure. With fail-fast disabled, the other
     # architectures can finish and the publish job can collect their packages.
     # Intel Homebrew builds dependencies from source when bottles are unavailable.
@@ -195,7 +199,9 @@ jobs:
           (needs.version.outputs.only == '[]' ||
            (contains(fromJSON(needs.version.outputs.only), '15-arm64') &&
             contains(fromJSON(needs.version.outputs.only), '15-x86_64'))) }}
-    runs-on: macos-15
+    # lipo and codesign work on either CPU. Reserve arm64 runners for
+    # compiling the native slices, especially during hosted capacity shortages.
+    runs-on: macos-15-intel
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4

@@ -1,5 +1,12 @@
 2026-12-25  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Retry CMake configuration after intermittent SIGILL
+		on emulated Ubuntu 26.04 riscv64. Assemble universal
+		disk images on Intel Macs and avoid reserving macOS
+		runners for unselected builds. (by Lauri Ojansivu)
+
+2026-12-25  Lauri Ojansivu  <x@xet7.org>
+
 	* Version 2.2.0-beta6.
 	* Choose a language by its native name on the new Language
 		tab in Options. Apply and save the choice immediately.

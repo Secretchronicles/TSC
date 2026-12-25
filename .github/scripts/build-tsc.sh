@@ -59,10 +59,22 @@ rm -rf build
 mkdir build
 cd build
 
-cmake -DCMAKE_BUILD_TYPE=Release \
-      -DTSC_RELEASE_VERSION="${TSC_VERSION:-}" \
-      -DCMAKE_INSTALL_PREFIX="$prefix" \
-      ..
+# QEMU user-mode can intermittently deliver SIGILL to CMake in Ubuntu
+# 26.04 riscv64 containers (https://gitlab.com/qemu-project/qemu/-/issues/3224).
+# Only retry that signal and target. Discard incomplete compiler probes.
+configure_args=(-DCMAKE_BUILD_TYPE=Release
+                -DTSC_RELEASE_VERSION="${TSC_VERSION:-}"
+                -DCMAKE_INSTALL_PREFIX="$prefix")
+attempt=1
+until cmake "${configure_args[@]}" ..; do
+    status=$?
+    if [[ $status != 132 || "${TSC_DISTRO:-}-${TSC_ARCH:-}" != resolute-riscv64 || $attempt -ge 4 ]]; then
+        exit "$status"
+    fi
+    ((++attempt))
+    echo "CMake received SIGILL on resolute-riscv64. Retrying configuration ($attempt/4)." >&2
+    if (( attempt == 2 )); then configure_args+=(--fresh); fi
+done
 make -j"$jobs"
 
 rm -rf "$stage"
