@@ -199,6 +199,11 @@ def build_rows(lang, version, assets, md5, sha, base_url):
             order = 0 if key.endswith(".exe") else 1
         elif category == "mac":
             platform, cpu = "macOS", key.replace("-", " ")
+            native = re.fullmatch(r"macos(\d+)-(arm64|x86_64)", key)
+            if native:
+                platform, cpu = "macOS " + native[1], native[2]
+            elif key == "macos-universal":
+                cpu = "Universal (arm64 + x86_64)"
         elif category == "deb":
             distro, _, arch = key.rpartition("-")
             if distro in ("raspi", "raspberrypios") or key == "armhf":

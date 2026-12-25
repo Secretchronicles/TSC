@@ -315,7 +315,7 @@ else
 fi
 dmg=TSC-2.2.0-beta3-macos-universal.dmg
 printf '%s  %s\n' "$PUB_SHA" "$dmg" > "$rel/$dmg.sha256sum"
-printf '%s\n' "$dmg" "$dmg.sha256sum" > "$rel/.tags/v2.2.0-beta3"
+printf '%s\n' "$dmg" "$dmg.sha256sum" TSC-2.2.0-beta3-macos26-arm64.dmg > "$rel/.tags/v2.2.0-beta3"
 if GH_FAKE_RELEASE="$rel" GH_REPO="$REPO" PATH="$work/bin:$PATH" python3 "$refresh" v2.2.0-beta3 "$work/new-site" &&
    grep -q 'id="downloads-mac"' "$new_page" &&
    grep -qF "/releases/download/v2.2.0-beta3/$dmg" "$new_page" &&
@@ -325,6 +325,17 @@ if GH_FAKE_RELEASE="$rel" GH_REPO="$REPO" PATH="$work/bin:$PATH" python3 "$refre
 else
     fail "tag refresh misses the new macOS download link or checksum"
 fi
+
+for lang in en fi es de; do
+    page="$work/new-site/$lang/download/index.html"
+    if grep -Fq '<td>Universal (arm64 + x86_64)</td>' "$page" &&
+       grep -Fq '<td>macOS 26</td>' "$page" &&
+       grep -Fq '<td>arm64</td>' "$page"; then
+        ok "$lang separates the Mac platform and CPU"
+    else
+        fail "$lang missing Mac build labels"
+    fi
+done
 
 if grep -q 'Prüfsummen' "$german_page" &&
    grep -qF "$PUB_SHA" "$german_page"; then

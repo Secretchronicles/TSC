@@ -1,5 +1,13 @@
 2026-12-25  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Assemble missing universal images from verified macOS 15
+		release images independently of macOS 26 runner availability.
+		Allow a dedicated macOS 26 runner and refresh the download
+		tables even on a run with no missing packages. Show the Mac
+		build platform and CPU separately. (by Lauri Ojansivu)
+
+2026-12-25  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Retry CMake configuration after intermittent SIGILL
 		on emulated Ubuntu 26.04 riscv64. Assemble universal
 		disk images on Intel Macs and avoid reserving macOS

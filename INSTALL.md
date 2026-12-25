@@ -131,6 +131,14 @@ checks packages and both checksum files before selecting builds. A new release r
 same tag. Individual hosted package commands produce workflow artifacts.
 Stop Builds requests cancellation of active TSC build and release workflows.
 
+When both macOS 15 images and checksums are present, Release All Missing
+can assemble the universal image from them while macOS 26 builds separately.
+If hosted macOS 26 capacity is unavailable, the repository variable
+`TSC_MACOS_26_RUNNER` can name a trusted alternative macOS 26 arm64 runner
+with the same build tools and access to signing secrets. The default is
+`macos-26`. Rerunning recovery also refreshes the download tables when
+all packages are present, even with repository rebuilding disabled.
+
 I. Dependencies
 ----------------
 

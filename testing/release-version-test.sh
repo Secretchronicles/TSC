@@ -53,6 +53,7 @@ plan() {
 cp full assets
 plan
 grep -Fxq 'total=0' output
+grep -Fxq 'reuse_pair=false' output
 grep -vF 'macos26-arm64.dmg.sha256sum' full > assets
 plan 9.8.7-beta6
 grep -Fxq 'total=1' output
@@ -60,9 +61,28 @@ grep -Fxq 'mac=["26-arm64"]' output
 grep -vE 'macos-universal.dmg$|win32.7z.md5sum$' full > assets
 plan v9.8.7-beta6
 grep -Fxq 'total=2' output
-grep -Fxq 'mac=["15-arm64","15-x86_64"]' output
+grep -Fxq 'mac=[]' output
+grep -Fxq 'reuse_pair=true' output
 grep -Fxq 'windows=["win32"]' output
 grep -Fxq 'deb=[]' output
+# beta6 lacks both macOS 26 and universal, with a complete published pair.
+grep -Ev 'macos-universal|macos26' full > assets
+plan
+grep -Fxq 'mac=["26-arm64"]' output
+grep -Fxq 'reuse_pair=true' output
+# An incomplete native pair still needs the two build artifacts.
+grep -Ev 'macos-universal|macos15-arm64.dmg.sha256sum' full > assets
+plan
+grep -Fxq 'mac=["15-arm64","15-x86_64"]' output
+grep -Fxq 'reuse_pair=false' output
+
+# Reject corrupted inputs before attempting a mount.
+dmg=TSC-2.2.0-beta6-macos15-arm64.dmg
+touch "$dmg"
+echo wrong > "$dmg.sha256sum"
+if bash .github/scripts/extract-macos-pair.sh 2.2.0-beta6 2> error; then exit 1; fi
+grep -q 'SHA256 verification failed' error
+
 mkdir dist release
 for ext in deb AppImage flatpak exe 7z; do
     package="TSC-9.8.7-beta6-test.$ext"

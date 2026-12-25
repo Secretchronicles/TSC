@@ -55,6 +55,7 @@ jobs:
       flatpak: ${{ steps.plan.outputs.flatpak }}
       windows: ${{ steps.plan.outputs.windows }}
       mac: ${{ steps.plan.outputs.mac }}
+      reuse_pair: ${{ steps.plan.outputs.reuse_pair }}
       total: ${{ steps.plan.outputs.total }}
     steps:
       - uses: actions/checkout@v4
@@ -114,14 +115,20 @@ jobs:
           # with fromJSON().
           #
           # The Debian build-script archives and combined Windows installer
-          # need their workflows to run unfiltered. The universal macOS image
-          # needs the two macOS 15 archives plus any independently missing builds.
+          # need their workflows to run unfiltered. When both macOS 15
+          # inputs are complete, assemble the universal DMG independently.
+          reuse_pair=false
+          if grep -Fxq 'mac universal' missing.txt && ! grep -Eq '^mac 15-' missing.txt; then
+            reuse_pair=true
+          fi
+          echo "reuse_pair=$reuse_pair" >> "$GITHUB_OUTPUT"
           derived_deb='^scripts-'
           derived_windows='^combined$'
           for kind in deb appimage flatpak windows mac; do
-            sels="$(awk -v k="$kind" '
+            sels="$(awk -v k="$kind" -v reuse="$reuse_pair" '
               $1 != k { next }
               k == "mac" && $2 == "universal" {
+                if (reuse == "true") next
                 print "15-arm64"
                 print "15-x86_64"
                 next
@@ -235,11 +242,47 @@ jobs:
       publish_as_built: true
       only: ${{ needs.plan.outputs.mac }}
 
+  universal:
+    name: Universal image from published macOS 15 builds
+    needs: plan
+    if: ${{ needs.plan.outputs.reuse_pair == 'true' }}
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      RELEASE_TAG: ${{ needs.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and extract both release images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for arch in arm64 x86_64; do
+            dmg="TSC-$VERSION-macos15-$arch.dmg"
+            gh release download "$RELEASE_TAG" -p "$dmg" -p "$dmg.sha256sum"
+          done
+          bash .github/scripts/extract-macos-pair.sh "$VERSION"
+      - name: Import the Developer ID certificate
+        env:
+          TSC_MAC_SIGN_IDENTITY: ${{ secrets.TSC_MAC_SIGN_IDENTITY }}
+          TSC_MAC_SIGN_CERTIFICATE: ${{ secrets.TSC_MAC_SIGN_CERTIFICATE }}
+          TSC_MAC_SIGN_CERTIFICATE_PASSWORD: ${{ secrets.TSC_MAC_SIGN_CERTIFICATE_PASSWORD }}
+        run: bash .github/scripts/import-macos-signing.sh
+      - name: Build and sign the universal disk image
+        env:
+          TSC_MAC_SIGN_IDENTITY: ${{ secrets.TSC_MAC_SIGN_IDENTITY }}
+        run: bash .github/scripts/combine-macos.sh "$VERSION"
+      - name: Upload universal image and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/upload-release-packages.sh dist/*.dmg
+
   # Last and alone, out of whatever is on the release once the builds above have
   # finished - the same reason release-all.yml runs it last.
   repos:
     name: package repositories
-    needs: [plan, deb, appimage, flatpak, windows, mac]
+    needs: [plan, deb, appimage, flatpak, windows, mac, universal]
     # Refresh the indexes even when all packages are present, so this also
     # repairs a repository publication that failed after its packages uploaded.
     if: ${{ !cancelled() && needs.plan.result == 'success' && inputs.build_repos != false }}
@@ -257,22 +300,21 @@ jobs:
     with:
       tag: ${{ needs.plan.outputs.tag }}
 
-  # Repos.yml normally refreshes the beta tables. Run after it and refresh
-  # them here when the package repository build was skipped or failed.
+  # Also repair stale tables when no builds were needed and repos was skipped.
   website:
     name: download pages
-    needs: [plan, deb, appimage, flatpak, windows, mac, repos]
-    if: ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.total != '0' }}
+    needs: [plan, deb, appimage, flatpak, windows, mac, universal, repos]
+    if: ${{ always() && needs.plan.result == 'success' }}
     uses: ./.github/workflows/website.yml
     permissions:
       contents: write
     secrets: inherit
     with:
-      tag: ${{ needs.repos.result != 'success' && needs.plan.outputs.tag || '' }}
+      tag: ${{ needs.plan.outputs.tag }}
 
   done:
     name: what is still missing
-    needs: [plan, deb, appimage, flatpak, windows, mac, repos, website]
+    needs: [plan, deb, appimage, flatpak, windows, mac, universal, repos, website]
     # always(), so a release that needed nothing still reports, and so one failed
     # platform does not hide the ones that were filled in.
     if: ${{ always() }}
