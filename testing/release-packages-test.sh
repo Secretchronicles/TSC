@@ -88,9 +88,35 @@ SH
     check_configure forky riscv64 132 1 132 1
 )
 
-mac="$root/.github/workflows/Mac.yml"
-sed -n '/^  universal:/,/^  publish:/p' "$mac" | grep -q '^    runs-on: macos-15-intel$'
-grep -qF "&& matrix.runs_on || 'ubuntu-24.04'" "$mac"
+# Resolve YAML aliases too, so the retry must use the same build and signing steps.
+ruby -ryaml - "$root/.github/workflows" <<'RUBY'
+def jobs(file)
+  YAML.safe_load(File.read(File.join(ARGV.first, file)), aliases: true).fetch('jobs')
+end
+mac = jobs('Mac.yml')
+recovery = jobs('release-all-missing.yml')
+%w[arm intel mac26].each do |id|
+  job = mac.fetch(id)
+  env = job.fetch('env')
+  selector = env.fetch('EXPECTED_OS') + '-' + env.fetch('EXPECTED_ARCH')
+  abort selector unless job.fetch('if').include?("contains(fromJSON(needs.version.outputs.only), '#{selector}')")
+  abort selector unless job['steps'] == mac['arm']['steps']
+end
+abort 'universal waits on unrelated jobs' unless mac['universal']['needs'] == %w[version arm intel]
+abort 'duplicate collector' unless mac['publish']['if'].include?('!inputs.publish_as_built')
+abort 'collector misses retry' unless mac['publish']['needs'].include?('retry26')
+[[mac, 'mac26', 'retry26'], [recovery, 'universal', 'retry_universal']].each do |flow, id, retry_id|
+  attempt = flow.fetch(retry_id)
+  abort retry_id unless attempt.fetch('if').include?("!cancelled() && needs.#{id}.result == 'cancelled'")
+  abort retry_id unless attempt.fetch('needs').include?(id)
+  %w[env steps].each { |key| abort retry_id unless attempt.fetch(key) == flow.fetch(id).fetch(key) }
+end
+abort 'same recovery queue' unless recovery['universal']['runs-on'].include?("'macos-15-intel'") &&
+                                   recovery['retry_universal']['runs-on'].include?("'macos-15'")
+%w[repos website done].each do |id|
+  abort id unless recovery[id]['needs'].include?('retry_universal')
+end
+RUBY
 
 # Run the macOS host-tool selection without invoking Homebrew or packaging.
 # A usable Ruby avoids a source build on Intel. A missing Rake needs the fallback.

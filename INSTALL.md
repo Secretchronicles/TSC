@@ -133,10 +133,23 @@ Stop Builds requests cancellation of active TSC build and release workflows.
 
 When both macOS 15 images and checksums are present, Release All Missing
 can assemble the universal image from them while macOS 26 builds separately.
-If hosted macOS 26 capacity is unavailable, the repository variable
-`TSC_MACOS_26_RUNNER` can name a trusted alternative macOS 26 arm64 runner
-with the same build tools and access to signing secrets. The default is
-`macos-26`. Rerunning recovery also refreshes the download tables when
+Recovery tries an Intel Mac first and retries a cancelled job once on
+Apple silicon. A cancelled macOS 26 job gets one more attempt on macOS 26.
+Build errors and workflow cancellations do not trigger these retries.
+
+To use alternative runners, set the repository variables below to trusted
+runner labels with the required tools and access to signing secrets.
+
+| Job | Variable | Default |
+| --- | --- | --- |
+| macOS 15 arm64 | `TSC_MACOS_15_ARM_RUNNER` | `macos-15` |
+| macOS 15 Intel | `TSC_MACOS_15_INTEL_RUNNER` | `macos-15-intel` |
+| macOS 26 arm64 | `TSC_MACOS_26_RUNNER` | `macos-26` |
+| macOS 26 retry | `TSC_MACOS_26_RETRY_RUNNER` | Same as first attempt |
+| Universal image | `TSC_MACOS_UNIVERSAL_RUNNER` | `macos-15-intel` |
+| Universal recovery retry | `TSC_MACOS_UNIVERSAL_RETRY_RUNNER` | `macos-15` |
+
+Rerunning recovery also refreshes the download tables when
 all packages are present, even with repository rebuilding disabled.
 
 I. Dependencies

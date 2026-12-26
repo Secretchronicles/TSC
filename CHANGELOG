@@ -1,3 +1,10 @@
+2026-12-26  Lauri Ojansivu  <x@xet7.org>
+
+	* Fix: Build the universal Mac image as soon as both macOS 15
+		slices are ready. Retry cancelled macOS 26 builds and
+		universal image recovery once. Skip duplicate collection
+		when each job uploads its own image. (by Lauri Ojansivu)
+
 2026-12-25  Lauri Ojansivu  <x@xet7.org>
 
 	* Fix: Assemble missing universal images from verified macOS 15

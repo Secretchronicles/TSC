@@ -246,12 +246,12 @@ jobs:
     name: Universal image from published macOS 15 builds
     needs: plan
     if: ${{ needs.plan.outputs.reuse_pair == 'true' }}
-    runs-on: macos-15
+    runs-on: ${{ vars.TSC_MACOS_UNIVERSAL_RUNNER || 'macos-15-intel' }}
     timeout-minutes: 60
-    env:
+    env: &pair_env
       VERSION: ${{ needs.plan.outputs.version }}
       RELEASE_TAG: ${{ needs.plan.outputs.tag }}
-    steps:
+    steps: &pair_steps
       - uses: actions/checkout@v4
       - name: Verify and extract both release images
         env:
@@ -278,11 +278,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash .github/scripts/upload-release-packages.sh dist/*.dmg
 
+  retry_universal:
+    name: Retry universal image on another Mac
+    needs: [plan, universal]
+    if: ${{ !cancelled() && needs.universal.result == 'cancelled' }}
+    runs-on: ${{ vars.TSC_MACOS_UNIVERSAL_RETRY_RUNNER || 'macos-15' }}
+    timeout-minutes: 60
+    env: *pair_env
+    steps: *pair_steps
+
   # Last and alone, out of whatever is on the release once the builds above have
   # finished - the same reason release-all.yml runs it last.
   repos:
     name: package repositories
-    needs: [plan, deb, appimage, flatpak, windows, mac, universal]
+    needs: [plan, deb, appimage, flatpak, windows, mac, universal, retry_universal]
     # Refresh the indexes even when all packages are present, so this also
     # repairs a repository publication that failed after its packages uploaded.
     if: ${{ !cancelled() && needs.plan.result == 'success' && inputs.build_repos != false }}
@@ -303,7 +312,7 @@ jobs:
   # Also repair stale tables when no builds were needed and repos was skipped.
   website:
     name: download pages
-    needs: [plan, deb, appimage, flatpak, windows, mac, universal, repos]
+    needs: [plan, deb, appimage, flatpak, windows, mac, universal, retry_universal, repos]
     if: ${{ always() && needs.plan.result == 'success' }}
     uses: ./.github/workflows/website.yml
     permissions:
@@ -314,7 +323,7 @@ jobs:
 
   done:
     name: what is still missing
-    needs: [plan, deb, appimage, flatpak, windows, mac, universal, repos, website]
+    needs: [plan, deb, appimage, flatpak, windows, mac, universal, retry_universal, repos, website]
     # always(), so a release that needed nothing still reports, and so one failed
     # platform does not hide the ones that were filled in.
     if: ${{ always() }}

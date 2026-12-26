@@ -82,73 +82,35 @@ jobs:
             echo "::warning::No Developer ID configured. The release disk images will contain an ad hoc signed app."
           fi
 
-          # WHICH matrix entries this run wants, decided HERE rather than in a
-          # template expression on the build job, where `fromJSON` on a raw
-          # input is evaluated while the workflow TEMPLATE is parsed: hand it
-          # something that is not JSON and the run does not fail a build, it
-          # fails to LOAD ("The template is not valid ... Unexpected character
-          # encountered while parsing value"), killing every matrix entry
-          # before a single step runs. That is what `only: v2.2.0-beta2` did to
-          # AppImage.yml. matrix-only.sh accepts ["a","b"], a,b or a b, rejects
-          # anything else with a message naming the valid entries, and always
-          # prints valid JSON. The entries listed here are this workflow's
-          # matrix - keep them in step with it.
+          # Validate dispatch input before the native jobs use fromJSON.
+          # Keep the accepted selectors in sync with their job conditions.
           only="$(bash .github/scripts/matrix-only.sh "$IN_ONLY" 15-arm64 26-arm64 15-x86_64)"
           echo "only=$only" >> "$GITHUB_OUTPUT"
           if [ "$only" = '[]' ]; then
-            echo "Building every entry of the matrix."
+            echo "Building all native images."
           else
             echo "Building only: $only"
           fi
 
-  build:
-    name: macOS ${{ matrix.macos }} ${{ matrix.arch }}
+  # Separate jobs let the two macOS 15 slices proceed to lipo while
+  # macOS 26 is queued. Unselected builds request no runner.
+  arm:
+    name: macOS 15 arm64
     needs: version
-    # Filtered entries only skip steps. Keep them out of the macOS queues.
-    runs-on: >-
-      ${{ (needs.version.outputs.only == '[]' ||
-           contains(fromJSON(needs.version.outputs.only), format('{0}-{1}', matrix.macos, matrix.arch)))
-          && matrix.runs_on || 'ubuntu-24.04' }}
-    # Report any selected build failure. With fail-fast disabled, the other
-    # architectures can finish and the publish job can collect their packages.
-    # Intel Homebrew builds dependencies from source when bottles are unavailable.
-    timeout-minutes: ${{ matrix.arch == 'x86_64' && 330 || 180 }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runs_on: macos-15
-            macos: '15'
-            arch: arm64
-            deployment_target: '13.0'
-          - runs_on: ${{ vars.TSC_MACOS_26_RUNNER || 'macos-26' }}
-            macos: '26'
-            arch: arm64
-            deployment_target: '14.0'
-          - runs_on: macos-15-intel
-            macos: '15'
-            arch: x86_64
-            deployment_target: '13.0'
-    # WHICH entries this run wants, decided here because it cannot be decided
-    # where it belongs. A job-level `if:` cannot see `matrix` - GitHub exposes
-    # that context to runs-on, env, name, steps and a few others, but not to a
-    # job's own condition - and a workflow that tries answers
-    #   Unrecognized named-value: 'matrix'
-    # and refuses to load at all, taking every workflow that CALLS it with it.
-    # A job-level env CAN see matrix, so the answer is computed once here and
-    # every step below asks for it.
+    if: ${{ needs.version.outputs.only == '[]' || contains(fromJSON(needs.version.outputs.only), '15-arm64') }}
+    runs-on: ${{ vars.TSC_MACOS_15_ARM_RUNNER || 'macos-15' }}
+    timeout-minutes: 180
     env:
-      BUILD_THIS: ${{ needs.version.outputs.only == '[]' || contains(fromJSON(needs.version.outputs.only), format('{0}-{1}', matrix.macos, matrix.arch)) }}
-
-    steps:
+      EXPECTED_OS: '15'
+      EXPECTED_ARCH: arm64
+      MACOSX_DEPLOYMENT_TARGET: '13.0'
+    steps: &native_steps
       - uses: actions/checkout@v4
-        if: ${{ env.BUILD_THIS == 'true' }}
         with:
           submodules: recursive
           fetch-depth: 0
 
       - name: Import the Developer ID certificate
-        if: ${{ env.BUILD_THIS == 'true' }}
         env:
           TSC_MAC_SIGN_IDENTITY: ${{ secrets.TSC_MAC_SIGN_IDENTITY }}
           TSC_MAC_SIGN_CERTIFICATE: ${{ secrets.TSC_MAC_SIGN_CERTIFICATE }}
@@ -156,16 +118,12 @@ jobs:
         run: bash .github/scripts/import-macos-signing.sh
 
       - name: Build and package TSC
-        if: ${{ env.BUILD_THIS == 'true' }}
         env:
           TSC_MAC_SIGN_IDENTITY: ${{ secrets.TSC_MAC_SIGN_IDENTITY }}
           TSC_MAC_BUILD_TYPE: Release
           TSC_MAC_TMPDIR: ${{ runner.temp }}
           TSC_MAC_RELEASE_VERSION: ${{ needs.version.outputs.version }}
-          TSC_MAC_RELEASE_NAME: TSC-${{ needs.version.outputs.version }}-macos${{ matrix.macos }}-${{ matrix.arch }}
-          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment_target }}
-          EXPECTED_OS: ${{ matrix.macos }}
-          EXPECTED_ARCH: ${{ matrix.arch }}
+          TSC_MAC_RELEASE_NAME: TSC-${{ needs.version.outputs.version }}-macos${{ env.EXPECTED_OS }}-${{ env.EXPECTED_ARCH }}
         run: |
           set -euo pipefail
           test "$(sw_vers -productVersion | cut -d. -f1)" = "$EXPECTED_OS"
@@ -179,7 +137,7 @@ jobs:
 
       - name: Upload packages to the release
         id: release_upload
-        if: ${{ inputs.publish_as_built && inputs.publish != false && env.BUILD_THIS == 'true' }}
+        if: ${{ inputs.publish_as_built && inputs.publish != false }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -187,23 +145,53 @@ jobs:
         run: bash .github/scripts/upload-release-packages.sh dist/*.dmg
 
       - uses: actions/upload-artifact@v4
-        if: ${{ (success() || failure() && steps.release_upload.outcome == 'failure') && env.BUILD_THIS == 'true' }}
+        if: ${{ (success() || failure() && steps.release_upload.outcome == 'failure') }}
         with:
-          name: mac-${{ matrix.macos }}-${{ matrix.arch }}
+          name: mac-${{ env.EXPECTED_OS }}-${{ env.EXPECTED_ARCH }}
           path: dist/
           if-no-files-found: error
 
+  intel:
+    name: macOS 15 x86_64
+    needs: version
+    if: ${{ needs.version.outputs.only == '[]' || contains(fromJSON(needs.version.outputs.only), '15-x86_64') }}
+    runs-on: ${{ vars.TSC_MACOS_15_INTEL_RUNNER || 'macos-15-intel' }}
+    timeout-minutes: 330
+    env:
+      EXPECTED_OS: '15'
+      EXPECTED_ARCH: x86_64
+      MACOSX_DEPLOYMENT_TARGET: '13.0'
+    steps: *native_steps
+
+  mac26:
+    name: macOS 26 arm64
+    needs: version
+    if: ${{ needs.version.outputs.only == '[]' || contains(fromJSON(needs.version.outputs.only), '26-arm64') }}
+    runs-on: ${{ vars.TSC_MACOS_26_RUNNER || 'macos-26' }}
+    timeout-minutes: 180
+    env: &mac26_env
+      EXPECTED_OS: '26'
+      EXPECTED_ARCH: arm64
+      MACOSX_DEPLOYMENT_TARGET: '14.0'
+    steps: *native_steps
+
+  # A hosted queue timeout cancels the job before any step can retry.
+  # Never retry a failed build or a cancelled workflow.
+  retry26:
+    name: Retry macOS 26 arm64
+    needs: [version, mac26]
+    if: ${{ !cancelled() && needs.mac26.result == 'cancelled' }}
+    runs-on: ${{ vars.TSC_MACOS_26_RETRY_RUNNER || vars.TSC_MACOS_26_RUNNER || 'macos-26' }}
+    timeout-minutes: 180
+    env: *mac26_env
+    steps: *native_steps
+
   universal:
     name: universal (arm64 + x86_64)
-    needs: [version, build]
-    if: >-
-      ${{ !cancelled() && needs.version.result == 'success' &&
-          (needs.version.outputs.only == '[]' ||
-           (contains(fromJSON(needs.version.outputs.only), '15-arm64') &&
-            contains(fromJSON(needs.version.outputs.only), '15-x86_64'))) }}
+    needs: [version, arm, intel]
     # lipo and codesign work on either CPU. Reserve arm64 runners for
     # compiling the native slices, especially during hosted capacity shortages.
-    runs-on: macos-15-intel
+    runs-on: ${{ vars.TSC_MACOS_UNIVERSAL_RUNNER || 'macos-15-intel' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -261,8 +249,10 @@ jobs:
 
   publish:
     name: attach to the release
-    needs: [version, build, universal]
-    if: ${{ !cancelled() && needs.version.result == 'success' && inputs.publish != false }}
+    # Release callers already verify and upload each DMG in its build job.
+    # Only standalone publishing needs to collect artifacts.
+    needs: [version, arm, intel, mac26, retry26, universal]
+    if: ${{ !cancelled() && needs.version.result == 'success' && inputs.publish != false && !inputs.publish_as_built }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -315,7 +305,6 @@ jobs:
 
       - name: Work out which release to attach to
         id: release
-        if: ${{ !inputs.publish_as_built }}
         env:
           GH_TOKEN: ${{ github.token }}
           IN_TAG: ${{ inputs.tag }}
@@ -335,7 +324,6 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - name: Upload them
-        if: ${{ !inputs.publish_as_built }}
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
