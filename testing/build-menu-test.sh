@@ -132,28 +132,17 @@ grep -Fxq "workflow run release-all.yml --repo github.com/Secretchronicles/TSC -
 bash "$launcher" release-all-missing 2.2.0-beta3
 grep -Fxq 'workflow run release-all-missing.yml --repo github.com/Secretchronicles/TSC --ref devel -f release=v2.2.0-beta3' "$GH_CALLS"
 
-cat > "$scratch/bin/sleep" <<'STUB'
-#!/usr/bin/env bash
-printf '%s\n' sleep >> "$GH_CALLS"
-touch "$GH_CALLS.waited"
-STUB
-chmod +x "$scratch/bin/sleep"
-
+# Dispatching either release must leave other active builds alone.
 for choice in 8 9; do
     : > "$GH_CALLS"
-    rm -f "$GH_CALLS.waited"
-    printf '4\n%s\n' "$choice" | SCENARIO=delayed bash "$launcher" > menu
-    grep -q '^sleep$' "$GH_CALLS"
-    test "$(grep -c -- '--method POST' "$GH_CALLS")" -eq 2
-    tail -1 "$GH_CALLS" | grep -q '^workflow run release-all'
-    : > "$GH_CALLS"
-    if printf '4\n%s\n' "$choice" | SCENARIO=cancel-error bash "$launcher" > menu; then
-        exit 1
-    fi
-    if grep -q '^workflow run' "$GH_CALLS"; then exit 1; fi
+    printf '4\n%s\n' "$choice" | SCENARIO=cancel-error bash "$launcher" > menu
+    grep -q '^workflow run release-all' "$GH_CALLS"
+    if grep -q '^api ' "$GH_CALLS"; then exit 1; fi
 done
 
 bash "$launcher" build-windows 'win64,win32'
+grep -Fxq 'workflow run Windows.yml --repo github.com/Secretchronicles/TSC --ref devel -F publish=true -f only=win64,win32' "$GH_CALLS"
+bash "$launcher" build-windows --artifacts-only 'win64,win32'
 grep -Fxq 'workflow run Windows.yml --repo github.com/Secretchronicles/TSC --ref devel -F publish=false -f only=win64,win32' "$GH_CALLS"
 bash "$launcher" build-status
 grep -Fxq 'run list --repo github.com/Secretchronicles/TSC --limit 15' "$GH_CALLS"

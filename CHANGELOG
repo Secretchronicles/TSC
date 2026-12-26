@@ -1,5 +1,12 @@
 2026-12-26  Lauri Ojansivu  <x@xet7.org>
 
+	* Fix: Upload hosted packages and checksums from each build
+		as soon as they are ready. Package Debian build scripts
+		per distribution. Leave unrelated builds running and
+		offer --artifacts-only for test runs. (by Lauri Ojansivu)
+
+2026-12-26  Lauri Ojansivu  <x@xet7.org>
+
 	* Fix: Build the universal Mac image as soon as both macOS 15
 		slices are ready. Retry cancelled macOS 26 builds and
 		universal image recovery once. Skip duplicate collection

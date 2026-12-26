@@ -22,6 +22,29 @@ case "$1 $2" in
 esac
 SH
 chmod +x bin/gh
+# Two independent jobs can both observe a missing release before creation.
+# A failed create is recoverable only when the release now exists.
+(
+    mkdir -p mock/scripts
+    cp .github/scripts/ensure-release.sh mock/scripts/
+    printf '#!/bin/bash\nexit 1\n' > mock/scripts/changelog-notes.sh
+    cat > bin/gh-race <<'SH'
+#!/bin/bash
+case "$1 $2" in
+    'release view') test -e created ;;
+    'release create')
+        if [[ "$RACE" == yes ]]; then touch created; fi
+        exit 1 ;;
+    *) exit 99 ;;
+esac
+SH
+    mkdir race-bin
+    chmod +x bin/gh-race
+    mv bin/gh-race race-bin/gh
+    export PATH="$scratch/race-bin:$PATH" RUNNER_TEMP="$scratch"
+    if RACE=no bash mock/scripts/ensure-release.sh v1.0.0; then exit 1; fi
+    RACE=yes bash mock/scripts/ensure-release.sh v1.0.0
+)
 printf '* Version 1.0.0.\n' > CHANGELOG
 test "$(bash .github/scripts/release-version.sh)" = 1.0.0
 test "$(bash .github/scripts/release-version.sh v9.8.7-beta6)" = 9.8.7-beta6

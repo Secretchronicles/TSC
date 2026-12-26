@@ -244,6 +244,7 @@ jobs:
 
   universal:
     name: Universal image from published macOS 15 builds
+    concurrency: tsc-mac-universal-${{ needs.plan.outputs.tag }}
     needs: plan
     if: ${{ needs.plan.outputs.reuse_pair == 'true' }}
     runs-on: ${{ vars.TSC_MACOS_UNIVERSAL_RUNNER || 'macos-15-intel' }}
@@ -280,6 +281,7 @@ jobs:
 
   retry_universal:
     name: Retry universal image on another Mac
+    concurrency: tsc-mac-universal-${{ needs.plan.outputs.tag }}
     needs: [plan, universal]
     if: ${{ !cancelled() && needs.universal.result == 'cancelled' }}
     runs-on: ${{ vars.TSC_MACOS_UNIVERSAL_RETRY_RUNNER || 'macos-15' }}
@@ -287,11 +289,10 @@ jobs:
     env: *pair_env
     steps: *pair_steps
 
-  # Last and alone, out of whatever is on the release once the builds above have
-  # finished - the same reason release-all.yml runs it last.
+  # Only the Linux packages feed the repositories.
   repos:
     name: package repositories
-    needs: [plan, deb, appimage, flatpak, windows, mac, universal, retry_universal]
+    needs: [plan, deb, appimage, flatpak]
     # Refresh the indexes even when all packages are present, so this also
     # repairs a repository publication that failed after its packages uploaded.
     if: ${{ !cancelled() && needs.plan.result == 'success' && inputs.build_repos != false }}

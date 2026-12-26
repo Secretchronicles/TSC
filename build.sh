@@ -33,11 +33,11 @@ entries=(
     '2|view-config|View TSC config file'
     '2|delete-config|Delete TSC config file'
     '3|test|Run the standalone tests'
-    '4|build-windows|Build Windows installers|Hosted packages'
-    '4|build-macos|Build macOS disk images|Hosted packages'
-    '4|build-deb|Build Debian packages|Hosted packages'
-    '4|build-appimage|Build AppImages|Hosted packages'
-    '4|build-flatpak-ci|Build Flatpaks|Hosted packages'
+    '4|build-windows|Build Windows installers and upload to the release|Hosted packages'
+    '4|build-macos|Build macOS disk images and upload to the release|Hosted packages'
+    '4|build-deb|Build Debian packages and upload to the release|Hosted packages'
+    '4|build-appimage|Build AppImages and upload to the release|Hosted packages'
+    '4|build-flatpak-ci|Build Flatpaks and upload to the release|Hosted packages'
     '4|build-status|List recent workflow runs|Workflow management'
     '4|stop-builds|Cancel all active TSC build and release workflows|Workflow management'
     '4|release-all|Release All for the version in CHANGELOG|Releases'
@@ -208,7 +208,8 @@ case "$command" in
 Usage: ./build.sh [command [arguments]]    (build.bat on Windows)
 Run without arguments for the menu. Use --list to list the commands.
 Release commands take an optional tag, e.g. release-all-missing v2.2.0-beta3.
-Hosted package builds take an optional selector, e.g. build-windows win64.
+Hosted builds upload to the release, e.g. build-windows win64.
+Use build-windows --artifacts-only win64 to keep packages in Actions only.
 build-mac, install-mac, package-mac and run-mac-tsc accept --arch amd64 or --arch arm64. build-mac also accepts --arch both.
 run-tsc forwards arguments to the game.
 HELP
@@ -289,12 +290,16 @@ HELP
             printf 'Invalid TSC release tag: %s\n' "$tag" >&2
             exit 2
         fi
-        bash .github/scripts/stop-builds.sh --wait
         exec gh workflow run "$command.yml" --repo "$remote_repo" --ref "$release_branch" -f "release=$tag"
         ;;
     build-windows|build-macos|build-deb|build-appimage|build-flatpak-ci)
+        publish=true
+        if [[ "${1:-}" == --artifacts-only ]]; then
+            publish=false
+            shift
+        fi
         if [[ "$#" -gt 1 ]]; then
-            echo "Usage: ./build.sh $command [only]" >&2
+            echo "Usage: ./build.sh $command [--artifacts-only] [only]" >&2
             exit 2
         fi
         require_gh
@@ -305,7 +310,7 @@ HELP
             build-appimage) workflow=AppImage ;;
             build-flatpak-ci) workflow=Flatpak ;;
         esac
-        fields=(-F publish=false)
+        fields=(-F "publish=$publish")
         [[ -z "${1:-}" ]] || fields+=(-f "only=$1")
         exec gh workflow run "$workflow.yml" --repo "$remote_repo" --ref "$release_branch" "${fields[@]}"
         ;;

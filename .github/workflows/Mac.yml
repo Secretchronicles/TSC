@@ -15,7 +15,7 @@ on:
         default: true
         type: boolean
       publish_as_built:
-        description: 'Upload from each build job to the release prepared by the caller'
+        description: 'The caller has already prepared the release for immediate uploads'
         required: false
         default: false
         type: boolean
@@ -51,16 +51,14 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: tsc-mac-${{ inputs.tag || github.ref }}
-  cancel-in-progress: false
-
+# Serialize only jobs replacing the same release files.
 jobs:
   version:
     name: read the version
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.read.outputs.version }}
+      release_tag: ${{ steps.release.outputs.tag }}
       only: ${{ steps.read.outputs.only }}
     steps:
       - uses: actions/checkout@v4
@@ -92,10 +90,25 @@ jobs:
             echo "Building only: $only"
           fi
 
+      - name: Prepare the release for independent uploads
+        id: release
+        if: ${{ github.event_name != 'schedule' && inputs.publish == true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.read.outputs.version }}
+          PREPARED: ${{ inputs.publish_as_built }}
+        run: |
+          set -euo pipefail
+          if [[ "$PREPARED" != true ]]; then
+            bash .github/scripts/ensure-release.sh "$TAG"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
   # Separate jobs let the two macOS 15 slices proceed to lipo while
   # macOS 26 is queued. Unselected builds request no runner.
   arm:
     name: macOS 15 arm64
+    concurrency: tsc-mac-15-arm64-${{ needs.version.outputs.release_tag || github.run_id }}
     needs: version
     if: ${{ needs.version.outputs.only == '[]' || contains(fromJSON(needs.version.outputs.only), '15-arm64') }}
     runs-on: ${{ vars.TSC_MACOS_15_ARM_RUNNER || 'macos-15' }}
@@ -137,11 +150,11 @@ jobs:
 
       - name: Upload packages to the release
         id: release_upload
-        if: ${{ inputs.publish_as_built && inputs.publish != false }}
+        if: ${{ needs.version.outputs.release_tag != '' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ needs.version.outputs.release_tag }}
         run: bash .github/scripts/upload-release-packages.sh dist/*.dmg
 
       - uses: actions/upload-artifact@v4
@@ -153,6 +166,7 @@ jobs:
 
   intel:
     name: macOS 15 x86_64
+    concurrency: tsc-mac-15-x86_64-${{ needs.version.outputs.release_tag || github.run_id }}
     needs: version
     if: ${{ needs.version.outputs.only == '[]' || contains(fromJSON(needs.version.outputs.only), '15-x86_64') }}
     runs-on: ${{ vars.TSC_MACOS_15_INTEL_RUNNER || 'macos-15-intel' }}
@@ -165,6 +179,7 @@ jobs:
 
   mac26:
     name: macOS 26 arm64
+    concurrency: tsc-mac-26-arm64-${{ needs.version.outputs.release_tag || github.run_id }}
     needs: version
     if: ${{ needs.version.outputs.only == '[]' || contains(fromJSON(needs.version.outputs.only), '26-arm64') }}
     runs-on: ${{ vars.TSC_MACOS_26_RUNNER || 'macos-26' }}
@@ -179,6 +194,7 @@ jobs:
   # Never retry a failed build or a cancelled workflow.
   retry26:
     name: Retry macOS 26 arm64
+    concurrency: tsc-mac-26-arm64-${{ needs.version.outputs.release_tag || github.run_id }}
     needs: [version, mac26]
     if: ${{ !cancelled() && needs.mac26.result == 'cancelled' }}
     runs-on: ${{ vars.TSC_MACOS_26_RETRY_RUNNER || vars.TSC_MACOS_26_RUNNER || 'macos-26' }}
@@ -188,6 +204,7 @@ jobs:
 
   universal:
     name: universal (arm64 + x86_64)
+    concurrency: tsc-mac-universal-${{ needs.version.outputs.release_tag || github.run_id }}
     needs: [version, arm, intel]
     # lipo and codesign work on either CPU. Reserve arm64 runners for
     # compiling the native slices, especially during hosted capacity shortages.
@@ -233,11 +250,11 @@ jobs:
 
       - name: Upload packages to the release
         id: release_upload
-        if: ${{ inputs.publish_as_built && inputs.publish != false && steps.pair.outputs.available == 'true' }}
+        if: ${{ needs.version.outputs.release_tag != '' && steps.pair.outputs.available == 'true' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ needs.version.outputs.release_tag }}
         run: bash .github/scripts/upload-release-packages.sh dist/*.dmg
 
       - uses: actions/upload-artifact@v4
@@ -246,88 +263,3 @@ jobs:
           name: mac-universal
           path: dist/
           if-no-files-found: error
-
-  publish:
-    name: attach to the release
-    # Release callers already verify and upload each DMG in its build job.
-    # Only standalone publishing needs to collect artifacts.
-    needs: [version, arm, intel, mac26, retry26, universal]
-    if: ${{ !cancelled() && needs.version.result == 'success' && inputs.publish != false && !inputs.publish_as_built }}
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: mac-*
-          path: parts
-
-      - name: Collect the disk images
-        env:
-          UNIVERSAL_RESULT: ${{ needs.universal.result }}
-        run: |
-          set -euo pipefail
-          # `parts` does not exist when every build job failed: download-artifact
-          # then has nothing to download and creates no directory, and `find` on
-          # a directory that is not there exits non-zero - which under `set -e`
-          # ended this step with a bare
-          #     find: 'parts': No such file or directory
-          # BEFORE it could reach the message below that says what actually
-          # happened. Creating it empty costs nothing and lets the diagnostic
-          # this step already carries do its job.
-          mkdir -p assets parts
-          while IFS= read -r -d '' image; do
-            name="${image##*/}"
-            (
-              cd "${image%/*}"
-              # Compare only the checksums for this image. Upload the original
-              # manifests, which use relative paths for verification by players.
-              if [[ "$(md5sum "$name")" != "$(cat "$name.md5sum")" ||
-                    "$(sha256sum "$name")" != "$(cat "$name.sha256sum")" ]]; then
-                echo "::error::Checksum verification failed for $name."
-                exit 1
-              fi
-            )
-            cp "$image" "$image.md5sum" "$image.sha256sum" assets/
-          done < <(find parts -type f -name '*.dmg' -print0)
-          if ! compgen -G 'assets/*.dmg' >/dev/null; then
-            echo "::error::No macOS disk image was produced at all; nothing is uploaded."
-            exit 1
-          fi
-          # The closing quote of this warning was missing, so bash - which parses
-          # a script one command at a time - ran everything above and then hit
-          # EOF inside an unterminated string: "unexpected EOF while looking for
-          # matching `\"'". That failed the publish job on a GOOD run, after the
-          # disk images had been collected and with nothing else wrong.
-          if [[ "$UNIVERSAL_RESULT" != skipped ]] && ! ls assets/*universal*.dmg >/dev/null 2>&1; then
-            echo "::warning::no universal disk image - it needs both an arm64 and an x86_64 build; the per-CPU ones are published on their own."
-          fi
-
-      - name: Work out which release to attach to
-        id: release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          IN_TAG: ${{ inputs.tag }}
-        run: |
-          set -euo pipefail
-          # Through the environment, not interpolated into the script: a value
-          # pasted straight into a shell line can end the quote it sits in and
-          # keep going, and this one is typed into a dispatch box.
-          tag="$IN_TAG"
-          # No tag given: the version CHANGELOG names, which is what the
-          # release is called.
-          [ -n "$tag" ] || tag="v$(bash .github/scripts/changelog-version.sh)"
-          # Create it if it is not there. A workflow pointed at a version that
-          # does not exist yet should make it, not fail - that was a
-          # chicken-and-egg problem on the first build of every version.
-          bash .github/scripts/ensure-release.sh "$tag"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-
-      - name: Upload them
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ steps.release.outputs.tag }}
-        run: |
-          set -euo pipefail
-          gh release upload "$RELEASE_TAG" assets/* --clobber
-          echo "Uploaded to $(gh release view "$RELEASE_TAG" --json url --jq .url)"

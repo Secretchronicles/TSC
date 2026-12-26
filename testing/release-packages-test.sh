@@ -103,8 +103,34 @@ recovery = jobs('release-all-missing.yml')
   abort selector unless job['steps'] == mac['arm']['steps']
 end
 abort 'universal waits on unrelated jobs' unless mac['universal']['needs'] == %w[version arm intel]
-abort 'duplicate collector' unless mac['publish']['if'].include?('!inputs.publish_as_built')
-abort 'collector misses retry' unless mac['publish']['needs'].include?('retry26')
+# Every release package goes directly from its producing job to the release.
+{
+  'AppImage' => %w[build], 'Windows' => %w[build combined],
+  'Flatpak' => %w[build], 'Deb' => %w[resolute forky data],
+  'Mac' => %w[arm intel mac26 retry26 universal]
+}.each do |platform, producers|
+  flow = jobs(platform + '.yml')
+  prepare = flow.fetch('version').fetch('steps').find { |step| step['id'] == 'release' }
+  abort platform unless prepare.fetch('if').include?("github.event_name != 'schedule' && inputs.publish == true")
+  abort platform unless prepare.fetch('run').include?('ensure-release.sh')
+  producers.each do |id|
+    job = flow.fetch(id)
+    unless %w[combined retry26 universal].include?(id)
+      abort id unless job['needs'] == 'version'
+    end
+    abort id unless job.fetch('concurrency').include?('needs.version.outputs.release_tag')
+    steps = job.fetch('steps')
+    upload = steps.index { |step| step['id'] == 'release_upload' }
+    artifact = steps.index { |step| step['uses'] == 'actions/upload-artifact@v4' }
+    abort id unless upload && artifact && upload < artifact
+    abort id unless steps[upload].fetch('if').include?("needs.version.outputs.release_tag != ''")
+    abort id unless steps[upload].fetch('run').include?('upload-release-packages.sh')
+  end
+end
+deb = jobs('Deb.yml')
+%w[resolute forky].each do |distro|
+  abort distro unless deb.fetch(distro + '_scripts')['needs'] == ['version', distro]
+end
 [[mac, 'mac26', 'retry26'], [recovery, 'universal', 'retry_universal']].each do |flow, id, retry_id|
   attempt = flow.fetch(retry_id)
   abort retry_id unless attempt.fetch('if').include?("!cancelled() && needs.#{id}.result == 'cancelled'")
@@ -113,7 +139,9 @@ abort 'collector misses retry' unless mac['publish']['needs'].include?('retry26'
 end
 abort 'same recovery queue' unless recovery['universal']['runs-on'].include?("'macos-15-intel'") &&
                                    recovery['retry_universal']['runs-on'].include?("'macos-15'")
-%w[repos website done].each do |id|
+abort 'recovery repositories' unless recovery['repos']['needs'] == %w[plan deb appimage flatpak]
+abort 'release repositories' unless jobs('release-all.yml')['repos']['needs'] == %w[release deb appimage flatpak]
+%w[website done].each do |id|
   abort id unless recovery[id]['needs'].include?('retry_universal')
 end
 RUBY

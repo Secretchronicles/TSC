@@ -1,7 +1,7 @@
 name: Deb
 
 # Build a .deb of TSC for every CPU architecture it can be built for, and
-# attach them to the newest TSC release.
+# attach them to the selected TSC release.
 #
 # The v2.2.0-beta1 packages were built by hand, one machine per distribution and
 # architecture, and the release shows it: bookworm arm64 and armhf were uploaded
@@ -37,8 +37,7 @@ name: Deb
 # rest have no runner, so they build in an emulated container, which is far
 # slower - hours, not minutes - and is why they are marked continue-on-error:
 # an emulated build that runs out of clock must not stop the release of the ones
-# that finished. The publish job attaches whatever was built and says which
-# platforms those were, so a missing architecture is visible rather than silent.
+# that finished. Each job uploads its package before collecting build metadata.
 
 on:
   schedule:
@@ -55,7 +54,7 @@ on:
         default: true
         type: boolean
       publish_as_built:
-        description: 'Upload from each build job to the release prepared by the caller'
+        description: 'The caller has already prepared the release for immediate uploads'
         required: false
         default: false
         type: boolean
@@ -67,7 +66,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to attach to (empty = newest release)'
+        description: 'Release tag to attach to (empty = the version in CHANGELOG)'
         required: false
         type: string
       publish:
@@ -84,17 +83,16 @@ on:
 permissions:
   contents: read
 
-# Two runs would upload over each other's assets on the same release.
-concurrency:
-  group: tsc-deb-${{ inputs.tag || github.ref }}
-  cancel-in-progress: false
-
+# Serialize only jobs replacing the same release files.
 jobs:
   version:
+    permissions:
+      contents: write
     name: read the version
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.read.outputs.version }}
+      release_tag: ${{ steps.release.outputs.tag }}
       only: ${{ steps.read.outputs.only }}
     steps:
       - uses: actions/checkout@v4
@@ -140,8 +138,23 @@ jobs:
             echo "Building only: $only"
           fi
 
-  build:
+      - name: Prepare the release for independent uploads
+        id: release
+        if: ${{ github.event_name != 'schedule' && inputs.publish == true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.read.outputs.version }}
+          PREPARED: ${{ inputs.publish_as_built }}
+        run: |
+          set -euo pipefail
+          if [[ "$PREPARED" != true ]]; then
+            bash .github/scripts/ensure-release.sh "$TAG"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+  resolute:
     name: ${{ matrix.distro }} ${{ matrix.arch }}
+    concurrency: tsc-deb-${{ matrix.distro }}-${{ matrix.arch }}-${{ (needs.version.outputs.only == '[]' || contains(fromJSON(needs.version.outputs.only), format('{0}-{1}', matrix.distro, matrix.arch))) && needs.version.outputs.release_tag || github.run_id }}
     needs: version
     permissions:
       contents: write
@@ -188,6 +201,108 @@ jobs:
             docker_platform: linux/riscv64
             runs_on: ubuntu-24.04
             emulated: true
+    # WHICH entries this run wants, decided here because it cannot be decided
+    # where it belongs. A job-level `if:` cannot see `matrix` - GitHub exposes
+    # that context to runs-on, env, name, steps and a few others, but not to a
+    # job's own condition - and a workflow that tries answers
+    #   Unrecognized named-value: 'matrix'
+    # and refuses to load at all, taking every workflow that CALLS it with it.
+    # A job-level env CAN see matrix, so the answer is computed once here and
+    # every step below asks for it.
+    env: &deb_env
+      BUILD_THIS: ${{ needs.version.outputs.only == '[]' || contains(fromJSON(needs.version.outputs.only), format('{0}-{1}', matrix.distro, matrix.arch)) }}
+
+    steps: &deb_steps
+      # CEGUI, mruby and pod-parser are submodules TSC compiles itself, and
+      # CEGUI has submodules of its own.
+      - uses: actions/checkout@v4
+        if: ${{ env.BUILD_THIS == 'true' }}
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      # Only for the emulated architectures. amd64 on an amd64 runner and arm64
+      # on an arm64 runner need no binfmt handler and are not slowed by one.
+      - name: Register the emulator
+        if: ${{ env.BUILD_THIS == 'true' && (matrix.emulated) }}
+        uses: docker/setup-qemu-action@v3
+
+      - name: Build TSC and package it
+        if: ${{ env.BUILD_THIS == 'true' }}
+        run: |
+          set -euo pipefail
+          docker run --rm --platform ${{ matrix.docker_platform }} \
+            -v "$PWD":/src -w /src \
+            -e TSC_VERSION='${{ needs.version.outputs.version }}' \
+            -e TSC_DISTRO='${{ matrix.distro }}' \
+            -e TSC_ARCH='${{ matrix.arch }}' \
+            -e TSC_ARCH_ONLY=1 \
+            -e DEBIAN_FRONTEND=noninteractive \
+            ${{ matrix.image }} \
+            bash -c '
+              set -euo pipefail
+              bash .github/scripts/install-build-dependencies.sh \
+                dpkg-dev fakeroot file xz-utils
+              bash .github/scripts/build-tsc.sh
+              bash .github/scripts/build-deb.sh
+            '
+
+      - name: Upload packages to the release
+        id: release_upload
+        if: ${{ needs.version.outputs.release_tag != '' && env.BUILD_THIS == 'true' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.version.outputs.release_tag }}
+        run: bash .github/scripts/upload-release-packages.sh dist/*.deb
+
+      # The same shape beta1 published its build scripts in -
+      # <distro>-build-deb.zip holding <distro>/<arch>/, with the scripts that
+      # built the package and the DEBIAN metadata that went into it. It is the
+      # record of how the .deb on the release was made.
+      - name: Collect the build scripts, as <distro>-build-deb.zip does
+        if: ${{ (success() || failure() && steps.release_upload.outcome == 'failure') && env.BUILD_THIS == 'true' }}
+        run: |
+          set -euo pipefail
+          d='${{ matrix.distro }}/${{ matrix.arch }}'
+          mkdir -p "build-deb/$d"
+          cp .github/scripts/build-tsc.sh \
+             .github/scripts/build-deb.sh \
+             .github/scripts/install-build-dependencies.sh "build-deb/$d/"
+          if [ -d "deb/tsc_${{ needs.version.outputs.version }}/DEBIAN" ]; then
+            mkdir -p "build-deb/$d/tsc_${{ needs.version.outputs.version }}"
+            cp -a "deb/tsc_${{ needs.version.outputs.version }}/DEBIAN" \
+                  "build-deb/$d/tsc_${{ needs.version.outputs.version }}/"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ (success() || failure() && steps.release_upload.outcome == 'failure') && env.BUILD_THIS == 'true' }}
+        with:
+          name: deb-${{ matrix.distro }}-${{ matrix.arch }}
+          path: dist/
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ (success() || failure() && steps.release_upload.outcome == 'failure') && env.BUILD_THIS == 'true' }}
+        with:
+          name: build-deb-${{ matrix.distro }}-${{ matrix.arch }}
+          path: build-deb/
+          if-no-files-found: warn
+
+  forky:
+    name: ${{ matrix.distro }} ${{ matrix.arch }}
+    concurrency: tsc-deb-${{ matrix.distro }}-${{ matrix.arch }}-${{ (needs.version.outputs.only == '[]' || contains(fromJSON(needs.version.outputs.only), format('{0}-{1}', matrix.distro, matrix.arch))) && needs.version.outputs.release_tag || github.run_id }}
+    needs: version
+    permissions:
+      contents: write
+    runs-on: ${{ matrix.runs_on }}
+    # An emulated architecture is best effort. A native one is not.
+    continue-on-error: ${{ matrix.emulated || false }}
+    timeout-minutes: ${{ matrix.emulated && 360 || 120 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
           # ---- Debian 14 -------------------------------------------------
           - distro: forky
             image: debian:forky
@@ -223,93 +338,8 @@ jobs:
             docker_platform: linux/riscv64
             runs_on: ubuntu-24.04
             emulated: true
-    # WHICH entries this run wants, decided here because it cannot be decided
-    # where it belongs. A job-level `if:` cannot see `matrix` - GitHub exposes
-    # that context to runs-on, env, name, steps and a few others, but not to a
-    # job's own condition - and a workflow that tries answers
-    #   Unrecognized named-value: 'matrix'
-    # and refuses to load at all, taking every workflow that CALLS it with it.
-    # A job-level env CAN see matrix, so the answer is computed once here and
-    # every step below asks for it.
-    env:
-      BUILD_THIS: ${{ needs.version.outputs.only == '[]' || contains(fromJSON(needs.version.outputs.only), format('{0}-{1}', matrix.distro, matrix.arch)) }}
-
-    steps:
-      # CEGUI, mruby and pod-parser are submodules TSC compiles itself, and
-      # CEGUI has submodules of its own.
-      - uses: actions/checkout@v4
-        if: ${{ env.BUILD_THIS == 'true' }}
-        with:
-          submodules: recursive
-          fetch-depth: 0
-
-      # Only for the emulated architectures. amd64 on an amd64 runner and arm64
-      # on an arm64 runner need no binfmt handler and are not slowed by one.
-      - name: Register the emulator
-        if: ${{ env.BUILD_THIS == 'true' && (matrix.emulated) }}
-        uses: docker/setup-qemu-action@v3
-
-      - name: Build TSC and package it
-        if: ${{ env.BUILD_THIS == 'true' }}
-        run: |
-          set -euo pipefail
-          docker run --rm --platform ${{ matrix.docker_platform }} \
-            -v "$PWD":/src -w /src \
-            -e TSC_VERSION='${{ needs.version.outputs.version }}' \
-            -e TSC_DISTRO='${{ matrix.distro }}' \
-            -e TSC_ARCH='${{ matrix.arch }}' \
-            -e TSC_ARCH_ONLY=1 \
-            -e DEBIAN_FRONTEND=noninteractive \
-            ${{ matrix.image }} \
-            bash -c '
-              set -euo pipefail
-              bash .github/scripts/install-build-dependencies.sh \
-                dpkg-dev fakeroot file xz-utils
-              bash .github/scripts/build-tsc.sh
-              bash .github/scripts/build-deb.sh
-            '
-
-      # The same shape beta1 published its build scripts in -
-      # <distro>-build-deb.zip holding <distro>/<arch>/, with the scripts that
-      # built the package and the DEBIAN metadata that went into it. It is the
-      # record of how the .deb on the release was made.
-      - name: Collect the build scripts, as <distro>-build-deb.zip does
-        if: ${{ env.BUILD_THIS == 'true' }}
-        run: |
-          set -euo pipefail
-          d='${{ matrix.distro }}/${{ matrix.arch }}'
-          mkdir -p "build-deb/$d"
-          cp .github/scripts/build-tsc.sh \
-             .github/scripts/build-deb.sh \
-             .github/scripts/install-build-dependencies.sh "build-deb/$d/"
-          if [ -d "deb/tsc_${{ needs.version.outputs.version }}/DEBIAN" ]; then
-            mkdir -p "build-deb/$d/tsc_${{ needs.version.outputs.version }}"
-            cp -a "deb/tsc_${{ needs.version.outputs.version }}/DEBIAN" \
-                  "build-deb/$d/tsc_${{ needs.version.outputs.version }}/"
-          fi
-
-      - name: Upload packages to the release
-        id: release_upload
-        if: ${{ inputs.publish_as_built && inputs.publish != false && env.BUILD_THIS == 'true' }}
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag }}
-        run: bash .github/scripts/upload-release-packages.sh dist/*.deb
-
-      - uses: actions/upload-artifact@v4
-        if: ${{ (success() || failure() && steps.release_upload.outcome == 'failure') && env.BUILD_THIS == 'true' }}
-        with:
-          name: deb-${{ matrix.distro }}-${{ matrix.arch }}
-          path: dist/
-          if-no-files-found: error
-
-      - uses: actions/upload-artifact@v4
-        if: ${{ (success() || failure() && steps.release_upload.outcome == 'failure') && env.BUILD_THIS == 'true' }}
-        with:
-          name: build-deb-${{ matrix.distro }}-${{ matrix.arch }}
-          path: build-deb/
-          if-no-files-found: warn
+    env: *deb_env
+    steps: *deb_steps
 
   # The Architecture: all data package - built ONCE, on the fastest runner,
   # because it is the same file whatever CPU it is installed on. It needs a full
@@ -317,6 +347,7 @@ jobs:
   # documentation in it is generated during that build.
   data:
     name: tsc-data (all architectures)
+    concurrency: tsc-deb-data-${{ needs.version.outputs.release_tag || github.run_id }}
     needs: version
     permissions:
       contents: write
@@ -349,11 +380,11 @@ jobs:
 
       - name: Upload packages to the release
         id: release_upload
-        if: ${{ inputs.publish_as_built && inputs.publish != false }}
+        if: ${{ needs.version.outputs.release_tag != '' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ needs.version.outputs.release_tag }}
         run: bash .github/scripts/upload-release-packages.sh dist/*.deb
 
       - uses: actions/upload-artifact@v4
@@ -363,112 +394,43 @@ jobs:
           path: dist/
           if-no-files-found: error
 
-  publish:
-    name: attach to the release
-    needs: [version, build, data]
-    # Whatever finished gets published, so this runs even when an emulated
-    # build did not.
-    if: ${{ always() && github.event_name != 'schedule' && inputs.publish != false }}
+  resolute_scripts:
+    name: Package resolute build scripts
+    concurrency: tsc-deb-resolute-scripts-${{ needs.version.outputs.release_tag || github.run_id }}
+    needs: [version, resolute]
+    if: ${{ !cancelled() && needs.version.outputs.release_tag != '' }}
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
-    runs-on: ubuntu-24.04
-    steps:
+    env:
+      DISTRO: resolute
+      RELEASE_TAG: ${{ needs.version.outputs.release_tag }}
+    steps: &archive_steps
       - uses: actions/checkout@v4
-
       - uses: actions/download-artifact@v4
         with:
-          pattern: deb-*
-          path: assets
-          merge-multiple: true
-
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: build-deb-*
+          pattern: build-deb-${{ env.DISTRO }}-*
           path: build-deb
           merge-multiple: true
-
-      # One zip per distribution, holding every architecture built for it -
-      # bookworm-raspi-build-deb.zip on beta1 held bookworm/amd64, /arm64 and
-      # /s390x together.
-      - name: Zip the build scripts, one per distribution
-        run: |
-          set -euo pipefail
-          mkdir -p assets
-          for distro in build-deb/*/; do
-            [ -d "$distro" ] || continue
-            name="$(basename "$distro")"
-            (cd build-deb && zip -qr "../assets/${name}-build-deb.zip" "$name")
-            echo "Packed ${name}-build-deb.zip"
-          done
-
-      - name: Upload the distribution build-script archives
-        if: ${{ inputs.publish_as_built }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag }}
-        run: |
-          set -euo pipefail
-          for archive in assets/*-build-deb.zip; do
-            [ -f "$archive" ] || continue
-            gh release upload --clobber -- "$RELEASE_TAG" "$archive"
-          done
-
-      - name: Work out which release to attach to
-        if: ${{ !inputs.publish_as_built }}
-        id: release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          IN_TAG: ${{ inputs.tag }}
-        run: |
-          set -euo pipefail
-          # Through the environment, not interpolated into the script: a value
-          # pasted straight into a shell line can end the quote it sits in and
-          # keep going, and this one is typed into a dispatch box.
-          tag="$IN_TAG"
-          # No tag given: the version CHANGELOG names, which is what the
-          # release is called.
-          [ -n "$tag" ] || tag="v$(bash .github/scripts/changelog-version.sh)"
-          # Create it if it is not there. A workflow pointed at a version that
-          # does not exist yet should make it, not fail - that was a
-          # chicken-and-egg problem on the first build of every version.
-          bash .github/scripts/ensure-release.sh "$tag"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "Attaching to $tag"
-
-      - name: Say what was built, and what was not
-        run: |
-          set -euo pipefail
-          built=""
-          for f in assets/*.deb; do
-            [ -e "$f" ] || continue
-            built="$built $(basename "$f")"
-          done
-          if [ -z "$built" ]; then
-            echo "::error::No architecture produced a package - every build job" \
-                 "failed. Their logs say why; nothing is uploaded."
-            exit 1
-          fi
-          echo "Packages built:"
-          for b in $built; do echo "  $b"; done
-          ls assets/*-data-all.deb >/dev/null 2>&1 || \
-            echo "::warning::no tsc-data package - the per-architecture packages depend on it, so they will not install without it. See the data job's log."
-          for want in resolute-amd64 resolute-arm64 resolute-armhf resolute-ppc64el \
-                      resolute-s390x resolute-riscv64 forky-amd64 forky-arm64 \
-                      forky-armhf forky-ppc64el forky-s390x forky-riscv64; do
-            case "$built" in
-              *"-$want.deb"*) ;;
-              *) echo "::warning::no package for $want - see that build job's log" ;;
-            esac
-          done
-
-      - name: Upload them
-        if: ${{ !inputs.publish_as_built }}
+      - name: Upload this distribution's build scripts
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # --clobber so a re-run replaces the asset it rebuilt instead of
-          # failing on "already exists", and leaves the others alone.
-          gh release upload '${{ steps.release.outputs.tag }}' \
-            assets/* --clobber
-          echo "Uploaded to $(gh release view '${{ steps.release.outputs.tag }}' --json url --jq .url)"
+          [ -d "build-deb/$DISTRO" ] || exit 0
+          archive="$DISTRO-build-deb.zip"
+          (cd build-deb && zip -qr "../$archive" "$DISTRO")
+          gh release upload --clobber -- "$RELEASE_TAG" "$archive"
+
+  forky_scripts:
+    name: Package forky build scripts
+    concurrency: tsc-deb-forky-scripts-${{ needs.version.outputs.release_tag || github.run_id }}
+    needs: [version, forky]
+    if: ${{ !cancelled() && needs.version.outputs.release_tag != '' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      DISTRO: forky
+      RELEASE_TAG: ${{ needs.version.outputs.release_tag }}
+    steps: *archive_steps

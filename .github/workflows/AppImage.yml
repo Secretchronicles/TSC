@@ -76,7 +76,7 @@ on:
         default: true
         type: boolean
       publish_as_built:
-        description: 'Upload from each build job to the release prepared by the caller'
+        description: 'The caller has already prepared the release for immediate uploads'
         required: false
         default: false
         type: boolean
@@ -106,17 +106,14 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: tsc-appimage-${{ github.ref }}
-  cancel-in-progress: false
-
+# Serialize only jobs replacing the same release files.
 jobs:
   version:
     name: read the version
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.read.outputs.version }}
-      tag: ${{ steps.read.outputs.tag }}
+      release_tag: ${{ steps.release.outputs.tag }}
       only: ${{ steps.read.outputs.only }}
     steps:
       - uses: actions/checkout@v4
@@ -132,10 +129,8 @@ jobs:
         run: |
           set -euo pipefail
           version="$(bash .github/scripts/release-version.sh "$IN_TAG")"
-          tag="v$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "Building TSC $version; publishing to $tag"
+          echo "Building TSC $version"
 
           # WHICH matrix entries this run wants, decided HERE rather than in a
           # template expression on the build job. The entries below are this
@@ -154,8 +149,23 @@ jobs:
             echo "Building only: $only"
           fi
 
+      - name: Prepare the release for independent uploads
+        id: release
+        if: ${{ github.event_name != 'schedule' && inputs.publish == true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.read.outputs.version }}
+          PREPARED: ${{ inputs.publish_as_built }}
+        run: |
+          set -euo pipefail
+          if [[ "$PREPARED" != true ]]; then
+            bash .github/scripts/ensure-release.sh "$TAG" ${{ inputs.draft && '--draft' || '' }}
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
   build:
     name: AppImage ${{ matrix.selector }}
+    concurrency: tsc-appimage-${{ matrix.arch }}-${{ (needs.version.outputs.only == '[]' || contains(fromJSON(needs.version.outputs.only), matrix.selector) || (matrix.also && contains(fromJSON(needs.version.outputs.only), matrix.also))) && needs.version.outputs.release_tag || github.run_id }}
     needs: version
     runs-on: ${{ matrix.runs_on }}
     continue-on-error: ${{ matrix.emulated || false }}
@@ -242,11 +252,11 @@ jobs:
 
       - name: Upload packages to the release
         id: release_upload
-        if: ${{ inputs.publish_as_built && inputs.publish != false && env.BUILD_THIS == 'true' }}
+        if: ${{ needs.version.outputs.release_tag != '' && env.BUILD_THIS == 'true' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ needs.version.outputs.release_tag }}
         run: bash .github/scripts/upload-release-packages.sh dist/*.AppImage
 
       - uses: actions/upload-artifact@v4
@@ -255,79 +265,3 @@ jobs:
           name: appimage-${{ matrix.selector }}
           path: dist/
           if-no-files-found: error
-
-  publish:
-    name: attach to the release
-    needs: [version, build]
-    if: ${{ always() && inputs.publish != false }}
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: appimage-*
-          path: assets
-          merge-multiple: true
-
-      - name: Say what was built, and what was not
-        run: |
-          set -euo pipefail
-          built=""
-          for f in assets/*.AppImage; do
-            [ -e "$f" ] || continue
-            built="$built $(basename "$f")"
-          done
-          if [ -z "$built" ]; then
-            # This job runs on always(), so it also speaks for the case where
-            # the build jobs never STARTED - a rejected `only` input stops the
-            # "read the version" job, and every build is skipped with it. The
-            # old message ("their logs say why") sent readers to three empty
-            # logs, so name the other place to look.
-            echo "::error::No AppImage was produced. Either every build job" \
-                 "failed - their logs say why - or none of them ran: check" \
-                 "the 'read the version' job, which rejects an unknown value" \
-                 "in the 'only' input. Nothing is uploaded."
-            exit 1
-          fi
-          echo "AppImages built:"
-          for b in $built; do echo "  $b"; done
-          # What a complete release has, from the one list that says so
-          # (expected-assets.sh), instead of a loop here that has to be kept in step with it.
-          # An exact file name each - `*-x86_64.AppImage` would also match the Ubuntu one.
-          version="${{ needs.version.outputs.version }}"
-          bash .github/scripts/expected-assets.sh "$version" | while read -r kind selector asset sums; do
-            [ "$kind" = appimage ] || continue
-            [ -e "assets/$asset" ] || echo "::warning::no $asset ($selector) - see that build job's log"
-          done
-
-      # The release these AppImages go to. Created if it is not there yet, with
-      # the CHANGELOG entry for its version as the notes - see
-      # .github/scripts/ensure-release.sh, which every workflow here shares. It
-      # is pinned to the commit that was built, rather than to whatever the
-      # branch points at by the time anyone looks.
-      #
-      # TAG comes through the environment: it is the version job's output, but
-      # that output is `inputs.tag` when a caller gave one, so it is a value
-      # somebody typed and must not be pasted into a shell line.
-      - name: Make sure the release exists
-        if: ${{ !inputs.publish_as_built }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.version.outputs.tag }}
-        run: |
-          set -euo pipefail
-          bash .github/scripts/ensure-release.sh "$TAG" \
-            ${{ inputs.draft && '--draft' || '' }}
-
-      - name: Upload them
-        if: ${{ !inputs.publish_as_built }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.version.outputs.tag }}
-        run: |
-          set -euo pipefail
-          gh release upload "$TAG" assets/* --clobber
-          echo "Uploaded to $(gh release view "$TAG" --json url --jq .url)"

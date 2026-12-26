@@ -128,7 +128,13 @@ an existing release, pass its tag to either command. Release All replaces each p
 checksums as soon as the build finishes. It reports a failure if an old file
 remains in place of an expected replacement. Release All Missing
 checks packages and both checksum files before selecting builds. A new release run replaces earlier runs for the
-same tag. Individual hosted package commands produce workflow artifacts.
+same tag. Other active builds continue running.
+
+Hosted package commands upload each package and both checksums to the
+release named by CHANGELOG as soon as the package is ready. They also
+save Actions artifacts. For an artifact-only run, use for example
+`./build.sh build-windows --artifacts-only win64`. Scheduled builds
+remain artifact-only. Combined packages wait for their own inputs.
 Stop Builds requests cancellation of active TSC build and release workflows.
 
 When both macOS 15 images and checksums are present, Release All Missing

@@ -29,6 +29,8 @@ draft=""
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 version="${tag#v}"
+notes_file="$(mktemp "${RUNNER_TEMP:-${TMPDIR:-.}}/tsc-notes.XXXXXX")"
+trap 'rm -f "$notes_file"' EXIT
 
 if gh release view "$tag" >/dev/null 2>&1; then
     echo "Release $tag exists."
@@ -44,13 +46,13 @@ if gh release view "$tag" >/dev/null 2>&1; then
     # If CHANGELOG has no entry for this version, the existing notes are left as
     # they are rather than wiped - there is nothing to replace them with.
     if notes="$(bash "$here/changelog-notes.sh" "$version" "$here/../../CHANGELOG")"; then
-        printf '%s\n' "$notes" > /tmp/release-notes.md
+        printf '%s\n' "$notes" > "$notes_file"
         current="$(gh release view "$tag" --json body --jq '.body' 2>/dev/null || true)"
         # Normalise CRLF the API may return before comparing, so an unchanged
         # CHANGELOG does not rewrite the body on every one of the parallel build
         # workflows that call this.
         if [ "${current//$'\r'/}" != "$notes" ]; then
-            gh release edit "$tag" --notes-file /tmp/release-notes.md
+            gh release edit "$tag" --notes-file "$notes_file"
             echo "Synced the notes for $tag from CHANGELOG."
         else
             echo "Notes for $tag already match CHANGELOG."
@@ -64,7 +66,7 @@ fi
 echo "Release $tag does not exist yet; creating it."
 
 if notes="$(bash "$here/changelog-notes.sh" "$version" "$here/../../CHANGELOG")"; then
-    printf '%s\n' "$notes" > /tmp/release-notes.md
+    printf '%s\n' "$notes" > "$notes_file"
     echo "Using the CHANGELOG entry for $version as the release notes."
 else
     {
@@ -73,16 +75,21 @@ else
         echo "CHANGELOG has no entry for $version yet, so this release has no"
         echo "description. Add one under a \`* Version $version.\` line and re-run"
         echo "a build workflow - it fills the notes in when it finds them."
-    } > /tmp/release-notes.md
+    } > "$notes_file"
     echo "::warning::CHANGELOG has no entry for $version; the release is created without notes."
 fi
 
 # --target the commit that is being built, not whatever the branch points at by
 # the time somebody looks.
-gh release create "$tag" \
+if gh release create "$tag" \
     --title "$tag" \
-    --notes-file /tmp/release-notes.md \
+    --notes-file "$notes_file" \
     --target "${GITHUB_SHA:-HEAD}" \
-    $draft
-
-echo "Created $tag."
+    $draft; then
+    echo "Created $tag."
+elif gh release view "$tag" >/dev/null 2>&1; then
+    # Another standalone platform can create the same tag concurrently.
+    echo "Release $tag is already available."
+else
+    exit 1
+fi

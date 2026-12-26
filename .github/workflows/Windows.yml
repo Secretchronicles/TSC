@@ -1,6 +1,6 @@
 name: Windows
 
-# Build TSC for Windows and attach the installers to the newest TSC release.
+# Build TSC for Windows and attach the installers to the selected TSC release.
 #
 # MSYS2 dropped its CEGUI package (#709). TSC builds the included CEGUI
 # statically using ProvideCEGUI.cmake and also builds its own mruby and
@@ -23,7 +23,7 @@ on:
         default: true
         type: boolean
       publish_as_built:
-        description: 'Upload from each build job to the release prepared by the caller'
+        description: 'The caller has already prepared the release for immediate uploads'
         required: false
         default: false
         type: boolean
@@ -35,7 +35,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to attach to (empty = newest release)'
+        description: 'Release tag to attach to (empty = the version in CHANGELOG)'
         required: false
         type: string
       publish:
@@ -52,16 +52,14 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: tsc-windows-${{ inputs.tag || github.ref }}
-  cancel-in-progress: false
-
+# Serialize only jobs replacing the same release files.
 jobs:
   version:
     name: read the version
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.read.outputs.version }}
+      release_tag: ${{ steps.release.outputs.tag }}
       only: ${{ steps.read.outputs.only }}
     steps:
       - uses: actions/checkout@v4
@@ -97,8 +95,23 @@ jobs:
             echo "Building only: $only"
           fi
 
+      - name: Prepare the release for independent uploads
+        id: release
+        if: ${{ github.event_name != 'schedule' && inputs.publish == true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.read.outputs.version }}
+          PREPARED: ${{ inputs.publish_as_built }}
+        run: |
+          set -euo pipefail
+          if [[ "$PREPARED" != true ]]; then
+            bash .github/scripts/ensure-release.sh "$TAG"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
   build:
     name: ${{ matrix.name }}
+    concurrency: tsc-windows-${{ matrix.name }}-${{ (needs.version.outputs.only == '[]' || contains(fromJSON(needs.version.outputs.only), matrix.name)) && needs.version.outputs.release_tag || github.run_id }}
     needs: version
     runs-on: windows-2022
     timeout-minutes: 180
@@ -243,11 +256,11 @@ jobs:
 
       - name: Upload packages to the release
         id: release_upload
-        if: ${{ inputs.publish_as_built && inputs.publish != false && env.BUILD_THIS == 'true' }}
+        if: ${{ needs.version.outputs.release_tag != '' && env.BUILD_THIS == 'true' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ needs.version.outputs.release_tag }}
         run: bash .github/scripts/upload-release-packages.sh dist/*.exe dist/*.7z
 
       - uses: actions/upload-artifact@v4
@@ -260,6 +273,7 @@ jobs:
   # One installer carrying both CPUs. Only possible when both built.
   combined:
     name: combined 32/64-bit installer
+    concurrency: tsc-windows-combined-${{ needs.version.outputs.release_tag || github.run_id }}
     needs: [version, build]
     if: >-
       ${{ !cancelled() && needs.version.result == 'success' &&
@@ -356,11 +370,11 @@ jobs:
 
       - name: Upload packages to the release
         id: release_upload
-        if: ${{ inputs.publish_as_built && inputs.publish != false && steps.installer.outputs.available == 'true' }}
+        if: ${{ needs.version.outputs.release_tag != '' && steps.installer.outputs.available == 'true' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ needs.version.outputs.release_tag }}
         run: bash .github/scripts/upload-release-packages.sh dist/*.exe
 
       - uses: actions/upload-artifact@v4
@@ -369,58 +383,3 @@ jobs:
           name: windows-combined
           path: dist/
           if-no-files-found: warn
-
-  publish:
-    name: attach to the release
-    needs: [version, build, combined]
-    if: ${{ !cancelled() && needs.version.result == 'success' && inputs.publish != false }}
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: windows-*
-          path: assets
-          merge-multiple: true
-
-      - name: Say what was built, and what was not
-        run: |
-          set -euo pipefail
-          ls -l assets 2>/dev/null || true
-          if ! ls assets/*.exe >/dev/null 2>&1; then
-            echo "::error::No Windows installer was produced; nothing is uploaded."
-            exit 1
-          fi
-          ls assets/*win32* >/dev/null 2>&1 || \
-            echo "::warning::No 32-bit installer. The Win32 job reports the mirror status or build error."
-
-      - name: Work out which release to attach to
-        id: release
-        if: ${{ !inputs.publish_as_built }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          IN_TAG: ${{ inputs.tag }}
-        run: |
-          set -euo pipefail
-          # Through the environment, not interpolated into the script: a value
-          # pasted straight into a shell line can end the quote it sits in and
-          # keep going, and this one is typed into a dispatch box.
-          tag="$IN_TAG"
-          # No tag given: the version CHANGELOG names, which is what the
-          # release is called.
-          [ -n "$tag" ] || tag="v$(bash .github/scripts/changelog-version.sh)"
-          # Create it if it is not there. A workflow pointed at a version that
-          # does not exist yet should make it, not fail - that was a
-          # chicken-and-egg problem on the first build of every version.
-          bash .github/scripts/ensure-release.sh "$tag"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-
-      - name: Upload them
-        if: ${{ !inputs.publish_as_built }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          gh release upload '${{ steps.release.outputs.tag }}' assets/* --clobber
-          echo "Uploaded to $(gh release view '${{ steps.release.outputs.tag }}' --json url --jq .url)"

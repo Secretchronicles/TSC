@@ -24,7 +24,7 @@ name: Release all
 # THE ORDER. The five package builds run in parallel; there is nothing between
 # them. Each build uploads its files as soon as they are ready. Windows takes
 # about half an hour, while the emulated .deb builds can take several hours.
-# Repos runs LAST and alone, because it
+# Repos waits for the Linux packages because it
 # builds the apt, AppImage and Flatpak repositories out of the files the others
 # attached: run it alongside them and it would package whatever happened to have
 # finished.
@@ -151,11 +151,10 @@ jobs:
       publish: ${{ inputs.publish != false }}
       publish_as_built: true
 
-  # Last, and only after the packages are on the release: this builds the
-  # repositories OUT OF them.
+  # Only the Linux packages feed the repositories.
   repos:
     name: package repositories
-    needs: [release, deb, appimage, flatpak, windows, mac]
+    needs: [release, deb, appimage, flatpak]
     if: ${{ !cancelled() && needs.release.result == 'success' && inputs.build_repos != false }}
     uses: ./.github/workflows/Repos.yml
     permissions:
